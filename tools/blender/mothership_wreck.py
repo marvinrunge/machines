@@ -213,6 +213,38 @@ def settle(obj, yaw, pitch, roll, sink, at_x):
     obj.data.transform(Matrix.Translation(Vector((at_x, 0, -lowest - sink))))
 
 
+def spots(obj, target):
+    """Where the wreck burns and smokes, written beside the prop (<name>.spots.json) for the map's maker to set effects
+    on: the break (the middle of its walls, high up, where the smoke column rises) and fires on the hull's upward faces,
+    most near the break, a few further off, none closer than 45 m to another. Points are the prop's frame in Godot's axes
+    (x, y up, z), metres, as the scenario turns and sets the prop."""
+    import json
+    import random
+    random.seed(7)
+    hull, charred = 0, next(i for i, m in enumerate(obj.data.materials) if m and m.name.startswith("wreck_charred"))
+    walls = [f for f in obj.data.polygons if f.material_index == charred and f.normal.length > 0]
+    middle = sum((f.center for f in walls), Vector()) / max(len(walls), 1)
+    top = max((f.center.z for f in walls), default=middle.z)
+    source = Vector((middle.x, middle.y, middle.z + 0.6 * (top - middle.z)))
+    faces = [f for f in obj.data.polygons if f.material_index == hull and f.normal.z > 0.6 and f.center.z > 8 and f.area > 4]
+    random.shuffle(faces)
+    chosen = []
+    for near, count in ((True, 7), (False, 5)):
+        for f in faces:
+            if len([c for c in chosen if c[1] == near]) >= count:
+                break
+            close = abs(f.center.x - source.x) < 140
+            if close != near or any((f.center - c[0]).length < 45 for c in chosen):
+                continue
+            chosen.append((f.center.copy(), near))
+    godot = lambda v: [round(v.x, 2), round(v.z, 2), round(-v.y, 2)]
+    data = {"smoke": godot(source), "fires": [godot(c) + [16 if near else 10] for c, near in chosen]}
+    path = target.rsplit(".", 1)[0] + ".spots.json"
+    with open(path, "w", encoding="utf-8") as out:
+        json.dump(data, out, indent=1)
+    print(f"SPOTS smoke at {data['smoke']}, {len(data['fires'])} fires -> {path}")
+
+
 def main():
     source, target = arguments()
     ship = load(source)
@@ -244,6 +276,7 @@ def main():
           f"z {min(zs):.0f}..{max(zs):.0f}")
     bpy.ops.export_scene.gltf(filepath=target, export_format="GLB", use_selection=True, export_apply=True,
                               export_image_format="AUTO")
+    spots(wreck, target)
 
 
 main()

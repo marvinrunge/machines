@@ -617,13 +617,17 @@ public partial class Game : Node3D
         {
             if (models.Length == 0 || _assets.ArtefactMesh(models, placement.TypeName) is not { } mesh)
             {
-                // A story prop of the artefact's name, set on the ground as a deck sets its own (Props.Artefact).
+                // A story prop of the artefact's name, set on the ground as a deck sets its own (Props.Artefact); or a
+                // lasting effect (smoke, fire, gloom), at the height the scenario gives (Effects.MapEffect).
                 var type = section.Types.FirstOrDefault(t => t.Name == placement.TypeName);
-                if (Props.Artefact(type, placement, At(new Vector2(placement.Position.X, placement.Position.Y), placement.Position.Z)) is { } prop)
+                var ground = At(new Vector2(placement.Position.X, placement.Position.Y), placement.Position.Z);
+                if (Props.Artefact(type, placement, ground) is { } prop)
                 {
                     root.AddChild(prop);
                     _artefactModels[index] = prop;
                 }
+                else if (Effects.MapEffect(placement.TypeName, ground with { Y = Mathf.Max(ground.Y, placement.Position.Z) }) is { } effect)
+                    root.AddChild(effect);
                 continue;
             }
             var at = At(new Vector2(placement.Position.X, placement.Position.Y), placement.Position.Z);

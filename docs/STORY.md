@@ -285,6 +285,11 @@ groß wie `ice`), die auch Akt 2 trägt (Basis am Pod, Hüllenstück, Wrack im K
   gebrochen (`tools/blender/mothership_wreck.py`, Requisit `mothership_wreck`): der Bug mit der Nase im Boden nach
   Nordost, das Heck auf die Seite gerollt, beide tief versunken, stumpf und verrußt. Man sieht es nur vom Rand und aus
   der Ferne, also ohne Details aus der Nähe. Offene Karten stellen Requisiten der Story wie Artefakte auf.
+- **Das Wrack brennt.** Aus dem Bruch steigt eine dichte, dunkle Rauchsäule rund 700 m hoch, leicht mit dem Wind
+  geneigt, von überall auf der Karte zu sehen (der Staubdunst färbt sie nicht hell). Darunter liegt eine Rauchdecke
+  über dem Krater, und dunkler Rauchdunst füllt ihn. Auf dem Rumpf brennen zwölf Feuer mit eigenem Rauch und
+  flackerndem Licht; die Stellen findet das Blender-Skript auf dem Rumpf (`mothership_wreck.spots.json`). Im Szenario
+  stehen sie als Effekt-Artefakte (`fx_wreck_smoke`, `fx_gloom_<Radius>`, `fx_fire_<Breite>`, `Effects.Wreck.cs`).
 - **Der Rand** ist im Süden und Westen Dünenmeer (von dort kommt der Sturm), im Norden und Osten Klippen.
 - **Die Karte gibt es schon als Planeten `wrackoede`.** `python tools/planet-maker/wrackoede.py` baut ihn aus dem Plan:
   Höhen auf 4 m (Krater 60 m tief mit 26 m hohem Rand, Felsstufen innen und Graben vom Absturz, Tafelberg 62 m mit Rampe

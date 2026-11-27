@@ -490,6 +490,33 @@ def environment():
             "visibility and dusty colours.\n" + text)
 
 
+def wreck_effects(h, heading):
+    """The wreck's smoke column from its break, the gloom its smoke lays in the crater and its fires, where
+    tools/blender/mothership_wreck.py found them on the hull (game/assets/story/props/mothership_wreck.spots.json, the
+    prop's own frame): turned and set as the scenario sets the prop (game/scripts/Props.cs, Artefact)."""
+    import json
+    spots_file = REPO / "game" / "assets" / "story" / "props" / "mothership_wreck.spots.json"
+    if not spots_file.exists():
+        return []
+    spots = json.loads(spots_file.read_text("utf-8"))
+    cx, cy = CRATER[0] * PX, CRATER[1] * PX
+    ground = float(h[int(round(cy / SPACING)), int(round(cx / SPACING))])
+    turn = -math.radians(heading)
+
+    def world(local):
+        x, up, z = local[:3]
+        wx = x * math.cos(turn) + z * math.sin(turn)
+        wz = -x * math.sin(turn) + z * math.cos(turn)
+        return f"{cx + wx:.1f} {cy + wz:.1f} {ground + up:.1f} 0"
+
+    lines = ["DUMB fx_wreck_smoke", f"AT {world(spots['smoke'])}",
+             f"DUMB fx_gloom_{CRATER[2] * PX * 0.95:.0f}", f"AT {cx:.1f} {cy:.1f} {ground:.1f} 0"]
+    for width in sorted({int(f[3]) for f in spots["fires"]}):
+        lines.append(f"DUMB fx_fire_{width}")
+        lines += [f"AT {world(f)}" for f in spots["fires"] if int(f[3]) == width]
+    return lines
+
+
 def scenario(h):
     """A scenario to walk the planet: red with its pod where the plan has it, blue in the crater, ore by the pod."""
     def at(x, y):
@@ -504,8 +531,9 @@ def scenario(h):
     # The mothership's wreck in the crater (game/assets/story/props/mothership_wreck.glb, tools/blender/mothership_wreck.py),
     # its nose towards the north-east, where the ship was heading: seen from the rim and from afar, never reached.
     heading = math.degrees(math.atan2(-(CRATER[1] - POD[1]), -(CRATER[0] - POD[0])))
-    lines += ["ENDSITES", "", "ARTEFACTS", "DUMB mothership_wreck", f"AT {at(CRATER[0], CRATER[1])} {heading:.1f}", "ENDARTEFACTS",
-              "", "RACE RED none", f"CAMERA_POS {POD[0] * PX:.0f} {POD[1] * PX + 120:.0f} 80 -90 41 0 ZENITH", "CONSTRUCTIONS",
+    lines += ["ENDSITES", "", "ARTEFACTS", "DUMB mothership_wreck", f"AT {at(CRATER[0], CRATER[1])} {heading:.1f}"]
+    lines += wreck_effects(h, heading)
+    lines += ["ENDARTEFACTS", "", "RACE RED none", f"CAMERA_POS {POD[0] * PX:.0f} {POD[1] * PX + 120:.0f} 80 -90 41 0 ZENITH", "CONSTRUCTIONS",
               f"POD 1 {at(*POD)} 0 T_ION_ORBITAL_CANNON", "MACHINES",
               f"GEO_LOCATOR 1 1 {at(POD[0] + 12, POD[1] - 10)} 45",
               f"AGGRESSOR 1 1 {at(POD[0] + 16, POD[1] + 4)} GRUNT R_BOLTER",
