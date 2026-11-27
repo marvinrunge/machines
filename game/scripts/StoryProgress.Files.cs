@@ -45,10 +45,20 @@ public sealed partial class StoryProgress
     }
 
     /// <summary>A chapter's title as the menus and the loading screen show it, in the player's language.</summary>
-    public static string Title(string chapter) => chapter == StoryOptions.Prologue ? Lang.T("Prologue") : chapter;
+    public static string Title(string chapter) => chapter switch
+    {
+        StoryOptions.Prologue => Lang.T("Prologue"),
+        StoryOptions.Act1 => Lang.T("Act 1"),
+        _ => chapter,
+    };
 
     /// <summary>A chapter's name under its title: the prologue is "Fault", the ship's word for L-7.</summary>
-    public static string Subtitle(string chapter) => chapter == StoryOptions.Prologue ? Lang.T("Fault") : "";
+    public static string Subtitle(string chapter) => chapter switch
+    {
+        StoryOptions.Prologue => Lang.T("Fault"),
+        StoryOptions.Act1 => Lang.T("Stranded"),
+        _ => "",
+    };
 
     /// <summary>The loading screen's line for a chapter: "PROLOGUE – FAULT".</summary>
     public static string Heading(string chapter) =>

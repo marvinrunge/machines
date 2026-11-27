@@ -465,6 +465,8 @@ public sealed partial class GameWorld
             return armoury;
         if (StoryUseEscape(run, player, seat, hero, target) is var escape && escape != NotMine)
             return escape;
+        if (StoryUseField(run, player, seat, hero, target) is var field && field != NotMine)
+            return field;
         if (Deck?.Markers.FirstOrDefault(m => m.Name == target) is not { } marker)
             return "nothing to use there";
         if (Vector2.Distance(marker.Position, hero.Position) > UseReach)
@@ -539,6 +541,7 @@ public sealed partial class GameWorld
         StoryUseTargetsStealth(run, seat, hero, near);
         StoryUseTargetsArmoury(run, seat, hero, near);
         StoryUseTargetsEscape(run, seat, hero, near);
+        StoryUseTargetsField(run, seat, hero, near);
         // The nearest of the highest kind (C9), by name on a tie.
         return near.OrderBy(n => n.Kind).ThenBy(n => n.Distance).ThenBy(n => n.Target, StringComparer.Ordinal).Select(n => n.Target).FirstOrDefault();
     }
@@ -902,6 +905,13 @@ public sealed partial class GameWorld
             if (StoryHoldArmoury(run, holder, hero, what) is { } going)
             {
                 if (!going)
+                    run.Crew.Holding.Remove(player);
+                continue;
+            }
+            // The spots of open ground keep themselves too (GameWorld.StoryUse.Field).
+            if (StoryHoldField(run, holder, hero, what) is { } holding)
+            {
+                if (!holding)
                     run.Crew.Holding.Remove(player);
                 continue;
             }

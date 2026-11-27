@@ -132,6 +132,8 @@ public partial class StoryHud : Control
         DrawEscape(now);
         // Section 2's eye, IM LICHT, ERFASST, SCHLEICHEN and the Thresher's last place on the tracker (StoryHud.Stealth).
         DrawStealth(now);
+        // Act 1's spots on open ground: their marks, prompts and the hold's bar (StoryHud.Field).
+        DrawField(now);
         DrawConsole();
         DrawHolds();
         DrawEnd(now);

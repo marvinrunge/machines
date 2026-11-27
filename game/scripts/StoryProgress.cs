@@ -73,18 +73,25 @@ public sealed partial class StoryProgress
     public string BobName { get; set; } = "Bob";
 
     /// <summary>The chapters there are, in order, as the chapter list shows them.</summary>
-    public static IReadOnlyList<string> Chapters { get; } = [StoryOptions.Prologue];
+    public static IReadOnlyList<string> Chapters { get; } = [StoryOptions.Prologue, StoryOptions.Act1];
 
-    /// <summary>Whether there is a chapter to go on with: one begun and not yet played to its end (there is no chapter after the prologue yet).</summary>
+    /// <summary>Whether there is a chapter to go on with: one begun and not yet played to its end, or the one after a chapter played to its end.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool CanContinue => Chapter is not null && !Ended;
+    public bool CanContinue => Chapter is not null && (!Ended || After(Chapter) is not null);
+
+    /// <summary>The chapter after <paramref name="chapter"/> in <see cref="Chapters"/>; null after the last.</summary>
+    public static string? After(string chapter) =>
+        Chapters.ToList().IndexOf(chapter) is var at && at >= 0 && at + 1 < Chapters.Count ? Chapters[at + 1] : null;
 
     /// <summary>
     /// The chapter and checkpoint a story goes on from (the story page's Continue, a co-op room the host opens): the last
-    /// reached, or the chapter from its start before any was or once it was played to its end.
+    /// reached; once a chapter was played to its end, the next from its start (or the last again, when it was the last).
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore]
-    public (string Chapter, int Checkpoint) Next => CanContinue ? (Chapter!, Checkpoint) : (Chapter ?? StoryOptions.Prologue, 0);
+    public (string Chapter, int Checkpoint) Next =>
+        Chapter is null ? (StoryOptions.Prologue, 0)
+        : !Ended ? (Chapter, Checkpoint)
+        : (After(Chapter) ?? Chapter, 0);
 
     /// <summary>A chapter played to its end: noted as done, nothing left of it to continue; begun again, it starts from its start.</summary>
     public void Finished(string chapter)

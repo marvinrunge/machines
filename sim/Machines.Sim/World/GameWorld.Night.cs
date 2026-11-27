@@ -23,10 +23,19 @@ public sealed partial class GameWorld
     /// </summary>
     public float? ForcedDarkness { get; set; }
 
+    /// <summary>
+    /// The hour the sky stands still at, in the game's seconds as the planet's orbits count them (act 1's first night holds
+    /// midnight, moon and all, whatever the clock); null: the sky moves with the game's time, as in every other match.
+    /// </summary>
+    public float? HeldHour { get; set; }
+
+    /// <summary>The time the sky shows: the game's, or the hour held (<see cref="HeldHour"/>).</summary>
+    public float SkyTime => HeldHour ?? Time;
+
     private void UpdateDarkness()
     {
         if (Tick % TicksPerSecond == 0)
-            Darkness = ForcedDarkness ?? DarknessAt(Planet.Environment, Time);
+            Darkness = ForcedDarkness ?? DarknessAt(Planet.Environment, SkyTime);
     }
 
     /// <summary>W4dEnvironment::darkness at a game time. A world without any satellites (only a test has one) knows no night.</summary>

@@ -79,8 +79,8 @@ public partial class StoryHud
         step == "done" ? Prologue.BootLength : Prologue.BootSteps.First(s => s.Step == step).At;
 
     /// <summary>Whether this match starts with a boot the director has not begun yet (its first frames).</summary>
-    private bool BootDue => _game.World.Story is { } run && run.Options.Unscripted != true && run.Checkpoint == 0
-        && !run.Director.Has("boot_done") && run.Ending is null;
+    private bool BootDue => _game.World.Story is { } run && run.Options.Chapter == StoryOptions.Prologue && run.Options.Unscripted != true
+        && run.Checkpoint == 0 && !run.Director.Has("boot_done") && run.Ending is null;
 
     /// <summary>Seconds into the boot: past its end when there is none; the demo holds it at one moment.</summary>
     private double BootClock

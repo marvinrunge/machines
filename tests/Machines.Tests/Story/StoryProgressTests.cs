@@ -36,10 +36,11 @@ public class StoryProgressTests
         var progress = new StoryProgress();
         progress.Reached(StoryOptions.Prologue, 6);
         progress.Finished(StoryOptions.Prologue);
-        Assert.False(progress.CanContinue);
         Assert.True(progress.Ended);
         Assert.Equal([StoryOptions.Prologue], progress.Done);
-        Assert.Equal((StoryOptions.Prologue, 0), progress.Next);
+        // After the prologue, Continue goes on with act 1 from its start.
+        Assert.True(progress.CanContinue);
+        Assert.Equal((StoryOptions.Act1, 0), progress.Next);
 
         // Played again: under way until it ends again, still done once.
         progress.Reached(StoryOptions.Prologue, 2);
@@ -73,7 +74,7 @@ public class StoryProgressTests
         var back = JsonSerializer.Deserialize<StoryProgress>(text)!;
         Assert.True(back.Ended);
         Assert.Equal([StoryOptions.Prologue], back.Done);
-        Assert.False(back.CanContinue);
+        Assert.Equal((StoryOptions.Act1, 0), back.Next);
     }
 
     [Fact]

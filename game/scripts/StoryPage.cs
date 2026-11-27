@@ -98,9 +98,10 @@ public partial class StoryPage(MenuScreens screens) : MenuPage(screens.ShowSingl
     /// <summary>The chapter played last, from the checkpoint reached.</summary>
     private void Continue()
     {
-        if (_progress.Chapter is not { } chapter)
+        if (!_progress.CanContinue)
             return;
-        Play(chapter, _progress.Checkpoint);
+        var (chapter, checkpoint) = _progress.Next;
+        Play(chapter, checkpoint);
     }
 
     /// <summary>The prologue from its start; asked first when that gives up a checkpoint reached.</summary>

@@ -330,6 +330,9 @@ runs section 7 on its own legs to the bay (`StoryDriver.Escape.cs`), printing ea
 in the hold's west landing until the Notabschaltung has come and gone that often (after 40 s without one it shoots its
 own Locator down, counted as a fallback). `MACHINES_OPTIONS=soft_list=on` turns on Soften the list for a run.
 
+Act 1 (`MACHINES_STORY=akt1`, or `akt1,1` for the first night's checkpoint) is played on open ground, the crash planet
+wrackoede, without a deck: its seats start at places of its own (`StoryScripts.OpenSpawns`), its spots to use are
+`StoryField`'s, and `MACHINES_SCREENSHOT_STORY=x,y,angle` sets the trio down on it as on a deck.
 The prologue's section 2 (the Thresher) has two switches of its own, with `MACHINES_STORY=prolog,<checkpoint>` and
 `MACHINES_MAP=prolog`. `MACHINES_STORY_STOMP_TEST=1` (offline) puts L-7 in the niche off deck A (`=x,y` elsewhere), its
 lamp off, unseen and unhurt, while the Thresher walks his round past it, and prints a line for each plant of his feet: the

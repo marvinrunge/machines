@@ -10,14 +10,27 @@ namespace Machines.Sim.Story;
 public static class StoryScripts
 {
     /// <summary>The beats of a chapter; none for a chapter without a script.</summary>
-    public static IReadOnlyList<StoryBeat> Of(string chapter) => chapter == StoryOptions.Prologue ? Prologue.Script : [];
+    public static IReadOnlyList<StoryBeat> Of(string chapter) => chapter switch
+    {
+        StoryOptions.Prologue => Prologue.Script,
+        StoryOptions.Act1 => Act1.Script,
+        _ => [],
+    };
 
     /// <summary>Sets the world up for the checkpoint the chapter starts from (<see cref="StoryRun.Checkpoint"/>).</summary>
     internal static void SetUp(GameWorld world, StoryRun run)
     {
         if (run.Options.Chapter == StoryOptions.Prologue)
             Prologue.SetUp(world, run, run.Checkpoint);
+        else if (run.Options.Chapter == StoryOptions.Act1)
+            Act1.SetUp(world, run, run.Checkpoint);
     }
+
+    /// <summary>
+    /// Where each seat starts on a chapter played on open ground (no deck to hold its markers): the place (metres east and
+    /// north) and the heading in degrees; null for a chapter on a deck.
+    /// </summary>
+    public static IReadOnlyList<(Vector2 At, float Angle)>? OpenSpawns(string chapter) => chapter == StoryOptions.Act1 ? Act1.Spawns : null;
 }
 
 /// <summary>

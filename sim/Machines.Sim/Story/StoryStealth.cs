@@ -67,6 +67,8 @@ public sealed class StoryStealth
         ["a"] = ["patrol_a_1", "patrol_a_2", "patrol_a_3", "patrol_a_4"],
         ["ring"] = ["136,52", "patrol_ring_r5", "128,151", "256,151", "patrol_ring_r2", "256,52"],
         ["b"] = ["patrol_b_1", "patrol_b_2", "patrol_b_3", "patrol_b_4"],
+        // Act 1's Schlepper, round the debris field by the pod (places on open ground).
+        [Act1.RoundName] = Act1.RoundPlaces,
     };
 
     /// <summary>The round each seeker is on (by actor id), and how many times it has gone all round it.</summary>

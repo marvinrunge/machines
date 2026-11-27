@@ -529,6 +529,11 @@ DEBRIS = [
 ]
 
 
+# Act 1's places (sim/Machines.Sim/Story/Act1.cs, metres): the trio's spawns, the pod's hatch, the three cells. The debris
+# keeps clear of them, and of the lane from the spawns to the hatch.
+ACT1_KEEP = [(612, 2542), (596, 2546), (624, 2551), (608, 2521), (705, 2425), (512, 2392), (772, 2548)]
+
+
 def debris_field(h, seed=11):
     """The crash's debris round the pod: pieces from 30 to 190 m off it, most towards the north-east (the way the ship
     came down), none on steep ground or closer than 9 m to another, sunk a little and turned at random; a few of them
@@ -554,12 +559,18 @@ def debris_field(h, seed=11):
                 continue
             if any(np.hypot(*(point - q)) < 9 + max(across, deep) / 2 for q in placed):
                 continue
+            if any(np.hypot(*(point - np.array(k))) < 8 + max(across, deep) / 2 for k in ACT1_KEEP):
+                continue
             placed.append(point)
             ground = float(h[row, col])
             lines.append(f"AT {point[0]:.1f} {point[1]:.1f} {ground - sink:.2f} {rng.uniform(0, 360):.0f}")
             if name.startswith(("generator", "crate_large")) and rng.random() < 0.5:
                 burning.append((point, ground + height * 0.6))
             done += 1
+    # The pod as it landed, sunk and leaning in the sand: the drop pod of the prologue's bay at two thirds of its size.
+    row, col = int(round(pod[1] / SPACING)), int(round(pod[0] / SPACING))
+    lines.append("ACTIVE pod_drop@landed COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 27 BOUNDARY 9 -9 9 9 -9 9 -9 -9")
+    lines.append(f"AT {pod[0]:.1f} {pod[1]:.1f} {float(h[row, col]) - 5:.2f} 200")
     if burning:
         lines.append("DUMB fx_fire_4")
         lines += [f"AT {p[0]:.1f} {p[1]:.1f} {z:.1f} 0" for p, z in burning]

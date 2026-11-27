@@ -243,6 +243,9 @@ public sealed partial class GameWorld
             hash = hash * 31 + BitConverter.SingleToInt32Bits(wreck.Position.Y);
         }
         hash = hash * 31 + BitConverter.SingleToInt32Bits(ForcedDarkness ?? -1);
+        // Only once held, so every match that never holds it keeps its checksum.
+        if (HeldHour is { } held)
+            hash = hash * 31 + BitConverter.SingleToInt32Bits(held);
         return hash;
     }
 

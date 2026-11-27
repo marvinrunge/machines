@@ -467,6 +467,8 @@ public partial class Game : Node3D
             AddChild(Artefacts(_artefactSection = artefacts));
         AddLighting();
         // The weather follows what the camera looks at (or the camera, driving), and its own time is the match's.
+        // Act 1's first night blows a sandstorm while its director keeps the flag up.
+        Weather.Asked = () => World.Story?.Flags.Contains(Machines.Sim.Story.Act1.Storm) == true ? 0.7f : null;
         if (Weather.Create(request.Planet, _seed, () => World.Time, () => _driven is not null ? _firstPersonCamera.GlobalPosition : _rig.GlobalPosition,
                 () => _driven is not null ? 30 : _rig.Distance) is { } weather)
             AddChild(weather);
@@ -744,7 +746,7 @@ public partial class Game : Node3D
         var clock = float.TryParse(setting, System.Globalization.CultureInfo.InvariantCulture, out var c) ? c
             : setting == "noon" ? PlanetLook.Noon(World.Planet.Environment) : 0;
         var planet = MatchRequest.Current.Planet;
-        _planetLook = PlanetLook.Create(World.Planet.Environment, planet, () => World.Time + clock, () => _driven is not null ? 0 : _rig?.Distance ?? 160,
+        _planetLook = PlanetLook.Create(World.Planet.Environment, planet, () => World.SkyTime + clock, () => _driven is not null ? 0 : _rig?.Distance ?? 160,
             satellite => _assets.PlanetSky(planet, satellite), _assets.PlanetSkyDome(planet), _assets.PlanetSkyline(planet));
         AddChild(_planetLook);
     }
@@ -872,6 +874,7 @@ public partial class Game : Node3D
         FollowStoryEnd(delta);
         FollowStoryFilm(delta);
         FollowStealth(delta);
+        FollowAct1();
         UpdateTowerMode();
         ShowFilmLook();
         ShowInteriors();

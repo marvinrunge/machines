@@ -4779,8 +4779,8 @@ msgstr "Prolog abgeschlossen"
 msgid "Chapter complete"
 msgstr "Kapitel abgeschlossen"
 
-msgid "Act 1 is still to come."
-msgstr "Akt 1 folgt noch."
+msgid "Act 1 follows: Continue on the Story page."
+msgstr "Weiter mit Akt 1: auf der Story-Seite „Weiter“."
 
 msgid "Continue ({0})"
 msgstr "Weiter ({0})"
@@ -6063,3 +6063,36 @@ msgstr "Alles enthalten, deine CD geprüft"
 
 msgid "Your installed copy of Machines was found. The check reads a few of its files and copies nothing."
 msgstr "Dein installiertes Machines wurde gefunden. Die Prüfung liest ein paar seiner Dateien und kopiert nichts."
+
+msgid "Act 1"
+msgstr "Akt 1"
+
+msgid "Stranded"
+msgstr "Gestrandet"
+
+msgid "Put Bob back together"
+msgstr "Bob zusammensetzen"
+
+msgid "Lever the pod's hatch open, a Grunt lending a hand"
+msgstr "Die Luke des Pods aufhebeln, ein Grunt hilft"
+
+msgid "Find the power cells in the debris (0/3)"
+msgstr "Energiezellen in den Trümmern finden (0/3)"
+
+msgid "Find the power cells in the debris (1/3)"
+msgstr "Energiezellen in den Trümmern finden (1/3)"
+
+msgid "Find the power cells in the debris (2/3)"
+msgstr "Energiezellen in den Trümmern finden (2/3)"
+
+msgid "Bring the cells to the pod's hatch"
+msgstr "Die Zellen zur Luke des Pods bringen"
+
+msgid "Lever open ({0})"
+msgstr "Aufhebeln ({0})"
+
+msgid "Take the power cell ({0})"
+msgstr "Energiezelle nehmen ({0})"
+
+msgid "A Grunt must lend a hand"
+msgstr "Ein Grunt muss mit anpacken"

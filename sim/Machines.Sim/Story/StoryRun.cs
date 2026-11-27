@@ -88,6 +88,9 @@ public sealed class StoryRun(StoryOptions options)
 
     public StoryBudget Budget { get; } = new();
 
+    /// <summary>The spots to use on open ground (act 1; <see cref="StoryField"/>).</summary>
+    public StoryField Field { get; } = new();
+
     /// <summary>What the harm seam keeps (GameWorld.StoryHarm: the Thresher's counted shots).</summary>
     public StoryHarm Harm { get; } = new();
 
@@ -131,6 +134,8 @@ public sealed class StoryRun(StoryOptions options)
         // Only once the seam keeps anything, so a run that never uses it keeps its checksum.
         if (Harm.Any)
             hash.Mix(Harm.Fingerprint());
+        if (Field.Any)
+            hash.Mix(Field.Fingerprint());
         foreach (var part in Salvage)
             hash.Mix(part);
         return hash.Value;

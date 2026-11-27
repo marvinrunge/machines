@@ -236,6 +236,15 @@ Erkundung, am Ende ein Ausblick auf Akt 2.
 | 6 | **Das Lauschen** | Am Funkmast hackt der Locator das Funknetz der Überlebenden. Er hört ihren Datenverkehr und sieht einen bekannten Balken: *Wiederherstellung Rechnerkern: 4 %*. Im Wrack gibt es eine Sicherungskopie des Hauptrechners, und mit ihr der halb entschlüsselte Kern des Locators. Die Überlebenden bauen sie wieder auf. | Hack-Minispiel, Wendepunkt: Ab jetzt läuft die Zeit |
 | 7 | **Der Kraterrand** | Die Gruppe erreicht den Rand des Absturzkraters. Unten liegt das Mutterschiff, zerbrochen. Darum wächst ein Lager: Minen, eine Schmelze, Wachtürme. Auf dem Wrack steht eine einzelne Maschine und schaut genau hierher. Der **Löscher** hat überlebt. Schnitt. | Zwischensequenz, Ende von Akt 1 |
 
+**Spielbar (erste Fassung, `sim/Machines.Sim/Story/Act1.cs`):** Szene 1 und 2 laufen auf Wracköde, ohne Deck. Der
+Prolog führt mit „Weiter“ in Akt 1. Mitternacht mit Mondlicht steht still (`GameWorld.HeldHour`), dazu Sandsturm. Bob liegt
+zerbrochen neben dem Pod, der Locator setzt ihn zusammen; die Luke des Pods geht nur mit einem Grunt daneben auf
+(Checkpoint 1). Drei Energiezellen liegen in den Trümmern (`StoryField`: Benutzen halten, 3 s); jede klappert laut und lockt
+den **Schlepper** an, einen Behemoth 5 ohne Waffen, blind, der nach Gehör sucht und den nichts aufhält. Erwischt er einen
+Grunt, liegt der am Boden; erwischt er den Locator, beginnt die Nacht am Checkpoint neu. Mit den drei Zellen an der Luke
+summt der Pod, und der Teil ist geschafft. Noch offen: die Landung aus „Abwurf“ als Auftakt, Stimmen, eigene Musik, der
+Hangar (Szene 3), ein eigenes Modell für den Schlepper ohne Ketten.
+
 **Der Faden durch Akt 1:**
 
 - **Der Pod ist das Zuhause.** Er ist erst kaputt, dann Werkstatt, dann Basis. Akt 2 baut um ihn herum.

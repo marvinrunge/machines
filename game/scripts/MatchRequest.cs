@@ -127,7 +127,7 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
         var starts = new StartPositions(story.Race,
             new Dictionary<Race, Controller> { [story.Race] = Controller.Player, [story.Ship] = Controller.Ai },
             new Dictionary<Race, Race> { [story.Race] = story.Race, [story.Ship] = story.Ship });
-        return new MatchRequest(story.Chapter, story.Chapter, starts, new MatchOptions { Story = story, FogOfWar = false })
+        return new MatchRequest(story.Chapter, StoryOptions.PlanetOf(story.Chapter), starts, new MatchOptions { Story = story, FogOfWar = false })
         {
             Me = me,
             Players = players,

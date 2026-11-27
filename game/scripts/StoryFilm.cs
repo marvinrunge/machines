@@ -57,7 +57,7 @@ public partial class StoryDoneCard : Control
 
     /// <summary>What the card says: the chapter done, its name, and what comes after it.</summary>
     public static (string Title, string Name, string Next) Words(string chapter) => chapter == StoryOptions.Prologue
-        ? (Lang.T("Prologue complete"), StoryProgress.Subtitle(chapter), Lang.T("Act 1 is still to come."))
+        ? (Lang.T("Prologue complete"), StoryProgress.Subtitle(chapter), Lang.T("Act 1 follows: Continue on the Story page."))
         : (Lang.T("Chapter complete"), StoryProgress.Title(chapter), "");
 
     public override void _Process(double delta)

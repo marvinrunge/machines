@@ -14,6 +14,12 @@ public sealed record StoryOptions
     /// <summary>The prologue, "Fehler": the Locator's escape from the mothership (docs/STORY.md, Prolog im Detail).</summary>
     public const string Prologue = "prolog";
 
+    /// <summary>Act 1, "Gestrandet": the crash, the first night by the pod (docs/STORY.md, Akt 1 im Detail).</summary>
+    public const string Act1 = "akt1";
+
+    /// <summary>The planet a chapter is played on: the prologue on its deck of the same name, act 1 on the crash planet.</summary>
+    public static string PlanetOf(string chapter) => chapter == Act1 ? "wrackoede" : chapter;
+
     public string Chapter { get; init; } = Prologue;
 
     /// <summary>The checkpoint the chapter is played from: 0 is its start. A checkpoint is a fresh match, set up for it.</summary>

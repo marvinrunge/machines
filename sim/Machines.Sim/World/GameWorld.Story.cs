@@ -26,7 +26,10 @@ public sealed partial class GameWorld
     /// </summary>
     internal void StartStory(StoryOptions options)
     {
-        var deck = Planet.Deck ?? throw new ArgumentException($"the story is played on a deck, which planet {Planet.Name} has none of");
+        // On a deck the seats start at its markers; a chapter on open ground names its own places (StoryScripts.OpenSpawns).
+        var deck = Planet.Deck;
+        var open = deck is null ? StoryScripts.OpenSpawns(options.Chapter)
+            ?? throw new ArgumentException($"chapter {options.Chapter} is played on a deck, which planet {Planet.Name} has none of") : null;
         Wired = new WiredRun(new WiredOptions()) { Phase = WiredPhase.Story, Enemy = options.Ship };
         var run = Story = new StoryRun(options);
         var seats = StorySeats.Of(Players, options.Race);
@@ -36,9 +39,9 @@ public sealed partial class GameWorld
             var state = WiredState.ForStory(options.Race, StorySeats.Chassis[i], player);
             Wired.Heroes[player] = state;
             run.Seats.Add(player);
-            var marker = deck.Marker(StorySeats.Spawns[i]);
-            var hero = AddHero(options.Race, marker.Position, HeroBuild.Resolve(Data, state.Loadout), player);
-            hero.Facing = marker.Angle * MathF.PI / 180;
+            var (at, angle) = open is not null ? open[i] : (deck!.Marker(StorySeats.Spawns[i]).Position, deck.Marker(StorySeats.Spawns[i]).Angle);
+            var hero = AddHero(options.Race, at, HeroBuild.Resolve(Data, state.Loadout), player);
+            hero.Facing = angle * MathF.PI / 180;
             state.Hero = hero.Id;
             GiveStoryDrive(run, hero);
         }
