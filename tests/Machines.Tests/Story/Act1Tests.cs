@@ -7,10 +7,10 @@ using Machines.Sim.World;
 namespace Machines.Tests.Story;
 
 /// <summary>
-/// Act 1's first two scenes (Machines.Sim.Story.Act1) on the crash planet, with no deck: the trio starts by the pod in the
-/// night's storm with Bob broken; put together, the hatch levered open with a Grunt by, the three cells taken from the
-/// debris while the Schlepper crawls by ear, and back at the hatch the pod hums. The Schlepper grabs a Grunt (downed) or
-/// the Locator (lost).
+/// Act 1's first two scenes (Machines.Sim.Story.Act1) on the crash planet, with no deck: the trio starts in the dark pod in
+/// the night's storm with Bob broken; put together, out of the pod's door, the three cells taken from the debris while the
+/// Schlepper crawls by ear, and put in at the pod's back its power comes back. The Schlepper grabs a Grunt (downed) or the
+/// Locator (lost).
 /// </summary>
 public class Act1Tests
 {
@@ -49,7 +49,7 @@ public class Act1Tests
     }
 
     [Fact]
-    public void The_act_starts_on_open_ground_by_the_pod_at_night_with_Bob_broken()
+    public void The_act_starts_on_open_ground_in_the_dark_pod_at_night_with_Bob_broken()
     {
         var world = Act();
         Run(world, 1);
@@ -58,7 +58,7 @@ public class Act1Tests
         Assert.Null(world.Deck);
         Assert.Equal("wrackoede", world.Planet.Name);
         for (var seat = 0; seat < 3; seat++)
-            Assert.True(Vector2.Distance(Hero(world, seat).Position, Act1.Spawns[seat].At) < 3, $"seat {seat} not at its spawn");
+            Assert.True(Vector2.Distance(Hero(world, seat).Position, Act1.Spawns[seat].At) < 3 && Act1.InPod(Hero(world, seat).Position), $"seat {seat} not at its spawn in the pod");
         Assert.Equal(Act1.Midnight, world.HeldHour);
         Assert.True(world.Darkness > 0.9f, $"the night is {world.Darkness} dark");
         Assert.Contains(StoryMarks.Stealth, run.Flags);
@@ -73,26 +73,21 @@ public class Act1Tests
     }
 
     [Fact]
-    public void Bob_put_together_and_the_hatch_levered_open_with_a_Grunt_by_reach_the_first_checkpoint()
+    public void Bob_put_together_and_the_trio_out_of_the_pod_reach_the_first_checkpoint()
     {
         var world = Act();
         Run(world, 1);
         var run = world.Story!;
-        Put(world, 0, Hero(world, 2).Position + new Vector2(2, 0));
+        Put(world, 0, Hero(world, 2).Position + new Vector2(-2, 0));
         Hold(world, GameWorld.SeatTarget + run.Seats[2].Value, 5);
         Assert.DoesNotContain(StoryMarks.Down(run.Seats[2]), run.Flags);
-        Assert.Contains(Act1.HatchSpot, run.Field.Spots.Keys);
+        Assert.Equal("Get out of the pod", StoryMarks.Objective(run)?.Text);
+        Assert.Equal(0, run.Checkpoint);
 
-        // Alone, the Locator cannot lever it open.
-        Put(world, 1, Act1.Hatch + new Vector2(0, 40));
-        Put(world, 2, Act1.Hatch + new Vector2(10, 40));
-        Put(world, 0, Act1.Hatch + new Vector2(0, 2));
-        Hold(world, StoryField.Target + Act1.HatchSpot, 5);
-        Assert.DoesNotContain(StoryMarks.Done(Act1.HatchSpot), run.Flags);
-
-        Put(world, 1, Act1.Hatch + new Vector2(4, 3));
-        Hold(world, StoryField.Target + Act1.HatchSpot, 5);
-        Assert.Contains(StoryMarks.Done(Act1.HatchSpot), run.Flags);
+        // Out of the door and on: the night begins.
+        Put(world, 0, Act1.DoorOutside + new Vector2(0, -6));
+        Run(world, 1);
+        Assert.Contains(Act1.Out, run.Flags);
         Assert.Equal(1, run.Checkpoint);
         Assert.Single(run.Director.Of(world, Act1.SchlepperRole));
         Assert.Equal(3, Act1.Cells.Count(c => run.Field.Spots.ContainsKey(c.Name)));
@@ -100,7 +95,7 @@ public class Act1Tests
     }
 
     [Fact]
-    public void The_cells_back_at_the_hatch_end_the_night()
+    public void The_cells_put_into_the_pod_bring_its_power_back_and_end_the_night()
     {
         var world = Act(checkpoint: 1);
         Run(world, 1);
@@ -108,15 +103,20 @@ public class Act1Tests
         // The Schlepper kept far off for this test.
         foreach (var schlepper in run.Director.Of(world, Act1.SchlepperRole))
             schlepper.Position = new Vector2(1500, 1500);
+        Assert.DoesNotContain(Act1.PowerSpot, run.Field.Spots.Keys);
         foreach (var (name, at) in Act1.Cells)
         {
             Put(world, 0, at + new Vector2(1.5f, 0));
             Hold(world, StoryField.Target + name, 4);
             Assert.Contains(StoryMarks.Done(name), run.Flags);
         }
-        Assert.Equal("Bring the cells to the pod's hatch", StoryMarks.Objective(run)?.Text);
-        Put(world, 0, Act1.Hatch + new Vector2(0, 4));
-        Run(world, 1);
+        Assert.Equal("Put the cells into the pod", StoryMarks.Objective(run)?.Text);
+        Put(world, 0, Act1.PowerBay + new Vector2(0, -1.5f));
+        Hold(world, StoryField.Target + Act1.PowerSpot, 4);
+        Assert.Contains(Act1.PodPower, run.Flags);
+        // The pod's power is watched coming back before the part ends.
+        Assert.Null(run.Ending);
+        Run(world, Act1.PowerSeconds + 0.5f);
         Assert.Equal(StoryEnding.Escaped, run.Ending);
     }
 
@@ -147,14 +147,15 @@ public class Act1Tests
     }
 
     [Fact]
-    public void Every_place_of_the_act_is_free_ground_reached_from_the_spawns()
+    public void Every_place_of_the_act_is_free_ground_reached_from_the_pod_through_its_door()
     {
         var world = Act();
         var nav = world.Nav;
         var start = nav.Cell(Act1.Spawns[0].At);
         var home = nav.Region(start.X, start.Y, false);
         Assert.NotEqual(0, home);
-        var places = Act1.Spawns.Select(s => ("spawn", s.At)).Concat(Act1.Cells.Select(c => (c.Name, c.At))).Append(("hatch", Act1.Hatch))
+        var places = Act1.Spawns.Select(s => ("spawn", s.At)).Concat(Act1.Cells.Select(c => (c.Name, c.At)))
+            .Append(("power bay", Act1.PowerBay)).Append(("door", Act1.Door)).Append(("before the door", Act1.DoorOutside))
             .Concat(Act1.RoundPlaces.Select(p => ("round " + p, new Vector2(float.Parse(p.Split(',')[0]), float.Parse(p.Split(',')[1])))));
         Assert.All(places, place =>
         {
@@ -162,5 +163,12 @@ public class Act1Tests
             Assert.True(nav.IsFree(cell.X, cell.Y, false), $"{place.Item1} is blocked");
             Assert.True(nav.Region(cell.X, cell.Y, false) == home, $"{place.Item1} is cut off");
         });
+        Assert.All(Act1.Spawns, s => Assert.True(Act1.InPod(s.At)));
+        // The pod's walls hold all round but at its door.
+        foreach (var wall in new[] { new Vector2(14, 0), new Vector2(-14, 0), new Vector2(0, 14), new Vector2(10, -14), new Vector2(-10, -14) })
+        {
+            var cell = nav.Cell(Act1.Pod + wall);
+            Assert.False(nav.IsFree(cell.X, cell.Y, false), $"the pod's wall at {wall} is open");
+        }
     }
 }

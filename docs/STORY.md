@@ -228,7 +228,7 @@ Erkundung, am Ende ein Ausblick auf Akt 2.
 
 | # | Abschnitt | Was passiert | Spiel |
 |---|---|---|---|
-| 1 | **Aufprall** | Schwarzbild, das HUD startet neu, Zeile für Zeile. Der Pod liegt schief im Sand, die Luke klemmt. Ein Grunt ist beim Aufprall zerbrochen, der andere eingeklemmt. Draußen tobt ein Sandsturm, am Horizont glüht die Rauchsäule. | Grunt wieder zusammensetzen, Luke aufhebeln (Grunt-Kraft), erster Blick nach draußen |
+| 1 | **Aufprall** | Schwarzbild, das HUD startet neu, Zeile für Zeile. Der Pod liegt schief im Sand, ohne Strom, die Tür offen. Ein Grunt ist beim Aufprall zerbrochen, der andere eingeklemmt. Draußen tobt ein Sandsturm, am Horizont glüht die Rauchsäule. | Grunt wieder zusammensetzen, erster Blick nach draußen |
 | 2 | **Die erste Nacht** | Der Pod hat kaum noch Strom: kein Hangar, kaum Licht. Rund um den Pod liegen Trümmer vom Absturz. Durch den Sturm stapfen Maschinen, die den Absturz überlebt haben. Eine davon ist der **Schlepper**: ein halb zerstörter Behemoth ohne Ketten, die sich mit den Armen vorwärtszieht und alles frisst, was nach Metall klingt. | Horror: Teile für den Pod sammeln, im Sturm verstecken, Scheinwerfer sparsam. Der Schlepper ist nicht zu besiegen, nur zu umgehen. |
 | 3 | **Strom** | Mit den Teilen läuft der Pod wieder an. Licht, Wärme, und der Hangar öffnet sich zum ersten Mal. | Erster Besuch im Hangar, erstes Upgrade, Hangar-Tutorial |
 | 4 | **Der Friedhof** | Der Morgen zeigt: Die Ebene ist voller uralter Pods und Maschinen, Jahrhunderte älter als der Absturz. Es sind **Prototypen**, die erste Generation der Maschinen. Hier wurde schon einmal gesät, und es ist gescheitert. Dazwischen der alte Außenposten (Bake, Schmelze). In einem der Wracks liegt ein alter Prototyp-Locator, das Gehäuse leer. Sein Datenfragment: „Planet ungeeignet. Rückruf erbeten. Keine Antwort.“ In den Wracks liegen auch alte Waffen. | Erkunden, Prototypen ausschlachten (erste Teile für den Hangar), erstes Datenfragment (Lore), Scanner-Rätsel. **Die Grunts bekommen ihre ersten Waffen** (alt, schwach, sie klemmen) |
@@ -238,11 +238,13 @@ Erkundung, am Ende ein Ausblick auf Akt 2.
 
 **Spielbar (erste Fassung, `sim/Machines.Sim/Story/Act1.cs`):** Szene 1 und 2 laufen auf Wracköde, ohne Deck. Der
 Prolog führt mit „Weiter“ in Akt 1. Mitternacht mit Mondlicht steht still (`GameWorld.HeldHour`), dazu Sandsturm. Bob liegt
-zerbrochen neben dem Pod, der Locator setzt ihn zusammen; die Luke des Pods geht nur mit einem Grunt daneben auf
-(Checkpoint 1). Drei Energiezellen liegen in den Trümmern (`StoryField`: Benutzen halten, 3 s); jede klappert laut und lockt
+zerbrochen im Pod, der Locator setzt ihn zusammen. Der Pod ist der Spiel-Pod aus der Bucht des Prologs, nicht die
+geschlossene Abwurfkapsel: Er liegt leicht schief auf einem geneigten Stück Boden (4° zur Seite, 1,5° zur Tür), ohne Strom
+ist er dunkel, und seine Tür steht offen. Die Truppe startet drinnen; draußen vor der Tür ist Checkpoint 1. Drei
+Energiezellen liegen in den Trümmern (`StoryField`: Benutzen halten, 3 s); jede klappert laut und lockt
 den **Schlepper** an, einen Behemoth 5 ohne Waffen, blind, der nach Gehör sucht und den nichts aufhält. Erwischt er einen
-Grunt, liegt der am Boden; erwischt er den Locator, beginnt die Nacht am Checkpoint neu. Mit den drei Zellen an der Luke
-summt der Pod, und der Teil ist geschafft. Noch offen: die Landung aus „Abwurf“ als Auftakt, Stimmen, eigene Musik, der
+Grunt, liegt der am Boden; erwischt er den Locator, beginnt die Nacht am Checkpoint neu. Die Zellen kommen hinten in den
+Pod: Der Strom ist zurück, das Licht flackert an, die Tür fährt zu und wieder auf, und der Teil ist geschafft. Noch offen: die Landung aus „Abwurf“ als Auftakt, Stimmen, eigene Musik, der
 Hangar (Szene 3), ein eigenes Modell für den Schlepper ohne Ketten.
 
 **Der Faden durch Akt 1:**

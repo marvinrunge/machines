@@ -6073,8 +6073,8 @@ msgstr "Gestrandet"
 msgid "Put Bob back together"
 msgstr "Bob zusammensetzen"
 
-msgid "Lever the pod's hatch open, a Grunt lending a hand"
-msgstr "Die Luke des Pods aufhebeln, ein Grunt hilft"
+msgid "Get out of the pod"
+msgstr "Raus aus dem Pod"
 
 msgid "Find the power cells in the debris (0/3)"
 msgstr "Energiezellen in den Trümmern finden (0/3)"
@@ -6085,11 +6085,11 @@ msgstr "Energiezellen in den Trümmern finden (1/3)"
 msgid "Find the power cells in the debris (2/3)"
 msgstr "Energiezellen in den Trümmern finden (2/3)"
 
-msgid "Bring the cells to the pod's hatch"
-msgstr "Die Zellen zur Luke des Pods bringen"
+msgid "Put the cells into the pod"
+msgstr "Die Zellen in den Pod einsetzen"
 
-msgid "Lever open ({0})"
-msgstr "Aufhebeln ({0})"
+msgid "Put the cells in ({0})"
+msgstr "Zellen einsetzen ({0})"
 
 msgid "Take the power cell ({0})"
 msgstr "Energiezelle nehmen ({0})"

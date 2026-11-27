@@ -5741,7 +5741,7 @@ TILE lod\ariz00.lod
 
 // Tile(7,30)
 ROTATION 0
-HEIGHT -0.150
+HEIGHT -0.165
 TILE lod\ariz00.lod
 
 // Tile(8,30)
@@ -5931,12 +5931,12 @@ TILE lod\ariz00.lod
 
 // Tile(7,31)
 ROTATION 0
-HEIGHT -1.958
+HEIGHT -2.024
 TILE lod\ariz00.lod
 
 // Tile(8,31)
 ROTATION 0
-HEIGHT -0.159
+HEIGHT -0.161
 TILE lod\ariz00.lod
 
 // Tile(9,31)

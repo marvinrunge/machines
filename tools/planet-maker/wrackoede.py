@@ -58,6 +58,7 @@ SAND, PALE, ROCK = 0, 1, 2
 
 # ---- the plan (pixels of akt1-karte.svg) ------------------------------------------------------------------------
 POD = (200, 825)
+POD_ROLL, POD_PITCH = 4.0, 1.5                             # degrees the pod leans: its east side down, its door (north) down
 TRAIL = ((170, 860), (420, 620), (640, 400))            # quadratic curve of the crash's debris
 GRAVEYARD = (360, 520, 170, 115)                         # ellipse: centre, radii
 UPLAND = [(60, 85), (530, 75), (575, 170), (490, 320), (430, 392), (220, 398), (60, 430)]
@@ -349,6 +350,16 @@ def make(base_picture=None, base_metres=30.0, seed=7):
 
     # Soften what was stamped, a little, so that nothing is a step of one cell.
     h = 0.75 * h + 0.25 * blur(h, 1.0)
+
+    # The pod's pad: the ground under the pod and round it lies on one plane, leaning as the pod came to rest
+    # (sim/Machines.Sim/Story/Act1.cs; the view sets the pod on it, Game.StoryAct1), its east side lower and its door
+    # (north) a little lower than its back, so that the trio inside drives on the pod's own floor.
+    pod = np.array(POD, dtype=float) * PX
+    dx, dy = x_m - pod[0], y_m - pod[1]
+    row, col = int(round(pod[1] / SPACING)), int(round(pod[0] / SPACING))
+    plane = float(h[row, col]) - dx * math.tan(math.radians(POD_ROLL)) + dy * math.tan(math.radians(POD_PITCH))
+    pad = smoothstep(34, 24, np.hypot(dx, dy))
+    h = h * (1 - pad) + plane * pad
     return h.astype(np.float32), materials
 
 
@@ -529,9 +540,9 @@ DEBRIS = [
 ]
 
 
-# Act 1's places (sim/Machines.Sim/Story/Act1.cs, metres): the trio's spawns, the pod's hatch, the three cells. The debris
-# keeps clear of them, and of the lane from the spawns to the hatch.
-ACT1_KEEP = [(612, 2542), (596, 2546), (624, 2551), (608, 2521), (705, 2425), (512, 2392), (772, 2548)]
+# Act 1's places (sim/Machines.Sim/Story/Act1.cs, metres): the pod (the trio starts in it), the way out of its door to the
+# north, the three cells. The debris keeps clear of them.
+ACT1_KEEP = [(608, 2508), (608, 2478), (608, 2456), (705, 2425), (512, 2392), (772, 2548)]
 
 
 def debris_field(h, seed=11):
@@ -567,10 +578,7 @@ def debris_field(h, seed=11):
             if name.startswith(("generator", "crate_large")) and rng.random() < 0.5:
                 burning.append((point, ground + height * 0.6))
             done += 1
-    # The pod as it landed, sunk and leaning in the sand: the drop pod of the prologue's bay at two thirds of its size.
-    row, col = int(round(pod[1] / SPACING)), int(round(pod[0] / SPACING))
-    lines.append("ACTIVE pod_drop@landed COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 27 BOUNDARY 9 -9 9 9 -9 9 -9 -9")
-    lines.append(f"AT {pod[0]:.1f} {pod[1]:.1f} {float(h[row, col]) - 5:.2f} 200")
+    # The pod itself is the game's Pod, set on its leaning pad by the story (Act1, Game.StoryAct1).
     if burning:
         lines.append("DUMB fx_fire_4")
         lines += [f"AT {p[0]:.1f} {p[1]:.1f} {z:.1f} 0" for p, z in burning]

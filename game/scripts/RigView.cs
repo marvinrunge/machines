@@ -456,6 +456,13 @@ public partial class RigView : Node3D
     /// <summary>Whether the building has doors that open (see <see cref="AddDoors(IEnumerable{ParmLine})"/>).</summary>
     public bool HasDoors => _doors.Count > 0;
 
+    /// <summary>The doors stood open or shut from the start, without sliding there.</summary>
+    public void DoorsAt(bool open)
+    {
+        DoorsOpen = open;
+        _doorOpening = open ? 1 : 0;
+    }
+
     /// <summary>
     /// The doors of a building's entrance (MachPhysConstruction::setupEntrances): the part called
     /// <paramref name="name"/>, or the halves l<paramref name="name"/> and r<paramref name="name"/>, which slide
