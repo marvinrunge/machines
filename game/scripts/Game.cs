@@ -621,7 +621,8 @@ public partial class Game : Node3D
                 // lasting effect (smoke, fire, gloom), at the height the scenario gives (Effects.MapEffect).
                 var type = section.Types.FirstOrDefault(t => t.Name == placement.TypeName);
                 var ground = At(new Vector2(placement.Position.X, placement.Position.Y), placement.Position.Z);
-                if (Props.Artefact(type, placement, ground) is { } prop)
+                // A prop the scenario sets below the ground there is sunk into it (a wreck, debris half in the sand).
+                if (Props.Artefact(type, placement, ground with { Y = Mathf.Min(ground.Y, placement.Position.Z) }) is { } prop)
                 {
                     root.AddChild(prop);
                     _artefactModels[index] = prop;

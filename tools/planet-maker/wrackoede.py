@@ -517,6 +517,55 @@ def wreck_effects(h, heading):
     return lines
 
 
+# The pieces strewn round the pod (the first night's cover and finds): story props at a size of their own (name@size),
+# their footprint (across, deep) and height in metres, how deep they are sunk, and how many.
+DEBRIS = [
+    ("debris_panel@big", "debris_panel", 12, 9, 1.6, 0.4, 9),
+    ("debris_beam@big", "debris_beam", 22, 3.6, 3.6, 1.2, 7),
+    ("crate_large@big", "crate_large", 6, 4.4, 4, 0.8, 8),
+    ("generator@big", "generator", 9, 9, 6.5, 1.5, 3),
+    ("pipe_run@big", "pipe_run", 11, 5.5, 2.8, 0.6, 5),
+    ("barrel@big", "barrel", 2, 2, 2.8, 0.5, 10),
+]
+
+
+def debris_field(h, seed=11):
+    """The crash's debris round the pod: pieces from 30 to 190 m off it, most towards the north-east (the way the ship
+    came down), none on steep ground or closer than 9 m to another, sunk a little and turned at random; a few of them
+    still burning. Active artefacts: machines go round them, and they stand in the way of sight."""
+    rng = np.random.default_rng(seed)
+    pod = np.array(POD, dtype=float) * PX
+    slope = slope_degrees(h)
+    trail = np.array([TRAIL[1][0] - TRAIL[0][0], TRAIL[0][1] - TRAIL[1][1]], dtype=float)
+    lines, placed, burning = [], [], []
+    for name, _, across, deep, height, sink, count in DEBRIS:
+        half_x, half_y = across / 2, deep / 2
+        lines.append(f"ACTIVE {name} COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT {height:g} BOUNDARY "
+                     f"{half_x:g} {-half_y:g} {half_x:g} {half_y:g} {-half_x:g} {half_y:g} {-half_x:g} {-half_y:g}")
+        done = tries = 0
+        while done < count and tries < 4000:
+            tries += 1
+            # Towards the trail (north-east) twice as often as elsewhere.
+            angle = rng.uniform(0, 2 * np.pi) if rng.random() < 0.45 else math.atan2(-trail[1], trail[0]) + rng.normal(0, 0.55)
+            distance = rng.uniform(30, 190) ** 1.0
+            point = pod + distance * np.array([math.cos(angle), -math.sin(angle)])
+            row, col = int(round(point[1] / SPACING)), int(round(point[0] / SPACING))
+            if not (0 < row < N - 1 and 0 < col < N - 1) or slope[row, col] > 14:
+                continue
+            if any(np.hypot(*(point - q)) < 9 + max(across, deep) / 2 for q in placed):
+                continue
+            placed.append(point)
+            ground = float(h[row, col])
+            lines.append(f"AT {point[0]:.1f} {point[1]:.1f} {ground - sink:.2f} {rng.uniform(0, 360):.0f}")
+            if name.startswith(("generator", "crate_large")) and rng.random() < 0.5:
+                burning.append((point, ground + height * 0.6))
+            done += 1
+    if burning:
+        lines.append("DUMB fx_fire_4")
+        lines += [f"AT {p[0]:.1f} {p[1]:.1f} {z:.1f} 0" for p, z in burning]
+    return lines
+
+
 def scenario(h):
     """A scenario to walk the planet: red with its pod where the plan has it, blue in the crater, ore by the pod."""
     def at(x, y):
@@ -533,6 +582,7 @@ def scenario(h):
     heading = math.degrees(math.atan2(-(CRATER[1] - POD[1]), -(CRATER[0] - POD[0])))
     lines += ["ENDSITES", "", "ARTEFACTS", "DUMB mothership_wreck", f"AT {at(CRATER[0], CRATER[1])} {heading:.1f}"]
     lines += wreck_effects(h, heading)
+    lines += debris_field(h)
     lines += ["ENDARTEFACTS", "", "RACE RED none", f"CAMERA_POS {POD[0] * PX:.0f} {POD[1] * PX + 120:.0f} 80 -90 41 0 ZENITH", "CONSTRUCTIONS",
               f"POD 1 {at(*POD)} 0 T_ION_ORBITAL_CANNON", "MACHINES",
               f"GEO_LOCATOR 1 1 {at(POD[0] + 12, POD[1] - 10)} 45",

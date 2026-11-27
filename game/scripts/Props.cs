@@ -487,6 +487,9 @@ public static class Props
         "gas_main" => "pipe_run",
         // The Kühlschlange's crate walls (GameWorld.UpdateBarricades): crates stacked across the lane (CrateWall).
         "barricade" => "crate_large",
+        // A prop under another name, so a map can set the same prop at several sizes (one artefact type each):
+        // "debris_panel@big" shows debris_panel.
+        _ when type.IndexOf('@') is > 0 and var at => Exists(type[..at]) ? type[..at] : null,
         _ => Exists(type) ? type : null,
     };
 
