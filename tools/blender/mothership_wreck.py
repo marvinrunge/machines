@@ -238,7 +238,7 @@ def spots(obj, target):
                 continue
             chosen.append((f.center.copy(), near))
     godot = lambda v: [round(v.x, 2), round(v.z, 2), round(-v.y, 2)]
-    data = {"smoke": godot(source), "fires": [godot(c) + [16 if near else 10] for c, near in chosen]}
+    data = {"smoke": godot(source), "fires": [godot(c) + [34 if near else 22] for c, near in chosen]}
     path = target.rsplit(".", 1)[0] + ".spots.json"
     with open(path, "w", encoding="utf-8") as out:
         json.dump(data, out, indent=1)

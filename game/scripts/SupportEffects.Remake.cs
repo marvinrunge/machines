@@ -109,29 +109,11 @@ public partial class SupportEffects
         Vector3[] spots = [new(0, 0, 0), new(bounds.Size.X * 0.25f, -0.1f * bounds.Size.Y, bounds.Size.Z * 0.2f), new(-bounds.Size.X * 0.25f, -0.15f * bounds.Size.Y, -bounds.Size.Z * 0.2f)];
         foreach (var spot in spots)
         {
-            var flames = new GpuParticles3D
-            {
-                Amount = 8,
-                Lifetime = 0.8f,
-                LocalCoords = false,
-                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-                DrawPass1 = Effects.Flipbook("flame", tall: true),
-                ProcessMaterial = new ParticleProcessMaterial
-                {
-                    EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere,
-                    EmissionSphereRadius = size * 0.2f,
-                    Direction = Vector3.Up,
-                    Spread = 10,
-                    InitialVelocityMin = 1,
-                    InitialVelocityMax = 2,
-                    Gravity = Vector3.Zero,
-                    ScaleMin = size * 0.6f,
-                    ScaleMax = size * 0.9f,
-                    AnimSpeedMin = 1,
-                    AnimSpeedMax = 1,
-                    ColorRamp = Effects.Ramp(new Color(1.8f, 1.7f, 1.6f, 0.9f), new Color(1.4f, 1.3f, 1.2f, 1), new Color(1, 1, 1, 0)),
-                },
-            };
+            // The filmed fire every fire of the remake burns with (Effects.DamageFire, the cutscene's hull fire).
+            var flames = Effects.DamageFire(size * 0.8f, size * 1.3f);
+            flames.Name = "Flames";
+            flames.Amount = 8;
+            flames.Emitting = true;
             root.AddChild(flames);
             flames.Position = new Vector3(centre.X, bounds.Position.Y + bounds.Size.Y * 0.75f, centre.Z) + spot;
         }
