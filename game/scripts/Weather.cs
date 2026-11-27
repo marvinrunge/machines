@@ -21,7 +21,7 @@ public partial class Weather : Node3D
 
     private static readonly Dictionary<string, Kind> Planets = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["m_desert"] = Kind.Desert, ["desspy"] = Kind.Desert, ["daynight"] = Kind.Desert, ["desert"] = Kind.Desert,
+        ["m_desert"] = Kind.Desert, ["desspy"] = Kind.Desert, ["daynight"] = Kind.Desert, ["desert"] = Kind.Desert, ["wrackoede"] = Kind.Desert,
         ["m_green"] = Kind.Green, ["mgreendn"] = Kind.Green, ["m_dales"] = Kind.Green, ["mdalesdn"] = Kind.Green, ["finger"] = Kind.Green,
         ["hilly"] = Kind.Green, ["talonth8"] = Kind.Green, ["fortmdn"] = Kind.Green, ["fortmult"] = Kind.Green, ["fortsdn"] = Kind.Green,
         ["fortseig"] = Kind.Green, ["seige"] = Kind.Green, ["5o1"] = Kind.Green,

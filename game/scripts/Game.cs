@@ -597,8 +597,8 @@ public partial class Game : Node3D
         if (World.Deck is not null)
             return DeckArtefacts(section);
         var root = new Node3D { Name = "Artefacts" };
-        if (section.ModelsPath is not { } models)
-            return root;
+        // The remake's own maps may have no models file and set the story's props instead (Props: a wreck, ruins ...).
+        var models = section.ModelsPath ?? "";
         Vector3 At(Vector2 position, float z) => new(position.X, HeightField.Current?.At(position.X, position.Y) ?? z, position.Y);
         var placements = section.Placements.Select((placement, index) => (Placement: placement, Index: index)).ToList();
         if (GraphicsSettings.Scenery)
@@ -615,8 +615,17 @@ public partial class Game : Node3D
         }
         foreach (var (placement, index) in placements)
         {
-            if (_assets.ArtefactMesh(models, placement.TypeName) is not { } mesh)
+            if (models.Length == 0 || _assets.ArtefactMesh(models, placement.TypeName) is not { } mesh)
+            {
+                // A story prop of the artefact's name, set on the ground as a deck sets its own (Props.Artefact).
+                var type = section.Types.FirstOrDefault(t => t.Name == placement.TypeName);
+                if (Props.Artefact(type, placement, At(new Vector2(placement.Position.X, placement.Position.Y), placement.Position.Z)) is { } prop)
+                {
+                    root.AddChild(prop);
+                    _artefactModels[index] = prop;
+                }
                 continue;
+            }
             var at = At(new Vector2(placement.Position.X, placement.Position.Y), placement.Position.Z);
             var model = new MeshInstance3D
             {
@@ -1359,6 +1368,15 @@ public partial class Game : Node3D
                     var inward = NVector2.Normalize(door.EntranceInside!.Value - door.EntranceOutside!.Value);
                     walker.Position = door.Door!.Value - inward * before;
                     walker.Facing = MathF.Atan2(inward.Y, inward.X);
+                }
+                // MACHINES_SCREENSHOT_STAND=x,y,towardsX,towardsY sets it down at a point of the planet, facing another:
+                // to look at a place of a map from where it shows best.
+                if (System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_STAND")?.Split(',') is { Length: 4 } stand
+                    && SelectedMachines().FirstOrDefault() is { } stander)
+                {
+                    var at = stand.Select(s => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+                    stander.Position = new NVector2(at[0], at[1]);
+                    stander.Facing = MathF.Atan2(at[3] - at[1], at[2] - at[0]);
                 }
                 EnterFirstPerson();
                 // MACHINES_SCREENSHOT_GOGGLES=1 puts the night vision goggles on.

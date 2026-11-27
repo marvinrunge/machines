@@ -23,7 +23,17 @@ public static class ColourGrade
         [Weather.Kind.Moon] = new(new(-0.008f, 0.0f, 0.016f), Vector3.Zero, 0.9f),
     };
 
-    private static readonly Dictionary<Weather.Kind, Texture3D> Tables = [];
+    /// <summary>
+    /// Planets with a grade of their own. The crash planet of the story (wrackoede) stands in dusty air: its shade is
+    /// lit warm by the sand the air carries rather than blue by a clear sky, its light golden, its colours a little
+    /// faded.
+    /// </summary>
+    private static readonly Dictionary<string, Grade> PlanetGrades = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["wrackoede"] = new(new(0.022f, 0.01f, -0.012f), new(0.035f, 0.016f, -0.035f), 0.9f),
+    };
+
+    private static readonly Dictionary<string, Texture3D> Tables = [];
 
     /// <summary>Size of the table along each colour.</summary>
     private const int Size = 33;
@@ -31,10 +41,16 @@ public static class ColourGrade
     /// <summary>The table for <paramref name="planet"/>, or null where the light stays as it is.</summary>
     public static Texture3D? For(string planet)
     {
-        if (Weather.KindOf(planet) is not { } kind || !Grades.TryGetValue(kind, out var grade))
+        string key;
+        Grade grade;
+        if (PlanetGrades.TryGetValue(planet, out var own))
+            (key, grade) = (planet.ToLowerInvariant(), own);
+        else if (Weather.KindOf(planet) is { } kind && Grades.TryGetValue(kind, out var shared))
+            (key, grade) = (kind.ToString(), shared);
+        else
             return null;
-        if (!Tables.TryGetValue(kind, out var table))
-            Tables[kind] = table = Build(grade);
+        if (!Tables.TryGetValue(key, out var table))
+            Tables[key] = table = Build(grade);
         return table;
     }
 

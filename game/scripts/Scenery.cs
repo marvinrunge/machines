@@ -40,7 +40,7 @@ public static class Scenery
     [
         (["m_green", "mgreendn", "m_dales", "mdalesdn", "finger", "hilly", "talonth8", "fortmdn", "fortmult", "fortsdn", "fortseig", "seige", "5o1"],
             ["rock_moss_set_01_1", "rock_moss_set_01_2", "rock_moss_set_01_3", "rock_moss_set_01_4", "rock_moss_set_01_5", "rock_moss_set_01_6"]),
-        (["m_desert", "daynight", "desspy", "dogbar", "multidog", "commsat", "gracko", "mgrack"],
+        (["m_desert", "daynight", "desspy", "wrackoede", "dogbar", "multidog", "commsat", "gracko", "mgrack"],
             ["namaqualand_boulder_05_1", "namaqualand_boulder_05_2", "namaqualand_boulder_02", "stone_01"]),
         (["m_moon", "mmoony", "1o1", "1o2", "1o3", "seekndes", "ice", "icedn", "micey", "miceydn", "resfac"],
             ["moon_rock_01", "moon_rock_03", "moon_rock_05"]),
@@ -147,7 +147,7 @@ public static class Scenery
     {
         var list = new List<(Model, float, float)>();
         var green = StoneKinds[0].Planets.Contains(planet, StringComparer.OrdinalIgnoreCase);
-        var desert = planet.ToLowerInvariant() is "m_desert" or "daynight" or "desspy";
+        var desert = planet.ToLowerInvariant() is "m_desert" or "daynight" or "desspy" or "wrackoede";
         if (green && Load("bush_green") is { } bush)
             list.Add((bush, 0.008f, 0));
         if (desert && Load("bush_dry") is { } dry)

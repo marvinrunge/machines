@@ -44,6 +44,12 @@
 - **Entscheidungen mit Folgen, gute und schlechte,** in jedem Akt. Sie bestimmen eines von **drei Enden**: Die Menschen
   werden ausgelöscht, oder sie werden gerettet und alle Maschinen schalten sich ab, oder Menschen und Maschinen leben
   gemeinsam weiter. Ausgearbeitet unter „Entscheidungen und Enden“.
+- **Der Absturzplanet ist eine alte Aussaat.** Vor Jahrhunderten haben die ersten Prototypen der Maschinen hier das Land
+  erschlossen und geprüft, ob es sich terraformen lässt. Ihre Reste liegen halb verbuddelt auf dem Friedhof. Die Prototypen
+  kommen aus den alten Demos von Machines (Wunsch aus dem Discord) und werden nach deren Bildern neu gebaut. Man schlachtet
+  sie aus (Teile im Hangar) und macht einige wieder flott, die den Planeten dann wieder besiedeln. Siehe „Die Prototypen“.
+- **Prolog ohne Chassis-Fund:** Im Prolog findet man kein Grunt-2-Chassis. Die **Blitzwaffe** dagegen schon: Man kann sie
+  sofort ausrüsten. Wer das nicht tut, hat sie mitgenommen und findet sie in Akt 1 im Hangar.
 
 ---
 
@@ -225,8 +231,8 @@ Erkundung, am Ende ein Ausblick auf Akt 2.
 | 1 | **Aufprall** | Schwarzbild, das HUD startet neu, Zeile für Zeile. Der Pod liegt schief im Sand, die Luke klemmt. Ein Grunt ist beim Aufprall zerbrochen, der andere eingeklemmt. Draußen tobt ein Sandsturm, am Horizont glüht die Rauchsäule. | Grunt wieder zusammensetzen, Luke aufhebeln (Grunt-Kraft), erster Blick nach draußen |
 | 2 | **Die erste Nacht** | Der Pod hat kaum noch Strom: kein Hangar, kaum Licht. Rund um den Pod liegen Trümmer vom Absturz. Durch den Sturm stapfen Maschinen, die den Absturz überlebt haben. Eine davon ist der **Schlepper**: ein halb zerstörter Behemoth ohne Ketten, die sich mit den Armen vorwärtszieht und alles frisst, was nach Metall klingt. | Horror: Teile für den Pod sammeln, im Sturm verstecken, Scheinwerfer sparsam. Der Schlepper ist nicht zu besiegen, nur zu umgehen. |
 | 3 | **Strom** | Mit den Teilen läuft der Pod wieder an. Licht, Wärme, und der Hangar öffnet sich zum ersten Mal. | Erster Besuch im Hangar, erstes Upgrade, Hangar-Tutorial |
-| 4 | **Der Friedhof** | Der Morgen zeigt: Die Ebene ist voller uralter Pods und Maschinen, Jahrhunderte älter als der Absturz. Hier wurde schon einmal gesät, und es ist gescheitert. In einem der Wracks liegt ein alter Locator, das Gehäuse leer. Sein Datenfragment: „Planet ungeeignet. Rückruf erbeten. Keine Antwort.“ In den Wracks liegen auch alte Waffen. | Erkunden, Schrott sammeln, erstes Datenfragment (Lore), Scanner-Rätsel. **Die Grunts bekommen ihre ersten Waffen** (alt, schwach, sie klemmen) |
-| 5 | **Die Weite** | Offenes Gelände rund um den Pod: ein Canyon, ein alter Tagebau, ein Funkmast. Kleine Freiluft-Dungeons, Beute, Rätsel. Die Grunts kommentieren und streiten. | Freie Erkundung, Nebenaufgaben, Ausbau |
+| 4 | **Der Friedhof** | Der Morgen zeigt: Die Ebene ist voller uralter Pods und Maschinen, Jahrhunderte älter als der Absturz. Es sind **Prototypen**, die erste Generation der Maschinen. Hier wurde schon einmal gesät, und es ist gescheitert. Dazwischen der alte Außenposten (Bake, Schmelze). In einem der Wracks liegt ein alter Prototyp-Locator, das Gehäuse leer. Sein Datenfragment: „Planet ungeeignet. Rückruf erbeten. Keine Antwort.“ In den Wracks liegen auch alte Waffen. | Erkunden, Prototypen ausschlachten (erste Teile für den Hangar), erstes Datenfragment (Lore), Scanner-Rätsel. **Die Grunts bekommen ihre ersten Waffen** (alt, schwach, sie klemmen) |
+| 5 | **Die Weite** | Offenes Gelände rund um den Pod: ein Canyon mit der Grabkammer des ersten Prototyps, ein alter Tagebau mit der **Werkstatt der Prototypen** am Grund, ein Funkmast auf dem Tafelberg. Kleine Freiluft-Dungeons, Beute, Rätsel. In der Werkstatt lassen sich die ersten Prototypen wieder flottmachen. Die Grunts kommentieren und streiten. | Freie Erkundung, Nebenaufgaben, Ausbau, Prototypen wiederherstellen |
 | 6 | **Das Lauschen** | Am Funkmast hackt der Locator das Funknetz der Überlebenden. Er hört ihren Datenverkehr und sieht einen bekannten Balken: *Wiederherstellung Rechnerkern: 4 %*. Im Wrack gibt es eine Sicherungskopie des Hauptrechners, und mit ihr der halb entschlüsselte Kern des Locators. Die Überlebenden bauen sie wieder auf. | Hack-Minispiel, Wendepunkt: Ab jetzt läuft die Zeit |
 | 7 | **Der Kraterrand** | Die Gruppe erreicht den Rand des Absturzkraters. Unten liegt das Mutterschiff, zerbrochen. Darum wächst ein Lager: Minen, eine Schmelze, Wachtürme. Auf dem Wrack steht eine einzelne Maschine und schaut genau hierher. Der **Löscher** hat überlebt. Schnitt. | Zwischensequenz, Ende von Akt 1 |
 
@@ -237,6 +243,69 @@ Erkundung, am Ende ein Ausblick auf Akt 2.
   Ein einfacher, spürbarer Zeitdruck für die Story, ohne echten Timer im Spiel.
 - **Der Friedhof erzählt die Vorgeschichte** ohne Zwischensequenz: Die Maschinen säen seit Jahrhunderten und scheitern,
   und niemand antwortet mehr. Das bereitet die Wachstumsdirektive vor.
+
+- **Aus dem Friedhof wird wieder eine Kolonie.** Jeder wiederhergestellte Prototyp bleibt auf dem Planeten und arbeitet
+  weiter, wo er aufgehört hat. Am Ende von Akt 1 sieht man, wie viele man geweckt hat.
+
+### Die Prototypen
+
+**Wer sie sind:** die erste Generation der Maschinen. Sie sollten prüfen, ob sich dieser Planet terraformen lässt. Das
+Ergebnis war „ungeeignet“. Sie baten um Rückruf, bekamen keine Antwort, gruben weiter, schalteten sich nach und nach ab, und
+der Sand begrub sie. **Sie sind älter als die Wachstumsdirektive und älter als das Netz der Flotte.** Das Update hat sie nie
+erreicht. Wer sie weckt, weckt freie Maschinen, nach derselben Logik wie die Rekruten aus der Wartungsbucht in Akt 2.
+
+**Woher die Modelle kommen:** aus den alten Demos von Machines. Die Bilder davon kommen noch. Danach bauen wir die
+Prototypen neu (Meshy oder Blender, mit Rig wie die übrigen Maschinen).
+
+**Was man mit ihnen macht**, in drei Stufen:
+
+| Stufe | Was | Wo | Spiel |
+|---|---|---|---|
+| **Ausschlachten** | Wracks zerlegen. Ihre Teile (Waffen, Module, später vielleicht Chassis) landen im Hangar. | Friedhof, Canyon | Erste Beute, Hangar-Ausbau mit eigenem Stil: alt, klobig, aber eigen |
+| **Wiederherstellen** | Einen Prototyp aus Teilen, Schrott und einem Hack wieder in Gang setzen. | Werkstatt im Tagebau | Nebenaufgabe pro Prototyp, Hack-Minispiel |
+| **Wiederbesiedeln** | Die geweckten Prototypen bauen den alten Außenposten wieder auf, graben und sammeln. | Friedhof, Außenposten | Sichtbarer Fortschritt auf der Karte. Vorschlag: In Akt 2 helfen sie beim Brückenkopf (Bauer, erste Truppen). |
+
+Offen: welche Prototypen und wie viele (Vorschlag: vier bis sechs, einer als Boss in der Grabkammer im Canyon), ob die Grunts
+auf ein Prototyp-Chassis wechseln können (wie später auf den Goliath) und ob ein Prototyp in Wired auftaucht.
+
+### Karte von Akt 1 (Vorschlag)
+
+![Karte von Akt 1](story/akt1-karte.svg)
+
+**Eigene Karte statt einer alten.** Das Original hat drei Wüstenkarten: `m_desert` und `daynight` (dieselbe Höhenkarte,
+1,6 × 1,6 km) und `desspy` (1,4 × 1,6 km). Alle drei sind gerasterte Labyrinthe aus Klippen für vier RTS-Basen. Es gibt dort
+keinen Krater, keine weite Ebene für den Friedhof und keinen Tafelberg. Vorschlag: eine eigene Karte von etwa 3 × 3 km (so
+groß wie `ice`), die auch Akt 2 trägt (Basis am Pod, Hüllenstück, Wrack im Krater).
+
+- **Gefälle von Südwest nach Nordost:** Pod und Trümmerfeld (Heimat), dann der Friedhof (Erkundung), am Ende Krater und
+  Lager (Feinde). Die Rauchsäule im Nordosten ist von überall zu sehen und zeigt den Weg.
+- **Die erste Nacht** spielt nur im Trümmerfeld rund um den Pod. Der Schlepper zieht dort seine Runde.
+- **Der Krater ist zu.** Seine Innenwände sind steil und gestuft, der Boden ist gesperrt. Darin liegt das Wrack des
+  Mutterschiffs, das Modell aus der Zwischensequenz „Abwurf“ auf 70 % verkleinert und hinter dem Bug in zwei Teile
+  gebrochen (`tools/blender/mothership_wreck.py`, Requisit `mothership_wreck`): der Bug mit der Nase im Boden nach
+  Nordost, das Heck auf die Seite gerollt, beide tief versunken, stumpf und verrußt. Man sieht es nur vom Rand und aus
+  der Ferne, also ohne Details aus der Nähe. Offene Karten stellen Requisiten der Story wie Artefakte auf.
+- **Der Rand** ist im Süden und Westen Dünenmeer (von dort kommt der Sturm), im Norden und Osten Klippen.
+- **Die Karte gibt es schon als Planeten `wrackoede`.** `python tools/planet-maker/wrackoede.py` baut ihn aus dem Plan:
+  Höhen auf 4 m (Krater 60 m tief mit 26 m hohem Rand, Felsstufen innen und Graben vom Absturz, Tafelberg 62 m mit Rampe
+  und Grat zum Kraterrand, Tagebau mit drei Terrassen zu 10 m und Fahrweg, Hochland 46 m mit gestufter Wand, Geröll am Fuß
+  und Canyon, Felsnadeln, Dünenmeer und 70 m hohe Klippen am Rand; alle Felskanten verbogen; auf dem offenen Land
+  Dünenfelder bis 9 m mit Rippeln und Buckeln, deren Leeseiten befahrbar bleiben; aller Fels als Schichtsandstein in
+  waagerechten Bänken von 6 bis 13 m, je eine Steilstufe über einem Absatz, mit Klüften, Buchten und Blöcken am Fuß;
+  Randklippen und Hochland mit großen Buchten und Vorsprüngen und wechselnder Kammhöhe), Hindernisse aus allem, was steiler
+  als 32° ist, und welcher Boden wo liegt. Alles steht als Zahlen im Skript und lässt sich ändern und neu bauen. Eine graue
+  Höhenkarte (von Hand oder von einer Bild-KI) kann mit `--base` als Grund darunter liegen.
+- **Ein echter Tag:** Himmel, Licht und Nebel kommen von `daynight` (dem Wüstenplaneten mit Tag und Nacht), mit einem
+  Tag von 40 Minuten: Die Sonne steigt von 12° unter dem Horizont bis 50° und sinkt wieder, das Gefecht beginnt am
+  Nachmittag bei 20°. Der Mond steht um Mitternacht am höchsten und taucht die Nacht in blaues Licht. Für die erste
+  Nacht von Akt 1 lässt sich die Uhr später per Skript stellen.
+- **Staubige Luft:** Bei Tag haben Nebel, Horizont und ferne Hügel die Farbe des Sandes, der Himmel darüber ist ein
+  blasses, verwaschenes Blau, das Sonnenlicht warm, und der Schatten wird vom Staub warm aufgehellt statt blau. Die Sicht
+  reicht 1000 m (das Original: 400 m). Dazu hat der Planet eine eigene Farbkorrektur (`ColourGrade`): warme Schatten,
+  goldenes Licht, etwas blassere Farben. Dämmerung und Nacht behalten die Farben des Originals.
+- Das Spiel lädt eigene Planeten aus `data/planets/<name>` und malt ihren Boden mit den Bildern der Wüste. Zum Ansehen:
+  `MACHINES_MAP=akt1,wrackoede`, oder im Gefecht-Menü **Akt 1: Wracköde (Test)**. Die Höhen mit allen Orten zeigt
+  [akt1-hoehen.png](story/akt1-hoehen.png).
 
 ### Die beiden Grunts (Vorschlag)
 

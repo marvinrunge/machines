@@ -9,10 +9,11 @@ namespace Machines.Game;
 /// game (<c>classic/models</c>, see tools/classic-export) and loads textures straight from that copy; falls
 /// back to simple race-coloured shapes when they are missing.
 /// </summary>
-public sealed class ClassicAssets
+public sealed partial class ClassicAssets
 {
     private readonly string? _modelFolder;
     private readonly string? _planetFolder;
+    private readonly string _ownPlanetFolder;
     private readonly string? _gameFolder;
     private readonly Dictionary<string, Lazy<Mesh?>> _meshes = [];
     private readonly Dictionary<string, Lazy<Material>> _materials = [];
@@ -41,6 +42,7 @@ public sealed class ClassicAssets
         _modelFolder = Directory.Exists(models) ? models : null;
         var planets = Path.Combine(repositoryFolder, "classic", "planets");
         _planetFolder = Directory.Exists(planets) ? planets : null;
+        _ownPlanetFolder = Path.Combine(repositoryFolder, "data", "planets");
         var gamePath = Path.Combine(repositoryFolder, "classic", "game_path.txt");
         if (File.Exists(gamePath))
         {
@@ -322,12 +324,13 @@ public sealed class ClassicAssets
 
     /// <summary>
     /// The planet's original terrain tiles (<c>classic/planets/&lt;planet&gt;/terrain.json</c>, see
-    /// tools/classic-export), or null when they have not been exported.
+    /// tools/classic-export), or null when they have not been exported. One of the remake's own planets with heights
+    /// of its own has its ground built from them (<see cref="OwnTerrain"/>).
     /// </summary>
     public Mesh? PlanetTerrain(string planet)
     {
         var path = _planetFolder is null ? null : Path.Combine(_planetFolder, planet, "terrain.json");
-        return path is not null && File.Exists(path) ? MeshFromJson(path) : null;
+        return path is not null && File.Exists(path) ? MeshFromJson(path) : OwnTerrain(planet);
     }
 
     /// <summary>
@@ -336,7 +339,7 @@ public sealed class ClassicAssets
     /// </summary>
     public SkySprite? PlanetSky(string planet, string satellite)
     {
-        var path = _planetFolder is null ? null : Path.Combine(_planetFolder, planet, "sky", satellite + ".json");
+        var path = _planetFolder is null ? null : Path.Combine(_planetFolder, SkyPlanet(planet), "sky", satellite + ".json");
         if (path is null || !File.Exists(path))
             return null;
         using var document = JsonDocument.Parse(File.ReadAllBytes(path));
@@ -355,7 +358,7 @@ public sealed class ClassicAssets
     /// </summary>
     public (Mesh Mesh, Texture2D Texture, float Radius)? PlanetSkyDome(string planet)
     {
-        var path = _planetFolder is null ? null : Path.Combine(_planetFolder, planet, "sky", "sky.json");
+        var path = _planetFolder is null ? null : Path.Combine(_planetFolder, SkyPlanet(planet), "sky", "sky.json");
         if (path is null || !File.Exists(path))
             return null;
         // The day-and-night planets' sky is a box, and its untextured lid and floor were drawn with it: fitted to the
@@ -377,7 +380,7 @@ public sealed class ClassicAssets
     /// <summary>The planet's skyline (EnvSkyline), a ring of hills round the camera before the sky, and how far out it lies; null where it has none.</summary>
     public (Mesh Mesh, float Radius)? PlanetSkyline(string planet)
     {
-        var path = _planetFolder is null ? null : Path.Combine(_planetFolder, planet, "sky", "skyline.json");
+        var path = _planetFolder is null ? null : Path.Combine(_planetFolder, SkyPlanet(planet), "sky", "skyline.json");
         if (path is null || !File.Exists(path))
             return null;
         using var document = JsonDocument.Parse(File.ReadAllBytes(path));
@@ -450,10 +453,15 @@ public sealed class ClassicAssets
 
     private readonly Dictionary<string, Lazy<Mesh?>> _plates = [];
 
-    /// <summary>The terrain heights the original engine reported for the planet (<c>heights.bin</c>), if exported.</summary>
+    /// <summary>
+    /// The terrain heights the original engine reported for the planet (<c>heights.bin</c>), if exported; one of the
+    /// remake's own planets may bring its own.
+    /// </summary>
     public byte[]? PlanetHeights(string planet)
     {
         var path = _planetFolder is null ? null : Path.Combine(_planetFolder, planet, "heights.bin");
+        if (path is null || !File.Exists(path))
+            path = OwnPlanet(planet) is { } own ? Path.Combine(own, "heights.bin") : null;
         return path is not null && File.Exists(path) ? File.ReadAllBytes(path) : null;
     }
 
