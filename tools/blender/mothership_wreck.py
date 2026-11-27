@@ -80,6 +80,30 @@ def charred_material():
     return material
 
 
+def inside(obj):
+    """Lines the hull with its own faces turned inward, sooty dark: props are drawn from the front only, so through the
+    break (whose cut the ship's mesh, not being closed, will not always let be filled) one looked into the hull and out
+    through its far side. Now the inside of the far wall shows, charred."""
+    material = bpy.data.materials.new("wreck_inside")
+    material.use_nodes = True
+    bsdf = material.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = (0.03, 0.026, 0.024, 1)
+    bsdf.inputs["Roughness"].default_value = 0.95
+    bsdf.inputs["Metallic"].default_value = 0.0
+    obj.data.materials.append(material)
+    index = len(obj.data.materials) - 1
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    lining = bmesh.ops.duplicate(bm, geom=bm.faces[:])["geom"]
+    faces = [f for f in lining if isinstance(f, bmesh.types.BMFace)]
+    bmesh.ops.reverse_faces(bm, faces=faces)
+    for face in faces:
+        face.material_index = index
+    bm.normal_update()
+    bm.to_mesh(obj.data)
+    bm.free()
+
+
 def piece(ship, name, keep_bow, cut):
     """A copy of the ship cut at x = cut (keeping the bow's side or the stern's), its broken edge ragged and closed."""
     obj = ship.copy()
@@ -152,6 +176,7 @@ def main():
     bpy.ops.object.join()
     wreck = bpy.context.view_layer.objects.active
     wreck.name = "mothership_wreck"
+    inside(wreck)
     xs = [v.co.x for v in wreck.data.vertices]
     ys = [v.co.y for v in wreck.data.vertices]
     zs = [v.co.z for v in wreck.data.vertices]
