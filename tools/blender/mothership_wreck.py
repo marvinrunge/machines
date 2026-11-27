@@ -19,7 +19,8 @@ from mathutils import Matrix, Vector, noise
 
 SCALE = 0.7          # 1200 m would not fit the 970 m crater; from afar nobody measures it
 CUT = -50.0          # where the hull broke, metres along the ship before scaling (nose at -600)
-RAGGED = 9.0         # how far the broken edge wanders along the ship, metres
+RAGGED = 2.5         # how far the broken edge wanders along the ship, metres (the break's wall stands upright)
+CELL = 1.5           # the grid the break's wall is drawn on, metres
 GAP = 18.0           # between the two pieces, metres
 
 # Each piece: where its middle lies along the wreck (x, y), its turn about the vertical (degrees), its pitch (nose down
@@ -104,6 +105,62 @@ def inside(obj):
     bm.free()
 
 
+def cross_section(segments):
+    """The inside of the hull's cut as rectangles (y0, z0, y1, z1): the cut's edges drawn into a grid, thickened so small
+    gaps in the outline close (the ship's mesh is not closed), the grid filled from outside; what the fill did not
+    reach is the section. Rectangles are runs of cells along each row."""
+    import numpy as np
+    points = np.array([p for segment in segments for p in segment])
+    low = points.min(axis=0) - 4 * CELL
+    high = points.max(axis=0) + 4 * CELL
+    size = np.ceil((high - low) / CELL).astype(int) + 1
+    wall = np.zeros((size[1], size[0]), dtype=bool)
+    for (a, b) in segments:
+        a, b = np.array(a), np.array(b)
+        steps = max(2, int(np.linalg.norm(b - a) / (CELL * 0.3)) + 1)
+        for t in np.linspace(0, 1, steps):
+            y, z = ((a + (b - a) * t) - low) / CELL
+            wall[int(z), int(y)] = True
+    for _ in range(2):
+        grown = wall.copy()
+        grown[1:, :] |= wall[:-1, :]
+        grown[:-1, :] |= wall[1:, :]
+        grown[:, 1:] |= wall[:, :-1]
+        grown[:, :-1] |= wall[:, 1:]
+        wall = grown
+    outside = np.zeros_like(wall)
+    stack = [(0, 0)]
+    outside[0, 0] = True
+    while stack:
+        r, c = stack.pop()
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < wall.shape[0] and 0 <= nc < wall.shape[1] and not outside[nr, nc] and not wall[nr, nc]:
+                outside[nr, nc] = True
+                stack.append((nr, nc))
+    inside = ~outside
+    # The thickened outline reaches past the hull: shrink back by the thickening, so the wall stays within the hull.
+    for _ in range(2):
+        shrunk = inside.copy()
+        shrunk[1:, :] &= inside[:-1, :]
+        shrunk[:-1, :] &= inside[1:, :]
+        shrunk[:, 1:] &= inside[:, :-1]
+        shrunk[:, :-1] &= inside[:, 1:]
+        inside = shrunk
+    rects = []
+    for r in range(inside.shape[0]):
+        c = 0
+        while c < inside.shape[1]:
+            if inside[r, c]:
+                start = c
+                while c < inside.shape[1] and inside[r, c]:
+                    c += 1
+                rects.append((low[0] + start * CELL, low[1] + r * CELL, low[0] + c * CELL, low[1] + (r + 1) * CELL))
+            else:
+                c += 1
+    return rects
+
+
 def piece(ship, name, keep_bow, cut):
     """A copy of the ship cut at x = cut (keeping the bow's side or the stern's), its broken edge ragged and closed."""
     obj = ship.copy()
@@ -117,22 +174,25 @@ def piece(ship, name, keep_bow, cut):
     normal = Vector((1, 0, 0)) if keep_bow else Vector((-1, 0, 0))
     result = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=Vector((cut, 0, 0)), plane_no=normal, clear_outer=True)
     cut_edges = [e for e in result["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
-    # Close the opening: the hull is open at the cut, and props are drawn from the front only.
-    filled = bmesh.ops.holes_fill(bm, edges=cut_edges, sides=0)
-    charred = len(obj.data.materials)
-    obj.data.materials.append(charred_material())
-    cap_faces = filled["faces"]
-    for face in cap_faces:
-        face.material_index = charred
-    bmesh.ops.triangulate(bm, faces=cap_faces)
-    # Ragged: every point near the cut moves along the ship by noise, the cap's own points the most.
-    cap_verts = {v for f in bm.faces if f.material_index == charred for v in f.verts}
+    # Ragged a little: the hull's points near the cut move along the ship by noise, so the edge is torn, not sawn.
     for v in bm.verts:
         near = abs(v.co.x - cut)
-        if near < RAGGED * 2 or v in cap_verts:
-            weight = 1.0 if v in cap_verts else max(0.0, 1 - near / (RAGGED * 2))
+        if near < RAGGED * 2:
+            weight = max(0.0, 1 - near / (RAGGED * 2))
             wobble = noise.noise(v.co * 0.035) * RAGGED + noise.noise(v.co * 0.11 + Vector((7, 3, 1))) * RAGGED * 0.4
             v.co.x += wobble * weight * (1 if keep_bow else -1)
+    # Closed by an upright wall in the cut's plane, charred, the shape of the hull's cross-section there.
+    charred = len(obj.data.materials)
+    obj.data.materials.append(charred_material())
+    segments = [((e.verts[0].co.y, e.verts[0].co.z), (e.verts[1].co.y, e.verts[1].co.z)) for e in cut_edges]
+    outward = 1 if keep_bow else -1
+    for (y0, z0, y1, z1) in cross_section(segments):
+        corners = [(y0, z0), (y1, z0), (y1, z1), (y0, z1)]
+        if outward < 0:
+            corners.reverse()
+        verts = [bm.verts.new((cut, y, z)) for y, z in corners]
+        face = bm.faces.new(verts)
+        face.material_index = charred
     bm.normal_update()
     bm.to_mesh(obj.data)
     bm.free()
