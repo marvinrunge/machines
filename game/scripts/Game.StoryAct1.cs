@@ -94,6 +94,10 @@ public partial class Game
         var lean = new Basis(new Quaternion(Vector3.Up, up));
         pod.Transform = new Transform3D(lean * new Basis(Vector3.Up, -Mathf.DegToRad(Act1.PodFacing)), at);
         AddChild(pod);
+        if (PodFloor() is { } floor)
+            pod.AddChild(floor);
+        GetNodeOrNull<GroundScatter>("Terrain/GroundScatter")?.ClearUnder(new Vector2(Act1.Pod.X - 15, Act1.Pod.Y - 15),
+            new Vector2(Act1.Pod.X + 15, Act1.Pod.Y + 15));
         // Lamps in the pod's own frame (its door is +x): two under its roof, one over the door outside.
         foreach (var (spot, range) in new[] { (new Vector3(-4, 7, -5), 16f), (new Vector3(-4, 7, 6), 16f), (new Vector3(17, 9, 0), 14f) })
         {
@@ -108,6 +112,110 @@ public partial class Game
         GD.Print($"act 1: pod at {at}, leaning {Mathf.RadToDeg(up.AngleTo(Vector3.Up)):0.0} degrees");
         return pod;
     }
+
+    /// <summary>
+    /// The pod's own floor in place of the sand its pad runs through: the prologue's deck plating (kit_floor's material, a
+    /// plate every 2 m as on the mothership) over the inside of the shell, and black-amber bands across its door and the
+    /// open arch at its back. In the pod's frame (its door +x), so it leans with the pod and its pad and hides with it; it
+    /// reaches into the shell's walls (the pod-1-fortress shell is about 2 m thick at the ground, its inner face some 11.5 to
+    /// 12.5 m from the middle) and no further, so none of it shows outside but in those openings. The ground's stones are
+    /// cleared from under it (GroundScatter.ClearUnder), as a building clears them.
+    /// </summary>
+    private static Node3D? PodFloor()
+    {
+        if (Props.Get("kit_floor") is not { } kit || kit.Mesh.SurfaceGetMaterial(0) is not Material plating)
+            return null;
+        var floor = new Node3D { Name = "PodFloor" };
+        floor.AddChild(new MeshInstance3D
+        {
+            Name = "Plating",
+            Mesh = FlatMesh(RoundedRect(PodFloorMin, PodFloorMax, 5f), DeckLayout.Module, plating),
+            Position = Vector3.Up * PodFloorLift,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        });
+        foreach (var band in PodThresholds)
+            floor.AddChild(new MeshInstance3D
+            {
+                Name = "Threshold",
+                Mesh = FlatMesh([band.Position, new Vector2(band.End.X, band.Position.Y), band.End, new Vector2(band.Position.X, band.End.Y)],
+                    1f, new ShaderMaterial { Shader = ThresholdShader.Value }),
+                Position = Vector3.Up * (PodFloorLift + 0.01f),
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            });
+        return floor;
+    }
+
+    /// <summary>The floor's extent in the pod's frame (x, z; its door +x), halfway into the shell's walls.</summary>
+    private static readonly Vector2 PodFloorMin = new(-13.6f, -12.4f), PodFloorMax = new(12.2f, 13f);
+
+    /// <summary>
+    /// The bands across the shell's two openings at the ground, from inside out to its outer face: the doorway (under the
+    /// door's leaves) and the open arch at its back.
+    /// </summary>
+    private static readonly Rect2[] PodThresholds =
+        [new(10.4f, -3.3f, 2.9f, 7.4f), new(-15.3f, -3.2f, 2.7f, 7f)];
+
+    /// <summary>How high the floor lies over the pad (metres): enough that no sand flickers through, too little to see the machines float.</summary>
+    private const float PodFloorLift = 0.04f;
+
+    /// <summary>A rectangle with its corners rounded by <paramref name="radius"/>, its points going round from +x towards +z.</summary>
+    private static List<Vector2> RoundedRect(Vector2 min, Vector2 max, float radius)
+    {
+        var points = new List<Vector2>();
+        foreach (var (corner, from) in new[]
+                 {
+                     (new Vector2(max.X - radius, max.Y - radius), 0f), (new Vector2(min.X + radius, max.Y - radius), 90f),
+                     (new Vector2(min.X + radius, min.Y + radius), 180f), (new Vector2(max.X - radius, min.Y + radius), 270f),
+                 })
+            for (var step = 0; step <= 8; step++)
+            {
+                var angle = Mathf.DegToRad(from + step * 90f / 8);
+                points.Add(corner + radius * new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)));
+            }
+        return points;
+    }
+
+    /// <summary>
+    /// A flat convex polygon (x, z) at y 0 facing up (its points going round from +x towards +z), a fan from its middle, its UVs one per <paramref name="tile"/> metres
+    /// with tangents for the material's normal map.
+    /// </summary>
+    private static ArrayMesh FlatMesh(List<Vector2> outline, float tile, Material material)
+    {
+        var middle = outline.Aggregate(Vector2.Zero, (sum, p) => sum + p) / outline.Count;
+        var tool = new SurfaceTool();
+        tool.Begin(Mesh.PrimitiveType.Triangles);
+        void Point(Vector2 p)
+        {
+            tool.SetNormal(Vector3.Up);
+            tool.SetUV(p / tile);
+            tool.AddVertex(new Vector3(p.X, 0, p.Y));
+        }
+        for (var i = 0; i < outline.Count; i++)
+        {
+            Point(middle);
+            Point(outline[i]);
+            Point(outline[(i + 1) % outline.Count]);
+        }
+        tool.GenerateTangents();
+        tool.SetMaterial(material);
+        return tool.Commit();
+    }
+
+    /// <summary>The doorway's band: diagonal black and amber stripes as along the prologue's lanes (DeckView.Escape), UV in metres.</summary>
+    private static readonly Lazy<Shader> ThresholdShader = new(() => new Shader
+    {
+        Code = """
+            shader_type spatial;
+            render_mode shadows_disabled;
+            void fragment() {
+                float s = step(0.5, fract((UV.x + UV.y) / 0.9));
+                vec3 amber = vec3(0.95, 0.6, 0.08);
+                ALBEDO = mix(vec3(0.03), amber, s);
+                EMISSION = amber * s * 0.12;
+                ROUGHNESS = 0.8;
+            }
+            """,
+    });
 
     // The landing (data/planets/wrackoede/landung.cut): asked for by the act's first beat, played once the match shows; while
     // it plays the pod it brings down and the trio inside are not yet there; it ends black, and the trio comes to out of it.

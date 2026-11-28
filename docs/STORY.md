@@ -248,6 +248,8 @@ Energiezellen liegen in den Trümmern (`StoryField`: Benutzen halten, 3 s); jede
 den **Schlepper** an, einen Behemoth 5 ohne Waffen, blind, der nach Gehör sucht und den nichts aufhält. Erwischt er einen
 Grunt, liegt der am Boden; erwischt er den Locator, beginnt die Nacht am Checkpoint neu. Die Zellen kommen hinten in den
 Pod: Der Strom ist zurück, das Licht flackert an, die Tür fährt zu und wieder auf, und der Teil ist geschafft. Der Pod ist der neuere HD-Pod des Spielers (Crimson Spike Fortress vom 23.11.) mit den Türflügeln des Originals.
+Drinnen liegt kein Sand mehr, sondern ein Stahlboden wie auf dem Deck des Mutterschiffs, mit schwarz-gelben Warnstreifen
+an der Tür und am offenen Bogen hinten.
 Noch offen: Stimmen, eigene Musik, der
 Hangar (Szene 3), ein eigenes Modell für den Schlepper ohne Ketten.
 
