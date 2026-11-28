@@ -77,6 +77,9 @@ RIM_RIDGE = ((850, 485), (795, 418))                     # from the mesa's top d
 PIT = (690, 790, 120, 90)                                # the old open-pit mine: centre, radii
 PIT_RAMP = ((588, 728), (676, 790))
 HULL = (615, 607)
+# Act 2's torn-off hull section (sim/Machines.Sim/Story/Act2.Hull.cs) lies here, its outer walls in metres (west, north, east,
+# south), on the nav grid's 4 m lines; its break faces west. The ground under it and round it lies level (make, below).
+HULL_BOX = (1844.0, 1828.0, 1900.0, 1860.0)
 BLUE = (860, 845)                                        # the test scenario's other side, on the plain in the south-east
 KNOLLS = [(140, 585, 18, 16), (525, 455, 13, 12), (470, 905, 20, 14), (905, 760, 16, 20), (560, 330, 20, 22),
           (380, 700, 11, 9), (120, 470, 15, 12)]
@@ -377,6 +380,14 @@ def make(base_picture=None, base_metres=30.0, seed=7):
     plane = float(h[row, col]) - dx * math.tan(math.radians(POD_ROLL)) + dy * math.tan(math.radians(POD_PITCH))
     pad = smoothstep(34, 24, np.hypot(dx, dy))
     h = h * (1 - pad) + plane * pad
+
+    # Act 2's hull section: the ground under it level at its own mean, so the bay's floor is the ground (the view lays its
+    # plating on it), blending into the sand within 14 m of its walls.
+    x0, y0, x1, y1 = HULL_BOX
+    beyond = np.maximum(np.maximum(x0 - x_m, x_m - x1), np.maximum(y0 - y_m, y_m - y1))
+    level = float(h[beyond <= 0].mean())
+    pad = smoothstep(14, 4, beyond)
+    h = h * (1 - pad) + level * pad
     return h.astype(np.float32), materials
 
 

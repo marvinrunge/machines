@@ -4296,12 +4296,12 @@ TILE lod\ariz00.lod
 
 // Tile(22,22)
 ROTATION 0
-HEIGHT 2.576
+HEIGHT 2.569
 TILE lod\ariz00.lod
 
 // Tile(23,22)
 ROTATION 0
-HEIGHT 2.021
+HEIGHT 1.972
 TILE lod\ariz00.lod
 
 // Tile(24,22)
@@ -4486,12 +4486,12 @@ TILE lod\ariz00.lod
 
 // Tile(22,23)
 ROTATION 0
-HEIGHT 3.352
+HEIGHT 3.353
 TILE lod\ariz00.lod
 
 // Tile(23,23)
 ROTATION 0
-HEIGHT 1.180
+HEIGHT 1.186
 TILE lod\ariz00.lod
 
 // Tile(24,23)
