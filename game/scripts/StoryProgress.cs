@@ -53,6 +53,9 @@ public sealed partial class StoryProgress
         return true;
     }
 
+    /// <summary>A find the story kept is gone again (act 2's recruit destroyed: it is kept lost instead). True when it was kept.</summary>
+    public bool RemoveSalvaged(string id) => Salvaged.Remove(id);
+
     /// <summary>
     /// The progress a file holds, or null when it is of an older checkpoint numbering (before stage 7, or without one): such
     /// a save is dropped and the story starts afresh. Throws <see cref="System.Text.Json.JsonException"/> on a broken file.
@@ -73,7 +76,7 @@ public sealed partial class StoryProgress
     public string BobName { get; set; } = "Bob";
 
     /// <summary>The chapters there are, in order, as the chapter list shows them.</summary>
-    public static IReadOnlyList<string> Chapters { get; } = [StoryOptions.Prologue, StoryOptions.Act1];
+    public static IReadOnlyList<string> Chapters { get; } = [StoryOptions.Prologue, StoryOptions.Act1, StoryOptions.Act2];
 
     /// <summary>Whether there is a chapter to go on with: one begun and not yet played to its end, or the one after a chapter played to its end.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
@@ -86,9 +89,17 @@ public sealed partial class StoryProgress
     public static (string Title, string Next) Completion(string chapter) => chapter switch
     {
         StoryOptions.Prologue => ("Prologue complete", "Act 1 follows: Continue on the Story page."),
-        StoryOptions.Act1 => ("Act 1 complete", "Act 2 is coming."),
+        StoryOptions.Act1 => ("Act 1 complete", "Act 2 follows: Continue on the Story page."),
+        // Act 2 so far only to the squad back at the pod: section 2 ("Brückenkopf") is to come (ToBeContinued).
+        StoryOptions.Act2 => ("Act 2: to be continued", "The bridgehead at the pod is coming."),
         _ => ("Chapter complete", ""),
     };
+
+    /// <summary>
+    /// Whether a chapter's end is only where it stops for now (act 2, until its section 2 is built): its card says so, but the
+    /// chapter is not noted as done; it stays the one to continue, from the checkpoint it stopped at.
+    /// </summary>
+    public static bool ToBeContinued(string chapter) => chapter == StoryOptions.Act2;
 
     /// <summary>The chapter after <paramref name="chapter"/> in <see cref="Chapters"/>; null after the last.</summary>
     public static string? After(string chapter) =>

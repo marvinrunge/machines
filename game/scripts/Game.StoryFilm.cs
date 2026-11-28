@@ -33,7 +33,11 @@ public partial class Game
         if (Me == story.Locator)
         {
             var progress = StoryProgress.Load();
-            progress.Finished(story.Options.Chapter);
+            // A chapter that only stops here for now goes on from the checkpoint it stopped at (act 2 at the pod).
+            if (StoryProgress.ToBeContinued(story.Options.Chapter))
+                progress.Reached(story.Options.Chapter, story.Checkpoint);
+            else
+                progress.Finished(story.Options.Chapter);
             progress.Save();
         }
         var online = Online;

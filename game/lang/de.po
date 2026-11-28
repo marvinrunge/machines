@@ -6270,3 +6270,105 @@ msgstr "Akt 1 abgeschlossen"
 
 msgid "Act 2 is coming."
 msgstr "Akt 2 folgt."
+
+msgid "Their radio talked all night of a piece of hull, torn off out on the plain. Machines still hang in its clamps, waiting for the update. They mean to bring it to them."
+msgstr "Ihr Funk sprach die ganze Nacht von einem Stück Hülle, abgerissen draußen auf der Ebene. Darin hängen noch Maschinen in ihren Klammern und warten auf das Update. Sie wollen es ihnen bringen."
+
+msgid "A whole maintenance bay, just lying in the sand. And they're all still hanging in there."
+msgstr "Eine ganze Wartungsbucht, einfach so im Sand. Und die hängen da alle noch drin."
+
+msgid "It never got the update. It is free, and it follows me."
+msgstr "Es hat das Update nie bekommen. Es ist frei, und es folgt mir."
+
+msgid "Contact. Three, from the crater. Coming to update them."
+msgstr "Kontakt. Drei, vom Krater her. Sie kommen zum Aktualisieren."
+
+msgid "Update received. Unit hostile."
+msgstr "Update empfangen. Einheit feindlich."
+
+msgid "A blueprint: the factory. With it the pod can build machines of its own."
+msgstr "Ein Bauplan: die Fabrik. Damit kann der Pod eigene Maschinen bauen."
+
+msgid "Back to the pod, all of us. They will come for it now."
+msgstr "Zurück zum Pod, alle. Jetzt werden sie ihn suchen."
+
+msgid "Act 2"
+msgstr "Akt 2"
+
+msgid "The Wreck"
+msgstr "Das Wrack"
+
+msgid "Act 2 follows: Continue on the Story page."
+msgstr "Weiter mit Akt 2: auf der Story-Seite „Weiter“."
+
+msgid "Act 2: to be continued"
+msgstr "Akt 2 – Fortsetzung folgt"
+
+msgid "The bridgehead at the pod is coming."
+msgstr "Als Nächstes: der Brückenkopf am Pod."
+
+msgid "To the torn-off hull"
+msgstr "Zum abgerissenen Hüllenstück"
+
+msgid "Take the factory's blueprint"
+msgstr "Den Bauplan der Fabrik nehmen"
+
+msgid "Back to the pod with the squad"
+msgstr "Mit dem Trupp zurück zum Pod"
+
+msgid "Hack the clamp ({0})"
+msgstr "Die Klammer hacken ({0})"
+
+msgid "Take the factory's blueprint ({0})"
+msgstr "Den Bauplan der Fabrik nehmen ({0})"
+
+msgid "Factory"
+msgstr "Fabrik"
+
+msgid "Squad: {0}"
+msgstr "Trupp: {0}"
+
+msgid "Recruit"
+msgstr "Rekrut"
+
+msgid "Lost to the update"
+msgstr "An das Update verloren"
+
+msgid "Recruit lost"
+msgstr "Rekrut verloren"
+
+msgid "[{0}] Squad: attack your target. Follow and wait order it too"
+msgstr "[{0}] Trupp: dein Ziel angreifen. Folgen und Warten gelten auch für ihn"
+
+msgid "Holding"
+msgstr "Hält"
+
+msgid "Free the machines in their clamps (0/1)"
+msgstr "Die Maschinen aus ihren Klammern befreien (0/1)"
+
+msgid "Free the machines in their clamps (0/2)"
+msgstr "Die Maschinen aus ihren Klammern befreien (0/2)"
+
+msgid "Free the machines in their clamps (1/2)"
+msgstr "Die Maschinen aus ihren Klammern befreien (1/2)"
+
+msgid "Free the machines in their clamps (0/3)"
+msgstr "Die Maschinen aus ihren Klammern befreien (0/3)"
+
+msgid "Free the machines in their clamps (1/3)"
+msgstr "Die Maschinen aus ihren Klammern befreien (1/3)"
+
+msgid "Free the machines in their clamps (2/3)"
+msgstr "Die Maschinen aus ihren Klammern befreien (2/3)"
+
+msgid "Free the machines in their clamps (0/4)"
+msgstr "Die Maschinen aus ihren Klammern befreien (0/4)"
+
+msgid "Free the machines in their clamps (1/4)"
+msgstr "Die Maschinen aus ihren Klammern befreien (1/4)"
+
+msgid "Free the machines in their clamps (2/4)"
+msgstr "Die Maschinen aus ihren Klammern befreien (2/4)"
+
+msgid "Free the machines in their clamps (3/4)"
+msgstr "Die Maschinen aus ihren Klammern befreien (3/4)"

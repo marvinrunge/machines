@@ -8,9 +8,10 @@ namespace Machines.Sim.Story;
 /// The Locator tells the Grunts the computer plays what to do (docs/STORY.md, Koop: "Hier warten", "Folgen", "Ablenken"):
 /// follow it, wait where they stand, or drive to <paramref name="Point"/>, make a noise there and go back. <paramref name="Seat"/>
 /// names one Grunt; without it the order goes to every Grunt that can take it. Only the Locator gives orders, and a Grunt a
-/// person plays takes none from it.
+/// person plays takes none from it. In act 2 the squad's recruits take the order too (follow; wait: hold where each stands),
+/// and <see cref="CompanionOrder.Attack"/> sends them, the recruits alone, at the machine <paramref name="Target"/>.
 /// </summary>
-public sealed record StoryOrderCommand(Race Race, CompanionOrder Order, Vector2 Point, PlayerId? Seat = null) : StoryCommand(Race)
+public sealed record StoryOrderCommand(Race Race, CompanionOrder Order, Vector2 Point, PlayerId? Seat = null, int Target = 0) : StoryCommand(Race)
 {
     protected internal override string? ApplyTo(GameWorld world) => world.OrderCompanions(this);
 }

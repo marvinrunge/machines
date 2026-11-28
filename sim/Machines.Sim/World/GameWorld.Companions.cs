@@ -65,10 +65,12 @@ public sealed partial class GameWorld
     /// <summary>Whether a Grunt still hangs switched off in its clamp, before the Locator hacks it awake.</summary>
     public bool CompanionDormant(PlayerId seat) => Story is { } run && run.Flags.Contains(StoryMarks.Dormant(seat));
 
-    /// <summary>Whether an actor is a Grunt of the story lying downed or dormant: nobody fires at it, nothing hurts it, it does nothing.</summary>
+    /// <summary>Whether an actor is a Grunt of the story lying downed or dormant, or a machine hanging in a clamp of act 2's: nobody fires at it, nothing hurts it, it does nothing.</summary>
     public bool StoryInert(Actor actor) =>
         Story is { } run && actor is Machine machine && (CompanionSeat(machine) is { } seat && (CompanionDown(seat) || CompanionDormant(seat))
-            || run.Flags.Contains(StoryMarks.L7Down) && HeroOf(run.Locator)?.Id == machine.Id);
+            || run.Flags.Contains(StoryMarks.L7Down) && HeroOf(run.Locator)?.Id == machine.Id
+            // A machine hanging switched off in a clamp of act 2's hull (StorySquad), until it is freed or updated.
+            || run.Squad.Hangs(machine.Id));
 
     /// <summary>Whether a Grunt of the story lies downed, so that it stands in nobody's way.</summary>
     private bool StoryLies(Machine machine) => Story is not null && CompanionSeat(machine) is { } seat && CompanionDown(seat);
@@ -197,6 +199,10 @@ public sealed partial class GameWorld
         var run = Story!;
         if ((command.Issuer ?? run.Locator) != run.Locator)
             return "only the Locator gives the Grunts orders";
+        // Act 2's recruits take an order to all (GameWorld.StorySquad); an attack is theirs alone.
+        var recruits = command.Seat is null ? OrderSquad(run, command) : 0;
+        if (command.Order == CompanionOrder.Attack)
+            return recruits > 0 ? null : run.Squad.Recruits.Count == 0 ? "there is no squad to order" : "nothing in the sight to attack";
         List<PlayerId> seats;
         if (command.Seat is { } one)
         {
@@ -228,7 +234,7 @@ public sealed partial class GameWorld
             taken.Add(seat);
         }
         if (taken.Count == 0)
-            return "no Grunt takes orders now";
+            return recruits > 0 ? null : "no Grunt takes orders now";
         // One of them answers, not both at once.
         var cue = command.Order switch
         {

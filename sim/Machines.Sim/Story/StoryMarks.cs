@@ -74,6 +74,12 @@ public static class StoryMarks
     /// <summary>The Thresher's stealth sight runs (set at grunts_awake, cleared at the antechamber; package S).</summary>
     public const string Stealth = "stealth";
 
+    /// <summary>
+    /// Open ground by day (act 2): the ship's machines see the trio as machines see each other in daylight, anything in their
+    /// scanner's reach with a clear line; the sneaking's flag (<see cref="Stealth"/>) still wins where it is set.
+    /// </summary>
+    public const string Daylight = "daylight";
+
     /// <summary>The armoury is sealed: the waves come (package W).</summary>
     public const string ArmourySealed = "armoury_sealed";
 

@@ -22,7 +22,12 @@ public partial class Game
             ExitToMenus();
             return;
         }
-        StoryProgress.Play(GetTree(), story.Options with { Checkpoint = story.Checkpoint });
+        // With what the story kept since the match began (a find, a recruit freed or lost), as the host's save has it.
+        StoryProgress.Play(GetTree(), story.Options with
+        {
+            Checkpoint = story.Checkpoint,
+            Salvage = story.Options.Chapter == Machines.Sim.Story.StoryOptions.Prologue ? story.Options.Salvage : [.. story.Salvage],
+        });
     }
 
     /// <summary>Whether this player opens the room again after a chapter lost online: the host, who plays the Locator.</summary>

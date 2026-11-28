@@ -35,8 +35,12 @@ public partial class StoryPage(MenuScreens screens) : MenuPage(screens.ShowSingl
         // What the story kept: what L-7 marked in the armoury's wrecks, what the trio found in act 1 (StoryProgress.Salvaged);
         // the blueprints apart, collected across the worlds for what can be built later.
         var blueprint = (string id) => id.StartsWith(Act1.BlueprintKind, StringComparison.Ordinal);
-        if (_progress.Salvaged.Where(id => !blueprint(id)).ToList() is { Count: > 0 } kept)
+        // Act 2's squad apart too: its recruits by kind (one destroyed is kept lost, and not shown).
+        var squad = (string id) => id.StartsWith(StorySquad.RecruitKind, StringComparison.Ordinal) || id.StartsWith(StorySquad.LostKind, StringComparison.Ordinal);
+        if (_progress.Salvaged.Where(id => !blueprint(id) && !squad(id)).ToList() is { Count: > 0 } kept)
             about.GetChild(0).AddChild(MenuTheme.Label(Lang.T("Kept: {0}", string.Join(", ", kept.Select(Salvage))), 20, MenuTheme.Dim));
+        if (_progress.Salvaged.Where(id => id.StartsWith(StorySquad.RecruitKind, StringComparison.Ordinal)).ToList() is { Count: > 0 } recruits)
+            about.GetChild(0).AddChild(MenuTheme.Label(Lang.T("Squad: {0}", string.Join(", ", recruits.Select(id => Game.RecruitName(StoryParts.Plain(id)[StorySquad.RecruitKind.Length..])))), 20, MenuTheme.Dim));
         if (_progress.Salvaged.Where(blueprint).ToList() is { Count: > 0 } blueprints)
             about.GetChild(0).AddChild(MenuTheme.Label(Lang.T("Blueprints: {0}", string.Join(", ", blueprints.Select(Salvage))), 20, MenuTheme.Glow));
         columns.AddChild(about);
@@ -142,6 +146,7 @@ public partial class StoryPage(MenuScreens screens) : MenuPage(screens.ShowSingl
         Machines.Sim.Story.Act1.Fragment => Lang.T("data fragment"),
         Machines.Sim.Story.Act1.MastKept => Lang.T("radio log"),
         Machines.Sim.Story.Act1.Blueprint => Lang.T("Dozer"),
+        Machines.Sim.Story.Act2.Blueprint => Lang.T("Factory"),
         // A find of act 1's graveyard, named for its wreck (StoryParts.Plain): the part's own name.
         _ when Machines.Sim.Story.StoryParts.Plain(id) is var part && part != id => HangarText.Name(part[(part.IndexOf(':') + 1)..]),
         _ => id,

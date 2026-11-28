@@ -264,7 +264,9 @@ public sealed partial class GameWorld
         var signature = StorySignature(hero.Id);
         var distance = Vector2.Distance(seeker.Position, hero.Position);
         var nightEyes = seeker.Stats.NightVision || CommanderFor(seeker) is { } commander && Vector2.Distance(commander.Position, seeker.Position) < 100;
-        var reach = seeker.Stats.ScannerRange * (nightEyes ? 1 : 0.5f);
+        // Open ground by day (act 2, StoryMarks.Daylight): the trio is lit as anything is, and seen as far as the scanner reaches.
+        var daylight = run.Flags.Contains(StoryMarks.Daylight) && !run.Flags.Contains(StoryMarks.Stealth);
+        var reach = seeker.Stats.ScannerRange * (nightEyes || daylight ? 1 : 0.5f);
         var touch = StorySight.Touch * (1 + signature) + hero.Radius;
         var hearing = StorySight.Hearing * signature;
         if (distance > MathF.Max(reach, MathF.Max(touch, hearing)))
@@ -275,7 +277,7 @@ public sealed partial class GameWorld
         if (clear && distance <= reach && (eyes is not { Searchlight: true } || InBeam(seeker, hero)))
         {
             var light = StoryLightAt(hero.Position);
-            var lit = nightEyes || light == "on" || StoryLampOn(hero.Id)
+            var lit = daylight || nightEyes || light == "on" || StoryLampOn(hero.Id)
                 || eyes is { Searchlight: true } && distance <= StorySight.BeamLength && StoryLampOn(seeker.Id)
                 || light == "emergency" && distance <= StorySight.Dim;
             if (lit)

@@ -17,8 +17,20 @@ public sealed record StoryOptions
     /// <summary>Act 1, "Gestrandet": the crash, the first night by the pod (docs/STORY.md, Akt 1 im Detail).</summary>
     public const string Act1 = "akt1";
 
-    /// <summary>The planet a chapter is played on: the prologue on its deck of the same name, act 1 on the crash planet.</summary>
-    public static string PlanetOf(string chapter) => chapter == Act1 ? "wrackoede" : chapter;
+    /// <summary>
+    /// Act 2, "Das Wrack": the morning after the crater's rim, from the pod (docs/STORY.md, Akt 2 im Detail). Played on act 1's
+    /// crash planet and scenario, which it shares (<see cref="ScenarioOf"/>).
+    /// </summary>
+    public const string Act2 = "akt2";
+
+    /// <summary>Whether a chapter is played on the crash planet, Wracköde (acts 1 and 2).</summary>
+    public static bool OnCrashPlanet(string chapter) => chapter is Act1 or Act2;
+
+    /// <summary>The planet a chapter is played on: the prologue on its deck of the same name, acts 1 and 2 on the crash planet.</summary>
+    public static string PlanetOf(string chapter) => OnCrashPlanet(chapter) ? "wrackoede" : chapter;
+
+    /// <summary>The scenario a chapter is played on: its own (data/maps/&lt;chapter&gt;.scn), act 2 act 1's.</summary>
+    public static string ScenarioOf(string chapter) => chapter == Act2 ? Act1 : chapter;
 
     public string Chapter { get; init; } = Prologue;
 

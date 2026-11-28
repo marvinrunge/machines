@@ -449,6 +449,56 @@ so in the crater they are the plain's own (the floor -59.5, the bow's deck +47 t
 `MACHINES_STORY=akt1,4` with all three goals' finds in `MACHINES_STORY_SALVAGE` and `MACHINES_SCREENSHOT_STORY=2298,1250,-84`
 starts it at once; `MACHINES_SCREENSHOT_AFTER` is then about the film's own seconds (`MACHINES_CUTSCENE_STILLS` hangs on
 open ground).
+Act 2 (`MACHINES_STORY=akt2`, or `akt2,1` for the hull section's break, `akt2,2` for the squad back at the pod) is played
+on act 1's ground: `StoryOptions.ScenarioOf(akt2)` is `akt1` (the scenario, which `MatchRequest.ForStory` loads) and
+`PlanetOf` is wrackoede, so nothing of the map is copied. Its sim is `Act2.cs` and `Act2.Hull.cs`; the view's
+`Game.StoryAct1.cs` runs for both chapters on the crash planet (`StoryOptions.OnCrashPlanet`: the pod, its console and
+hangar, the camp, the mast) and calls `Game.StoryAct2.cs` for the act's own. `SetUp` holds the hour at `Act2.Morning` (the
+sun some 14 degrees up), sets the pod's power, hangar and console as act 1 left them, the three goals' flags (so the camp
+stands at stage 3), both Grunts on Grunt 2 with a kept light weapon each, and the flag `StoryMarks.Daylight`: by day,
+outside the sneaking, the ship's seekers see the trio as machines see each other (lit, their full scanner's reach;
+`GameWorld.StoryPerceives`), or the survivors would be blind by day. Give a chapter after the prologue what act 1 keeps for
+pictures, e.g. `MACHINES_STORY_SALVAGE=weapon:BOLTER@grave_bolter_a,weapon:BOLTER@grave_bolter_b,lore:graveyard_fragment,lore:mast_core4,blueprint:dozer1`;
+a recruit kept is `recruit:<kind>@<clamp>` (`recruit:grunt2@hull_clamp_c`), one destroyed `lost:<clamp>`.
+The hull section (`Act2.Hull`, 1872,1844, its outer walls 1844..1900 by 1828..1860) lies where the plan has `HULL`;
+`wrackoede.py` levels the ground under it (`HULL_BOX`, then regenerate the planet). In the sim it is a ring of invisible
+`hull_wall` artefacts, one per 4 m cell (`Act2.Walls`: a shot or a look is stopped by an artefact's square box round its
+middle, as wide as its farthest corner, so one long wall artefact would block everything tens of metres either side),
+open only at the 16 m break in the west. The view builds it in code (`Game.StoryAct2.cs`, no model file): the shell is an
+outline extruded along the hull (flanks bulging above machine height, a ridge on the back), rolled 3 degrees, in the
+mothership's own red panels (a strip of `mothership_wreck_basecolor-8k.jpg` and its normal map, tiled mirrored in metres by
+the shader `HullShader`, with sand, grime and soot), its torn west face burnt black with frames, stringers and deck slabs
+sticking out; inside, the bay of the prologue's deck kit (floor plates and grates, walls, a ceiling at 8 m), four `clamp`s
+with a `clamp_terminal` each and a status lamp (amber blinking: waiting, fast while being updated; dark: freed; red:
+updated), the `core_console` with the blueprint blinking blue, red emergency lamps that stutter, a `ReflectionProbe` that
+sets the bay's own dim red ambient light (the sky's would light it as outdoors), a dust `FogVolume`, sand blown in at the
+break and a torn cable throwing sparks. Reaching the break (within 20 m of `Act2.BreakOutside`) is checkpoint 1. Each clamp
+is a hack target registered at its terminal (`HackDesk.Registered`, a Grunt's board); `MACHINES_HACK_SCRIPT=hull_clamp_a`
+(with `MACHINES_STORY=akt2,1`) plays one for pictures, and the field HUD prompts "Hack the clamp". Hacked, its machine
+(hanging inert of the ship's race: `StoryInert` covers `StorySquad.Hanging`, nothing fires at it or hurts it) is withdrawn
+and a recruit of the trio's race set down in its place (`GameWorld.AddRecruit`), kept as `recruit:<kind>@<clamp>`. The
+squad (`StorySquad`, in the checksum once it holds anything; `GameWorld.StorySquad.cs`) thinks every half second: a
+recruit follows in a line (each the one before it, the first the Locator) at DefCon Low and fights what it meets within 45 m
+of the Locator; told to wait it holds where it stood; told to attack it goes for the target and follows again once it has
+fallen; a fight through the hull's wall goes round by the break (`Act2.WallBetween`). The orders are the Grunts'
+`StoryOrderCommand` (Z follow and V wait reach the recruits too, a distraction stays the Grunts') and the new
+`CompanionOrder.Attack` with its `Target`, on the story's key T (`KeyMap.Act.SquadStrike`, "Squad: attack my target", only
+with a squad; the orders' tab shows it then); the HUD draws the squad's plate beside the Grunts' (`StoryHud.Squad.cs`). A
+recruit destroyed is lost: off the squad, `lost:<clamp>` kept in its place (cues `lost <find>` and `kept <find>`, which the
+host's save follows: `StoryProgress.RemoveSalvaged`). With a recruit (freed now or kept) and a clamp still holding its
+machine, `Act2.TeamAfter` (4 s) later the survivors' team (`Act2.Team`, role `survivors`) is set down 120 m north-east of
+the hull and drives to the nearest clamp still holding its machine (`TeamThink`); one standing within 6 m of it for
+`Act2.UpdateSeconds` (5) updates it (cue `updated <clamp>`): its machine turns the ship's, armed (role `updated`), and is
+lost as a recruit. The factory's blueprint is the spot `hull_blueprint` at the console (`MACHINES_SCREENSHOT_STORY_USE=hull_blueprint`
+takes it for pictures), kept as `blueprint:factory1` (cue `blueprint factory1`, "Blueprint found: Factory"). With it kept
+and no clamp holding its machine, the objective is "Back to the pod with the squad"; the Locator within 26 m of the pod's
+door with every recruit within 40 m of it is checkpoint 2, and `Act2.StageEnd` (6 s) later the act ends as won. Section 2 is
+not built yet: `StoryFilm.Of(akt2)` has no film, its card says "Act 2: to be continued", and `FollowStoryEnd` notes the
+chapter reached at checkpoint 2 instead of done (`StoryProgress.ToBeContinued`), so Continue goes on from there (and,
+until section 2 exists, ends again after those six seconds). Act 1's card leads on into act 2 (`StoryProgress.Chapters`
+has `akt2`; "Act 2 follows: Continue on the Story page."). A chapter lost goes on from its checkpoint with what the story
+kept since the match began (`Game.FromCheckpoint` passes the run's salvage, not the options' first), so a recruit freed or
+lost before the Locator fell counts. No `NetJson.Protocol` change: the story relay offers the prologue only.
 The prologue's section 2 (the Thresher) has two switches of its own, with `MACHINES_STORY=prolog,<checkpoint>` and
 `MACHINES_MAP=prolog`. `MACHINES_STORY_STOMP_TEST=1` (offline) puts L-7 in the niche off deck A (`=x,y` elsewhere), its
 lamp off, unseen and unhurt, while the Thresher walks his round past it, and prints a line for each plant of his feet: the

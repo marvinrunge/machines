@@ -43,9 +43,12 @@ public partial class Game
     /// </summary>
     private void FollowAct1()
     {
-        if (World.Story is not { } story || story.Options.Chapter != StoryOptions.Act1)
+        // Act 2 is played on the same ground, the pod and the camp as act 1 left them (Game.StoryAct2 adds its own).
+        if (World.Story is not { } story || !StoryOptions.OnCrashPlanet(story.Options.Chapter))
             return;
         _act1Pod ??= Act1Pod();
+        if (story.Options.Chapter == StoryOptions.Act2)
+            FollowAct2(story);
         _act1Console ??= Act1Console();
         FollowAct1Landing(story);
         FollowAct1Dawn();
@@ -406,7 +409,7 @@ public partial class Game
         if (_act1PowerAt < 0)
         {
             // From checkpoint 2 on the power was back before the match began: the lamps burn steady and the door stands open.
-            var before = World.Story is { Options.Checkpoint: >= 2 };
+            var before = World.Story is { Options.Checkpoint: >= 2 } or { Options.Chapter: StoryOptions.Act2 };
             _act1PowerAt = before ? _runTime - 100 : _runTime;
             _act1DoorStep = before ? 2 : 0;
         }
@@ -438,8 +441,10 @@ public partial class Game
 
     private bool StoryCueAct1(string[] words, Vector3 at)
     {
-        if (World.Story?.Options.Chapter != StoryOptions.Act1)
+        if (World.Story is not { } run || !StoryOptions.OnCrashPlanet(run.Options.Chapter))
             return false;
+        if (run.Options.Chapter == StoryOptions.Act2 && StoryCueAct2(words, at))
+            return true;
         if (StoryCueAct1Day(words, at) || StoryCueAct1Wreck(words, at) || StoryCueAct1Finale(words, at))
             return true;
         switch (words)

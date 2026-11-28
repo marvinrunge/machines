@@ -79,6 +79,8 @@ public partial class Game
             GruntOrder(KeyMap.Act.GruntWait);
         else if (KeyMap.Is(@event, KeyMap.Act.GruntDistract))
             GruntOrder(KeyMap.Act.GruntDistract);
+        else if (KeyMap.Is(@event, KeyMap.Act.SquadStrike))
+            SquadStrike();
         else if (KeyMap.Is(@event, KeyMap.Act.Scan))
             UseSpecial();
         else if (KeyMap.Is(@event, KeyMap.Act.Light))
@@ -116,6 +118,34 @@ public partial class Game
         _hud.Story?.OrderGiven(act);
         if (_sceneScripted)
             Godot.GD.Print($"scene: grunt order {act}");
+    }
+
+    /// <summary>
+    /// Act 2's squad at what the sight rests on (Game.Companions: StoryOrderCommand with <see cref="Machines.Sim.Story.CompanionOrder.Attack"/>):
+    /// refused without a squad or with nothing to attack in the sight; the tab lights up and the click answers as for the Grunts.
+    /// </summary>
+    private void SquadStrike()
+    {
+        if (World.Story is not { } story || Me != story.Locator)
+            return;
+        if (story.Squad.Recruits.Count == 0)
+        {
+            RunRefused(HangarText.Reason("there is no squad to order"));
+            return;
+        }
+        if (World.HeroOf(Me) is null || RefusesOrders())
+            return;
+        var (sight, target) = SightAt(GetViewport().GetVisibleRect().Size / 2, OrderSight);
+        if (target is null || !World.CanAttack(Player, target) || World.StoryInert(target))
+        {
+            RunRefused(HangarText.Reason("nothing in the sight to attack"));
+            return;
+        }
+        Issue(new Machines.Sim.Story.StoryOrderCommand(Player, Machines.Sim.Story.CompanionOrder.Attack, new System.Numerics.Vector2(sight.X, sight.Z), Target: target.Id));
+        _audio.PlayGui("gui/sounds/taskmach.wav");
+        _hud.Story?.OrderGiven(KeyMap.Act.SquadStrike);
+        if (_sceneScripted)
+            Godot.GD.Print($"scene: squad attacks {target.Id}");
     }
 
     /// <summary>

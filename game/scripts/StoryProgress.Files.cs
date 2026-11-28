@@ -49,6 +49,7 @@ public sealed partial class StoryProgress
     {
         StoryOptions.Prologue => Lang.T("Prologue"),
         StoryOptions.Act1 => Lang.T("Act 1"),
+        StoryOptions.Act2 => Lang.T("Act 2"),
         _ => chapter,
     };
 
@@ -57,6 +58,7 @@ public sealed partial class StoryProgress
     {
         StoryOptions.Prologue => Lang.T("Fault"),
         StoryOptions.Act1 => Lang.T("Stranded"),
+        StoryOptions.Act2 => Lang.T("The Wreck"),
         _ => "",
     };
 

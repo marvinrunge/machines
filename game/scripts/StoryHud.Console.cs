@@ -49,6 +49,8 @@ public partial class StoryHud
         ["chock"] = (KeyMap.Act.Use, "[{0}] Push the chock into the lane"),
         ["lever"] = (KeyMap.Act.Use, "[{0}] Lane lever: two lanes stop for a moment"),
         ["gas"] = (null, "Shoot the gas main beside door Y: its fire holds the pack in the doorway"),
+        // Act 2's squad, as the first recruit is freed.
+        ["squad"] = (KeyMap.Act.SquadStrike, "[{0}] Squad: attack your target. Follow and wait order it too"),
     };
 
     private sealed record ConsoleLine(string Text, double Since, float Seconds, float? Bar)

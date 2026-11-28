@@ -1110,6 +1110,48 @@
    "speaker": "hud",
    "channel": "thought",
    "en": "ID: ERASER. Status: active."
+  },
+  {
+   "id": "A2_L7_RADIO",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Their radio talked all night of a piece of hull, torn off out on the plain. Machines still hang in its clamps, waiting for the update. They mean to bring it to them."
+  },
+  {
+   "id": "A2_IKE_HULL",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "A whole maintenance bay, just lying in the sand. And they're all still hanging in there."
+  },
+  {
+   "id": "A2_L7_RECRUIT",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "It never got the update. It is free, and it follows me."
+  },
+  {
+   "id": "A2_BOB_TEAM",
+   "speaker": "bob",
+   "channel": "radio",
+   "en": "Contact. Three, from the crater. Coming to update them."
+  },
+  {
+   "id": "A2_HUD_UPDATED",
+   "speaker": "hud",
+   "channel": "thought",
+   "en": "Update received. Unit hostile."
+  },
+  {
+   "id": "A2_L7_BLUEPRINT",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "A blueprint: the factory. With it the pod can build machines of its own."
+  },
+  {
+   "id": "A2_L7_BACK",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Back to the pod, all of us. They will come for it now."
   }
  ]
 }

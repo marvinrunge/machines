@@ -10,7 +10,8 @@ namespace Machines.Game;
 /// menus' story page (the rooms, when the chapter was played online). The prologue has no film outside any more: the pod's
 /// landing opens act 1 on its crash planet (data/planets/wrackoede/landung.cut), so its card follows the black at once.
 /// Act 1 ends the same way: its last cutscene, the crater's rim (data/planets/wrackoede/kraterrand.cut), plays in the act's
-/// own match and ends black, and the card follows.
+/// own match and ends black, and the card follows. Act 2, until its section 2 is built, stops with the squad back at the pod:
+/// no film, its card ("to be continued") over the black, and the chapter is not noted done (StoryProgress.ToBeContinued).
 /// MACHINES_STORY_FILM=&lt;chapter&gt; plays a chapter's film outside on its own.
 /// </summary>
 public sealed record StoryFilm(string Chapter, string Cutscene, string? Scenario, string? Planet, bool Online)
@@ -20,6 +21,8 @@ public sealed record StoryFilm(string Chapter, string Cutscene, string? Scenario
     {
         StoryOptions.Prologue => new StoryFilm(chapter, "abwurf", null, null, online),
         StoryOptions.Act1 => new StoryFilm(chapter, Machines.Sim.Story.Act1.FinaleFilm, null, null, online),
+        // Act 2 stops for now with the squad back at the pod (StoryProgress.ToBeContinued): no film, its card over the black.
+        StoryOptions.Act2 => new StoryFilm(chapter, "", null, null, online),
         _ => null,
     };
 

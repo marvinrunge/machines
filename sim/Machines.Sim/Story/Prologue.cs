@@ -14,6 +14,7 @@ public static class StoryScripts
     {
         StoryOptions.Prologue => Prologue.Script,
         StoryOptions.Act1 => Act1.Script,
+        StoryOptions.Act2 => Act2.Script,
         _ => [],
     };
 
@@ -24,13 +25,15 @@ public static class StoryScripts
             Prologue.SetUp(world, run, run.Checkpoint);
         else if (run.Options.Chapter == StoryOptions.Act1)
             Act1.SetUp(world, run, run.Checkpoint);
+        else if (run.Options.Chapter == StoryOptions.Act2)
+            Act2.SetUp(world, run, run.Checkpoint);
     }
 
     /// <summary>
     /// Where each seat starts on a chapter played on open ground (no deck to hold its markers): the place (metres east and
     /// north) and the heading in degrees; null for a chapter on a deck.
     /// </summary>
-    public static IReadOnlyList<(Vector2 At, float Angle)>? OpenSpawns(string chapter) => chapter == StoryOptions.Act1 ? Act1.Spawns : null;
+    public static IReadOnlyList<(Vector2 At, float Angle)>? OpenSpawns(string chapter) => StoryOptions.OnCrashPlanet(chapter) ? Act1.Spawns : null;
 }
 
 /// <summary>

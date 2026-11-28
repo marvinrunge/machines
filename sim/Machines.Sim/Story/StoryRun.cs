@@ -91,6 +91,9 @@ public sealed class StoryRun(StoryOptions options)
     /// <summary>The spots to use on open ground (act 1; <see cref="StoryField"/>).</summary>
     public StoryField Field { get; } = new();
 
+    /// <summary>Act 2's squad: the clamps still holding their machines, the recruits freed from them (<see cref="StorySquad"/>).</summary>
+    public StorySquad Squad { get; } = new();
+
     /// <summary>What the harm seam keeps (GameWorld.StoryHarm: the Thresher's counted shots).</summary>
     public StoryHarm Harm { get; } = new();
 
@@ -140,6 +143,8 @@ public sealed class StoryRun(StoryOptions options)
             hash.Mix(Harm.Fingerprint());
         if (Field.Any)
             hash.Mix(Field.Fingerprint());
+        if (Squad.Any)
+            hash.Mix(Squad.Fingerprint());
         foreach (var part in Salvage)
             hash.Mix(part);
         return hash.Value;

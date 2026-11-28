@@ -322,8 +322,8 @@ Schmelze, Mine und den Strahlen der Wachtürme; vom Rand findet die Kamera den B
 steigt eine einzelne Maschine bis an die Bruchkante: der **Löscher**, die Widow aus Wired, anderthalbmal so groß, dunkel
 lackiert, mit roten Augen, rot und kalt angeleuchtet. Er bleibt stehen, dreht sich und schaut genau zum Rand hinauf, die Kamera
 fährt langsam heran, und das HUD kennt ihn: „Kennung: LÖSCHER. Status: aktiv.“ (nur Text). Schnitt auf Schwarz. Danach
-endet der Akt: Auf Schwarz steht seine Karte, „Akt 1 abgeschlossen“, „Gestrandet“, „Akt 2 folgt.“, und „Weiter“ führt
-zur Story-Seite. Der Fortschritt merkt sich Akt 1 als gespielt. Akt 2 („Das Wrack“) beginnt am Pod als erster Basis.
+endet der Akt: Auf Schwarz steht seine Karte, „Akt 1 abgeschlossen“, „Gestrandet“, „Weiter mit Akt 2: auf der Story-Seite
+‚Weiter‘.“, und „Weiter“ führt zur Story-Seite, von der „Weiter“ Akt 2 beginnt. Der Fortschritt merkt sich Akt 1 als gespielt. Akt 2 („Das Wrack“) beginnt am Pod als erster Basis.
 Noch offen: Stimmen, eigene Musik, ein Hangar-Tutorial, ein eigenes Modell für den Schlepper ohne Ketten, eigene Modelle
 der Prototypen nach den Bildern der Demo (die alten Grunts sind noch Grunt 1), ein eigenes Modell oder die schwarz-rote
 Lackierung für den Löscher, und aus Szene 5 („Die Weite“) die Nebenziele: die Grabkammer im Canyon und die Werkstatt der
@@ -474,6 +474,59 @@ zum Kraterrand geschaut hat. Akt 2 setzt am Morgen danach am Pod ein.
 | 6 | **Der Löscher** | Der Löscher steht in der Tür. Bevor die Kopie gelöscht ist, zieht er ein Fragment heraus: nur den Namen des Zielsystems. Er kennt jetzt die Richtung, nicht das Ziel. Erster Kampf gegen ihn. | Nicht zu gewinnen: Ab einer Schwelle flieht die Gruppe durch die Enge, wie im Prolog. Ab jetzt jagt er sie |
 | 7 | **Werft** | In der Basis wird das Schiff zusammengesetzt. Das Lager schickt alles, was es hat. | **Verteidigung als Finale:** halten, bis das Schiff fertig ist, mit Trupp, Barrikaden und den Wachtürmen aus dem Reaktordeck. Wer das Lager vorher geschwächt hat, hat es leichter |
 | 8 | **Start** | Das Schiff hebt ab, der Pod hängt darunter. Unten steht der Löscher auf dem Wrack und schaut nach, wie am Kraterrand, nur umgekehrt. Ike will dem Schiff einen Namen geben. | Zwischensequenz. Der Host (oder Ike) benennt das Schiff |
+
+**Spielbar (erste Fassung, `sim/Machines.Sim/Story/Act2.cs`):** Das Kapitel „Das Wrack“ (`akt2`) und sein Abschnitt 1,
+„Abgerissen“, mit dem Trupp. Es läuft auf Wracköde, auf derselben Karte wie Akt 1 (`StoryOptions.ScenarioOf`: `akt1.scn`),
+und beginnt mit allem, was die Geschichte aufbewahrt hat (Bolter, Fragment, Funklog, Bauplan Dozer). Die Karte von Akt 1
+führt jetzt mit „Weiter“ in Akt 2 („Weiter mit Akt 2: auf der Story-Seite ‚Weiter‘.“), wie die des Prologs in Akt 1.
+**Der Morgen danach** (Checkpoint 0): Die Sonne steht etwa 14° hoch (`Act2.Morning`), die Truppe steht vor der Tür des
+Pods, der Strom an, der Hangar an der Konsole offen wie am Ende von Akt 1, Bob und Ike auf Grunt 2 mit den alten Boltern;
+das Lager um das Wrack ist ganz ausgebaut (Schmelze, Mine, Wachtürme), der Löscher ist nicht mehr auf dem Bug zu sehen.
+L-7 denkt (nur Text): „Ihr Funk sprach die ganze Nacht von einem Stück Hülle, abgerissen draußen auf der Ebene. Darin
+hängen noch Maschinen in ihren Klammern und warten auf das Update. Sie wollen es ihnen bringen.“ Das Ziel: „Zum
+abgerissenen Hüllenstück“. Bei Tag sehen die Maschinen des Schiffs die Truppe, wie Maschinen einander bei Tag sehen
+(`StoryMarks.Daylight`): kein Schleichen in diesem Abschnitt.
+**Das Hüllenstück** liegt auf der Ebene nordöstlich des alten Tagebaus, wo die Karte des Akts es immer hatte (`HULL` in
+`tools/planet-maker/wrackoede.py`, Mitte 1872,1844, 56 × 32 m; der Generator ebnet den Boden darunter), außerhalb des
+Kraters, fern von Friedhof, Funkmast und Weg hinab. Es ist ein Stück des Mutterschiffs in dessen eigener roter
+Panzerung (die Platten aus der Textur des Wracks, `mothership_wreck_basecolor-8k.jpg`), mit gewölbtem Rücken und einem
+Grat darauf, leicht gekippt und zwei Meter tief im Sand, an der Bruchkante im Westen schwarz verbrannt, Spanten und
+Stringer ragen verbogen heraus (`Game.StoryAct2.cs` baut es selbst, ohne Modell). Im Sim ist es ein Ring unsichtbarer
+Wände auf den 4-m-Zellen (`Act2.HullWalls`, eine Wand je Zelle), offen nur am 16 m breiten Bruch; davor ist
+**Checkpoint 1** (Ike: „Eine ganze Wartungsbucht, einfach so im Sand. Und die hängen da alle noch drin.“). Drinnen liegt
+eine Wartungsbucht wie im Prolog, 48 × 24 m, aus den Bauteilen der Decks: Bodenplatten und Gitter, Wände, eine Decke auf
+8 m, rotes Notlicht, das ab und zu stockt, eine weiße Arbeitsleuchte, Staub in der Luft, Sand am Bruch hereingeweht, ein
+abgerissenes Kabel, das Funken sprüht.
+**Die Rekruten:** In vier Klammern hängen Maschinen, die das Update nie bekommen haben (`Act2.Clamps`): zwei Grunt 1 mit
+Bolter am Bruch, ein Grunt 2 weiter drinnen und hinten ein Reaper 2 mit Plasmagewehr. Sie sind ausgeschaltet: nichts
+schießt auf sie, nichts verletzt sie. Neben jeder Klammer ein Terminal: der Locator hackt sie wie Ike und Bob im Prolog
+(eine Grunt-Platine); gehackt, steigt die Maschine als **Rekrut** aus der Klammer, eine gewöhnliche Maschine in der Farbe
+der Truppe, die der Computer fährt, kein Sitzplatz (`StorySquad`). Beim ersten denkt L-7: „Es hat das Update nie
+bekommen. Es ist frei, und es folgt mir.“ Die Rekruten bilden den **Trupp**: Sie folgen dem Locator in einer Reihe und
+kämpfen unterwegs gegen das, was ihnen begegnet; die Tasten von Bob und Ike gelten für sie mit (Z folgen, V warten: jeder
+hält, wo er steht), T schickt den Trupp auf das Ziel im Visier (`CompanionOrder.Attack`), danach folgt er wieder. Bob und
+Ike behalten ihre Befehle wie bisher. Das HUD zeigt den Trupp auf einer eigenen Tafel neben den Karten der Grunts, mit
+Gesundheit und Befehl, und die Befehlsleiste bekommt „T Angriff“. Ein Rekrut wird als Fund aufbewahrt
+(`recruit:grunt1@hull_clamp_a`), kommt also an jedem Checkpoint und im nächsten Kapitel wieder; ein zerstörter bleibt
+zerstört (`lost:hull_clamp_a` statt dessen), seine Klammer bleibt leer. Später baut der Hangar neue.
+**Der Druck:** Mit dem ersten Rekruten kommt vom Krater her ein Trupp der Überlebenden (ein Grunt 2 und zwei Grunt 1 mit
+Boltern, wie die Wachen am Heckfeld; Bob: „Kontakt. Drei, vom Krater her. Sie kommen zum Aktualisieren.“). Sie fahren zu
+den Klammern, die noch hängen, und kämpfen mit allem, was sie sehen; ein Kampf durch die Wand des Hüllenstücks geht über
+den Bruch. Steht einer von ihnen fünf Sekunden an einer Klammer, ist ihre Maschine aktualisiert: Sie gehört jetzt dem
+Schiff und kämpft (HUD: „Update empfangen. Einheit feindlich.“), als Rekrut ist sie verloren. Am Bruch verteidigt, mit
+Bob, Ike und zwei Rekruten, gewinnt der Trupp den Kampf.
+**Der Bauplan der Fabrik** liegt in der Fertigungskonsole am Ostende der Bucht und blinkt blau; genommen (Benutzen halten,
+3 s) erscheint „Bauplan gefunden: Fabrik“, L-7: „Ein Bauplan: die Fabrik. Damit kann der Pod eigene Maschinen bauen.“
+(`blueprint:factory1`; die Story-Seite zeigt ihn bei den Bauplänen, den Trupp in einer eigenen Zeile). Ist der Bauplan
+genommen und hängt keine Maschine mehr in ihrer Klammer (befreit oder verloren), heißt das Ziel „Mit dem Trupp zurück zum
+Pod“. Steht der Locator vor der Tür des Pods und jeder Rekrut höchstens 40 m bei ihm, ist **Checkpoint 2** erreicht, der
+Anfang von Abschnitt 2 („Brückenkopf“). Den gibt es noch nicht: Sechs Sekunden später hält der Akt vorerst an, auf Schwarz
+steht seine Karte „Akt 2 – Fortsetzung folgt“, „Als Nächstes: der Brückenkopf am Pod.“ Der Fortschritt notiert Akt 2
+**nicht** als beendet, sondern als erreicht bis Checkpoint 2 (`StoryProgress.ToBeContinued`): „Weiter“ setzt dort wieder
+ein, und sobald Abschnitt 2 gebaut ist, beginnt er an genau dieser Stelle. Bis dahin endet auch ein Start an Checkpoint 2
+nach diesen sechs Sekunden mit derselben Karte.
+Noch offen: Stimmen (alles nur Text), eigene Musik, ein Modell für das Hüllenstück aus Blender, die Rekruten als echte
+Gesichter mit Namen, das Hüllenstück schon in Akt 1 (dort liegt es noch nicht), und Abschnitt 2 bis 8.
 
 **Der Faden durch Akt 2:**
 

@@ -14,6 +14,8 @@ public enum CompanionOrder
     Wait,
     /// <summary>Drive to a point, make a noise there, then go back to where it was told and wait.</summary>
     Distract,
+    /// <summary>Act 2's squad only: attack the machine the Locator's sight rests on, then follow again (the Grunts keep their order).</summary>
+    Attack,
 }
 
 /// <summary>A job the story gives a Grunt (its director, or the Locator at the pod's hatch), over the Locator's last order while it lasts.</summary>

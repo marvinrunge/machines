@@ -302,16 +302,16 @@ public static partial class Act1
         !run.Flags.Contains(HangarOn) ? "the pod's hangar is not open"
         : !InPod(own.Position) || !InPod(hero.Position) ? "only in the pod" : null;
 
-    /// <summary>Whether a player may open the pod's hangar now: once the console has opened it, their hero in the pod.</summary>
+    /// <summary>Whether a player may open the pod's hangar now: once the console has opened it, their hero in the pod (acts 1 and 2).</summary>
     public static bool HangarFor(GameWorld world, StoryRun run, PlayerId player) =>
-        run.Options.Chapter == StoryOptions.Act1 && !run.Over && run.Flags.Contains(HangarOn)
+        StoryOptions.OnCrashPlanet(run.Options.Chapter) && !run.Over && run.Flags.Contains(HangarOn)
         && world.HeroOf(player) is { } hero && InPod(hero.Position);
 
     /// <summary>Whether a machine is the Schlepper of this run.</summary>
     public static bool IsSchlepper(StoryRun run, int id) =>
         run.Options.Chapter == StoryOptions.Act1 && run.Director.Cast.TryGetValue(SchlepperRole, out var ids) && ids.Contains(id);
 
-    private static string At(Vector2 p) => string.Create(CultureInfo.InvariantCulture, $"{p.X:0.#},{p.Y:0.#}");
+    internal static string At(Vector2 p) => string.Create(CultureInfo.InvariantCulture, $"{p.X:0.#},{p.Y:0.#}");
 
     // ---- the script -------------------------------------------------------------------------------------------------
 
@@ -481,7 +481,7 @@ public static partial class Act1
     };
 
     /// <summary>A light weapon the story kept that no Grunt wears yet (an old Bolter first), or null.</summary>
-    private static string? KeptWeapon(GameWorld world, StoryRun run)
+    internal static string? KeptWeapon(GameWorld world, StoryRun run)
     {
         var free = StoryParts.Free(world, run);
         return new[] { OldBolter, "ELECTRIC_CHARGE" }.FirstOrDefault(w => free.ContainsKey(StoryParts.Weapon(w)));
@@ -507,7 +507,7 @@ public static partial class Act1
     }
 
     /// <summary>The pod's walls set on the map, once (<see cref="PodWalls"/>).</summary>
-    private static void Walls(GameWorld world)
+    internal static void Walls(GameWorld world)
     {
         if (world.Artefacts.Any(a => a.Type.Name == PodWall.Name))
             return;

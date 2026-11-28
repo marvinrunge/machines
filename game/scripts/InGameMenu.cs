@@ -255,6 +255,7 @@ public partial class InGameMenu(Game game, bool statistics = false, bool debrief
             [
                 ("Hack / use", K(KeyMap.Act.Use)), ("Scanner pulse", K(KeyMap.Act.Scan)), ("Lamp", K(KeyMap.Act.Light)),
                 ("Grunts: follow", K(KeyMap.Act.GruntFollow)), ("Grunts: wait here", K(KeyMap.Act.GruntWait)), ("Grunts: distract", K(KeyMap.Act.GruntDistract)),
+                .. game.World.Story.Squad.Recruits.Count > 0 ? new[] { ("Squad: attack my target", K(KeyMap.Act.SquadStrike)) } : [],
             ] :
             game.World.Battle is not null ?
             [

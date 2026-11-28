@@ -34,7 +34,8 @@ public partial class StoryHud
             return null;
         var near = run.Hacks.Registered.Where(t => !run.Hacks.Done.Contains(t.Key) && !run.Hacks.Locked.Contains(t.Key)
             && NVector2.Distance(t.Value.Position, hero.Position) <= GameWorld.HackReach).Select(t => t.Key).FirstOrDefault();
-        return near == Act1.MastTarget ? Lang.T("Hack the radio mast ({0})", KeyMap.Name(KeyMap.Act.Use)) : null;
+        return near == Act1.MastTarget ? Lang.T("Hack the radio mast ({0})", KeyMap.Name(KeyMap.Act.Use))
+            : near is not null && Act2.ClampOf(near) is not null ? Lang.T("Hack the clamp ({0})", KeyMap.Name(KeyMap.Act.Use)) : null;
     }
 
     /// <summary>The prompt of the spot the Locator stands at, with the key; null when none.</summary>
@@ -53,6 +54,7 @@ public partial class StoryHud
             Act1.FragmentSpot => Lang.T("Read the old Locator ({0})", key),
             _ when Act1.WreckOf(name) is { } wreck => wreck.Bolter ? Lang.T("Take the old Bolter ({0})", key) : Lang.T("Strip the old Grunt ({0})", key),
             Act1.BlueprintSpot => Lang.T("Take the Dozer's blueprint ({0})", key),
+            Act2.BlueprintSpot => Lang.T("Take the factory's blueprint ({0})", key),
             "stern_charge" => Lang.T("Take the electric charge ({0})", key),
             "stern_chassis" => Lang.T("Strip the Grunt 3 ({0})", key),
             _ => Lang.T("Take the power cell ({0})", key),

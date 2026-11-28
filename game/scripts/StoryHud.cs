@@ -374,6 +374,8 @@ public partial class StoryHud : Control
         _ink.Say(at + new Vector2(10, 18) * _u, Lang.T(now.IsLocator ? "Grunts" : "Trio").Caps(), 13, MenuTheme.Dim);
         if (Driving && now.IsLocator && now.Ending is null)
             DrawOrders(at);
+        // Act 2's squad on its own plate beside them (StoryHud.Squad).
+        DrawRecruits(now, at + new Vector2(width + 10, 0) * _u);
         for (var i = 0; i < now.Grunts.Count; i++)
         {
             var grunt = now.Grunts[i];
@@ -422,11 +424,13 @@ public partial class StoryHud : Control
         const float height = 26, sign = 20, gap = 8;
         float Wide(KeyMap.Act act) => Mathf.Max(_ink.Width(KeyMap.Name(act), 13) / _u + 8, 18);
         float Word(string word) => _ink.Width(Lang.T(word), 12) / _u;
-        var width = Orders.Sum(order => Wide(order.Act) + sign + Word(order.Word) + gap * 2) + gap;
+        // With a squad (act 2) its own order joins the tab.
+        var orders = _game.World.Story?.Squad.Recruits.Count > 0 ? [.. Orders, (KeyMap.Act.SquadStrike, GruntDoing.Moving, "Attack")] : Orders;
+        var width = orders.Sum(order => Wide(order.Act) + sign + Word(order.Word) + gap * 2) + gap;
         var tab = new Rect2(at - new Vector2(0, height + 2) * _u, new Vector2(width, height) * _u);
         _ink.Plate(tab, HudInk.Plating, MenuTheme.Edge, 6);
         var x = tab.Position.X + gap * _u;
-        foreach (var (act, doing, word) in Orders)
+        foreach (var (act, doing, word) in orders)
         {
             var flash = _orderGiven == act ? (float)Math.Clamp(1 - (_time - _orderGivenAt) / 1.2, 0, 1) : 0;
             var cap = new Rect2(x, tab.Position.Y + 4 * _u, Wide(act) * _u, 18 * _u);

@@ -28,8 +28,8 @@ public static class StoryParts
     /// <summary>The part a kept find is: its name without the place it was found (<c>weapon:BOLTER@grave_bolter_a</c> is a Bolter).</summary>
     public static string Plain(string find) => find.IndexOf('@') is > 0 and var at ? find[..at] : find;
 
-    /// <summary>The chapter's own stock of parts: act 1's pod's; none elsewhere.</summary>
-    public static IReadOnlyList<string> Stock(string chapter) => chapter == StoryOptions.Act1 ? Act1.PodStock : [];
+    /// <summary>The chapter's own stock of parts: act 1's pod's, which act 2 still has; none elsewhere.</summary>
+    public static IReadOnlyList<string> Stock(string chapter) => StoryOptions.OnCrashPlanet(chapter) ? Act1.PodStock : [];
 
     /// <summary>How many of each part the trio owns.</summary>
     public static SortedDictionary<string, int> Owned(StoryRun run)

@@ -55,6 +55,7 @@ public static class KeyMap
         GruntFollow,
         GruntWait,
         GruntDistract,
+        SquadStrike,
         ChaseView,
         Creep,
     }
@@ -131,6 +132,8 @@ public static class KeyMap
         [Act.GruntFollow] = new("Grunts: follow", Key.Z, Where.FirstPerson | Where.Story),
         [Act.GruntWait] = new("Grunts: wait here", Key.V, Where.FirstPerson | Where.Story),
         [Act.GruntDistract] = new("Grunts: distract", Key.X, Where.FirstPerson | Where.Story),
+        // Act 2's squad of recruits (follow and wait are the Grunts' keys, which order it too): what the sight rests on, attacked.
+        [Act.SquadStrike] = new("Squad: attack my target", Key.T, Where.FirstPerson | Where.Story),
         // First or third person for the hero: on the key that leaves first person elsewhere, which a run keeps the driver in.
         // A story's Hack / use shares it: a story is played from the faceplate until it lets the hero out (Game.StoryView).
         [Act.ChaseView] = new("Third person", Key.F, Where.FirstPerson | Where.Run),

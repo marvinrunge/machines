@@ -29,7 +29,7 @@ public sealed partial class GameWorld
             return "the hero is down";
         if (seat > 0 && CompanionDown(refit.Seat))
             return "the Grunt is down";
-        if ((run.Options.Chapter == StoryOptions.Act1 ? Act1.WhyNoRefit(run, own, hero) : "there is no hangar here") is { } closed)
+        if ((StoryOptions.OnCrashPlanet(run.Options.Chapter) ? Act1.WhyNoRefit(run, own, hero) : "there is no hangar here") is { } closed)
             return closed;
         if (WiredCatalogue.FindChassis(refit.Chassis) is not { } chassis)
             return "no such chassis";

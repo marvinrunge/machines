@@ -63,6 +63,7 @@ public sealed partial class GameWorld
         Timed("  story sight", UpdateSight);
         Timed("  story hacks", UpdateHacks);
         Timed("  story companions", UpdateCompanions);
+        Timed("  story squad", UpdateSquad);
         // What the sight and the companions told this tick, for the director (Hear).
         TellDirector(run);
         Timed("  story director", () => run.Director.Update(this, run));
