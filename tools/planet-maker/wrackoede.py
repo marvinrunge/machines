@@ -65,6 +65,12 @@ UPLAND = [(60, 85), (530, 75), (575, 170), (490, 320), (430, 392), (220, 398), (
 CANYON = [(300, 425), (285, 395), (255, 360), (215, 320), (205, 270), (215, 215), (250, 180), (290, 150), (300, 120)]
 CAVE = (300, 112)
 CRATER = (760, 250, 160)                                 # centre, radius
+# The one way down into the crater (act 1, the wreck): a cut from the plain south of the rim, through the rim (the breach),
+# straight down to the crater's floor south-east of the stern, where the stern field lies (an ellipse: centre, radii).
+# Everything else of the crater stays closed: the bow and the hull's middle are never reached.
+CRATER_WAY = ((720.4, 467.1), (751.6, 365.1))
+WAY_HALF, WAY_SIDES = 2.8, 9.0                           # the way's floor either side of its middle, and its sides, in plan pixels
+STERN_FIELD = (758.2, 354.6, 21, 17)
 MESA = [(790, 500), (900, 470), (930, 560), (880, 610), (800, 600)]
 MESA_RAMP = ((832, 690), (852, 600))                     # from the ground up to the mesa's south edge
 RIM_RIDGE = ((850, 485), (795, 418))                     # from the mesa's top down to the crater's rim
@@ -303,7 +309,8 @@ def make(base_picture=None, base_metres=30.0, seed=7):
         materials[k < radius * 0.9] = ROCK
 
     # The crater: 970 m across, 60 m deep below the plain, its rim 26 m above it, its walls inside steep and stepped all
-    # round, so that nothing climbs down to the wreck: it is only seen, from the rim and from afar. Its ejecta fall away
+    # round, so that nothing climbs down to the wreck but by the one way cut through its south rim (below): the rest of it
+    # is only seen, from the rim and from afar. Its ejecta fall away
     # outside. The ship came down from the south-west: a groove of scorched debris runs up to the rim and ends there.
     cx, cy, cr = CRATER
     q = np.hypot(wx - cx, wy - cy) / cr + 0.04 * fbm(rng, 120, shape, 3)
@@ -315,6 +322,16 @@ def make(base_picture=None, base_metres=30.0, seed=7):
     descent = 1.0 - 4 * smoothstep(0.3, 0.6, along)
     trench = smoothstep(26, 14, groove) * smoothstep(0.2, 0.45, along) * (q > 1.02)
     h = h * (1 - trench) + np.minimum(h, descent) * trench
+
+    # The way down (act 1's wreck): from the plain it falls evenly (about 10 degrees) through a breach in the rim to the
+    # crater's floor south-east of the stern; its sides stand as cliffs, so nothing leaves it but at either end.
+    d, t = polyline_distance(px, py, CRATER_WAY)
+    way = smoothstep(WAY_HALF + WAY_SIDES, WAY_HALF, d)
+    (ax, ay), (bx, by) = CRATER_WAY
+    top = float(h[int(round(ay * PX / SPACING)), int(round(ax * PX / SPACING))])
+    bottom = float(h[int(round(by * PX / SPACING)), int(round(bx * PX / SPACING))])
+    h = h * (1 - way) + (top + (bottom - top) * t) * way
+    materials[way > 0.9] = SAND
 
     # The mesa with the radio mast: 62 m high, stepped all round with scree at its foot, one ramp up from the south,
     # a ridge down to the crater's rim.
@@ -345,7 +362,7 @@ def make(base_picture=None, base_metres=30.0, seed=7):
     # The rock is layered sandstone: wherever rock stands steep, it breaks into horizontal beds of different thickness,
     # each a cliff over a ledge, at the same heights all over the valley. Ramps, roads, the mine's terraces and the
     # floors stay as they are. Fallen blocks lie at the foot of the cliffs.
-    keep = (pit > 0.5) | (road > 0) | (ramp > 0) | (ridge > 0) | (trench > 0.5)
+    keep = (pit > 0.5) | (road > 0) | (ramp > 0) | (ridge > 0) | (trench > 0.5) | (way > 0.9)
     h, materials = layered_rock(h, materials, keep, rock_rng, shape)
 
     # Soften what was stamped, a little, so that nothing is a step of one cell.
@@ -410,8 +427,12 @@ def obstacles(h):
     y_m, x_m = (np.mgrid[0:cells, 0:cells] + 0.5) * SPACING
     px, py = x_m / PX, y_m / PX
     outside = (px < BORDER["west"] - 14) | (px > BORDER["east"] + 4) | (py < BORDER["north"] - 4) | (py > BORDER["south"] + 14)
-    # The crater's inside is closed whatever its walls' slope here and there: the wreck is only seen, never reached.
-    crater = np.hypot(px - CRATER[0], py - CRATER[1]) < CRATER[2] * 0.9
+    # The crater's inside is closed whatever its walls' slope here and there, but for its one way down and the stern field
+    # at its foot (act 1's wreck): the bow and the hull's middle are only seen, never reached.
+    way, _ = polyline_distance(px, py, CRATER_WAY)
+    fx, fy, frx, fry = STERN_FIELD
+    field = np.hypot((px - fx) / frx, (py - fy) / fry) < 1
+    crater = (np.hypot(px - CRATER[0], py - CRATER[1]) < CRATER[2] * 0.9) & (way > WAY_HALF + 0.5) & ~field
     blocked = (s > STEEP_DEGREES) | outside | crater
     rectangles, open_runs = [], {}
     for y in range(cells):
@@ -639,6 +660,93 @@ def graveyard_field(h, seed=23):
     return lines
 
 
+# The stern field at the foot of the way down (act 1, the wreck; sim/Machines.Sim/Story/Act1.cs, metres): where the way meets
+# the floor, the three finds to take (the Dozer's blueprint by the hole in the stern, an electric charge, a Grunt 3 chassis),
+# and the rounds of the survivors' three patrols. The wreckage strewn there keeps clear of them, and of the drag marks.
+STERN_KEEP = [(2283, 1115), (2250, 1074), (2342, 1102), (2334, 1042)]
+# The Schlepper's drag marks over the field into the hole in the stern (Act1.DragMarks, shown by the view).
+STERN_DRAG = [(2283, 1115), (2262, 1092), (2222, 1078)]
+STERN_ROUNDS = [[(2262, 1052), (2265, 1100), (2295, 1108), (2290, 1058)],
+                [(2318, 1040), (2352, 1060), (2350, 1098), (2322, 1096)],
+                [(2300, 1118), (2306, 1050)]]
+# Pieces of the ship's stern strewn over the field: name@stern is a story prop at a size of its own (as the debris round the
+# pod), its footprint (across, deep) and height in metres, how deep it is sunk, and how many lie along the field's edge
+# (closing it: beyond lies the hull or the floor nobody reaches) and how many inside it, for cover.
+STERN_DEBRIS = [
+    ("debris_panel@stern", 12, 9, 1.6, 0.4, 8, 2),
+    ("debris_beam@stern", 22, 3.6, 3.6, 1.2, 6, 1),
+    ("generator@stern", 9, 9, 6.5, 1.5, 2, 1),
+    ("pipe_run@stern", 11, 5.5, 2.8, 0.6, 3, 1),
+    ("crate_large@stern", 6, 4.4, 4, 0.3, 4, 4),
+    ("barrel@stern", 2, 2, 2.8, 0.5, 0, 5),
+]
+
+
+def segment_distance(p, a, b):
+    a, b, p = np.array(a, dtype=float), np.array(b, dtype=float), np.array(p, dtype=float)
+    t = np.clip(np.dot(p - a, b - a) / max(np.dot(b - a, b - a), 1e-9), 0, 1)
+    return float(np.hypot(*(p - (a + t * (b - a)))))
+
+
+def stern_field(h, seed=31):
+    """The wreckage of the stern field: pieces along its edge (not across the way down) and a few inside it for cover (clear
+    of its finds, of the patrols' rounds and of one another), sunk a little and turned at random; some of them burning.
+    Active artefacts: machines go round them, and they stand in the way of sight."""
+    rng = np.random.default_rng(seed)
+    fx, fy, frx, fry = (v * PX for v in STERN_FIELD)
+    way = [tuple(v * PX for v in p) for p in CRATER_WAY]
+    lines, placed, burning = [], [], []
+    for name, across, deep, height, sink, edge, inner in STERN_DEBRIS:
+        half_x, half_y = across / 2, deep / 2
+        lines.append(f"ACTIVE {name} COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT {height:g} BOUNDARY "
+                     f"{half_x:g} {-half_y:g} {half_x:g} {half_y:g} {-half_x:g} {half_y:g} {-half_x:g} {-half_y:g}")
+        size = max(across, deep) / 2
+        for ring, count in ((True, edge), (False, inner)):
+            done = tries = 0
+            while done < count and tries < 4000:
+                tries += 1
+                angle = rng.uniform(0, 2 * np.pi)
+                reach = rng.uniform(0.95, 1.25) if ring else math.sqrt(rng.uniform(0.05, 0.8))
+                point = np.array([fx + frx * reach * math.cos(angle), fy + fry * reach * math.sin(angle)])
+                if segment_distance(point, *way) < 16 + size:
+                    continue
+                if any(np.hypot(*(point - np.array(k))) < 9 + size for k in STERN_KEEP):
+                    continue
+                if not ring and any(segment_distance(point, a, b) < 6 + size for r in STERN_ROUNDS for a, b in zip(r, r[1:] + r[:1])):
+                    continue
+                if any(segment_distance(point, a, b) < 4 + size for a, b in zip(STERN_DRAG, STERN_DRAG[1:])):
+                    continue
+                if any(np.hypot(*(point - q)) < 5 + size + other for q, other in placed):
+                    continue
+                placed.append((point, size))
+                row, col = int(round(point[1] / SPACING)), int(round(point[0] / SPACING))
+                ground = float(h[row, col])
+                lines.append(f"AT {point[0]:.1f} {point[1]:.1f} {ground - sink:.2f} {rng.uniform(0, 360):.0f}")
+                if name.startswith(("generator", "crate_large")) and ring and rng.random() < 0.5:
+                    burning.append((point, ground + height * 0.6))
+                done += 1
+    if burning:
+        lines.append("DUMB fx_fire_4")
+        lines += [f"AT {p[0]:.1f} {p[1]:.1f} {z:.1f} 0" for p, z in burning]
+    return lines
+
+
+# The old radio mast on the mesa (act 1, sim/Machines.Sim/Story/Act1.cs, metres): a lattice tower with its equipment cabinet
+# between its legs (game/assets/story/props/radio_mast.glb, tools/blender/radio_mast.py), its front and the cabinet's panel
+# to the south, where the Locator hacks it (Act1.Mast, 6 m south of the tower's middle).
+MAST = (2614, 1651)
+MAST_SIZE = (5, 5, 48)
+
+
+def radio_mast(h):
+    across, deep, height = MAST_SIZE
+    row, col = int(round(MAST[1] / SPACING)), int(round(MAST[0] / SPACING))
+    ground = float(h[row - 1:row + 2, col - 1:col + 2].min())
+    return [f"ACTIVE radio_mast COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT {height:g} BOUNDARY "
+            f"{across / 2:g} {-deep / 2:g} {across / 2:g} {deep / 2:g} {-across / 2:g} {deep / 2:g} {-across / 2:g} {-deep / 2:g}",
+            f"AT {MAST[0]:.1f} {MAST[1]:.1f} {ground:.2f} 0"]
+
+
 def scenario(h):
     """A scenario to walk the planet: red with its pod where the plan has it, blue in the crater, ore by the pod."""
     def at(x, y):
@@ -657,6 +765,8 @@ def scenario(h):
     lines += wreck_effects(h, heading)
     lines += debris_field(h)
     lines += graveyard_field(h)
+    lines += stern_field(h)
+    lines += radio_mast(h)
     lines += ["ENDARTEFACTS", "", "RACE RED none", f"CAMERA_POS {POD[0] * PX:.0f} {POD[1] * PX + 120:.0f} 80 -90 41 0 ZENITH", "CONSTRUCTIONS",
               f"POD 1 {at(*POD)} 0 T_ION_ORBITAL_CANNON", "MACHINES",
               f"GEO_LOCATOR 1 1 {at(POD[0] + 12, POD[1] - 10)} 45",
@@ -696,7 +806,7 @@ def preview(h, materials, blocked):
         font = ImageFont.load_default()
     for text, (x, y) in [("Pod", POD), ("Friedhof", (GRAVEYARD[0], GRAVEYARD[1])), ("Canyon", (250, 260)),
                          ("Grabkammer", CAVE), ("Krater", (CRATER[0], CRATER[1])), ("Tafelberg", (860, 545)),
-                         ("Tagebau", (PIT[0], PIT[1])), ("Hüllenstück", HULL), ("Hochland", (130, 200))]:
+                         ("Tagebau", (PIT[0], PIT[1])), ("Abstieg", (722, 425)), ("Hüllenstück", HULL), ("Hochland", (130, 200))]:
         draw.text((x, y), text, fill=(20, 20, 20), font=font, anchor="mm", stroke_width=2, stroke_fill=(255, 255, 255))
     draw.text((10, 978), f"{NAME}: {SIZE:g} m, Höhen {h.min():.0f} bis {h.max():.0f} m, rot schraffiert: nicht befahrbar",
               fill=(20, 20, 20), font=font, stroke_width=2, stroke_fill=(255, 255, 255))

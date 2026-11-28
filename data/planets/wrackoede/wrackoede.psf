@@ -2616,7 +2616,7 @@ TILE lod\ariz00.lod
 
 // Tile(28,13)
 ROTATION 0
-HEIGHT -56.331
+HEIGHT -56.196
 TILE lod\ariz00.lod
 
 // Tile(29,13)
@@ -2801,17 +2801,17 @@ TILE lod\ariz00.lod
 
 // Tile(27,14)
 ROTATION 0
-HEIGHT -38.957
+HEIGHT -39.324
 TILE lod\ariz00.lod
 
 // Tile(28,14)
 ROTATION 0
-HEIGHT -46.207
+HEIGHT -46.062
 TILE lod\ariz00.lod
 
 // Tile(29,14)
 ROTATION 0
-HEIGHT -36.349
+HEIGHT -36.348
 TILE lod\ariz00.lod
 
 // Tile(30,14)
@@ -2991,12 +2991,12 @@ TILE lod\ariz00.lod
 
 // Tile(27,15)
 ROTATION 0
-HEIGHT 23.771
+HEIGHT 11.700
 TILE lod\ariz00.lod
 
 // Tile(28,15)
 ROTATION 0
-HEIGHT 16.104
+HEIGHT -0.124
 TILE lod\ariz00.lod
 
 // Tile(29,15)
@@ -3181,12 +3181,12 @@ TILE lod\ariz00.lod
 
 // Tile(27,16)
 ROTATION 0
-HEIGHT 21.795
+HEIGHT 6.812
 TILE lod\ariz00.lod
 
 // Tile(28,16)
 ROTATION 0
-HEIGHT 21.103
+HEIGHT 17.632
 TILE lod\ariz00.lod
 
 // Tile(29,16)
@@ -3366,17 +3366,17 @@ TILE lod\ariz00.lod
 
 // Tile(26,17)
 ROTATION 0
-HEIGHT 11.880
+HEIGHT 11.883
 TILE lod\ariz00.lod
 
 // Tile(27,17)
 ROTATION 0
-HEIGHT 14.916
+HEIGHT 11.318
 TILE lod\ariz00.lod
 
 // Tile(28,17)
 ROTATION 0
-HEIGHT 15.221
+HEIGHT 15.249
 TILE lod\ariz00.lod
 
 // Tile(29,17)
@@ -3561,7 +3561,7 @@ TILE lod\ariz00.lod
 
 // Tile(27,18)
 ROTATION 0
-HEIGHT 10.258
+HEIGHT 10.302
 TILE lod\ariz00.lod
 
 // Tile(28,18)

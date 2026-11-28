@@ -1,0 +1,26 @@
+{
+  "name": "radio_mast",
+  "kind": "set",
+  "size_m": [
+    5.1,
+    5.1,
+    48.0
+  ],
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -2.55,
+      0,
+      -2.55
+    ],
+    "max": [
+      2.55,
+      48.0,
+      2.55
+    ]
+  },
+  "height": 48.0,
+  "tris": 2760,
+  "source": "Blender, tools/blender/radio_mast.py (built from numbers, flat faded paint, no textures)",
+  "glb_bytes": 152740
+}

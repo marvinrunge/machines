@@ -7,8 +7,8 @@ namespace Machines.Tests.Sim;
 
 /// <summary>
 /// The remake's own planets (data/planets, made by tools/planet-maker): the crash planet of act 1 loads, and every place
-/// of its plan (docs/story/akt1-karte.svg) but the crater can be reached from the pod over ground, past the cliffs and
-/// steep slopes.
+/// of its plan (docs/story/akt1-karte.svg) can be reached from the pod over ground, past the cliffs and steep slopes; of
+/// the crater only the stern field at the foot of its one way down, never the wreck itself.
 /// </summary>
 public class OwnPlanetTests
 {
@@ -36,6 +36,11 @@ public class OwnPlanetTests
             ["crater rim"] = Plan(790, 415),
             ["open pit floor"] = Plan(690, 790),
             ["hull piece"] = Plan(615, 607),
+            // The way down through the crater's south rim, from the plain to the floor, and the stern field at its foot.
+            ["way down"] = Plan(720.4f, 467.1f),
+            ["through the rim"] = Plan(736, 416),
+            ["way's foot"] = Plan(751.6f, 365.1f),
+            ["stern field"] = Plan(758.2f, 354.6f),
         };
         Assert.All(places, place =>
         {
@@ -48,9 +53,14 @@ public class OwnPlanetTests
         Assert.NotEqual(home, nav.Region(upland.X, upland.Y, false));
         var beyond = nav.Cell(Plan(30, 980));
         Assert.False(nav.IsFree(beyond.X, beyond.Y, false));
-        // The crater is closed: the mothership's wreck in it is only seen from the rim, never reached.
-        var wreck = nav.Cell(Plan(760, 250));
-        Assert.False(nav.IsFree(wreck.X, wreck.Y, false));
+        // The crater is closed but for its way down: the mothership's wreck in it, its bow and the stern's hull, are only seen,
+        // never reached.
+        foreach (var closed in new[] { Plan(760, 250), Plan(805, 195), Plan(705, 312), Plan(690, 220) })
+        {
+            var wreck = nav.Cell(closed);
+            Assert.False(nav.IsFree(wreck.X, wreck.Y, false) && nav.Region(wreck.X, wreck.Y, false) == home, $"{closed} in the crater is reached");
+        }
+        Assert.False(nav.IsFree(nav.Cell(Plan(760, 250)).X, nav.Cell(Plan(760, 250)).Y, false));
 
         for (var i = 0; i < 20 * GameWorld.TicksPerSecond; i++)
             world.Step();
