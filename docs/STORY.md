@@ -6,6 +6,9 @@
 ## Entscheidungen
 
 - **Genre:** überwiegend Action-RPG in Ego-Sicht. Einzelne Missionsabschnitte sind RTS mit Basisbau (das normale Spiel).
+- **Echtes RTS erst ab Akt 4.** Prolog bis Akt 3 bleiben Action-RPG. Akt 2 führt nur einen **Trupp** ein: Rekruten, die
+  dem Helden folgen und einfache Befehle bekommen, Einheiten aus dem Hangar des Pods und Bauten auf festen Plätzen. Basisbau,
+  Wirtschaft und Armee kommen erst auf den offenen Welten der Suche, wenn genug Baupläne gesammelt sind.
 - **Held:** ein Locator, der das falsche Update nicht bekommen hat. Underdog auf geheimer Mission.
 - **Die Kryokapseln sind nicht auf dem Mutterschiff.** Sie sind versteckt, und nur der Locator weiß, wo. Sie zu finden
   und zu bergen ist das Ziel der ersten Spielhälfte.
@@ -150,7 +153,7 @@ sind.
 |---|---|---|---|---|
 | Prolog | **Fehler** | Horror → Action | Flucht vom Mutterschiff. Ablauf siehe „Prolog im Detail“. Am Ende stürzt das Schiff auf den Planeten. | Innenlevel Mutterschiff, Pod-Abwurf |
 | 1 | **Gestrandet** | Horror → Action-RPG | Der Pod liegt einige Kilometer vom Absturz entfernt. Am Horizont steht die Rauchsäule des Mutterschiffs. Erste Nacht im Sturm, nur der Locator und seine zwei Grunts. Schrott sammeln, Pod notdürftig flicken, den Friedhof alter Aussaaten erkunden. Die Überlebenden des Absturzes bauen die Sicherungskopie des Rechners wieder auf. Ablauf siehe „Akt 1 im Detail“. | eigener Absturzplanet (Wüste/Steppe) |
-| 2 | **Das Wrack** | Dungeon + RTS | Das abgestürzte Mutterschiff ausschlachten. Die Überlebenden tun dasselbe: ein Wettlauf um die Teile. Das Wrack ist ein Dungeon (dieselben Decks wie im Prolog, nur zerbrochen, schief, halb im Sand). Erste Rekruten aus der Wartungsbucht, eine Basis am Pod, drei Teile fürs Schiff, die Kopie des Rechners vernichten, erste Begegnung mit dem Löscher. Ende: Start. Ablauf siehe „Akt 2 im Detail“. | Absturzplanet |
+| 2 | **Das Wrack** | Dungeon + Trupp | Das abgestürzte Mutterschiff ausschlachten. Die Überlebenden tun dasselbe: ein Wettlauf um die Teile. Das Wrack ist ein Dungeon (dieselben Decks wie im Prolog, nur zerbrochen, schief, halb im Sand). Erste Rekruten aus der Wartungsbucht als Trupp, ein Stützpunkt am Pod, drei Teile fürs Schiff, die Kopie des Rechners vernichten, erste Begegnung mit dem Löscher. Ende: Start. Ablauf siehe „Akt 2 im Detail“. | Absturzplanet |
 | 3 | **Funkstille** | Action-RPG, Schleichen | Kurze Reise ins Zielsystem. Der Kern des Locators kennt nur das System, nicht den Planeten. Im eigenen Schiff funkt ein Peilsender, ab da gilt Funkstille. Zwischenstation: ein Relais-Satellit der Erbauer, über den die Flotte im System funkt. Dort hört man mit, wo die Flotte steht, und hört die erste Menschenstimme des Spiels. Bei der Ankunft der erste Blick auf das System und auf einen Wachring der Flotte um einen Eisplaneten. Ablauf siehe „Akt 3 im Detail“. | CommSat, dann Anflug ins Nordlicht-System |
 | 4 | **Die Suche** *(Midgame, offen)* | Action-RPG, Dungeons, einzelne RTS-Missionen | Vier Pflicht-Planeten und zwei optionale Story-Planeten in freier Reihenfolge, dazu Nebenschauplätze (Überleben, Schlacht, Gefecht, Bergung …) für Erfahrung. Werkzeuge, Module und Hinweise öffnen anderswo Hindernisse. Mit den vier Pflicht-Planeten kommt man ins Refugium, mit den optionalen leichter. Ablauf siehe „Die Suche im Detail“. | Nordlicht-System |
 | 5 | **Refugium** | Dungeon, dann RTS | Der Bunker unter dem Eis: der größte Dungeon. Strom vorsichtig wieder herstellen, Rätsel, die Kapseln finden. Beim Hochfahren zündet der Reaktor, und die Flotte merkt es. Oben auf dem Eis eine Basis bauen, die Angriffswellen abwehren und den Planeten freiräumen. | Eis |
@@ -447,7 +450,9 @@ A und B passen gut zusammen: B ist der Antrieb für Akt 2, A der für das Spiel.
 ### Akt 2 im Detail: „Das Wrack“ (Vorschlag)
 
 Ziel: aus Pod und Schrott ein flugfähiges Schiff, die Kopie des Rechners vernichten, erster Kampf gegen den Löscher.
-Etwa 2–3 Stunden. Hier kommen zwei neue Dinge ins Spiel: **Rekruten** und die **erste RTS-Mission**. Am Ende wird
+Etwa 2–3 Stunden. Hier kommen zwei neue Dinge ins Spiel: **Rekruten** und der **Trupp**. Kein echtes RTS: Der Held bleibt
+im Kampf, die Rekruten folgen ihm und bekommen einfache Befehle (folgen, halten, angreifen), der Pod baut Einheiten im
+Hangar, eine nach der anderen, und der Dozer baut auf festen Plätzen. Am Ende wird
 aus Variante B (die Kopie) Variante A (die Quelle).
 
 **Was Akt 1 schon mitgibt** (gebaut, siehe oben): den Pod mit Strom und Hangar, Bob und Ike auf Grunt 2, alles, was der
@@ -458,16 +463,16 @@ zum Kraterrand geschaut hat. Akt 2 setzt am Morgen danach am Pod ein.
 
 | # | Abschnitt | Was passiert | Spiel |
 |---|---|---|---|
-| 1 | **Abgerissen** | Ein Stück Hülle ist beim Absturz abgerissen und liegt außerhalb des Kraters. Darin eine Wartungsbucht wie im Prolog: Maschinen in Klammern, die immer noch auf ihr Update warten. Sie haben es nie bekommen. In der Fertigung der Bucht liegt der **Bauplan der Fabrik**. | Kleiner Dungeon. Die wartenden Maschinen hacken: **die ersten Rekruten** (ein Dozer, ein paar Kämpfer). Zweiter Bauplan |
-| 2 | **Brückenkopf** | Der Pod wird zur Basis. Er ist selbst die Schmelze, wie im Original. Der Dozer aus dem Bauplan von Akt 1 baut Mine und Fabrik, die Fabrik baut, was man an Bauplänen hat. In der Nacht kommt der erste Überfall aus dem Lager. | **Erste RTS-Mission**, der Held kämpft mit. Ab hier wächst die Basis über den ganzen Akt |
+| 1 | **Abgerissen** | Ein Stück Hülle ist beim Absturz abgerissen und liegt außerhalb des Kraters. Darin eine Wartungsbucht wie im Prolog: Maschinen in Klammern, die immer noch auf ihr Update warten. Sie haben es nie bekommen. In der Fertigung der Bucht liegt der **Bauplan der Fabrik**. | Kleiner Dungeon. Die wartenden Maschinen hacken: **die ersten Rekruten** (ein paar Kämpfer), sie folgen ab jetzt als Trupp. Zweiter Bauplan |
+| 2 | **Brückenkopf** | Der Pod wird zum Stützpunkt. Mit dem Bauplan aus Akt 1 baut der Hangar einen Dozer, mit dem der Fabrik weitere Rekruten, aus Schrott, eine Einheit nach der anderen. Der Dozer setzt Barrikaden und Scheinwerfer auf feste Plätze rund um den Pod. In der Nacht kommt der erste Überfall aus dem Lager. | **Verteidigung mit dem Trupp**, der Held kämpft mit. Ab hier wächst der Stützpunkt über den ganzen Akt |
 | 3 | **Der Riss** | Durch einen Riss in der Hülle ins Wrack. Die Decks aus dem Prolog, jetzt schief, voller Sand, Feuer und Funken. Der Notstrom hält die Durchsagen am Leben: Die freundliche Stimme ruft immer noch „Wartungseinheit L-7 zur Aktualisierung“. Halb zerstörte Maschinen arbeiten weiter an ihren alten Aufgaben. | Horror kehrt zurück. Dungeon, Wiedersehen mit Orten aus dem Prolog |
-| 4 | **Drei Teile** | Für das Schiff fehlen drei Teile, in drei Teilen des Wracks, **in freier Reihenfolge** wie die Mitte von Akt 1: das **Triebwerk** im Heck, die **Energiezelle** im Reaktordeck, der **Navigationskern** im Bug. Jeder Teil hat dazu einen Bauplan. Die Überlebenden suchen dieselben Teile. Wer zu langsam ist, muss das Teil aus ihrem Lager holen. Mit jedem Teil steigt der Balken der Wiederherstellung. | Drei Dungeons. Wettlauf: ein verlorenes Teil wird zu einem RTS-Überfall auf das Lager |
+| 4 | **Drei Teile** | Für das Schiff fehlen drei Teile, in drei Teilen des Wracks, **in freier Reihenfolge** wie die Mitte von Akt 1: das **Triebwerk** im Heck, die **Energiezelle** im Reaktordeck, der **Navigationskern** im Bug. Jeder Teil hat dazu einen Bauplan. Die Überlebenden suchen dieselben Teile. Wer zu langsam ist, muss das Teil aus ihrem Lager holen. Mit jedem Teil steigt der Balken der Wiederherstellung. | Drei Dungeons. Wettlauf: ein verlorenes Teil wird zu einem Angriff des Trupps auf das Lager |
 | 4a | *Heck* | Die Schleifspuren aus Akt 1 führen hinein. Der **Schlepper** hat sich ins Heck geschleppt und das Triebwerk halb gefressen. Er ist größer geworden, aus allem, was er gefressen hat. Im Heck: der Bauplan eines schweren Chassis. | **Bosskampf.** In der ersten Nacht nicht zu besiegen, jetzt mit Upgrades schon. Einlösung des Horrors aus Akt 1 |
-| 4b | *Reaktordeck* | Der Reaktor leckt. Strom umleiten, Kühlung fluten, Räume abriegeln. Im Deck: der Bauplan eines Wachturms. | Strom- und Schalträtsel, Zeitdruck in Wellen |
+| 4b | *Reaktordeck* | Der Reaktor leckt. Strom umleiten, Kühlung fluten, Räume abriegeln. Im Deck: der Bauplan eines Wachturms für die festen Plätze am Pod. | Strom- und Schalträtsel, Zeitdruck in Wellen |
 | 4c | *Bug* | Der Navigationskern sitzt neben dem Raum mit der Kopie. Dort ist es still. Zu still. Hier stand der Löscher am Ende von Akt 1. | Schleichen, führt direkt zu 5 |
 | 5 | **Die Kopie** | Die Sicherungskopie des Rechners, inzwischen bei 70–90 %. Großes Hack-Minispiel. Die Kopie spricht Bob an: *„Einheit W-417. Aktualisierung unvollständig. Fortsetzen?“* Bob stockt. Kurz vor dem Ende sieht der Locator im Speicher der Kopie: **Die Direktive wurde nicht hier geschrieben. Sie wurde empfangen.** Irgendwo ist eine Quelle. | Hack unter Druck, erster großer Bob-Moment, Wendepunkt zu Variante A |
 | 6 | **Der Löscher** | Der Löscher steht in der Tür. Bevor die Kopie gelöscht ist, zieht er ein Fragment heraus: nur den Namen des Zielsystems. Er kennt jetzt die Richtung, nicht das Ziel. Erster Kampf gegen ihn. | Nicht zu gewinnen: Ab einer Schwelle flieht die Gruppe durch die Enge, wie im Prolog. Ab jetzt jagt er sie |
-| 7 | **Werft** | In der Basis wird das Schiff zusammengesetzt. Das Lager schickt alles, was es hat. | **RTS-Finale:** halten, bis das Schiff fertig ist. Wer das Lager vorher vernichtet, hat es leichter. Die Wachtürme aus dem Reaktordeck helfen |
+| 7 | **Werft** | In der Basis wird das Schiff zusammengesetzt. Das Lager schickt alles, was es hat. | **Verteidigung als Finale:** halten, bis das Schiff fertig ist, mit Trupp, Barrikaden und den Wachtürmen aus dem Reaktordeck. Wer das Lager vorher geschwächt hat, hat es leichter |
 | 8 | **Start** | Das Schiff hebt ab, der Pod hängt darunter. Unten steht der Löscher auf dem Wrack und schaut nach, wie am Kraterrand, nur umgekehrt. Ike will dem Schiff einen Namen geben. | Zwischensequenz. Der Host (oder Ike) benennt das Schiff |
 
 **Der Faden durch Akt 2:**
@@ -476,19 +481,21 @@ zum Kraterrand geschaut hat. Akt 2 setzt am Morgen danach am Pod ein.
   passt zur Welt und erklärt, woher die Truppen kommen, ohne dass irgendwer die Seite wechseln muss. Die Überlebenden
   wollen dieselben Maschinen aktualisieren. Auch das ist ein Wettlauf.
 - **Baupläne sind der rote Faden des Spiels.** Akt 1 gibt den Dozer, Akt 2 die Fabrik und je einen Plan aus Heck,
-  Reaktordeck und Bug. Die Welten in Akt 4 geben den Rest. Gesammelt wird über alle Welten (`blueprint:…` in den
-  behaltenen Funden). Eine RTS-Mission baut, was man bis dahin hat: Wer mehr gefunden hat, spielt sie vollständiger.
+  Reaktordeck und Bug. In Akt 2 schalten sie Einheiten im Hangar und Bauten auf den festen Plätzen frei. Die Welten in
+  Akt 4 geben den Rest. Gesammelt wird über alle Welten (`blueprint:…` in den behaltenen Funden). Die echten RTS-Missionen
+  ab Akt 4 bauen, was man bis dahin hat: Wer mehr gefunden hat, spielt sie vollständiger.
 - **Der Balken steigt weiter:** 4 % in Akt 1, dann mit jedem Teil ein Stück mehr. Wer sich Zeit lässt, findet die Kopie
   bei 90 % statt bei 70 %. Das ändert nur Sätze und Härte des Hacks, kein echter Zeitdruck.
-- **Das Lager ist der Gegner der RTS-Teile.** Es ist in Akt 1 mit jedem Ziel gewachsen; in Akt 2 ist es die feindliche
-  Basis, aus der die Überfälle kommen, und man kann es angreifen.
+- **Das Lager ist der Gegner.** Es ist in Akt 1 mit jedem Ziel gewachsen; in Akt 2 kommen aus ihm die Überfälle, und
+  der Trupp kann es angreifen und schwächen (die Schmelze, die Mine, die Türme), aber nicht als Basis übernehmen.
 - **Der Löscher wird persönlich.** Er hat jetzt den Namen des Systems. Das erklärt, warum die Flotte in Akt 4 nachkommt
   und warum er dort auftaucht.
 - **Das Wrack ist der Prolog in kaputt.** Dieselben Räume, andere Stimmung. Spieler erkennen Orte wieder, das spart Assets
   und erzählt den Absturz ohne Worte.
 
-**Was dafür neu gebaut werden muss (grob):** RTS mitten in der Geschichte (eigene Basis am Pod, das Lager als Gegner,
-Baupläne als Bauliste), Rekruten per Hack, die schiefen Wrackdecks aus den Prolog-Decks, das Reaktorrätsel, der
+**Was dafür neu gebaut werden muss (grob):** der Trupp (Rekruten per Hack, die folgen und einfache Befehle bekommen,
+aufbauend auf den Begleitern Bob und Ike), Einheiten aus dem Hangar mit Bauplänen als Bauliste, feste Bauplätze am Pod,
+Überfälle aus dem Lager, die schiefen Wrackdecks aus den Prolog-Decks, das Reaktorrätsel, der
 Bosskampf gegen den Schlepper, der Kampf mit Flucht vor dem Löscher, das Schiff aus Teilen, drei Zwischensequenzen.
 Eigene Modelle fehlen noch für den Schlepper, den Löscher, das abgerissene Hüllenstück und das fertige Schiff.
 
@@ -885,6 +892,8 @@ Spiel kommt.
 
 - Einzelne Missionen, in denen das normale Spiel läuft: Basis, Schmelzen, Fabriken, Verteidigung.
 - Der Held bleibt auf dem Feld. Ob man dabei in die Draufsicht wechselt oder aus der Ego-Sicht befiehlt, ist offen.
+- **Erst ab Akt 4**, auf den offenen Welten der Suche. Davor gibt es nur den Trupp aus Akt 2 (siehe dort) als Einstieg:
+  Befehle an ein paar Rekruten, Einheiten aus dem Hangar, Bauten auf festen Plätzen.
 
 ### Dungeons
 
