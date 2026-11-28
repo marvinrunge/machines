@@ -41,6 +41,7 @@ public partial class Game
         if (World.Story is not { } story || story.Options.Chapter != StoryOptions.Act1)
             return;
         _act1Pod ??= Act1Pod();
+        FollowAct1Landing(story);
         // No building of the sim stands behind it, so its parts (its door leaves) are moved here.
         _act1Pod?.Animate((float)GetProcessDeltaTime(), 0, 0, 0, 0);
         FollowAct1Power(story.Flags.Contains(Act1.PodPower) || _runTime >= PowerShownAt);
@@ -108,6 +109,65 @@ public partial class Game
         return pod;
     }
 
+    // The landing (data/planets/wrackoede/landung.cut): asked for by the act's first beat, played once the match shows; while
+    // it plays the pod it brings down and the trio inside are not yet there; it ends black, and the trio comes to out of it.
+    private bool _act1LandingAsked, _act1Filming;
+    private ColorRect? _act1Black;
+    private double _act1WokeAt = -1;
+
+    /// <summary>How long the black takes to lift as the trio comes to in the pod after the landing, seconds.</summary>
+    private const double WakeSeconds = 3.5;
+
+    /// <summary>
+    /// The landing played once the match shows (pictures that set the trio down, MACHINES_SCREENSHOT_STORY, go without it);
+    /// while it plays the pod and the trio are hidden; after it the black lifts slowly over the dark pod.
+    /// </summary>
+    private void FollowAct1Landing(StoryRun story)
+    {
+        if (_act1LandingAsked && !InCutscene && !Hidden && _runTime > 0.5)
+        {
+            _act1LandingAsked = false;
+            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_STORY")))
+                PlayCutscene("landung", _ => Act1WakeUp());
+        }
+        if (InCutscene != _act1Filming)
+        {
+            _act1Filming = InCutscene;
+            if (_act1Pod is { } pod)
+                pod.Visible = !_act1Filming;
+            foreach (var seat in story.Seats)
+                if (World.HeroOf(seat) is { } hero && _views.TryGetValue(hero.Id, out var view))
+                    view.Visible = !_act1Filming;
+        }
+        if (_act1Black is not { } black)
+            return;
+        var share = (_runTime - _act1WokeAt) / WakeSeconds;
+        if (share >= 1)
+        {
+            black.GetParent().QueueFree();
+            _act1Black = null;
+            return;
+        }
+        // Slow at first, as eyes opening.
+        black.Color = new Color(0, 0, 0, 1 - (float)(share * share));
+    }
+
+    /// <summary>The landing over, black: the film's fade gives way to a black of the act's own, which lifts over the pod.</summary>
+    private void Act1WakeUp()
+    {
+        if (_filmLook is { } look)
+            look.Fade = 0;
+        _act1WokeAt = _runTime;
+        _act1Black = new ColorRect { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore, Name = "Act1Black" };
+        _act1Black.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        // Over the world, under the panel (layer 1): the HUD is there as the trio comes to.
+        var layer = new CanvasLayer { Layer = 0, Name = "Act1BlackLayer" };
+        layer.AddChild(_act1Black);
+        AddChild(layer);
+        if (_sceneScripted)
+            GD.Print("scene: act 1's landing is over, the trio comes to in the pod");
+    }
+
     /// <summary>The pod's power: dark, or back since the moment it came, its lamps flickering on and its door shut and opened again.</summary>
     private void FollowAct1Power(bool powered)
     {
@@ -152,6 +212,9 @@ public partial class Game
         switch (words)
         {
             case ["storm", "on"]:
+                return true;
+            case ["landing"]:
+                _act1LandingAsked = true;
                 return true;
             case ["spot", var name] when name != Act1.PowerSpot:
                 // The cell wrenched out of the debris: the clatter the Schlepper hears.

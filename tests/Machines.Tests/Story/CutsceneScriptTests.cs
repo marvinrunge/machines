@@ -16,11 +16,13 @@ public class CutsceneScriptTests
 
     private static string Prologue(string file) => Path.Combine(Repo, "data", "planets", "prolog", file);
 
-    private static CutsceneScript Script(string name) => CutsceneScript.Load(Prologue(name + ".cut"));
+    // A script by its name, in whichever planet's folder it lies (the prologue's, Wracköde's).
+    private static CutsceneScript Script(string name) =>
+        CutsceneScript.Load(Directory.GetFiles(Path.Combine(Repo, "data", "planets"), name + ".cut", SearchOption.AllDirectories).Single());
 
     private static readonly Lazy<Deck> DeckLoader = new(() => DeckParser.Load(Prologue("prolog.deck")));
 
-    private static readonly string[] Names = ["abwurf"];
+    private static readonly string[] Names = ["abwurf", "landung"];
 
     // ---- the format ------------------------------------------------------------------------------
 
@@ -270,6 +272,28 @@ public class CutsceneScriptTests
         var scenario = ScenarioParser.Load(Path.Combine(Repo, "data", "maps", "prolog-abwurf.scn"));
         Assert.Equal(2, scenario.Races.Count);
         Assert.DoesNotContain(File.ReadAllLines(Path.Combine(Repo, "data", "maps", "maps.txt")), l => l.Contains("prolog-abwurf"));
+    }
+
+    [Fact]
+    public void Act_1_opens_with_the_pods_landing_at_night_on_the_pad_where_its_pod_stands()
+    {
+        var script = Script("landung");
+        Assert.Null(script.Part(onDeck: true));
+        var outside = Assert.IsType<CutscenePart>(script.Part(onDeck: false));
+        Assert.All(outside.Takes, t => Assert.Equal("fixed", t.Kind));
+        // The drop pod comes down where act 1's pod stands, from high up out of the wreck's way, and lands hard.
+        var pod = Assert.Single(outside.Cues, c => c.Kind == "prop");
+        Assert.Equal("pod_drop", pod.Args[1]);
+        var (from, to) = (CutscenePoint.Parse(pod.Args[2])[0], CutscenePoint.Parse(pod.Args[3])[0]);
+        Assert.Equal(Machines.Sim.Story.Act1.Pod.X, to.X, 0.5f);
+        Assert.Equal(Machines.Sim.Story.Act1.Pod.Y, to.Y, 0.5f);
+        Assert.True(from.Up > 500, "the pod comes from high up");
+        Assert.True(pod.Number("land", 0) > 0, "the pod lands hard");
+        // At night, as the act is: no dusk of its own. It ends black, and the trio comes to out of the black.
+        Assert.DoesNotContain(outside.Cues, c => c.Kind == "dusk");
+        var end = outside.Cues.Last(c => c.Kind == "fade");
+        Assert.Equal(1, end.Number(0));
+        Assert.True(end.At + end.Number(1) <= outside.Length);
     }
 
     // The voice lines by id, with their German voice's seconds (game/assets/story/voice/manifest.json).

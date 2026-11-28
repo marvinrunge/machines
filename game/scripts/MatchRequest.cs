@@ -140,8 +140,8 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
     /// </summary>
     public static MatchRequest ForStoryFilm(StoryFilm film)
     {
-        var slots = Paths.Data.LoadScenario(film.Scenario).Races.Select(r => r.Race).ToList();
-        return new MatchRequest(film.Scenario, film.Planet, StartPositions.Assign(slots, slots.Count, slots.Min(), random: false, new Random(0)),
+        var slots = Paths.Data.LoadScenario(film.Scenario!).Races.Select(r => r.Race).ToList();
+        return new MatchRequest(film.Scenario!, film.Planet!, StartPositions.Assign(slots, slots.Count, slots.Min(), random: false, new Random(0)),
             new MatchOptions { FogOfWar = false })
         {
             Film = film,
@@ -229,7 +229,7 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
         if (System.Environment.GetEnvironmentVariable("MACHINES_CAMPAIGN") is { Length: > 0 } mission && Campaign.Entry(mission) is { } entry)
             return Campaign.Request(entry, CampaignProgress.Load().CurrentPlayer ?? new CampaignPlayer());
         // MACHINES_STORY_FILM=<chapter> plays the film a chapter ends with, then its card (StoryFilm).
-        if (System.Environment.GetEnvironmentVariable("MACHINES_STORY_FILM") is { Length: > 0 } ending && StoryFilm.Of(ending, online: false) is { } film)
+        if (System.Environment.GetEnvironmentVariable("MACHINES_STORY_FILM") is { Length: > 0 } ending && StoryFilm.Of(ending, online: false) is { Outside: true } film)
             return ForStoryFilm(film);
         // MACHINES_STORY=<chapter>[,<checkpoint>] plays the story (see StoryFromEnvironment).
         if (System.Environment.GetEnvironmentVariable("MACHINES_STORY") is { Length: > 0 } story)

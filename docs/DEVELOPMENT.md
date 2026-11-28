@@ -337,6 +337,10 @@ Pod drawn by the view alone (`Game.StoryAct1.cs`), leaning with the pad the gene
 ring of invisible wall artefacts on the nav grid's 4 m cells with its door open to the north (`Act1.PodWalls`). The view
 moves its door leaves itself (`RigView.Animate`, as no building of the sim does); `MACHINES_SCREENSHOT_POD_POWER=<seconds>`
 shows its power coming back that far into the run (lamps flickering on, the door shutting and opening again), for pictures.
+The act opens with the pod's landing (`data/planets/wrackoede/landung.cut`, the beat `landing` at checkpoint 0): the view
+plays it once the match shows, with the pod and the trio hidden, and lifts the black over the pod after it; a picture that
+sets the trio down (`MACHINES_SCREENSHOT_STORY`) goes without it. The prologue has no film outside any more
+(`StoryFilm.Outside`): its card follows the black of "Abwurf" in the story's own match.
 The prologue's section 2 (the Thresher) has two switches of its own, with `MACHINES_STORY=prolog,<checkpoint>` and
 `MACHINES_MAP=prolog`. `MACHINES_STORY_STOMP_TEST=1` (offline) puts L-7 in the niche off deck A (`=x,y` elsewhere), its
 lamp off, unseen and unhurt, while the Thresher walks his round past it, and prints a line for each plant of his feet: the

@@ -4,17 +4,21 @@ using Machines.Sim.Story;
 namespace Machines.Game;
 
 /// <summary>
-/// The film a story chapter ends with, played live after the trio got away: the prologue's "Abwurf" outside (its script's
-/// part "aussen", data/planets/prolog/abwurf.cut) on <paramref name="Scenario"/> and <paramref name="Planet"/> (for now
-/// m_desert at dusk, until the crash planet of act 1 exists), then the chapter's card (<see cref="StoryDoneCard"/>) and the
-/// way back to the menus' story page (the rooms, when the chapter was played online). MACHINES_STORY_FILM=prolog plays it
-/// on its own.
+/// How a story chapter ends after the trio got away: its last cutscene (<paramref name="Cutscene"/>, the prologue's
+/// "Abwurf" in the bay, which ends black), then, when the chapter has one, a film outside on <paramref name="Scenario"/> and
+/// <paramref name="Planet"/> played live, then the chapter's card (<see cref="StoryDoneCard"/>) and the way back to the
+/// menus' story page (the rooms, when the chapter was played online). The prologue has no film outside any more: the pod's
+/// landing opens act 1 on its crash planet (data/planets/wrackoede/landung.cut), so its card follows the black at once.
+/// MACHINES_STORY_FILM=&lt;chapter&gt; plays a chapter's film outside on its own.
 /// </summary>
-public sealed record StoryFilm(string Chapter, string Cutscene, string Scenario, string Planet, bool Online)
+public sealed record StoryFilm(string Chapter, string Cutscene, string? Scenario, string? Planet, bool Online)
 {
-    /// <summary>The film a chapter ends with, or null when it has none.</summary>
+    /// <summary>How a chapter ends, or null when it has no last cutscene and card of its own.</summary>
     public static StoryFilm? Of(string chapter, bool online) =>
-        chapter == StoryOptions.Prologue ? new StoryFilm(chapter, "abwurf", "prolog-abwurf", "m_desert", online) : null;
+        chapter == StoryOptions.Prologue ? new StoryFilm(chapter, "abwurf", null, null, online) : null;
+
+    /// <summary>Whether a film goes on outside after the last cutscene, on a map of its own.</summary>
+    public bool Outside => Scenario is not null && Planet is not null;
 
     /// <summary>
     /// The chapter's end on to its film: the match (a story's, which is over) is left, online its room too, and the film's

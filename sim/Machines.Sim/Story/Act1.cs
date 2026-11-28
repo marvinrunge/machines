@@ -130,6 +130,9 @@ public static class Act1
     [
         // Scene 1, "Aufprall".
         new("dark", 0, new Always(), [new Run("night and storm", (world, run, _) => Night(world, run)), new Cue("storm on")]),
+        // The pod's landing (data/planets/wrackoede/landung.cut), the prologue's drop come down: the view plays it, the
+        // trio comes to in the pod after it. Only from the act's start: a checkpoint skips it.
+        new("landing", 0, new Always(), [new Cue("landing")], ["dark"]),
         new("start", 0, new Always(), [new Objective("Put Bob back together", At(Spawns[2].At))], ["dark"]),
         new("bob_up", 0, new AllUp(), [new Objective("Get out of the pod", At(DoorOutside))], ["start"]),
         new("out", 0, new LocatorOut(), [new Flag(Out), new Checkpoint(1)], ["bob_up"]),

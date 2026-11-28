@@ -16,7 +16,7 @@ namespace Machines.Game;
 /// card's way. Which leg comes next it reads from the world (the hacks done, the director's beats fired), so it can start
 /// from any checkpoint. It prints "story drive: section N tick T checksum X" as each section begins, and takes one picture
 /// a section into the folder, then one at the end. Once a run it switches the Locator's lamp with the Lamp key, off and on
-/// again, and says whether the sim's lamp followed. After the pod is away it sits through the chapter's film outside, takes
+/// again, and says whether the sim's lamp followed. After the pod is away it sits through the chapter's film outside (if any), takes
 /// a picture of it and of the chapter's card, goes on with Space and says whether the story page came.
 /// MACHINES_STORY_DRIVE_CRASH=1 lets the countdown run out once first, for the Crashed card. At checkpoint 0 it waits through
 /// the Locator's boot in its clamp (about 105 s) as a first player must; MACHINES_STORY_SKIP_BOOT=1 skips it at once.
@@ -581,21 +581,30 @@ public partial class StoryDriver(string folder) : WiredDriver(folder, new Plan("
     }
 
     /// <summary>
-    /// After the trio got away: the chapter's film outside on its own map (StoryFilm), its picture a while in, then the
-    /// chapter's card (StoryDoneCard), its picture, and Space to the menus, where the run ends.
+    /// After the trio got away: the chapter's film outside on its own map (StoryFilm) if it has one, its picture a while in,
+    /// then the chapter's card (StoryDoneCard), its picture, and Space to the menus, where the run ends.
     /// </summary>
     private async Task Film(Game deck)
     {
         var online = deck.Online;
-        if (await Until(() => Scene is Game { World.Story: null, FilmingStoryEnd: true } found && found != deck && found.IsNodeReady() ? found : null, 90) is not { } film)
-            throw new InvalidOperationException("the chapter's film did not come");
-        Tell($"film: {MatchRequest.Current.Film?.Cutscene} on {MatchRequest.Current.Film?.Planet}");
-        HitchLog.Phase = "film";
-        await Until(() => !IsInstanceValid(film) || film.InCutscene, 20);
+        Game film = deck;
         var began = Time.GetTicksMsec() / 1000.0;
-        await Wait(12);
-        if (IsInstanceValid(film) && film.InCutscene)
-            await Picture("film");
+        // A chapter without a film outside (the prologue: the landing opens act 1) shows its card over the black at once.
+        if (deck.World.Story is { } story && StoryFilm.Of(story.Options.Chapter, online) is not { Outside: true })
+            Tell("no film outside: the chapter's card over the black");
+        else
+        {
+            if (await Until(() => Scene is Game { World.Story: null, FilmingStoryEnd: true } found && found != deck && found.IsNodeReady() ? found : null, 90) is not { } outside)
+                throw new InvalidOperationException("the chapter's film did not come");
+            film = outside;
+            Tell($"film: {MatchRequest.Current.Film?.Cutscene} on {MatchRequest.Current.Film?.Planet}");
+            HitchLog.Phase = "film";
+            await Until(() => !IsInstanceValid(film) || film.InCutscene, 20);
+            began = Time.GetTicksMsec() / 1000.0;
+            await Wait(12);
+            if (IsInstanceValid(film) && film.InCutscene)
+                await Picture("film");
+        }
         await Until(() => !IsInstanceValid(film) || film.GetNodeOrNull("StoryDoneLayer/StoryDoneCard") is not null, 120);
         if (!IsInstanceValid(film) || film.GetNodeOrNull("StoryDoneLayer/StoryDoneCard") is null)
             throw new InvalidOperationException("the chapter's card did not come");

@@ -43,8 +43,11 @@ public partial class Game
             NetLink.Send(new LeaveRoom());
             NetLink.ForgetSeat();
         }
-        if (StoryFilm.Of(story.Options.Chapter, online) is { } film)
+        if (StoryFilm.Of(story.Options.Chapter, online) is { Outside: true } film)
             StoryFilm.Play(GetTree(), film);
+        else if (StoryFilm.Of(story.Options.Chapter, online) is { } ending)
+            // No film outside (the prologue: the landing opens act 1): the card stands over the black at once.
+            ShowStoryDone(ending);
         else
             LeaveStoryFilm(online);
         if (_sceneScripted)

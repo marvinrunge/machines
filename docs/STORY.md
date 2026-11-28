@@ -237,14 +237,18 @@ Erkundung, am Ende ein Ausblick auf Akt 2.
 | 7 | **Der Kraterrand** | Die Gruppe erreicht den Rand des Absturzkraters. Unten liegt das Mutterschiff, zerbrochen. Darum wächst ein Lager: Minen, eine Schmelze, Wachtürme. Auf dem Wrack steht eine einzelne Maschine und schaut genau hierher. Der **Löscher** hat überlebt. Schnitt. | Zwischensequenz, Ende von Akt 1 |
 
 **Spielbar (erste Fassung, `sim/Machines.Sim/Story/Act1.cs`):** Szene 1 und 2 laufen auf Wracköde, ohne Deck. Der
-Prolog führt mit „Weiter“ in Akt 1. Mitternacht mit Mondlicht steht still (`GameWorld.HeldHour`), dazu Sandsturm. Bob liegt
+Prolog endet nach dem Abwurf in Schwarz mit seiner Karte und führt mit „Weiter“ in Akt 1. Der beginnt mit der **Landung**
+(`data/planets/wrackoede/landung.cut`): Nacht, über den Dünen im Südosten brennt das Wrack im Krater, der Pod zieht aus
+seiner Richtung heran und schlägt auf dem Platz ein, wo er danach steht; Stille, ein Ticken abkühlenden Metalls, Schwarz,
+und aus dem Schwarz wacht die Truppe im Pod auf. Mitternacht mit Mondlicht steht still (`GameWorld.HeldHour`), dazu Sandsturm. Bob liegt
 zerbrochen im Pod, der Locator setzt ihn zusammen. Der Pod ist der Spiel-Pod aus der Bucht des Prologs, nicht die
 geschlossene Abwurfkapsel: Er liegt leicht schief auf einem geneigten Stück Boden (4° zur Seite, 1,5° zur Tür), ohne Strom
 ist er dunkel, und seine Tür steht offen. Die Truppe startet drinnen; draußen vor der Tür ist Checkpoint 1. Drei
 Energiezellen liegen in den Trümmern (`StoryField`: Benutzen halten, 3 s); jede klappert laut und lockt
 den **Schlepper** an, einen Behemoth 5 ohne Waffen, blind, der nach Gehör sucht und den nichts aufhält. Erwischt er einen
 Grunt, liegt der am Boden; erwischt er den Locator, beginnt die Nacht am Checkpoint neu. Die Zellen kommen hinten in den
-Pod: Der Strom ist zurück, das Licht flackert an, die Tür fährt zu und wieder auf, und der Teil ist geschafft. Noch offen: die Landung aus „Abwurf“ als Auftakt, Stimmen, eigene Musik, der
+Pod: Der Strom ist zurück, das Licht flackert an, die Tür fährt zu und wieder auf, und der Teil ist geschafft. Der Pod ist der neuere HD-Pod des Spielers (Crimson Spike Fortress vom 23.11.) mit den Türflügeln des Originals.
+Noch offen: Stimmen, eigene Musik, der
 Hangar (Szene 3), ein eigenes Modell für den Schlepper ohne Ketten.
 
 **Der Faden durch Akt 1:**

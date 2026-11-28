@@ -72,6 +72,25 @@ public class Act1Tests
         Assert.NotNull(world.HeroOf(run.Locator));
     }
 
+    /// <summary>The director's cues over some seconds.</summary>
+    private static List<string> Cues(GameWorld world, float seconds)
+    {
+        var cues = new List<string>();
+        for (var i = 0; i < seconds * GameWorld.TicksPerSecond; i++)
+        {
+            world.Step();
+            cues.AddRange(world.Events.Where(e => e.Kind == GameEventKind.StoryCue).Select(e => e.Detail!));
+        }
+        return cues;
+    }
+
+    [Fact]
+    public void The_pods_landing_opens_the_act_and_a_checkpoint_goes_without_it()
+    {
+        Assert.Single(Cues(Act(), 2), c => c == "landing");
+        Assert.DoesNotContain("landing", Cues(Act(checkpoint: 1), 2));
+    }
+
     [Fact]
     public void Bob_put_together_and_the_trio_out_of_the_pod_reach_the_first_checkpoint()
     {
