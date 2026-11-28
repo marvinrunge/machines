@@ -112,7 +112,7 @@ public static partial class Act1
         new("guards_home", Open, new Always(), [new Run("the guards keep to the field", (world, run, director) => GuardsHome(world, run, director))],
             ["wreck_guards"], Repeat: true, Every: 1),
         new("caught", Open, new GuardCatches(), [new Cue("wreck caught"), new End(StoryEnding.LocatorLost)], ["wreck_guards"]),
-        .. SternFinds.Select(f => new StoryBeat("take_" + f.Name, Open, new Flagged(StoryMarks.Done(f.Name)), Taken(f), ["wreck_guards"])),
+        .. SternFinds.Select(f => new StoryBeat("take_" + f.Name, Open, Taking(f.Name, f.Kept), Taken(f), ["wreck_guards"])),
         new("wreck", Open, new AllOf(new WreckFound(), new Not(new Flagged(WreckDone))), [new Flag(WreckDone), new Cue("goal wreck"), new GoalsObjective()], ["explore"]),
     ];
 

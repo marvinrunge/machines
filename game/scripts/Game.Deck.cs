@@ -32,6 +32,7 @@ public partial class Game
         ActorView.LampAllowed = deck is null ? null : id => BootLamp(id) ?? World.StoryLampOn(id);
         ActorView.Searchlight = deck is null ? null : id => World.StorySeekerOf(id)?.Searchlight == true;
         ActorView.DayLamp = null;
+        ActorView.FilmedAway = null;
         // The trio's lamps came through the update damaged: dim, flickering now and then (the view's alone).
         ActorView.LampDamaged = deck is null ? null
             : id => World.Story is { } run && run.Seats.Any(seat => World.HeroOf(seat)?.Id == id);

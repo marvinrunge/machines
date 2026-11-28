@@ -124,13 +124,24 @@ public partial class Game
         AudioServer.AddBusEffect(master, _filmLimiter);
     }
 
-    /// <summary>On from the chapter's end to the menus: the story's page, or the rooms when it was played online.</summary>
+    private bool _storyLeaving;
+
+    /// <summary>
+    /// On from the chapter's end to the menus: the story's page, or the rooms when it was played online. The scene changes
+    /// after this frame (deferred): changing it at once took the match out of the tree in the middle of its own frame (the
+    /// card's key or its time come in _Process), and the rest of that frame ran outside it (a one-frame <c>!is_inside_tree</c>
+    /// error and a NullReferenceException in UpdateHover).
+    /// </summary>
     private void LeaveStoryFilm(bool online)
     {
+        if (_storyLeaving)
+            return;
+        _storyLeaving = true;
         if (_sceneScripted)
             GD.Print("scene: the story's end leaves for the menus");
         MenuScreens.StartPage = online ? "multiplayer" : "story";
         Input.MouseMode = Input.MouseModeEnum.Visible;
-        GetTree().ChangeSceneToFile("res://scenes/Menu.tscn");
+        var tree = GetTree();
+        Callable.From(() => tree.ChangeSceneToFile("res://scenes/Menu.tscn")).CallDeferred();
     }
 }

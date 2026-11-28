@@ -6255,3 +6255,18 @@ msgstr "Dozer"
 
 msgid "Blueprints: {0}"
 msgstr "Baupläne: {0}"
+
+msgid "To the crater's rim"
+msgstr "Zum Kraterrand"
+
+msgid "The restore is speeding up. I want to see their camp, from the crater's rim."
+msgstr "Die Wiederherstellung wird schneller. Ich will das Lager sehen, vom Kraterrand aus."
+
+msgid "ID: ERASER. Status: active."
+msgstr "Kennung: LÖSCHER. Status: aktiv."
+
+msgid "Act 1 complete"
+msgstr "Akt 1 abgeschlossen"
+
+msgid "Act 2 is coming."
+msgstr "Akt 2 folgt."

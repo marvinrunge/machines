@@ -40,7 +40,8 @@ public sealed class CutsceneScript
         ["cam"] = "camera",
         // Along a deck rail (subject: its name), looking along it or at look=.
         ["rail"] = "rail",
-        // Standing at a point (subject), looking at look=.
+        // Standing at a point (subject), looking at look=; to= glides it to another point over the take, lookto= pans what
+        // it looks at to another, fovto= closes (or opens) the lens to that fov.
         ["fixed"] = "point",
         // Riding beside a prop (subject) at offset=x,y,z metres, looking at it.
         ["chase"] = "prop",
@@ -65,7 +66,7 @@ public sealed class CutsceneScript
         ["impact"] = (2, 2),      // point size: something huge striking the ground (in space: the planet's face there): flash, ring, rising dust
         ["flash"] = (2, 2),       // point size: a blinding flash and its light; light=range, colour=r,g,b
         ["light"] = (2, 2),       // point range: a lamp (no shadows) shining down on the point from above= metres over it, for the rest of the cutscene; energy=, angle=, colour=r,g,b
-        ["prop"] = (5, 5),        // name model from to seconds: a model of the scene moved; ease=, glow=, trail=, scale=, yaw=, nose=, engines= strength of its drives (Effects.Engines), lean= degrees tipped into its way, land=, sink= metres driven into the ground, until=
+        ["prop"] = (5, 5),        // name model from to seconds: a model of the scene moved; ease=, glow=, trail=, scale=, yaw=, turn= the yaw it turns to over its seconds, walk=1 a machine's legs walking while it moves, paint=r,g,b its colours multiplied, eyes=r,g,b glowing at its front, nose=, engines= strength of its drives (Effects.Engines), lean= degrees tipped into its way, land=, sink= metres driven into the ground, until=
         ["opening"] = (2, 2),     // point radius: a round hole in the deck's floor there, the stars below showing through it and what falls through it seen falling on; above= metres over the floor (a cradle's base)
         ["silence"] = (1, 1),     // seconds: every sound of the match fades to nothing
         ["music"] = (1, 1),       // a track (game/assets/<name>.ogg: music/remake/deep_drift_v2), the story's music making way; from= seconds into it, fade= seconds coming in, db=

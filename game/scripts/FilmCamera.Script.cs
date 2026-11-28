@@ -125,6 +125,9 @@ public abstract partial class FilmCamera
         _inSpace = take.Space;
         var cockpit = take.Kind == "cockpit";
         var fov = take.Number("fov", cockpit ? 62 : 45);
+        // fovto=: the lens closes (or opens) to it over the take, a slow push in.
+        if (take.Options.ContainsKey("fovto"))
+            fov = Mathf.Lerp(fov, take.Number("fovto", fov), Ease(u));
         var blur = take.Number("blur", cockpit ? 0.5f : 1f);
         float? focus = take.Options.ContainsKey("focus") ? take.Number("focus", 20) : null;
         var rate = take.Number("rate", 2.5f);
@@ -160,7 +163,8 @@ public abstract partial class FilmCamera
             {
                 if (Point(take.Subject!) is not { } at)
                     return _last;
-                eye = at;
+                // to=: the camera glides from its point to that one over the take.
+                eye = take.Text("to") is { } glide && Point(glide) is { } end ? at.Lerp(end, Ease(u)) : at;
                 ahead = Vector3.Forward;
                 break;
             }
@@ -181,9 +185,13 @@ public abstract partial class FilmCamera
             default:
                 return _last;
         }
-        // The view turns towards what it is told to look at, smoothly, from where it looked.
-        var wanted = take.Text("look") is { } look && Point(look) is { } target && target.DistanceSquaredTo(eye) > 0.01f
-            ? (target - eye).Normalized()
+        // The view turns towards what it is told to look at, smoothly, from where it looked; lookto=: what it looks at
+        // moves there over the take (the camera pans, finding something).
+        Vector3? looked = take.Text("look") is { } look && Point(look) is { } target ? target : null;
+        if (looked is { } from && take.Text("lookto") is { } later && Point(later) is { } to)
+            looked = from.Lerp(to, Ease(u));
+        var wanted = looked is { } aim && aim.DistanceSquaredTo(eye) > 0.01f
+            ? (aim - eye).Normalized()
             : ahead;
         var way = Follow("look", wanted, rate);
         if (way.LengthSquared() < 1e-6f)
@@ -753,6 +761,11 @@ public abstract partial class FilmCamera
         private float _sampled = float.MinValue;
         private float? _landed;
 
+        // turn=: the yaw it turns to over its seconds; walk=: its legs walk while it moves (a machine's rig); the time it was last moved at.
+        private readonly float? _turn;
+        private readonly bool _walk;
+        private float _movedAt = float.NaN;
+
         // The glowing shells and their light, which cool once it has landed.
         private readonly List<MeshInstance3D> _shells = [];
         private readonly OmniLight3D? _light;
@@ -781,7 +794,15 @@ public abstract partial class FilmCamera
             _ease = cue.Text("ease") ?? "linear";
             _nose = cue.Text("nose");
             _effects = effects;
+            _turn = cue.Options.ContainsKey("turn") ? Mathf.DegToRad(cue.Number("turn", 0)) : null;
+            _walk = cue.Number("walk", 0) > 0;
             node.Scale = Vector3.One * cue.Number("scale", 1);
+            // paint=r,g,b: its colours multiplied by that (a machine of the story in a livery of its own, the Löscher's black and red).
+            if (cue.Text("paint") is { } paint && CutscenePoint.Parse(paint)[0] is var tint)
+                Paint(node, new Color(tint.X, tint.Y, tint.Up));
+            // eyes=r,g,b: two lights glowing at the front of a machine (its +x), high up, seen through smoke and haze.
+            if (cue.Text("eyes") is { } eyes && CutscenePoint.Parse(eyes)[0] is var lit)
+                Eyes(new Color(lit.X, lit.Y, lit.Up));
             if (cue.Number("glow", 0) is > 0 and var glow)
             {
                 _glow = glow;
@@ -797,6 +818,72 @@ public abstract partial class FilmCamera
                 node.AddChild(_trail);
             }
         }
+
+        /// <summary>A machine's eyes: two glowing dots and a faint light at the front of its bounds, high up, a little apart.</summary>
+        private void Eyes(Color colour)
+        {
+            var (box, _) = Bounds();
+            var front = new Vector3(box.End.X - box.Size.X * 0.1f, box.Position.Y + box.Size.Y * 0.7f, box.GetCenter().Z);
+            foreach (var side in new[] { -1f, 1f })
+            {
+                var eye = new MeshInstance3D
+                {
+                    Name = "Eye",
+                    Mesh = new QuadMesh { Size = Vector2.One * Mathf.Max(box.Size.Y * 0.09f, 0.2f) },
+                    Position = front + Vector3.Back * side * box.Size.Z * 0.05f,
+                    MaterialOverride = EyeMaterial.Value,
+                    CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                };
+                eye.SetInstanceShaderParameter("colour", colour);
+                Node.AddChild(eye);
+            }
+            Node.AddChild(new OmniLight3D
+            {
+                LightColor = colour, LightEnergy = 2.5f, OmniRange = Mathf.Max(box.Size.X, 3), ShadowEnabled = false,
+                Position = front + Vector3.Right * box.Size.X * 0.15f,
+            });
+        }
+
+        // A glowing dot facing the camera, a few pixels at the least far off, unfogged (as act 1's camp lights).
+        private static readonly Lazy<ShaderMaterial> EyeMaterial = new(() => new ShaderMaterial
+        {
+            Shader = new Shader
+            {
+                Code = """
+                    shader_type spatial;
+                    render_mode unshaded, blend_add, depth_draw_never, shadows_disabled, cull_disabled, fog_disabled;
+                    instance uniform vec3 colour : source_color = vec3(1.0, 0.1, 0.05);
+                    void vertex() {
+                        float far = length((MODELVIEW_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz);
+                        MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+                        VERTEX *= clamp(far / 60.0, 1.0, 4.0);
+                    }
+                    void fragment() {
+                        float d = length(UV - vec2(0.5)) * 2.0;
+                        ALBEDO = colour * (smoothstep(1.0, 0.0, d) * 1.2 + smoothstep(0.35, 0.0, d) * 2.5);
+                    }
+                    """,
+            },
+        });
+
+        /// <summary>Every mesh of a model with its colours multiplied by a tint, drawn over it (MaterialOverlay).</summary>
+        private static void Paint(Node node, Color tint)
+        {
+            var overlay = new ShaderMaterial { Shader = PaintShader.Value };
+            overlay.SetShaderParameter("tint", tint);
+            foreach (var mesh in node.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>().Append(node as MeshInstance3D).OfType<MeshInstance3D>())
+                mesh.MaterialOverlay = overlay;
+        }
+
+        private static readonly Lazy<Shader> PaintShader = new(() => new Shader
+        {
+            Code = """
+                shader_type spatial;
+                render_mode unshaded, blend_mul, depth_draw_never, cull_back, shadows_disabled, fog_disabled;
+                uniform vec3 tint : source_color = vec3(1.0);
+                void fragment() { ALBEDO = tint; }
+                """,
+        });
 
         public void Update(FilmCamera camera, float time)
         {
@@ -831,7 +918,7 @@ public abstract partial class FilmCamera
             }
             else
             {
-                var basis = new Basis(Vector3.Up, _yaw);
+                var basis = new Basis(Vector3.Up, _turn is { } turn ? Mathf.LerpAngle(_yaw, turn, e) : _yaw);
                 // lean=: upright, but its base tipped that many degrees into the way it falls (at most as far as the way
                 // itself), and it strikes the ground so, slanting along its path.
                 var axis = Vector3.Down.Cross(way);
@@ -854,6 +941,14 @@ public abstract partial class FilmCamera
                 at -= Node.Basis.Y.Normalized() * _sink * Mathf.Min(1, t * 10);
                 Node.Basis = Node.Basis.Rotated(Vector3.Right, 0.06f * Mathf.Exp(-t * 3) * Mathf.Sin(t * 9));
                 Cool(Mathf.Exp(-t / 1.5f));
+            }
+            if (_walk && Node is RigView rig)
+            {
+                // Its legs keep pace with its way: walking while it moves, at rest once it stands.
+                var delta = float.IsNaN(_movedAt) ? 0 : Mathf.Max(time - _movedAt, 0);
+                var speed = delta > 0 && u > 0 && u < 1 ? Node.GlobalPosition.DistanceTo(at) / delta : 0;
+                rig.Animate(delta, speed, 0, Mathf.Max(speed, 1), 0);
+                _movedAt = time;
             }
             Node.GlobalPosition = at;
             if (_trail is not null)

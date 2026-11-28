@@ -9,13 +9,19 @@ namespace Machines.Game;
 /// <paramref name="Planet"/> played live, then the chapter's card (<see cref="StoryDoneCard"/>) and the way back to the
 /// menus' story page (the rooms, when the chapter was played online). The prologue has no film outside any more: the pod's
 /// landing opens act 1 on its crash planet (data/planets/wrackoede/landung.cut), so its card follows the black at once.
+/// Act 1 ends the same way: its last cutscene, the crater's rim (data/planets/wrackoede/kraterrand.cut), plays in the act's
+/// own match and ends black, and the card follows.
 /// MACHINES_STORY_FILM=&lt;chapter&gt; plays a chapter's film outside on its own.
 /// </summary>
 public sealed record StoryFilm(string Chapter, string Cutscene, string? Scenario, string? Planet, bool Online)
 {
     /// <summary>How a chapter ends, or null when it has no last cutscene and card of its own.</summary>
-    public static StoryFilm? Of(string chapter, bool online) =>
-        chapter == StoryOptions.Prologue ? new StoryFilm(chapter, "abwurf", null, null, online) : null;
+    public static StoryFilm? Of(string chapter, bool online) => chapter switch
+    {
+        StoryOptions.Prologue => new StoryFilm(chapter, "abwurf", null, null, online),
+        StoryOptions.Act1 => new StoryFilm(chapter, Machines.Sim.Story.Act1.FinaleFilm, null, null, online),
+        _ => null,
+    };
 
     /// <summary>Whether a film goes on outside after the last cutscene, on a map of its own.</summary>
     public bool Outside => Scenario is not null && Planet is not null;
@@ -32,7 +38,7 @@ public sealed record StoryFilm(string Chapter, string Cutscene, string? Scenario
 }
 
 /// <summary>
-/// The card after the film a chapter ends with: black, the chapter done ("PROLOGUE COMPLETE") over its name, a line on what
+/// The card after the film a chapter ends with: black, the chapter done ("PROLOGUE COMPLETE", "ACT 1 COMPLETE") over its name, a line on what
 /// comes, and the key to go on, which leaves for the menus (or does so by itself after a while).
 /// </summary>
 public partial class StoryDoneCard : Control
@@ -59,10 +65,16 @@ public partial class StoryDoneCard : Control
         _ink = new HudInk(this);
     }
 
-    /// <summary>What the card says: the chapter done, its name, and what comes after it.</summary>
-    public static (string Title, string Name, string Next) Words(string chapter) => chapter == StoryOptions.Prologue
-        ? (Lang.T("Prologue complete"), StoryProgress.Subtitle(chapter), Lang.T("Act 1 follows: Continue on the Story page."))
-        : (Lang.T("Chapter complete"), StoryProgress.Title(chapter), "");
+    /// <summary>
+    /// What the card says: the chapter done ("ACT 1 COMPLETE"), its name („Gestrandet“), and what comes after it
+    /// (<see cref="StoryProgress.Completion"/>, translated).
+    /// </summary>
+    public static (string Title, string Name, string Next) Words(string chapter)
+    {
+        var (title, next) = StoryProgress.Completion(chapter);
+        var name = StoryProgress.Subtitle(chapter) is { Length: > 0 } subtitle ? subtitle : StoryProgress.Title(chapter);
+        return (Lang.T(title), name, next.Length > 0 ? Lang.T(next) : "");
+    }
 
     public override void _Process(double delta)
     {

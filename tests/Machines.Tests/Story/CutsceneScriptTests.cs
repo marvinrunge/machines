@@ -22,7 +22,7 @@ public class CutsceneScriptTests
 
     private static readonly Lazy<Deck> DeckLoader = new(() => DeckParser.Load(Prologue("prolog.deck")));
 
-    private static readonly string[] Names = ["abwurf", "landung"];
+    private static readonly string[] Names = ["abwurf", "landung", "kraterrand"];
 
     // ---- the format ------------------------------------------------------------------------------
 
@@ -203,6 +203,7 @@ public class CutsceneScriptTests
         var script = Script(name);
         var deck = DeckLoader.Value;
         var lines = VoiceLines();
+        var table = TableLines();
         // Each run as it plays: a space part with the map part it goes with, so its points may name that part's props.
         foreach (var part in new[] { script.Part(onDeck: true), script.Part(onDeck: false) }.OfType<CutscenePart>())
         {
@@ -232,8 +233,9 @@ public class CutsceneScriptTests
                         Assert.True(props.Contains(take.Subject!), $"{where}: no prop {take.Subject}");
                         break;
                 }
-                if (take.Text("look") is { } look)
-                    Assert.True(Known(look), $"{where}: no point {look}");
+                foreach (var key in new[] { "look", "lookto", "to" })
+                    if (take.Text(key) is { } point)
+                        Assert.True(Known(point), $"{where}: no point {point}");
             }
             foreach (var cue in part.Cues)
             {
@@ -248,14 +250,16 @@ public class CutsceneScriptTests
                 };
                 foreach (var point in points.Concat(new[] { cue.Text("at"), cue.Text("toward") }.OfType<string>()))
                     Assert.True(Known(point), $"{where}: no point {point}");
+                // A line is voiced, or one of the game's table shown as text only (act 1's HUD).
                 if (cue.Kind == "line")
-                    Assert.True(lines.ContainsKey(cue.Args[0]), $"{where}: no voice line {cue.Args[0]}");
+                    Assert.True(lines.ContainsKey(cue.Args[0]) || table.Contains(cue.Args[0]), $"{where}: no line {cue.Args[0]}");
                 if (cue.Kind == "sound")
                     Assert.True(File.Exists(Path.Combine(Repo, "game", "assets", "story", "sfx", cue.Args[0] + ".ogg")), $"{where}: no sound {cue.Args[0]}");
                 if (cue.Kind == "bowshock")
                     Assert.True(props.Contains(cue.Args[0]), $"{where}: no prop {cue.Args[0]}");
-                // A model by its bare name is a prop (game/assets/story/props); one with a folder is under game/assets/story.
-                if (cue.Kind == "prop" && cue.Args[1] != "pod")
+                // A model by its bare name is a prop (game/assets/story/props); one with a folder is under game/assets/story; a
+                // machine of Wired's is its model's id (HeroDonors: the Löscher is the Widow's).
+                if (cue.Kind == "prop" && cue.Args[1] != "pod" && !HeroDonors.Chassis.Values.Contains(cue.Args[1]))
                     Assert.True(File.Exists(Path.Combine(Repo, "game", "assets", "story", cue.Args[1].Contains('/') ? cue.Args[1] + ".glb" : Path.Combine("props", cue.Args[1] + ".glb"))), $"{where}: no prop model {cue.Args[1]}");
             }
         }
@@ -294,6 +298,50 @@ public class CutsceneScriptTests
         var end = outside.Cues.Last(c => c.Kind == "fade");
         Assert.Equal(1, end.Number(0));
         Assert.True(end.At + end.Number(1) <= outside.Length);
+    }
+
+    [Fact]
+    public void Act_1_ends_on_the_crater_rim_with_the_Loescher_on_the_bow_looking_up_then_black()
+    {
+        var script = Script(Machines.Sim.Story.Act1.FinaleFilm);
+        Assert.Null(script.Part(onDeck: true));
+        var outside = Assert.IsType<CutscenePart>(script.Part(onDeck: false));
+        Assert.All(outside.Takes, t => Assert.Equal("fixed", t.Kind));
+        // It opens from the rim's place the trio reached, looking into the crater.
+        var first = CutscenePoint.Parse(outside.Takes[0].Subject!)[0];
+        var rim = Machines.Sim.Story.Act1.RimView;
+        Assert.True(System.Numerics.Vector2.Distance(new(first.X, first.Y), rim) < 15, "the film does not open from the rim");
+        // The Löscher steps onto the bow's top, walking, then turns to face the rim.
+        var bow = Machines.Sim.Story.Act1.BowTop;
+        var moves = outside.Cues.Where(c => c.Kind == "prop" && c.Args[0] == "loescher").ToList();
+        Assert.True(moves.Count >= 2, "the Löscher steps up and turns");
+        Assert.True(moves[0].Number("walk", 0) > 0, "he walks onto the bow");
+        foreach (var move in moves)
+        {
+            var to = CutscenePoint.Parse(move.Args[3])[0];
+            Assert.True(System.Numerics.Vector2.Distance(new(to.X, to.Y), bow) < 3, $"line {move.Line}: not on the bow's top");
+            Assert.Equal(moves[0].Args[1], move.Args[1]);
+        }
+        // Turned to the rim at the last: a machine's front (+x) turned by -facing (ActorView), facing the way to the rim.
+        var turn = moves[^1].Number("turn", float.NaN);
+        var facing = MathF.Atan2(rim.Y - bow.Y, rim.X - bow.X) * 180 / MathF.PI;
+        Assert.InRange(turn, -facing - 10, -facing + 10);
+        // The HUD knows him (text only, the game's table), and the takes close in on him.
+        Assert.Contains(outside.Cues, c => c.Kind == "line" && c.Args[0] == Machines.Sim.Story.Act1.Lines.Eraser);
+        Assert.Contains(outside.Takes, t => t.Text("look") is { } look && look.StartsWith("loescher", StringComparison.Ordinal));
+        // It ends black, within the seconds the act waits before it ends.
+        var end = outside.Cues.Last(c => c.Kind == "fade");
+        Assert.Equal(1, end.Number(0));
+        Assert.True(end.At + end.Number(1) <= outside.Length);
+        Assert.True(outside.Length <= Machines.Sim.Story.Act1.FinaleSeconds, $"the film runs {outside.Length} s, the act ends after {Machines.Sim.Story.Act1.FinaleSeconds}");
+        Assert.DoesNotContain(outside.Cues, c => c.Kind == "dusk");
+    }
+
+    // The game's line table by id (game/assets/story/prologue.lines.json): lines shown as text, voiced or not.
+    private static HashSet<string> TableLines()
+    {
+        using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(Repo, "game", "assets", "story", "prologue.lines.json")));
+        return json.RootElement.GetProperty("lines").EnumerateArray().Select(l => l.GetProperty("id").GetString()!).ToHashSet();
     }
 
     // The voice lines by id, with their German voice's seconds (game/assets/story/voice/manifest.json).

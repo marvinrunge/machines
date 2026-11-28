@@ -1,0 +1,50 @@
+// "Kraterrand", act 1's end (docs/STORY.md, Akt 1, scene 7 "Der Kraterrand"): the trio has reached the crater's rim over
+// the stern field (Act1.RimView, 2298,1248). Below lies the broken mothership in its smoke and fires, and round it the
+// survivors' camp has grown (Game.StoryAct1.Camp.cs: work lights, a smelter, a mine, watch towers whose searchlights sweep
+// the smoke). The camera finds the bow: up its deck towards the broken end (some 53 m over the plain; its highest point,
+// 2351,702, lies in the smoke rising by the break) a single machine walks out to Act1.BowTop (2398,748), stands still and
+// turns to look right up at the rim. The HUD knows it. Cut to black: the act is over
+// (Act1.FinaleSeconds later the sim ends it, and the act's card follows).
+// The Löscher is the Widow of Wired (docs/STORY.md, Besetzung), painted dark (paint=) until he has his own black and red.
+// Read by game/scripts/CutsceneScript.cs; points are metres on the map (x east, y as the map runs, height over the ground
+// below, but where the ground lies under 0, as the crater's floor at -59.5 does, over 0: so heights in the crater are the
+// plain's, the camp's floor -57, the bow's deck by its broken end +47 to +55).
+// Act 1's beat "crater_rim" plays it (Act1.FinaleFilm); the trio and the HUD are hidden while it plays.
+
+cutscene kraterrand
+bars 0.12
+blend 0.5
+
+part rand outside
+// Cut 1: from the rim, over the crater: the wreck in its smoke and fires, the camp's lights far down in the dark.
+take rand 6.5 fixed 2296,1256,2.6 to=2298,1247,3.4 look=2350,900,8 rate=1.2 fov=60 blur=0.3
+// Cut 2: down over the inner wall to the camp: the smelter's glow, the mine, the towers' beams sweeping.
+take lager 5.5 fixed 2384,1072,-20 to=2392,1058,-26 look=2440,982,-52 rate=1.5 fov=52 blur=0.4
+// Cut 3: from the rim again, the camera leaves the camp and finds the bow, closing in; a machine walks up its deck.
+take bug 5.5 fixed 2298,1249,3.4 look=2425,985,-55 lookto=2398,748,56 rate=2.5 fov=30 fovto=9 blur=0.3
+// Cut 4: close: he stands still, turns, and looks right up at the rim. A slow push in. The HUD knows him.
+take blick 6 fixed 2386.3,806.8,58 to=2389.2,792,57.5 look=loescher@3.5 rate=3 fov=28 fovto=17 blur=0.6
+// Black.
+take schwarz 1.5 fixed 2389.2,792,57.5 look=loescher@3.5 fov=17
+
+at 0 sound amb_fire db=-12
+at 0 music music/remake/static_dread_v1 fade=3 db=-6
+at 2.5 sound amb_metal_groans db=-14
+at 7.5 sound searchlight_servo db=-10
+// The Löscher: up the bow's deck towards its broken end (walking), his eyes red, half again a Widow's size.
+at 12 prop loescher AGGRESSOR_6_ASSASSIN_LR_PLASMA_RIFLE_X2 2412,736,46.5 2398,748,53.5 4.4 ease=out yaw=-139 walk=1 scale=1.5 paint=0.3,0.15,0.14 eyes=1,0.12,0.05
+// A red light over him and a cold one behind him, so he reads against the smoke.
+at 12 light 2399,749,54 18 above=10 energy=14 angle=55 colour=1,0.22,0.12
+at 12 light 2410,738,49 22 above=16 energy=8 angle=40 colour=0.7,0.8,1
+at 12.2 sound thresher_plant_front_2 db=-8
+at 13.4 sound thresher_plant_rear_1 db=-10
+at 14.6 sound thresher_plant_front_3 db=-10
+at 15.6 sound thresher_halt db=-6
+// He turns to the rim.
+at 18.2 prop loescher AGGRESSOR_6_ASSASSIN_LR_PLASMA_RIFLE_X2 2398,748,53.5 2398,748,53.5 2.8 ease=both yaw=-139 turn=-101 scale=1.5 paint=0.3,0.15,0.14 eyes=1,0.12,0.05
+at 18.2 sound thresher_focus db=-4
+at 20.6 sound thresher_lock db=-2
+at 20.8 line A1_HUD_ERASER
+at 20.8 glitch 0.35 0.8
+at 23.38 fade 1 0.12
+at 23.38 silence 0.3

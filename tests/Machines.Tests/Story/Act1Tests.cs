@@ -320,9 +320,16 @@ public class Act1Tests
         Run(world, 1);
         Assert.Contains(Act1.GraveyardDone, run.Flags);
         Assert.Null(run.Ending);
+        Assert.Equal(2, Act1.CampStage(run));
         run.Flags.Add(Act1.WreckDone);
         Run(world, 0.5f);
-        Assert.Equal(StoryEnding.Escaped, run.Ending);
+        // All three: the finale asks for the crater's rim, and the goals' count does not come back over it.
+        Assert.Equal(3, Act1.CampStage(run));
+        Assert.Equal("To the crater's rim", StoryMarks.Objective(run)?.Text);
+        Assert.Empty(StoryMarks.Goals(run));
+        Run(world, 3);
+        Assert.Equal("To the crater's rim", StoryMarks.Objective(run)?.Text);
+        Assert.Null(run.Ending);
     }
 
     [Fact]
@@ -496,7 +503,7 @@ public class Act1Tests
             .Concat(Act1.MorningSpawns.Select(s => ("morning", s.At)))
             .Concat(Act1.GraveWrecks.Select(w => (w.Name, w.At))).Append(("old Locator", Act1.OldLocator))
             .Append(("graveyard", Act1.GraveyardMiddle)).Append(("ramp foot", Act1.RampFoot)).Append(("ramp top", Act1.RampTop)).Append(("radio mast", Act1.Mast))
-            .Append(("way top", Act1.WayTop)).Append(("way foot", Act1.WayFoot)).Append(("stern field", Act1.FieldMiddle))
+            .Append(("way top", Act1.WayTop)).Append(("way foot", Act1.WayFoot)).Append(("stern field", Act1.FieldMiddle)).Append(("crater rim", Act1.RimView))
             .Concat(Act1.RimSpawns.Select(s => ("rim", s.At))).Concat(Act1.SternFinds.Select(f => (f.Name, f.At)))
             .Concat(Act1.Guards.SelectMany(g => g.Places.Select(p => (g.Round + " " + p, new Vector2(float.Parse(p.Split(',')[0]), float.Parse(p.Split(',')[1]))))));
         Assert.All(places, place =>
@@ -812,19 +819,100 @@ public class Act1Tests
         Assert.Equal($"{blueprint.X:0},{blueprint.Y:0}", StoryMarks.Goals(run).Single(g => g.Name == "Wreck").Place);
     }
 
+    private static readonly string[] AllGoals = [.. Act1.GraveWrecks.Select(w => w.Kept), Act1.Fragment, Act1.MastKept, Act1.Blueprint];
+
     [Fact]
     public void With_all_three_goals_kept_the_finale_comes_from_either_checkpoint()
     {
-        string[] all = [.. Act1.GraveWrecks.Select(w => w.Kept), Act1.Fragment, Act1.MastKept, Act1.Blueprint];
         foreach (var checkpoint in new[] { 3, 4 })
         {
-            var world = Act(checkpoint: checkpoint, salvage: all);
+            var world = Act(checkpoint: checkpoint, salvage: AllGoals);
             Run(world, 1);
-            Assert.Equal(StoryEnding.Escaped, world.Story!.Ending);
+            var run = world.Story!;
+            Assert.Equal("To the crater's rim", StoryMarks.Objective(run)?.Text);
+            Assert.Equal($"{Act1.RimView.X:0},{Act1.RimView.Y:0}", StoryMarks.Objective(run)?.Place);
+            Assert.Null(run.Ending);
         }
         // Two of three: not yet.
-        var two = Act(checkpoint: 4, salvage: [.. all.Where(k => k != Act1.Blueprint)]);
+        var two = Act(checkpoint: 4, salvage: [.. AllGoals.Where(k => k != Act1.Blueprint)]);
         Run(two, 2);
+        Assert.NotEqual("To the crater's rim", StoryMarks.Objective(two.Story!)?.Text);
         Assert.Null(two.Story!.Ending);
+    }
+
+    // ---- the finale -----------------------------------------------------------------------------------------------
+
+    [Fact]
+    public void The_finale_sends_the_trio_to_the_rim_where_the_film_plays_and_the_act_ends()
+    {
+        var world = Act(checkpoint: 4, salvage: AllGoals);
+        var run = world.Story!;
+        var lines = new List<string>();
+        var cues = new List<string>();
+        void Watch(float seconds)
+        {
+            for (var i = 0; i < seconds * GameWorld.TicksPerSecond; i++)
+            {
+                world.Step();
+                cues.AddRange(world.Events.Where(e => e.Kind == GameEventKind.StoryCue).Select(e => e.Detail!));
+                lines.AddRange(world.Events.Where(e => e.Kind == GameEventKind.StoryLine).Select(e => e.Detail!));
+            }
+        }
+        Watch(1);
+        Assert.Contains("finale", cues);
+        Assert.Contains(Act1.Lines.Rim, lines);
+        Assert.DoesNotContain("cutscene " + Act1.FinaleFilm, cues);
+        // Near is not there: the film waits for the rim.
+        Put(world, 0, Act1.RimView + new Vector2(0, Act1.RimViewReach + 12));
+        Watch(2);
+        Assert.DoesNotContain("cutscene " + Act1.FinaleFilm, cues);
+        Assert.Null(run.Ending);
+        Put(world, 0, Act1.RimView);
+        Watch(1);
+        Assert.Single(cues, c => c == "cutscene " + Act1.FinaleFilm);
+        Assert.Null(StoryMarks.Objective(run));
+        // The trio held while the film plays; the act ends after it, won.
+        Assert.All(Enumerable.Range(0, 3), seat => Assert.Contains(Hero(world, seat).Id, run.Director.Held));
+        Watch(Act1.FinaleSeconds - 3);
+        Assert.Null(run.Ending);
+        Watch(2.5f);
+        Assert.Equal(StoryEnding.Escaped, run.Ending);
+        Assert.Single(cues, c => c == "cutscene " + Act1.FinaleFilm);
+    }
+
+    [Fact]
+    public void The_rims_place_is_reached_from_the_pod_out_of_the_crater_and_sees_the_camp_and_the_bow()
+    {
+        var world = Act();
+        var nav = world.Nav;
+        var start = nav.Cell(Act1.Spawns[0].At);
+        var home = nav.Region(start.X, start.Y, false);
+        var free = 0;
+        // Its place and the ground round it within reach: free, and reached from the pod.
+        for (var a = 0; a < 16; a++)
+        {
+            var at = Act1.RimView + (Act1.RimViewReach - 4) * new Vector2(MathF.Cos(a * MathF.Tau / 16), MathF.Sin(a * MathF.Tau / 16));
+            var c = nav.Cell(at);
+            free += nav.IsFree(c.X, c.Y, false) && nav.Region(c.X, c.Y, false) == home ? 1 : 0;
+        }
+        var cell = nav.Cell(Act1.RimView);
+        Assert.True(nav.IsFree(cell.X, cell.Y, false) && nav.Region(cell.X, cell.Y, false) == home, "the rim's place is cut off");
+        Assert.True(free >= 6, $"only {free} of 16 points round the rim's place are reached");
+        // Out of the crater (no sneaking there) and further from the stern field than its guards go.
+        Assert.False(Act1.InCrater(Act1.RimView));
+        Assert.True(Vector2.Distance(Act1.RimView, Act1.FieldMiddle) > Act1.GuardLeash);
+        // From it nothing of the rim stands between the eye and the camp on the crater's floor, or the bow's top.
+        var heights = Path.Combine(RepoPaths.OriginalDataFolder(), "..", "..", "data", "planets", "wrackoede", "heights.bin");
+        var ground = Machines.Sim.Navigation.TerrainHeights.FromExport(File.ReadAllBytes(heights));
+        var eye = new Vector3(Act1.RimView.X, Act1.RimView.Y, ground.At(Act1.RimView) + 3);
+        Assert.True(eye.Z > 25, $"the rim's place lies {eye.Z - 3:0} m high, not on the crest");
+        foreach (var (name, target) in new[] { ("the camp", new Vector3(2430, 975, ground.At(new Vector2(2430, 975)) + 4)), ("the bow", new Vector3(Act1.BowTop.X, Act1.BowTop.Y, 56)) })
+        {
+            for (var i = 1; i < 200; i++)
+            {
+                var p = Vector3.Lerp(eye, target, i / 200f);
+                Assert.True(p.Z > ground.At(new Vector2(p.X, p.Y)) + 1, $"the rim hides {name} at {p.X:0},{p.Y:0}");
+            }
+        }
     }
 }

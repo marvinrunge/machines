@@ -192,6 +192,8 @@
     {"id": "A1_BOB_MAST", "speaker": "bob", "de": "Vier Prozent. Wovon eigentlich?", "en": "Four per cent. Of what, exactly?", "when": "act 1, scene 6 (Funkmast): Bob, after the bar"},
     {"id": "A1_IKE_BACKUP", "speaker": "ike", "de": "Da unten liegt also die Sicherungskopie.", "en": "So that's where the backup is.", "when": "act 1 (Wrack): at the top of the way down, the mast hacked before"},
     {"id": "A1_IKE_WRECK", "speaker": "ike", "de": "Da unten ist Licht. Jemand hat es überlebt.", "en": "Lights down there. Someone made it.", "when": "act 1 (Wrack): at the top of the way down, the mast not hacked yet"},
-    {"id": "A1_L7_BLUEPRINT", "speaker": "l7", "de": "Ein Bauplan: der Dozer. Damit können wir bauen.", "en": "A blueprint: the Dozer. With it we can build.", "when": "act 1 (Wrack): the Dozer's blueprint taken by the hole in the stern"}
+    {"id": "A1_L7_BLUEPRINT", "speaker": "l7", "de": "Ein Bauplan: der Dozer. Damit können wir bauen.", "en": "A blueprint: the Dozer. With it we can build.", "when": "act 1 (Wrack): the Dozer's blueprint taken by the hole in the stern"},
+    {"id": "A1_L7_RIM", "speaker": "l7", "de": "Die Wiederherstellung wird schneller. Ich will das Lager sehen, vom Kraterrand aus.", "en": "The restore is speeding up. I want to see their camp, from the crater's rim.", "when": "act 1, scene 7 (Kraterrand): all three goals done, the objective asks for the rim"},
+    {"id": "A1_HUD_ERASER", "speaker": "hud", "de": "Kennung: LÖSCHER. Status: aktiv.", "en": "ID: ERASER. Status: active.", "when": "act 1, scene 7 (Kraterrand), the film kraterrand.cut: the machine on the bow looks up, and the HUD knows it"}
   ]
 }

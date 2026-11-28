@@ -51,6 +51,7 @@ public partial class Game
         FollowAct1Dawn();
         FollowAct1Graveyard(story);
         FollowAct1Wreck(story);
+        FollowAct1Camp(story);
         ShootAct1Hangar(story);
         ShootAct1Use(story);
         // No building of the sim stands behind it, so its parts (its door leaves) are moved here.
@@ -354,6 +355,11 @@ public partial class Game
         if (InCutscene != _act1Filming)
         {
             _act1Filming = InCutscene;
+            // The trio is out of the picture while a film plays (its views keep it so each frame): the landing's pod has
+            // not brought them down yet, and at the crater's rim the film looks out from where they stand.
+            ActorView.FilmedAway = _act1Filming && World.Story is { } filmed
+                ? id => filmed.Seats.Any(seat => World.HeroOf(seat)?.Id == id)
+                : null;
             if (_act1Pod is { } pod)
                 pod.Visible = !_act1Filming;
             foreach (var seat in story.Seats)
@@ -434,7 +440,7 @@ public partial class Game
     {
         if (World.Story?.Options.Chapter != StoryOptions.Act1)
             return false;
-        if (StoryCueAct1Day(words, at) || StoryCueAct1Wreck(words, at))
+        if (StoryCueAct1Day(words, at) || StoryCueAct1Wreck(words, at) || StoryCueAct1Finale(words, at))
             return true;
         switch (words)
         {

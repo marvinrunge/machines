@@ -79,6 +79,17 @@ public sealed partial class StoryProgress
     [System.Text.Json.Serialization.JsonIgnore]
     public bool CanContinue => Chapter is not null && (!Ended || After(Chapter) is not null);
 
+    /// <summary>
+    /// What the card after a chapter's end says (StoryDoneCard, in English: the card translates it): the chapter done, and a
+    /// line on what comes after it (empty for none).
+    /// </summary>
+    public static (string Title, string Next) Completion(string chapter) => chapter switch
+    {
+        StoryOptions.Prologue => ("Prologue complete", "Act 1 follows: Continue on the Story page."),
+        StoryOptions.Act1 => ("Act 1 complete", "Act 2 is coming."),
+        _ => ("Chapter complete", ""),
+    };
+
     /// <summary>The chapter after <paramref name="chapter"/> in <see cref="Chapters"/>; null after the last.</summary>
     public static string? After(string chapter) =>
         Chapters.ToList().IndexOf(chapter) is var at && at >= 0 && at + 1 < Chapters.Count ? Chapters[at + 1] : null;

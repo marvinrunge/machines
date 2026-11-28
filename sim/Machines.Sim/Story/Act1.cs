@@ -37,8 +37,10 @@ namespace Machines.Sim.Story;
 /// (checkpoint 4 at its top). The survivors patrol the field with searchlights (<see cref="Guards"/>); seen, they hunt, and
 /// a guard that catches the Locator ends it. By the hole in the stern lies the first blueprint, the Dozer's
 /// (<see cref="Blueprint"/>); taken, the wreck is done (<see cref="WreckDone"/>).</item>
+/// <item><b>Der Kraterrand</b>: with all three goals done the trio goes to the crater's rim. Below, round the broken
+/// mothership, the survivors' camp has grown; on the bow stands a single machine looking right up at them: the Löscher
+/// has survived (the film <see cref="FinaleFilm"/>). The act ends (<see cref="FinaleBeats"/>).</item>
 /// </list>
-/// With all three goals done the finale comes (the beat <c>finale</c>; for now it ends the act's part).
 /// Seats: 0 the Locator, 1 Ike, 2 Bob. Places are metres on the planet (x east, y as the map runs, north up the map).
 /// </summary>
 public static partial class Act1
@@ -281,6 +283,12 @@ public static partial class Act1
 
         /// <summary>The Dozer's blueprint taken: what L-7 makes of it.</summary>
         public const string Blueprint = "A1_L7_BLUEPRINT";
+
+        /// <summary>All three goals done: L-7 feels the restore speeding up and wants to see the camp from the rim.</summary>
+        public const string Rim = "A1_L7_RIM";
+
+        /// <summary>The finale's film: the HUD knows the machine on the bow ("ID: ERASER. Status: active.").</summary>
+        public const string Eraser = "A1_HUD_ERASER";
     }
 
     /// <summary>Whether a spot is one of the graveyard's.</summary>
@@ -371,15 +379,16 @@ public static partial class Act1
         // The open middle: the three goals at once, the count and the marks kept up as they are done and as the trio goes.
         new("explore", Open, new Always(), [new Run("the graveyard's spots", (_, run, _) => GraveSpots(run)), new GoalsObjective()], ["morning"]),
         new("goals", Open, new Always(), [new GoalsObjective()], ["explore"], Repeat: true, Every: 1),
-        .. GraveWrecks.Select(w => new StoryBeat("strip_" + w.Name, Open, new Flagged(StoryMarks.Done(w.Name)), [new Keep(w.Kept, w.At)], ["explore"])),
-        new("fragment", Open, new Flagged(StoryMarks.Done(FragmentSpot)), [new Say(Lines.Fragment), new Keep(Fragment, OldLocator), new Cue("fragment")], ["explore"]),
+        // A find taken now (one the story kept before is done from the start, and says nothing again).
+        .. GraveWrecks.Select(w => new StoryBeat("strip_" + w.Name, Open, Taking(w.Name, w.Kept), [new Keep(w.Kept, w.At)], ["explore"])),
+        new("fragment", Open, Taking(FragmentSpot, Fragment), [new Say(Lines.Fragment), new Keep(Fragment, OldLocator), new Cue("fragment")], ["explore"]),
         // A goal is done once its finds are kept; one whose finds the story kept already is done from the start (SetUp), unannounced.
         new("graveyard", Open, new AllOf(new GraveyardFound(), new Not(new Flagged(GraveyardDone))), [new Flag(GraveyardDone), new Cue("goal graveyard"),
             new GoalsObjective()], ["explore"]),
         .. MastBeats,
         .. WreckBeats,
-        // All three done, the finale (the Löscher on the wreck's bow; its stage replaces this one beat): for now the act's part ends.
-        new("finale", Open, new AllOf(new Flagged(GraveyardDone), new Flagged(MastDone), new Flagged(WreckDone)), [new End(StoryEnding.Escaped)], ["explore"]),
+        // All three done, the finale: to the crater's rim, the Löscher on the wreck's bow (the film), and the act's end.
+        .. FinaleBeats,
 
         // The Schlepper's grab, while the pod is dark: a Grunt lies downed (the Locator puts it together), the Locator is lost.
         new("grab_l7", 1, new SchlepperNear(0), [new Cue("schlepper grab"), new End(StoryEnding.LocatorLost)], ["night"]),
@@ -595,6 +604,9 @@ public static partial class Act1
         internal override void Do(GameWorld world, StoryRun run, StoryDirector director)
         {
             var done = Goals.Count(g => run.Flags.Contains(g.Flag));
+            // All three done: the finale's objective (the rim) has the HUD from now on.
+            if (done == Goals.Count)
+                return;
             var text = $"Explore: the graveyard, the radio mast, the wreck ({done}/{Goals.Count})";
             var from = world.HeroOf(run.Locator)?.Position ?? Pod;
             var marks = Goals.Where(g => !run.Flags.Contains(g.Flag)).Select(g => (g.Name, At(PlaceOf(g, run, from)))).ToList();
@@ -615,6 +627,15 @@ public static partial class Act1
                 .Where(f => run.Field.Spots.ContainsKey(f.Name)).OrderBy(f => Vector2.Distance(f.At, from)).ThenBy(f => f.Name, StringComparer.Ordinal);
             return left.Select(f => f.At).DefaultIfEmpty(goal.At).First();
         }
+    }
+
+    /// <summary>A spot's find taken now: its spot done and the find not kept before (a find kept before is done from the start, and quiet).</summary>
+    private static StoryTrigger Taking(string spot, string find) => new AllOf(new Flagged(StoryMarks.Done(spot)), new Not(new Kept(find)));
+
+    /// <summary>The story keeps a find (<see cref="StoryRun.Salvage"/>).</summary>
+    public sealed record Kept(string Find) : StoryTrigger
+    {
+        internal override bool Holds(GameWorld world, StoryRun run, StoryDirector director) => run.Salvage.Contains(Find);
     }
 
     /// <summary>A find the story keeps (<see cref="StoryRun.Salvage"/>): the view hears <c>kept &lt;find&gt;</c> and the host's save keeps it at once.</summary>

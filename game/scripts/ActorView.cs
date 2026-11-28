@@ -59,6 +59,12 @@ public partial class ActorView : Node3D
     /// </summary>
     public static Func<int, float>? DayLamp { get; set; }
 
+    /// <summary>
+    /// A machine kept out of the picture while a story's cutscene plays (act 1: the trio during its films, the landing and
+    /// the crater's rim). Null in every other match.
+    /// </summary>
+    public static Func<int, bool>? FilmedAway { get; set; }
+
     // Whether this view's lamp was made a searchlight.
     private bool _searchlight;
 
@@ -1091,7 +1097,7 @@ public partial class ActorView : Node3D
         // Unfinished buildings stand as a pulsing green hologram, more solid as the work goes on.
         Hologram(actor is Construction { Complete: false } site ? 100 * site.Built / Mathf.Max(1, site.Stats.Cost) : null);
 
-        Visible = actor is not Machine { Inside: not null } || SeenInside;
+        Visible = (actor is not Machine { Inside: not null } || SeenInside) && FilmedAway?.Invoke(ActorId) != true;
     }
 
     // A building under construction is drawn all in see-through glowing green whose opacity swings between a least

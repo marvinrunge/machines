@@ -51,6 +51,26 @@ public class StoryProgressTests
     }
 
     [Fact]
+    public void Act_1_played_to_its_end_is_done_with_its_card_and_act_2_to_come()
+    {
+        var progress = new StoryProgress();
+        progress.Finished(StoryOptions.Prologue);
+        progress.Reached(StoryOptions.Act1, 4);
+        progress.Finished(StoryOptions.Act1);
+        Assert.Equal([StoryOptions.Prologue, StoryOptions.Act1], progress.Done);
+        Assert.True(progress.Ended);
+        // The last chapter there is: nothing to continue, act 1 begins again from its start.
+        Assert.False(progress.CanContinue);
+        Assert.Equal((StoryOptions.Act1, 0), progress.Next);
+        // Its card: "Act 1 complete", and act 2 to come; the prologue's as before. Each in German too.
+        Assert.Equal(("Act 1 complete", "Act 2 is coming."), StoryProgress.Completion(StoryOptions.Act1));
+        Assert.Equal(("Prologue complete", "Act 1 follows: Continue on the Story page."), StoryProgress.Completion(StoryOptions.Prologue));
+        var po = File.ReadAllText(Path.Combine(RepoPaths.OriginalDataFolder(), "..", "..", "game", "lang", "de.po"));
+        foreach (var (english, german) in new[] { ("Act 1 complete", "Akt 1 abgeschlossen"), ("Act 2 is coming.", "Akt 2 folgt."), ("Stranded", "Gestrandet") })
+            Assert.Contains($"msgid \"{english}\"\nmsgstr \"{german}\"", po);
+    }
+
+    [Fact]
     public void The_options_carry_the_checkpoint_and_the_names_given()
     {
         var progress = new StoryProgress { IkeName = "Rost", BobName = "" };

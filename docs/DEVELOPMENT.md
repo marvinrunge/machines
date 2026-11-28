@@ -365,8 +365,8 @@ goals stand at once (`Act1.Goals`: graveyard, radio mast, wreck, each with its d
 `wreck_done`); the objective "Explore: ... (n/3)" has no place of its own but goals (`StoryMarks.SetGoals`/`Goals`, flags
 `goal:<n>:<name>@<place>` cleared with the objective), which the HUD marks each by name in the view and as gold notches on
 the motion tracker's rim (`StoryReadout.Goals`); the beat `goals` keeps count and marks up every second, the graveyard's
-moving to its nearest find left while the Locator is on its plain. The beat `finale` waits for all three flags; for now it
-ends the part (the finale's stage replaces it; the mast's and the wreck's stages set their flags). The graveyard
+moving to its nearest find left while the Locator is on its plain. The beat `finale` waits for all three flags (see the
+finale below; the mast's and the wreck's stages set their flags). The graveyard
 (`Act1.GraveWrecks`, `Act1.OldLocator`): four old Grunt wrecks to strip and the old Locator to read, `StoryField` spots
 whose finds `Then.Keep` puts in `StoryRun.Salvage` (cue `kept <find>`, which the host's view saves at once,
 `StoryProgress.AddSalvaged`). A find is named for its wreck after an `@` (`weapon:BOLTER@grave_bolter_a`;
@@ -382,7 +382,9 @@ a veil of dust). `MACHINES_SCREENSHOT_STORY_USE=<spot>` has the Locator hold Use
 for pictures of a strip or the fragment (or a find of the stern field: `stern_blueprint`, `stern_charge`, `stern_chassis`).
 Goal flags are not saved, only kept finds are: `SetUp` from checkpoint 3 on sets each goal's flag whose finds the story kept
 (`Act1.Found`: the fragment and both Bolters, `lore:mast_core4`, `blueprint:dozer1`), and the goal beats fire only for a
-goal not yet set, so a goal done before is not announced again. The open middle's beats have span 4, so they run from
+goal not yet set, so a goal done before is not announced again; likewise a find's own beat (a strip, the fragment, a find of
+the stern field) fires only for a find taken now (`Act1.Taking`: its spot done and the find not kept before), so a kept
+blueprint or fragment says nothing at a checkpoint. The open middle's beats have span 4, so they run from
 checkpoint 3 and again from 4 (the director counts beats of a lower span fired at a later checkpoint).
 The radio mast (`Act1.Mast.cs`): `tools/planet-maker/wrackoede.py` sets `radio_mast` on the mesa's top, an artefact 5 by
 5 m and 48 m high (in the way and of sight) shown by the story prop `radio_mast.glb` (`tools/blender/radio_mast.py`: a
@@ -417,6 +419,36 @@ and L-7's `A1_L7_BLUEPRINT`); kept, `wreck_done`. Blueprints are kept as any fin
 mast was hacked first (`A1_IKE_BACKUP`, else `A1_IKE_WRECK`). The view (`Game.StoryAct1.Wreck.cs`) draws the Schlepper's
 drag marks from the way's top down to the hole in the stern (`Act1.DragMarks`), a console with the blueprint blinking, the
 charge by a crate and a Grunt 3 lying on its side.
+The survivors' camp (`Game.StoryAct1.Camp.cs`, the view's alone) stands on the crater's closed floor north-east of the stern
+field and grows with the goals done (`Act1.CampStage`, 0 to 3 from the run's flags, so every peer shows the same): work
+lights on poles, a generator and crates at first; a working SMELTER_1 with its furnace's glow; a MINE_1 and more lights; four
+watch towers (a scaffold with a Missile Emplacement 2 turret and a sweeping searchlight). The crater's gloom (`fx_gloom`, a
+dense FogVolume) would swallow it, so each light has an unfogged glow dot that keeps a few pixels far off (read from the
+rim and the way's top), lights the smoke round it (`LightVolumetricFogEnergy`), and a FogVolume of negative density over
+the camp thins the gloom there, so its buildings show from close by.
+The finale (`Act1.Finale.cs`, scene 7 "Der Kraterrand"): with all three goals done the beat `finale` says L-7's
+`A1_L7_RIM` (text only) and sets the objective "To the crater's rim" at `Act1.RimView` (2298,1248, the rim's crest just
+east of the breach, out of the crater and beyond the guards' leash, with nothing of the rim between it and the camp or the
+bow; `GoalsObjective` no longer sets the count once all three are done). The Locator within `Act1.RimViewReach` (14 m) of it
+fires `crater_rim`: the objective goes, the trio is held (`Hold`) and the cue `cutscene kraterrand` plays the film
+(`data/planets/wrackoede/kraterrand.cut`, its outside part, in the act's own match, ending black: `StoryFilm.Of(akt1)` is the
+act's last cutscene, without a film outside). `Act1.FinaleSeconds` (25) later the beat `act_end` ends the act
+(`StoryEnding.Escaped`); the view's `FollowStoryEnd` then notes act 1 done in the host's progress and shows the act's card
+over the black ("Act 1 complete", „Gestrandet“, "Act 2 is coming.": `StoryProgress.Completion`), and Continue leaves for
+the story page. Leaving for the menus is deferred to the frame's end (`LeaveStoryFilm`): changing the scene at once from
+`_Process` took the match out of the tree mid-frame (a one-frame `!is_inside_tree` error and a NullReferenceException in
+`UpdateHover`). While a film of act 1 plays the trio's views stay hidden (`ActorView.FilmedAway`, which the views apply each
+frame). The film: from the rim over the crater (the wreck in smoke and fire, the camp's lights), down to the camp, from the
+rim again panning to the bow and closing in (fixed takes with the format's new `to=` glide, `lookto=` pan and `fovto=`
+zoom), the Löscher walking up the bow's deck to its broken end (`Act1.BowTop`, 2398,748, some 53 m over the plain) and
+turning to look up at the rim (prop cues with the new `walk=1`, `turn=`, `paint=` and `eyes=`), the HUD's
+`A1_HUD_ERASER` ("ID: ERASER. Status: active."), and black. The Löscher is Wired's Widow
+(`AGGRESSOR_6_ASSASSIN_LR_PLASMA_RIFLE_X2`) at 1.5 times its size, painted dark and with red eyes, until he has his own
+black and red. Heights in a cutscene's points outside are over the ground below but never under 0 (`FilmCamera.Ground`),
+so in the crater they are the plain's own (the floor -59.5, the bow's deck +47 to +55). For pictures of the film,
+`MACHINES_STORY=akt1,4` with all three goals' finds in `MACHINES_STORY_SALVAGE` and `MACHINES_SCREENSHOT_STORY=2298,1250,-84`
+starts it at once; `MACHINES_SCREENSHOT_AFTER` is then about the film's own seconds (`MACHINES_CUTSCENE_STILLS` hangs on
+open ground).
 The prologue's section 2 (the Thresher) has two switches of its own, with `MACHINES_STORY=prolog,<checkpoint>` and
 `MACHINES_MAP=prolog`. `MACHINES_STORY_STOMP_TEST=1` (offline) puts L-7 in the niche off deck A (`=x,y` elsewhere), its
 lamp off, unseen and unhurt, while the Thresher walks his round past it, and prints a line for each plant of his feet: the

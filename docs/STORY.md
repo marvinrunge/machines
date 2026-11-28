@@ -234,9 +234,9 @@ Erkundung, am Ende ein Ausblick auf Akt 2.
 | 4 | **Der Friedhof** | Der Morgen zeigt: Die Ebene ist voller uralter Pods und Maschinen, Jahrhunderte älter als der Absturz. Es sind **Prototypen**, die erste Generation der Maschinen. Hier wurde schon einmal gesät, und es ist gescheitert. Dazwischen der alte Außenposten (Bake, Schmelze). In einem der Wracks liegt ein alter Prototyp-Locator, das Gehäuse leer. Sein Datenfragment: „Planet ungeeignet. Rückruf erbeten. Keine Antwort.“ In den Wracks liegen auch alte Waffen. Mit dem Morgen öffnet sich der Akt: Friedhof, Funkmast und Wrack stehen gleichzeitig als Ziele an, in beliebiger Reihenfolge; erst wenn alle drei erledigt sind, folgt das Finale. | Erkunden, Prototypen ausschlachten (erste Teile für den Hangar), erstes Datenfragment (Lore), Scanner-Rätsel. **Die Grunts bekommen ihre ersten Waffen** (alt, schwach, sie klemmen) |
 | 5 | **Die Weite** | Offenes Gelände rund um den Pod, die Mitte des Akts: Friedhof, Funkmast und Wrack in beliebiger Reihenfolge. Ein einziger Weg führt in den Krater, durch eine Bresche im Südrand hinunter zum **Heckfeld** neben dem Heck des Wracks. Dort patrouillieren Überlebende des Absturzes mit Suchscheinwerfern. Zwischen den Trümmern liegen Teile für den Hangar und, am Loch im Heck, in das die Schleifspuren des Schleppers führen, der **erste Bauplan: der Dozer**. Später: ein Canyon mit der Grabkammer des ersten Prototyps, ein alter Tagebau mit der **Werkstatt der Prototypen** am Grund. | Freie Erkundung, Schleichen oder Kämpfen am Wrack (mit den alten Boltern können die Grunts zurückschießen), erster Bauplan, Ausbau |
 | 6 | **Das Lauschen** | Am alten Funkmast auf dem Tafelberg hackt der Locator das Funknetz der Überlebenden. Er hört ihren Datenverkehr und sieht einen bekannten Balken: *Rechnerkern-Wiederherstellung: 4 %*. Im Wrack gibt es eine Sicherungskopie des Hauptrechners, und mit ihr der halb entschlüsselte Kern des Locators. Die Überlebenden bauen sie wieder auf. | Hack-Minispiel (Turm-Platine), Wendepunkt: Ab jetzt läuft die Zeit |
-| 7 | **Der Kraterrand** | Die Gruppe erreicht den Rand des Absturzkraters. Unten liegt das Mutterschiff, zerbrochen. Darum wächst ein Lager: Minen, eine Schmelze, Wachtürme. Auf dem Wrack steht eine einzelne Maschine und schaut genau hierher. Der **Löscher** hat überlebt. Schnitt. | Zwischensequenz, Ende von Akt 1 |
+| 7 | **Der Kraterrand** | Sind Friedhof, Funkmast und Wrack erledigt, ist die Wiederherstellung des Rechnerkerns so weit, dass der Anführer der Überlebenden erwacht. Die Gruppe erreicht den Rand des Absturzkraters. Unten liegt das Mutterschiff, zerbrochen. Darum ist ein Lager gewachsen: eine Mine, eine Schmelze, Wachtürme mit Suchscheinwerfern. Auf dem Bug des Wracks steht eine einzelne Maschine und schaut genau hierher. Der **Löscher** hat überlebt. Schnitt. | Zwischensequenz, Ende von Akt 1. Akt 2 beginnt am Pod als erster Basis |
 
-**Spielbar (erste Fassung, `sim/Machines.Sim/Story/Act1.cs`):** Szene 1 bis 6 laufen auf Wracköde, ohne Deck (nur das Finale fehlt). Der
+**Spielbar (erste Fassung, `sim/Machines.Sim/Story/Act1.cs`):** Der ganze Akt, Szene 1 bis 7, läuft auf Wracköde, ohne Deck. Der
 Prolog endet nach dem Abwurf in Schwarz mit seiner Karte und führt mit „Weiter“ in Akt 1. Der beginnt mit der **Landung**
 (`data/planets/wrackoede/landung.cut`): Nacht, über den Dünen im Südosten brennt das Wrack im Krater, der Pod zieht aus
 seiner Richtung heran und schlägt auf dem Platz ein, wo er danach steht; Stille, ein Ticken abkühlenden Metalls, Schwarz,
@@ -263,7 +263,7 @@ dem Horizont (die gehaltene Stunde `Act1.Morning`, warmes, staubiges Licht), das
 mit der Dunkelheit verschwunden (er schleppt sich ins Heck des Wracks, wo Akt 2 ihn wiederfindet). Die Truppe steht vor der
 Tür des Pods. Ab hier ist der Akt offen: Das Ziel heißt „Erkunden: den Friedhof, den Funkmast, das Wrack (0/3)“, und jedes
 noch offene Ziel hat seine eigene Markierung im Bild und eine goldene Kerbe am Rand des Bewegungsmelders. Die drei Ziele
-gehen in beliebiger Reihenfolge; erst mit allen dreien kommt das Finale (für jetzt endet dort der Teil). Der Hangar im Pod
+gehen in beliebiger Reihenfolge; erst mit allen dreien kommt das Finale (siehe unten). Der Hangar im Pod
 bleibt die ganze Zeit offen: Am Terminal kann die Truppe jederzeit mit dem umrüsten, was sie gefunden hat. Ein Ziel ist
 erledigt, sobald seine Funde aufbewahrt sind; wer neu lädt, findet erledigte Ziele erledigt vor.
 **Der Funkmast** steht auf dem Tafelberg, oben an seiner Rampe: ein alter Gittermast, rot und weiß gestreift und
@@ -303,8 +303,28 @@ seines Wracks (`weapon:BOLTER@grave_bolter_a`), so zählen zwei Bolter als zwei,
 **Das alte Grunt-Chassis** ist ein Platzhalter, bis es Modelle der alten Grunts aus der Demo gibt: ein Chassis nur für die
 Geschichte (`grunt_proto`, „Alter Grunt“), mit dem Körper und Modell des Grunt 1, aber anderthalbmal so vielen
 Trefferpunkten und drei Vierteln des Tempos, eine leichte Halterung rechts. Kein Laden in Wired oder Gefecht führt es.
-Noch offen: Stimmen, eigene Musik, ein Hangar-Tutorial, ein eigenes Modell für den Schlepper ohne Ketten, Modelle der
-alten Grunts, das Lager am Wrack und das Finale.
+**Das Lager am Wrack** wächst mit den Zielen: Auf dem Kraterboden nordöstlich des Heckfelds stehen anfangs nur ein paar
+Arbeitslampen, ein Generator und Kisten mit dem, was die Überlebenden aus dem Heck geholt haben; mit dem ersten erledigten
+Ziel kommt eine Schmelze dazu, deren Ofen glüht, mit dem zweiten eine Mine und mehr Licht, mit dem dritten vier Wachtürme,
+deren Suchscheinwerfer durch den Rauch streichen. Der Krater liegt dunkel im Rauch, darum leuchtet jedes Licht so, dass man
+es vom Rand und von oben am Weg sieht. Das Lager gehört nur dem Bild (aus den erledigten Zielen, bei allen Spielern gleich);
+betreten kann es niemand.
+**Das Finale, Szene 7:** Sind alle drei Ziele erledigt, denkt L-7: „Die Wiederherstellung wird schneller. Ich will das
+Lager sehen, vom Kraterrand aus.“, und das Ziel heißt „Zum Kraterrand“. Es zeigt auf den Kamm des Kraterrands gleich östlich
+der Bresche, über dem Heckfeld (`Act1.RimView`), von wo nichts vom Rand den Blick auf das Lager und den Bug verstellt
+(außerhalb des Kraters, also ohne Schleichen, und weiter vom Heckfeld als die Wachen gehen). Erreicht der Locator ihn, hält
+die Truppe an, und die Schlusssequenz **Kraterrand** läuft (`data/planets/wrackoede/kraterrand.cut`, ohne Truppe und HUD
+im Bild): vom Rand über den Krater, das Wrack in Rauch und Feuer, unten die Lichter des Lagers; hinunter zum Lager mit
+Schmelze, Mine und den Strahlen der Wachtürme; vom Rand findet die Kamera den Bug und zieht heran, und über sein Deck
+steigt eine einzelne Maschine bis an die Bruchkante: der **Löscher**, die Widow aus Wired, anderthalbmal so groß, dunkel
+lackiert, mit roten Augen, rot und kalt angeleuchtet. Er bleibt stehen, dreht sich und schaut genau zum Rand hinauf, die Kamera
+fährt langsam heran, und das HUD kennt ihn: „Kennung: LÖSCHER. Status: aktiv.“ (nur Text). Schnitt auf Schwarz. Danach
+endet der Akt: Auf Schwarz steht seine Karte, „Akt 1 abgeschlossen“, „Gestrandet“, „Akt 2 folgt.“, und „Weiter“ führt
+zur Story-Seite. Der Fortschritt merkt sich Akt 1 als gespielt. Akt 2 („Das Wrack“) beginnt am Pod als erster Basis.
+Noch offen: Stimmen, eigene Musik, ein Hangar-Tutorial, ein eigenes Modell für den Schlepper ohne Ketten, eigene Modelle
+der Prototypen nach den Bildern der Demo (die alten Grunts sind noch Grunt 1), ein eigenes Modell oder die schwarz-rote
+Lackierung für den Löscher, und aus Szene 5 („Die Weite“) die Nebenziele: die Grabkammer im Canyon und die Werkstatt der
+Prototypen im alten Tagebau.
 
 **Der Faden durch Akt 1:**
 

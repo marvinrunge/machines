@@ -1098,6 +1098,18 @@
    "speaker": "l7",
    "channel": "thought",
    "en": "A blueprint: the Dozer. With it we can build."
+  },
+  {
+   "id": "A1_L7_RIM",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The restore is speeding up. I want to see their camp, from the crater's rim."
+  },
+  {
+   "id": "A1_HUD_ERASER",
+   "speaker": "hud",
+   "channel": "thought",
+   "en": "ID: ERASER. Status: active."
   }
  ]
 }
