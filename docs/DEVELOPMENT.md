@@ -334,7 +334,9 @@ Act 1 (`MACHINES_STORY=akt1`, or `akt1,1` for the first night's checkpoint) is p
 wrackoede, without a deck: its seats start at places of its own (`StoryScripts.OpenSpawns`), its spots to use are
 `StoryField`'s, and `MACHINES_SCREENSHOT_STORY=x,y,angle` sets the trio down on it as on a deck. Its pod is the game's
 Pod drawn by the view alone (`Game.StoryAct1.cs`), leaning with the pad the generator tilts under it; in the sim it is a
-ring of invisible wall artefacts on the nav grid's 4 m cells with its door open to the north (`Act1.PodWalls`).
+ring of invisible wall artefacts on the nav grid's 4 m cells with its door open to the north (`Act1.PodWalls`). The view
+moves its door leaves itself (`RigView.Animate`, as no building of the sim does); `MACHINES_SCREENSHOT_POD_POWER=<seconds>`
+shows its power coming back that far into the run (lamps flickering on, the door shutting and opening again), for pictures.
 The prologue's section 2 (the Thresher) has two switches of its own, with `MACHINES_STORY=prolog,<checkpoint>` and
 `MACHINES_MAP=prolog`. `MACHINES_STORY_STOMP_TEST=1` (offline) puts L-7 in the niche off deck A (`=x,y` elsewhere), its
 lamp off, unseen and unhurt, while the Thresher walks his round past it, and prints a line for each plant of his feet: the

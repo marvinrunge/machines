@@ -24,6 +24,14 @@ public partial class Game
     private const double PodDoorShuts = 1.2, PodDoorOpens = 5.0;
 
     /// <summary>
+    /// For pictures: MACHINES_SCREENSHOT_POD_POWER=&lt;seconds&gt; shows the pod's power coming back that long into the run
+    /// (lamps and door only; the sim's part goes on as it is).
+    /// </summary>
+    private static readonly double PowerShownAt =
+        double.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_POD_POWER"),
+            System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var at) ? at : double.MaxValue;
+
+    /// <summary>
     /// The pod, once, and its power each frame: with the power back its lamps flicker on and its door shuts and opens
     /// again. Each power cell left to take lies where its spot is: a junction box of the ship's, glowing green at its seams
     /// with a faint light about it, so it shows in the dark; taken, it is gone.
@@ -33,7 +41,9 @@ public partial class Game
         if (World.Story is not { } story || story.Options.Chapter != StoryOptions.Act1)
             return;
         _act1Pod ??= Act1Pod();
-        FollowAct1Power(story.Flags.Contains(Act1.PodPower));
+        // No building of the sim stands behind it, so its parts (its door leaves) are moved here.
+        _act1Pod?.Animate((float)GetProcessDeltaTime(), 0, 0, 0, 0);
+        FollowAct1Power(story.Flags.Contains(Act1.PodPower) || _runTime >= PowerShownAt);
         foreach (var (name, node) in _act1Cells.ToList())
         {
             if (story.Field.Spots.ContainsKey(name))
@@ -122,12 +132,14 @@ public partial class Game
         if (_act1DoorStep == 0 && since >= PodDoorShuts)
         {
             pod.DoorsOpen = false;
+            GD.Print($"act 1: pod door shuts at {_runTime:0.0}");
             _audio.Play("SID_DOOR", door);
             _act1DoorStep = 1;
         }
         else if (_act1DoorStep == 1 && since >= PodDoorOpens)
         {
             pod.DoorsOpen = true;
+            GD.Print($"act 1: pod door opens again at {_runTime:0.0}");
             _audio.Play("SID_DOOR", door);
             _act1DoorStep = 2;
         }
