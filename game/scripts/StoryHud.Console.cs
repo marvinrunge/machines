@@ -103,6 +103,12 @@ public partial class StoryHud
     /// <summary>The core's decryption: its line, the share counting up to <see cref="DecryptShare"/> % on a bar under it.</summary>
     public void Decrypt() => _console.Add(new ConsoleLine(Lang.T("Decrypting protected core: {0} %"), _time, 10, DecryptShare / 100f));
 
+    /// <summary>
+    /// Act 1's radio mast: the survivors restoring the ship's core, on the same bar the prologue's decryption ran on, counting
+    /// up to <see cref="Machines.Sim.Story.Act1.CoreRestore"/> %.
+    /// </summary>
+    public void Restore() => _console.Add(new ConsoleLine(Lang.T("Core restore: {0} %"), _time, 14, Machines.Sim.Story.Act1.CoreRestore / 100f));
+
     private void DrawConsole()
     {
         _console.RemoveAll(line => _time - line.Since > line.Seconds);

@@ -1056,6 +1056,48 @@
    "speaker": "hud",
    "channel": "thought",
    "en": "Planet unsuitable. Recall requested. No answer."
+  },
+  {
+   "id": "A1_HUD_MAST_NET",
+   "speaker": "hud",
+   "channel": "thought",
+   "en": "Survivors' radio net. Traffic: patrol rotas, salvage lists, the stern."
+  },
+  {
+   "id": "A1_HUD_RESTORE",
+   "speaker": "hud",
+   "channel": "thought",
+   "en": "Core restore: {0} %"
+  },
+  {
+   "id": "A1_L7_BACKUP",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "A backup of the main computer, in the wreck. My core is in it, half decrypted. They are rebuilding it."
+  },
+  {
+   "id": "A1_BOB_MAST",
+   "speaker": "bob",
+   "channel": "radio",
+   "en": "Four per cent. Of what, exactly?"
+  },
+  {
+   "id": "A1_IKE_BACKUP",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "So that's where the backup is."
+  },
+  {
+   "id": "A1_IKE_WRECK",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "Lights down there. Someone made it."
+  },
+  {
+   "id": "A1_L7_BLUEPRINT",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "A blueprint: the Dozer. With it we can build."
   }
  ]
 }

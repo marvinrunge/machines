@@ -330,7 +330,7 @@ runs section 7 on its own legs to the bay (`StoryDriver.Escape.cs`), printing ea
 in the hold's west landing until the Notabschaltung has come and gone that often (after 40 s without one it shoots its
 own Locator down, counted as a fallback). `MACHINES_OPTIONS=soft_list=on` turns on Soften the list for a run.
 
-Act 1 (`MACHINES_STORY=akt1`, or `akt1,1` for the first night's checkpoint, `akt1,2` for the pod with its power back, `akt1,3` for the morning) is played on open ground, the crash planet
+Act 1 (`MACHINES_STORY=akt1`, or `akt1,1` for the first night's checkpoint, `akt1,2` for the pod with its power back, `akt1,3` for the morning, `akt1,4` for the top of the way down into the crater) is played on open ground, the crash planet
 wrackoede, without a deck: its seats start at places of its own (`StoryScripts.OpenSpawns`), its spots to use are
 `StoryField`'s, and `MACHINES_SCREENSHOT_STORY=x,y,angle` sets the trio down on it as on a deck. Its pod is the game's
 Pod drawn by the view alone (`Game.StoryAct1.cs`), leaning with the pad the generator tilts under it; in the sim it is a
@@ -379,7 +379,44 @@ The relics on the plain are scenario artefacts (`wrackoede.py`'s `graveyard_fiel
 `Props.Lean` tilts as every `@old` prop, and `relic@<kind>` (grunt, grunt2, dozer, behemoth, locator), old machines of the
 original's that the view shows by their models, unarmed (`Game.Relic`); both are weathered (`Weathered`: faded, no glow,
 a veil of dust). `MACHINES_SCREENSHOT_STORY_USE=<spot>` has the Locator hold Use on that spot as soon as it stands at it,
-for pictures of a strip or the fragment.
+for pictures of a strip or the fragment (or a find of the stern field: `stern_blueprint`, `stern_charge`, `stern_chassis`).
+Goal flags are not saved, only kept finds are: `SetUp` from checkpoint 3 on sets each goal's flag whose finds the story kept
+(`Act1.Found`: the fragment and both Bolters, `lore:mast_core4`, `blueprint:dozer1`), and the goal beats fire only for a
+goal not yet set, so a goal done before is not announced again. The open middle's beats have span 4, so they run from
+checkpoint 3 and again from 4 (the director counts beats of a lower span fired at a later checkpoint).
+The radio mast (`Act1.Mast.cs`): `tools/planet-maker/wrackoede.py` sets `radio_mast` on the mesa's top, an artefact 5 by
+5 m and 48 m high (in the way and of sight) shown by the story prop `radio_mast.glb` (`tools/blender/radio_mast.py`: a
+lattice tower banded red and white, two dishes, a beacon, the cabinet between its legs; the view adds a solid banded shaft
+beyond 140 m, where the lattice is thinner than a pixel, and the beacon's red glow). The beat `mast_target` registers the
+hack target `radio_mast` at the cabinet (`HackDesk.Registered`, a tower's board: three target chips in order) unless the
+story kept the mast's finding; there is no deck marker for it, so the field HUD prompts for it (`StoryHud.Field`, "Hack
+the radio mast") and marks it. Hacked (`mast_hacked`): the lines `A1_HUD_MAST_NET`, `A1_HUD_RESTORE` (shown as the HUD's
+own bar, as the prologue's `P_HUD_DECRYPT`, counting up to `Act1.CoreRestore` = 4 %: `StoryHud.Restore`), `A1_L7_BACKUP`
+and Bob's `A1_BOB_MAST`, all text only, and `lore:mast_core4` is kept; then `mast_done`.
+`MACHINES_HACK_SCRIPT=radio_mast[,<png>]` (with `MACHINES_STORY=akt1,3`) plays its board for pictures.
+The wreck (`Act1.Wreck.cs`): the crater is closed but for one way down (`wrackoede.py`'s `CRATER_WAY`): a cut about 16 m
+wide that falls evenly (some 12 degrees) from the plain south of the rim through a breach in it to the floor south-east of
+the stern, its sides cliffs; at its foot the stern field (`STERN_FIELD`, an ellipse of about 128 by 104 m, `Act1.FieldMiddle`),
+which the obstacles leave open in the crater's closed floor, with the stern's wreckage strewn along its edge and some
+inside for cover (`stern_field`: `<prop>@stern` artefacts). Reaching the way's top (`Act1.WayTop`, within 24 m) is
+checkpoint 4 (the beat `rim`, span 3, once); `SetUp` for 4 sets the trio there (`Act1.RimSpawns`) with each Grunt on
+Grunt 2 and a light weapon the story kept (an old Bolter first), as the pod's hangar is far. The wreck goal's mark points
+at the way's top, and at the blueprint once the Locator is in the crater (`Act1.InCrater`: within 486 m of its middle).
+Three guards (`Act1.Guards`: a Grunt 2 and two Grunt 1, Bolters) walk rounds over the field (`StoryStealth.Rounds`,
+`wreck_west`, `wreck_east`, `wreck_middle`), searchlights on (`StoryWatch` makes them searchlight seekers; the view's
+`ActorView.Searchlight` and `ActorView.DayLamp` show their cones by day in the crater's smoke). The sneaking's flag
+(`StoryMarks.Stealth`) is set while the Locator is in the crater only (beat `crater_stealth`), so there they see by the
+Thresher's rule; seen, they hunt, call each other and fire (half harm, slowly), and a guard with the Locator in its sight
+within 6 m of it has caught it (`GuardCatches`: cue `wreck caught`, `LocatorLost`): the act starts again at checkpoint 4,
+with what was kept. A guard that hunts or searches more than 150 m from the field gives up and goes back to its round
+(`guards_home`), so the rim stays safe. The field's finds (`Act1.SternFinds`, `StoryField` spots): `stern_charge`
+(`weapon:ELECTRIC_CHARGE@stern_charge`), `stern_chassis` (`chassis:grunt3@stern_chassis`) and, by the hole in the stern,
+`stern_blueprint`: the first blueprint, kept as `blueprint:dozer1` (cue `blueprint dozer1`: "Blueprint found: Dozer",
+and L-7's `A1_L7_BLUEPRINT`); kept, `wreck_done`. Blueprints are kept as any find and shown apart on the story page
+("Blueprints: ..."); they are to unlock what later RTS missions can build. Ike's line at the rim differs by whether the
+mast was hacked first (`A1_IKE_BACKUP`, else `A1_IKE_WRECK`). The view (`Game.StoryAct1.Wreck.cs`) draws the Schlepper's
+drag marks from the way's top down to the hole in the stern (`Act1.DragMarks`), a console with the blueprint blinking, the
+charge by a crate and a Grunt 3 lying on its side.
 The prologue's section 2 (the Thresher) has two switches of its own, with `MACHINES_STORY=prolog,<checkpoint>` and
 `MACHINES_MAP=prolog`. `MACHINES_STORY_STOMP_TEST=1` (offline) puts L-7 in the niche off deck A (`=x,y` elsewhere), its
 lamp off, unseen and unhurt, while the Thresher walks his round past it, and prints a line for each plant of his feet: the

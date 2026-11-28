@@ -217,9 +217,11 @@ public sealed partial class GameWorld
         // Act 1's Schlepper stalks as the Thresher does, but blind (no lamp: Act1 puts it out) and by ear, and he cannot be
         // put down: his eye's rules are the stalker's (StalkerPerceives), his catch the director's (Act1, caught).
         var schlepper = Act1.IsSchlepper(run, machine.Id);
+        // Act 1's guards of the stern field carry searchlights, and sneaking in the crater is the Thresher's game again.
+        var guard = Act1.IsGuard(run, machine.Id);
         var seeker = new StorySeeker(machine.Id)
         {
-            Searchlight = thresher || schlepper,
+            Searchlight = thresher || schlepper || guard,
             Unkillable = thresher && prologue || schlepper,
             // The horror of the decks draws fast and hits whole; the Commander leads his squad and leaves the killing to it.
             Draw = thresher ? StorySight.ThresherDraw : StorySight.Draw,

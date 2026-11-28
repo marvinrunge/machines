@@ -48,9 +48,16 @@ public partial class ActorView : Node3D
 
     /// <summary>
     /// On a ship deck, whether a machine carries a searchlight (the Thresher, GameWorld.StorySight): its lamp is a long,
-    /// narrow, shadowed beam carried level ahead, the cone the sim sees by. Null in every other match.
+    /// narrow, shadowed beam carried level ahead, the cone the sim sees by. Act 1's view sets it for its crater's guards.
+    /// Null in every other match.
     /// </summary>
     public static Func<int, bool>? Searchlight { get; set; }
+
+    /// <summary>
+    /// A lamp that shines by day as well, and how strongly (a share of the night's): act 1's guards' searchlights in the
+    /// crater's smoke. 0 (or null for every machine) shows a lamp by the dark alone.
+    /// </summary>
+    public static Func<int, float>? DayLamp { get; set; }
 
     // Whether this view's lamp was made a searchlight.
     private bool _searchlight;
@@ -1207,8 +1214,9 @@ public partial class ActorView : Node3D
             if (!_searchlight && _lamp is SpotLight3D searching && Searchlight?.Invoke(ActorId) == true)
                 MakeSearchlight(searching);
             // A machine switched off shows no lamp, whatever the sim keeps for it.
-            _lamp.Visible = Visible && PlanetLook.Dark > 0.05f && (LampAllowed?.Invoke(ActorId) ?? true) && eyes != EyeLook.Off;
-            _lamp.LightEnergy = PlanetLook.Dark * _lampEnergy;
+            var dark = Mathf.Max(PlanetLook.Dark, DayLamp?.Invoke(ActorId) ?? 0);
+            _lamp.Visible = Visible && dark > 0.05f && (LampAllowed?.Invoke(ActorId) ?? true) && eyes != EyeLook.Off;
+            _lamp.LightEnergy = dark * _lampEnergy;
             if (_lamp.Visible && !_searchlight && LampDamaged?.Invoke(ActorId) == true)
             {
                 _flicker ??= new LampFlicker(ActorId);

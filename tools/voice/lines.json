@@ -185,6 +185,13 @@
     {"id": "P_HUD_AMBER", "speaker": "hud", "de": "Bernsteinschlösser lassen sich zerschießen.", "en": "Amber locks can be shot loose.", "when": "stage 7, section 7 (Absturz-Lauf): the first lock in view"},
     {"id": "P_HUD_HOLDX", "speaker": "hud", "de": "Im Rahmen stehen: Schott halten", "en": "Stand in the frame: hold the bulkhead", "when": "stage 7, section 7 (Absturz-Lauf): Grunt player at X"},
     {"id": "P_HUD_JETS", "speaker": "hud", "de": "Düsen zählen, dann laufen.", "en": "Count the jets, then run.", "when": "stage 7, section 7 (Absturz-Lauf): R18's entry"},
-    {"id": "A1_HUD_FRAGMENT", "speaker": "hud", "de": "Planet ungeeignet. Rückruf erbeten. Keine Antwort.", "en": "Planet unsuitable. Recall requested. No answer.", "when": "act 1, scene 4 (Friedhof): the old Locator's data fragment, read"}
+    {"id": "A1_HUD_FRAGMENT", "speaker": "hud", "de": "Planet ungeeignet. Rückruf erbeten. Keine Antwort.", "en": "Planet unsuitable. Recall requested. No answer.", "when": "act 1, scene 4 (Friedhof): the old Locator's data fragment, read"},
+    {"id": "A1_HUD_MAST_NET", "speaker": "hud", "de": "Funknetz der Überlebenden. Verkehr: Wachpläne, Bergelisten, das Heck.", "en": "Survivors' radio net. Traffic: patrol rotas, salvage lists, the stern.", "when": "act 1, scene 6 (Funkmast): the mast hacked, the net's traffic"},
+    {"id": "A1_HUD_RESTORE", "speaker": "hud", "de": "Rechnerkern-Wiederherstellung: {0} %", "en": "Core restore: {0} %", "when": "act 1, scene 6 (Funkmast): the HUD's bar, counting up to 4 % (as P_HUD_DECRYPT's)"},
+    {"id": "A1_L7_BACKUP", "speaker": "l7", "de": "Eine Sicherungskopie des Hauptrechners, im Wrack. Mein Kern ist darin, halb entschlüsselt. Sie bauen ihn wieder auf.", "en": "A backup of the main computer, in the wreck. My core is in it, half decrypted. They are rebuilding it.", "when": "act 1, scene 6 (Funkmast): what L-7 makes of the bar"},
+    {"id": "A1_BOB_MAST", "speaker": "bob", "de": "Vier Prozent. Wovon eigentlich?", "en": "Four per cent. Of what, exactly?", "when": "act 1, scene 6 (Funkmast): Bob, after the bar"},
+    {"id": "A1_IKE_BACKUP", "speaker": "ike", "de": "Da unten liegt also die Sicherungskopie.", "en": "So that's where the backup is.", "when": "act 1 (Wrack): at the top of the way down, the mast hacked before"},
+    {"id": "A1_IKE_WRECK", "speaker": "ike", "de": "Da unten ist Licht. Jemand hat es überlebt.", "en": "Lights down there. Someone made it.", "when": "act 1 (Wrack): at the top of the way down, the mast not hacked yet"},
+    {"id": "A1_L7_BLUEPRINT", "speaker": "l7", "de": "Ein Bauplan: der Dozer. Damit können wir bauen.", "en": "A blueprint: the Dozer. With it we can build.", "when": "act 1 (Wrack): the Dozer's blueprint taken by the hole in the stern"}
   ]
 }

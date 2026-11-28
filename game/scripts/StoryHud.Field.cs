@@ -12,7 +12,7 @@ public partial class StoryHud
 {
     private void DrawField(StoryReadout now)
     {
-        if (_game.World is not { Story: { } run } world || run.Field.Spots.Count == 0)
+        if (_game.World is not { Story: { } run } world || run.Field.Spots.Count == 0 && run.Hacks.Registered.Count == 0)
             return;
         DrawSpots(world, run);
         if (!now.IsLocator || !Driving || now.Ending is not null)
@@ -23,8 +23,18 @@ public partial class StoryHud
             _ink.Bar(new Rect2(new Vector2(middle - 160 * _u, _size.Y * 0.64f + 16 * _u), new Vector2(320, 10) * _u), done, MenuTheme.Glow);
             return;
         }
-        if (FieldPrompt(world, run) is { } prompt)
+        if ((FieldPrompt(world, run) ?? HackPrompt(world, run)) is { } prompt)
             _ink.Prompt(new Vector2(middle, _size.Y * 0.64f), prompt, MenuTheme.Glow, 24);
+    }
+
+    /// <summary>The prompt of a hack on open ground the Locator stands at (act 1's radio mast), with the key; null when none.</summary>
+    private static string? HackPrompt(GameWorld world, StoryRun run)
+    {
+        if (world.HeroOf(Game.Me) is not { } hero || run.Hacks.OpenBy(Game.Me) is not null)
+            return null;
+        var near = run.Hacks.Registered.Where(t => !run.Hacks.Done.Contains(t.Key) && !run.Hacks.Locked.Contains(t.Key)
+            && NVector2.Distance(t.Value.Position, hero.Position) <= GameWorld.HackReach).Select(t => t.Key).FirstOrDefault();
+        return near == Act1.MastTarget ? Lang.T("Hack the radio mast ({0})", KeyMap.Name(KeyMap.Act.Use)) : null;
     }
 
     /// <summary>The prompt of the spot the Locator stands at, with the key; null when none.</summary>
@@ -42,6 +52,9 @@ public partial class StoryHud
             Act1.HangarSpot => Lang.T("Open the hangar ({0})", key),
             Act1.FragmentSpot => Lang.T("Read the old Locator ({0})", key),
             _ when Act1.WreckOf(name) is { } wreck => wreck.Bolter ? Lang.T("Take the old Bolter ({0})", key) : Lang.T("Strip the old Grunt ({0})", key),
+            Act1.BlueprintSpot => Lang.T("Take the Dozer's blueprint ({0})", key),
+            "stern_charge" => Lang.T("Take the electric charge ({0})", key),
+            "stern_chassis" => Lang.T("Strip the Grunt 3 ({0})", key),
             _ => Lang.T("Take the power cell ({0})", key),
         };
     }
@@ -50,16 +63,17 @@ public partial class StoryHud
         run.Seats.Skip(1).Any(g => !run.Flags.Contains(StoryMarks.Down(g)) && world.HeroOf(g) is { } grunt
             && NVector2.Distance(grunt.Position, at) <= StoryField.GruntReach + grunt.Radius);
 
-    /// <summary>A gold diamond over each spot left within 60 m of the hero.</summary>
+    /// <summary>A gold diamond over each spot left within 60 m of the hero, and over each hack waiting on open ground.</summary>
     private void DrawSpots(GameWorld world, StoryRun run)
     {
         if (GetViewport().GetCamera3D() is not { } camera || world.HeroOf(Game.Me) is not { } me)
             return;
-        foreach (var spot in run.Field.Spots.Values)
+        var hacks = run.Hacks.Registered.Where(t => !run.Hacks.Done.Contains(t.Key)).Select(t => t.Value.Position);
+        foreach (var place in run.Field.Spots.Values.Select(s => s.At).Concat(hacks))
         {
-            if (NVector2.Distance(spot.At, me.Position) > 60)
+            if (NVector2.Distance(place, me.Position) > 60)
                 continue;
-            var at = ActorView.World(spot.At) + Vector3.Up * 2.5f;
+            var at = ActorView.World(place) + Vector3.Up * 2.5f;
             if (camera.IsPositionBehind(at))
                 continue;
             var screen = camera.UnprojectPosition(at);

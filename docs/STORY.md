@@ -232,11 +232,11 @@ Erkundung, am Ende ein Ausblick auf Akt 2.
 | 2 | **Die erste Nacht** | Der Pod hat kaum noch Strom: kein Hangar, kaum Licht. Rund um den Pod liegen Trümmer vom Absturz. Durch den Sturm stapfen Maschinen, die den Absturz überlebt haben. Eine davon ist der **Schlepper**: ein halb zerstörter Behemoth ohne Ketten, die sich mit den Armen vorwärtszieht und alles frisst, was nach Metall klingt. | Horror: Teile für den Pod sammeln, im Sturm verstecken, Scheinwerfer sparsam. Der Schlepper ist nicht zu besiegen, nur zu umgehen. |
 | 3 | **Strom** | Mit den Teilen läuft der Pod wieder an. Licht, Wärme, und der Hangar öffnet sich zum ersten Mal. Am Hangar-Terminal im Pod rüstet der Locator die Truppe um: Bob und Ike steigen auf das Grunt-2-Chassis aus dem Bestand des Pods. | Erster Besuch im Hangar, erstes Upgrade (Grunt 2), Hangar-Tutorial |
 | 4 | **Der Friedhof** | Der Morgen zeigt: Die Ebene ist voller uralter Pods und Maschinen, Jahrhunderte älter als der Absturz. Es sind **Prototypen**, die erste Generation der Maschinen. Hier wurde schon einmal gesät, und es ist gescheitert. Dazwischen der alte Außenposten (Bake, Schmelze). In einem der Wracks liegt ein alter Prototyp-Locator, das Gehäuse leer. Sein Datenfragment: „Planet ungeeignet. Rückruf erbeten. Keine Antwort.“ In den Wracks liegen auch alte Waffen. Mit dem Morgen öffnet sich der Akt: Friedhof, Funkmast und Wrack stehen gleichzeitig als Ziele an, in beliebiger Reihenfolge; erst wenn alle drei erledigt sind, folgt das Finale. | Erkunden, Prototypen ausschlachten (erste Teile für den Hangar), erstes Datenfragment (Lore), Scanner-Rätsel. **Die Grunts bekommen ihre ersten Waffen** (alt, schwach, sie klemmen) |
-| 5 | **Die Weite** | Offenes Gelände rund um den Pod: ein Canyon mit der Grabkammer des ersten Prototyps, ein alter Tagebau mit der **Werkstatt der Prototypen** am Grund, ein Funkmast auf dem Tafelberg. Kleine Freiluft-Dungeons, Beute, Rätsel. In der Werkstatt lassen sich die ersten Prototypen wieder flottmachen. Die Grunts kommentieren und streiten. | Freie Erkundung, Nebenaufgaben, Ausbau, Prototypen wiederherstellen |
-| 6 | **Das Lauschen** | Am Funkmast hackt der Locator das Funknetz der Überlebenden. Er hört ihren Datenverkehr und sieht einen bekannten Balken: *Wiederherstellung Rechnerkern: 4 %*. Im Wrack gibt es eine Sicherungskopie des Hauptrechners, und mit ihr der halb entschlüsselte Kern des Locators. Die Überlebenden bauen sie wieder auf. | Hack-Minispiel, Wendepunkt: Ab jetzt läuft die Zeit |
+| 5 | **Die Weite** | Offenes Gelände rund um den Pod, die Mitte des Akts: Friedhof, Funkmast und Wrack in beliebiger Reihenfolge. Ein einziger Weg führt in den Krater, durch eine Bresche im Südrand hinunter zum **Heckfeld** neben dem Heck des Wracks. Dort patrouillieren Überlebende des Absturzes mit Suchscheinwerfern. Zwischen den Trümmern liegen Teile für den Hangar und, am Loch im Heck, in das die Schleifspuren des Schleppers führen, der **erste Bauplan: der Dozer**. Später: ein Canyon mit der Grabkammer des ersten Prototyps, ein alter Tagebau mit der **Werkstatt der Prototypen** am Grund. | Freie Erkundung, Schleichen oder Kämpfen am Wrack (mit den alten Boltern können die Grunts zurückschießen), erster Bauplan, Ausbau |
+| 6 | **Das Lauschen** | Am alten Funkmast auf dem Tafelberg hackt der Locator das Funknetz der Überlebenden. Er hört ihren Datenverkehr und sieht einen bekannten Balken: *Rechnerkern-Wiederherstellung: 4 %*. Im Wrack gibt es eine Sicherungskopie des Hauptrechners, und mit ihr der halb entschlüsselte Kern des Locators. Die Überlebenden bauen sie wieder auf. | Hack-Minispiel (Turm-Platine), Wendepunkt: Ab jetzt läuft die Zeit |
 | 7 | **Der Kraterrand** | Die Gruppe erreicht den Rand des Absturzkraters. Unten liegt das Mutterschiff, zerbrochen. Darum wächst ein Lager: Minen, eine Schmelze, Wachtürme. Auf dem Wrack steht eine einzelne Maschine und schaut genau hierher. Der **Löscher** hat überlebt. Schnitt. | Zwischensequenz, Ende von Akt 1 |
 
-**Spielbar (erste Fassung, `sim/Machines.Sim/Story/Act1.cs`):** Szene 1 bis 4 laufen auf Wracköde, ohne Deck. Der
+**Spielbar (erste Fassung, `sim/Machines.Sim/Story/Act1.cs`):** Szene 1 bis 6 laufen auf Wracköde, ohne Deck (nur das Finale fehlt). Der
 Prolog endet nach dem Abwurf in Schwarz mit seiner Karte und führt mit „Weiter“ in Akt 1. Der beginnt mit der **Landung**
 (`data/planets/wrackoede/landung.cut`): Nacht, über den Dünen im Südosten brennt das Wrack im Krater, der Pod zieht aus
 seiner Richtung heran und schlägt auf dem Platz ein, wo er danach steht; Stille, ein Ticken abkühlenden Metalls, Schwarz,
@@ -263,9 +263,32 @@ dem Horizont (die gehaltene Stunde `Act1.Morning`, warmes, staubiges Licht), das
 mit der Dunkelheit verschwunden (er schleppt sich ins Heck des Wracks, wo Akt 2 ihn wiederfindet). Die Truppe steht vor der
 Tür des Pods. Ab hier ist der Akt offen: Das Ziel heißt „Erkunden: den Friedhof, den Funkmast, das Wrack (0/3)“, und jedes
 noch offene Ziel hat seine eigene Markierung im Bild und eine goldene Kerbe am Rand des Bewegungsmelders. Die drei Ziele
-gehen in beliebiger Reihenfolge; erst mit allen dreien kommt das Finale (für jetzt endet dort der Teil). Funkmast und Wrack
-sind noch nicht gebaut. Der Hangar im Pod bleibt die ganze Zeit offen: Am Terminal kann die Truppe jederzeit mit dem
-umrüsten, was sie gefunden hat.
+gehen in beliebiger Reihenfolge; erst mit allen dreien kommt das Finale (für jetzt endet dort der Teil). Der Hangar im Pod
+bleibt die ganze Zeit offen: Am Terminal kann die Truppe jederzeit mit dem umrüsten, was sie gefunden hat. Ein Ziel ist
+erledigt, sobald seine Funde aufbewahrt sind; wer neu lädt, findet erledigte Ziele erledigt vor.
+**Der Funkmast** steht auf dem Tafelberg, oben an seiner Rampe: ein alter Gittermast, rot und weiß gestreift und
+ausgeblichen, mit Schüsseln, Antennen und einem Warnlicht, das noch blinkt (`tools/blender/radio_mast.py`). Zwischen
+seinen Beinen steht ein Schaltschrank. Dort hackt der Locator (Turm-Platine: drei Ziel-Chips in ihrer Reihenfolge) und
+ist im Funknetz der Überlebenden: „Funknetz der Überlebenden. Verkehr: Wachpläne, Bergelisten, das Heck.“ Darunter läuft
+der Balken aus dem Prolog wieder, jetzt bis 4 %: „Rechnerkern-Wiederherstellung: 4 %“. L-7 denkt: „Eine Sicherungskopie
+des Hauptrechners, im Wrack. Mein Kern ist darin, halb entschlüsselt. Sie bauen ihn wieder auf.“ Bob: „Vier Prozent.
+Wovon eigentlich?“ Alles nur als Text, ohne neue Stimmen. Aufbewahrt als `lore:mast_core4`.
+**Das Wrack:** Ein einziger Weg führt in den Krater, ein 16 m breiter Einschnitt, der vom Plateau südlich des Rands durch
+eine Bresche gleichmäßig (etwa 12°) bis auf den Kraterboden südöstlich des Hecks fällt; seine Seiten sind Felswände. Oben
+am Weg ist **Checkpoint 4** (nur beim ersten Mal); wer dort neu beginnt, hat die Grunts auf Grunt 2 mit den aufbewahrten
+alten Boltern, weil der Hangar weit ist. Ike sagt beim Blick hinunter „Da unten liegt also die Sicherungskopie.“, wenn der
+Funkmast schon gehackt ist, sonst „Da unten ist Licht. Jemand hat es überlebt.“ Am Fuß des Wegs liegt das **Heckfeld**,
+rund 130 × 100 m, begrenzt vom Heck, der Kraterwand und Trümmern; der Rest des Kraters, Bug und Rumpfmitte, bleibt
+gesperrt. Drei Wachen der Überlebenden (ein Grunt 2 und zwei Grunt 1 mit Boltern) laufen dort ihre Runden, jede mit
+Suchscheinwerfer. Im Krater gilt die Schleichregel des Prologs: Sie sehen im Lichtkegel und hören, was laut ist. Wer
+gesehen wird, löst Alarm aus, die Wachen jagen und schießen (langsam, man kann den Weg hinauf fliehen; weiter als 150 m
+vom Feld folgen sie nicht). Steht eine Wache auf 6 m am Locator und sieht ihn, hat sie ihn erwischt, und der Akt beginnt
+am Checkpoint 4 neu, mit allem, was aufbewahrt ist. Mit den alten Boltern können die Grunts zurückschießen; ohne sie heißt
+es schleichen. Auf dem Feld liegen eine Elektroladung, ein Grunt-3-Chassis und, am Loch im Heck, ein Konsolengehäuse mit
+dem **ersten Bauplan: der Dozer** (`blueprint:dozer1`). Genommen, erscheint „Bauplan gefunden: Dozer“, und das Wrack ist
+erledigt. Baupläne sammelt die Geschichte über alle Welten; sie schalten frei, was man in späteren RTS-Missionen bauen
+kann, und die Story-Seite zeigt sie gesondert. Vom oberen Ende des Wegs bis zum Loch im Heck ziehen sich die
+**Schleifspuren des Schleppers**: Er hat sich dort hineingeschleppt (Akt 2, Bosskampf im Heck).
 **Der Friedhof** ist eine blasse, flache Ebene nordöstlich des Pods. Darauf liegen Relikte einer Aussaat, Jahrhunderte älter
 als der Absturz: sechs alte Abwurfkapseln, klein, tief eingesunken und schief, und dreizehn alte Maschinen des Originals
 (Grunts, Dozer, ein Behemoth, ein Geo Locator), ohne Waffen, schräg im Sand, ausgeblichen und verstaubt
@@ -281,7 +304,7 @@ seines Wracks (`weapon:BOLTER@grave_bolter_a`), so zählen zwei Bolter als zwei,
 Geschichte (`grunt_proto`, „Alter Grunt“), mit dem Körper und Modell des Grunt 1, aber anderthalbmal so vielen
 Trefferpunkten und drei Vierteln des Tempos, eine leichte Halterung rechts. Kein Laden in Wired oder Gefecht führt es.
 Noch offen: Stimmen, eigene Musik, ein Hangar-Tutorial, ein eigenes Modell für den Schlepper ohne Ketten, Modelle der
-alten Grunts, der Funkmast, das Wrack und das Finale.
+alten Grunts, das Lager am Wrack und das Finale.
 
 **Der Faden durch Akt 1:**
 
@@ -327,7 +350,8 @@ groß wie `ice`), die auch Akt 2 trägt (Basis am Pod, Hüllenstück, Wrack im K
 - **Gefälle von Südwest nach Nordost:** Pod und Trümmerfeld (Heimat), dann der Friedhof (Erkundung), am Ende Krater und
   Lager (Feinde). Die Rauchsäule im Nordosten ist von überall zu sehen und zeigt den Weg.
 - **Die erste Nacht** spielt nur im Trümmerfeld rund um den Pod. Der Schlepper zieht dort seine Runde.
-- **Der Krater ist zu.** Seine Innenwände sind steil und gestuft, der Boden ist gesperrt. Darin liegt das Wrack des
+- **Der Krater ist zu, bis auf einen Weg.** Seine Innenwände sind steil und gestuft, der Boden ist gesperrt; nur ein
+  Einschnitt durch den Südrand führt hinunter zum Heckfeld neben dem Heck (`CRATER_WAY`, `STERN_FIELD`). Darin liegt das Wrack des
   Mutterschiffs, das Modell aus der Zwischensequenz „Abwurf“ auf 70 % verkleinert und hinter dem Bug in zwei Teile
   gebrochen (`tools/blender/mothership_wreck.py`, Requisit `mothership_wreck`): der Bug mit der Nase im Boden nach
   Nordost, das Heck auf die Seite gerollt, beide tief versunken, stumpf und verrußt. Man sieht es nur vom Rand und aus

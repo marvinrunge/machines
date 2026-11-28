@@ -359,6 +359,12 @@ public partial class Game
             hud.Decrypt();
             return;
         }
+        // Act 1's radio mast shows the same bar: the ship's core being restored.
+        if (id == Machines.Sim.Story.Act1.Lines.Restore && _hud.Story is { } restoring)
+        {
+            restoring.Restore();
+            return;
+        }
         if (StoryLines.Find(id) is not { } line || SubtitleQueue.Parse(line.Speaker) is not { } speaker)
             return;
         if (speaker == StorySpeaker.Whisper)

@@ -32,9 +32,13 @@ public partial class StoryPage(MenuScreens screens) : MenuPage(screens.ShowSingl
             MenuTheme.Label(StoryProgress.Heading(chapter), 34, MenuTheme.Bright),
             MenuTheme.Paragraph(Lang.T("A maintenance unit wakes in its clamp aboard a ship of the machines. Its update is pending. Two Grunts in the bays beside it wake with it."), 24, MenuTheme.Text),
             MenuTheme.Label(status, 24, _progress.CanContinue || _progress.Ended ? MenuTheme.Glow : MenuTheme.Dim)));
-        // What the story kept: what L-7 marked in the armoury's wrecks, what the trio found in act 1's graveyard (StoryProgress.Salvaged).
-        if (_progress.Salvaged.Count > 0)
-            about.GetChild(0).AddChild(MenuTheme.Label(Lang.T("Kept: {0}", string.Join(", ", _progress.Salvaged.Select(Salvage))), 20, MenuTheme.Dim));
+        // What the story kept: what L-7 marked in the armoury's wrecks, what the trio found in act 1 (StoryProgress.Salvaged);
+        // the blueprints apart, collected across the worlds for what can be built later.
+        var blueprint = (string id) => id.StartsWith(Act1.BlueprintKind, StringComparison.Ordinal);
+        if (_progress.Salvaged.Where(id => !blueprint(id)).ToList() is { Count: > 0 } kept)
+            about.GetChild(0).AddChild(MenuTheme.Label(Lang.T("Kept: {0}", string.Join(", ", kept.Select(Salvage))), 20, MenuTheme.Dim));
+        if (_progress.Salvaged.Where(blueprint).ToList() is { Count: > 0 } blueprints)
+            about.GetChild(0).AddChild(MenuTheme.Label(Lang.T("Blueprints: {0}", string.Join(", ", blueprints.Select(Salvage))), 20, MenuTheme.Glow));
         columns.AddChild(about);
 
         var trio = new ChipPanel { CustomMinimumSize = new Vector2(600, 0), Padding = 28 };
@@ -136,6 +140,8 @@ public partial class StoryPage(MenuScreens screens) : MenuPage(screens.ShowSingl
         Machines.Sim.Story.StoryWaves.Grunt2Drive => Lang.T("Grunt 2 drive"),
         Machines.Sim.Story.StoryWaves.ElectricCharge => Lang.T("electric charge"),
         Machines.Sim.Story.Act1.Fragment => Lang.T("data fragment"),
+        Machines.Sim.Story.Act1.MastKept => Lang.T("radio log"),
+        Machines.Sim.Story.Act1.Blueprint => Lang.T("Dozer"),
         // A find of act 1's graveyard, named for its wreck (StoryParts.Plain): the part's own name.
         _ when Machines.Sim.Story.StoryParts.Plain(id) is var part && part != id => HangarText.Name(part[(part.IndexOf(':') + 1)..]),
         _ => id,

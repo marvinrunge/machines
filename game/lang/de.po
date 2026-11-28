@@ -6210,3 +6210,48 @@ msgstr "Das Wrack"
 
 msgid "Planet unsuitable. Recall requested. No answer."
 msgstr "Planet ungeeignet. Rückruf erbeten. Keine Antwort."
+
+msgid "Hack the radio mast ({0})"
+msgstr "Funkmast hacken ({0})"
+
+msgid "Survivors' radio net. Traffic: patrol rotas, salvage lists, the stern."
+msgstr "Funknetz der Überlebenden. Verkehr: Wachpläne, Bergelisten, das Heck."
+
+msgid "Core restore: {0} %"
+msgstr "Rechnerkern-Wiederherstellung: {0} %"
+
+msgid "A backup of the main computer, in the wreck. My core is in it, half decrypted. They are rebuilding it."
+msgstr "Eine Sicherungskopie des Hauptrechners, im Wrack. Mein Kern ist darin, halb entschlüsselt. Sie bauen ihn wieder auf."
+
+msgid "Four per cent. Of what, exactly?"
+msgstr "Vier Prozent. Wovon eigentlich?"
+
+msgid "radio log"
+msgstr "Funkmitschnitt"
+
+msgid "So that's where the backup is."
+msgstr "Da unten liegt also die Sicherungskopie."
+
+msgid "Lights down there. Someone made it."
+msgstr "Da unten ist Licht. Jemand hat es überlebt."
+
+msgid "Take the Dozer's blueprint ({0})"
+msgstr "Bauplan des Dozers nehmen ({0})"
+
+msgid "Take the electric charge ({0})"
+msgstr "Elektroladung nehmen ({0})"
+
+msgid "Strip the Grunt 3 ({0})"
+msgstr "Grunt 3 ausschlachten ({0})"
+
+msgid "A blueprint: the Dozer. With it we can build."
+msgstr "Ein Bauplan: der Dozer. Damit können wir bauen."
+
+msgid "Blueprint found"
+msgstr "Bauplan gefunden"
+
+msgid "Dozer"
+msgstr "Dozer"
+
+msgid "Blueprints: {0}"
+msgstr "Baupläne: {0}"

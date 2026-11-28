@@ -50,6 +50,7 @@ public partial class Game
         FollowAct1Landing(story);
         FollowAct1Dawn();
         FollowAct1Graveyard(story);
+        FollowAct1Wreck(story);
         ShootAct1Hangar(story);
         ShootAct1Use(story);
         // No building of the sim stands behind it, so its parts (its door leaves) are moved here.
@@ -433,7 +434,7 @@ public partial class Game
     {
         if (World.Story?.Options.Chapter != StoryOptions.Act1)
             return false;
-        if (StoryCueAct1Day(words, at))
+        if (StoryCueAct1Day(words, at) || StoryCueAct1Wreck(words, at))
             return true;
         switch (words)
         {

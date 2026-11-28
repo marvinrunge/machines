@@ -30,11 +30,18 @@ namespace Machines.Sim.Story;
 /// old Grunt wrecks to strip (<see cref="GraveWrecks"/>: two old Bolters, the Grunts' first weapons, and two old Grunt
 /// chassis) and an old Locator, its casing empty, whose data fragment the Locator reads. Read, and both Bolters taken, the
 /// graveyard is done (<see cref="GraveyardDone"/>). The finds are the story's to keep (<see cref="StoryRun.Salvage"/>).</item>
+/// <item><b>Das Lauschen</b>: at the old radio mast on the mesa the Locator hacks the survivors' radio net (a tower's board,
+/// <see cref="MastTarget"/>), hears their traffic and sees a bar it knows: the ship's core being restored, 4 %. In the wreck
+/// lies a backup of the main computer, and with it its own core, half decrypted (<see cref="MastDone"/>).</item>
+/// <item><b>Das Wrack</b>: one way leads down into the crater, through a breach in its south rim to the stern field
+/// (checkpoint 4 at its top). The survivors patrol the field with searchlights (<see cref="Guards"/>); seen, they hunt, and
+/// a guard that catches the Locator ends it. By the hole in the stern lies the first blueprint, the Dozer's
+/// (<see cref="Blueprint"/>); taken, the wreck is done (<see cref="WreckDone"/>).</item>
 /// </list>
 /// With all three goals done the finale comes (the beat <c>finale</c>; for now it ends the act's part).
 /// Seats: 0 the Locator, 1 Ike, 2 Bob. Places are metres on the planet (x east, y as the map runs, north up the map).
 /// </summary>
-public static class Act1
+public static partial class Act1
 {
     // ---- the pod ----------------------------------------------------------------------------------------------------
 
@@ -175,11 +182,22 @@ public static class Act1
     /// <summary>The graveyard's plain (the planet's GRAVEYARD): its middle and its radii east and north, metres.</summary>
     public static readonly Vector2 GraveyardMiddle = new(1094, 1581), GraveyardRadii = new(517, 350);
 
-    /// <summary>The radio mast on the mesa's top (scene 6, a later stage), and the way up its ramp.</summary>
-    public static readonly Vector2 Mast = new(2614, 1657), RampFoot = new(2529, 2098), RampTop = new(2590, 1824);
+    /// <summary>
+    /// The radio mast on the mesa's top: where the Locator hacks it, at the cabinet between its legs (the tower's middle,
+    /// <see cref="MastTower"/>, 6 m north); and the way up the mesa's ramp.
+    /// </summary>
+    public static readonly Vector2 Mast = new(2614, 1657), MastTower = new(2614, 1651), RampFoot = new(2529, 2098), RampTop = new(2590, 1824);
 
-    /// <summary>The crater the mothership's wreck lies in (closed for now: the wreck's stage opens a way down at the stern).</summary>
+    /// <summary>
+    /// The crater the mothership's wreck lies in, and its radius to the rim's crest: closed but for the one way down through
+    /// its south rim (tools/planet-maker/wrackoede.py, CRATER_WAY) to the stern field.
+    /// </summary>
     public static readonly Vector2 Crater = new(2310, 760);
+
+    public const float CraterRadius = 486;
+
+    /// <summary>The way down: its top on the plain before the breach (checkpoint 4 there), and its foot on the crater's floor.</summary>
+    public static readonly Vector2 WayTop = new(2204, 1373), WayFoot = new(2283, 1115);
 
     /// <summary>The open middle's goals are done (each sets its flag; with all three the finale comes).</summary>
     public const string GraveyardDone = "graveyard_done", MastDone = "mast_done", WreckDone = "wreck_done";
@@ -192,7 +210,7 @@ public static class Act1
     [
         new("Graveyard", GraveyardMiddle, GraveyardDone),
         new("Radio mast", Mast, MastDone),
-        new("Wreck", Crater, WreckDone),
+        new("Wreck", WayTop, WreckDone),
     ];
 
     /// <summary>Whether a point lies on the graveyard's plain (<paramref name="grow"/> as a share of its radii).</summary>
@@ -251,6 +269,18 @@ public static class Act1
     {
         /// <summary>The old Locator's data fragment: "Planet unsuitable. Recall requested. No answer."</summary>
         public const string Fragment = "A1_HUD_FRAGMENT";
+
+        /// <summary>
+        /// The mast hacked: the survivors' net and its traffic; the core's restore with its bar (the HUD's own, as the
+        /// prologue's decryption); what L-7 makes of it; Bob's question.
+        /// </summary>
+        public const string MastNet = "A1_HUD_MAST_NET", Restore = "A1_HUD_RESTORE", Backup = "A1_L7_BACKUP", BobMast = "A1_BOB_MAST";
+
+        /// <summary>Ike at the crater's rim: the backup is down there (the mast hacked first), or only who is down there.</summary>
+        public const string IkeBackup = "A1_IKE_BACKUP", IkeWreck = "A1_IKE_WRECK";
+
+        /// <summary>The Dozer's blueprint taken: what L-7 makes of it.</summary>
+        public const string Blueprint = "A1_L7_BLUEPRINT";
     }
 
     /// <summary>Whether a spot is one of the graveyard's.</summary>
@@ -277,8 +307,16 @@ public static class Act1
 
     // ---- the script -------------------------------------------------------------------------------------------------
 
-    /// <summary>The act's beats, in order.</summary>
-    public static readonly IReadOnlyList<StoryBeat> Script =
+    /// <summary>
+    /// The open middle's beats are of span 4: they run from the morning (checkpoint 3) and again from the crater's rim
+    /// (checkpoint 4), which a chapter started there must not count as fired.
+    /// </summary>
+    private const int Open = 4;
+
+    /// <summary>The act's beats, in order (made once, when first asked for: the mast's and the wreck's are in files of their own).</summary>
+    public static IReadOnlyList<StoryBeat> Script => ScriptOnce.Value;
+
+    private static readonly Lazy<IReadOnlyList<StoryBeat>> ScriptOnce = new(() =>
     [
         // Scene 1, "Aufprall".
         new("dark", 0, new Always(), [new Run("night and storm", (world, run, _) => Night(world, run)), new Cue("storm on")]),
@@ -331,25 +369,31 @@ public static class Act1
             new Cue("morning"), new Checkpoint(3)], ["dawn"]),
 
         // The open middle: the three goals at once, the count and the marks kept up as they are done and as the trio goes.
-        new("explore", 3, new Always(), [new Run("the graveyard's spots", (_, run, _) => GraveSpots(run)), new GoalsObjective()], ["morning"]),
-        new("goals", 3, new Always(), [new GoalsObjective()], ["explore"], Repeat: true, Every: 1),
-        .. GraveWrecks.Select(w => new StoryBeat("strip_" + w.Name, 3, new Flagged(StoryMarks.Done(w.Name)), [new Keep(w.Kept, w.At)], ["explore"])),
-        new("fragment", 3, new Flagged(StoryMarks.Done(FragmentSpot)), [new Say(Lines.Fragment), new Keep(Fragment, OldLocator), new Cue("fragment")], ["explore"]),
-        new("graveyard", 3, new GraveyardFound(), [new Flag(GraveyardDone), new Cue("goal graveyard"), new GoalsObjective()], ["explore"]),
+        new("explore", Open, new Always(), [new Run("the graveyard's spots", (_, run, _) => GraveSpots(run)), new GoalsObjective()], ["morning"]),
+        new("goals", Open, new Always(), [new GoalsObjective()], ["explore"], Repeat: true, Every: 1),
+        .. GraveWrecks.Select(w => new StoryBeat("strip_" + w.Name, Open, new Flagged(StoryMarks.Done(w.Name)), [new Keep(w.Kept, w.At)], ["explore"])),
+        new("fragment", Open, new Flagged(StoryMarks.Done(FragmentSpot)), [new Say(Lines.Fragment), new Keep(Fragment, OldLocator), new Cue("fragment")], ["explore"]),
+        // A goal is done once its finds are kept; one whose finds the story kept already is done from the start (SetUp), unannounced.
+        new("graveyard", Open, new AllOf(new GraveyardFound(), new Not(new Flagged(GraveyardDone))), [new Flag(GraveyardDone), new Cue("goal graveyard"),
+            new GoalsObjective()], ["explore"]),
+        .. MastBeats,
+        .. WreckBeats,
         // All three done, the finale (the Löscher on the wreck's bow; its stage replaces this one beat): for now the act's part ends.
-        new("finale", 3, new AllOf(new Flagged(GraveyardDone), new Flagged(MastDone), new Flagged(WreckDone)), [new End(StoryEnding.Escaped)], ["explore"]),
+        new("finale", Open, new AllOf(new Flagged(GraveyardDone), new Flagged(MastDone), new Flagged(WreckDone)), [new End(StoryEnding.Escaped)], ["explore"]),
 
         // The Schlepper's grab, while the pod is dark: a Grunt lies downed (the Locator puts it together), the Locator is lost.
         new("grab_l7", 1, new SchlepperNear(0), [new Cue("schlepper grab"), new End(StoryEnding.LocatorLost)], ["night"]),
         new("grab_ike", 1, new SchlepperNear(1), [new Cue("schlepper grab"), new KnockSeat(1)], ["night"], Repeat: true, Every: 4),
         new("grab_bob", 1, new SchlepperNear(2), [new Cue("schlepper grab"), new KnockSeat(2)], ["night"], Repeat: true, Every: 4),
-    ];
+    ]);
 
     /// <summary>
     /// The world as the act has it at a checkpoint: the pod's walls always; night and storm until the morning. Bob broken at
     /// the start, the trio out of the pod after it (it starts in it again, from where it went out); from checkpoint 2 the
     /// pod's power back. From checkpoint 3 the morning: the hangar open at its console, both Grunts on the pod's Grunt 2
-    /// chassis (the least the night's refit asked for), the trio before the pod's door, no Schlepper.
+    /// chassis (the least the night's refit asked for), the trio before the pod's door, no Schlepper; each goal whose finds the
+    /// story kept is done. From checkpoint 4 the trio stands at the top of the way down into the crater instead, far from the
+    /// pod's hangar, so each Grunt comes with a light weapon the story kept, if there is one for it.
     /// </summary>
     internal static void SetUp(GameWorld world, StoryRun run, int checkpoint)
     {
@@ -374,8 +418,13 @@ public static class Act1
             run.Field.Spots[HangarSpot] = new StorySpot(Console, ConsoleSeconds);
             // Fitted out as the night left them, in the pod where the trio starts, each Grunt as its own player would.
             foreach (var seat in run.Seats.Skip(1))
-                world.StoryRefit(new StoryRefitCommand(run.Options.Race, seat, "grunt2") { Issuer = seat });
-            OutOfThePod(world, run);
+                world.StoryRefit(new StoryRefitCommand(run.Options.Race, seat, "grunt2", Left: checkpoint >= 4 ? KeptWeapon(world, run) : null) { Issuer = seat });
+            if (checkpoint >= 4)
+                AtTheRim(world, run);
+            else
+                OutOfThePod(world, run);
+            foreach (var goal in Goals.Where(g => Found(run, g.Flag)))
+                run.Flags.Add(goal.Flag);
         }
         run.Director.SkipTo(checkpoint);
     }
@@ -400,12 +449,33 @@ public static class Act1
         }
     }
 
-    /// <summary>The morning's light, held (<see cref="Morning"/>), the storm gone and the sneaking over.</summary>
+    /// <summary>The morning's light, held (<see cref="Morning"/>), the storm gone and the sneaking over; the trio's lamps off by day.</summary>
     private static void Day(GameWorld world, StoryRun run)
     {
         world.HeldHour = Morning;
         run.Flags.Remove(StoryMarks.Stealth);
         run.Flags.Remove(Storm);
+        foreach (var seat in run.Seats)
+        {
+            if (world.HeroOf(seat) is { } hero)
+                world.SetStoryLamp(hero.Id, false);
+        }
+    }
+
+    /// <summary>Whether a goal's finds are kept (<see cref="StoryRun.Salvage"/>): then it is done.</summary>
+    public static bool Found(StoryRun run, string goal) => goal switch
+    {
+        GraveyardDone => run.Salvage.Contains(Fragment) && GraveWrecks.Where(w => w.Bolter).All(w => run.Salvage.Contains(w.Kept)),
+        MastDone => run.Salvage.Contains(MastKept),
+        WreckDone => run.Salvage.Contains(Blueprint),
+        _ => false,
+    };
+
+    /// <summary>A light weapon the story kept that no Grunt wears yet (an old Bolter first), or null.</summary>
+    private static string? KeptWeapon(GameWorld world, StoryRun run)
+    {
+        var free = StoryParts.Free(world, run);
+        return new[] { OldBolter, "ELECTRIC_CHARGE" }.FirstOrDefault(w => free.ContainsKey(StoryParts.Weapon(w)));
     }
 
     /// <summary>
@@ -513,8 +583,7 @@ public static class Act1
     /// <summary>The graveyard's finds kept: its old Locator's fragment read and both old Bolters taken (the old chassis may wait).</summary>
     public sealed record GraveyardFound : StoryTrigger
     {
-        internal override bool Holds(GameWorld world, StoryRun run, StoryDirector director) =>
-            run.Salvage.Contains(Fragment) && GraveWrecks.Where(w => w.Bolter).All(w => run.Salvage.Contains(w.Kept));
+        internal override bool Holds(GameWorld world, StoryRun run, StoryDirector director) => Found(run, GraveyardDone);
     }
 
     /// <summary>
@@ -537,6 +606,9 @@ public static class Act1
 
         private static Vector2 PlaceOf(Goal goal, StoryRun run, Vector2 from)
         {
+            // Down the way into the crater its mark moves to the Dozer's blueprint.
+            if (goal.Flag == WreckDone && InCrater(from))
+                return run.Field.Spots.TryGetValue(BlueprintSpot, out var blueprint) ? blueprint.At : goal.At;
             if (goal.Flag != GraveyardDone || !InGraveyard(from, 1.15f))
                 return goal.At;
             var left = GraveWrecks.Select(w => (w.Name, w.At)).Append((Name: FragmentSpot, At: OldLocator))

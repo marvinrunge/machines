@@ -495,7 +495,10 @@ public class Act1Tests
             .Concat(Act1.RoundPlaces.Select(p => ("round " + p, new Vector2(float.Parse(p.Split(',')[0]), float.Parse(p.Split(',')[1])))))
             .Concat(Act1.MorningSpawns.Select(s => ("morning", s.At)))
             .Concat(Act1.GraveWrecks.Select(w => (w.Name, w.At))).Append(("old Locator", Act1.OldLocator))
-            .Append(("graveyard", Act1.GraveyardMiddle)).Append(("ramp foot", Act1.RampFoot)).Append(("ramp top", Act1.RampTop)).Append(("radio mast", Act1.Mast));
+            .Append(("graveyard", Act1.GraveyardMiddle)).Append(("ramp foot", Act1.RampFoot)).Append(("ramp top", Act1.RampTop)).Append(("radio mast", Act1.Mast))
+            .Append(("way top", Act1.WayTop)).Append(("way foot", Act1.WayFoot)).Append(("stern field", Act1.FieldMiddle))
+            .Concat(Act1.RimSpawns.Select(s => ("rim", s.At))).Concat(Act1.SternFinds.Select(f => (f.Name, f.At)))
+            .Concat(Act1.Guards.SelectMany(g => g.Places.Select(p => (g.Round + " " + p, new Vector2(float.Parse(p.Split(',')[0]), float.Parse(p.Split(',')[1]))))));
         Assert.All(places, place =>
         {
             var cell = nav.Cell(place.Item2);
@@ -510,5 +513,318 @@ public class Act1Tests
             var cell = nav.Cell(Act1.Pod + wall);
             Assert.False(nav.IsFree(cell.X, cell.Y, false), $"the pod's wall at {wall} is open");
         }
+        // The old mast stands where its tower is (the Locator hacks it from its cabinet's panel, south of it).
+        var mast = nav.Cell(Act1.MastTower);
+        Assert.False(nav.IsFree(mast.X, mast.Y, false), "the radio mast's tower is not in the way");
+    }
+
+    // ---- the radio mast ------------------------------------------------------------------------------------------
+
+    /// <summary>The Locator at a hack's target plays its board's own solution until it is won; the world's events meanwhile.</summary>
+    private static List<GameEvent> Hack(GameWorld world, string target)
+    {
+        var events = new List<GameEvent>();
+        var run = world.Story!;
+        var (_, at) = run.Hacks.Find(target, world.Deck)!.Value;
+        Put(world, 0, at + new Vector2(0, 2.5f));
+        world.Issue(new StoryHackOpenCommand(Race.Red, target));
+        world.Step();
+        Assert.Empty(world.Rejected);
+        var session = run.Hacks.Session(target)!;
+        for (var turns = 0; turns < 3000 && !run.Hacks.Done.Contains(target); turns++)
+        {
+            if (!session.Open)
+                world.Issue(new StoryHackOpenCommand(Race.Red, target));
+            else if (session.Puzzle!.SolutionTurns().Take(1).ToList() is [var next])
+                world.Issue(new StoryHackTurnCommand(Race.Red, target, next.Cell, next.Clockwise));
+            world.Step();
+            events.AddRange(world.Events);
+        }
+        Assert.Contains(target, run.Hacks.Done);
+        return events;
+    }
+
+    [Fact]
+    public void The_radio_mast_hacked_shows_the_core_restored_at_4_per_cent_and_is_kept()
+    {
+        var world = Act(checkpoint: 3);
+        Run(world, 1);
+        var run = world.Story!;
+        // A tower's board at the mast's cabinet, on open ground.
+        Assert.Equal((HackKind.Tower, Act1.Mast), run.Hacks.Find(Act1.MastTarget, world.Deck));
+        Assert.Equal(3, HackSpec.Boards(HackKind.Tower)[0].Targets);
+        var events = Hack(world, Act1.MastTarget);
+        for (var i = 0; i < 1.5f * GameWorld.TicksPerSecond; i++)
+        {
+            world.Step();
+            events.AddRange(world.Events);
+        }
+        string[] said = [.. events.Where(e => e.Kind == GameEventKind.StoryLine).Select(e => e.Detail!)];
+        Assert.Contains(Act1.Lines.MastNet, said);
+        Assert.Contains(Act1.Lines.Restore, said);
+        Assert.Contains(Act1.Lines.Backup, said);
+        Assert.Contains(events, e => e.Kind == GameEventKind.StoryCue && e.Detail == "kept " + Act1.MastKept);
+        Assert.Contains(events, e => e.Kind == GameEventKind.StoryCue && e.Detail == "goal mast");
+        Assert.Contains(Act1.MastKept, run.Salvage);
+        Assert.Contains(Act1.MastDone, run.Flags);
+        Assert.Equal("Explore: the graveyard, the radio mast, the wreck (1/3)", StoryMarks.Objective(run)?.Text);
+        Assert.Equal(["Graveyard", "Wreck"], StoryMarks.Goals(run).Select(g => g.Name));
+        // A lore find: nobody wears it.
+        Assert.Equal(StoryParts.Free(world, run).Keys.Where(k => k.StartsWith("chassis:") || k.StartsWith("weapon:")), StoryParts.Free(world, run).Keys.Where(k => !k.StartsWith("lore:")));
+    }
+
+    [Fact]
+    public void A_mast_hacked_before_is_done_from_the_start_and_not_hacked_again()
+    {
+        var world = Act(checkpoint: 3, salvage: [Act1.MastKept]);
+        var cues = Cues(world, 1.5f);
+        var run = world.Story!;
+        Assert.Contains(Act1.MastDone, run.Flags);
+        Assert.DoesNotContain("goal mast", cues);
+        Assert.Null(run.Hacks.Find(Act1.MastTarget, world.Deck));
+        Assert.Equal("Explore: the graveyard, the radio mast, the wreck (1/3)", StoryMarks.Objective(run)?.Text);
+    }
+
+    // ---- the wreck ------------------------------------------------------------------------------------------------
+
+    [Fact]
+    public void The_stern_field_is_reached_from_the_pod_only_down_the_way_and_the_wreck_itself_never()
+    {
+        var world = Act();
+        var nav = world.Nav;
+        var start = nav.Cell(Act1.Spawns[0].At);
+        var home = nav.Region(start.X, start.Y, false);
+        var field = nav.Cell(Act1.FieldMiddle);
+        Assert.Equal(home, nav.Region(field.X, field.Y, false));
+        // The way shut where it goes through the rim: the field is cut off from the pod.
+        var breach = Act1.WayTop + (Act1.WayFoot - Act1.WayTop) * 0.5f;
+        var seen = new HashSet<(int, int)> { field };
+        var open = new Queue<(int X, int Y)>([field]);
+        var reached = false;
+        while (open.Count > 0 && !reached)
+        {
+            var (x, y) = open.Dequeue();
+            foreach (var (nx, ny) in new[] { (x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1) })
+            {
+                if (nx < 0 || ny < 0 || nx >= nav.Width || ny >= nav.Depth || !seen.Add((nx, ny)) || !nav.IsFree(nx, ny, false)
+                    || Vector2.Distance(nav.Centre(nx, ny), breach) < 30)
+                    continue;
+                reached |= (nx, ny) == start;
+                open.Enqueue((nx, ny));
+            }
+        }
+        Assert.False(reached, "the stern field is reached from the pod but down the way");
+        Assert.True(seen.Count < 2000, $"{seen.Count} cells reached from the field with the way shut");
+        // The wreck: its bow, its middle and the stern's hull lie closed.
+        foreach (var (name, at) in new[] { ("middle", Act1.Crater), ("bow", new Vector2(2450, 600)), ("stern", new Vector2(2150, 950)), ("hole", Act1.SternHole) })
+        {
+            var cell = nav.Cell(at);
+            Assert.False(nav.IsFree(cell.X, cell.Y, false) && nav.Region(cell.X, cell.Y, false) == home, $"the wreck's {name} is reached");
+        }
+        Assert.True(Act1.InCrater(Act1.FieldMiddle) && Act1.InCrater(Act1.WayFoot) && !Act1.InCrater(Act1.WayTop));
+    }
+
+    [Fact]
+    public void The_top_of_the_way_is_checkpoint_4_once()
+    {
+        var world = Act(checkpoint: 3);
+        Run(world, 1);
+        var run = world.Story!;
+        Put(world, 0, Act1.WayTop);
+        var lines = new List<string>();
+        var cues = new List<string>();
+        for (var i = 0; i < 2.5f * GameWorld.TicksPerSecond; i++)
+        {
+            world.Step();
+            cues.AddRange(world.Events.Where(e => e.Kind == GameEventKind.StoryCue).Select(e => e.Detail!));
+            lines.AddRange(world.Events.Where(e => e.Kind == GameEventKind.StoryLine).Select(e => e.Detail!));
+        }
+        Assert.Equal(4, run.Checkpoint);
+        Assert.Contains("rim", cues);
+        // Ike looking down: the mast not hacked yet, he only sees who is down there.
+        Assert.Contains(Act1.Lines.IkeWreck, lines);
+        Assert.DoesNotContain(Act1.Lines.IkeBackup, lines);
+        Put(world, 0, Act1.WayTop + new Vector2(0, 60));
+        Run(world, 1);
+        Put(world, 0, Act1.WayTop);
+        Assert.DoesNotContain("rim", Cues(world, 1.5f));
+    }
+
+    [Fact]
+    public void Checkpoint_4_starts_at_the_rim_with_the_goals_kept_and_the_Grunts_armed_and_the_guards_on_their_rounds()
+    {
+        string[] kept = [.. Act1.GraveWrecks.Select(w => w.Kept), Act1.Fragment, Act1.MastKept];
+        var world = Act(checkpoint: 4, salvage: kept);
+        var cues = Cues(world, 1.5f);
+        var run = world.Story!;
+        Assert.DoesNotContain("landing", cues);
+        Assert.DoesNotContain("rim", cues);
+        Assert.DoesNotContain("goal graveyard", cues);
+        Assert.Equal(4, run.Checkpoint);
+        Assert.Equal(Act1.Morning, world.HeldHour);
+        for (var seat = 0; seat < 3; seat++)
+            Assert.True(Vector2.Distance(Hero(world, seat).Position, Act1.RimSpawns[seat].At) < 3, $"seat {seat} is not at the rim but at {Hero(world, seat).Position}");
+        Assert.Contains(Act1.GraveyardDone, run.Flags);
+        Assert.Contains(Act1.MastDone, run.Flags);
+        Assert.DoesNotContain(Act1.WreckDone, run.Flags);
+        Assert.Equal("Explore: the graveyard, the radio mast, the wreck (2/3)", StoryMarks.Objective(run)?.Text);
+        Assert.Equal(["Wreck"], StoryMarks.Goals(run).Select(g => g.Name));
+        // Far from the pod's hangar: each Grunt on Grunt 2 with an old Bolter the story kept.
+        Assert.Equal("grunt2", Chassis(world, 1));
+        Assert.Equal("BOLTER", Assert.Single(Hero(world, 1).Weapons).Spec.TypeName);
+        Assert.Equal("BOLTER", Assert.Single(Hero(world, 2).Weapons).Spec.TypeName);
+        // The guards on their rounds over the stern field, each with its searchlight on; the field's finds waiting.
+        foreach (var guard in Act1.Guards)
+        {
+            var machine = Assert.Single(run.Director.Of(world, guard.Role));
+            Assert.True(Vector2.Distance(machine.Position, Act1.FieldMiddle) < 80, $"{guard.Role} is at {machine.Position}");
+            Assert.True(world.StoryWatch(machine).Searchlight);
+            Assert.True(world.StoryLampOn(machine.Id));
+            Assert.Equal(guard.Round, run.Stealth.RoundOf[machine.Id]);
+            Assert.True(Act1.IsGuard(run, machine.Id));
+        }
+        Assert.All(Act1.SternFinds, f => Assert.Contains(f.Name, run.Field.Spots.Keys));
+        // Sneaking holds in the crater only.
+        Assert.DoesNotContain(StoryMarks.Stealth, run.Flags);
+        Put(world, 0, Act1.WayFoot);
+        Run(world, 1);
+        Assert.Contains(StoryMarks.Stealth, run.Flags);
+        Assert.True(world.StoryStalks(run.Director.Of(world, Act1.Guards[0].Role).First()));
+        Put(world, 0, Act1.WayTop);
+        Run(world, 1);
+        Assert.DoesNotContain(StoryMarks.Stealth, run.Flags);
+    }
+
+    [Fact]
+    public void A_guard_that_catches_the_Locator_starts_the_act_again_at_the_rim_with_what_was_found()
+    {
+        string[] kept = [Act1.MastKept];
+        var world = Act(checkpoint: 3, salvage: kept);
+        Run(world, 1);
+        var run = world.Story!;
+        Put(world, 0, Act1.WayTop);
+        Run(world, 2);
+        Assert.Equal(4, run.Checkpoint);
+        // In a guard's beam, out of its reach: it sees the Locator and hunts it, and its fire wears it down, slowly.
+        var guard = run.Director.Of(world, Act1.Guards[2].Role).First();
+        var ahead = new Vector2(MathF.Cos(guard.Facing), MathF.Sin(guard.Facing));
+        var locator = Hero(world, 0);
+        Put(world, 0, guard.Position + ahead * 20);
+        var full = locator.HitPoints;
+        var cues = Cues(world, 5);
+        Assert.Null(run.Ending);
+        Assert.True(world.StorySeekerOf(guard.Id)!.Suspicion >= 1);
+        Assert.IsType<AttackOrder>(guard.Order);
+        Assert.Contains(StoryMarks.Spotted, run.Flags);
+        Assert.True(locator.HitPoints > full * 0.6f, $"the Locator is down to {locator.HitPoints} of {full} in five seconds");
+        // Walked right up to it: caught.
+        Put(world, 0, guard.Position + ahead * 7);
+        for (var i = 0; i < 3 * GameWorld.TicksPerSecond && run.Ending is null; i++)
+            world.Step();
+        Assert.Equal(StoryEnding.LocatorLost, run.Ending);
+        Assert.Equal(4, run.Checkpoint);
+
+        // Again from the rim: the mast still done.
+        var again = Act(checkpoint: run.Checkpoint, salvage: [.. run.Salvage]);
+        Run(again, 1);
+        Assert.Contains(Act1.MastDone, again.Story!.Flags);
+        Assert.True(Vector2.Distance(Hero(again, 0).Position, Act1.RimSpawns[0].At) < 3);
+    }
+
+    [Fact]
+    public void Unseen_at_the_rim_the_guards_keep_to_their_rounds_and_one_drawn_off_comes_back()
+    {
+        var world = Act(checkpoint: 4);
+        Run(world, 1);
+        var run = world.Story!;
+        Run(world, 20);
+        Assert.Null(run.Ending);
+        foreach (var guard in Act1.Guards)
+        {
+            var machine = run.Director.Of(world, guard.Role).First();
+            Assert.True(Vector2.Distance(machine.Position, Act1.FieldMiddle) < 90, $"{guard.Role} wandered to {machine.Position}");
+            Assert.True(world.StorySeekerOf(machine.Id) is not { Suspicion: >= 1 });
+        }
+        // One sent hunting far up the way gives up and goes back to its round.
+        var far = run.Director.Of(world, Act1.Guards[1].Role).First();
+        far.Position = new Vector2(2500, 1400);
+        world.StoryLure(far.Position + new Vector2(0, 20), 2, "test");
+        Assert.IsType<SearchOrder>(far.Order);
+        Run(world, 2);
+        Assert.IsType<PatrolOrder>(far.Order);
+        Assert.Equal(0, world.StorySeekerOf(far.Id)!.Suspicion, 1);
+    }
+
+    [Fact]
+    public void The_stern_fields_finds_are_kept_and_the_Dozers_blueprint_finishes_the_wreck()
+    {
+        var world = Act(checkpoint: 4);
+        Run(world, 1);
+        var run = world.Story!;
+        // The guards taken away for this test.
+        foreach (var guard in Act1.Guards)
+            foreach (var machine in run.Director.Of(world, guard.Role).ToList())
+                machine.Position = new Vector2(2700, 2700);
+        var events = new List<GameEvent>();
+        foreach (var find in Act1.SternFinds)
+        {
+            Put(world, 0, find.At + new Vector2(1.5f, 0));
+            world.Issue(new StoryUseCommand(Race.Red, StoryField.Target + find.Name));
+            for (var i = 0; i < (find.Seconds + 0.5f) * GameWorld.TicksPerSecond; i++)
+            {
+                world.Step();
+                events.AddRange(world.Events);
+            }
+            world.Issue(new StoryUseCommand(Race.Red, StoryField.Target + find.Name, Held: false));
+            Run(world, 0.5f);
+            Assert.Contains(find.Kept, run.Salvage);
+        }
+        Assert.Contains(Act1.Blueprint, run.Salvage);
+        Assert.Contains(events, e => e.Kind == GameEventKind.StoryCue && e.Detail == "blueprint dozer1");
+        Assert.Contains(events, e => e.Kind == GameEventKind.StoryCue && e.Detail == "kept " + Act1.Blueprint);
+        Assert.Contains(events, e => e.Kind == GameEventKind.StoryLine && e.Detail == Act1.Lines.Blueprint);
+        Assert.Contains(Act1.WreckDone, run.Flags);
+        Assert.Equal("Explore: the graveyard, the radio mast, the wreck (1/3)", StoryMarks.Objective(run)?.Text);
+        // The parts are the hangar's: a Grunt 3 chassis and an electric charge (the blueprint is worn by nobody).
+        var owned = StoryParts.Owned(run);
+        Assert.Equal(1, owned[StoryParts.Chassis("grunt3")]);
+        Assert.Equal(1, owned[StoryParts.Weapon("ELECTRIC_CHARGE")]);
+        Assert.Equal("weapon:ELECTRIC_CHARGE@stern_charge", Act1.SternFinds[1].Kept);
+        Assert.Equal(Act1.Blueprint, Act1.SternFinds[0].Kept);
+
+        // Kept, they are not offered again.
+        var again = Act(checkpoint: 4, salvage: [.. run.Salvage]);
+        Run(again, 1);
+        Assert.DoesNotContain(again.Story!.Field.Spots.Keys, n => Act1.SternFinds.Any(f => f.Name == n));
+        Assert.Contains(Act1.WreckDone, again.Story.Flags);
+    }
+
+    [Fact]
+    public void Down_the_way_the_wrecks_mark_points_at_the_blueprint()
+    {
+        var world = Act(checkpoint: 4);
+        Run(world, 1);
+        var run = world.Story!;
+        Assert.Equal($"{Act1.WayTop.X:0},{Act1.WayTop.Y:0}", StoryMarks.Goals(run).Single(g => g.Name == "Wreck").Place);
+        Put(world, 0, Act1.WayFoot);
+        Run(world, 1.5f);
+        var blueprint = Act1.SternFinds[0].At;
+        Assert.Equal($"{blueprint.X:0},{blueprint.Y:0}", StoryMarks.Goals(run).Single(g => g.Name == "Wreck").Place);
+    }
+
+    [Fact]
+    public void With_all_three_goals_kept_the_finale_comes_from_either_checkpoint()
+    {
+        string[] all = [.. Act1.GraveWrecks.Select(w => w.Kept), Act1.Fragment, Act1.MastKept, Act1.Blueprint];
+        foreach (var checkpoint in new[] { 3, 4 })
+        {
+            var world = Act(checkpoint: checkpoint, salvage: all);
+            Run(world, 1);
+            Assert.Equal(StoryEnding.Escaped, world.Story!.Ending);
+        }
+        // Two of three: not yet.
+        var two = Act(checkpoint: 4, salvage: [.. all.Where(k => k != Act1.Blueprint)]);
+        Run(two, 2);
+        Assert.Null(two.Story!.Ending);
     }
 }
