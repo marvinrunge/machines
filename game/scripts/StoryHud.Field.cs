@@ -6,7 +6,7 @@ using NVector2 = System.Numerics.Vector2;
 namespace Machines.Game;
 
 // The HUD of open ground (act 1): a mark over each spot left to use within 60 m (StoryField), the Locator's prompt at one
-// ("Take the power cell (E)", "Put the cells in (E)"), and the hold's bar while Use is held.
+// ("Take the power cell (E)", "Put the cells in (E)", "Open the hangar (E)"), and the hold's bar while Use is held.
 public partial class StoryHud
 {
     private void DrawField(StoryReadout now)
@@ -35,7 +35,12 @@ public partial class StoryHud
         var name = target[StoryField.Target.Length..];
         if (run.Field.Spots.GetValueOrDefault(name) is { NeedsGrunt: true } spot && !GruntNear(world, run, spot.At))
             return Lang.T("A Grunt must lend a hand");
-        return name == Act1.PowerSpot ? Lang.T("Put the cells in ({0})", key) : Lang.T("Take the power cell ({0})", key);
+        return name switch
+        {
+            Act1.PowerSpot => Lang.T("Put the cells in ({0})", key),
+            Act1.HangarSpot => Lang.T("Open the hangar ({0})", key),
+            _ => Lang.T("Take the power cell ({0})", key),
+        };
     }
 
     private static bool GruntNear(GameWorld world, StoryRun run, NVector2 at) =>

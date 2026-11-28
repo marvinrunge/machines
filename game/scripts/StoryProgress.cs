@@ -113,12 +113,16 @@ public sealed partial class StoryProgress
         Ended = false;
     }
 
-    /// <summary>The options a chapter starts with from <paramref name="checkpoint"/>, with the Grunts' names given.</summary>
+    /// <summary>
+    /// The options a chapter starts with from <paramref name="checkpoint"/>, with the Grunts' names given and, after the
+    /// prologue, what the story kept (<see cref="Salvaged"/>: the trio's parts, StoryOptions.Salvage).
+    /// </summary>
     public StoryOptions Options(string chapter, int checkpoint) =>
         new()
         {
             Chapter = chapter, Checkpoint = checkpoint, IkeName = StorySeats.Named(IkeName, "Ike"), BobName = StorySeats.Named(BobName, "Bob"),
             Difficulty = AskedDifficulty ?? Difficulty,
+            Salvage = chapter == StoryOptions.Prologue ? [] : [.. Salvaged],
         };
 
     /// <summary>

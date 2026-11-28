@@ -6096,3 +6096,66 @@ msgstr "Energiezelle nehmen ({0})"
 
 msgid "A Grunt must lend a hand"
 msgstr "Ein Grunt muss mit anpacken"
+
+msgid "Open the pod's hangar"
+msgstr "Den Hangar des Pods öffnen"
+
+msgid "Fit out Bob and Ike"
+msgstr "Bob und Ike umrüsten"
+
+msgid "Open the hangar ({0})"
+msgstr "Hangar öffnen ({0})"
+
+msgid "Fitting out: {0}"
+msgstr "Umrüsten: {0}"
+
+msgid "the pod's hangar is not open"
+msgstr "der Hangar des Pods ist nicht offen"
+
+msgid "only in the pod"
+msgstr "nur im Pod"
+
+msgid "the trio has none of that"
+msgstr "davon hat das Trio nichts"
+
+msgid "the others wear every one there is of that"
+msgstr "die anderen tragen schon alle, die es davon gibt"
+
+msgid "the Locator stays a locator"
+msgstr "der Locator bleibt ein Locator"
+
+msgid "a Grunt is no locator"
+msgstr "ein Grunt ist kein Locator"
+
+msgid "the hero wears that already"
+msgstr "das trägt der Held schon"
+
+msgid "one weapon to a mounting here"
+msgstr "hier nur eine Waffe pro Halterung"
+
+msgid "that stays in the pod"
+msgstr "das bleibt im Pod"
+
+msgid "that Grunt is another player's to fit out"
+msgstr "diesen Grunt rüstet ein anderer Spieler um"
+
+msgid "the Grunt is down"
+msgstr "der Grunt liegt am Boden"
+
+msgid "no such weapon"
+msgstr "diese Waffe gibt es nicht"
+
+msgid "there is no hangar here"
+msgstr "hier gibt es keinen Hangar"
+
+msgid "the chapter is over"
+msgstr "das Kapitel ist vorbei"
+
+msgid "not one of the trio"
+msgstr "nicht vom Trio"
+
+msgid "No weapons in the pod."
+msgstr "Keine Waffen im Pod."
+
+msgid "What the trio finds out there and takes off waits here."
+msgstr "Was das Trio draußen findet und abnimmt, wartet hier."

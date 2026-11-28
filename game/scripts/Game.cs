@@ -900,6 +900,8 @@ public partial class Game : Node3D
         {
             if (rejected.Command is WiredCommand)
                 WiredRefused(rejected.Command, rejected.Reason);
+            else if (rejected.Command is Machines.Sim.Story.StoryRefitCommand && StoryHangarOpen)
+                HangarRefuses(rejected.Reason);
             else
                 _hud.Message(rejected.Reason);
         }

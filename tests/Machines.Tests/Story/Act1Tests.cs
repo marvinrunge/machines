@@ -10,7 +10,7 @@ namespace Machines.Tests.Story;
 /// Act 1's first two scenes (Machines.Sim.Story.Act1) on the crash planet, with no deck: the trio starts in the dark pod in
 /// the night's storm with Bob broken; put together, out of the pod's door, the three cells taken from the debris while the
 /// Schlepper crawls by ear, and put in at the pod's back its power comes back. The Schlepper grabs a Grunt (downed) or the
-/// Locator (lost).
+/// Locator (lost). With the power back the pod's hangar opens at its console and the Grunts are fitted out (StoryParts).
 /// </summary>
 public class Act1Tests
 {
@@ -18,10 +18,10 @@ public class Act1Tests
 
     private static GameData Data => DataLoader.Value;
 
-    private static GameWorld Act(int checkpoint = 0, int seed = 5) =>
-        MatchSetup.Create(Data, StoryOptions.Act1, StoryOptions.PlanetOf(StoryOptions.Act1),
+    private static GameWorld Act(int checkpoint = 0, int seed = 5, IReadOnlyList<string>? salvage = null, string chapter = StoryOptions.Act1) =>
+        MatchSetup.Create(Data, chapter, StoryOptions.PlanetOf(chapter),
             new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = Controller.Ai }, seed,
-            new MatchOptions { Story = new StoryOptions { Chapter = StoryOptions.Act1, Checkpoint = checkpoint }, FogOfWar = false });
+            new MatchOptions { Story = new StoryOptions { Chapter = chapter, Checkpoint = checkpoint, Salvage = salvage ?? [] }, FogOfWar = false });
 
     private static void Run(GameWorld world, float seconds)
     {
@@ -133,10 +133,128 @@ public class Act1Tests
         Put(world, 0, Act1.PowerBay + new Vector2(0, -1.5f));
         Hold(world, StoryField.Target + Act1.PowerSpot, 4);
         Assert.Contains(Act1.PodPower, run.Flags);
-        // The pod's power is watched coming back before the part ends.
-        Assert.Null(run.Ending);
+        Assert.Equal(2, run.Checkpoint);
+        // The pod's power is watched coming back before its hangar is asked for; the part goes on.
+        Assert.DoesNotContain(Act1.HangarSpot, run.Field.Spots.Keys);
         Run(world, Act1.PowerSeconds + 0.5f);
+        Assert.Null(run.Ending);
+        Assert.Equal("Open the pod's hangar", StoryMarks.Objective(run)?.Text);
+        Assert.Contains(Act1.HangarSpot, run.Field.Spots.Keys);
+    }
+
+    /// <summary>From checkpoint 2, the Locator at the console holds Use: the hangar opens.</summary>
+    private static GameWorld HangarOpen(IReadOnlyList<string>? salvage = null)
+    {
+        var world = Act(checkpoint: 2, salvage: salvage);
+        Run(world, 1);
+        Put(world, 0, Act1.Console + new Vector2(1.5f, 0));
+        Hold(world, StoryField.Target + Act1.HangarSpot, Act1.ConsoleSeconds + 0.5f);
+        return world;
+    }
+
+    private static StoryRefitCommand Refit(GameWorld world, int seat, string chassis, string? left = null) =>
+        new(Race.Red, world.Story!.Seats[seat], chassis, Left: left);
+
+    private static string Chassis(GameWorld world, int seat) => world.Wired!.Heroes[world.Story!.Seats[seat]].Loadout.Chassis.Catalogue;
+
+    [Fact]
+    public void Checkpoint_2_starts_in_the_pod_with_its_power_back_and_asks_for_the_hangar_at_once()
+    {
+        var world = Act(checkpoint: 2);
+        var cues = Cues(world, 1);
+        var run = world.Story!;
+        Assert.DoesNotContain("landing", cues);
+        Assert.Contains(Act1.PodPower, run.Flags);
+        Assert.Contains(Act1.Out, run.Flags);
+        Assert.Empty(run.Director.Of(world, Act1.SchlepperRole));
+        for (var seat = 0; seat < 3; seat++)
+            Assert.True(Act1.InPod(Hero(world, seat).Position), $"seat {seat} is not in the pod");
+        Assert.DoesNotContain(StoryMarks.Down(run.Seats[2]), run.Flags);
+        Assert.Equal("Open the pod's hangar", StoryMarks.Objective(run)?.Text);
+        Assert.Contains(Act1.HangarSpot, run.Field.Spots.Keys);
+        Assert.DoesNotContain(Act1.HangarOn, run.Flags);
+    }
+
+    [Fact]
+    public void The_console_opens_the_hangar_and_Bob_and_Ike_on_Grunt_2_end_the_part()
+    {
+        var world = Act(checkpoint: 2);
+        Run(world, 1);
+        var run = world.Story!;
+        // Before the console is used the hangar is shut.
+        Assert.Equal("the pod's hangar is not open", world.WhyNotStoryRefit(run.Locator, Refit(world, 1, "grunt2")));
+
+        Put(world, 0, Act1.Console + new Vector2(1.5f, 0));
+        world.Issue(new StoryUseCommand(Race.Red, StoryField.Target + Act1.HangarSpot));
+        var cues = Cues(world, Act1.ConsoleSeconds + 0.5f);
+        Assert.Contains("hangar", cues);
+        Assert.Contains(Act1.HangarOn, run.Flags);
+        Assert.Equal("Fit out Bob and Ike", StoryMarks.Objective(run)?.Text);
+        // The console stays, to open the hangar again.
+        Assert.Contains(Act1.HangarSpot, run.Field.Spots.Keys);
+        Assert.True(Act1.HangarFor(world, run, run.Locator));
+
+        world.Issue(Refit(world, 1, "grunt2"));
+        Run(world, 0.5f);
+        Assert.Equal("grunt2", Chassis(world, 1));
+        Assert.DoesNotContain(Act1.Fitted, run.Flags);
+        world.Issue(Refit(world, 2, "grunt2"));
+        Run(world, 0.5f);
+        Assert.Equal("grunt2", Chassis(world, 2));
+        Assert.Contains(Act1.Fitted, run.Flags);
+        Assert.Null(StoryMarks.Objective(run)?.Text);
+        Assert.Null(run.Ending);
+        Run(world, Act1.FittedSeconds + 0.5f);
         Assert.Equal(StoryEnding.Escaped, run.Ending);
+    }
+
+    [Fact]
+    public void A_refit_takes_only_what_the_trio_owns_and_only_in_the_pod()
+    {
+        var world = HangarOpen(salvage: [StoryParts.Weapon("ELECTRIC_CHARGE")]);
+        var run = world.Story!;
+        Assert.Contains(StoryParts.Weapon("ELECTRIC_CHARGE"), run.Salvage);
+        // The pod has two Grunt 2 chassis and no third, and nothing else but what the story kept.
+        Assert.Equal(2, StoryParts.Owned(run)[StoryParts.Chassis("grunt2")]);
+        Assert.Equal("the trio has none of that", world.WhyNotStoryRefit(run.Locator, Refit(world, 1, "grunt3")));
+        Assert.Equal("the trio has none of that", world.WhyNotStoryRefit(run.Locator, Refit(world, 1, "grunt2", left: "BOLTER")));
+        Assert.Equal("the Locator stays a locator", world.WhyNotStoryRefit(run.Locator, Refit(world, 0, "grunt2")));
+        Assert.Equal("a Grunt is no locator", world.WhyNotStoryRefit(run.Locator, Refit(world, 1, "geo1")));
+        // Grunt 1 has no left mounting.
+        Assert.NotNull(world.WhyNotStoryRefit(run.Locator, Refit(world, 1, "grunt1", left: "ELECTRIC_CHARGE")));
+
+        // The kept charge onto Ike's new chassis; then it is not there for Bob.
+        world.Issue(Refit(world, 1, "grunt2", left: "ELECTRIC_CHARGE"));
+        Run(world, 0.5f);
+        Assert.Equal("grunt2", Chassis(world, 1));
+        Assert.Single(Hero(world, 1).Weapons);
+        Assert.Equal("the others wear every one there is of that", world.WhyNotStoryRefit(run.Locator, Refit(world, 2, "grunt2", left: "ELECTRIC_CHARGE")));
+        // Ike goes back to Grunt 1: the charge comes off and Bob can have it.
+        world.Issue(Refit(world, 1, "grunt1"));
+        Run(world, 0.5f);
+        Assert.Equal("grunt1", Chassis(world, 1));
+        Assert.Empty(Hero(world, 1).Weapons);
+        Assert.Null(world.WhyNotStoryRefit(run.Locator, Refit(world, 2, "grunt2", left: "ELECTRIC_CHARGE")));
+
+        // Out of the pod, nothing.
+        Put(world, 2, Act1.DoorOutside + new Vector2(0, -10));
+        Assert.Equal("only in the pod", world.WhyNotStoryRefit(run.Locator, Refit(world, 2, "grunt2")));
+        world.Issue(Refit(world, 2, "grunt2"));
+        world.Step();
+        Assert.Contains(world.Rejected, r => r.Reason == "only in the pod");
+        Assert.Equal("grunt1", Chassis(world, 2));
+    }
+
+    [Fact]
+    public void The_story_kept_parts_reach_a_chapter_after_the_prologue_and_not_the_prologue()
+    {
+        string[] kept = [StoryParts.Weapon("ELECTRIC_CHARGE"), StoryParts.Chassis("grunt2")];
+        Assert.Equal(kept.Order(StringComparer.Ordinal), Act(salvage: kept).Story!.Salvage);
+        Assert.Equal(3, StoryParts.Owned(Act(salvage: kept).Story!)[StoryParts.Chassis("grunt2")]);
+        Assert.Empty(Act(salvage: kept, chapter: StoryOptions.Prologue).Story!.Salvage);
+        // The options carry them by value: the same parts are the same options.
+        Assert.Equal(new StoryOptions { Salvage = [.. kept] }, new StoryOptions { Salvage = kept.ToList() });
+        Assert.NotEqual(new StoryOptions { Salvage = kept }, new StoryOptions());
     }
 
     [Fact]
@@ -174,7 +292,7 @@ public class Act1Tests
         var home = nav.Region(start.X, start.Y, false);
         Assert.NotEqual(0, home);
         var places = Act1.Spawns.Select(s => ("spawn", s.At)).Concat(Act1.Cells.Select(c => (c.Name, c.At)))
-            .Append(("power bay", Act1.PowerBay)).Append(("door", Act1.Door)).Append(("before the door", Act1.DoorOutside))
+            .Append(("power bay", Act1.PowerBay)).Append(("hangar console", Act1.Console)).Append(("door", Act1.Door)).Append(("before the door", Act1.DoorOutside))
             .Concat(Act1.RoundPlaces.Select(p => ("round " + p, new Vector2(float.Parse(p.Split(',')[0]), float.Parse(p.Split(',')[1])))));
         Assert.All(places, place =>
         {
@@ -183,6 +301,7 @@ public class Act1Tests
             Assert.True(nav.Region(cell.X, cell.Y, false) == home, $"{place.Item1} is cut off");
         });
         Assert.All(Act1.Spawns, s => Assert.True(Act1.InPod(s.At)));
+        Assert.True(Act1.InPod(Act1.Console));
         // The pod's walls hold all round but at its door.
         foreach (var wall in new[] { new Vector2(14, 0), new Vector2(-14, 0), new Vector2(0, 14), new Vector2(10, -14), new Vector2(-10, -14) })
         {

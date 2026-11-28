@@ -330,7 +330,7 @@ runs section 7 on its own legs to the bay (`StoryDriver.Escape.cs`), printing ea
 in the hold's west landing until the Notabschaltung has come and gone that often (after 40 s without one it shoots its
 own Locator down, counted as a fallback). `MACHINES_OPTIONS=soft_list=on` turns on Soften the list for a run.
 
-Act 1 (`MACHINES_STORY=akt1`, or `akt1,1` for the first night's checkpoint) is played on open ground, the crash planet
+Act 1 (`MACHINES_STORY=akt1`, or `akt1,1` for the first night's checkpoint, `akt1,2` for the pod with its power back) is played on open ground, the crash planet
 wrackoede, without a deck: its seats start at places of its own (`StoryScripts.OpenSpawns`), its spots to use are
 `StoryField`'s, and `MACHINES_SCREENSHOT_STORY=x,y,angle` sets the trio down on it as on a deck. Its pod is the game's
 Pod drawn by the view alone (`Game.StoryAct1.cs`), leaning with the pad the generator tilts under it; in the sim it is a
@@ -344,6 +344,17 @@ The act opens with the pod's landing (`data/planets/wrackoede/landung.cut`, the 
 plays it once the match shows, with the pod and the trio hidden, and lifts the black over the pod after it; a picture that
 sets the trio down (`MACHINES_SCREENSHOT_STORY`) goes without it. The prologue has no film outside any more
 (`StoryFilm.Outside`): its card follows the black of "Abwurf" in the story's own match.
+Scene 3 (checkpoint 2, the power back) has the pod's hangar: its console (`Act1.Console`, a `StoryField` spot) opens the
+story's hangar over the match (`StoryDesk`/`StoryHangarHost` on the hangar's page; the Hangar key opens it again in the
+pod). It fits a hero of the trio out by `StoryRefitCommand` (chassis and a weapon per mounting) from the parts the trio
+owns together (`StoryParts`: the seats' own chassis, the pod's stock `Act1.PodStock` of two Grunt 2 chassis, and the
+host's kept salvage, `StoryProgress.Salvaged`, which goes into the match as `StoryOptions.Salvage` for every chapter after
+the prologue); the world refuses parts not owned or worn by another, a chassis of the wrong kind (the Locator stays a
+locator), and anyone outside the pod. Both Grunts above Grunt 1 end the part five seconds later (the beat `strom_end`,
+for scene 4 to replace). `MACHINES_SCREENSHOT_STORY_HANGAR=l7|ike|bob|both` (with `MACHINES_STORY=akt1,2` and the trio set
+down at the console, e.g. `MACHINES_SCREENSHOT_STORY=603,2514,180,-6`) uses the console at once and puts that hero on the
+bench, a Grunt fitted out with Grunt 2 (`both`: Ike, then Bob, then Done, and five seconds later the part ends), printing
+`act 1 hangar: ...` lines.
 The prologue's section 2 (the Thresher) has two switches of its own, with `MACHINES_STORY=prolog,<checkpoint>` and
 `MACHINES_MAP=prolog`. `MACHINES_STORY_STOMP_TEST=1` (offline) puts L-7 in the niche off deck A (`=x,y` elsewhere), its
 lamp off, unseen and unhurt, while the Thresher walks his round past it, and prints a line for each plant of his feet: the

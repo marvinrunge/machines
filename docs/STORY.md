@@ -230,13 +230,13 @@ Erkundung, am Ende ein Ausblick auf Akt 2.
 |---|---|---|---|
 | 1 | **Aufprall** | Schwarzbild, das HUD startet neu, Zeile für Zeile. Der Pod liegt schief im Sand, ohne Strom, die Tür offen. Ein Grunt ist beim Aufprall zerbrochen, der andere eingeklemmt. Draußen tobt ein Sandsturm, am Horizont glüht die Rauchsäule. | Grunt wieder zusammensetzen, erster Blick nach draußen |
 | 2 | **Die erste Nacht** | Der Pod hat kaum noch Strom: kein Hangar, kaum Licht. Rund um den Pod liegen Trümmer vom Absturz. Durch den Sturm stapfen Maschinen, die den Absturz überlebt haben. Eine davon ist der **Schlepper**: ein halb zerstörter Behemoth ohne Ketten, die sich mit den Armen vorwärtszieht und alles frisst, was nach Metall klingt. | Horror: Teile für den Pod sammeln, im Sturm verstecken, Scheinwerfer sparsam. Der Schlepper ist nicht zu besiegen, nur zu umgehen. |
-| 3 | **Strom** | Mit den Teilen läuft der Pod wieder an. Licht, Wärme, und der Hangar öffnet sich zum ersten Mal. | Erster Besuch im Hangar, erstes Upgrade, Hangar-Tutorial |
+| 3 | **Strom** | Mit den Teilen läuft der Pod wieder an. Licht, Wärme, und der Hangar öffnet sich zum ersten Mal. Am Hangar-Terminal im Pod rüstet der Locator die Truppe um: Bob und Ike steigen auf das Grunt-2-Chassis aus dem Bestand des Pods. | Erster Besuch im Hangar, erstes Upgrade (Grunt 2), Hangar-Tutorial |
 | 4 | **Der Friedhof** | Der Morgen zeigt: Die Ebene ist voller uralter Pods und Maschinen, Jahrhunderte älter als der Absturz. Es sind **Prototypen**, die erste Generation der Maschinen. Hier wurde schon einmal gesät, und es ist gescheitert. Dazwischen der alte Außenposten (Bake, Schmelze). In einem der Wracks liegt ein alter Prototyp-Locator, das Gehäuse leer. Sein Datenfragment: „Planet ungeeignet. Rückruf erbeten. Keine Antwort.“ In den Wracks liegen auch alte Waffen. | Erkunden, Prototypen ausschlachten (erste Teile für den Hangar), erstes Datenfragment (Lore), Scanner-Rätsel. **Die Grunts bekommen ihre ersten Waffen** (alt, schwach, sie klemmen) |
 | 5 | **Die Weite** | Offenes Gelände rund um den Pod: ein Canyon mit der Grabkammer des ersten Prototyps, ein alter Tagebau mit der **Werkstatt der Prototypen** am Grund, ein Funkmast auf dem Tafelberg. Kleine Freiluft-Dungeons, Beute, Rätsel. In der Werkstatt lassen sich die ersten Prototypen wieder flottmachen. Die Grunts kommentieren und streiten. | Freie Erkundung, Nebenaufgaben, Ausbau, Prototypen wiederherstellen |
 | 6 | **Das Lauschen** | Am Funkmast hackt der Locator das Funknetz der Überlebenden. Er hört ihren Datenverkehr und sieht einen bekannten Balken: *Wiederherstellung Rechnerkern: 4 %*. Im Wrack gibt es eine Sicherungskopie des Hauptrechners, und mit ihr der halb entschlüsselte Kern des Locators. Die Überlebenden bauen sie wieder auf. | Hack-Minispiel, Wendepunkt: Ab jetzt läuft die Zeit |
 | 7 | **Der Kraterrand** | Die Gruppe erreicht den Rand des Absturzkraters. Unten liegt das Mutterschiff, zerbrochen. Darum wächst ein Lager: Minen, eine Schmelze, Wachtürme. Auf dem Wrack steht eine einzelne Maschine und schaut genau hierher. Der **Löscher** hat überlebt. Schnitt. | Zwischensequenz, Ende von Akt 1 |
 
-**Spielbar (erste Fassung, `sim/Machines.Sim/Story/Act1.cs`):** Szene 1 und 2 laufen auf Wracköde, ohne Deck. Der
+**Spielbar (erste Fassung, `sim/Machines.Sim/Story/Act1.cs`):** Szene 1 bis 3 laufen auf Wracköde, ohne Deck. Der
 Prolog endet nach dem Abwurf in Schwarz mit seiner Karte und führt mit „Weiter“ in Akt 1. Der beginnt mit der **Landung**
 (`data/planets/wrackoede/landung.cut`): Nacht, über den Dünen im Südosten brennt das Wrack im Krater, der Pod zieht aus
 seiner Richtung heran und schlägt auf dem Platz ein, wo er danach steht; Stille, ein Ticken abkühlenden Metalls, Schwarz,
@@ -247,11 +247,18 @@ ist er dunkel, und seine Tür steht offen. Die Truppe startet drinnen; draußen 
 Energiezellen liegen in den Trümmern (`StoryField`: Benutzen halten, 3 s); jede klappert laut und lockt
 den **Schlepper** an, einen Behemoth 5 ohne Waffen, blind, der nach Gehör sucht und den nichts aufhält. Erwischt er einen
 Grunt, liegt der am Boden; erwischt er den Locator, beginnt die Nacht am Checkpoint neu. Die Zellen kommen hinten in den
-Pod: Der Strom ist zurück, das Licht flackert an, die Tür fährt zu und wieder auf, und der Teil ist geschafft. Der Pod ist der neuere HD-Pod des Spielers (Crimson Spike Fortress vom 23.11.) mit den Türflügeln des Originals.
+Pod: Der Strom ist zurück, das Licht flackert an, die Tür fährt zu und wieder auf (Checkpoint 2). Der Pod ist der neuere HD-Pod des Spielers (Crimson Spike Fortress vom 23.11.) mit den Türflügeln des Originals.
 Drinnen liegt kein Sand mehr, sondern ein Stahlboden wie auf dem Deck des Mutterschiffs, mit schwarz-gelben Warnstreifen
 an der Tür und am offenen Bogen hinten.
-Noch offen: Stimmen, eigene Musik, der
-Hangar (Szene 3), ein eigenes Modell für den Schlepper ohne Ketten.
+Szene 3: Danach ruft das Ziel zum Hangar-Terminal an der Westseite des Pods („Den Hangar des Pods öffnen“, Benutzen
+halten). Der Hangar ist der Bildschirm aus Wired, nur ohne Bank, Preise, Laden und Pfad: unten wählt man L-7, Ike oder
+Bob, links liegen Chassis und Waffen, die gerade niemand trägt. Die Teile gehören dem Trio gemeinsam: die Chassis, mit
+denen es kam, der Bestand des Pods (zwei Grunt-2-Chassis, `Act1.PodStock`) und was die Geschichte aufbewahrt hat (die im
+Wrack markierten Teile aus `saves/story.json`, über die Optionen in den Lauf). Der Locator bleibt ein Locator, ein Grunt
+wird keiner. Sobald Bob und Ike beide auf einem Chassis über Grunt 1 stehen, ist der Teil nach fünf Sekunden geschafft
+(dieser eine Schritt wird durch Szene 4 ersetzt). Im Koop rüstet ein Spieler seinen eigenen Grunt um, der Locator die
+Grunts des Computers; die Taste für den Hangar öffnet ihn im Pod wieder.
+Noch offen: Stimmen, eigene Musik, ein Hangar-Tutorial, ein eigenes Modell für den Schlepper ohne Ketten.
 
 **Der Faden durch Akt 1:**
 

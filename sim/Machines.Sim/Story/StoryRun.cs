@@ -94,8 +94,12 @@ public sealed class StoryRun(StoryOptions options)
     /// <summary>What the harm seam keeps (GameWorld.StoryHarm: the Thresher's counted shots).</summary>
     public StoryHarm Harm { get; } = new();
 
-    /// <summary>What the Locator stripped and marked in the wreck for act 2 (plan stufe7 §7: <c>chassis:grunt2</c>, <c>weapon:ELECTRIC_CHARGE</c>).</summary>
-    public SortedSet<string> Salvage { get; } = new(StringComparer.Ordinal);
+    /// <summary>
+    /// What the Locator stripped and marked in the wreck (plan stufe7 §7: <c>chassis:grunt2</c>, <c>weapon:ELECTRIC_CHARGE</c>).
+    /// A chapter after the prologue starts with what the host's story kept (<see cref="StoryOptions.Salvage"/>); the prologue
+    /// fills it afresh, as its stash's beat counts what it holds.
+    /// </summary>
+    public SortedSet<string> Salvage { get; } = new(options.Chapter == StoryOptions.Prologue ? [] : options.Salvage, StringComparer.Ordinal);
 
     /// <summary>The chapter's director: its script and what it keeps between ticks (<see cref="StoryDirector"/>).</summary>
     public StoryDirector Director { get; } = new(options.Unscripted ? [] : StoryScripts.Of(options.Chapter));

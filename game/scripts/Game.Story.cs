@@ -89,6 +89,9 @@ public partial class Game
             UseAbility(1);
         else if (KeyMap.Is(@event, KeyMap.Act.Dash))
             StoryDash();
+        // The pod's hangar again, where the chapter has opened it (act 1: in the pod, its console used).
+        else if (KeyMap.Is(@event, KeyMap.Act.Hangar))
+            OpenStoryHangar();
     }
 
     /// <summary>

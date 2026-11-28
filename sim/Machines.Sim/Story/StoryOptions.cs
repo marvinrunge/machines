@@ -51,6 +51,21 @@ public sealed record StoryOptions
 
     /// <summary>The seconds Easy adds to the countdown at each of its starts (the Notgang and the checkpoints 12–14).</summary>
     public const float EasyCountdown = 60;
+
+    /// <summary>
+    /// What the host's story has kept so far (saves/story.json's Salvaged: <c>chassis:grunt2</c>, <c>weapon:ELECTRIC_CHARGE</c>
+    /// ...): a chapter after the prologue starts with it in <see cref="StoryRun.Salvage"/>, its parts the trio's to wear
+    /// (<see cref="StoryParts"/>). In the options, so that co-op peers and a recording start with the same.
+    /// </summary>
+    public IReadOnlyList<string> Salvage { get; init; } = [];
+
+    // The list is compared by what it holds, not as the same list, so options that went through the net still equal the host's.
+    public bool Equals(StoryOptions? other) =>
+        other is not null && Chapter == other.Chapter && Checkpoint == other.Checkpoint && IkeName == other.IkeName
+        && BobName == other.BobName && Race == other.Race && Ship == other.Ship && Unscripted == other.Unscripted
+        && Difficulty == other.Difficulty && Salvage.SequenceEqual(other.Salvage);
+
+    public override int GetHashCode() => HashCode.Combine(Chapter, Checkpoint, IkeName, BobName, Race, Ship, Unscripted, HashCode.Combine(Difficulty, Salvage.Count));
 }
 
 /// <summary>How hard a story chapter is (<see cref="StoryOptions.Difficulty"/>).</summary>

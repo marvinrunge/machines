@@ -8,7 +8,7 @@ using static Machines.Sim.Story.When;
 namespace Machines.Sim.Story;
 
 /// <summary>
-/// Act 1, "Gestrandet" (docs/STORY.md, Akt 1 im Detail), its first two scenes as the director's script, on the crash planet
+/// Act 1, "Gestrandet" (docs/STORY.md, Akt 1 im Detail), its first three scenes as the director's script, on the crash planet
 /// (data/planets/wrackoede, scenario data/maps/akt1.scn), on open ground with no deck:
 /// <list type="number">
 /// <item><b>Aufprall</b>: night, a sandstorm. The trio comes to in the pod, which lies leaning in the sand, dark: its power
@@ -18,7 +18,10 @@ namespace Machines.Sim.Story;
 /// with a clatter that carries. The <b>Schlepper</b> crawls through the dark: a Behemoth that lost its tracks, blind,
 /// hunting by ear, slow, and nothing puts him down. He grabs a Grunt (it lies downed until the Locator puts it together)
 /// and he grabs the Locator (the night starts again from its checkpoint). With the three cells put in at the back of the
-/// pod, its power comes back: its lights come on, its door shuts and opens again, and the act's part so far is done.</item>
+/// pod, its power comes back: its lights come on, its door shuts and opens again.</item>
+/// <item><b>Strom</b>: with the power back the pod's hangar works. The Locator opens it at its console and fits the trio out
+/// from what the pod holds and the story kept (<see cref="StoryParts"/>): Bob and Ike move up to the Grunt 2 chassis of the
+/// pod's stock. Then, for now, the act's part is done (the morning and the graveyard come next).</item>
 /// </list>
 /// Seats: 0 the Locator, 1 Ike, 2 Bob. Places are metres on the planet (x east, y as the map runs, north up the map).
 /// </summary>
@@ -85,6 +88,21 @@ public static class Act1
 
     public const string PowerSpot = "power";
 
+    /// <summary>The pod's hangar console, on the west side towards its back, and its spot's name.</summary>
+    public static readonly Vector2 Console = Pod + new Vector2(-8, 6);
+
+    public const string HangarSpot = "hangar";
+
+    /// <summary>How long Use is held at the console to open the hangar.</summary>
+    public const float ConsoleSeconds = 1;
+
+    /// <summary>
+    /// What the pod's hangar holds of its own (<see cref="StoryParts.Stock"/>), beside what the story kept: two Grunt 2 chassis,
+    /// one for each Grunt, so act 1 works without a prologue played before it. No weapons: the Grunts get their first in the
+    /// graveyard (docs/STORY.md, scene 4).
+    /// </summary>
+    public static readonly IReadOnlyList<string> PodStock = [StoryParts.Chassis("grunt2"), StoryParts.Chassis("grunt2")];
+
     /// <summary>Where the Schlepper comes from, and the round he drags himself along round the debris field.</summary>
     public static readonly Vector2 SchlepperFrom = new(860, 2290);
 
@@ -114,8 +132,27 @@ public static class Act1
     /// <summary>The pod has its power back: its lights burn, its door works.</summary>
     public const string PodPower = "pod_power";
 
-    /// <summary>How long the pod's power coming back is watched before the act's part ends: its door shut and open again.</summary>
+    /// <summary>How long the pod's power coming back is watched before its hangar is asked for: its door shut and open again.</summary>
     public const float PowerSeconds = 9;
+
+    /// <summary>The pod's hangar has been opened at its console: the trio can be fitted out in the pod (<see cref="StoryRefitCommand"/>).</summary>
+    public const string HangarOn = "pod_hangar";
+
+    /// <summary>Both Grunts are fitted out (each on a chassis above Grunt 1).</summary>
+    public const string Fitted = "fitted_out";
+
+    /// <summary>How long after the Grunts are fitted out the act's part ends, for now.</summary>
+    public const float FittedSeconds = 5;
+
+    /// <summary>Why a hero cannot be refitted in act 1 now (<paramref name="own"/> the hero of the one who asks): the hangar must be open, both in the pod.</summary>
+    internal static string? WhyNoRefit(StoryRun run, Machine own, Machine hero) =>
+        !run.Flags.Contains(HangarOn) ? "the pod's hangar is not open"
+        : !InPod(own.Position) || !InPod(hero.Position) ? "only in the pod" : null;
+
+    /// <summary>Whether a player may open the pod's hangar now: once the console has opened it, their hero in the pod.</summary>
+    public static bool HangarFor(GameWorld world, StoryRun run, PlayerId player) =>
+        run.Options.Chapter == StoryOptions.Act1 && !run.Over && run.Flags.Contains(HangarOn)
+        && world.HeroOf(player) is { } hero && InPod(hero.Position);
 
     /// <summary>Whether a machine is the Schlepper of this run.</summary>
     public static bool IsSchlepper(StoryRun run, int id) =>
@@ -156,8 +193,23 @@ public static class Act1
             new Objective("Put the cells into the pod", At(PowerBay)),
             new Spot(PowerSpot, PowerBay, 3),
         ], ["cell_2"]),
-        new("power", 1, new Flagged(StoryMarks.Done(PowerSpot)), [new Flag(PodPower), new Cue("pod power")], ["cells"]),
-        new("lit", 1, new Since("power", PowerSeconds), [new End(StoryEnding.Escaped)], ["power"]),
+        new("power", 1, new Flagged(StoryMarks.Done(PowerSpot)), [new Flag(PodPower), new Cue("pod power"), new Checkpoint(2)], ["cells"]),
+
+        // Scene 3, "Strom": once the door has shut and opened again (or from its checkpoint at once), the hangar's console.
+        new("console", 2, new AnyOf(new Since("power", PowerSeconds), new FromCheckpoint(2)), [
+            new Objective("Open the pod's hangar", At(Console)),
+            new Spot(HangarSpot, Console, ConsoleSeconds),
+        ], ["power"]),
+        new("hangar", 2, new Flagged(StoryMarks.Done(HangarSpot)), [new Flag(HangarOn), new Objective("Fit out Bob and Ike")], ["console"]),
+        // Each use of the console opens the hangar on the Locator's screen (the view's cue), and the console stays.
+        new("console_used", 2, new Flagged(StoryMarks.Done(HangarSpot)), [
+            new Flag(StoryMarks.Done(HangarSpot), false),
+            new Spot(HangarSpot, Console, ConsoleSeconds),
+            new Cue("hangar"),
+        ], ["hangar"], Repeat: true),
+        new("fitted", 2, new GruntsFitted(), [new Flag(Fitted), new Objective(null), new Cue("fitted")], ["hangar"]),
+        // For now the act's part ends here: the next scene (the morning, the graveyard) takes the place of this one beat.
+        new("strom_end", 2, new Since("fitted", FittedSeconds), [new End(StoryEnding.Escaped)], ["fitted"]),
 
         // The Schlepper's grab, while the pod is dark: a Grunt lies downed (the Locator puts it together), the Locator is lost.
         new("grab_l7", 1, new SchlepperNear(0), [new Cue("schlepper grab"), new End(StoryEnding.LocatorLost)], ["night"]),
@@ -167,7 +219,7 @@ public static class Act1
 
     /// <summary>
     /// The world as the act has it at a checkpoint: the pod's walls, night and storm always; Bob broken at the start, the
-    /// trio out of the pod after it (it starts in it again, from where it went out).
+    /// trio out of the pod after it (it starts in it again, from where it went out); from checkpoint 2 the pod's power back.
     /// </summary>
     internal static void SetUp(GameWorld world, StoryRun run, int checkpoint)
     {
@@ -180,6 +232,8 @@ public static class Act1
             return;
         }
         run.Flags.Add(Out);
+        if (checkpoint >= 2)
+            run.Flags.Add(PodPower);
         run.Director.SkipTo(checkpoint);
     }
 
@@ -216,6 +270,22 @@ public static class Act1
     {
         internal override bool Holds(GameWorld world, StoryRun run, StoryDirector director) =>
             world.HeroOf(run.Locator) is { } locator && !InPod(locator.Position) && Vector2.Distance(locator.Position, Pod) > 20;
+    }
+
+    /// <summary>The chapter started from this checkpoint or a later one.</summary>
+    public sealed record FromCheckpoint(int Number) : StoryTrigger
+    {
+        internal override bool Holds(GameWorld world, StoryRun run, StoryDirector director) => run.Options.Checkpoint >= Number;
+    }
+
+    /// <summary>
+    /// Both Grunts fitted out: each on a chassis above Grunt 1 (the pod's Grunt 2, or anything better the story kept), which
+    /// is all the hangar's objective asks.
+    /// </summary>
+    public sealed record GruntsFitted : StoryTrigger
+    {
+        internal override bool Holds(GameWorld world, StoryRun run, StoryDirector director) =>
+            run.Seats.Count > 1 && run.Seats.Skip(1).All(s => world.Wired?.Heroes.GetValueOrDefault(s) is { } state && state.Loadout.ChassisEntry.Level >= 2);
     }
 
     /// <summary>At least so many of the cells taken.</summary>

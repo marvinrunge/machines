@@ -4,8 +4,9 @@ using Machines.Sim.Story;
 namespace Machines.Game;
 
 // Act 1's view (Machines.Sim.Story.Act1): the pod the trio comes to in, the game's own Pod leaning on its pad, dark with
-// its door open until its power comes back; the cells lying in the debris; and the act's cues (a cell taken, the Schlepper
-// coming and grabbing, the pod's power), each heard where it happens, some seen.
+// its door open until its power comes back; the cells lying in the debris; the hangar's console, which opens the pod's
+// hangar (StoryDesk) once the power is back; and the act's cues (a cell taken, the Schlepper coming and grabbing, the pod's
+// power, a hero refitted), each heard where it happens, some seen.
 public partial class Game
 {
     // The cells lying in the debris, by their spot's name, while they lie there.
@@ -17,10 +18,14 @@ public partial class Game
     private double _act1PowerAt = -1;
     private int _act1DoorStep;
 
+    // The hangar's console in the pod and its screen's light (dark until the power comes back).
+    private Node3D? _act1Console;
+    private OmniLight3D? _act1ConsoleLight;
+
     /// <summary>The pod's lamps' brightness with its power on, each.</summary>
     private const float PodLampEnergy = 2.4f;
 
-    /// <summary>After its power comes back (seconds): the door starts to shut, then opens again (Act1.PowerSeconds ends the part).</summary>
+    /// <summary>After its power comes back (seconds): the door starts to shut, then opens again (Act1.PowerSeconds later the hangar's console is asked for).</summary>
     private const double PodDoorShuts = 1.2, PodDoorOpens = 5.0;
 
     /// <summary>
@@ -41,7 +46,9 @@ public partial class Game
         if (World.Story is not { } story || story.Options.Chapter != StoryOptions.Act1)
             return;
         _act1Pod ??= Act1Pod();
+        _act1Console ??= Act1Console();
         FollowAct1Landing(story);
+        ShootAct1Hangar(story);
         // No building of the sim stands behind it, so its parts (its door leaves) are moved here.
         _act1Pod?.Animate((float)GetProcessDeltaTime(), 0, 0, 0, 0);
         FollowAct1Power(story.Flags.Contains(Act1.PodPower) || _runTime >= PowerShownAt);
@@ -54,7 +61,7 @@ public partial class Game
         }
         foreach (var (name, spot) in story.Field.Spots)
         {
-            if (name == Act1.PowerSpot || _act1Cells.ContainsKey(name) || Props.Get("junction_box") is not { } model)
+            if (name is Act1.PowerSpot or Act1.HangarSpot || _act1Cells.ContainsKey(name) || Props.Get("junction_box") is not { } model)
                 continue;
             var cell = new Node3D { Name = "Cell_" + name, Position = ActorView.World(spot.At) };
             cell.AddChild(new MeshInstance3D
@@ -111,6 +118,87 @@ public partial class Game
         }
         GD.Print($"act 1: pod at {at}, leaning {Mathf.RadToDeg(up.AngleTo(Vector3.Up)):0.0} degrees");
         return pod;
+    }
+
+    /// <summary>
+    /// For pictures of the pod's hangar: MACHINES_SCREENSHOT_STORY_HANGAR=l7|ike|bob|both (with MACHINES_STORY=akt1,2 and
+    /// MACHINES_SCREENSHOT_STORY at the console, e.g. 603,2514,180,-6) has the Locator use the console as soon as it is
+    /// asked for, then puts that hero on the hangar's bench; a Grunt is fitted out with the pod's Grunt 2 there, by the
+    /// desk as a click would (<c>both</c>: Ike, a second later Bob, a second after that Done, and five seconds later the part ends). Each step is printed
+    /// (<c>act 1 hangar: ...</c>).
+    /// </summary>
+    private void ShootAct1Hangar(StoryRun story)
+    {
+        if (Act1HangarShot is not { } who || story.Locator != Me || Watching)
+            return;
+        if (_act1HangarStep == 0 && World.StoryUseTarget(Me) == StoryField.Target + Act1.HangarSpot)
+        {
+            Issue(new StoryUseCommand(Player, StoryField.Target + Act1.HangarSpot));
+            _storyUseHeld = true;
+            _act1HangarStep = 1;
+            GD.Print($"act 1 hangar: the console used at {_runTime:0.0}");
+        }
+        else if (_act1HangarStep == 1 && StoryHangarOpen)
+        {
+            _act1HangarStep = 2;
+            _act1HangarAt = _runTime;
+            Bench(who switch { "ike" or "both" => 1, "bob" => 2, _ => 0 });
+        }
+        else if (_act1HangarStep == 2 && who == "both" && StoryHangarOpen && _runTime - _act1HangarAt >= 1)
+        {
+            _act1HangarStep = 3;
+            Bench(2);
+        }
+        else if (_act1HangarStep == 3 && StoryHangarOpen && _runTime - _act1HangarAt >= 2)
+        {
+            // Done, as its button would: the Grunts are seen on their new chassis.
+            _act1HangarStep = 4;
+            CloseHangar();
+            GD.Print($"act 1 hangar: closed at {_runTime:0.0}, Ike on {World.Wired!.Heroes[story.Seats[1]].Loadout.Chassis.Catalogue}, " +
+                     $"Bob on {World.Wired.Heroes[story.Seats[2]].Loadout.Chassis.Catalogue}");
+        }
+        if (_act1HangarStep >= 2 && story.Over && !_act1HangarOver)
+        {
+            _act1HangarOver = true;
+            GD.Print($"act 1 hangar: the part ended at {_runTime:0.0} ({story.Ending}), hangar open {StoryHangarOpen}");
+        }
+
+        void Bench(int at)
+        {
+            var seat = story.Seats[Math.Clamp(at, 0, story.Seats.Count - 1)];
+            _storyHangar!.Switch(seat);
+            var desk = _storyHangar.Desk;
+            var why = seat == story.Locator ? "the Locator's own" : desk.Goods(Machines.Sim.Survival.WiredKind.Chassis)
+                .FirstOrDefault(g => g.Item.Catalogue == "grunt2" && g.Locked is null) is { } grunt2 ? desk.Wear(grunt2) ?? "fitted with grunt2" : "no grunt2";
+            GD.Print($"act 1 hangar: at {_runTime:0.0}, {desk.Name(seat)} on the bench: {why}");
+        }
+    }
+
+    private double _act1HangarAt;
+    private bool _act1HangarOver;
+
+    private static readonly string? Act1HangarShot = System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_STORY_HANGAR") is { Length: > 0 } who
+        ? who.ToLowerInvariant() : null;
+
+    private int _act1HangarStep;
+
+    /// <summary>
+    /// The pod's hangar console (Act1.Console): the bay's clamp terminal, on the pod's floor at its west side, its screen
+    /// turned to the middle, with a faint light of its own that comes on with the pod's power.
+    /// </summary>
+    private Node3D? Act1Console()
+    {
+        if (Props.Get("clamp_terminal") is not { } model)
+            return null;
+        var console = new Node3D { Name = "Act1Console", Position = ActorView.World(Act1.Console) + Vector3.Up * 0.04f };
+        console.AddChild(new MeshInstance3D { Mesh = model.Mesh, Transform = Props.Place(model, Vector3.Zero, 0, Vector3.One) });
+        console.AddChild(_act1ConsoleLight = new OmniLight3D
+        {
+            LightColor = new Color(0.45f, 0.9f, 1f), LightEnergy = 0, OmniRange = 4, ShadowEnabled = false,
+            Position = new Vector3(0.8f, 1.5f, 0),
+        });
+        AddChild(console);
+        return console;
     }
 
     /// <summary>
@@ -286,14 +374,18 @@ public partial class Game
         }
         if (_act1PowerAt < 0)
         {
-            _act1PowerAt = _runTime;
-            _act1DoorStep = 0;
+            // From checkpoint 2 on the power was back before the match began: the lamps burn steady and the door stands open.
+            var before = World.Story is { Options.Checkpoint: >= 2 };
+            _act1PowerAt = before ? _runTime - 100 : _runTime;
+            _act1DoorStep = before ? 2 : 0;
         }
         var since = _runTime - _act1PowerAt;
         // Flickering for a second, then steady.
         var energy = since >= 1.1 ? PodLampEnergy : (int)(since * 14) % 3 == 0 ? 0 : PodLampEnergy * (float)(0.4 + 0.6 * since);
         foreach (var lamp in _act1PodLamps)
             lamp.LightEnergy = energy;
+        if (_act1ConsoleLight is { } screen)
+            screen.LightEnergy = energy / PodLampEnergy * 0.9f;
         if (_act1Pod is not { } pod)
             return;
         var door = ActorView.World(Act1.Door);
@@ -323,6 +415,20 @@ public partial class Game
                 return true;
             case ["landing"]:
                 _act1LandingAsked = true;
+                return true;
+            case ["spot", Act1.HangarSpot]:
+                // The console wakes; the hangar opens on the Locator's screen with the cue "hangar".
+                StoryAudio.Play("console_chirp", at);
+                return true;
+            case ["hangar"]:
+                if (World.Story is { } story && story.Locator == Me && !Watching)
+                    OpenStoryHangar();
+                return true;
+            case ["refitted", _, _]:
+                StoryAudio.Play("mount_clunk", at);
+                StoryAudio.Play("loc_servo", at);
+                return true;
+            case ["fitted"]:
                 return true;
             case ["spot", var name] when name != Act1.PowerSpot:
                 // The cell wrenched out of the debris: the clatter the Schlepper hears.

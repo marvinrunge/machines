@@ -68,7 +68,7 @@ public partial class Game
     public Vector2 GunSightAt => _hud.Crosshair.At ?? GetViewport().GetVisibleRect().Size / 2;
 
     /// <summary>The hangar's page while it is open.</summary>
-    public HangarPage? HangarShown => HangarOpen ? _hangar!.Page : null;
+    public HangarPage? HangarShown => !HangarOpen ? null : StoryHangarOpen ? _storyHangar!.Page : _hangar!.Page;
 
     /// <summary>The menu over the match, while it is open.</summary>
     public InGameMenu? MenuShown => _menu is not null && IsInstanceValid(_menu) ? _menu : null;

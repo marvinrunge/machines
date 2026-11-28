@@ -119,6 +119,12 @@ public abstract class HangarDesk
     /// <summary>The shelf on show when the hangar comes up.</summary>
     public virtual HangarShelf FirstShelf => HangarShelf.Weapons;
 
+    /// <summary>Whether a desk without a shop shows the chassis tree (the Path) beside its shelves: all but the story's do.</summary>
+    public virtual bool HasTree => true;
+
+    /// <summary>What an empty shelf says, and how it fills, where the desk has its own words (untranslated); null keeps the hangar's.</summary>
+    public virtual (string None, string How)? Empty(HangarShelf shelf) => null;
+
     /// <summary>The word under a chassis on the tree, where the desk has its own: null keeps the step's.</summary>
     public virtual string? StepWord(HangarGood chassis) => null;
 
