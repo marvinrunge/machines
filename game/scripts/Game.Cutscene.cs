@@ -93,7 +93,8 @@ public partial class Game
     /// <summary>
     /// A model of the original a cutscene shows by name: <c>pod</c>, or a machine's or building's model id. The story's
     /// pod (the escape pods in the bay, the one dropped and landed outside) is always the HD Pod, the player's own Meshy
-    /// model with its four spikes on the turning mast (renders/meshy/buildings/pod-1-spike), whichever look is chosen.
+    /// model with its four spikes on the turning mast, whichever look is chosen: since 2026-11-28 its Crimson Spike Fortress
+    /// of 2026-11-23 (the round dome on four arches, classic/meshy/textures/pod-1-fortress; tools/blender/meshy_rig.py).
     /// </summary>
     private Node3D? SceneModel(string name)
     {
