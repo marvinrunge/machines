@@ -626,11 +626,20 @@ public partial class Game : Node3D
                 // A prop the scenario sets below the ground there is sunk into it (a wreck, debris half in the sand).
                 if (Props.Artefact(type, placement, ground with { Y = Mathf.Min(ground.Y, placement.Position.Z) }) is { } prop)
                 {
+                    // A relic of a seeding centuries old (name@old, act 1's graveyard) is faded and dusted.
+                    if (placement.TypeName.EndsWith("@old", StringComparison.Ordinal))
+                        Weathered(prop);
                     root.AddChild(prop);
                     _artefactModels[index] = prop;
                 }
                 else if (Effects.MapEffect(placement.TypeName, ground with { Y = Mathf.Max(ground.Y, placement.Position.Z) }) is { } effect)
                     root.AddChild(effect);
+                // An old machine of the original's lying dead, half sunk (relic@<kind>, act 1's graveyard: Game.StoryAct1.Graveyard).
+                else if (Relic(placement, ground with { Y = Mathf.Min(ground.Y, placement.Position.Z) }) is { } relic)
+                {
+                    root.AddChild(relic);
+                    _artefactModels[index] = relic;
+                }
                 continue;
             }
             var at = At(new Vector2(placement.Position.X, placement.Position.Y), placement.Position.Z);

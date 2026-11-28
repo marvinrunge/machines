@@ -56,6 +56,16 @@ public sealed partial class GameWorld
         return AddMachine(race, exact ? at : FreeSpotFor(at, clearance, Navigation.Mobility.Land, sameRoom: true), unit.Type, unit.SubType, unit.Level, unit.Weapons);
     }
 
+    /// <summary>
+    /// A machine the story is done with taken off the map without a trace: no wreck, no blast, not counted as lost (act 1's
+    /// Schlepper, gone with the night). The view lets its model go.
+    /// </summary>
+    internal void WithdrawForStory(int id)
+    {
+        if (Find<Machine>(id) is { } machine)
+            RemoveQuietly(machine);
+    }
+
     /// <summary>A hero of the story set down at a place for a checkpoint, facing the way given (degrees, 0 east, 90 north), standing.</summary>
     internal void SetHeroForStory(Machine hero, Vector2 at, float degrees)
     {

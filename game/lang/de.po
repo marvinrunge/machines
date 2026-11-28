@@ -5953,8 +5953,8 @@ msgstr "Grunt 2 (Bolter)"
 msgid "Grunt 1 (Bolter)"
 msgstr "Grunt 1 (Bolter)"
 
-msgid "Marked in the wreck: {0}"
-msgstr "Im Wrack markiert: {0}"
+msgid "Kept: {0}"
+msgstr "Aufbewahrt: {0}"
 
 msgid "[{0}] hold at a marked wreck: take the part along for later"
 msgstr "[{0}] an einem markierten Wrack halten: das Teil für später mitnehmen"
@@ -6159,3 +6159,54 @@ msgstr "Keine Waffen im Pod."
 
 msgid "What the trio finds out there and takes off waits here."
 msgstr "Was das Trio draußen findet und abnimmt, wartet hier."
+
+msgid "Morning"
+msgstr "Morgen"
+
+msgid "Explore: the graveyard, the radio mast, the wreck (0/3)"
+msgstr "Erkunden: den Friedhof, den Funkmast, das Wrack (0/3)"
+
+msgid "Explore: the graveyard, the radio mast, the wreck (1/3)"
+msgstr "Erkunden: den Friedhof, den Funkmast, das Wrack (1/3)"
+
+msgid "Explore: the graveyard, the radio mast, the wreck (2/3)"
+msgstr "Erkunden: den Friedhof, den Funkmast, das Wrack (2/3)"
+
+msgid "Graveyard"
+msgstr "Friedhof"
+
+msgid "Radio mast"
+msgstr "Funkmast"
+
+msgid "Wreck"
+msgstr "Wrack"
+
+msgid "Take the old Bolter ({0})"
+msgstr "Alten Bolter abnehmen ({0})"
+
+msgid "Strip the old Grunt ({0})"
+msgstr "Alten Grunt ausschlachten ({0})"
+
+msgid "Read the old Locator ({0})"
+msgstr "Alten Locator auslesen ({0})"
+
+msgid "Old Grunt"
+msgstr "Alter Grunt"
+
+msgid "data fragment"
+msgstr "Datenfragment"
+
+msgid "Goal done"
+msgstr "Ziel erreicht"
+
+msgid "The graveyard"
+msgstr "Der Friedhof"
+
+msgid "The radio mast"
+msgstr "Der Funkmast"
+
+msgid "The wreck"
+msgstr "Das Wrack"
+
+msgid "Planet unsuitable. Recall requested. No answer."
+msgstr "Planet ungeeignet. Rückruf erbeten. Keine Antwort."

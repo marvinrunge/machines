@@ -153,7 +153,8 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
 
     /// <summary>
     /// For automated checks: MACHINES_STORY=&lt;chapter&gt;[,&lt;checkpoint&gt;] plays a chapter of the story (prolog) from a
-    /// checkpoint (0, its start, when not given).
+    /// checkpoint (0, its start, when not given). MACHINES_STORY_SALVAGE=&lt;find&gt;,... gives a chapter after the prologue
+    /// what the story kept, as a save would (<c>weapon:BOLTER@grave_bolter_a,chassis:grunt_proto@grave_chassis_a</c>), for pictures.
     /// </summary>
     private static MatchRequest StoryFromEnvironment(string setting)
     {
@@ -163,7 +164,9 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
         // The checks of the sight and the companions set their own scene up: the chapter without its director's script.
         static bool Asked(string name) => System.Environment.GetEnvironmentVariable(name) is { Length: > 0 } value && value != "0";
         var unscripted = Asked("MACHINES_STORY_SIGHT_TEST") || Asked("MACHINES_STORY_COMPANION_TEST");
-        return ForStory(new StoryOptions { Chapter = chapter, Checkpoint = checkpoint, Unscripted = unscripted });
+        var salvage = (System.Environment.GetEnvironmentVariable("MACHINES_STORY_SALVAGE") ?? "")
+            .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        return ForStory(new StoryOptions { Chapter = chapter, Checkpoint = checkpoint, Unscripted = unscripted, Salvage = salvage });
     }
 
     /// <summary>

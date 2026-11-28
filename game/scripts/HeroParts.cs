@@ -22,6 +22,8 @@ public static class HeroDonors
     public static readonly IReadOnlyDictionary<string, string> Chassis = new Dictionary<string, string>
     {
         ["grunt1"] = "AGGRESSOR_1_GRUNT_R_BOLTER",
+        // The story's old Grunt (act 1's graveyard): the original's Grunt 1 until the demo's old Grunts are modelled.
+        ["grunt_proto"] = "AGGRESSOR_1_GRUNT_R_BOLTER",
         ["grunt2"] = "AGGRESSOR_2_GRUNT_L_BOLTER",
         ["grunt3"] = "AGGRESSOR_3_GRUNT_LR_HEAVY_BOLTER1_X2",
         ["reaper2"] = "AGGRESSOR_2_ASSASSIN_L_PLASMA_RIFLE",

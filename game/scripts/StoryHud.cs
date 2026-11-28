@@ -253,10 +253,20 @@ public partial class StoryHud : Control
             DrawTextureRect(Edge.Value, new Rect2(Vector2.Zero, _size), false, new Color(HudInk.Danger, 0.18f + 0.1f * MathF.Sin((float)_time * 6)));
     }
 
-    /// <summary>The way: the next waypoint marked where it lies and the objective once it is in sight, by an arrow at the edge when out of view.</summary>
+    /// <summary>
+    /// The way: the next waypoint marked where it lies and the objective once it is in sight, by an arrow at the edge when
+    /// out of view; an objective of several goals marks each by its name.
+    /// </summary>
     private void DrawWay(StoryReadout now)
     {
-        if (GetViewport().GetCamera3D() is not { } camera || _game.World.HeroOf(Game.Me) is not { } hero || now.ObjectivePlace is not { } goal || now.Ending is not null)
+        if (GetViewport().GetCamera3D() is not { } camera || _game.World.HeroOf(Game.Me) is not { } hero || now.Ending is not null)
+            return;
+        foreach (var (name, at) in now.Goals)
+        {
+            var metres = Mathf.RoundToInt(System.Numerics.Vector2.Distance(at, hero.Position));
+            Pointer(camera, ActorView.World(at) + Vector3.Up * 3, HudInk.Gold, $"{Lang.T(name)}  {metres} m", strong: false);
+        }
+        if (now.ObjectivePlace is not { } goal)
             return;
         if (now.Waypoints.Count > 0)
         {
@@ -515,6 +525,18 @@ public partial class StoryHud : Control
             var at = centre + new Vector2(MathF.Sin(angle), -MathF.Cos(angle)) * reach;
             DrawCircle(at, 9 * _u, new Color(MenuTheme.Glow, 0.15f * lit + 0.05f));
             DrawCircle(at, 4.5f * _u, new Color(MenuTheme.Glow.Lerp(Colors.White, 0.4f), 0.35f + 0.65f * lit));
+        }
+        // The goals' bearings, gold notches on the rim.
+        foreach (var (_, at) in now.Goals)
+        {
+            if (camera is null)
+                break;
+            var local = camera.GlobalTransform.AffineInverse() * ActorView.World(at);
+            var angle = MathF.Atan2(local.X, -local.Z);
+            var way = new Vector2(MathF.Sin(angle), -MathF.Cos(angle));
+            var tip = centre + way * (radius + 2 * _u);
+            var side = new Vector2(-way.Y, way.X) * 5 * _u;
+            DrawColoredPolygon([tip, tip - way * 9 * _u + side, tip - way * 9 * _u - side], HudInk.Gold);
         }
         var label = now.Contacts.Count > 0 ? $"{Mathf.RoundToInt(now.Contacts[0].Distance)} m" : "--";
         _ink.Say(new Vector2(box.Position.X + 10 * _u, box.End.Y - 9 * _u), Lang.T("Motion").Caps(), 12, MenuTheme.Dim);

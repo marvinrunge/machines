@@ -92,7 +92,7 @@ public static class StoryMarks
     /// <summary>Use targets of stage 7: a wreck to strip, a noise source, a valve (packages W, S, E), by prefix and marker.</summary>
     public const string WreckTarget = "wreck:", NoiseTarget = "noise:", ValveTarget = "valve:";
 
-    private const string ObjectivePrefix = "objective:", DownPrefix = "down:", DistractingPrefix = "distracting:", DormantPrefix = "dormant:", DonePrefix = "done:";
+    private const string ObjectivePrefix = "objective:", GoalPrefix = "goal:", DownPrefix = "down:", DistractingPrefix = "distracting:", DormantPrefix = "dormant:", DonePrefix = "done:";
 
     /// <summary>The flag of a seat's Grunt lying as a scrap heap until the Locator puts it together.</summary>
     public static string Down(PlayerId seat) => DownPrefix + seat.Value;
@@ -112,7 +112,7 @@ public static class StoryMarks
     /// </summary>
     public static void SetObjective(StoryRun run, string? text, string? place = null)
     {
-        run.Flags.RemoveWhere(flag => flag.StartsWith(ObjectivePrefix, StringComparison.Ordinal));
+        run.Flags.RemoveWhere(flag => flag.StartsWith(ObjectivePrefix, StringComparison.Ordinal) || flag.StartsWith(GoalPrefix, StringComparison.Ordinal));
         if (!string.IsNullOrWhiteSpace(text))
             run.Flags.Add(ObjectivePrefix + text + (place is { Length: > 0 } ? "@" + place : ""));
     }
@@ -129,6 +129,37 @@ public static class StoryMarks
             return at < 0 ? (body, null) : (body[..at], body[(at + 1)..]);
         }
         return null;
+    }
+
+    /// <summary>
+    /// The places an objective of several goals points at, each marked on the HUD with its name (English, the HUD translates
+    /// it) and where it lies, named as <see cref="SetObjective"/> takes a place (act 1's open middle: the graveyard, the radio
+    /// mast, the wreck, each while not yet done). They go with the objective: setting another takes them away. Set them
+    /// after the objective they belong to.
+    /// </summary>
+    public static void SetGoals(StoryRun run, IEnumerable<(string Name, string Place)> goals)
+    {
+        run.Flags.RemoveWhere(flag => flag.StartsWith(GoalPrefix, StringComparison.Ordinal));
+        var order = 0;
+        foreach (var (name, place) in goals)
+            run.Flags.Add($"{GoalPrefix}{order++}:{name}@{place}");
+    }
+
+    /// <summary>The goals the objective points at (<see cref="SetGoals"/>), in the order set; none for an objective of one place.</summary>
+    public static IReadOnlyList<(string Name, string Place)> Goals(StoryRun run)
+    {
+        var goals = new List<(int Order, string Name, string Place)>();
+        foreach (var flag in run.Flags)
+        {
+            if (!flag.StartsWith(GoalPrefix, StringComparison.Ordinal))
+                continue;
+            var body = flag[GoalPrefix.Length..];
+            var (colon, at) = (body.IndexOf(':'), body.LastIndexOf('@'));
+            if (colon < 0 || at < colon || !int.TryParse(body[..colon], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var order))
+                continue;
+            goals.Add((order, body[(colon + 1)..at], body[(at + 1)..]));
+        }
+        return goals.OrderBy(g => g.Order).Select(g => (g.Name, g.Place)).ToList();
     }
 
     /// <summary>Where a place named as <see cref="SetObjective"/> takes it lies on the deck: a marker, the middle of a zone, or "x,y"; null when the deck has none of it.</summary>

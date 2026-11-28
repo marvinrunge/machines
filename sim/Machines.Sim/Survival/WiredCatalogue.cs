@@ -70,9 +70,11 @@ public enum ChassisSpecial
 /// hull at (<see cref="HeroBuild.HullAimRate"/>). With an upper body it stays at 0.25 or more, or the hull's own turn
 /// would outrun the gun.
 /// </param>
+/// <param name="HitPointShare">The hero's hit points as a share of its level's (1 for every chassis but the story's own old ones).</param>
+/// <param name="SpeedShare">The hero's speed and acceleration as a share of its level's (likewise).</param>
 public sealed record WiredChassis(string Id, string Type, string? SubType, int Level, IReadOnlyList<ChassisSlot> Slots, int Modules,
     int Load, int Power, int Price, IReadOnlyList<string> Needs, int FromWave = 0, float? Dash = null,
-    ChassisSpecial Special = ChassisSpecial.None, int Towers = 0, float GunTurn = 1)
+    ChassisSpecial Special = ChassisSpecial.None, int Towers = 0, float GunTurn = 1, float HitPointShare = 1, float SpeedShare = 1)
 {
     public string TypeName => SubType is null ? Type : $"{Type} {SubType}";
 
@@ -192,6 +194,18 @@ public static class WiredCatalogue
         new("geo3", "GEO_LOCATOR", null, 3, [Top(L)], 2, 7, 9, 280, ["geo1"], 5, Special: ChassisSpecial.Locate),
     ];
 
+    /// <summary>
+    /// Chassis the story alone has, never in <see cref="Chassis"/>: no shop, research, tree or list of Wired's or Battle's
+    /// shows them, and no wave sells them (FromWave past every wave); <see cref="FindChassis"/> finds them for the trio's
+    /// hangar (StoryParts). The <b>old Grunt</b> of act 1's graveyard, a Grunt of the first seeding stripped from its wreck:
+    /// the original's Grunt 1 as body and model (the demo's old Grunts are not modelled yet), its plating heavier and its
+    /// drive worn, so it takes half again the hits and runs at three quarters of the pace, one light mounting on the right.
+    /// </summary>
+    public static readonly IReadOnlyList<WiredChassis> StoryChassis =
+    [
+        new("grunt_proto", "AGGRESSOR", "GRUNT", 1, [Right(L)], 1, 7, 6, 0, [], int.MaxValue, HitPointShare: 1.5f, SpeedShare: 0.75f),
+    ];
+
     /// <summary>The chassis that need none before them, in catalogue order: those a hero may start on with nothing owned.</summary>
     public static readonly IReadOnlyList<WiredChassis> Roots = [.. Chassis.Where(c => c.Needs.Count == 0)];
 
@@ -295,7 +309,8 @@ public static class WiredCatalogue
     public static IEnumerable<WiredTier> EscortTiers(int wave) => Tiers.Select((tier, at) => (Tier: tier, At: at))
         .Where(t => t.Tier.EscortFrom <= wave).OrderByDescending(t => t.Tier.EscortFrom).ThenByDescending(t => t.At).Select(t => t.Tier);
 
-    public static WiredChassis? FindChassis(string id) => Chassis.FirstOrDefault(c => c.Id == id);
+    /// <summary>A chassis by its id: the catalogue's, or one the story alone has (<see cref="StoryChassis"/>).</summary>
+    public static WiredChassis? FindChassis(string id) => Chassis.FirstOrDefault(c => c.Id == id) ?? StoryChassis.FirstOrDefault(c => c.Id == id);
     public static WiredWeapon? FindWeapon(string id) => Weapons.FirstOrDefault(w => w.Id == id);
     public static WiredModule? FindModule(string id) => Modules.FirstOrDefault(m => m.Id == id);
     public static WiredAbility? FindAbility(string id) => Abilities.FirstOrDefault(a => a.Id == id);

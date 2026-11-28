@@ -48,7 +48,10 @@ public partial class Game
         _act1Pod ??= Act1Pod();
         _act1Console ??= Act1Console();
         FollowAct1Landing(story);
+        FollowAct1Dawn();
+        FollowAct1Graveyard(story);
         ShootAct1Hangar(story);
+        ShootAct1Use(story);
         // No building of the sim stands behind it, so its parts (its door leaves) are moved here.
         _act1Pod?.Animate((float)GetProcessDeltaTime(), 0, 0, 0, 0);
         FollowAct1Power(story.Flags.Contains(Act1.PodPower) || _runTime >= PowerShownAt);
@@ -61,7 +64,7 @@ public partial class Game
         }
         foreach (var (name, spot) in story.Field.Spots)
         {
-            if (name is Act1.PowerSpot or Act1.HangarSpot || _act1Cells.ContainsKey(name) || Props.Get("junction_box") is not { } model)
+            if (Act1.Cells.All(c => c.Name != name) || _act1Cells.ContainsKey(name) || Props.Get("junction_box") is not { } model)
                 continue;
             var cell = new Node3D { Name = "Cell_" + name, Position = ActorView.World(spot.At) };
             cell.AddChild(new MeshInstance3D
@@ -124,8 +127,9 @@ public partial class Game
     /// For pictures of the pod's hangar: MACHINES_SCREENSHOT_STORY_HANGAR=l7|ike|bob|both (with MACHINES_STORY=akt1,2 and
     /// MACHINES_SCREENSHOT_STORY at the console, e.g. 603,2514,180,-6) has the Locator use the console as soon as it is
     /// asked for, then puts that hero on the hangar's bench; a Grunt is fitted out with the pod's Grunt 2 there, by the
-    /// desk as a click would (<c>both</c>: Ike, a second later Bob, a second after that Done, and five seconds later the part ends). Each step is printed
-    /// (<c>act 1 hangar: ...</c>).
+    /// desk as a click would (<c>both</c>: Ike, a second later Bob, a second after that Done, and five seconds later the
+    /// night ends). From checkpoint 3, with MACHINES_STORY_SALVAGE giving the graveyard's finds, <c>bolter</c> puts an old
+    /// Bolter on Ike, <c>old</c> Bob onto the old Grunt with an old Bolter. Each step is printed (<c>act 1 hangar: ...</c>).
     /// </summary>
     private void ShootAct1Hangar(StoryRun story)
     {
@@ -142,7 +146,27 @@ public partial class Game
         {
             _act1HangarStep = 2;
             _act1HangarAt = _runTime;
-            Bench(who switch { "ike" or "both" => 1, "bob" => 2, _ => 0 });
+            Bench(who switch { "ike" or "both" or "bolter" => 1, "bob" or "old" => 2, _ => 0 });
+        }
+        else if (_act1HangarStep == 2 && who == "old" && StoryHangarOpen && _runTime - _act1HangarAt >= 1)
+        {
+            _act1HangarStep = 6;
+            var desk = _storyHangar!.Desk;
+            var why = desk.Goods(Machines.Sim.Survival.WiredKind.Chassis).FirstOrDefault(g => g.Item.Catalogue == Act1.OldChassis && g.Locked is null) is { } old
+                ? desk.Wear(old) ?? "on the old Grunt" : "no old Grunt";
+            GD.Print($"act 1 hangar: at {_runTime:0.0}, {desk.Name(desk.Seat)}: {why}");
+        }
+        else if ((_act1HangarStep == 2 && who == "bolter" || _act1HangarStep == 6) && StoryHangarOpen && _runTime - _act1HangarAt >= (who == "old" ? 2 : 1))
+        {
+            // An old Bolter from the graveyard (MACHINES_STORY_SALVAGE) onto the hero's free mounting, as a drag would.
+            _act1HangarStep = 5;
+            var desk = _storyHangar!.Desk;
+            var why = desk.Goods(Machines.Sim.Survival.WiredKind.Weapon).FirstOrDefault(g => g.Item.Catalogue == Act1.OldBolter) is { } bolter
+                ? Enum.GetValues<Machines.Sim.Combat.Mounting>().Select(m => Machines.Sim.Survival.WiredSlot.Weapon(m))
+                    .Where(slot => desk.Loadout.ChassisEntry.Slot((Machines.Sim.Combat.Mounting)slot.Index) is not null)
+                    .Select(slot => desk.Put(bolter, slot)).FirstOrDefault() ?? "a Bolter put on"
+                : "no Bolter";
+            GD.Print($"act 1 hangar: at {_runTime:0.0}, the Bolter on {desk.Name(desk.Seat)}: {why}");
         }
         else if (_act1HangarStep == 2 && who == "both" && StoryHangarOpen && _runTime - _act1HangarAt >= 1)
         {
@@ -409,6 +433,8 @@ public partial class Game
     {
         if (World.Story?.Options.Chapter != StoryOptions.Act1)
             return false;
+        if (StoryCueAct1Day(words, at))
+            return true;
         switch (words)
         {
             case ["storm", "on"]:

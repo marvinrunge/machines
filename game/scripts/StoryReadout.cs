@@ -97,6 +97,9 @@ public sealed record StoryReadout
 
     public required float? ObjectiveDistance { get; init; }
 
+    /// <summary>The goals an objective of several points at (<see cref="StoryMarks.Goals"/>: act 1's open middle), each its name (English) and where it lies.</summary>
+    public IReadOnlyList<(string Name, Vector2 At)> Goals { get; init; } = [];
+
     /// <summary>The waypoints through the deck to the objective, the next first (<see cref="DeckRoute"/>); empty when it lies in sight or there is no way.</summary>
     public required IReadOnlyList<Vector2> Waypoints { get; init; }
 
@@ -176,6 +179,8 @@ public sealed record StoryReadout
             Objective = objective?.Text,
             ObjectivePlace = place,
             ObjectiveDistance = hero is not null && place is { } at ? Vector2.Distance(hero.Position, at) : null,
+            Goals = StoryMarks.Goals(run).Select(g => (g.Name, StoryMarks.Locate(world.Deck, g.Place))).Where(g => g.Item2 is not null)
+                .Select(g => (g.Name, g.Item2!.Value)).ToList(),
             Waypoints = waypoints,
             WayLength = hero is not null && waypoints.Count > 0 ? route!.Steps(hero.Position) : null,
             Signature = hero is null ? 0 : SignatureOf(world, player, hero),

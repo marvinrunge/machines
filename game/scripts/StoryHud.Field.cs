@@ -6,7 +6,8 @@ using NVector2 = System.Numerics.Vector2;
 namespace Machines.Game;
 
 // The HUD of open ground (act 1): a mark over each spot left to use within 60 m (StoryField), the Locator's prompt at one
-// ("Take the power cell (E)", "Put the cells in (E)", "Open the hangar (E)"), and the hold's bar while Use is held.
+// ("Take the power cell (E)", "Put the cells in (E)", "Open the hangar (E)", the graveyard's "Take the old Bolter (E)" ...),
+// and the hold's bar while Use is held.
 public partial class StoryHud
 {
     private void DrawField(StoryReadout now)
@@ -39,6 +40,8 @@ public partial class StoryHud
         {
             Act1.PowerSpot => Lang.T("Put the cells in ({0})", key),
             Act1.HangarSpot => Lang.T("Open the hangar ({0})", key),
+            Act1.FragmentSpot => Lang.T("Read the old Locator ({0})", key),
+            _ when Act1.WreckOf(name) is { } wreck => wreck.Bolter ? Lang.T("Take the old Bolter ({0})", key) : Lang.T("Strip the old Grunt ({0})", key),
             _ => Lang.T("Take the power cell ({0})", key),
         };
     }

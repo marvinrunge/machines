@@ -184,6 +184,7 @@
     {"id": "P_HUD_COOL", "speaker": "hud", "de": "Antrieb in Deckung abkühlen.", "en": "Cool your drive in cover.", "when": "stage 7, section 7 (Absturz-Lauf): first overheat in the escape"},
     {"id": "P_HUD_AMBER", "speaker": "hud", "de": "Bernsteinschlösser lassen sich zerschießen.", "en": "Amber locks can be shot loose.", "when": "stage 7, section 7 (Absturz-Lauf): the first lock in view"},
     {"id": "P_HUD_HOLDX", "speaker": "hud", "de": "Im Rahmen stehen: Schott halten", "en": "Stand in the frame: hold the bulkhead", "when": "stage 7, section 7 (Absturz-Lauf): Grunt player at X"},
-    {"id": "P_HUD_JETS", "speaker": "hud", "de": "Düsen zählen, dann laufen.", "en": "Count the jets, then run.", "when": "stage 7, section 7 (Absturz-Lauf): R18's entry"}
+    {"id": "P_HUD_JETS", "speaker": "hud", "de": "Düsen zählen, dann laufen.", "en": "Count the jets, then run.", "when": "stage 7, section 7 (Absturz-Lauf): R18's entry"},
+    {"id": "A1_HUD_FRAGMENT", "speaker": "hud", "de": "Planet ungeeignet. Rückruf erbeten. Keine Antwort.", "en": "Planet unsuitable. Recall requested. No answer.", "when": "act 1, scene 4 (Friedhof): the old Locator's data fragment, read"}
   ]
 }

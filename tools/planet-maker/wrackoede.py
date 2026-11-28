@@ -585,6 +585,60 @@ def debris_field(h, seed=11):
     return lines
 
 
+# The graveyard's relics (act 1, scene 4): the pods and machines of a seeding centuries older than the crash, half sunk in
+# the pale plain. Story props at a size of their own: name@old is a story prop (pod_drop, smaller) that the view leans as
+# it lies (game/scripts/Props.cs, Lean); relic@<kind> is an old machine of the original's, which act 1's view shows by
+# its model (game/scripts/Game.StoryAct1.Graveyard.cs). Their footprint (across, deep) and height in metres, how deep
+# they are sunk, and how many.
+RELICS = [
+    ("pod_drop@old", 11, 11, 17, 6.0, 6),
+    ("relic@grunt", 3.2, 3.2, 2.6, 0.7, 6),
+    ("relic@grunt2", 3.6, 3.6, 3.0, 0.9, 3),
+    ("relic@dozer", 6, 4.5, 3.5, 1.0, 2),
+    ("relic@behemoth", 10, 8, 6, 1.8, 1),
+    ("relic@locator", 3, 3, 2, 0.6, 1),
+]
+
+# The graveyard's finds (sim/Machines.Sim/Story/Act1.cs, metres): the four wrecks to strip, the old Locator, and the plain's
+# middle (tests/Machines.Tests/Sim/OwnPlanetTests.cs). The relics keep clear of them; one old pod lies by the old Locator.
+GRAVE_KEEP = [(1012, 1798), (1184, 1726), (930, 1652), (1252, 1588), (1094, 1524), (1094, 1581)]
+OLD_LOCATOR_POD = (1094, 1503)
+
+
+def graveyard_field(h, seed=23):
+    """The graveyard's relics, strewn over its plain, most on its south side (not near its edge, nor on steep ground, 16 m
+    apart at least), sunk deep and turned at random; the first old pod by the old Locator. Active artefacts, as the debris round the pod."""
+    rng = np.random.default_rng(seed)
+    gx, gy, grx, gry = (v * PX for v in GRAVEYARD)
+    slope = slope_degrees(h)
+    lines, placed = [], []
+    for name, across, deep, height, sink, count in RELICS:
+        half_x, half_y = across / 2, deep / 2
+        lines.append(f"ACTIVE {name} COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT {height:g} BOUNDARY "
+                     f"{half_x:g} {-half_y:g} {half_x:g} {half_y:g} {-half_x:g} {half_y:g} {-half_x:g} {-half_y:g}")
+        done = tries = 0
+        while done < count and tries < 4000:
+            tries += 1
+            if name.startswith("pod_drop") and done == 0:
+                point = np.array(OLD_LOCATOR_POD, dtype=float)
+            else:
+                # Thickest on the plain's south side, the pod's, where its finds lie.
+                angle, reach = rng.uniform(0, 2 * np.pi), math.sqrt(rng.uniform(0.0, 1.0))
+                point = np.array([gx + 0.72 * grx * reach * math.cos(angle), gy + 0.2 * gry + 0.66 * gry * reach * math.sin(angle)])
+                if any(np.hypot(*(point - np.array(k))) < 14 + max(across, deep) / 2 for k in GRAVE_KEEP):
+                    continue
+                if any(np.hypot(*(point - q)) < 16 + max(across, deep) / 2 for q in placed):
+                    continue
+            row, col = int(round(point[1] / SPACING)), int(round(point[0] / SPACING))
+            if slope[row, col] > 8:
+                continue
+            placed.append(point)
+            ground = float(h[row, col])
+            lines.append(f"AT {point[0]:.1f} {point[1]:.1f} {ground - sink:.2f} {rng.uniform(0, 360):.0f}")
+            done += 1
+    return lines
+
+
 def scenario(h):
     """A scenario to walk the planet: red with its pod where the plan has it, blue in the crater, ore by the pod."""
     def at(x, y):
@@ -602,6 +656,7 @@ def scenario(h):
     lines += ["ENDSITES", "", "ARTEFACTS", "DUMB mothership_wreck", f"AT {at(CRATER[0], CRATER[1])} {heading:.1f}"]
     lines += wreck_effects(h, heading)
     lines += debris_field(h)
+    lines += graveyard_field(h)
     lines += ["ENDARTEFACTS", "", "RACE RED none", f"CAMERA_POS {POD[0] * PX:.0f} {POD[1] * PX + 120:.0f} 80 -90 41 0 ZENITH", "CONSTRUCTIONS",
               f"POD 1 {at(*POD)} 0 T_ION_ORBITAL_CANNON", "MACHINES",
               f"GEO_LOCATOR 1 1 {at(POD[0] + 12, POD[1] - 10)} 45",

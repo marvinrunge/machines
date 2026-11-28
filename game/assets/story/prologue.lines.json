@@ -1050,6 +1050,12 @@
    "speaker": "hud",
    "channel": "thought",
    "en": "Count the jets, then run."
+  },
+  {
+   "id": "A1_HUD_FRAGMENT",
+   "speaker": "hud",
+   "channel": "thought",
+   "en": "Planet unsuitable. Recall requested. No answer."
   }
  ]
 }

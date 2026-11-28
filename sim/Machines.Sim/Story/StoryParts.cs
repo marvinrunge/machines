@@ -10,6 +10,10 @@ namespace Machines.Sim.Story;
 /// kept (<see cref="StoryRun.Salvage"/>), each a <c>kind:id</c> (<c>chassis:grunt2</c>, <c>weapon:ELECTRIC_CHARGE</c>), so
 /// many of each. What a hero wears is taken from it: a part worn by one is not there for another, and a part taken off is
 /// there again. Nothing of it is kept apart from the heroes' loadouts, so it needs no place of its own in the checksum.
+/// <para>A find the story keeps is named for where it was found, after an <c>@</c> (<c>weapon:BOLTER@grave_bolter_a</c>, a
+/// Bolter from a wreck in act 1's graveyard): so two alike are two parts in the kept set, and a find kept once is not kept
+/// again when the chapter is played anew. Other kinds of find (<c>lore:</c>, a data fragment) are kept the same way and
+/// worn by nobody.</para>
 /// </summary>
 public static class StoryParts
 {
@@ -21,6 +25,9 @@ public static class StoryParts
     /// <summary>A weapon as a part.</summary>
     public static string Weapon(string id) => WeaponKind + id;
 
+    /// <summary>The part a kept find is: its name without the place it was found (<c>weapon:BOLTER@grave_bolter_a</c> is a Bolter).</summary>
+    public static string Plain(string find) => find.IndexOf('@') is > 0 and var at ? find[..at] : find;
+
     /// <summary>The chapter's own stock of parts: act 1's pod's; none elsewhere.</summary>
     public static IReadOnlyList<string> Stock(string chapter) => chapter == StoryOptions.Act1 ? Act1.PodStock : [];
 
@@ -28,7 +35,7 @@ public static class StoryParts
     public static SortedDictionary<string, int> Owned(StoryRun run)
     {
         var owned = new SortedDictionary<string, int>(StringComparer.Ordinal);
-        foreach (var part in StorySeats.Chassis.Take(run.Seats.Count).Select(Chassis).Concat(Stock(run.Options.Chapter)).Concat(run.Salvage))
+        foreach (var part in StorySeats.Chassis.Take(run.Seats.Count).Select(Chassis).Concat(Stock(run.Options.Chapter)).Concat(run.Salvage.Select(Plain)))
             owned[part] = owned.GetValueOrDefault(part) + 1;
         return owned;
     }

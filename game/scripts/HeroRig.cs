@@ -56,7 +56,7 @@ public static class HeroRig
         GraphicsSettings.Story && Cradles.Contains(chassis) && weapons.All(w => w is null);
 
     /// <summary>The chassis whose hull reaches out to a mount to hold the gun there: what of it lies at the mount comes off when unarmed.</summary>
-    private static readonly HashSet<string> Cradles = ["grunt1"];
+    private static readonly HashSet<string> Cradles = ["grunt1", "grunt_proto"];
 
     // How far in from a mount, across the machine, the hull's cradle for it reaches (the Grunt 1's body is 0.66 m to a side, its mount 0.79 m out).
     private const float CradleReach = 0.12f;

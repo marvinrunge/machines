@@ -330,7 +330,7 @@ runs section 7 on its own legs to the bay (`StoryDriver.Escape.cs`), printing ea
 in the hold's west landing until the Notabschaltung has come and gone that often (after 40 s without one it shoots its
 own Locator down, counted as a fallback). `MACHINES_OPTIONS=soft_list=on` turns on Soften the list for a run.
 
-Act 1 (`MACHINES_STORY=akt1`, or `akt1,1` for the first night's checkpoint, `akt1,2` for the pod with its power back) is played on open ground, the crash planet
+Act 1 (`MACHINES_STORY=akt1`, or `akt1,1` for the first night's checkpoint, `akt1,2` for the pod with its power back, `akt1,3` for the morning) is played on open ground, the crash planet
 wrackoede, without a deck: its seats start at places of its own (`StoryScripts.OpenSpawns`), its spots to use are
 `StoryField`'s, and `MACHINES_SCREENSHOT_STORY=x,y,angle` sets the trio down on it as on a deck. Its pod is the game's
 Pod drawn by the view alone (`Game.StoryAct1.cs`), leaning with the pad the generator tilts under it; in the sim it is a
@@ -350,11 +350,36 @@ pod). It fits a hero of the trio out by `StoryRefitCommand` (chassis and a weapo
 owns together (`StoryParts`: the seats' own chassis, the pod's stock `Act1.PodStock` of two Grunt 2 chassis, and the
 host's kept salvage, `StoryProgress.Salvaged`, which goes into the match as `StoryOptions.Salvage` for every chapter after
 the prologue); the world refuses parts not owned or worn by another, a chassis of the wrong kind (the Locator stays a
-locator), and anyone outside the pod. Both Grunts above Grunt 1 end the part five seconds later (the beat `strom_end`,
-for scene 4 to replace). `MACHINES_SCREENSHOT_STORY_HANGAR=l7|ike|bob|both` (with `MACHINES_STORY=akt1,2` and the trio set
+locator), and anyone outside the pod. `MACHINES_SCREENSHOT_STORY_HANGAR=l7|ike|bob|both` (with `MACHINES_STORY=akt1,2` and the trio set
 down at the console, e.g. `MACHINES_SCREENSHOT_STORY=603,2514,180,-6`) uses the console at once and puts that hero on the
-bench, a Grunt fitted out with Grunt 2 (`both`: Ike, then Bob, then Done, and five seconds later the part ends), printing
-`act 1 hangar: ...` lines.
+bench, a Grunt fitted out with Grunt 2 (`both`: Ike, then Bob, then Done, and seven seconds later the morning), printing
+`act 1 hangar: ...` lines; from checkpoint 3 `bolter` puts an old Bolter on Ike and `old` puts Bob on the old Grunt with
+one, given the finds by `MACHINES_STORY_SALVAGE=<find>,...` (a chapter after the prologue starts with these as if the save
+had kept them, e.g. `weapon:BOLTER@grave_bolter_a,chassis:grunt_proto@grave_chassis_a`).
+Scene 4: both Grunts above Grunt 1, five seconds later the beat `dawn` (the view fades to black and closes the hangar's
+screen) and two later `morning` (its caption in the black, `Game.StoryAct1.Day.cs`): checkpoint 3. The sim holds the hour
+at `Act1.Morning` (the sun 6 degrees up), clears the storm and stealth flags, takes the Schlepper off the map without a
+trace (`GameWorld.WithdrawForStory`) and sets the trio before the pod's door (`Act1.MorningSpawns`); `SetUp` for
+checkpoint 3 builds the same, with the hangar's console open and both Grunts on the pod's Grunt 2. The open middle's three
+goals stand at once (`Act1.Goals`: graveyard, radio mast, wreck, each with its done flag `graveyard_done`, `mast_done`,
+`wreck_done`); the objective "Explore: ... (n/3)" has no place of its own but goals (`StoryMarks.SetGoals`/`Goals`, flags
+`goal:<n>:<name>@<place>` cleared with the objective), which the HUD marks each by name in the view and as gold notches on
+the motion tracker's rim (`StoryReadout.Goals`); the beat `goals` keeps count and marks up every second, the graveyard's
+moving to its nearest find left while the Locator is on its plain. The beat `finale` waits for all three flags; for now it
+ends the part (the finale's stage replaces it; the mast's and the wreck's stages set their flags). The graveyard
+(`Act1.GraveWrecks`, `Act1.OldLocator`): four old Grunt wrecks to strip and the old Locator to read, `StoryField` spots
+whose finds `Then.Keep` puts in `StoryRun.Salvage` (cue `kept <find>`, which the host's view saves at once,
+`StoryProgress.AddSalvaged`). A find is named for its wreck after an `@` (`weapon:BOLTER@grave_bolter_a`;
+`StoryParts.Plain` drops it when counting parts), so two Bolters are two parts and a find kept is not offered again; the
+fragment is kept as `lore:graveyard_fragment` and its line `A1_HUD_FRAGMENT` (text only, speaker hud) shows as a subtitle.
+The fragment and both Bolters kept set `graveyard_done`. The old Grunt chassis is `grunt_proto`, a chassis the story
+alone has (`WiredCatalogue.StoryChassis`: `FindChassis` finds it, no list of Wired's or Battle's has it): Grunt 1's body and
+model with `HitPointShare` 1.5 and `SpeedShare` 0.75 (two knobs of `WiredChassis` that are 1 for every other chassis).
+The relics on the plain are scenario artefacts (`wrackoede.py`'s `graveyard_field`): `pod_drop@old`, a story prop that
+`Props.Lean` tilts as every `@old` prop, and `relic@<kind>` (grunt, grunt2, dozer, behemoth, locator), old machines of the
+original's that the view shows by their models, unarmed (`Game.Relic`); both are weathered (`Weathered`: faded, no glow,
+a veil of dust). `MACHINES_SCREENSHOT_STORY_USE=<spot>` has the Locator hold Use on that spot as soon as it stands at it,
+for pictures of a strip or the fragment.
 The prologue's section 2 (the Thresher) has two switches of its own, with `MACHINES_STORY=prolog,<checkpoint>` and
 `MACHINES_MAP=prolog`. `MACHINES_STORY_STOMP_TEST=1` (offline) puts L-7 in the niche off deck A (`=x,y` elsewhere), its
 lamp off, unseen and unhurt, while the Thresher walks his round past it, and prints a line for each plant of his feet: the

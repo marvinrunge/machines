@@ -11,6 +11,8 @@ public static partial class HangarText
     /// <summary>The name of anything in the catalogues.</summary>
     public static string Name(string catalogue)
     {
+        if (StoryChassisNames.TryGetValue(catalogue, out var story))
+            return Lang.T(story);
         if (WiredCatalogue.FindChassis(catalogue) is { } chassis)
             return WiredMachines.Find(chassis.TypeName, chassis.Level) is { } own ? Lang.T(own.Name)
                 : $"{Lang.T(Studio.Names.GetValueOrDefault(chassis.SubType ?? chassis.Type, chassis.SubType ?? chassis.Type))} {chassis.Level}";
@@ -22,6 +24,9 @@ public static partial class HangarText
             return Lang.T(ability.Name);
         return WiredChips.Find(catalogue) is { } chip ? Lang.T(chip.Name) : catalogue;
     }
+
+    /// <summary>The names of the chassis the story alone has (WiredCatalogue.StoryChassis).</summary>
+    private static readonly Dictionary<string, string> StoryChassisNames = new() { ["grunt_proto"] = "Old Grunt" };
 
     /// <summary>A word that means something else here than in the menus, where Load is a button: de.po has it under the context hangar.</summary>
     public static string Word(string text) => (string)TranslationServer.Translate(text, "hangar") is var word && word != text ? word : Lang.T(text);
