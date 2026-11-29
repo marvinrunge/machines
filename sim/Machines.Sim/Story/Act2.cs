@@ -169,6 +169,7 @@ public static partial class Act2
         foreach (var flag in new[] { Act1.Out, Act1.PodPower, Act1.HangarOn, Act1.Fitted, Act1.GraveyardDone, Act1.MastDone, Act1.WreckDone })
             run.Flags.Add(flag);
         run.Field.Spots[Act1.HangarSpot] = new StorySpot(Act1.Console, Act1.ConsoleSeconds);
+        Act1.PrologueBolters(world, run, grunts: false);
         foreach (var seat in run.Seats.Skip(1))
             world.StoryRefit(new StoryRefitCommand(run.Options.Race, seat, "grunt2", Left: Act1.KeptWeapon(world, run)) { Issuer = seat });
         var spawns = checkpoint == 1 ? BreakSpawns : PodSpawns;

@@ -360,8 +360,8 @@ public class Act1Tests
 
         foreach (var wreck in Act1.GraveWrecks.Where(w => w.Bolter))
             Take(wreck.Name, wreck.At, Act1.StripSeconds);
-        // The two old ones beside the two the Grunts brought from the prologue's armoury.
-        Assert.Equal(4, StoryParts.Owned(run)[StoryParts.Weapon("BOLTER")]);
+        // The two old ones beside the three the trio brought from the prologue's armoury.
+        Assert.Equal(5, StoryParts.Owned(run)[StoryParts.Weapon("BOLTER")]);
         Assert.Contains(events, e => e.Kind == GameEventKind.StoryCue && e.Detail == "kept " + Act1.GraveWrecks[0].Kept);
         // The weapons alone do not finish the graveyard: its old Locator is still to be read.
         Assert.DoesNotContain(Act1.GraveyardDone, run.Flags);
@@ -386,7 +386,7 @@ public class Act1Tests
         Assert.Equal(Act1.OldChassis, Chassis(world, 2));
         Assert.Equal("BOLTER", Assert.Single(Hero(world, 1).Weapons).Spec.TypeName);
         Assert.Equal("BOLTER", Assert.Single(Hero(world, 2).Weapons).Spec.TypeName);
-        // Four there are, the prologue's two and the graveyard's two: two worn, two spare.
+        // Five there are, the prologue's three and the graveyard's two: three worn (the Locator's too), two spare.
         Assert.Equal(2, StoryParts.Free(world, run)[StoryParts.Weapon("BOLTER")]);
         // The old Grunt: Grunt 1's body, tougher and slower.
         var old = Machines.Sim.Survival.HeroBuild.Resolve(Data, world.Wired!.Heroes[run.Seats[2]].Loadout);
@@ -408,7 +408,7 @@ public class Act1Tests
         var run = world.Story!;
         Assert.DoesNotContain(run.Field.Spots.Keys, Act1.IsGraveSpot);
         Assert.Contains(Act1.GraveyardDone, run.Flags);
-        Assert.Equal(4, StoryParts.Owned(run)[StoryParts.Weapon("BOLTER")]);
+        Assert.Equal(5, StoryParts.Owned(run)[StoryParts.Weapon("BOLTER")]);
         Assert.Equal("Explore: the graveyard, the radio mast, the wreck (1/3)", StoryMarks.Objective(run)?.Text);
         // Kept by their wrecks: the same find is kept once.
         Assert.Equal("weapon:BOLTER", StoryParts.Plain(Act1.GraveWrecks[0].Kept));
@@ -421,10 +421,10 @@ public class Act1Tests
         var world = HangarOpen(salvage: [StoryParts.Weapon("ELECTRIC_CHARGE")]);
         var run = world.Story!;
         Assert.Contains(StoryParts.Weapon("ELECTRIC_CHARGE"), run.Salvage);
-        // The pod has two Grunt 2 chassis and no third, the Grunts' two Bolters from the prologue, and nothing else but what
+        // The pod has two Grunt 2 chassis and no third, the trio's three Bolters from the prologue, and nothing else but what
         // the story kept. Ike's own Bolter goes along onto his new chassis.
         Assert.Equal(2, StoryParts.Owned(run)[StoryParts.Chassis("grunt2")]);
-        Assert.Equal(2, StoryParts.Owned(run)[StoryParts.Weapon("BOLTER")]);
+        Assert.Equal(3, StoryParts.Owned(run)[StoryParts.Weapon("BOLTER")]);
         Assert.Equal("the trio has none of that", world.WhyNotStoryRefit(run.Locator, Refit(world, 1, "grunt3")));
         Assert.Null(world.WhyNotStoryRefit(run.Locator, Refit(world, 1, "grunt2", left: "BOLTER")));
         Assert.Equal("the Locator stays a locator", world.WhyNotStoryRefit(run.Locator, Refit(world, 0, "grunt2")));
@@ -922,19 +922,21 @@ public class Act1Tests
     // ---- what the trio brings, and the roamers -------------------------------------------------------------------
 
     [Fact]
-    public void The_Grunts_bring_their_prologue_Bolters_and_the_trio_sprints_from_the_start()
+    public void The_trio_brings_its_prologue_Bolters_and_sprints_from_the_start()
     {
         foreach (var checkpoint in new[] { 0, 2, 3, 4 })
         {
             var world = Act(checkpoint);
             Run(world, 0.5f);
             Assert.True(world.StorySprintFree, $"the limiter holds at checkpoint {checkpoint}");
-            for (var seat = 1; seat < 3; seat++)
+            // The Locator too: its own Bolter from the armoury's rack.
+            for (var seat = 0; seat < 3; seat++)
                 Assert.Equal("BOLTER", Assert.Single(Hero(world, seat).Weapons).Spec.TypeName);
         }
         var act2 = Act(chapter: StoryOptions.Act2);
         Run(act2, 0.5f);
         Assert.True(act2.StorySprintFree);
+        Assert.Equal("BOLTER", Assert.Single(Hero(act2, 0).Weapons).Spec.TypeName);
         Assert.Equal("BOLTER", Assert.Single(Hero(act2, 1).Weapons).Spec.TypeName);
     }
 

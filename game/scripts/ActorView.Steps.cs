@@ -5,7 +5,8 @@ namespace Machines.Game;
 
 // L-7's steps in a story (play test 2026-11-24: its walk sounded like the original's engine loop, not like metal legs on a
 // steel deck): each foot that comes down (RigView.Plants, found in its walk) plays one of the story's l7_step sounds at the
-// foot, a little higher or lower each time, and its engine keeps only its idle hum while it walks.
+// foot, a little higher or lower each time, and its engine keeps only its idle hum while it walks. On the crash planet's sand
+// its feet sink in with a soft crunch instead (l7_sand), but on the pod's steel floor (StepSound says which).
 public partial class ActorView
 {
     /// <summary>The machine whose feet step audibly (the Locator of a running story; 0 for none). Game.StoryStealth sets it each frame.</summary>
@@ -13,6 +14,12 @@ public partial class ActorView
 
     /// <summary>The steps' level, dB: about 8 % of the sound's own (play test 2026-11-24, "viel leiser, 5-10 % der Lautstärke").</summary>
     private const float StepDb = -22;
+
+    /// <summary>
+    /// Which steps a foot planted at a place in the world plays (l7_step on steel, l7_sand on sand); null, or a sound not made,
+    /// plays l7_step. Game.StoryStealth sets it each frame.
+    /// </summary>
+    internal static Func<Vector3, string>? StepSound { get; set; }
 
     private float? _lastStep;
 
@@ -34,7 +41,9 @@ public partial class ActorView
                     if (wrapped ? plant.Phase > last || plant.Phase <= phase : plant.Phase > last && plant.Phase <= phase)
                     {
                         var foot = rig.PartPosition(plant.Node);
-                        StoryAudio.Play("l7_step", World(new System.Numerics.Vector2(foot.X, foot.Z)), 0, (float)GD.RandRange(0.9, 1.1), StepDb);
+                        var at = World(new System.Numerics.Vector2(foot.X, foot.Z));
+                        var sound = StepSound?.Invoke(at) is { } ground && StoryAudio.Sfx.Resolve(ground, _ => 0) is not null ? ground : "l7_step";
+                        StoryAudio.Play(sound, at, 0, (float)GD.RandRange(0.9, 1.1), StepDb);
                     }
         }
         _lastStep = phase;

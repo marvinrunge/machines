@@ -618,7 +618,7 @@ def debris_field(h, seed=11):
 
 
 # The graveyard's relics (act 1, scene 4): the pods and machines of a seeding centuries older than the crash, half sunk in
-# the pale plain. Story props at a size of their own: name@old is a story prop (pod_drop, smaller) that the view leans as
+# the pale plain. Story props at a size of their own: name@old is a story prop (pod_drop, as big as the trio's pod) that the view leans as
 # it lies (game/scripts/Props.cs, Lean); relic@<kind> is an old machine, which act 1's view shows by its model
 # (game/scripts/Game.StoryAct1.Day.cs, OldMachine): the demo's prototypes (the two-eyed and the four-eyed Grunt on tracks,
 # the four-eyed one on wheels, the tall walker knelt down; tools/blender/recipes/grunt_proto.py and walker_proto.py) and
@@ -626,7 +626,7 @@ def debris_field(h, seed=11):
 # and how many. Each kind is placed in turn from the same draws, so the prototypes split what were 6 old Grunts and 3
 # Grunt 2s at the same spots: the walker's footprint is the Grunt 2's it took over, though it kneels wider.
 RELICS = [
-    ("pod_drop@old", 11, 11, 17, 6.0, 6),
+    ("pod_drop@old", 22, 22, 34, 10.0, 6),
     ("relic@grunt", 3.2, 3.2, 2.6, 0.7, 4),
     ("relic@grunt_quad", 3.2, 3.2, 2.6, 0.7, 2),
     ("relic@grunt_wheels", 3.6, 3.6, 3.0, 0.9, 2),
@@ -639,7 +639,7 @@ RELICS = [
 # The graveyard's finds (sim/Machines.Sim/Story/Act1.cs, metres): the four wrecks to strip, the old Locator, and the plain's
 # middle (tests/Machines.Tests/Sim/OwnPlanetTests.cs). The relics keep clear of them; one old pod lies by the old Locator.
 GRAVE_KEEP = [(1012, 1798), (1184, 1726), (930, 1652), (1252, 1588), (1094, 1524), (1094, 1581)]
-OLD_LOCATOR_POD = (1094, 1503)
+OLD_LOCATOR_POD = (1094, 1497)
 
 
 def graveyard_field(h, seed=23):

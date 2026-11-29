@@ -304,6 +304,12 @@ Boltern, ohne Suchscheinwerfer. Bei Tag sehen sie auf offenem Gelände so weit w
 jagen und schießen; weiter als 170 m von ihrer Runde folgen sie nicht. Sie fangen niemanden, sie kämpfen nur. Ein Fehler,
 den das Durchspielen fand: Die Uhr der Szene lief nur in den Screenshot-Läufen. Darum blieb das Schwarz beim Übergang
 zum Morgen stehen, die Landung spielte nicht, und die Lampen des Pods blieben aus. Jetzt läuft sie immer.
+**Nach dem zweiten Durchspielen:** Auch L-7 trägt seinen Bolter aus dem Prolog (den vom Gestell der Waffenkammer; im
+Pod-Bestand stehen dafür drei Bolter). Die alten Kapseln auf dem Friedhof sind so groß wie der Pod des Trios (22 m breit,
+34 m hoch, 10 m eingesunken) statt halb so groß. Von innen ist der Pod der Innenraum des Original-Pods (rote Wände mit
+Bögen, Gitter, die Säule mit Bildschirmen), durch dessen offene Tür man nach draußen sieht. L-7s Schritte klingen auf dem
+Sand nach Sand (`l7_sand`), nur auf dem Stahlboden im Pod nach Metall; solange die Sand-Sounds nicht erzeugt sind
+(`tools/sfx/sfx.json`, ElevenLabs), bleibt es überall beim Metall.
 **Der Friedhof** ist eine blasse, flache Ebene nordöstlich des Pods. Darauf liegen Relikte einer Aussaat, Jahrhunderte älter
 als der Absturz: sechs alte Abwurfkapseln, klein, tief eingesunken und schief, und dreizehn alte Maschinen des Originals
 (Grunts, Dozer, ein Behemoth, ein Geo Locator), ohne Waffen, schräg im Sand, ausgeblichen und verstaubt
