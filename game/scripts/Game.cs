@@ -86,6 +86,74 @@ public partial class Game : Node3D
     // The wreckage on the ground, by wreck, with its fire.
     private readonly Dictionary<int, (Node3D View, GpuParticles3D Fire, GameAudio.LoopSound Crackle)> _debris = [];
 
+    // The original's wreck without its burn mark, made once from the mesh it is made from.
+    private (Mesh Source, Mesh Scrap)? _scrap;
+
+    /// <summary>
+    /// The wreck (fx/debris) without the dark patch under it, which lay under every heap (play test 2026-11-29, "die muss
+    /// weg"): the original's burn mark (its blast_bt plane, keyed black on the ground) and the remade wreck's disc of ash
+    /// (the piece of it that lies flat on the ground and reaches as far out as the whole heap).
+    /// </summary>
+    private Mesh Scrap(Mesh original)
+    {
+        if (_scrap is { } made && made.Source == original)
+            return made.Scrap;
+        if (original is not ArrayMesh mesh)
+            return original;
+        var scrap = new ArrayMesh();
+        var bounds = mesh.GetAabb();
+        var reach = new[] { bounds.Position, bounds.End }.Max(v => Mathf.Max(Mathf.Abs(v.X), Mathf.Abs(v.Z)));
+        for (var s = 0; s < mesh.GetSurfaceCount(); s++)
+        {
+            var material = mesh.SurfaceGetMaterial(s);
+            if (material?.GetMeta("texture", "").AsString() == "blast_bt.bmp")
+                continue;
+            var arrays = mesh.SurfaceGetArrays(s);
+            if (WithoutGroundPatch(arrays, reach) is { } trimmed)
+                arrays[(int)Mesh.ArrayType.Index] = trimmed;
+            scrap.AddSurfaceFromArrays(mesh.SurfaceGetPrimitiveType(s), arrays);
+            scrap.SurfaceSetMaterial(scrap.GetSurfaceCount() - 1, material);
+        }
+        _scrap = (original, scrap);
+        return scrap;
+    }
+
+    /// <summary>
+    /// A surface's triangles without the piece of it (the triangles joined by shared corners) that lies flat on the ground,
+    /// under 30 cm high, and reaches out nine tenths of <paramref name="reach"/> or more; null when it has none.
+    /// </summary>
+    private static int[]? WithoutGroundPatch(Godot.Collections.Array arrays, float reach)
+    {
+        var vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var indices = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+        if (indices.Length == 0)
+            return null;
+        // Corners at the same place (to the millimetre) are one, whatever their texture coordinates.
+        var places = new Dictionary<(int, int, int), int>();
+        var corner = vertices.Select(v => (Mathf.RoundToInt(v.X * 1000), Mathf.RoundToInt(v.Y * 1000), Mathf.RoundToInt(v.Z * 1000)))
+            .Select(key => places.TryGetValue(key, out var id) ? id : places[key] = places.Count).ToArray();
+        var root = Enumerable.Range(0, places.Count).ToArray();
+        int Find(int x)
+        {
+            while (root[x] != x)
+                x = root[x] = root[root[x]];
+            return x;
+        }
+        for (var t = 0; t + 2 < indices.Length; t += 3)
+            for (var k = 0; k < 2; k++)
+                root[Find(corner[indices[t + k]])] = Find(corner[indices[t + k + 1]]);
+        var patches = Enumerable.Range(0, indices.Length / 3).GroupBy(t => Find(corner[indices[t * 3]]));
+        var flat = patches.FirstOrDefault(piece =>
+        {
+            var points = piece.SelectMany(t => new[] { vertices[indices[t * 3]], vertices[indices[t * 3 + 1]], vertices[indices[t * 3 + 2]] }).ToList();
+            return points.Max(v => v.Y) - points.Min(v => v.Y) < 0.3f && points.Max(v => new Vector2(v.X, v.Z).Length()) >= reach * 0.9f;
+        });
+        if (flat is null)
+            return null;
+        var dropped = flat.ToHashSet();
+        return Enumerable.Range(0, indices.Length / 3).Where(t => !dropped.Contains(t)).SelectMany(t => indices[(t * 3)..(t * 3 + 3)]).ToArray();
+    }
+
     /// <summary>
     /// Wreckage shows as a heap of dark scrap over the ground it covers, as the original's debris units lay, on fire
     /// for its first minute (MachPhysDebris::startBurning) and smoking until it burns out or is gathered.
@@ -106,7 +174,7 @@ public partial class Game : Node3D
             if (_assets.EffectMesh("debris") is { } original)
                 heap.AddChild(new MeshInstance3D
                 {
-                    Mesh = original,
+                    Mesh = Scrap(original),
                     Position = ActorView.World(wreck.Position),
                     Rotation = new Vector3(0, Between(0, Mathf.Tau), 0),
                 });
