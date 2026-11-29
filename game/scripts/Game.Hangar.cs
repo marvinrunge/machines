@@ -121,7 +121,8 @@ public partial class Game
     /// </summary>
     public void OpenStoryHangar()
     {
-        if (HangarOpen || Watching || MatchOver || World.Story is not { } story || !Act1.HangarFor(World, story, Me))
+        // Nor while the night fades into the morning (Game.StoryAct1.Day): the black would hide it.
+        if (HangarOpen || Watching || MatchOver || _act1Dawn is not null || World.Story is not { } story || !Act1.HangarFor(World, story, Me))
             return;
         EndBand();
         _rightPress = null;

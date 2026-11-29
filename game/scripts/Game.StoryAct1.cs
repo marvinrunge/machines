@@ -361,7 +361,10 @@ public partial class Game
         {
             _act1LandingAsked = false;
             if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_STORY")))
+            {
+                GD.Print($"act 1: the landing plays at {_runTime:0.0}");
                 PlayCutscene("landung", _ => Act1WakeUp());
+            }
         }
         if (InCutscene != _act1Filming)
         {

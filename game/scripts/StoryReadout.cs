@@ -163,7 +163,10 @@ public sealed record StoryReadout
         var hero = world.HeroOf(player);
         var seat = run.Seats.IndexOf(player);
         var objective = StoryMarks.Objective(run);
-        var place = StoryMarks.Locate(world.Deck, objective?.Place);
+        // On the crash planet (acts 1 and 2) nothing marks where to go: the trio searches the open ground by its own eyes,
+        // the objective's words alone say what for.
+        var marked = !StoryOptions.OnCrashPlanet(run.Options.Chapter);
+        var place = marked ? StoryMarks.Locate(world.Deck, objective?.Place) : null;
         var waypoints = hero is not null && place is { } goal && route is not null ? route.Chain(hero.Position, goal) : [];
         var countdown = run.Timers.TryGetValue(StoryMarks.Countdown, out var ends) ? MathF.Max(0, ends - world.Time) : (float?)null;
         var from = run.Timers.TryGetValue(StoryMarks.CountdownFrom, out var began) ? began : (float?)null;
@@ -179,7 +182,7 @@ public sealed record StoryReadout
             Objective = objective?.Text,
             ObjectivePlace = place,
             ObjectiveDistance = hero is not null && place is { } at ? Vector2.Distance(hero.Position, at) : null,
-            Goals = StoryMarks.Goals(run).Select(g => (g.Name, StoryMarks.Locate(world.Deck, g.Place))).Where(g => g.Item2 is not null)
+            Goals = !marked ? [] : StoryMarks.Goals(run).Select(g => (g.Name, StoryMarks.Locate(world.Deck, g.Place))).Where(g => g.Item2 is not null)
                 .Select(g => (g.Name, g.Item2!.Value)).ToList(),
             Waypoints = waypoints,
             WayLength = hero is not null && waypoints.Count > 0 ? route!.Steps(hero.Position) : null,

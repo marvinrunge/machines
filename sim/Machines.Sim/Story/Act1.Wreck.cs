@@ -85,8 +85,8 @@ public static partial class Act1
         new("stern_chassis", new(2334, 1042), StoryParts.Chassis("grunt3"), 4),
     ];
 
-    /// <summary>The rounds of the stern field's guards, for <see cref="StoryStealth.Rounds"/>.</summary>
-    public static IEnumerable<KeyValuePair<string, IReadOnlyList<string>>> GuardRounds => Guards.Select(g => KeyValuePair.Create(g.Round, g.Places));
+    /// <summary>The rounds of the stern field's guards and of the roamers (<see cref="Roamers"/>), for <see cref="StoryStealth.Rounds"/>.</summary>
+    public static IEnumerable<KeyValuePair<string, IReadOnlyList<string>>> GuardRounds => Guards.Concat(Roamers).Select(g => KeyValuePair.Create(g.Round, g.Places));
 
     /// <summary>Whether a point lies in the crater (within its rim's crest): the sneaking's rule holds there.</summary>
     public static bool InCrater(Vector2 at) => Vector2.Distance(at, Crater) < CraterRadius;

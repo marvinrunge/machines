@@ -21,7 +21,7 @@ public class Act1Tests
     private static GameData Data => DataLoader.Value;
 
     private static GameWorld Act(int checkpoint = 0, int seed = 5, IReadOnlyList<string>? salvage = null, string chapter = StoryOptions.Act1) =>
-        MatchSetup.Create(Data, chapter, StoryOptions.PlanetOf(chapter),
+        MatchSetup.Create(Data, StoryOptions.ScenarioOf(chapter), StoryOptions.PlanetOf(chapter),
             new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = Controller.Ai }, seed,
             new MatchOptions { Story = new StoryOptions { Chapter = chapter, Checkpoint = checkpoint, Salvage = salvage ?? [] }, FogOfWar = false });
 
@@ -360,7 +360,8 @@ public class Act1Tests
 
         foreach (var wreck in Act1.GraveWrecks.Where(w => w.Bolter))
             Take(wreck.Name, wreck.At, Act1.StripSeconds);
-        Assert.Equal(2, StoryParts.Owned(run)[StoryParts.Weapon("BOLTER")]);
+        // The two old ones beside the two the Grunts brought from the prologue's armoury.
+        Assert.Equal(4, StoryParts.Owned(run)[StoryParts.Weapon("BOLTER")]);
         Assert.Contains(events, e => e.Kind == GameEventKind.StoryCue && e.Detail == "kept " + Act1.GraveWrecks[0].Kept);
         // The weapons alone do not finish the graveyard: its old Locator is still to be read.
         Assert.DoesNotContain(Act1.GraveyardDone, run.Flags);
@@ -385,8 +386,8 @@ public class Act1Tests
         Assert.Equal(Act1.OldChassis, Chassis(world, 2));
         Assert.Equal("BOLTER", Assert.Single(Hero(world, 1).Weapons).Spec.TypeName);
         Assert.Equal("BOLTER", Assert.Single(Hero(world, 2).Weapons).Spec.TypeName);
-        // Two there are, and both are worn.
-        Assert.DoesNotContain(StoryParts.Weapon("BOLTER"), StoryParts.Free(world, run).Keys);
+        // Four there are, the prologue's two and the graveyard's two: two worn, two spare.
+        Assert.Equal(2, StoryParts.Free(world, run)[StoryParts.Weapon("BOLTER")]);
         // The old Grunt: Grunt 1's body, tougher and slower.
         var old = Machines.Sim.Survival.HeroBuild.Resolve(Data, world.Wired!.Heroes[run.Seats[2]].Loadout);
         var grunt1 = Machines.Sim.Survival.HeroBuild.Resolve(Data, world.Wired.Heroes[run.Seats[1]].Loadout.OnChassis(new Machines.Sim.Survival.WiredItem(-5, Machines.Sim.Survival.WiredKind.Chassis, "grunt1")));
@@ -407,7 +408,7 @@ public class Act1Tests
         var run = world.Story!;
         Assert.DoesNotContain(run.Field.Spots.Keys, Act1.IsGraveSpot);
         Assert.Contains(Act1.GraveyardDone, run.Flags);
-        Assert.Equal(2, StoryParts.Owned(run)[StoryParts.Weapon("BOLTER")]);
+        Assert.Equal(4, StoryParts.Owned(run)[StoryParts.Weapon("BOLTER")]);
         Assert.Equal("Explore: the graveyard, the radio mast, the wreck (1/3)", StoryMarks.Objective(run)?.Text);
         // Kept by their wrecks: the same find is kept once.
         Assert.Equal("weapon:BOLTER", StoryParts.Plain(Act1.GraveWrecks[0].Kept));
@@ -420,10 +421,12 @@ public class Act1Tests
         var world = HangarOpen(salvage: [StoryParts.Weapon("ELECTRIC_CHARGE")]);
         var run = world.Story!;
         Assert.Contains(StoryParts.Weapon("ELECTRIC_CHARGE"), run.Salvage);
-        // The pod has two Grunt 2 chassis and no third, and nothing else but what the story kept.
+        // The pod has two Grunt 2 chassis and no third, the Grunts' two Bolters from the prologue, and nothing else but what
+        // the story kept. Ike's own Bolter goes along onto his new chassis.
         Assert.Equal(2, StoryParts.Owned(run)[StoryParts.Chassis("grunt2")]);
+        Assert.Equal(2, StoryParts.Owned(run)[StoryParts.Weapon("BOLTER")]);
         Assert.Equal("the trio has none of that", world.WhyNotStoryRefit(run.Locator, Refit(world, 1, "grunt3")));
-        Assert.Equal("the trio has none of that", world.WhyNotStoryRefit(run.Locator, Refit(world, 1, "grunt2", left: "BOLTER")));
+        Assert.Null(world.WhyNotStoryRefit(run.Locator, Refit(world, 1, "grunt2", left: "BOLTER")));
         Assert.Equal("the Locator stays a locator", world.WhyNotStoryRefit(run.Locator, Refit(world, 0, "grunt2")));
         Assert.Equal("a Grunt is no locator", world.WhyNotStoryRefit(run.Locator, Refit(world, 1, "geo1")));
         // Grunt 1 has no left mounting.
@@ -505,7 +508,7 @@ public class Act1Tests
             .Append(("graveyard", Act1.GraveyardMiddle)).Append(("ramp foot", Act1.RampFoot)).Append(("ramp top", Act1.RampTop)).Append(("radio mast", Act1.Mast))
             .Append(("way top", Act1.WayTop)).Append(("way foot", Act1.WayFoot)).Append(("stern field", Act1.FieldMiddle)).Append(("crater rim", Act1.RimView))
             .Concat(Act1.RimSpawns.Select(s => ("rim", s.At))).Concat(Act1.SternFinds.Select(f => (f.Name, f.At)))
-            .Concat(Act1.Guards.SelectMany(g => g.Places.Select(p => (g.Round + " " + p, new Vector2(float.Parse(p.Split(',')[0]), float.Parse(p.Split(',')[1]))))));
+            .Concat(Act1.Guards.Concat(Act1.Roamers).SelectMany(g => g.Places.Select(p => (g.Round + " " + p, Act1.Place(p)))));
         Assert.All(places, place =>
         {
             var cell = nav.Cell(place.Item2);
@@ -914,5 +917,58 @@ public class Act1Tests
                 Assert.True(p.Z > ground.At(new Vector2(p.X, p.Y)) + 1, $"the rim hides {name} at {p.X:0},{p.Y:0}");
             }
         }
+    }
+
+    // ---- what the trio brings, and the roamers -------------------------------------------------------------------
+
+    [Fact]
+    public void The_Grunts_bring_their_prologue_Bolters_and_the_trio_sprints_from_the_start()
+    {
+        foreach (var checkpoint in new[] { 0, 2, 3, 4 })
+        {
+            var world = Act(checkpoint);
+            Run(world, 0.5f);
+            Assert.True(world.StorySprintFree, $"the limiter holds at checkpoint {checkpoint}");
+            for (var seat = 1; seat < 3; seat++)
+                Assert.Equal("BOLTER", Assert.Single(Hero(world, seat).Weapons).Spec.TypeName);
+        }
+        var act2 = Act(chapter: StoryOptions.Act2);
+        Run(act2, 0.5f);
+        Assert.True(act2.StorySprintFree);
+        Assert.Equal("BOLTER", Assert.Single(Hero(act2, 1).Weapons).Spec.TypeName);
+    }
+
+    [Fact]
+    public void The_roamers_come_with_the_morning_keep_to_their_rounds_and_hunt_the_trio_seen()
+    {
+        var night = Act(checkpoint: 2);
+        Run(night, 2);
+        Assert.All(Act1.Roamers, r => Assert.Empty(night.Story!.Director.Of(night, r.Role)));
+
+        var world = Act(checkpoint: 3);
+        Run(world, 1);
+        var run = world.Story!;
+        Assert.Contains(StoryMarks.Daylight, run.Flags);
+        foreach (var roamer in Act1.Roamers)
+            Assert.NotEmpty(run.Director.Of(world, roamer.Role));
+        Run(world, 20);
+        foreach (var roamer in Act1.Roamers)
+        {
+            foreach (var machine in run.Director.Of(world, roamer.Role))
+            {
+                Assert.True(Vector2.Distance(machine.Position, Act1.RoundMiddle(roamer)) < Act1.RoamLeash, $"{roamer.Role} wandered to {machine.Position}");
+                Assert.IsType<PatrolOrder>(machine.Order);
+            }
+        }
+        // The Locator before the mast's roamer is seen by day and hunted.
+        var mast = run.Director.Of(world, "roam_mast").First();
+        Put(world, 0, mast.Position + new Vector2(MathF.Cos(mast.Facing), MathF.Sin(mast.Facing)) * 25);
+        Run(world, 4);
+        Assert.Equal(Hero(world, 0).Id, world.StorySeekerOf(mast.Id)!.Quarry);
+        // Drawn far off its round it gives up and goes back.
+        mast.Position = Act1.RoundMiddle(Act1.Roamers[2]) + new Vector2(-Act1.RoamLeash - 30, 200);
+        Put(world, 0, Act1.Pod);
+        Run(world, 2);
+        Assert.IsType<PatrolOrder>(mast.Order);
     }
 }

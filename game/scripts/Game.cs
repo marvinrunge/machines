@@ -1203,7 +1203,11 @@ public partial class Game : Node3D
         ScriptHangar();
         var path = System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT");
         if (string.IsNullOrEmpty(path))
+        {
+            // The run's own clock goes on in a played run too: the story's fades, blinking lights and lamps go by it.
+            _runTime += delta;
             return;
+        }
         _rig.EdgePan = false;
         ScriptRefit();
         PlaceStoryTrioIfAsked();

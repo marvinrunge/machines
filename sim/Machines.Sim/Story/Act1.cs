@@ -116,10 +116,18 @@ public static partial class Act1
 
     /// <summary>
     /// What the pod's hangar holds of its own (<see cref="StoryParts.Stock"/>), beside what the story kept: two Grunt 2 chassis,
-    /// one for each Grunt, so act 1 works without a prologue played before it. No weapons: the Grunts get their first in the
-    /// graveyard (docs/STORY.md, scene 4).
+    /// one for each Grunt, so act 1 works without a prologue played before it, and the two Bolters the Grunts stripped in the
+    /// prologue's armoury and brought along (<see cref="PrologueBolters"/>). The graveyard's old Bolters are spares beside them.
     /// </summary>
-    public static readonly IReadOnlyList<string> PodStock = [StoryParts.Chassis("grunt2"), StoryParts.Chassis("grunt2")];
+    public static readonly IReadOnlyList<string> PodStock =
+        [StoryParts.Chassis("grunt2"), StoryParts.Chassis("grunt2"), StoryParts.Weapon(StoryWaves.Bolter), StoryParts.Weapon(StoryWaves.Bolter)];
+
+    /// <summary>Each Grunt on the crash planet starts with the Bolter it mounted in the prologue's armoury.</summary>
+    internal static void PrologueBolters(GameWorld world, StoryRun run)
+    {
+        foreach (var seat in run.Seats.Skip(1))
+            world.MountBolter(seat);
+    }
 
     /// <summary>Where the Schlepper comes from, and the round he drags himself along round the debris field.</summary>
     public static readonly Vector2 SchlepperFrom = new(860, 2290);
@@ -387,6 +395,7 @@ public static partial class Act1
             new GoalsObjective()], ["explore"]),
         .. MastBeats,
         .. WreckBeats,
+        .. RoamerBeats,
         // All three done, the finale: to the crater's rim, the Löscher on the wreck's bow (the film), and the act's end.
         .. FinaleBeats,
 
@@ -402,11 +411,15 @@ public static partial class Act1
     /// pod's power back. From checkpoint 3 the morning: the hangar open at its console, both Grunts on the pod's Grunt 2
     /// chassis (the least the night's refit asked for), the trio before the pod's door, no Schlepper; each goal whose finds the
     /// story kept is done. From checkpoint 4 the trio stands at the top of the way down into the crater instead, far from the
-    /// pod's hangar, so each Grunt comes with a light weapon the story kept, if there is one for it.
+    /// pod's hangar. Each Grunt comes with a light weapon (its prologue Bolter first), and the drive's limiter is off throughout.
     /// </summary>
     internal static void SetUp(GameWorld world, StoryRun run, int checkpoint)
     {
         Walls(world);
+        // The drive's limiter came off in the prologue: the trio sprints from the start.
+        run.Flags.Add(StoryMarks.SprintFree);
+        if (checkpoint < 3)
+            PrologueBolters(world, run);
         if (checkpoint >= 3)
             Day(world, run);
         else
@@ -427,7 +440,7 @@ public static partial class Act1
             run.Field.Spots[HangarSpot] = new StorySpot(Console, ConsoleSeconds);
             // Fitted out as the night left them, in the pod where the trio starts, each Grunt as its own player would.
             foreach (var seat in run.Seats.Skip(1))
-                world.StoryRefit(new StoryRefitCommand(run.Options.Race, seat, "grunt2", Left: checkpoint >= 4 ? KeptWeapon(world, run) : null) { Issuer = seat });
+                world.StoryRefit(new StoryRefitCommand(run.Options.Race, seat, "grunt2", Left: KeptWeapon(world, run)) { Issuer = seat });
             if (checkpoint >= 4)
                 AtTheRim(world, run);
             else
@@ -462,6 +475,8 @@ public static partial class Act1
     private static void Day(GameWorld world, StoryRun run)
     {
         world.HeldHour = Morning;
+        // By day the ship's machines on open ground see the trio as far as their scanners reach (the roamers, Act1.Roamers).
+        run.Flags.Add(StoryMarks.Daylight);
         run.Flags.Remove(StoryMarks.Stealth);
         run.Flags.Remove(Storm);
         foreach (var seat in run.Seats)

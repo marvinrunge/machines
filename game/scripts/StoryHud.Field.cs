@@ -65,15 +65,19 @@ public partial class StoryHud
         run.Seats.Skip(1).Any(g => !run.Flags.Contains(StoryMarks.Down(g)) && world.HeroOf(g) is { } grunt
             && NVector2.Distance(grunt.Position, at) <= StoryField.GruntReach + grunt.Radius);
 
-    /// <summary>A gold diamond over each spot left within 60 m of the hero, and over each hack waiting on open ground.</summary>
+    /// <summary>
+    /// A gold diamond over each spot left within 60 m of the hero, and over each hack waiting on open ground; on the crash
+    /// planet (acts 1 and 2) only within a few metres, so what lies in the debris is found by looking, not by its mark.
+    /// </summary>
     private void DrawSpots(GameWorld world, StoryRun run)
     {
         if (GetViewport().GetCamera3D() is not { } camera || world.HeroOf(Game.Me) is not { } me)
             return;
+        var reach = StoryOptions.OnCrashPlanet(run.Options.Chapter) ? 12 : 60;
         var hacks = run.Hacks.Registered.Where(t => !run.Hacks.Done.Contains(t.Key)).Select(t => t.Value.Position);
         foreach (var place in run.Field.Spots.Values.Select(s => s.At).Concat(hacks))
         {
-            if (NVector2.Distance(place, me.Position) > 60)
+            if (NVector2.Distance(place, me.Position) > reach)
                 continue;
             var at = ActorView.World(place) + Vector3.Up * 2.5f;
             if (camera.IsPositionBehind(at))

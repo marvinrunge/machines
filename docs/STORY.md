@@ -42,7 +42,8 @@
 - **Horror-Atmosphäre** am Anfang: Der kleine, schwache Locator in der ersten Mission. Ab und zu kommen wieder solche
   Level. Nicht zu krass, die Wirkung kommt aus Atmosphäre, Klang und wenigen gut gesetzten Schreckmomenten.
   Dafür gibt es einen eigenen, generierten Soundtrack und neue Soundeffekte.
-- **Die Grunts starten ohne Waffen.** Sie helfen anfangs mit ihrem Körper; die ersten Waffen gibt es in Akt 1.
+- **Die Grunts starten ohne Waffen.** Sie helfen anfangs mit ihrem Körper; ihre ersten Waffen schrauben sie sich in der
+  Waffenkammer des Prologs ab, und diese Bolter behalten sie ab Akt 1.
 - **Die Grunts heißen Ike und Bob,** nach Namen aus dem Kern des Locators. Ike ist der Vorlaute, Bob der Stille mit den 12 %.
 - **Entscheidungen mit Folgen, gute und schlechte,** in jedem Akt. Sie bestimmen eines von **drei Enden**: Die Menschen
   werden ausgelöscht, oder sie werden gerettet und alle Maschinen schalten sich ab, oder Menschen und Maschinen leben
@@ -292,6 +293,17 @@ dem **ersten Bauplan: der Dozer** (`blueprint:dozer1`). Genommen, erscheint „B
 erledigt. Baupläne sammelt die Geschichte über alle Welten; sie schalten frei, was man in späteren RTS-Missionen bauen
 kann, und die Story-Seite zeigt sie gesondert. Vom oberen Ende des Wegs bis zum Loch im Heck ziehen sich die
 **Schleifspuren des Schleppers**: Er hat sich dort hineingeschleppt (Akt 2, Bosskampf im Heck).
+**Nach dem ersten Durchspielen (von Hand):** Der Begrenzer des Antriebs ist seit dem Prolog los, also kann das Trio in
+Akt 1 und 2 von Anfang an sprinten. Ike und Bob tragen ihre Bolter aus der Waffenkammer (im Pod-Bestand stehen dafür zwei
+Bolter neben den beiden Grunt-2-Chassis). Auf dem Absturzplaneten zeigt die Anzeige keine Zielmarker mehr: keine Pfeile
+und Entfernungen, keine goldenen Kerben am Radar, die Rauten über Fundstellen erst ab 12 m. Die Energiezellen und die
+Ziele findet man mit den Augen; der Zieltext bleibt. Ab dem Morgen fahren **Plünderer der Überlebenden** ihre Runden
+über die offene Ebene (`Act1.Roamers`): ein Grunt 1 über den Ostteil des Friedhofs, zwei Grunt 1 auf der Ebene zwischen
+Friedhof und Mastrampe, ein Grunt 2 auf dem Plateau am Funkmast und ein Grunt 1 vor dem Weg in den Krater, alle mit
+Boltern, ohne Suchscheinwerfer. Bei Tag sehen sie auf offenem Gelände so weit wie ihr Scanner (`StoryMarks.Daylight`),
+jagen und schießen; weiter als 170 m von ihrer Runde folgen sie nicht. Sie fangen niemanden, sie kämpfen nur. Ein Fehler,
+den das Durchspielen fand: Die Uhr der Szene lief nur in den Screenshot-Läufen. Darum blieb das Schwarz beim Übergang
+zum Morgen stehen, die Landung spielte nicht, und die Lampen des Pods blieben aus. Jetzt läuft sie immer.
 **Der Friedhof** ist eine blasse, flache Ebene nordöstlich des Pods. Darauf liegen Relikte einer Aussaat, Jahrhunderte älter
 als der Absturz: sechs alte Abwurfkapseln, klein, tief eingesunken und schief, und dreizehn alte Maschinen des Originals
 (Grunts, Dozer, ein Behemoth, ein Geo Locator), ohne Waffen, schräg im Sand, ausgeblichen und verstaubt
@@ -443,10 +455,10 @@ Idee fürs Refugium (Akt 5): In den Listen der Erbauer stehen Ike und Bob, nach 
 liegt einer von ihnen in einer Kapsel.
 
 **Ohne Waffen:** Die beiden hingen zur Wartung in der Klammer, ihre Waffen waren abmontiert. Im Prolog und in der ersten Hälfte
-von Akt 1 kämpfen sie kaum, sie helfen mit ihrem Körper (die Bolter, die sie sich in der Waffenkammer von Wracks abschrauben, sind eine Notbewaffnung, die das Schiff nicht verlässt): rammen und umwerfen, Kisten schieben, Türen aufstemmen, Schalter
-halten, den Locator mit ihrer Panzerung decken, Lärm machen und ablenken. Ihre ersten Waffen finden sie auf dem Friedhof alter
-Aussaaten (Akt 1): uralt, schwach, sie klemmen. Richtige Waffen gibt es erst aus dem Hangar. So bleibt der Anfang
-verletzlich, auch zu dritt.
+von Akt 1 kämpfen sie kaum, sie helfen mit ihrem Körper (die Bolter, die sie sich in der Waffenkammer von Wracks abschrauben, sind ihre erste Bewaffnung und kommen mit in den Pod): rammen und umwerfen, Kisten schieben, Türen aufstemmen, Schalter
+halten, den Locator mit ihrer Panzerung decken, Lärm machen und ablenken. Ab Akt 1 tragen sie die Bolter aus der
+Waffenkammer (Entscheidung nach dem ersten Durchspielen: ohne sie war der Akt zäh). Auf dem Friedhof alter Aussaaten
+liegen zwei weitere, uralte Bolter als Ersatz. Richtige Waffen gibt es erst aus dem Hangar.
 
 Spielen echte Mitspieler die Grunts, bleiben die Persönlichkeiten in den geschriebenen Funksprüchen weg, aber Bobs
 Geschichte bleibt: Sein HUD flackert, und der Spieler bekommt fremde Meldungen, die nur er sieht.

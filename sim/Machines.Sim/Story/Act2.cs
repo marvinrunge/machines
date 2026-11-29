@@ -165,6 +165,7 @@ public static partial class Act2
         Walls(world);
         world.HeldHour = Morning;
         run.Flags.Add(StoryMarks.Daylight);
+        run.Flags.Add(StoryMarks.SprintFree);
         foreach (var flag in new[] { Act1.Out, Act1.PodPower, Act1.HangarOn, Act1.Fitted, Act1.GraveyardDone, Act1.MastDone, Act1.WreckDone })
             run.Flags.Add(flag);
         run.Field.Spots[Act1.HangarSpot] = new StorySpot(Act1.Console, Act1.ConsoleSeconds);
