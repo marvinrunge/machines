@@ -158,10 +158,27 @@ public partial class RigView : Node3D
             _nodes[_interior].Visible = value;
             for (var i = 0; i < _nodes.Length; i++)
                 if (i != _interior && _nodes[i].GetNodeOrNull<MeshInstance3D>("Mesh") is { } mesh)
-                    mesh.CastShadow = value ? GeometryInstance3D.ShadowCastingSetting.ShadowsOnly : GeometryInstance3D.ShadowCastingSetting.On;
-            LightInterior(value);
+                    mesh.CastShadow = value && !(OpenEntrance && _doors.Any(d => d.Node == i))
+                        ? GeometryInstance3D.ShadowCastingSetting.ShadowsOnly : GeometryInstance3D.ShadowCastingSetting.On;
+            LightInterior(value && !InteriorDark);
         }
     }
+
+    /// <summary>The interior's own lamps stay dark (a building without power); the interior still shows.</summary>
+    public bool InteriorDark
+    {
+        get => _interiorDark;
+        set
+        {
+            if (_interiorDark == value)
+                return;
+            _interiorDark = value;
+            if (HasInterior && _nodes[_interior].Visible)
+                LightInterior(!value);
+        }
+    }
+
+    private bool _interiorDark;
 
     private OmniLight3D? _interiorLight;
 

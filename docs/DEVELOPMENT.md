@@ -340,6 +340,12 @@ shows its power coming back that far into the run (lamps flickering on, the door
 Inside the shell the view lays a floor of its own over the pad (`PodFloor`): the prologue's deck plating (`kit_floor`'s
 material, tiled at the deck's 4 m) with black-amber bands across the door and the open arch at the back, 4 cm over the
 sand, as a child of the pod so it leans and hides with it; the ground's stones are cleared from under it.
+From inside, the pod is the original's own interior of the Pod (the HD model keeps the classic `interior` node: red walls
+with their arches, the grilles, the mast of screens under the roof, its lamps), shown while the faceplate is within it and
+the shell then only casting its shadow, as `ShowInteriors` does for any building. The original closed its doorway (black
+`chim1` planes and the gate painted behind the doors); `RigView.OpenInteriorEntrance` cuts the planes across the doorway
+away below its ceiling and draws the door leaves from inside too, so the world shows through the open door. Without the
+pod's power its interior's lamps stay dark (`RigView.InteriorDark`).
 The act opens with the pod's landing (`data/planets/wrackoede/landung.cut`, the beat `landing` at checkpoint 0): the view
 plays it once the match shows, with the pod and the trio hidden, and lifts the black over the pod after it; a picture that
 sets the trio down (`MACHINES_SCREENSHOT_STORY`) goes without it. The prologue has no film outside any more

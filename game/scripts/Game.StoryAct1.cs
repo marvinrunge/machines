@@ -59,6 +59,10 @@ public partial class Game
         ShootAct1Use(story);
         // No building of the sim stands behind it, so its parts (its door leaves) are moved here.
         _act1Pod?.Animate((float)GetProcessDeltaTime(), 0, 0, 0, 0);
+        // Inside, the original's own interior of the Pod (its domain: walls with their arches, the grilles, the mast of
+        // screens under the roof), as from inside any building of the game; the world shows through its open door.
+        if (_act1Pod is { } podView)
+            podView.ShowInterior = _driven is not null && podView.InInterior(_firstPersonCamera.GlobalPosition);
         FollowAct1Power(story.Flags.Contains(Act1.PodPower) || _runTime >= PowerShownAt);
         foreach (var (name, node) in _act1Cells.ToList())
         {
@@ -102,6 +106,7 @@ public partial class Game
         pod.Name = "Act1Pod";
         pod.AddDoors(World.Data.Parm.Construction("POD").Level(1).Geometry);
         pod.DoorsAt(open: true);
+        pod.OpenInteriorEntrance();
         var at = ActorView.World(Act1.Pod);
         float H(float dx, float dy) => HeightField.Current?.At(Act1.Pod.X + dx, Act1.Pod.Y + dy) ?? at.Y;
         var (slopeX, slopeZ) = ((H(10, 0) - H(-10, 0)) / 20, (H(0, 10) - H(0, -10)) / 20);
@@ -415,6 +420,8 @@ public partial class Game
         if (!powered)
         {
             _act1PowerAt = -1;
+            if (_act1Pod is { } dark)
+                dark.InteriorDark = true;
             return;
         }
         if (_act1PowerAt < 0)
@@ -433,6 +440,7 @@ public partial class Game
             screen.LightEnergy = energy / PodLampEnergy * 0.9f;
         if (_act1Pod is not { } pod)
             return;
+        pod.InteriorDark = energy == 0;
         var door = ActorView.World(Act1.Door);
         if (_act1DoorStep == 0 && since >= PodDoorShuts)
         {
