@@ -234,8 +234,9 @@ public sealed class ClassicAssets
         // The HD look shows the machines rebuilt in Blender from the overhauled parts where they have been built
         // (renders/hd-plan/probe/tools/export_game.py writes classic/built; tools/blender/HD-MODELS.md keeps the list),
         // otherwise the Meshy remakes fitted into the original rigs (tools/blender/meshy_rig.py) where they have been made.
+        // A story shows them in every look (the prologue's Grunts, tools/tripo-hd; user 2026-11-29).
         var built = Path.Combine(_modelFolder, "..", "built", "models", colour, Path.GetFileName(path));
-        if (MeshySet && File.Exists(built))
+        if ((MeshySet || StoryBuilt) && File.Exists(built))
             return built;
         var meshy = Path.Combine(_modelFolder, "..", "meshy", "models", colour, Path.GetFileName(path));
         if (MeshySet && File.Exists(meshy))
@@ -254,6 +255,13 @@ public sealed class ClassicAssets
     /// <summary>The HD models, or MACHINES_MODEL_SET=meshy with the overhauled ones (to compare from the command line).</summary>
     private bool MeshySet => Models == ModelLook.Hd
         || (Models != ModelLook.Original && System.Environment.GetEnvironmentVariable("MACHINES_MODEL_SET") == "meshy");
+
+    /// <summary>
+    /// Whether the machines rebuilt in Blender or from Tripo (classic/built) show whatever look is chosen: in a story, as
+    /// the player sees it (assets made for one look, the model viewer's or the setup page's, keep it). They are shown even
+    /// where the HD look is not offered (<see cref="GraphicsSettings.HdModels"/>).
+    /// </summary>
+    private bool StoryBuilt => _models is null && GraphicsSettings.Story;
 
     /// <summary>
     /// The overhauled and HD models show the upgraded models and their bare metal; MACHINES_MODEL_UPGRADE=0 shows the
@@ -1325,8 +1333,10 @@ public sealed class ClassicAssets
     {
         if (_gameFolder is null || relative.Length == 0)
             return (null, Clearness.Opaque);
-        // Textures painted for Wired's own machines (tools/wired-models) lie in classic/wired, not in the game folder.
-        var path = relative.StartsWith("wired/") && _modelFolder is not null
+        // Textures painted for Wired's own machines (tools/wired-models) lie in classic/wired, not in the game folder;
+        // those made for the remade machines (the race emblems cut out to lie on them as decals,
+        // tools/tripo-hd/cut_emblem.py) in classic/meshy.
+        var path = (relative.StartsWith("wired/") || relative.StartsWith("meshy/")) && _modelFolder is not null
             ? Path.Combine(_modelFolder, "..", relative)
             : Path.Combine(_gameFolder, relative);
         var name = Path.GetFileName(relative).ToLowerInvariant();
