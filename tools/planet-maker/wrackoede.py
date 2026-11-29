@@ -686,16 +686,20 @@ STERN_ROUNDS = [[(2262, 1052), (2265, 1100), (2295, 1108), (2290, 1058)],
                 [(2318, 1040), (2352, 1060), (2350, 1098), (2322, 1096)],
                 [(2300, 1118), (2306, 1050)]]
 # Pieces of the ship's stern strewn over the field: name@stern is a story prop at a size of its own (as the debris round the
-# pod), its footprint (across, deep) and height in metres, how deep it is sunk, and how many lie along the field's edge
-# (closing it: beyond lies the hull or the floor nobody reaches) and how many inside it, for cover.
+# pod), its footprint (across, deep) and height in metres, how deep it is sunk, and how many lie inside the field for cover.
+# The field's edge is closed by a fence of the same pieces end to end (STERN_FENCE), wherever beyond it lies the crater's
+# closed floor rather than a cliff: no wall there is unseen (play test 2026-11-29: invisible walls everywhere).
 STERN_DEBRIS = [
-    ("debris_panel@stern", 12, 9, 1.6, 0.4, 8, 2),
-    ("debris_beam@stern", 22, 3.6, 3.6, 1.2, 6, 1),
-    ("generator@stern", 9, 9, 6.5, 1.5, 2, 1),
-    ("pipe_run@stern", 11, 5.5, 2.8, 0.6, 3, 1),
-    ("crate_large@stern", 6, 4.4, 4, 0.3, 4, 4),
-    ("barrel@stern", 2, 2, 2.8, 0.5, 0, 5),
+    ("debris_panel@stern", 12, 9, 1.6, 0.4, 2),
+    ("debris_beam@stern", 22, 3.6, 3.6, 1.2, 1),
+    ("generator@stern", 9, 9, 6.5, 1.5, 1),
+    ("pipe_run@stern", 11, 5.5, 2.8, 0.6, 1),
+    ("crate_large@stern", 6, 4.4, 4, 0.3, 4),
+    ("barrel@stern", 2, 2, 2.8, 0.5, 5),
 ]
+# The fence's pieces in the order they are laid end to end along each closed stretch of the edge, overlapping a little.
+STERN_FENCE = ["debris_beam@stern", "crate_large@stern", "debris_panel@stern", "generator@stern", "pipe_run@stern",
+               "debris_panel@stern", "crate_large@stern", "debris_beam@stern", "pipe_run@stern", "generator@stern"]
 
 
 def segment_distance(p, a, b):
@@ -704,43 +708,134 @@ def segment_distance(p, a, b):
     return float(np.hypot(*(p - (a + t * (b - a)))))
 
 
+def stern_fence_runs(h):
+    """The stretches of the open ground's edge in the crater (the stern field's rim and the sides of the way down) beyond
+    which lies the crater's closed floor rather than a cliff: lists of (point, tangent, outward) every 2 m, in metres."""
+    slope = slope_degrees(h)
+    _, blocked = obstacles(h)
+    cells = N - 1
+    s = (slope[:-1, :-1] + slope[1:, :-1] + slope[:-1, 1:] + slope[1:, 1:]) / 4
+
+    def closed(point):
+        col, row = int(point[0] // SPACING), int(point[1] // SPACING)
+        if not (0 <= row < cells and 0 <= col < cells):
+            return False
+        return bool(blocked[row, col]) and s[row, col] <= STEEP_DEGREES
+
+    fx, fy, frx, fry = (v * PX for v in STERN_FIELD)
+    curves = []
+    # The field's rim, every 2 m round it.
+    rim = []
+    steps = int(2 * math.pi * math.sqrt((frx ** 2 + fry ** 2) / 2) / 2)
+    for i in range(steps):
+        t = 2 * math.pi * i / steps
+        point = np.array([fx + frx * math.cos(t), fy + fry * math.sin(t)])
+        tangent = np.array([-frx * math.sin(t), fry * math.cos(t)])
+        tangent /= np.linalg.norm(tangent)
+        rim.append((point, tangent, np.array([tangent[1], -tangent[0]])))
+    curves.append((rim, True))
+    # Each side of the way down, from its top to the field.
+    (ax, ay), (bx, by) = [(x * PX, y * PX) for x, y in CRATER_WAY]
+    along = np.array([bx - ax, by - ay])
+    length = float(np.linalg.norm(along))
+    along /= length
+    across = np.array([-along[1], along[0]])
+    half = (WAY_HALF + 0.5) * PX
+    for side in (1, -1):
+        edge = [(np.array([ax, ay]) + along * d + across * side * half, along, across * side) for d in np.arange(0, length, 2.0)]
+        edge = [e for e in edge if np.hypot((e[0][0] - fx) / frx, (e[0][1] - fy) / fry) > 1]
+        curves.append((edge, False))
+    runs = []
+    for samples, round_ in curves:
+        # Not across the way's mouth: the rim's fence ends clear of the way's sides.
+        flags = [closed(point + outward * 3) and (not round_ or segment_distance(point, (ax, ay), (bx, by)) > half + 8)
+                 for point, _, outward in samples]
+        if round_ and all(flags):
+            runs.append(samples)
+            continue
+        # Start after an open sample so a run round the rim is not cut in two.
+        start = next((i for i, f in enumerate(flags) if not f), 0) if round_ else 0
+        order = list(range(start, len(samples))) + (list(range(0, start)) if round_ else [])
+        run = []
+        for i in order:
+            if flags[i]:
+                run.append(samples[i])
+            elif run:
+                runs.append(run)
+                run = []
+        if run:
+            runs.append(run)
+    return runs
+
+
 def stern_field(h, seed=31):
-    """The wreckage of the stern field: pieces along its edge (not across the way down) and a few inside it for cover (clear
-    of its finds, of the patrols' rounds and of one another), sunk a little and turned at random; some of them burning.
-    Active artefacts: machines go round them, and they stand in the way of sight."""
+    """The wreckage of the stern field: a fence of pieces end to end along its edge wherever the crater's closed floor lies
+    beyond (the rim and the lower sides of the way down), and a few pieces inside it for cover (clear of its finds, of the
+    patrols' rounds and of one another), sunk a little and turned at random; some of them burning. Active artefacts:
+    machines go round them, and they stand in the way of sight."""
     rng = np.random.default_rng(seed)
     fx, fy, frx, fry = (v * PX for v in STERN_FIELD)
     way = [tuple(v * PX for v in p) for p in CRATER_WAY]
-    lines, placed, burning = [], [], []
-    for name, across, deep, height, sink, edge, inner in STERN_DEBRIS:
+    sizes = {name: (across, deep, height, sink) for name, across, deep, height, sink, _ in STERN_DEBRIS}
+    at = {name: [] for name in sizes}
+    placed, burning = [], []
+
+    def put(name, point, angle):
+        _, _, height, sink = sizes[name]
+        row, col = int(round(point[1] / SPACING)), int(round(point[0] / SPACING))
+        ground = float(h[row, col])
+        at[name].append(f"AT {point[0]:.1f} {point[1]:.1f} {ground - sink:.2f} {angle % 360:.0f}")
+        return ground + height * 0.6
+
+    # The fence: each piece along the edge, half a metre over the last, its middle a little beyond the edge.
+    turn = 0
+    for run in stern_fence_runs(h):
+        points = np.array([p for p, _, _ in run])
+        steps = np.r_[0, np.cumsum(np.hypot(*np.diff(points, axis=0).T))]
+        done = -1.0
+        while done < steps[-1] + 1:
+            name = STERN_FENCE[turn % len(STERN_FENCE)]
+            turn += 1
+            across, deep, _, _ = sizes[name]
+            middle = done + across / 2 - 0.5
+            i = int(np.clip(np.searchsorted(steps, middle), 0, len(run) - 1))
+            point, tangent, outward = run[i]
+            point = point + tangent * (middle - steps[i]) + outward * (deep / 2 - 1)
+            top = put(name, point, math.degrees(math.atan2(tangent[1], tangent[0])) + rng.uniform(-6, 6))
+            placed.append((point, max(across, deep) / 2))
+            if name.startswith(("generator", "crate_large")) and rng.random() < 0.4:
+                burning.append((point, top))
+            done = middle + across / 2 - 0.5
+
+    # The pieces inside, for cover.
+    for name, across, deep, height, sink, count in STERN_DEBRIS:
+        size = max(across, deep) / 2
+        done = tries = 0
+        while done < count and tries < 4000:
+            tries += 1
+            angle = rng.uniform(0, 2 * np.pi)
+            reach = math.sqrt(rng.uniform(0.05, 0.8))
+            point = np.array([fx + frx * reach * math.cos(angle), fy + fry * reach * math.sin(angle)])
+            if segment_distance(point, *way) < 16 + size:
+                continue
+            if any(np.hypot(*(point - np.array(k))) < 9 + size for k in STERN_KEEP):
+                continue
+            if any(segment_distance(point, a, b) < 6 + size for r in STERN_ROUNDS for a, b in zip(r, r[1:] + r[:1])):
+                continue
+            if any(segment_distance(point, a, b) < 4 + size for a, b in zip(STERN_DRAG, STERN_DRAG[1:])):
+                continue
+            if any(np.hypot(*(point - q)) < 5 + size + other for q, other in placed):
+                continue
+            placed.append((point, size))
+            put(name, point, rng.uniform(0, 360))
+            done += 1
+
+    lines = []
+    for name, across, deep, height, sink, _ in STERN_DEBRIS:
         half_x, half_y = across / 2, deep / 2
         lines.append(f"ACTIVE {name} COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT {height:g} BOUNDARY "
                      f"{half_x:g} {-half_y:g} {half_x:g} {half_y:g} {-half_x:g} {half_y:g} {-half_x:g} {-half_y:g}")
-        size = max(across, deep) / 2
-        for ring, count in ((True, edge), (False, inner)):
-            done = tries = 0
-            while done < count and tries < 4000:
-                tries += 1
-                angle = rng.uniform(0, 2 * np.pi)
-                reach = rng.uniform(0.95, 1.25) if ring else math.sqrt(rng.uniform(0.05, 0.8))
-                point = np.array([fx + frx * reach * math.cos(angle), fy + fry * reach * math.sin(angle)])
-                if segment_distance(point, *way) < 16 + size:
-                    continue
-                if any(np.hypot(*(point - np.array(k))) < 9 + size for k in STERN_KEEP):
-                    continue
-                if not ring and any(segment_distance(point, a, b) < 6 + size for r in STERN_ROUNDS for a, b in zip(r, r[1:] + r[:1])):
-                    continue
-                if any(segment_distance(point, a, b) < 4 + size for a, b in zip(STERN_DRAG, STERN_DRAG[1:])):
-                    continue
-                if any(np.hypot(*(point - q)) < 5 + size + other for q, other in placed):
-                    continue
-                placed.append((point, size))
-                row, col = int(round(point[1] / SPACING)), int(round(point[0] / SPACING))
-                ground = float(h[row, col])
-                lines.append(f"AT {point[0]:.1f} {point[1]:.1f} {ground - sink:.2f} {rng.uniform(0, 360):.0f}")
-                if name.startswith(("generator", "crate_large")) and ring and rng.random() < 0.5:
-                    burning.append((point, ground + height * 0.6))
-                done += 1
+        lines += at[name]
     if burning:
         lines.append("DUMB fx_fire_4")
         lines += [f"AT {p[0]:.1f} {p[1]:.1f} {z:.1f} 0" for p, z in burning]
