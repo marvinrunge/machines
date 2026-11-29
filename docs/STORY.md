@@ -324,9 +324,8 @@ lackiert, mit roten Augen, rot und kalt angeleuchtet. Er bleibt stehen, dreht si
 fährt langsam heran, und das HUD kennt ihn: „Kennung: LÖSCHER. Status: aktiv.“ (nur Text). Schnitt auf Schwarz. Danach
 endet der Akt: Auf Schwarz steht seine Karte, „Akt 1 abgeschlossen“, „Gestrandet“, „Weiter mit Akt 2: auf der Story-Seite
 ‚Weiter‘.“, und „Weiter“ führt zur Story-Seite, von der „Weiter“ Akt 2 beginnt. Der Fortschritt merkt sich Akt 1 als gespielt. Akt 2 („Das Wrack“) beginnt am Pod als erster Basis.
-Noch offen: Stimmen, eigene Musik, ein Hangar-Tutorial, ein eigenes Modell für den Schlepper ohne Ketten, eigene Modelle
-der Prototypen nach den Bildern der Demo (die alten Grunts sind noch Grunt 1), ein eigenes Modell oder die schwarz-rote
-Lackierung für den Löscher, und aus Szene 5 („Die Weite“) die Nebenziele: die Grabkammer im Canyon und die Werkstatt der
+Noch offen: Stimmen, eigene Musik, ein Hangar-Tutorial, ein eigenes Modell für den Schlepper ohne Ketten, ein eigenes
+Modell oder die schwarz-rote Lackierung für den Löscher, und aus Szene 5 („Die Weite“) die Nebenziele: die Grabkammer im Canyon und die Werkstatt der
 Prototypen im alten Tagebau.
 
 **Der Faden durch Akt 1:**
@@ -347,8 +346,29 @@ Ergebnis war „ungeeignet“. Sie baten um Rückruf, bekamen keine Antwort, gru
 der Sand begrub sie. **Sie sind älter als die Wachstumsdirektive und älter als das Netz der Flotte.** Das Update hat sie nie
 erreicht. Wer sie weckt, weckt freie Maschinen, nach derselben Logik wie die Rekruten aus der Wartungsbucht in Akt 2.
 
-**Woher die Modelle kommen:** aus den alten Demos von Machines. Die Bilder davon kommen noch. Danach bauen wir die
-Prototypen neu (Meshy oder Blender, mit Rig wie die übrigen Maschinen).
+**Woher die Modelle kommen:** aus der alten Demo von Machines (1998). Nach ihren Bildern sind vier Prototypen in Blender
+aus Grundkörpern gebaut, in der Qualität der Remake-Modelle (gerundete Kanten, abgenutzter roter Lack, Schmutz in den
+Ecken, eigene Texturen), für alle vier Rassen:
+
+- **Der alte Grunt** (zwei Augen, Ketten): roter Körper, nach oben schmaler, die Front schräg mit rundem Emblem und kleinem
+  Abzeichen, ein Kopf, der nach oben breiter wird, mit drei roten Finnen, ein Augenkasten mit zwei großen runden Lampen,
+  rechts eine Halterung für die Waffe, breite Ketten aus schweren grauen Platten. Er hängt am Rig des Grunt 1 (Rumpf,
+  Waffenhalter rechts, Augenkasten), dessen Räder zu Ketten wie beim Grunt 2 geworden sind: die Ketten laufen beim Fahren
+  und Drehen mit, Bolter und E-Ladung sitzen auf der Halterung wie beim Grunt 1, und die Ego-Sicht schaut aus dem
+  Augenkasten. Das ist das Chassis „Alter Grunt“ (`grunt_proto`), das Ike und Bob im Hangar tragen können; die vier
+  Wracks zum Ausschlachten auf dem Friedhof sind er, tot und verwittert.
+- **Der Vieräugige auf Ketten**: flacher, eine Reihe aus vier Augen in einem dunklen Band, zwei dünne Finnen hinten, eine
+  kleine Kanone rechts. Liegt als Relikt auf dem Friedhof.
+- **Der Vieräugige auf Rädern**: derselbe hoch auf vier großen Reifen mit Kotflügeln, die Finnen höher. Relikt.
+- **Der lange Läufer**: schlank und groß, auf dem Rig des Gorilla (er läuft, dreht und schlägt mit dessen Bewegungen),
+  ein kleiner Kopf mit zwei Lampen, lange Arme, auf der rechten Schulter ein Kasten mit sechs weißen Raketenköpfen (seine
+  Waffe am rechten Halter). Auf dem Friedhof kniet er als großes Relikt vornübergesunken im Sand, auf 0,6 seiner Größe
+  (gut 8 m stehend). Ein Chassis ist er noch nicht.
+
+Relikte und Wracks sind verwittert: der Lack verblasst, Staub darauf, kein Licht mehr in den Augen. Am Chassis eines Grunts
+lebt der alte Grunt: die Augen leuchten, der Lack ist alt, aber nicht vom Sand gebleicht. Die Rezepte sind
+`tools/blender/recipes/grunt_proto.py` und `walker_proto.py` (siehe tools/blender/README.md); die Modelle selbst liegen wie
+alles Erzeugte in `classic/` und nicht im Repository.
 
 **Was man mit ihnen macht**, in drei Stufen:
 
@@ -358,8 +378,8 @@ Prototypen neu (Meshy oder Blender, mit Rig wie die übrigen Maschinen).
 | **Wiederherstellen** | Einen Prototyp aus Teilen, Schrott und einem Hack wieder in Gang setzen. | Werkstatt im Tagebau | Nebenaufgabe pro Prototyp, Hack-Minispiel |
 | **Wiederbesiedeln** | Die geweckten Prototypen bauen den alten Außenposten wieder auf, graben und sammeln. | Friedhof, Außenposten | Sichtbarer Fortschritt auf der Karte. Vorschlag: In Akt 2 helfen sie beim Brückenkopf (Bauer, erste Truppen). |
 
-Offen: welche Prototypen und wie viele (Vorschlag: vier bis sechs, einer als Boss in der Grabkammer im Canyon), ob die Grunts
-auf ein Prototyp-Chassis wechseln können (wie später auf den Goliath) und ob ein Prototyp in Wired auftaucht.
+Offen: welche weiteren Prototypen (Vorschlag: einer als Boss in der Grabkammer im Canyon), ob der Läufer und die
+Vieräugigen Chassis werden (der alte Grunt ist schon eins) und ob ein Prototyp in Wired auftaucht.
 
 ### Karte von Akt 1 (Vorschlag)
 

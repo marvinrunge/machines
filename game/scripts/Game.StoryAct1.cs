@@ -134,7 +134,8 @@ public partial class Game
     /// asked for, then puts that hero on the hangar's bench; a Grunt is fitted out with the pod's Grunt 2 there, by the
     /// desk as a click would (<c>both</c>: Ike, a second later Bob, a second after that Done, and five seconds later the
     /// night ends). From checkpoint 3, with MACHINES_STORY_SALVAGE giving the graveyard's finds, <c>bolter</c> puts an old
-    /// Bolter on Ike, <c>old</c> Bob onto the old Grunt with an old Bolter. Each step is printed (<c>act 1 hangar: ...</c>).
+    /// Bolter on Ike, <c>old</c> Bob onto the old Grunt with an old Bolter and closes the hangar four seconds after, so a
+    /// later picture shows him on it beside the Locator. Each step is printed (<c>act 1 hangar: ...</c>).
     /// </summary>
     private void ShootAct1Hangar(StoryRun story)
     {
@@ -172,6 +173,13 @@ public partial class Game
                     .Select(slot => desk.Put(bolter, slot)).FirstOrDefault() ?? "a Bolter put on"
                 : "no Bolter";
             GD.Print($"act 1 hangar: at {_runTime:0.0}, the Bolter on {desk.Name(desk.Seat)}: {why}");
+        }
+        else if (_act1HangarStep == 5 && who == "old" && StoryHangarOpen && _runTime - _act1HangarAt >= 5)
+        {
+            // Done, as its button would: Bob is seen on the old Grunt beside the Locator.
+            _act1HangarStep = 7;
+            CloseHangar();
+            GD.Print($"act 1 hangar: closed at {_runTime:0.0}, Bob on {World.Wired!.Heroes[story.Seats[2]].Loadout.Chassis.Catalogue}");
         }
         else if (_act1HangarStep == 2 && who == "both" && StoryHangarOpen && _runTime - _act1HangarAt >= 1)
         {

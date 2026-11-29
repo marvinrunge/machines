@@ -354,7 +354,7 @@ locator), and anyone outside the pod. `MACHINES_SCREENSHOT_STORY_HANGAR=l7|ike|b
 down at the console, e.g. `MACHINES_SCREENSHOT_STORY=603,2514,180,-6`) uses the console at once and puts that hero on the
 bench, a Grunt fitted out with Grunt 2 (`both`: Ike, then Bob, then Done, and seven seconds later the morning), printing
 `act 1 hangar: ...` lines; from checkpoint 3 `bolter` puts an old Bolter on Ike and `old` puts Bob on the old Grunt with
-one, given the finds by `MACHINES_STORY_SALVAGE=<find>,...` (a chapter after the prologue starts with these as if the save
+one and closes the hangar four seconds later, given the finds by `MACHINES_STORY_SALVAGE=<find>,...` (a chapter after the prologue starts with these as if the save
 had kept them, e.g. `weapon:BOLTER@grave_bolter_a,chassis:grunt_proto@grave_chassis_a`).
 Scene 4: both Grunts above Grunt 1, five seconds later the beat `dawn` (the view fades to black and closes the hangar's
 screen) and two later `morning` (its caption in the black, `Game.StoryAct1.Day.cs`): checkpoint 3. The sim holds the hour
@@ -373,11 +373,14 @@ whose finds `Then.Keep` puts in `StoryRun.Salvage` (cue `kept <find>`, which the
 `StoryParts.Plain` drops it when counting parts), so two Bolters are two parts and a find kept is not offered again; the
 fragment is kept as `lore:graveyard_fragment` and its line `A1_HUD_FRAGMENT` (text only, speaker hud) shows as a subtitle.
 The fragment and both Bolters kept set `graveyard_done`. The old Grunt chassis is `grunt_proto`, a chassis the story
-alone has (`WiredCatalogue.StoryChassis`: `FindChassis` finds it, no list of Wired's or Battle's has it): Grunt 1's body and
-model with `HitPointShare` 1.5 and `SpeedShare` 0.75 (two knobs of `WiredChassis` that are 1 for every other chassis).
+alone has (`WiredCatalogue.StoryChassis`: `FindChassis` finds it, no list of Wired's or Battle's has it): Grunt 1's body
+with `HitPointShare` 1.5 and `SpeedShare` 0.75 (two knobs of `WiredChassis` that are 1 for every other chassis), and the Machines demo's two-eyed Grunt on tracks as
+model (`AGGRESSOR_1_GRUNT_PROTO`, tools/blender/recipes/grunt_proto.py; the Grunt 1 where it has not been built).
 The relics on the plain are scenario artefacts (`wrackoede.py`'s `graveyard_field`): `pod_drop@old`, a story prop that
-`Props.Lean` tilts as every `@old` prop, and `relic@<kind>` (grunt, grunt2, dozer, behemoth, locator), old machines of the
-original's that the view shows by their models, unarmed (`Game.Relic`); both are weathered (`Weathered`: faded, no glow,
+`Props.Lean` tilts as every `@old` prop, and `relic@<kind>` (grunt, grunt_quad, grunt_wheels, walker, dozer, behemoth,
+locator), old machines that the view shows by their models, unarmed (`Game.Relic`, `OldMachine`): the demo's prototypes
+(the old Grunt, the four-eyed ones on tracks and on wheels, the tall walker knelt down at 0.6 of its size; see
+tools/blender/README.md) and the original's Dozer, Behemoth and Locator; both are weathered (`Weathered`: faded, no glow,
 a veil of dust). `MACHINES_SCREENSHOT_STORY_USE=<spot>` has the Locator hold Use on that spot as soon as it stands at it,
 for pictures of a strip or the fragment (or a find of the stern field: `stern_blueprint`, `stern_charge`, `stern_chassis`).
 Goal flags are not saved, only kept finds are: `SetUp` from checkpoint 3 on sets each goal's flag whose finds the story kept

@@ -198,8 +198,9 @@ public static class WiredCatalogue
     /// Chassis the story alone has, never in <see cref="Chassis"/>: no shop, research, tree or list of Wired's or Battle's
     /// shows them, and no wave sells them (FromWave past every wave); <see cref="FindChassis"/> finds them for the trio's
     /// hangar (StoryParts). The <b>old Grunt</b> of act 1's graveyard, a Grunt of the first seeding stripped from its wreck:
-    /// the original's Grunt 1 as body and model (the demo's old Grunts are not modelled yet), its plating heavier and its
-    /// drive worn, so it takes half again the hits and runs at three quarters of the pace, one light mounting on the right.
+    /// the original's Grunt 1 as body, the demo's two-eyed Grunt on tracks as model (game/scripts/HeroParts.cs), its plating
+    /// heavier and its drive worn, so it takes half again the hits and runs at three quarters of the pace, one light mounting
+    /// on the right.
     /// </summary>
     public static readonly IReadOnlyList<WiredChassis> StoryChassis =
     [

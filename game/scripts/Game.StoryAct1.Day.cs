@@ -7,8 +7,8 @@ namespace Machines.Game;
 
 // Act 1's day (Machines.Sim.Story.Act1, scene 4 on): the night's end, a black with its caption in which the morning comes;
 // and the graveyard, a pale plain of machines centuries older than the crash: the relics the map sets there (old pods,
-// leaning as Props.Lean has them; old machines of the original's, relic@<kind>, shown here by their models), the four old
-// Grunt wrecks to strip (the Bolters lying by two of them until taken) and the old Locator, its casing empty, whose data
+// leaning as Props.Lean has them; old machines, relic@<kind>, shown here by their models: the Machines demo's prototypes
+// and some of the original's), the four old Grunt wrecks to strip (the Bolters lying by two of them until taken) and the old Locator, its casing empty, whose data
 // fragment blinks faintly red until it is read. Everything old is dulled and dusted (Weathered).
 public partial class Game
 {
@@ -86,9 +86,9 @@ public partial class Game
     // ---- the graveyard --------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// An old machine of the original's lying dead where the map sets <c>relic@&lt;kind&gt;</c> (grunt, grunt2, dozer,
-    /// behemoth, locator): its model, unarmed, sunk as deep as the scenario has it, leaning and dusted. Null for any other
-    /// artefact.
+    /// An old machine lying dead where the map sets <c>relic@&lt;kind&gt;</c> (grunt, grunt_quad, grunt_wheels, walker,
+    /// dozer, behemoth, locator; see <see cref="OldMachine"/>): its model, unarmed, sunk as deep as the scenario has it,
+    /// leaning and dusted. Null for any other artefact.
     /// </summary>
     private Node3D? Relic(ArtefactPlacement placement, Vector3 at)
     {
@@ -101,13 +101,21 @@ public partial class Game
         return relic;
     }
 
-    /// <summary>An old machine's model, dead and weathered: a Grunt 1 or 2 without its gun, a Dozer, a Behemoth, a Geo Locator.</summary>
+    /// <summary>
+    /// An old machine's model, dead and weathered. The demo's prototypes (tools/blender/recipes/grunt_proto.py and
+    /// walker_proto.py, in classic/wired): the old Grunt with two eyes on tracks (grunt, the chassis the trio strip, without
+    /// its gun), the four-eyed one on tracks (grunt_quad) and on wheels (grunt_wheels), the tall walker knelt down and
+    /// slumped (walker, at <see cref="WalkerRelicScale"/>); and the original's Grunt 2, Dozer, Behemoth and Geo Locator.
+    /// </summary>
     private Node3D? OldMachine(string kind)
     {
         var race = Look(Player);
         var rig = kind switch
         {
-            "grunt" => HeroRig.Compose(_assets, race, "grunt1", [null, null, null]),
+            "grunt" => HeroRig.Compose(_assets, race, Act1.OldChassis, [null, null, null]),
+            "grunt_quad" => _assets.RigFor("AGGRESSOR_1_GRUNT_PROTO_QUAD", race),
+            "grunt_wheels" => _assets.RigFor("AGGRESSOR_1_GRUNT_PROTO_WHEELS", race),
+            "walker" => _assets.RigFor("AGGRESSOR_5_NINJA_PROTO_FALLEN", race),
             "grunt2" => HeroRig.Compose(_assets, race, "grunt2", [null, null, null]),
             "dozer" => _assets.RigFor("CONSTRUCTOR_1_DOZER", race),
             "behemoth" => _assets.RigFor("CONSTRUCTOR_4_BEHEMOTH", race),
@@ -117,9 +125,17 @@ public partial class Game
         if (rig is null)
             return null;
         var view = RigView.Create(rig);
+        if (kind == "walker")
+            view.Scale = Vector3.One * WalkerRelicScale;
         Weathered(view);
         return view;
     }
+
+    /// <summary>
+    /// The walker's relic stands on the Gorilla's rig, 14 m tall; the demo's walker was some three old Grunts high, so the
+    /// relic shows it at 0.6 of that (8.5 m standing, some 5 m knelt).
+    /// </summary>
+    private const float WalkerRelicScale = 0.6f;
 
     /// <summary>
     /// Centuries in the sand: every surface dulled, its paint faded towards the sand's colour, no glow left in its eyes or

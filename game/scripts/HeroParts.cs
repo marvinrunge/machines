@@ -22,8 +22,9 @@ public static class HeroDonors
     public static readonly IReadOnlyDictionary<string, string> Chassis = new Dictionary<string, string>
     {
         ["grunt1"] = "AGGRESSOR_1_GRUNT_R_BOLTER",
-        // The story's old Grunt (act 1's graveyard): the original's Grunt 1 until the demo's old Grunts are modelled.
-        ["grunt_proto"] = "AGGRESSOR_1_GRUNT_R_BOLTER",
+        // The story's old Grunt (act 1's graveyard): the demo's two-eyed Grunt on tracks, built in Blender on the Grunt 1's
+        // rig (tools/blender/recipes/grunt_proto.py, classic/wired). Without it the Grunt 1 stands in (ClassicAssets.FindModel).
+        ["grunt_proto"] = "AGGRESSOR_1_GRUNT_PROTO",
         ["grunt2"] = "AGGRESSOR_2_GRUNT_L_BOLTER",
         ["grunt3"] = "AGGRESSOR_3_GRUNT_LR_HEAVY_BOLTER1_X2",
         ["reaper2"] = "AGGRESSOR_2_ASSASSIN_L_PLASMA_RIFLE",
