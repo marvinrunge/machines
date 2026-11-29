@@ -148,6 +148,8 @@ powershell -File tools/race-recolour.ps1 -Only grunt-proto,grunt-proto-quad,grun
   posed on its knees and slumped (`pose_fallen`) as one rigid part, for the graveyard.
 - The axes: Blender's x forward and z up with the left on +y; the export mirrors y (the original's axes are left-handed).
 - `--preview` renders each machine from the front three-quarter and the side with its baked maps.
+- `--sheet <folder>` renders each from the front, the back, the right and the left instead, flat on white at one scale;
+  `reference_sheets.py` puts them into the reference sheets for Tripo and Gemini (docs/story/prototypen-prompts.md).
 
 ## Projectiles
 

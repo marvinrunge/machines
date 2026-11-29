@@ -293,6 +293,8 @@ def export(which, parts, per, classic, preview=None):
     if preview:
         objs = list(joined.values())
         K.show_baked(objs, folder, tread_folder, glow=True)
+        if K.SHEET:
+            return K.sheet(objs, os.path.join(preview, f"{which}.png"))
         return K.preview(objs, os.path.join(preview, f"{which}.png"), views=((35, 14), (90, 6), (150, 20)))
 
 
@@ -306,6 +308,11 @@ def main():
     if "--preview" in argv:
         i = argv.index("--preview")
         preview = argv[i + 1]
+        del argv[i:i + 2]
+    # --sheet <folder>: the reference sheet's four views (K.sheet) in place of the previews.
+    if "--sheet" in argv:
+        i = argv.index("--sheet")
+        preview, K.SHEET = argv[i + 1], True
         del argv[i:i + 2]
     classic = os.path.abspath(argv[0]) if argv else os.path.join(os.path.dirname(__file__), "..", "..", "..", "classic")
     which = argv[1:] or ["two", "quad", "wheels"]

@@ -206,6 +206,11 @@ def main():
         i = argv.index("--preview")
         preview = argv[i + 1]
         del argv[i:i + 2]
+    # --sheet <folder>: the reference sheet's four views (K.sheet) in place of the previews.
+    if "--sheet" in argv:
+        i = argv.index("--sheet")
+        preview, K.SHEET = argv[i + 1], True
+        del argv[i:i + 2]
     classic = os.path.abspath(argv[0]) if argv else os.path.join(os.path.dirname(__file__), "..", "..", "..", "classic")
     source, path = rig_source(classic)
     rig = source["rig"]
@@ -275,6 +280,9 @@ def main():
     print(f"walker_proto: {ID} and {FALLEN} written from {path}", flush=True)
     if preview:
         K.show_baked(objs, folder, glow=True)
+        if K.SHEET:
+            print("walker_proto sheet", K.sheet(objs, os.path.join(preview, "walker.png")), flush=True)
+            return
         shots = K.preview(objs, os.path.join(preview, "walker.png"), views=((30, 10), (90, 5)))
         # The pose, for a look: move the objects as the relic has them.
         for node, o in joined.items():

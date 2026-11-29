@@ -727,8 +727,23 @@ def translation(x, y, z):
 # ---- pictures -------------------------------------------------------------------------------------------------
 
 
-def preview(objects, path, views=((35, 18), (90, 8)), size=(900, 700), reference=None):
-    """Renders the objects with their baked maps from front three-quarter and the side (Cycles), one picture per view."""
+# A reference sheet's four views (yaw, pitch): the front, the back, the right side and the left (Blender's x is forward and
+# the left is +y), drawn to scale on white, for remaking a model elsewhere (an image-to-3D tool, an image model).
+SHEET_VIEWS = ((0, 0), (180, 0), (90, 0), (270, 0))
+
+# Whether a recipe's pictures are the reference sheet (its --sheet) rather than the previews.
+SHEET = False
+
+
+def sheet(objects, path, size=1024):
+    """Renders the objects from the front, the back, the right and the left, flat (orthographic) on white, one picture per
+    view (<path>_0.png ... _3.png, in SHEET_VIEWS' order), all at one scale."""
+    return preview(objects, path, views=SHEET_VIEWS, size=(size, size), ortho=True)
+
+
+def preview(objects, path, views=((35, 18), (90, 8)), size=(900, 700), reference=None, ortho=False):
+    """Renders the objects with their baked maps from front three-quarter and the side (Cycles), one picture per view;
+    ortho draws them flat on white, every view at one scale."""
     scene = bpy.context.scene
     gpu()
     scene.cycles.samples = 48
@@ -738,8 +753,8 @@ def preview(objects, path, views=((35, 18), (90, 8)), size=(900, 700), reference
     world = bpy.data.worlds.new("w") if not scene.world else scene.world
     scene.world = world
     world.use_nodes = True
-    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.45, 0.5, 0.6, 1)
-    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.6
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = (1, 1, 1, 1) if ortho else (0.45, 0.5, 0.6, 1)
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.9 if ortho else 0.6
     if "sun" not in bpy.data.objects:
         sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
         sun.data.energy = 4
@@ -753,6 +768,11 @@ def preview(objects, path, views=((35, 18), (90, 8)), size=(900, 700), reference
     if cam.name not in scene.collection.objects:
         scene.collection.objects.link(cam)
     cam.data.lens = 50
+    cam.data.type = "ORTHO" if ortho else "PERSP"
+    cam.data.ortho_scale = max(hi.x - lo.x, hi.y - lo.y, hi.z - lo.z) * 1.12
+    if ortho:
+        # White behind the machine, the light still from the sun and the sky.
+        scene.view_settings.view_transform = "Standard"
     scene.camera = cam
     shots = []
     for k, (yaw, pitch) in enumerate(views):
