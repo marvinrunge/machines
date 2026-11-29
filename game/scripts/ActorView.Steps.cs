@@ -5,8 +5,9 @@ namespace Machines.Game;
 
 // L-7's steps in a story (play test 2026-11-24: its walk sounded like the original's engine loop, not like metal legs on a
 // steel deck): each foot that comes down (RigView.Plants, found in its walk) plays one of the story's l7_step sounds at the
-// foot, a little higher or lower each time, and its engine keeps only its idle hum while it walks. On the crash planet's sand
-// its feet sink in with a soft crunch instead (l7_sand), but on the pod's steel floor (StepSound says which).
+// foot, a little higher or lower each time, and it has no engine sound at all, walking or at rest (no idle, no cabin
+// loop). On the crash planet's sand its feet sink in with a soft crunch instead (l7_sand), but on the pod's steel floor
+// (StepSound says which).
 public partial class ActorView
 {
     /// <summary>The machine whose feet step audibly (the Locator of a running story; 0 for none). Game.StoryStealth sets it each frame.</summary>

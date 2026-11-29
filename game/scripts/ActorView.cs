@@ -1070,12 +1070,14 @@ public partial class ActorView : Node3D
         if (_engine is not null)
         {
             var moving = _target.DistanceSquaredTo(_lastTarget) > 0.0001f;
-            if (_inHead && moving)
+            // L-7 in a story is heard by its steps alone (ActorView.Steps): neither the cabin's loop nor its legs' idle, which
+            // crackled on without end even at rest (play test 2026-11-29).
+            if (_inHead && (moving || Steps))
             {
                 _inHead = false;
                 Hum = null;
             }
-            if (actor is Machine { Inside: not null, DrivenByPlayer: false } || _constructAt is not null || _inHead)
+            if (actor is Machine { Inside: not null, DrivenByPlayer: false } || _constructAt is not null || _inHead || Steps)
                 _engine.Player.Stop();
             else
                 _engine.Update(moving && !Steps);
