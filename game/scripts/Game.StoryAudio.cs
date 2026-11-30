@@ -26,6 +26,8 @@ public partial class Game
             Suspicion = () => World.HeroOf(Me) is { } mine ? World.StorySuspicionOf(mine.Id) : 0,
             Section = () => World.Story?.Section ?? 1,
             Booting = () => World.Story?.Flags.Contains(Machines.Sim.Story.StoryMarks.Boot) == true,
+            Daylight = () => World.Story?.Flags.Contains(Machines.Sim.Story.StoryMarks.Daylight) == true,
+            Fighting = StoryFight,
             LocatorHealth = () => World.HeroOf(locator) is { MaxHitPoints: > 0 } hero ? (float)hero.HitPoints / hero.MaxHitPoints : 1,
             Shown = () => !Hidden,
             Over = () => World.Story?.Over ?? true,
@@ -34,6 +36,25 @@ public partial class Game
             CountdownLeft = () => World.Story?.Timers.TryGetValue(Machines.Sim.Story.StoryMarks.Countdown, out var ends) == true ? MathF.Max(0, ends - World.Time) : null,
         };
         AddChild(_storyAudio);
+    }
+
+    /// <summary>
+    /// Whether a foe attacks the trio near where the story is heard (act 1's fight music): a living machine with an attack
+    /// order on one of the trio, within <see cref="Act1Score.FightReach"/> of this player's hero.
+    /// </summary>
+    private bool StoryFight()
+    {
+        if (World.Wired is not { } wired || World.HeroOf(Me) is not { } mine)
+            return false;
+        foreach (var machine in World.Machines)
+        {
+            if (machine.IsDead || machine.Order is not Machines.Sim.World.AttackOrder attack || (machine.Position - mine.Position).Length() > Act1Score.FightReach)
+                continue;
+            foreach (var hero in wired.Heroes.Values)
+                if (hero.Hero == attack.Target)
+                    return true;
+        }
+        return false;
     }
 
     // How far the nearest hostile Thresher (Wired's Reaper 4) is from where the story is heard, on the ground; null without one.

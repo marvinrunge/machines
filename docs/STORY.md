@@ -357,7 +357,10 @@ lackiert, mit roten Augen, rot und kalt angeleuchtet. Er bleibt stehen, dreht si
 fährt langsam heran, und das HUD kennt ihn: „Kennung: LÖSCHER. Status: aktiv.“ (nur Text). Schnitt auf Schwarz. Danach
 endet der Akt: Auf Schwarz steht seine Karte, „Akt 1 abgeschlossen“, „Gestrandet“, „Weiter mit Akt 2: auf der Story-Seite
 ‚Weiter‘.“, und „Weiter“ führt zur Story-Seite, von der „Weiter“ Akt 2 beginnt. Der Fortschritt merkt sich Akt 1 als gespielt. Akt 2 („Das Wrack“) beginnt am Pod als erster Basis.
-Noch offen: Stimmen, eigene Musik, ein Hangar-Tutorial, ein eigenes Modell für den Schlepper ohne Ketten, ein eigenes
+Musik (die eigenen Stücke, `Act1Score`): In der Nacht *Dust Circuit*, danach *Desert Machine*, im Wechsel; ab dem Morgen
+*Glitching Dark* v2 und v1; in jedem Kampf (ein Gegner greift das Trio an) *Sovereign Circuit* von vorn, bis zehn Sekunden
+Ruhe sind, dann geht die Nacht- oder Tagmusik weiter, wo sie war.
+Noch offen: Stimmen, ein Hangar-Tutorial, ein eigenes Modell für den Schlepper ohne Ketten, ein eigenes
 Modell oder die schwarz-rote Lackierung für den Löscher, und aus Szene 5 („Die Weite“) die Nebenziele: die Grabkammer im Canyon und die Werkstatt der
 Prototypen im alten Tagebau.
 

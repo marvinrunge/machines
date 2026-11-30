@@ -526,14 +526,18 @@ public sealed record StoryPiece(string Name, double Seconds, double HoldFrom = 0
 }
 
 /// <summary>
-/// Which of the score's lists plays as the background: the stealth's two pieces from the start until the break-in, the
-/// old playlist after it, the armoury's fight piece while its waves run.
+/// Which of the score's lists plays as the background: in the prologue the stealth's two pieces from the start until the
+/// break-in, the old playlist after it, the armoury's fight piece while its waves run; in act 1 (<see cref="Act1Score"/>)
+/// the night's, the day's and the fight's.
 /// </summary>
 public enum StoryList
 {
     Stealth,
     Background,
     Waves,
+    Act1Night,
+    Act1Day,
+    Act1Fight,
 }
 
 /// <summary>What the story's score plays: the background playlist, the loud part (the break-in) or the armoury's boss's piece, the escape's piece, a staged rest of a few seconds, or nothing.</summary>
@@ -727,6 +731,9 @@ public sealed class StoryScore(int checkpoint = 0)
     {
         StoryList.Stealth => Stealth,
         StoryList.Waves => Waves,
+        StoryList.Act1Night => Act1Score.Night,
+        StoryList.Act1Day => Act1Score.Day,
+        StoryList.Act1Fight => Act1Score.Fight,
         _ => Playlist,
     };
 
@@ -925,10 +932,75 @@ public sealed class StoryScore(int checkpoint = 0)
     /// </summary>
     public static (int Track, double At) Start(StoryList list, int checkpoint, (int Track, double At)? remembered)
     {
-        if (checkpoint <= 0)
+        // Act 1's fight piece begins from its start with every fight.
+        if (checkpoint <= 0 || list == StoryList.Act1Fight)
             return (0, 0);
         if (remembered is { } was && was.Track >= 0 && was.Track < Of(list).Length)
             return (was.Track, Math.Max(0, was.At));
         return (list == StoryList.Stealth && checkpoint == 6 ? 1 : 0, 0);
     }
+}
+
+/// <summary>
+/// Act 1's score, the user's own pieces (game/assets/story/music, made from their MP3s as the prologue's were; the README
+/// says how). The night, from the start until the sun is up: Dust Circuit first, then Desert Machine, round again, drawing
+/// back a little while a seeker (the Schlepper) grows suspicious. The day, from the morning on: Glitching Dark v2, then v1,
+/// round again; the night's piece gives way to it over <see cref="DayFade"/>. A fight, a foe attacking the trio near where
+/// the story is heard: Sovereign Circuit v1 from its start over the cut list, until <see cref="CalmAfter"/> without one,
+/// then the list comes back where it was. View only: nothing here touches the sim.
+/// </summary>
+public sealed class Act1Score
+{
+    /// <summary>The night's pieces, in order: Dust Circuit first (the user's choice), then Desert Machine.</summary>
+    public static readonly StoryPiece[] Night =
+    [
+        new("dust_circuit", 238.97),
+        new("desert_machine", 237.62),
+    ];
+
+    /// <summary>The day's pieces, in order.</summary>
+    public static readonly StoryPiece[] Day =
+    [
+        new("glitching_dark_v2", 196.21),
+        new("glitching_dark_v1", 191.54),
+    ];
+
+    /// <summary>The fight's piece, from its start with every fight, round again should the fight outlast it.</summary>
+    public static readonly StoryPiece[] Fight = [new("sovereign_circuit_v1", 192.41)];
+
+    /// <summary>Every piece of act 1's score.</summary>
+    public static IEnumerable<StoryPiece> Pieces => [.. Night, .. Day, .. Fight];
+
+    /// <summary>
+    /// Seconds: a fight's piece comes in over the cut list; the list (or the day's) gives way to the next; a fight is over
+    /// once no foe has attacked for this long; the list comes back after it.
+    /// </summary>
+    public const double FightIn = 1, DayFade = 6, CalmAfter = 10, FightOut = 4;
+
+    /// <summary>How far from this player's hero (metres) a foe attacking one of the trio counts as a fight.</summary>
+    public const float FightReach = 120;
+
+    private double _fightSeen = double.NegativeInfinity;
+
+    /// <summary>
+    /// Four times a second, whether it is day (the morning has come) and whether a foe attacks the trio now, at
+    /// <paramref name="now"/>: the list that should play. A fight's piece holds until <see cref="CalmAfter"/> after the last
+    /// attack.
+    /// </summary>
+    public StoryList Follow(bool day, bool fighting, double now)
+    {
+        if (fighting)
+            _fightSeen = now;
+        if (now - _fightSeen < CalmAfter)
+            return StoryList.Act1Fight;
+        return day ? StoryList.Act1Day : StoryList.Act1Night;
+    }
+
+    /// <summary>The fade (seconds) from one list to the next: quick into a fight, slow out of it and into the day.</summary>
+    public static double Fade(StoryList from, StoryList to) =>
+        to == StoryList.Act1Fight ? FightIn : from == StoryList.Act1Fight ? FightOut : DayFade;
+
+    /// <summary>A list's level (dB): the fight's at its own, the night's and the day's drawing back while uneasy and hunted.</summary>
+    public static float Db(StoryList list, int threat) =>
+        list == StoryList.Act1Fight ? 0 : threat switch { >= 2 => StoryScore.HuntedDb, 1 => StoryScore.UneasyDb, _ => 0 };
 }
