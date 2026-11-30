@@ -145,14 +145,19 @@ public partial class Effects
     /// Dark, smoky air filling a hollow <paramref name="radius"/> metres across, thickest at the bottom: a fog volume
     /// (the remake's light draws fog volumes; without it the hollow stays as lit).
     /// </summary>
+    /// <summary>The gloom's density at its bottom (the camp's clearing takes most of it away, Game.StoryAct1.Camp).</summary>
+    public const float GloomDensity = 0.025f;
+
     private static Node3D Gloom(float radius) => new FogVolume
     {
         Size = new Vector3(radius * 2, 220, radius * 2),
         Shape = RenderingServer.FogVolumeShape.Ellipsoid,
         Material = new FogMaterial
         {
-            Albedo = new Color(0.035f, 0.032f, 0.03f),
-            Density = 0.08f,
+            // Thin and smoke-brown rather than black: the crater reads as hazy shade, its walls and the wreck still seen
+            // (user 2026-12-01: "das dunkel unten am wrack ist zu viel"; it was 0.08 and nearly black).
+            Albedo = new Color(0.16f, 0.13f, 0.11f),
+            Density = GloomDensity,
             HeightFalloff = 0.008f,
             EdgeFade = 0.35f,
         },

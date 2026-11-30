@@ -437,7 +437,8 @@ The survivors' camp (`Game.StoryAct1.Camp.cs`, the view's alone) stands on the c
 field and grows with the goals done (`Act1.CampStage`, 0 to 3 from the run's flags, so every peer shows the same): work
 lights on poles, a generator and crates at first; a working SMELTER_1 with its furnace's glow; a MINE_1 and more lights; four
 watch towers (a scaffold with a Missile Emplacement 2 turret and a sweeping searchlight). The crater's gloom (`fx_gloom`, a
-dense FogVolume) would swallow it, so each light has an unfogged glow dot that keeps a few pixels far off (read from the
+FogVolume of smoke-brown haze, `Effects.GloomDensity` 0.025 at its bottom, thinned from a near-black 0.08 so the walls and
+the wreck still show) dims it, so each light has an unfogged glow dot that keeps a few pixels far off (read from the
 rim and the way's top), lights the smoke round it (`LightVolumetricFogEnergy`), and a FogVolume of negative density over
 the camp thins the gloom there, so its buildings show from close by.
 The finale (`Act1.Finale.cs`, scene 7 "Der Kraterrand"): with all three goals done the beat `finale` says L-7's

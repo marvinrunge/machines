@@ -342,7 +342,7 @@ Trefferpunkten und drei Vierteln des Tempos, eine leichte Halterung rechts. Kein
 **Das Lager am Wrack** wächst mit den Zielen: Auf dem Kraterboden nordöstlich des Heckfelds stehen anfangs nur ein paar
 Arbeitslampen, ein Generator und Kisten mit dem, was die Überlebenden aus dem Heck geholt haben; mit dem ersten erledigten
 Ziel kommt eine Schmelze dazu, deren Ofen glüht, mit dem zweiten eine Mine und mehr Licht, mit dem dritten vier Wachtürme,
-deren Suchscheinwerfer durch den Rauch streichen. Der Krater liegt dunkel im Rauch, darum leuchtet jedes Licht so, dass man
+deren Suchscheinwerfer durch den Rauch streichen. Der Krater liegt im Dunst seines Rauchs (dünn genug, dass Wände und Wrack zu sehen bleiben), darum leuchtet jedes Licht so, dass man
 es vom Rand und von oben am Weg sieht. Das Lager gehört nur dem Bild (aus den erledigten Zielen, bei allen Spielern gleich);
 betreten kann es niemand.
 **Das Finale, Szene 7:** Sind alle drei Ziele erledigt, denkt L-7: „Die Wiederherstellung wird schneller. Ich will das

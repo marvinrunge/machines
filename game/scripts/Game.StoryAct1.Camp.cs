@@ -87,7 +87,7 @@ public partial class Game
             Position = ActorView.World(CampMiddle) + Vector3.Up * 20,
             Size = new Vector3(240, 90, 240),
             Shape = RenderingServer.FogVolumeShape.Ellipsoid,
-            Material = new FogMaterial { Density = -0.065f, EdgeFade = 0.5f },
+            Material = new FogMaterial { Density = -0.8f * Effects.GloomDensity, EdgeFade = 0.5f },
         });
         foreach (var piece in CampPieces)
         {
