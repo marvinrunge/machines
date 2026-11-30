@@ -893,7 +893,7 @@ public sealed partial class ClassicAssets
                 _ => null,
             } : null;
             var material = effect ?? (maps is { } meshyMaps
-                ? MeshyMaterial(meshyMaps, part.TryGetProperty("emissionEnergy", out var energy) ? energy.GetSingle() : 1)
+                ? MeshyMaterial(meshyMaps, part.TryGetProperty("emissionEnergy", out var energy) ? energy.GetSingle() : 1, occluded)
                 : MaterialFor(part.GetProperty("texture").GetString() ?? "", diffuse, race, emissive, vertexColours, occluded, roughness));
 
             // The triangles drawn from both sides first, then those lying back to back on another, from the front alone.
@@ -1012,23 +1012,26 @@ public sealed partial class ClassicAssets
     /// green, metal in blue), all in classic/ under the paths the part names. The remade effect models may bring an
     /// emission map too, glowing <paramref name="emissionEnergy"/> times as bright.
     /// </summary>
-    private Material MeshyMaterial(JsonElement maps, float emissionEnergy = 1)
+    private Material MeshyMaterial(JsonElement maps, float emissionEnergy = 1, bool occluded = false)
     {
         string? MapPath(string key) => maps.TryGetProperty(key, out var p) && _modelFolder is not null
             ? Path.Combine(_modelFolder, "..", p.GetString() ?? "")
             : null;
         var albedo = MapPath("albedo") ?? "";
-        return Cached(_materials, "meshy|" + albedo, () => MakeMeshyMaterial(albedo, MapPath, emissionEnergy));
+        return Cached(_materials, (occluded ? "meshy-ao|" : "meshy|") + albedo, () => MakeMeshyMaterial(albedo, MapPath, emissionEnergy, occluded));
     }
 
     /// <summary>The Meshy and built models' roughness map is read this many times as rough (capped at 1), their reflection this strong (Godot's 0.5 by default).</summary>
     private const float MeshyRoughness = 1.7f, MeshySpecular = 0.3f;
 
-    private Material MakeMeshyMaterial(string albedo, Func<string, string?> mapPath, float emissionEnergy)
+    private Material MakeMeshyMaterial(string albedo, Func<string, string?> mapPath, float emissionEnergy, bool occluded)
     {
         var material = new StandardMaterial3D
         {
             AlbedoTexture = LoadPng(albedo, Image.CompressSource.Srgb),
+            // The occlusion baked into the vertices (tools/blender/bake_ao.py, the HD machines' maps bring none) darkens
+            // the colour, as the upgraded models' does.
+            VertexColorUseAsAlbedo = occluded,
             TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic,
             CullMode = BaseMaterial3D.CullModeEnum.Disabled,
         };
