@@ -261,7 +261,7 @@ public sealed partial class ClassicAssets
     /// modelle"); the Original look keeps the original's there.
     /// </summary>
     private bool StoryGrunt(string id) =>
-        GraphicsSettings.Story && Models != ModelLook.Original && id.Contains("_GRUNT_", StringComparison.Ordinal);
+        StoryHd && GraphicsSettings.Story && Models != ModelLook.Original && id.Contains("_GRUNT_", StringComparison.Ordinal);
 
     /// <summary>The HD models, or MACHINES_MODEL_SET=meshy with the overhauled ones (to compare from the command line).</summary>
     private bool MeshySet => Models == ModelLook.Hd
@@ -272,7 +272,10 @@ public sealed partial class ClassicAssets
     /// the player sees it (assets made for one look, the model viewer's or the setup page's, keep it). They are shown even
     /// where the HD look is not offered (<see cref="GraphicsSettings.HdModels"/>).
     /// </summary>
-    private bool StoryBuilt => _models is null && GraphicsSettings.Story;
+    private bool StoryBuilt => StoryHd && _models is null && GraphicsSettings.Story;
+
+    /// <summary>MACHINES_STORY_HD=0 leaves the story's HD machines out (<see cref="StoryBuilt"/>, <see cref="StoryGrunt"/>), to compare.</summary>
+    private static bool StoryHd => System.Environment.GetEnvironmentVariable("MACHINES_STORY_HD") != "0";
 
     /// <summary>
     /// The overhauled and HD models show the upgraded models and their bare metal; MACHINES_MODEL_UPGRADE=0 shows the
@@ -1018,6 +1021,9 @@ public sealed partial class ClassicAssets
         return Cached(_materials, "meshy|" + albedo, () => MakeMeshyMaterial(albedo, MapPath, emissionEnergy));
     }
 
+    /// <summary>The Meshy and built models' roughness map is read this many times as rough (capped at 1), their reflection this strong (Godot's 0.5 by default).</summary>
+    private const float MeshyRoughness = 1.7f, MeshySpecular = 0.3f;
+
     private Material MakeMeshyMaterial(string albedo, Func<string, string?> mapPath, float emissionEnergy)
     {
         var material = new StandardMaterial3D
@@ -1036,7 +1042,11 @@ public sealed partial class ClassicAssets
         {
             material.RoughnessTexture = orm;
             material.RoughnessTextureChannel = BaseMaterial3D.TextureChannel.Green;
-            material.Roughness = 1;
+            // Their maps bring no occlusion (its channel is white), so a glossy coat would mirror the bright sky even in
+            // shade and under the hull, and the machine would seem to glow (user 2026-12-01, the HD Grunts): rougher than
+            // the map says (its 0.35 reads as 0.6) and a weaker reflection.
+            material.Roughness = MeshyRoughness;
+            material.MetallicSpecular = MeshySpecular;
             material.MetallicTexture = orm;
             material.MetallicTextureChannel = BaseMaterial3D.TextureChannel.Blue;
             material.Metallic = 1;
