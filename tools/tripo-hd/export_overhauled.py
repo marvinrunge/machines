@@ -44,9 +44,10 @@ out_node = next(n for n in tree.nodes if n.type == "OUTPUT_MATERIAL")
 old_uv = tree.nodes.new("ShaderNodeUVMap"); old_uv.uv_map = "original"
 textures = {}
 objects = []
+picks = {}  # per object: which texture each corner shows (index into textures)
 for name in names:
     i = next(k for k, n in enumerate(nodes) if n["name"] == name)
-    verts, faces, uvs, normals, mats, tints = [], [], [], [], [], []
+    verts, faces, uvs, normals, mats, tints, which = [], [], [], [], [], [], []
     for part in nodes[i]["parts"]:
         tex = part.get("maps", {}).get("albedo") or part["texture"]
         if not tex or re.search(skip, tex):
@@ -78,6 +79,7 @@ for name in names:
                 uvs.append((uv[2 * k], 1 - uv[2 * k + 1]))
                 normals.append((turn @ Vector(nrm[3 * k:3 * k + 3])).normalized())
                 tints.append(tint)
+                which.append(list(textures).index(tex))
             mats.append(tex)
     if not faces:
         continue
@@ -95,13 +97,26 @@ for name in names:
     obj.data.materials.append(material)
     obj["texture"] = mats[0]
     objects.append(obj)
+    picks[obj.name] = which
     print(f"{name}: {len(faces)} triangles")
+# Several textures (a leg's plating, joints and toe): each corner picks its own through a 0/1 attribute per texture.
+picked = list(textures.values())[0].outputs["Color"]
+for k, node in enumerate(list(textures.values())[1:], 1):
+    for obj in objects:
+        layer = obj.data.color_attributes.new(f"use{k}", "FLOAT_COLOR", "CORNER")
+        for loop, t in zip(obj.data.loops, picks[obj.name]):
+            layer.data[loop.index].color = (1, 1, 1, 1) if t == k else (0, 0, 0, 1)
+    use = tree.nodes.new("ShaderNodeVertexColor"); use.layer_name = f"use{k}"
+    mix = tree.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"
+    tree.links.new(use.outputs["Color"], mix.inputs["Factor"])
+    tree.links.new(picked, mix.inputs["A"])
+    tree.links.new(node.outputs["Color"], mix.inputs["B"])
+    picked = mix.outputs["Result"]
 if len(textures) > 1:
-    print("several textures:", list(textures), "- only the first is baked")
-first = next(iter(textures.values()))
+    print("textures:", list(textures))
 tint = tree.nodes.new("ShaderNodeMix"); tint.data_type = "RGBA"; tint.blend_type = "MULTIPLY"
 tint.inputs["Factor"].default_value = 1.0
-tree.links.new(first.outputs["Color"], tint.inputs["A"])
+tree.links.new(picked, tint.inputs["A"])
 tint_attr = tree.nodes.new("ShaderNodeVertexColor"); tint_attr.layer_name = "tint"
 tree.links.new(tint_attr.outputs["Color"], tint.inputs["B"])
 tree.links.new(tint.outputs["Result"], emit.inputs["Color"])
@@ -151,7 +166,8 @@ bsdf.inputs["Metallic"].default_value = 0.3
 bsdf.inputs["Roughness"].default_value = 0.7
 for obj in objects:
     obj.data.uv_layers.remove(obj.data.uv_layers["original"])
-    obj.data.color_attributes.remove(obj.data.color_attributes["tint"])  # glTF viewers would tint the baked picture again
+    for layer in [c.name for c in obj.data.color_attributes]:  # glTF viewers would tint the baked picture again
+        obj.data.color_attributes.remove(obj.data.color_attributes[layer])
 os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", use_selection=True, export_yup=True)

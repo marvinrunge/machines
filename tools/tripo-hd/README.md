@@ -21,6 +21,16 @@ unwrap and the old texture baked on (each part tinted by its diffuse colour, as 
 `compose_overhauled.py` lays Tripo's meshes back onto ours (turn search and Procrustes), keeps its UVs and maps per node
 and swaps the emblem plate. Tracks: `belt_overhauled.py` puts the HD tread belts on the old outline, optionally with
 rounded bends. `take_nodes.py` copies nodes between exports of the same rig (one loadout's hull onto another).
+Pieces that stand apart in the original (the Geo Locator's leg segments) are first grown into each other with
+`grow_parts.py` (about their pivot, or a foot about its tip so it stays on the ground) into `classic/built`, and
+exported from there; parts with several textures are baked each with its own.
+
+**A walker's new legs (Meshy).** `tools/meshy/meshy_multi.py` makes one textured mesh from up to four views (Meshy
+Multi-Image to 3D, front view first, a triangle count of your own). The hull goes through `tools/blender/meshy_rig.py`
+as usual. One leg is enough: `fit_legs.py` fits it onto a reference leg of the old rig (similarity ICP over turns),
+cuts it into thigh, shin and toe and lays each piece on every leg, all sharing one texture. `leg_mounts.py` then
+gives the hull a drum the thighs plug into, with a ball on each pivot and a neck into each thigh, so no leg hangs
+loose however it swings; it paints from plain patches of the textures already there.
 
 **A new weapon.** `sheet_glb.py` renders a 2x2 sheet of a GLB → Gemini redesigns it → the cells into Tripo →
 `fit_weapon.py` puts the model on the mount: rear end, inner flank and height of the original weapon, its length times

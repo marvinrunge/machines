@@ -42,7 +42,7 @@ done when every file on it is built.
 | [ ] | Lab Tech 2 | `TECHNICIAN_2_LAB_TECH` | | |
 | [ ] | Tech Boy 3 | `TECHNICIAN_3_TECH_BOY` | | |
 | [ ] | Brain Box 5 | `TECHNICIAN_5_BRAIN_BOX` | | |
-| [ ] | Geo locator 1 | `GEO_LOCATOR_1` | | |
+| [x] | Geo locator 1 | `GEO_LOCATOR_1` | | Meshy 2026-11-30 (`tools/meshy/meshy_multi.py`, `tools/tripo-hd`): a new hull from a Gemini sheet (Multi-Image to 3D, 3000 triangles) on the old rig, the HD legs, plugged into a drum with a ball on each pivot (leg_mounts.py) |
 | [ ] | Geo locator 2 | `GEO_LOCATOR_2` | | |
 | [ ] | Geo locator 3 | `GEO_LOCATOR_3` | | |
 | [ ] | Spy locator 3 | `SPY_LOCATOR_3` | | |
