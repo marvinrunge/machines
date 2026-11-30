@@ -6076,14 +6076,23 @@ msgstr "Bob zusammensetzen"
 msgid "Get out of the pod"
 msgstr "Raus aus dem Pod"
 
-msgid "Find the power cells in the debris (0/3)"
-msgstr "Energiezellen in den Trümmern finden (0/3)"
+msgid "Find the power cells in the debris (0/6)"
+msgstr "Energiezellen in den Trümmern finden (0/6)"
 
-msgid "Find the power cells in the debris (1/3)"
-msgstr "Energiezellen in den Trümmern finden (1/3)"
+msgid "Find the power cells in the debris (1/6)"
+msgstr "Energiezellen in den Trümmern finden (1/6)"
 
-msgid "Find the power cells in the debris (2/3)"
-msgstr "Energiezellen in den Trümmern finden (2/3)"
+msgid "Find the power cells in the debris (2/6)"
+msgstr "Energiezellen in den Trümmern finden (2/6)"
+
+msgid "Find the power cells in the debris (3/6)"
+msgstr "Energiezellen in den Trümmern finden (3/6)"
+
+msgid "Find the power cells in the debris (4/6)"
+msgstr "Energiezellen in den Trümmern finden (4/6)"
+
+msgid "Find the power cells in the debris (5/6)"
+msgstr "Energiezellen in den Trümmern finden (5/6)"
 
 msgid "Put the cells into the pod"
 msgstr "Die Zellen in den Pod einsetzen"
@@ -6219,6 +6228,9 @@ msgstr "Funknetz der Überlebenden. Verkehr: Wachpläne, Bergelisten, das Heck."
 
 msgid "Their radio gives them away. My tracker shows where their scavengers drive now."
 msgstr "Ihr Funk verrät sie. Ich sehe jetzt auf dem Melder, wo ihre Plünderer fahren."
+
+msgid "The sun is coming up. The storm has died down."
+msgstr "Die Sonne kommt. Der Sturm hat sich gelegt."
 
 msgid "Jammed: sand in the Bolter"
 msgstr "Ladehemmung: Sand im Bolter"

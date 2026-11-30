@@ -535,8 +535,8 @@ public partial class Game : Node3D
             AddChild(Artefacts(_artefactSection = artefacts));
         AddLighting();
         // The weather follows what the camera looks at (or the camera, driving), and its own time is the match's.
-        // Act 1's first night blows a sandstorm while its director keeps the flag up.
-        Weather.Asked = () => World.Story?.Flags.Contains(Machines.Sim.Story.Act1.Storm) == true ? 0.7f : null;
+        // Act 1's first night blows a sandstorm while its director keeps the flag up, dying down as the dawn runs on.
+        Weather.Asked = () => World.Story?.Flags.Contains(Machines.Sim.Story.Act1.Storm) == true ? 0.7f * Machines.Sim.Story.Act1.StormLeft(World) : null;
         if (Weather.Create(request.Planet, _seed, () => World.Time, () => _driven is not null ? _firstPersonCamera.GlobalPosition : _rig.GlobalPosition,
                 () => _driven is not null ? 30 : _rig.Distance) is { } weather)
             AddChild(weather);

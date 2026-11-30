@@ -1052,6 +1052,12 @@
    "en": "Count the jets, then run."
   },
   {
+   "id": "A1_L7_DAWN",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The sun is coming up. The storm has died down."
+  },
+  {
    "id": "A1_HUD_FRAGMENT",
    "speaker": "hud",
    "channel": "thought",

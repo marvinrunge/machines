@@ -5,83 +5,19 @@ using NVector2 = System.Numerics.Vector2;
 
 namespace Machines.Game;
 
-// Act 1's day (Machines.Sim.Story.Act1, scene 4 on): the night's end, a black with its caption in which the morning comes;
-// and the graveyard, a pale plain of machines centuries older than the crash: the relics the map sets there (old pods,
+// Act 1's day (Machines.Sim.Story.Act1, scene 4 on): the night's end, the dawn running on without a cut (its cues only
+// noted here; the sky follows the held hour, the storm Act1.StormLeft); and the graveyard, a pale plain of machines centuries older than the crash: the relics the map sets there (old pods,
 // leaning as Props.Lean has them; old machines, relic@<kind>, shown here by their models: the Machines demo's prototypes
 // and some of the original's), the four old Grunt wrecks to strip (the Bolters lying by two of them until taken) and the old Locator, its casing empty, whose data
 // fragment blinks faintly red until it is read. Everything old is dulled and dusted (Weathered).
 public partial class Game
 {
-    // The black the night ends in, its caption, and when it began and when the morning came in it (the run's seconds).
-    private ColorRect? _act1Dawn;
-    private Label? _act1DawnCaption;
-    private double _act1DawnAt = -1, _act1MorningAt = -1;
-
-    /// <summary>The night's end: seconds to black; how long the black holds with its caption once the morning came; seconds to lift.</summary>
-    private const double DawnFade = 1.5, MorningHold = 2.6, MorningLift = 2.2;
-
     // The graveyard's finds, by their spot's name: the wrecks and the old Locator; the Bolters lying by their wrecks; the
     // old Locator's blinking light while its fragment is unread.
     private readonly Dictionary<string, Node3D> _graveFinds = [];
     private readonly Dictionary<string, Node3D> _graveGuns = [];
     private OmniLight3D? _graveBlink;
     private bool _graveBuilt;
-
-    /// <summary>The cue "dawn": the view fades to black over the trio fitted out; the hangar's screen, if open, goes.</summary>
-    private void Act1Dawn()
-    {
-        if (StoryHangarOpen)
-            CloseHangar();
-        _act1DawnAt = _runTime;
-        _act1MorningAt = -1;
-        if (_act1Dawn is not null)
-            return;
-        var layer = new CanvasLayer { Layer = 8, Name = "Act1DawnLayer" };
-        _act1Dawn = new ColorRect { Color = new Color(0, 0, 0, 0), MouseFilter = Control.MouseFilterEnum.Ignore, Name = "Act1Dawn" };
-        _act1Dawn.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        layer.AddChild(_act1Dawn);
-        _act1DawnCaption = MenuTheme.Label(Lang.T("Morning").ToUpperInvariant(), 64, MenuTheme.Bright, HorizontalAlignment.Center);
-        _act1DawnCaption.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        _act1DawnCaption.VerticalAlignment = VerticalAlignment.Center;
-        _act1DawnCaption.Modulate = new Color(1, 1, 1, 0);
-        _act1DawnCaption.MouseFilter = Control.MouseFilterEnum.Ignore;
-        layer.AddChild(_act1DawnCaption);
-        AddChild(layer);
-    }
-
-    /// <summary>The cue "morning": in the black the night is over (the sim has set the day); its caption comes, then the black lifts.</summary>
-    private void Act1Morning()
-    {
-        if (_act1Dawn is null)
-        {
-            Act1Dawn();
-            _act1DawnAt = _runTime - DawnFade;
-        }
-        _act1MorningAt = _runTime;
-        GD.Print($"act 1: the morning at {_runTime:0.0}");
-    }
-
-    private void FollowAct1Dawn()
-    {
-        if (_act1Dawn is not { } black || _act1DawnCaption is not { } caption)
-            return;
-        if (_act1MorningAt < 0)
-        {
-            black.Color = new Color(0, 0, 0, (float)Mathf.Clamp((_runTime - _act1DawnAt) / DawnFade, 0, 1));
-            return;
-        }
-        var since = _runTime - _act1MorningAt;
-        if (since >= MorningHold + MorningLift)
-        {
-            black.GetParent().QueueFree();
-            (_act1Dawn, _act1DawnCaption) = (null, null);
-            return;
-        }
-        black.Color = new Color(0, 0, 0, since < MorningHold ? 1 : 1 - (float)((since - MorningHold) / MorningLift));
-        // The caption comes up out of the black and goes before it lifts.
-        var shown = since < 0.7 ? since / 0.7 : since < MorningHold - 0.4 ? 1 : 1 - (since - (MorningHold - 0.4)) / 0.8;
-        caption.Modulate = new Color(1, 1, 1, (float)Mathf.Clamp(shown, 0, 1));
-    }
 
     // ---- the graveyard --------------------------------------------------------------------------------------------
 
@@ -279,11 +215,12 @@ public partial class Game
     {
         switch (words)
         {
+            // The night's end has no cut any more: the sky, the storm and the Schlepper follow the dawn (Act1.Dawn) as it runs.
             case ["dawn"]:
-                Act1Dawn();
+                GD.Print($"act 1: the dawn begins at {_runTime:0.0}");
                 return true;
             case ["morning"]:
-                Act1Morning();
+                GD.Print($"act 1: the morning at {_runTime:0.0}");
                 return true;
             case ["spot", var name] when Act1.IsGraveSpot(name):
                 // Torn loose, or the old Locator's casing opened: sparks where the find was.

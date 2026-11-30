@@ -63,7 +63,6 @@ public partial class Game
             UseSpecial();
         }
         FollowAct1Landing(story);
-        FollowAct1Dawn();
         FollowAct1Graveyard(story);
         FollowAct1Wreck(story);
         FollowAct1Camp(story);

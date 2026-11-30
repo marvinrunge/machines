@@ -365,11 +365,13 @@ bench, a Grunt fitted out with Grunt 2 (`both`: Ike, then Bob, then Done, and se
 `act 1 hangar: ...` lines; from checkpoint 3 `bolter` puts an old Bolter on Ike and `old` puts Bob on the old Grunt with
 one and closes the hangar four seconds later, given the finds by `MACHINES_STORY_SALVAGE=<find>,...` (a chapter after the prologue starts with these as if the save
 had kept them, e.g. `weapon:BOLTER@grave_bolter_a,chassis:grunt_proto@grave_chassis_a`).
-Scene 4: both Grunts above Grunt 1, five seconds later the beat `dawn` (the view fades to black and closes the hangar's
-screen) and two later `morning` (its caption in the black, `Game.StoryAct1.Day.cs`): checkpoint 3. The sim holds the hour
-at `Act1.Morning` (the sun 6 degrees up), clears the storm and stealth flags, takes the Schlepper off the map without a
-trace (`GameWorld.WithdrawForStory`) and sets the trio before the pod's door (`Act1.MorningSpawns`); `SetUp` for
-checkpoint 3 builds the same, with the hangar's console open and both Grunts on the pod's Grunt 2. The open middle's three
+Scene 4: both Grunts above Grunt 1, five seconds later the beat `dawn`, with no cut: the flag `dawning` set, the beat
+`dawning` moves the held hour from `Act1.Midnight` to `Act1.Morning` over `Act1.DawnSeconds` (210 s, every quarter of a
+second), the storm flag goes at `Act1.StormEnds` and the view's storm dies down before it (`Act1.StormLeft`, Weather.Asked),
+and the Schlepper is sent off blind (`Withdraw` to `Act1.SchlepperOff`) and taken off the map once 220 m from all the trio
+or 90 s after the morning (`schlepper_off`). At `Act1.Sunrise` (the sun at the horizon) the beat `morning`: the stealth
+flag goes, daylight comes, L-7 says `A1_L7_DAWN`, checkpoint 3; nobody is moved. `SetUp` for checkpoint 3 holds the hour
+at `Act1.Morning` and sets the trio before the pod's door (`Act1.MorningSpawns`), with the hangar's console open and both Grunts on the pod's Grunt 2. The open middle's three
 goals stand at once (`Act1.Goals`: graveyard, radio mast, wreck, each with its done flag `graveyard_done`, `mast_done`,
 `wreck_done`); the objective "Explore: ... (n/3)" has no place of its own but goals (`StoryMarks.SetGoals`/`Goals`, flags
 `goal:<n>:<name>@<place>` cleared with the objective), which the HUD marks each by name in the view and as gold notches on

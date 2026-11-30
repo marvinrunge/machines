@@ -93,12 +93,15 @@ public static partial class Act1
         (Pod + new Vector2(7, 6), -150),
     ];
 
-    /// <summary>The three power cells in the debris (StoryField spots), and their names.</summary>
+    /// <summary>The six power cells in the debris (StoryField spots), and their names: round the pod, some by the Schlepper's round.</summary>
     public static readonly IReadOnlyList<(string Name, Vector2 At)> Cells =
     [
         ("cell_a", new(705, 2425)),
         ("cell_b", new(512, 2392)),
         ("cell_c", new(772, 2548)),
+        ("cell_d", new(440, 2470)),
+        ("cell_e", new(560, 2650)),
+        ("cell_f", new(650, 2330)),
     ];
 
     /// <summary>The pod's power bay at its back, where the cells go in, and its spot's name.</summary>
@@ -174,11 +177,24 @@ public static partial class Act1
     /// <summary>Both Grunts are fitted out (each on a chassis above Grunt 1).</summary>
     public const string Fitted = "fitted_out";
 
-    /// <summary>How long after the Grunts are fitted out the night ends (the beat <c>dawn</c>: the view fades to black).</summary>
+    /// <summary>How long after the Grunts are fitted out the dawn begins (the beat <c>dawn</c>).</summary>
     public const float FittedSeconds = 5;
 
-    /// <summary>How long the black takes before the morning comes in it (the beat <c>morning</c>, the checkpoint).</summary>
-    public const float DawnSeconds = 2;
+    /// <summary>
+    /// How long the dawn takes, seconds: the held hour runs on from <see cref="Midnight"/> to <see cref="Morning"/> in a
+    /// time-lapse (machines do not sleep; play test 2026-11-30: the sunrise may well take longer). The sun is at the
+    /// horizon two thirds of the way (<see cref="Sunrise"/>): then the morning comes (the beat <c>morning</c>).
+    /// </summary>
+    public const float DawnSeconds = 210;
+
+    /// <summary>The dawn is running (the held hour moving on, <see cref="DawnSeconds"/>); cleared once it is the morning's hour.</summary>
+    public const string Dawning = "dawning";
+
+    /// <summary>Where the Schlepper drags himself off to at dawn, towards the crater, blind; he is gone once far from the trio.</summary>
+    public const string SchlepperOff = "1450,2050";
+
+    /// <summary>How far from all the trio the Schlepper is taken off the map as he drags himself away, metres.</summary>
+    public const float SchlepperGone = 220;
 
     // ---- the morning and the open middle ------------------------------------------------------------------------
 
@@ -187,6 +203,15 @@ public static partial class Act1
     /// 2400 s rises from -12 to 50 degrees over its first half, starting at 1781 of it: 348 s into it), in game seconds.
     /// </summary>
     public const float Morning = 2400 + 348 - 1781;
+
+    /// <summary>The hour the sun stands at the horizon on the first morning (from 12 degrees under it to 6 over: two thirds of the way).</summary>
+    public const float Sunrise = Midnight + (Morning - Midnight) * 2 / 3;
+
+    /// <summary>The hour the dawn's storm has died down by (half the way from midnight to the morning).</summary>
+    public const float StormEnds = Midnight + (Morning - Midnight) / 2;
+
+    /// <summary>How much of the night's storm is left at the hour the sky shows: whole at midnight, none from <see cref="StormEnds"/>.</summary>
+    public static float StormLeft(GameWorld world) => Math.Clamp(1 - (world.SkyTime - Midnight) / (StormEnds - Midnight), 0, 1);
 
     /// <summary>Where the trio stands in the morning, before the pod's door, looking towards the graveyard (checkpoint 3).</summary>
     public static readonly IReadOnlyList<(Vector2 At, float Angle)> MorningSpawns =
@@ -291,6 +316,8 @@ public static partial class Act1
         /// The mast hacked: the survivors' net and its traffic; the core's restore with its bar (the HUD's own, as the
         /// prologue's decryption); what L-7 makes of it; Bob's question.
         /// </summary>
+        public const string Dawn = "A1_L7_DAWN";
+
         public const string MastNet = "A1_HUD_MAST_NET", Restore = "A1_HUD_RESTORE", Backup = "A1_L7_BACKUP", BobMast = "A1_BOB_MAST";
 
         /// <summary>The mast hacked, L-7 on what the net gives away: the roamers on its tracker from now on.</summary>
@@ -366,12 +393,11 @@ public static partial class Act1
             new CellsObjective(),
             new Cue("schlepper"),
         ], ["dark"]),
-        new("cell_1", 1, new CellsTaken(1), [new CellsObjective()], ["night"]),
-        new("cell_2", 1, new CellsTaken(2), [new CellsObjective()], ["cell_1"]),
-        new("cells", 1, new CellsTaken(3), [
+        .. Enumerable.Range(1, Cells.Count - 1).Select(i => new StoryBeat($"cell_{i}", 1, new CellsTaken(i), [new CellsObjective()], [i == 1 ? "night" : $"cell_{i - 1}"])),
+        new("cells", 1, new CellsTaken(Cells.Count), [
             new Objective("Put the cells into the pod", At(PowerBay)),
             new Spot(PowerSpot, PowerBay, 3),
-        ], ["cell_2"]),
+        ], [$"cell_{Cells.Count - 1}"]),
         new("power", 1, new Flagged(StoryMarks.Done(PowerSpot)), [new Flag(PodPower), new Cue("pod power"), new Checkpoint(2)], ["cells"]),
 
         // Scene 3, "Strom": once the door has shut and opened again (or from its checkpoint at once), the hangar's console.
@@ -388,11 +414,14 @@ public static partial class Act1
         ], ["hangar"], Repeat: true),
         new("fitted", 2, new GruntsFitted(), [new Flag(Fitted), new Objective(null), new Cue("fitted")], ["hangar"]),
 
-        // Scene 4, the morning: the view fades to black (the cue "dawn"), and in the black the night ends (the cue
-        // "morning", its caption): checkpoint 3.
-        new("dawn", 2, new Since("fitted", FittedSeconds), [new Cue("dawn")], ["fitted"]),
-        new("morning", 2, new Since("dawn", DawnSeconds), [new Run("the morning", (world, run, _) => TheMorning(world, run)),
+        // Scene 4, the morning, without a cut: the held hour runs on to the morning (the dawn), the storm dies down, the
+        // Schlepper drags himself off blind; with the sun at the horizon it is day (L-7 says so): checkpoint 3.
+        new("dawn", 2, new Since("fitted", FittedSeconds), [new Flag(Dawning), new Cue("dawn"), new Withdraw(SchlepperRole, SchlepperOff)], ["fitted"]),
+        new("dawning", 2, new Flagged(Dawning), [new Run("the dawn", (world, run, director) => Dawn(world, run, director))], ["dawn"], Repeat: true, Every: 0.25f),
+        new("morning", 2, new Sunup(), [new Run("the morning", (world, run, _) => Daylight(world, run)), new Say(Lines.Dawn, StoryAudience.Inner, 0),
             new Cue("morning"), new Checkpoint(3)], ["dawn"]),
+        new("schlepper_off", 2, new Always(), [new Run("the Schlepper gone", (world, run, director) => SchlepperAway(world, run, director))], ["dawn"],
+            Repeat: true, Every: 1),
 
         // The open middle: the three goals at once, the count and the marks kept up as they are done and as the trio goes.
         new("explore", Open, new Always(), [new Run("the graveyard's spots", (_, run, _) => GraveSpots(run)), new GoalsObjective()], ["morning"]),
@@ -461,14 +490,42 @@ public static partial class Act1
         run.Director.SkipTo(checkpoint);
     }
 
-    /// <summary>The night ends (the beat <c>morning</c>, in the black): the day, the Schlepper gone, the trio before the pod's door.</summary>
-    private static void TheMorning(GameWorld world, StoryRun run)
+    /// <summary>
+    /// The dawn, a step of it: the held hour moved on as far as the time since the beat <c>dawn</c> brings it (a straight
+    /// line from midnight to the morning over <see cref="DawnSeconds"/>); the storm gone once it has died down; at the
+    /// morning's hour the dawn is over.
+    /// </summary>
+    private static void Dawn(GameWorld world, StoryRun run, StoryDirector director)
     {
-        Day(world, run);
-        // He drags himself off with the dark (into the wreck's stern, where act 2 finds him again): gone without a trace.
-        foreach (var schlepper in run.Director.Of(world, SchlepperRole).ToList())
-            world.WithdrawForStory(schlepper.Id);
-        OutOfThePod(world, run);
+        if (!director.Fired.TryGetValue("dawn", out var began))
+            return;
+        var share = Math.Clamp((world.Time - began) / DawnSeconds, 0, 1);
+        world.HeldHour = Midnight + (Morning - Midnight) * share;
+        if (world.HeldHour >= StormEnds)
+            run.Flags.Remove(Storm);
+        if (share >= 1)
+            run.Flags.Remove(Dawning);
+    }
+
+    /// <summary>
+    /// The Schlepper on his way off (into the wreck's stern, where act 2 finds him again): taken off the map once far from
+    /// all the trio, or a minute and a half after the morning wherever he is.
+    /// </summary>
+    private static void SchlepperAway(GameWorld world, StoryRun run, StoryDirector director)
+    {
+        var late = director.Fired.TryGetValue("morning", out var morning) && world.Time - morning >= 90;
+        foreach (var schlepper in director.Of(world, SchlepperRole).ToList())
+        {
+            var far = run.Seats.Select(world.HeroOf).OfType<Machine>().All(h => Vector2.Distance(h.Position, schlepper.Position) >= SchlepperGone);
+            if (far || late)
+                world.WithdrawForStory(schlepper.Id);
+        }
+    }
+
+    /// <summary>The sun at the horizon on the first morning, the dawn running (<see cref="Sunrise"/>).</summary>
+    public sealed record Sunup : StoryTrigger
+    {
+        internal override bool Holds(GameWorld world, StoryRun run, StoryDirector director) => world.SkyTime >= Sunrise;
     }
 
     /// <summary>The trio set down before the pod's door, looking towards the graveyard (<see cref="MorningSpawns"/>).</summary>
@@ -485,10 +542,16 @@ public static partial class Act1
     private static void Day(GameWorld world, StoryRun run)
     {
         world.HeldHour = Morning;
+        run.Flags.Remove(Storm);
+        Daylight(world, run);
+    }
+
+    /// <summary>It is day (the sun up, at a checkpoint or at the dawn's sunrise): the sneaking over; the trio's lamps off.</summary>
+    private static void Daylight(GameWorld world, StoryRun run)
+    {
         // By day the ship's machines on open ground see the trio as far as their scanners reach (the roamers, Act1.Roamers).
         run.Flags.Add(StoryMarks.Daylight);
         run.Flags.Remove(StoryMarks.Stealth);
-        run.Flags.Remove(Storm);
         foreach (var seat in run.Seats)
         {
             if (world.HeroOf(seat) is { } hero)

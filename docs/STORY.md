@@ -247,8 +247,8 @@ seiner Richtung heran und schlägt auf dem Platz ein, wo er danach steht; Stille
 und aus dem Schwarz wacht die Truppe im Pod auf. Mitternacht mit Mondlicht steht still (`GameWorld.HeldHour`), dazu Sandsturm. Bob liegt
 zerbrochen im Pod, der Locator setzt ihn zusammen. Der Pod ist der Spiel-Pod aus der Bucht des Prologs, nicht die
 geschlossene Abwurfkapsel: Er liegt leicht schief auf einem geneigten Stück Boden (4° zur Seite, 1,5° zur Tür), ohne Strom
-ist er dunkel, und seine Tür steht offen. Die Truppe startet drinnen; draußen vor der Tür ist Checkpoint 1. Drei
-Energiezellen liegen in den Trümmern (`StoryField`: Benutzen halten, 3 s); jede klappert laut und lockt
+ist er dunkel, und seine Tür steht offen. Die Truppe startet drinnen; draußen vor der Tür ist Checkpoint 1. Sechs
+Energiezellen liegen in den Trümmern rund um den Pod, einige nah an der Runde des Schleppers (`StoryField`: Benutzen halten, 3 s); jede klappert laut und lockt
 den **Schlepper** an, einen Behemoth 5 ohne Waffen, blind, der nach Gehör sucht und den nichts aufhält. Erwischt er einen
 Grunt, liegt der am Boden; erwischt er den Locator, beginnt die Nacht am Checkpoint neu. Die Zellen kommen hinten in den
 Pod: Der Strom ist zurück, das Licht flackert an, die Tür fährt zu und wieder auf (Checkpoint 2). Der Pod ist der neuere HD-Pod des Spielers (Crimson Spike Fortress vom 23.11.) mit den Türflügeln des Originals.
@@ -261,11 +261,15 @@ denen es kam, der Bestand des Pods (zwei Grunt-2-Chassis, `Act1.PodStock`) und w
 Wrack markierten Teile aus `saves/story.json`, über die Optionen in den Lauf). Der Locator bleibt ein Locator, ein Grunt
 wird keiner. Im Koop rüstet ein Spieler seinen eigenen Grunt um, der Locator die Grunts des Computers; die Taste für den
 Hangar öffnet ihn im Pod wieder.
-Szene 4, **der Morgen**: Sobald Bob und Ike beide auf einem Chassis über Grunt 1 stehen, wird das Bild nach fünf Sekunden
-schwarz, „Morgen“ steht darin, und die Nacht ist vorbei (Checkpoint 3): Der Sturm hat sich gelegt, die Sonne steht 6° über
-dem Horizont (die gehaltene Stunde `Act1.Morning`, warmes, staubiges Licht), das Schleichen ist vorbei, und der Schlepper ist
-mit der Dunkelheit verschwunden (er schleppt sich ins Heck des Wracks, wo Akt 2 ihn wiederfindet). Die Truppe steht vor der
-Tür des Pods. Ab hier ist der Akt offen: Das Ziel heißt „Erkunden: den Friedhof, den Funkmast, das Wrack (0/3)“, und jedes
+Szene 4, **der Morgen**, ohne Schnitt (Maschinen schlafen nicht): Sobald Bob und Ike beide auf einem Chassis über Grunt 1
+stehen, beginnt nach fünf Sekunden die Dämmerung. Die gehaltene Stunde läuft im Zeitraffer von Mitternacht bis zum Morgen
+(`Act1.DawnSeconds`, dreieinhalb Minuten): Der Himmel wird heller, der Mond verblasst, der Sturm legt sich nach und nach und
+ist zur Hälfte vorbei, und der Schlepper schleppt sich blind Richtung Krater davon (ins Heck des Wracks, wo Akt 2 ihn
+wiederfindet); weit genug weg ist er fort. Niemand wird versetzt, man kann in der Dämmerung schon losfahren, schleichen
+muss man noch. Steht die Sonne am Horizont (nach etwa zwei Minuten zwanzig), ist es Tag: Das Schleichen ist vorbei, L-7
+sagt „Die Sonne kommt. Der Sturm hat sich gelegt.“, und das ist Checkpoint 3; die Sonne steigt noch bis 6° über den
+Horizont (`Act1.Morning`, warmes, staubiges Licht). Wer an Checkpoint 3 neu beginnt, steht vor der Tür des Pods. Ab hier
+ist der Akt offen: Das Ziel heißt „Erkunden: den Friedhof, den Funkmast, das Wrack (0/3)“, und jedes
 noch offene Ziel hat seine eigene Markierung im Bild und eine goldene Kerbe am Rand des Bewegungsmelders. Die drei Ziele
 gehen in beliebiger Reihenfolge; erst mit allen dreien kommt das Finale (siehe unten). Der Hangar im Pod
 bleibt die ganze Zeit offen: Am Terminal kann die Truppe jederzeit mit dem umrüsten, was sie gefunden hat. Ein Ziel ist

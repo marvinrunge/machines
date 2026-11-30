@@ -111,8 +111,8 @@ public class Act1Tests
         Assert.Contains(Act1.Out, run.Flags);
         Assert.Equal(1, run.Checkpoint);
         Assert.Single(run.Director.Of(world, Act1.SchlepperRole));
-        Assert.Equal(3, Act1.Cells.Count(c => run.Field.Spots.ContainsKey(c.Name)));
-        Assert.StartsWith("Find the power cells in the debris (0/3)", StoryMarks.Objective(run)?.Text);
+        Assert.Equal(6, Act1.Cells.Count(c => run.Field.Spots.ContainsKey(c.Name)));
+        Assert.StartsWith("Find the power cells in the debris (0/6)", StoryMarks.Objective(run)?.Text);
     }
 
     [Fact]
@@ -206,22 +206,37 @@ public class Act1Tests
         Assert.Contains(Act1.Fitted, run.Flags);
         Assert.Null(StoryMarks.Objective(run)?.Text);
         Assert.Null(run.Ending);
-        // Five seconds on the view fades to black, and in the black the morning comes: checkpoint 3, the act goes on.
+        // Five seconds on the dawn begins, without a cut: the held hour runs on, the storm dies down by half of it.
         cues = Cues(world, Act1.FittedSeconds + 0.5f);
         Assert.Contains("dawn", cues);
         Assert.Equal(2, run.Checkpoint);
-        cues = Cues(world, Act1.DawnSeconds + 1.5f);
+        var stand = Enumerable.Range(0, 3).Select(seat => Hero(world, seat).Position).ToList();
+        Run(world, Act1.DawnSeconds * 0.25f);
+        Assert.InRange(world.HeldHour!.Value, Act1.Midnight + 1, Act1.StormEnds);
+        Assert.Contains(Act1.Storm, run.Flags);
+        Assert.Contains(StoryMarks.Stealth, run.Flags);
+        Run(world, Act1.DawnSeconds * 0.3f);
+        Assert.DoesNotContain(Act1.Storm, run.Flags);
+        Assert.Equal(2, run.Checkpoint);
+        // With the sun at the horizon it is day: checkpoint 3, L-7 says so, the act goes on.
+        cues = Cues(world, Act1.DawnSeconds * 0.15f);
         Assert.Contains("morning", cues);
         Assert.Equal(3, run.Checkpoint);
+        Assert.DoesNotContain(StoryMarks.Stealth, run.Flags);
+        Assert.Contains(StoryMarks.Daylight, run.Flags);
         Assert.Null(run.Ending);
-        AssertMorning(world);
+        // Nobody was moved: the trio stands where the night left it, in the pod.
+        for (var seat = 0; seat < 3; seat++)
+            Assert.True(Vector2.Distance(Hero(world, seat).Position, stand[seat]) < 1, $"seat {seat} was moved");
+        Run(world, Act1.DawnSeconds * 0.35f);
+        AssertMorning(world, beforeTheDoor: false);
         // The refit kept: the Grunts go out on their Grunt 2 chassis.
         Assert.Equal("grunt2", Chassis(world, 1));
         Assert.Equal("grunt2", Chassis(world, 2));
     }
 
-    /// <summary>The morning as checkpoint 3 has it, however it was reached.</summary>
-    private static void AssertMorning(GameWorld world)
+    /// <summary>The morning as checkpoint 3 has it, however it was reached; the trio before the pod's door when it starts there.</summary>
+    private static void AssertMorning(GameWorld world, bool beforeTheDoor = true)
     {
         var run = world.Story!;
         Assert.Equal(Act1.Morning, world.HeldHour);
@@ -230,7 +245,7 @@ public class Act1Tests
         Assert.DoesNotContain(StoryMarks.Stealth, run.Flags);
         Assert.Empty(run.Director.Of(world, Act1.SchlepperRole));
         Assert.DoesNotContain(world.Machines, m => m.Spec.TypeName == "CONSTRUCTOR BEHEMOTH");
-        for (var seat = 0; seat < 3; seat++)
+        for (var seat = 0; seat < 3 && beforeTheDoor; seat++)
         {
             var at = Hero(world, seat).Position;
             Assert.False(Act1.InPod(at), $"seat {seat} is still in the pod");
@@ -268,7 +283,37 @@ public class Act1Tests
         world.Issue(Refit(world, 2, "grunt2"));
         Run(world, Act1.FittedSeconds + Act1.DawnSeconds + 2);
         Assert.Equal(3, run.Checkpoint);
-        AssertMorning(world);
+        AssertMorning(world, beforeTheDoor: false);
+    }
+
+    [Fact]
+    public void At_dawn_the_Schlepper_drags_himself_off_blind_and_is_gone_once_far()
+    {
+        var world = Act(checkpoint: 1);
+        Run(world, 1);
+        var run = world.Story!;
+        var schlepper = Assert.Single(run.Director.Of(world, Act1.SchlepperRole));
+        // The night done as a played one would leave it, the Schlepper near the pod.
+        foreach (var (name, _) in Act1.Cells)
+            run.Flags.Add(StoryMarks.Done(name));
+        run.Flags.Add(StoryMarks.Done(Act1.PowerSpot));
+        schlepper.Position = Act1.Pod + new Vector2(60, -60);
+        Run(world, Act1.PowerSeconds + 1);
+        Put(world, 0, Act1.Console + new Vector2(1.5f, 0));
+        Hold(world, StoryField.Target + Act1.HangarSpot, Act1.ConsoleSeconds + 0.5f);
+        world.Issue(Refit(world, 1, "grunt2"));
+        world.Issue(Refit(world, 2, "grunt2"));
+        Run(world, Act1.FittedSeconds + 1);
+        Assert.Contains(Act1.Dawning, run.Flags);
+        // He goes off towards the crater, seeing nothing.
+        Assert.True(world.StorySeekerOf(schlepper.Id)!.Blind);
+        var from = schlepper.Position;
+        Run(world, 20);
+        Assert.True(Vector2.Distance(schlepper.Position, Act1.Pod) > Vector2.Distance(from, Act1.Pod), $"the Schlepper stays at {schlepper.Position}");
+        // Far enough from the trio, he is gone.
+        schlepper.Position = Act1.Pod + new Vector2(300, -300);
+        Run(world, 1.5f);
+        Assert.Empty(run.Director.Of(world, Act1.SchlepperRole));
     }
 
     [Fact]
