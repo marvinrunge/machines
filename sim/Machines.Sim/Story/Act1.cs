@@ -420,6 +420,7 @@ public static partial class Act1
         new("dawning", 2, new Flagged(Dawning), [new Run("the dawn", (world, run, director) => Dawn(world, run, director))], ["dawn"], Repeat: true, Every: 0.25f),
         new("morning", 2, new Sunup(), [new Run("the morning", (world, run, _) => Daylight(world, run)), new Say(Lines.Dawn, StoryAudience.Inner, 0),
             new Cue("morning"), new Checkpoint(3)], ["dawn"]),
+        PodMends(),
         new("schlepper_off", 2, new Always(), [new Run("the Schlepper gone", (world, run, director) => SchlepperAway(world, run, director))], ["dawn"],
             Repeat: true, Every: 1),
 
@@ -511,6 +512,27 @@ public static partial class Act1
     /// The Schlepper on his way off (into the wreck's stern, where act 2 finds him again): taken off the map once far from
     /// all the trio, or a minute and a half after the morning wherever he is.
     /// </summary>
+    /// <summary>The share of its hit points (and armour) a second the powered pod gives back to the Locator standing in it.</summary>
+    public const float PodMendRate = 0.1f;
+
+    /// <summary>
+    /// The pod, once its power is back (<see cref="PodPower"/>), mends the Locator standing in it (user 2026-11-30: "sich
+    /// selbst im reparierten pod heilen"), a tenth of its hit points and armour a second; the Grunts are mended by the
+    /// Locator (GameWorld.MendsAnywhere). Act 2, which begins at the pod, keeps it.
+    /// </summary>
+    public static StoryBeat PodMends() => new("pod_mends", 1, new Flagged(PodPower),
+        [new Run("the pod mends the Locator", (world, run, _) => MendInPod(world, run))], Repeat: true, Every: 0.25f);
+
+    private static void MendInPod(GameWorld world, StoryRun run)
+    {
+        if (world.HeroOf(run.Locator) is not { IsDead: false } hero || !InPod(hero.Position) || run.Flags.Contains(StoryMarks.L7Down))
+            return;
+        if (hero.HitPoints < hero.MaxHitPoints)
+            world.AddHitPoints(hero, hero.MaxHitPoints * PodMendRate * 0.25f);
+        if (hero.Armour < hero.MaxArmour)
+            hero.ArmourRegen += hero.MaxArmour * PodMendRate * 0.25f;
+    }
+
     private static void SchlepperAway(GameWorld world, StoryRun run, StoryDirector director)
     {
         var late = director.Fired.TryGetValue("morning", out var morning) && world.Time - morning >= 90;

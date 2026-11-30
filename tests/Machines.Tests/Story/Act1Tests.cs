@@ -287,6 +287,51 @@ public class Act1Tests
     }
 
     [Fact]
+    public void The_Locator_mends_a_hurt_Grunt_on_open_ground_by_holding_Use()
+    {
+        var world = Act(checkpoint: 3);
+        Run(world, 1);
+        var run = world.Story!;
+        var ike = Hero(world, 1);
+        Put(world, 0, Act1.WayTop);
+        Put(world, 1, Act1.WayTop + new Vector2(3, 0));
+        ike.HitPoints = ike.MaxHitPoints / 3;
+        var target = GameWorld.MendTarget + run.Seats[1].Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(target, world.StoryUseTarget(run.Seats[0]));
+        Hold(world, target, 12);
+        Assert.Equal(ike.MaxHitPoints, ike.HitPoints);
+        // Whole, it is offered no more; and only the Locator mends.
+        Assert.NotEqual(target, world.StoryUseTarget(run.Seats[0]));
+    }
+
+    [Fact]
+    public void The_powered_pod_mends_the_Locator_standing_in_it()
+    {
+        // Before the cells are in, the pod gives nothing back.
+        var world = Act(checkpoint: 1);
+        Run(world, 1);
+        var l7 = Hero(world, 0);
+        Put(world, 0, Act1.Pod);
+        l7.HitPoints = l7.MaxHitPoints / 2;
+        Run(world, 3);
+        Assert.Equal(l7.MaxHitPoints / 2, l7.HitPoints);
+        // With its power back it mends the Locator in it, a tenth a second, and not outside.
+        world = Act(checkpoint: 2);
+        Run(world, 1);
+        Assert.Contains(Act1.PodPower, world.Story!.Flags);
+        l7 = Hero(world, 0);
+        Put(world, 0, Act1.Pod + new Vector2(40, 0));
+        l7.HitPoints = l7.MaxHitPoints / 2;
+        Run(world, 3);
+        Assert.Equal(l7.MaxHitPoints / 2, l7.HitPoints);
+        Put(world, 0, Act1.Pod);
+        Run(world, 3);
+        Assert.InRange(l7.HitPoints, l7.MaxHitPoints * 0.7f, l7.MaxHitPoints * 0.9f);
+        Run(world, 4);
+        Assert.Equal(l7.MaxHitPoints, l7.HitPoints);
+    }
+
+    [Fact]
     public void At_dawn_the_Schlepper_drags_himself_off_blind_and_is_gone_once_far()
     {
         var world = Act(checkpoint: 1);

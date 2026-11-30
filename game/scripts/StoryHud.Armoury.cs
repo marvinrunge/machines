@@ -14,8 +14,15 @@ public partial class StoryHud
 {
     private void DrawArmoury(StoryReadout now)
     {
-        if (_game.World is not { Story: { Section: 6 } run } world)
+        if (_game.World is not { Story: { } run } world)
             return;
+        // After the prologue the Locator mends the Grunts anywhere (GameWorld.MendsAnywhere): its prompt alone.
+        if (run.Section != 6 || GameWorld.MendsAnywhere(run))
+        {
+            if (GameWorld.MendsAnywhere(run) && now.IsLocator && Driving && now.Ending is null && ArmouryPrompt(world, run) is { } mend)
+                _ink.Prompt(new Vector2(Left + (_size.X - Left) / 2, _size.Y * 0.64f), mend, MenuTheme.Glow, 24);
+            return;
+        }
         var waves = run.Waves;
         var middle = Left + (_size.X - Left) / 2;
         var y = 70 * _u;

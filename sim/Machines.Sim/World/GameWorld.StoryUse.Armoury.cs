@@ -20,10 +20,21 @@ public sealed partial class GameWorld
     /// <summary>The targets' prefixes: mending and mounting a Grunt by its seat's player.</summary>
     public const string MendTarget = "mend:", MountTarget = "mount:";
 
+    /// <summary>
+    /// Whether the Locator mends the Grunts wherever it is (holding Use by a hurt one): in every chapter after the prologue,
+    /// whose armoury taught it (user 2026-11-30: "l7 sollte weiterhin die grunts reparieren können"). Mounting and
+    /// stripping stay the armoury's.
+    /// </summary>
+    public static bool MendsAnywhere(StoryRun run) => run.Options.Chapter != StoryOptions.Prologue;
+
+    /// <summary>Whether this is the prologue's armoury (section 6), where the Locator also mounts and strips.</summary>
+    private static bool InArmoury(StoryRun run) => run.Section == 6 && !MendsAnywhere(run);
+
     /// <summary>Adds what a hero of <paramref name="seat"/> could use here of this section, with its kind and distance.</summary>
     private void StoryUseTargetsArmoury(StoryRun run, int seat, Machine hero, List<StoryUseOption> near)
     {
-        if (seat != 0 || run.Section != 6)
+        var armoury = InArmoury(run);
+        if (seat != 0 || !armoury && !MendsAnywhere(run))
             return;
         var waves = run.Waves;
         // A wreck L-7 stands at is stripped, not the Grunt that followed it there: a mend is offered only for a Grunt nearer
@@ -45,9 +56,11 @@ public sealed partial class GameWorld
             var id = grunt.Value.ToString(CultureInfo.InvariantCulture);
             if ((machine.HitPoints < machine.MaxHitPoints || machine.Armour < machine.MaxArmour) && d - machine.Radius < strip)
                 near.Add(new(MendTarget + id, StoryUseKind.Mend, d));
-            if (waves.Carried is not null && machine.Weapons.Count == 0)
+            if (armoury && waves.Carried is not null && machine.Weapons.Count == 0)
                 near.Add(new(MountTarget + id, StoryUseKind.Mount, d));
         }
+        if (!armoury)
+            return;
         foreach (var (id, wreck) in waves.Wrecks)
         {
             var d = Vector2.Distance(wreck.Position, hero.Position);
@@ -74,6 +87,8 @@ public sealed partial class GameWorld
             return NotMine;
         if (seat != 0)
             return "only the Locator does that";
+        if (!InArmoury(run) && !(MendsAnywhere(run) && target.StartsWith(MendTarget, StringComparison.Ordinal)))
+            return "not here";
         if (WhyNotArmouryHold(run, hero, target) is { } why)
             return why;
         var waves = run.Waves;

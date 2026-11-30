@@ -357,6 +357,9 @@ lackiert, mit roten Augen, rot und kalt angeleuchtet. Er bleibt stehen, dreht si
 fährt langsam heran, und das HUD kennt ihn: „Kennung: LÖSCHER. Status: aktiv.“ (nur Text). Schnitt auf Schwarz. Danach
 endet der Akt: Auf Schwarz steht seine Karte, „Akt 1 abgeschlossen“, „Gestrandet“, „Weiter mit Akt 2: auf der Story-Seite
 ‚Weiter‘.“, und „Weiter“ führt zur Story-Seite, von der „Weiter“ Akt 2 beginnt. Der Fortschritt merkt sich Akt 1 als gespielt. Akt 2 („Das Wrack“) beginnt am Pod als erster Basis.
+Reparieren und Heilen: L-7 repariert die Grunts wie in der Waffenkammer des Prologs, jetzt überall (E halten neben einem
+verletzten Grunt, ein Zehntel seiner Trefferpunkte pro Sekunde; `GameWorld.MendsAnywhere`); sich selbst heilt L-7 im Pod,
+sobald dessen Strom wieder da ist (ein Zehntel pro Sekunde, `Act1.PodMends`, auch in Akt 2).
 Musik (die eigenen Stücke, `Act1Score`): In der Nacht *Dust Circuit*, danach *Desert Machine*, im Wechsel; ab dem Morgen
 *Glitching Dark* v2 und v1; in jedem Kampf (ein Gegner greift das Trio an) *Sovereign Circuit* von vorn, bis zehn Sekunden
 Ruhe sind, dann geht die Nacht- oder Tagmusik weiter, wo sie war.
