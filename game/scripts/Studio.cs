@@ -36,8 +36,12 @@ public partial class Studio : Node
 
     // The camera: from the front, turned towards the machine's left, a little above; a narrow lens, so the
     // pictures come close to a drawing to scale.
-    private static readonly float Azimuth = Mathf.DegToRad(35);
-    private static readonly float Elevation = Mathf.DegToRad(25);
+    // MACHINES_STUDIO_VIEW=azimuth,elevation (degrees) turns it, e.g. 0,0 straight from the front, 180,0 from behind, for
+    // multi-view reference sheets (Tripo takes front, left, back and right).
+    private static readonly float[] View = (System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_VIEW") ?? "35,25")
+        .Split(',').Select(s => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+    private static readonly float Azimuth = Mathf.DegToRad(View[0]);
+    private static readonly float Elevation = Mathf.DegToRad(View.Length > 1 ? View[1] : 25);
     private const float Fov = 20;
 
     /// <summary>The names the game shows for the types and subtypes of classic/models.txt.</summary>
@@ -314,6 +318,26 @@ public partial class Studio : Node
             if (side is { } s)
                 weapon[i] = s;
         }
+        // MACHINES_STUDIO_HIDE=<regex>: parts whose rig name matches are left off every picture, e.g. "^[lr]_(w[0-9]|trx|trs)$"
+        // takes the Grunts' wheels and tracks away for references of the bare body.
+        if (System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_HIDE") is { Length: > 0 } hide)
+            for (var i = 0; i < meshes.Length; i++)
+                if (meshes[i] is { } part && System.Text.RegularExpressions.Regex.IsMatch(rig.Nodes[i].Name, hide))
+                {
+                    part.Visible = false;
+                    meshes[i] = null;
+                }
+        // MACHINES_STUDIO_HIDE_TEXTURE=<regex>: surfaces showing a matching original texture are left off, e.g.
+        // "^(gnt2l1|bal4l1)_b" takes the race emblems away, which the original lays on as plates of their own.
+        if (System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_HIDE_TEXTURE") is { Length: > 0 } hideTexture)
+            foreach (var mesh in meshes.OfType<MeshInstance3D>())
+                for (var s = 0; s < mesh.Mesh.GetSurfaceCount(); s++)
+                    if (mesh.Mesh.SurfaceGetMaterial(s) is { } material && material.HasMeta("texture")
+                        && System.Text.RegularExpressions.Regex.IsMatch(material.GetMeta("texture").AsString(), hideTexture))
+                        mesh.SetSurfaceOverrideMaterial(s, new StandardMaterial3D
+                        {
+                            Transparency = BaseMaterial3D.TransparencyEnum.Alpha, AlbedoColor = new Color(0, 0, 0, 0),
+                        });
         foreach (var mesh in meshes.OfType<MeshInstance3D>())
             SeeThroughGlow(mesh);
         return new Unit { Export = export, Rig = rig, View = view, Meshes = meshes, Weapon = weapon, Face = face };
@@ -383,9 +407,14 @@ public partial class Studio : Node
         var units = exports.Select(e => Build(e)).OfType<Unit>().ToList();
 
         var overview = new List<(string Label, Image Picture)>();
+        // MACHINES_STUDIO_LOADOUT=<text>: the pictures show the loadout that contains it (e.g. ELECTRIC) where a level
+        // has one, instead of its first.
+        var preferred = System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_LOADOUT");
         foreach (var level in units.GroupBy(u => u.Export.Level))
         {
-            var unit = level.First();
+            var unit = preferred is { Length: > 0 }
+                ? level.FirstOrDefault(u => u.Export.Loadout?.Contains(preferred, StringComparison.OrdinalIgnoreCase) == true) ?? level.First()
+                : level.First();
             var stem = Path.Combine(folder, $"{Slug(name)}-{level.Key}");
             var whole = await PhotographHull(unit, stem);
             if (System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_RACES") == "1")
@@ -499,7 +528,8 @@ public partial class Studio : Node
     /// </summary>
     private async Task PhotographFace(Unit unit, string label)
     {
-        if (unit.Face.Count == 0)
+        // No eye box, or MACHINES_STUDIO_HIDE took it away.
+        if (unit.Face.Count == 0 || !unit.Face.Any(i => unit.Meshes[i] is not null))
             return;
         // Turned so the box stands as it does on most machines (upright, its window to the front): bosses wear theirs
         // tilted.

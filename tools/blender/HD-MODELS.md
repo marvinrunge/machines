@@ -3,14 +3,15 @@
 The HD look takes each model from the first of these that has it (`ClassicAssets.ModelPath`):
 
 1. `classic/built/models/<colour>/`: rebuilt in Blender from the overhauled parts (harness, style and blueprints in
-   `renders/hd-plan/probe`: `STYLE.md`, `tools/mach.py`, `bake.py`, `assemble.py`, `export_game.py`).
+   `renders/hd-plan/probe`: `STYLE.md`, `tools/mach.py`, `bake.py`, `assemble.py`, `export_game.py`), or from Tripo
+   (the prologue's Grunts, `tools/tripo-hd`). A story shows these in every look the player picks.
 2. `classic/meshy/models/<colour>/`: the Meshy remakes fitted into the original rigs (`tools/blender/meshy_rig.py`).
 3. The overhauled model, then the original.
 
 The model page (main menu, Models) says which one the HD look shows. Both folders are local only, like the rest of
 `classic/`. `ls classic/built/models/red` lists what is built; tick a line here when a machine lands there.
 
-**Built: 1 of 65 models (1 of 80 files).** The files name the original's models with their weapons; a line is
+**Built: 2 of 65 models (5 of 80 files).** The files name the original's models with their weapons; a line is
 done when every file on it is built.
 
 ## Machines
@@ -18,8 +19,8 @@ done when every file on it is built.
 | Done | Model | Original files | Weapons | Notes |
 |---|---|---|---|---|
 | [x] | Gorilla 5 | `AGGRESSOR_5_NINJA_…` | multi-launcher 7 ×2, punch | built 2026-11-07; reviewed 2026-11-09 twice (subtle joints, ribbed spine, dirtier, plain blue) and 2026-11-12 an HD eye box of its own (eyebox.py: lenses, visor, antennas as solid blades, own maps) instead of painted lenses; 6,809 triangles (the eye box 942); open choices in `STYLE.md` (elbow as the original's, hands, wrist, pods silver) |
-| [ ] | Grunt 1 | `AGGRESSOR_1_GRUNT_…` (2) | bolter, electric charge | |
-| [ ] | Grunt 2 | `AGGRESSOR_2_GRUNT_…` (3) | bolter, electric charge, flame thrower 2 | |
+| [x] | Grunt 1 | `AGGRESSOR_1_GRUNT_…` (2) | bolter, electric charge | Tripo 2026-11-27/29 (`tools/tripo-hd`): hull and bolter made by Tripo from Gemini sheets, fitted by meshy_rig.py, widened and centred, emblem as a decal; the electric charge is Grunt 2's new Tripo weapon (fit_weapon.py) |
+| [ ] | Grunt 2 | `AGGRESSOR_2_GRUNT_…` (3) | bolter, electric charge, flame thrower 2 | bolter and electric charge built 2026-11-29 (`tools/tripo-hd`): the overhauled hull and skirts repainted by Tripo, HD belts on the old rounded outline, Grunt 1's eye box and bolter, a new electric charge (Gemini sheet, Tripo shape); flame thrower 2 left |
 | [ ] | Grunt 3 | `AGGRESSOR_3_GRUNT_…` | heavy bolter 1 ×2 | |
 | [ ] | Reaper 2 | `AGGRESSOR_2_ASSASSIN_…` (2) | auto cannon, plasma rifle | |
 | [ ] | Reaper 3 | `AGGRESSOR_3_ASSASSIN_…` (2) | auto cannon ×2, plasma rifle ×2 | |
@@ -41,7 +42,7 @@ done when every file on it is built.
 | [ ] | Lab Tech 2 | `TECHNICIAN_2_LAB_TECH` | | |
 | [ ] | Tech Boy 3 | `TECHNICIAN_3_TECH_BOY` | | |
 | [ ] | Brain Box 5 | `TECHNICIAN_5_BRAIN_BOX` | | |
-| [ ] | Geo locator 1 | `GEO_LOCATOR_1` | | |
+| [x] | Geo locator 1 | `GEO_LOCATOR_1` | | Meshy 2026-11-30 (`tools/meshy/meshy_multi.py`, `tools/tripo-hd`): a new hull from a Gemini sheet (Multi-Image to 3D, 3000 triangles) on the old rig, the HD legs, plugged into a drum with a ball on each pivot (leg_mounts.py) |
 | [ ] | Geo locator 2 | `GEO_LOCATOR_2` | | |
 | [ ] | Geo locator 3 | `GEO_LOCATOR_3` | | |
 | [ ] | Spy locator 3 | `SPY_LOCATOR_3` | | |

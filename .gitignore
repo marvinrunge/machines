@@ -21,7 +21,33 @@ tools/film-upscale/bin/
 
 # Ground detail textures fetched from Poly Haven (tools/terrain-textures/fetch.sh)
 /textures/
-classic/
+classic/*
+# ...except the remade HD machines (classic/built, tools/tripo-hd) and the HD textures they use, kept in Git LFS
+# (.gitattributes); a texture folder a new built model uses is added to this list. The .dds caches stay local.
+!classic/built/
+!classic/meshy/
+classic/meshy/*
+!classic/meshy/textures/
+classic/meshy/textures/*
+!classic/meshy/textures/faceplate-A/
+!classic/meshy/textures/faceplate-B/
+!classic/meshy/textures/faceplate-D/
+!classic/meshy/textures/forged-dark/
+!classic/meshy/textures/geo-locator-1/
+!classic/meshy/textures/geo-locator-1-bein/
+!classic/meshy/textures/geo-locator-1-rumpf/
+!classic/meshy/textures/gorilla-5/
+!classic/meshy/textures/gorilla-multi-launcher-7/
+!classic/meshy/textures/grunt-1-bolter/
+!classic/meshy/textures/grunt-1-rumpf/
+!classic/meshy/textures/grunt-2-bleche-l_trs/
+!classic/meshy/textures/grunt-2-bleche-r_trs/
+!classic/meshy/textures/grunt-2-elektro/
+!classic/meshy/textures/grunt-2-rumpf-body/
+!classic/meshy/textures/grunt-2-rumpf-hip/
+!classic/meshy/textures/tread/
+!classic/meshy/textures/wappen/
+classic/**/*.dds
 # A copy of the game unpacked from its CDs by the import (ClassicImport.DiscCopy)
 game-copy/
 
