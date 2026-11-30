@@ -8,7 +8,8 @@ namespace Machines.Sim.Story;
 // between its legs. The Locator hacks it (a tower's board: three target chips in their order) and is in the survivors' radio
 // net: their traffic, and a bar it knows from the prologue's clamp, the ship's core being restored, at 4 %. What it makes of
 // it: in the wreck lies a backup of the main computer, and in it its own core, half decrypted. Text only (the HUD's lines and
-// its bar); the finding is kept (MastKept), so the mast is done for good.
+// its bar); the finding is kept (MastKept), so the mast is done for good. From then on the net gives the roamers away: the
+// HUD's tracker shows where they drive, however far (StoryReadout.Radio, the flag MastDone).
 public static partial class Act1
 {
     /// <summary>The mast's hack target (registered at <see cref="Mast"/>, the cabinet's panel), and what the story keeps of it.</summary>
@@ -22,7 +23,8 @@ public static partial class Act1
     [
         new("mast_target", Open, new Always(), [new Run("the mast's hack", (_, run, _) => MastHack(run))], ["explore"]),
         new("mast_hacked", Open, new HackDone(MastTarget), [new Say(Lines.MastNet), new Say(Lines.Restore), new Say(Lines.Backup, StoryAudience.Inner, 0),
-            new Say(Lines.BobMast, StoryAudience.Companion, 2), new Keep(MastKept, Mast), new Cue("mast")], ["mast_target"]),
+            new Say(Lines.BobMast, StoryAudience.Companion, 2), new Say(Lines.Radio, StoryAudience.Inner, 0), new Keep(MastKept, Mast),
+            new Cue("mast")], ["mast_target"]),
         new("mast", Open, new AllOf(new MastFound(), new Not(new Flagged(MastDone))), [new Flag(MastDone), new Cue("goal mast"), new GoalsObjective()], ["explore"]),
     ];
 

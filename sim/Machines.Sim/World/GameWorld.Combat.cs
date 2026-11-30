@@ -396,6 +396,12 @@ public sealed partial class GameWorld
                     weapon.RoundTimer = offset + Dt / 2;
                     weapon.Reload = (ReloadTicks(weapon.Spec.ReloadTime, Dt) - 0.5f) * Dt + offset;
                 }
+                // Sand in a trio's Bolter on the crash planet: the burst does not go off, and it takes longer to clear.
+                if (StoryJams(shooter, weapon))
+                {
+                    weapon.RoundsLeft = 0;
+                    weapon.Reload += StoryJamSeconds;
+                }
                 before = true;
             }
         }

@@ -100,6 +100,12 @@ public sealed record StoryReadout
     /// <summary>The goals an objective of several points at (<see cref="StoryMarks.Goals"/>: act 1's open middle), each its name (English) and where it lies.</summary>
     public IReadOnlyList<(string Name, Vector2 At)> Goals { get; init; } = [];
 
+    /// <summary>
+    /// Where the machines are that the survivors' radio gives away, whatever the distance: act 1's roamers once the radio mast
+    /// is hacked (<see cref="Act1.MastDone"/>), which talk on the net they listen in on.
+    /// </summary>
+    public IReadOnlyList<Vector2> Radio { get; init; } = [];
+
     /// <summary>The waypoints through the deck to the objective, the next first (<see cref="DeckRoute"/>); empty when it lies in sight or there is no way.</summary>
     public required IReadOnlyList<Vector2> Waypoints { get; init; }
 
@@ -189,6 +195,8 @@ public sealed record StoryReadout
             Signature = hero is null ? 0 : SignatureOf(world, player, hero),
             Spotted = run.Flags.Contains(StoryMarks.Spotted),
             Contacts = hero is null ? [] : ContactsOf(world, run, hero),
+            Radio = !run.Flags.Contains(Act1.MastDone) ? []
+                : Act1.Roamers.SelectMany(r => run.Director.Of(world, r.Role)).Where(m => !m.IsDead).Select(m => m.Position).ToList(),
             Alarm = run.Flags.Contains(StoryMarks.Alarm),
             CountdownLeft = countdown,
             CountdownShare = countdown is { } left && from is { } start && ends > start ? Math.Clamp(left / (ends - start), 0, 1) : null,

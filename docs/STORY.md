@@ -297,11 +297,12 @@ kann, und die Story-Seite zeigt sie gesondert. Vom oberen Ende des Wegs bis zum 
 Akt 1 und 2 von Anfang an sprinten. Ike und Bob tragen ihre Bolter aus der Waffenkammer (im Pod-Bestand stehen dafür zwei
 Bolter neben den beiden Grunt-2-Chassis). Auf dem Absturzplaneten zeigt die Anzeige keine Zielmarker mehr: keine Pfeile
 und Entfernungen, keine goldenen Kerben am Radar, die Rauten über Fundstellen erst ab 12 m. Die Energiezellen und die
-Ziele findet man mit den Augen; der Zieltext bleibt. Ab dem Morgen fahren **Plünderer der Überlebenden** ihre Runden
-über die offene Ebene (`Act1.Roamers`): ein Grunt 1 über den Ostteil des Friedhofs, zwei Grunt 1 auf der Ebene zwischen
-Friedhof und Mastrampe, ein Grunt 2 auf dem Plateau am Funkmast und ein Grunt 1 vor dem Weg in den Krater, alle mit
-Boltern, ohne Suchscheinwerfer. Bei Tag sehen sie auf offenem Gelände so weit wie ihr Scanner (`StoryMarks.Daylight`),
-jagen und schießen; weiter als 170 m von ihrer Runde folgen sie nicht. Sie fangen niemanden, sie kämpfen nur. Ein Fehler,
+Ziele findet man mit den Augen; der Zieltext bleibt. Ab dem Morgen fahren **Plünderer der Überlebenden** in Paaren ihre
+Runden über die offene Ebene (`Act1.Roamers`), hintereinander in Kolonne: zwei Grunt 1 über den Ostteil des Friedhofs,
+zwei Grunt 2 auf der Ebene zwischen Friedhof und Mastrampe, zwei Grunt 2 auf dem Plateau am Funkmast und zwei Grunt 1 vor
+dem Weg in den Krater, alle mit Boltern, ohne Suchscheinwerfer. Bei Tag sehen sie auf offenem Gelände so weit wie ihr
+Scanner (`StoryMarks.Daylight`), jagen und schießen, und ihre Treffer zählen voll (die Jäger des Schiffs im Dunkeln nur
+halb); weiter als 120 m über den äußersten Punkt ihrer Runde hinaus folgen sie nicht. Sie fangen niemanden, sie kämpfen nur. Ein Fehler,
 den das Durchspielen fand: Die Uhr der Szene lief nur in den Screenshot-Läufen. Darum blieb das Schwarz beim Übergang
 zum Morgen stehen, die Landung spielte nicht, und die Lampen des Pods blieben aus. Jetzt läuft sie immer.
 **Nach dem zweiten Durchspielen:** Auch L-7 trägt seinen Bolter aus dem Prolog (den vom Gestell der Waffenkammer; im
@@ -310,6 +311,16 @@ Pod-Bestand stehen dafür drei Bolter). Die alten Kapseln auf dem Friedhof sind 
 Bögen, Gitter, die Säule mit Bildschirmen), durch dessen offene Tür man nach draußen sieht. L-7s Schritte klingen auf dem
 Sand nach Sand (`l7_sand`), nur auf dem Stahlboden im Pod nach Metall; solange die Sand-Sounds nicht erzeugt sind
 (`tools/sfx/sfx.json`, ElevenLabs), bleibt es überall beim Metall.
+**Vier Verbesserungen danach:** Der **Scannerpuls** (Taste J) zeigt auf dem Absturzplaneten auch, was herumliegt: Alle
+Fundstellen in seiner Reichweite stehen zehn Sekunden lang als goldene Rauten mit Entfernung im Bild und als goldene
+Punkte (oder Kerben am Rand) auf dem Bewegungsmelder; der Puls ist laut, wer in der Nähe ist, hört ihn. Der **Funkmast**
+verrät nach dem Hack die Plünderer: L-7 sagt „Ihr Funk verrät sie. Ich sehe jetzt auf dem Melder, wo ihre Plünderer
+fahren.“, und von da an stehen sie auf dem Melder, nahe als Ringe, fern als Kerben am Rand. Im **Sand klemmen die Bolter**
+des Trios ab und zu (etwa jede zwölfte Salve): Die Salve geht nicht los, das Nachladen dauert 1,6 s länger, es klickt,
+und die Anzeige sagt „Ladehemmung: Sand im Bolter“. Und die **Plünderer kämpfen jetzt wirklich**: Bisher blieben sie an
+ihrer Leine hängen (gemessen von der Mitte ihrer Runde, die Ecken der Runde lagen schon dahinter, also schickte die Leine
+einen Jäger jede Sekunde heim) und verkeilten sich zu zweit am ersten Wegpunkt; beides ist behoben. Gemessen ohne
+Deckung kostet ein Paar einen Helden 4 bis 75 % seiner Trefferpunkte; ein Paar Grunt 2 am Mast ist der härteste Kampf.
 **Der Friedhof** ist eine blasse, flache Ebene nordöstlich des Pods. Darauf liegen Relikte einer Aussaat, Jahrhunderte älter
 als der Absturz: sechs alte Abwurfkapseln, klein, tief eingesunken und schief, und dreizehn alte Maschinen des Originals
 (Grunts, Dozer, ein Behemoth, ein Geo Locator), ohne Waffen, schräg im Sand, ausgeblichen und verstaubt

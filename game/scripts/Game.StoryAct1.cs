@@ -36,6 +36,13 @@ public partial class Game
         double.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_POD_POWER"),
             System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var at) ? at : double.MaxValue;
 
+    /// <summary>For pictures: MACHINES_SCREENSHOT_PULSE=&lt;seconds&gt; sends out the Locator's scanner pulse that far into the run.</summary>
+    private static readonly double PulseShownAt =
+        double.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_PULSE"),
+            System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var pulse) ? pulse : double.MaxValue;
+
+    private bool _pulseShown;
+
     /// <summary>
     /// The pod, once, and its power each frame: with the power back its lamps flicker on and its door shuts and opens
     /// again. Each power cell left to take lies where its spot is: a junction box of the ship's, glowing green at its seams
@@ -50,6 +57,11 @@ public partial class Game
         if (story.Options.Chapter == StoryOptions.Act2)
             FollowAct2(story);
         _act1Console ??= Act1Console();
+        if (!_pulseShown && _runTime >= PulseShownAt)
+        {
+            _pulseShown = true;
+            UseSpecial();
+        }
         FollowAct1Landing(story);
         FollowAct1Dawn();
         FollowAct1Graveyard(story);

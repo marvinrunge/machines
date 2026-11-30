@@ -1082,6 +1082,12 @@
    "en": "Four per cent. Of what, exactly?"
   },
   {
+   "id": "A1_L7_RADIO",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Their radio gives them away. My tracker shows where their scavengers drive now."
+  },
+  {
    "id": "A1_IKE_BACKUP",
    "speaker": "ike",
    "channel": "radio",

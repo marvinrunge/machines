@@ -6217,6 +6217,12 @@ msgstr "Funkmast hacken ({0})"
 msgid "Survivors' radio net. Traffic: patrol rotas, salvage lists, the stern."
 msgstr "Funknetz der Überlebenden. Verkehr: Wachpläne, Bergelisten, das Heck."
 
+msgid "Their radio gives them away. My tracker shows where their scavengers drive now."
+msgstr "Ihr Funk verrät sie. Ich sehe jetzt auf dem Melder, wo ihre Plünderer fahren."
+
+msgid "Jammed: sand in the Bolter"
+msgstr "Ladehemmung: Sand im Bolter"
+
 msgid "Core restore: {0} %"
 msgstr "Rechnerkern-Wiederherstellung: {0} %"
 

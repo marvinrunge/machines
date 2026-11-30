@@ -530,17 +530,53 @@ public partial class StoryHud : Control
             DrawCircle(at, 9 * _u, new Color(MenuTheme.Glow, 0.15f * lit + 0.05f));
             DrawCircle(at, 4.5f * _u, new Color(MenuTheme.Glow.Lerp(Colors.White, 0.4f), 0.35f + 0.65f * lit));
         }
+        // A notch on the rim towards a place beyond the tracker's reach.
+        void Notch(System.Numerics.Vector2 at, Color colour)
+        {
+            var local = camera!.GlobalTransform.AffineInverse() * ActorView.World(at);
+            var angle = MathF.Atan2(local.X, -local.Z);
+            var way = new Vector2(MathF.Sin(angle), -MathF.Cos(angle));
+            var tip = centre + way * (radius + 2 * _u);
+            var side = new Vector2(-way.Y, way.X) * 5 * _u;
+            DrawColoredPolygon([tip, tip - way * 9 * _u + side, tip - way * 9 * _u - side], colour);
+        }
+        // Where a place within its reach lies on the tracker, or null beyond it.
+        Vector2? OnTracker(System.Numerics.Vector2 at)
+        {
+            var hero = _game.World?.HeroOf(Game.Me);
+            if (hero is null || System.Numerics.Vector2.Distance(at, hero.Position) > StoryReadout.TrackerRange)
+                return null;
+            var local = camera!.GlobalTransform.AffineInverse() * ActorView.World(at);
+            var angle = MathF.Atan2(local.X, -local.Z);
+            var reach = System.Numerics.Vector2.Distance(at, hero.Position) / StoryReadout.TrackerRange * radius;
+            return centre + new Vector2(MathF.Sin(angle), -MathF.Cos(angle)) * reach;
+        }
         // The goals' bearings, gold notches on the rim.
         foreach (var (_, at) in now.Goals)
         {
             if (camera is null)
                 break;
-            var local = camera.GlobalTransform.AffineInverse() * ActorView.World(at);
-            var angle = MathF.Atan2(local.X, -local.Z);
-            var way = new Vector2(MathF.Sin(angle), -MathF.Cos(angle));
-            var tip = centre + way * (radius + 2 * _u);
-            var side = new Vector2(-way.Y, way.X) * 5 * _u;
-            DrawColoredPolygon([tip, tip - way * 9 * _u + side, tip - way * 9 * _u - side], HudInk.Gold);
+            Notch(at, HudInk.Gold);
+        }
+        if (camera is not null)
+        {
+            // What the scanner's pulse found (StoryHud.Field): gold points within reach, gold notches beyond, fading with it.
+            if (_game.World is { Story: { } run } world)
+                foreach (var (at, share) in PulsedFinds(world, run))
+                {
+                    if (OnTracker(at) is { } point)
+                        DrawColoredPolygon([point + new Vector2(0, -5) * _u, point + new Vector2(5, 0) * _u, point + new Vector2(0, 5) * _u, point + new Vector2(-5, 0) * _u], new Color(HudInk.Gold, share));
+                    else
+                        Notch(at, new Color(HudInk.Gold, share));
+                }
+            // The machines the survivors' radio gives away (act 1's mast hacked): rings within reach, notches beyond.
+            foreach (var at in now.Radio)
+            {
+                if (OnTracker(at) is { } point)
+                    DrawArc(point, 7 * _u, 0, Mathf.Tau, 20, HudInk.Warning, 1.5f * _u, true);
+                else
+                    Notch(at, HudInk.Warning);
+            }
         }
         var label = now.Contacts.Count > 0 ? $"{Mathf.RoundToInt(now.Contacts[0].Distance)} m" : "--";
         _ink.Say(new Vector2(box.Position.X + 10 * _u, box.End.Y - 9 * _u), Lang.T("Motion").Caps(), 12, MenuTheme.Dim);

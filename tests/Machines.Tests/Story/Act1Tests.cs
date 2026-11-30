@@ -958,19 +958,69 @@ public class Act1Tests
         {
             foreach (var machine in run.Director.Of(world, roamer.Role))
             {
-                Assert.True(Vector2.Distance(machine.Position, Act1.RoundMiddle(roamer)) < Act1.RoamLeash, $"{roamer.Role} wandered to {machine.Position}");
+                Assert.True(Vector2.Distance(machine.Position, Act1.RoundMiddle(roamer)) < Act1.RoamReach(roamer), $"{roamer.Role} wandered to {machine.Position}");
                 Assert.IsType<PatrolOrder>(machine.Order);
             }
         }
         // The Locator before the mast's roamer is seen by day and hunted.
         var mast = run.Director.Of(world, "roam_mast").First();
         Put(world, 0, mast.Position + new Vector2(MathF.Cos(mast.Facing), MathF.Sin(mast.Facing)) * 25);
-        Run(world, 4);
+        var fired = false;
+        for (var i = 0; i < 4 * GameWorld.TicksPerSecond; i++)
+        {
+            world.Step();
+            fired |= mast.Weapons.Any(w => w.Reload > 0);
+        }
         Assert.Equal(Hero(world, 0).Id, world.StorySeekerOf(mast.Id)!.Quarry);
+        // It fights back, its hits whole: a roamer at its round's end was sent home each second and never fired.
+        Assert.True(fired, "the mast's roamer never fired at the Locator");
+        Assert.Equal(Act1.RoamHarm, world.StorySeekerOf(mast.Id)!.Harm);
         // Drawn far off its round it gives up and goes back.
-        mast.Position = Act1.RoundMiddle(Act1.Roamers[2]) + new Vector2(-Act1.RoamLeash - 30, 200);
+        mast.Position = Act1.RoundMiddle(Act1.Roamers[2]) + new Vector2(-Act1.RoamReach(Act1.Roamers[2]) - 30, 0);
         Put(world, 0, Act1.Pod);
         Run(world, 2);
         Assert.IsType<PatrolOrder>(mast.Order);
+    }
+
+    [Fact]
+    public void The_groups_of_roamers_drive_their_rounds_in_a_column()
+    {
+        var world = Act(checkpoint: 3);
+        Run(world, 1);
+        var run = world.Story!;
+        var start = Act1.Roamers.ToDictionary(r => r.Role, r => run.Director.Of(world, r.Role).Select(m => m.Position).ToList());
+        Run(world, 12);
+        foreach (var roamer in Act1.Roamers)
+        {
+            var machines = run.Director.Of(world, roamer.Role).ToList();
+            Assert.True(machines.Count >= 2, $"{roamer.Role} has {machines.Count}");
+            // Set down at one place they jammed at the first waypoint and never left it.
+            for (var i = 0; i < machines.Count; i++)
+                Assert.True(Vector2.Distance(machines[i].Position, start[roamer.Role][i]) > 20, $"{roamer.Role} {i} stuck at {machines[i].Position}");
+        }
+    }
+
+    [Fact]
+    public void The_trios_Bolters_jam_now_and_then_in_the_crash_planets_sand()
+    {
+        var world = Act(checkpoint: 3);
+        Run(world, 1);
+        var run = world.Story!;
+        // A minute's fight with the plain's roamers, everyone kept whole so it goes on.
+        var foes = run.Director.Of(world, "roam_plain").ToList();
+        for (var seat = 0; seat < 3; seat++)
+            Put(world, seat, foes[0].Position + new Vector2(seat * 4 - 4, 30));
+        var (jams, shots) = (0, 0);
+        for (var i = 0; i < 60 * GameWorld.TicksPerSecond; i++)
+        {
+            foreach (var machine in foes.Concat(run.Seats.Select(s => world.HeroOf(s)!)))
+                machine.HitPoints = machine.MaxHitPoints;
+            world.Step();
+            jams += world.Events.Count(e => e.Kind == GameEventKind.StoryCue && e.Detail?.StartsWith("jam ", StringComparison.Ordinal) == true);
+            shots += run.Seats.Select(s => world.HeroOf(s)!).Count(h => h.Weapons.Any(w => w.Reload > w.Spec.ReloadTime - GameWorld.Dt / 2));
+        }
+        Assert.True(shots > 20, $"the trio opened fire {shots} times");
+        // About one burst in twelve.
+        Assert.InRange(jams, 1, shots / 4);
     }
 }

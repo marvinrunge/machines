@@ -318,6 +318,14 @@ public partial class Game
                     if (e.Player != Me && hack.What switch { "open" or "done" or "board" => HackSounds.Connect, "traced" => HackSounds.TraceBack, "broken" => HackSounds.Fail, _ => null } is { } sound)
                         StoryAudio.Play(sound, at);
                     break;
+                case GameEventKind.WiredLocated when World.Find<Machine>(e.Actor) is { } pulser:
+                    // The Locator's scanner pulse (Wired's ShowRunEvents does not run in a story): its ring over the ground
+                    // and the scanner's sonar where it went out; for the player's own, what it found (StoryHud.PulsedFinds).
+                    _effects.LocatePulse(at, World.ScannerReach(pulser), LocateGlow);
+                    StoryAudio.Play("scanner_sonar", at);
+                    if (e.Actor == World.HeroOf(Me)?.Id)
+                        MyPulse = (e.Position, World.ScannerReach(pulser), World.Time);
+                    break;
                 case GameEventKind.StoryCue when Machines.Sim.Story.StoryEvents.CueOf(e) is ["drive", var state]:
                     DriveCue(state, e.Actor, at);
                     break;
@@ -444,6 +452,12 @@ public partial class Game
                 break;
             case ["clamp", _]:
                 StoryAudio.Play("clamp_release", at);
+                break;
+            case ["jam", var jammed] when int.TryParse(jammed, out var gun):
+                // Sand in a Bolter (GameWorld.StoryJams): a dry click where it stands, and a word to its own player.
+                StoryAudio.Play("hack_click", at + Godot.Vector3.Up * 1.5f, 0, 0.55f);
+                if (gun == World.HeroOf(Me)?.Id)
+                    _hud.Message(Lang.T("Jammed: sand in the Bolter"));
                 break;
             case ["sprint", "free"]:
                 SprintFreed();

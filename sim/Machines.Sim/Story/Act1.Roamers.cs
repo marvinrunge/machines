@@ -20,16 +20,30 @@ public static partial class Act1
     public static readonly IReadOnlyList<Guard> Roamers =
     [
         new("roam_grave", new StoryUnit("AGGRESSOR", "GRUNT", 1, "R_BOLTER"), "roam_grave", ["1400,1750", "1500,1500", "1300,1350", "1250,1650"]),
-        new("roam_plain", new StoryUnit("AGGRESSOR", "GRUNT", 1, "R_BOLTER"), "roam_plain", ["1700,2250", "2000,2350", "2200,2200", "1950,2050"]),
+        new("roam_plain", new StoryUnit("AGGRESSOR", "GRUNT", 2, "L_BOLTER"), "roam_plain", ["1700,2250", "2000,2350", "2200,2200", "1950,2050"]),
         new("roam_mast", new StoryUnit("AGGRESSOR", "GRUNT", 2, "L_BOLTER"), "roam_mast", ["2550,1750", "2700,1700", "2650,1550", "2520,1600"]),
         new("roam_rim", new StoryUnit("AGGRESSOR", "GRUNT", 1, "R_BOLTER"), "roam_rim", ["2000,1550", "2150,1500", "2100,1650"]),
     ];
 
-    /// <summary>The roles set down with a second machine beside the first: the plain's pair.</summary>
-    private static readonly IReadOnlySet<string> RoamPairs = new HashSet<string>(StringComparer.Ordinal) { "roam_plain" };
+    /// <summary>How many machines each role sets down, six metres apart (one where a role is not named).</summary>
+    private static readonly IReadOnlyDictionary<string, int> RoamCount = new Dictionary<string, int>(StringComparer.Ordinal)
+    {
+        ["roam_grave"] = 2, ["roam_plain"] = 2, ["roam_mast"] = 2, ["roam_rim"] = 2,
+    };
 
-    /// <summary>How far from the middle of its round a roamer hunts or searches before it gives up and goes back to it, metres.</summary>
-    public const float RoamLeash = 170;
+    /// <summary>How far beyond the furthest place of its round a roamer hunts or searches before it gives up, metres.</summary>
+    public const float RoamLeash = 120;
+
+    /// <summary>
+    /// How far from the middle of its round a roamer hunts or searches before it gives up and goes back to it: its round's
+    /// furthest place and <see cref="RoamLeash"/> beyond. (Counted from the middle alone, the places at the round's ends lay
+    /// beyond it: a roamer that saw the trio there was sent back each second and never drove nor fired.)
+    /// </summary>
+    public static float RoamReach(Guard roamer)
+    {
+        var middle = RoundMiddle(roamer);
+        return roamer.Places.Max(p => Vector2.Distance(Place(p), middle)) + RoamLeash;
+    }
 
     /// <summary>The middle of a round's places.</summary>
     public static Vector2 RoundMiddle(Guard roamer) =>
@@ -42,20 +56,41 @@ public static partial class Act1
         return new(float.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture));
     }
 
-    /// <summary>Where a roamer's machines are set down: at its round's first place, and a pair's second six metres beside it.</summary>
+    /// <summary>How far apart a group's machines are set down along their round, metres.</summary>
+    private const float RoamGap = 22;
+
+    /// <summary>
+    /// Where a roamer's machines are set down: the first at its round's first place, each further one <see cref="RoamGap"/>
+    /// further back along the way in from its last place, so the group drives its round in a column and comes together where
+    /// one of it is called (set down at one place they jammed one another at the first waypoint and never left it).
+    /// </summary>
     private static IReadOnlyList<string> RoamSpawns(Guard roamer)
     {
-        var first = Place(roamer.Places[0]);
-        return RoamPairs.Contains(roamer.Role)
-            ? [roamer.Places[0], FormattableString.Invariant($"{first.X + 6},{first.Y}")]
-            : [roamer.Places[0]];
+        var (first, last) = (Place(roamer.Places[0]), Place(roamer.Places[^1]));
+        var back = Vector2.Normalize(last - first);
+        return
+        [
+            .. Enumerable.Range(0, RoamCount.GetValueOrDefault(roamer.Role, 1)).Select(i => first + back * RoamGap * i)
+                .Select(at => FormattableString.Invariant($"{at.X:0.#},{at.Y:0.#}")),
+        ];
     }
+
+    /// <summary>
+    /// The roamers' hits on the trio count whole (<see cref="StorySeeker.Harm"/>): they fight in the open by day, where the
+    /// trio can see them coming and shoot back, not as the ship's hunters in the dark, whose hits weigh half.
+    /// </summary>
+    public const float RoamHarm = 1;
 
     /// <summary>The roamers' beats: set down on their rounds with the morning, and kept near them.</summary>
     private static StoryBeat[] RoamerBeats =>
     [
         new("roamers", Open, new Always(), [
-            .. Roamers.SelectMany(r => (StoryAction[])[new Spawn(r.Role, r.Unit, RoamSpawns(r)), new Round(r.Role, r.Round, 0, Now: true)]),
+            .. Roamers.SelectMany(r => (StoryAction[])[new Spawn(r.Role, r.Unit, RoamSpawns(r)), new Round(r.Role, r.Round, Now: true)]),
+            new Run("the roamers' hits count whole", (world, _, director) =>
+            {
+                foreach (var machine in Roamers.SelectMany(r => director.Of(world, r.Role)))
+                    world.StoryWatch(machine).Harm = RoamHarm;
+            }),
         ], ["explore"]),
         new("roamers_home", Open, new Always(), [new Run("the roamers keep to their rounds", (world, run, director) => RoamersHome(world, director))],
             ["roamers"], Repeat: true, Every: 1),
@@ -66,10 +101,10 @@ public static partial class Act1
     {
         foreach (var roamer in Roamers)
         {
-            var middle = RoundMiddle(roamer);
+            var (middle, reach) = (RoundMiddle(roamer), RoamReach(roamer));
             foreach (var machine in director.Of(world, roamer.Role).ToList())
             {
-                if (Vector2.Distance(machine.Position, middle) <= RoamLeash || machine.Order is not (AttackOrder or SearchOrder))
+                if (Vector2.Distance(machine.Position, middle) <= reach || machine.Order is not (AttackOrder or SearchOrder))
                     continue;
                 if (world.StorySeekerOf(machine.Id) is { } eyes)
                 {

@@ -293,6 +293,9 @@ public static partial class Act1
         /// </summary>
         public const string MastNet = "A1_HUD_MAST_NET", Restore = "A1_HUD_RESTORE", Backup = "A1_L7_BACKUP", BobMast = "A1_BOB_MAST";
 
+        /// <summary>The mast hacked, L-7 on what the net gives away: the roamers on its tracker from now on.</summary>
+        public const string Radio = "A1_L7_RADIO";
+
         /// <summary>Ike at the crater's rim: the backup is down there (the mast hacked first), or only who is down there.</summary>
         public const string IkeBackup = "A1_IKE_BACKUP", IkeWreck = "A1_IKE_WRECK";
 

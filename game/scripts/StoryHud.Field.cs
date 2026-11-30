@@ -67,17 +67,20 @@ public partial class StoryHud
 
     /// <summary>
     /// A gold diamond over each spot left within 60 m of the hero, and over each hack waiting on open ground; on the crash
-    /// planet (acts 1 and 2) only within a few metres, so what lies in the debris is found by looking, not by its mark.
+    /// planet (acts 1 and 2) only within a few metres, so what lies in the debris is found by looking, not by its mark, or
+    /// by the scanner's pulse: for a while after it, every find within its reach shows, with how far it lies.
     /// </summary>
     private void DrawSpots(GameWorld world, StoryRun run)
     {
         if (GetViewport().GetCamera3D() is not { } camera || world.HeroOf(Game.Me) is not { } me)
             return;
         var reach = StoryOptions.OnCrashPlanet(run.Options.Chapter) ? 12 : 60;
-        var hacks = run.Hacks.Registered.Where(t => !run.Hacks.Done.Contains(t.Key)).Select(t => t.Value.Position);
-        foreach (var place in run.Field.Spots.Values.Select(s => s.At).Concat(hacks))
+        var pulsed = PulsedFinds(world, run);
+        foreach (var place in Finds(run))
         {
-            if (NVector2.Distance(place, me.Position) > reach)
+            var near = NVector2.Distance(place, me.Position) <= reach;
+            var shown = pulsed.FirstOrDefault(p => p.At == place).Share;
+            if (!near && shown <= 0)
                 continue;
             var at = ActorView.World(place) + Vector3.Up * 2.5f;
             if (camera.IsPositionBehind(at))
@@ -85,7 +88,31 @@ public partial class StoryHud
             var screen = camera.UnprojectPosition(at);
             if (!float.IsFinite(screen.X) || !float.IsFinite(screen.Y) || !new Rect2(Vector2.Zero, _size).Grow(40 * _u).HasPoint(screen))
                 continue;
-            DrawPolygon([screen + new Vector2(0, -7) * _u, screen + new Vector2(7, 0) * _u, screen + new Vector2(0, 7) * _u, screen + new Vector2(-7, 0) * _u], [HudInk.Gold]);
+            var colour = new Color(HudInk.Gold, near ? 1 : shown);
+            var size = near ? 7 : 9;
+            DrawPolygon([screen + new Vector2(0, -size) * _u, screen + new Vector2(size, 0) * _u, screen + new Vector2(0, size) * _u, screen + new Vector2(-size, 0) * _u], [colour]);
+            if (!near)
+                _ink.Say(screen + new Vector2(0, 24) * _u, $"{Mathf.RoundToInt(NVector2.Distance(place, me.Position))} m", 14, colour, 0.5f, outline: 1);
         }
+    }
+
+    /// <summary>What is left to find on open ground: each spot left to use, and each hack waiting.</summary>
+    private static IEnumerable<NVector2> Finds(StoryRun run) =>
+        run.Field.Spots.Values.Select(s => s.At).Concat(run.Hacks.Registered.Where(t => !run.Hacks.Done.Contains(t.Key)).Select(t => t.Value.Position));
+
+    /// <summary>
+    /// The finds the player's last scanner pulse reached (GameWorld's Locate, Game.MyPulse), each with how much it still
+    /// shows: fully for the pulse's time but its last two seconds, in which it fades out; none on a deck, where the HUD
+    /// marks the spots anyway.
+    /// </summary>
+    private List<(NVector2 At, float Share)> PulsedFinds(GameWorld world, StoryRun run)
+    {
+        if (_game.MyPulse is not { } pulse || !StoryOptions.OnCrashPlanet(run.Options.Chapter))
+            return [];
+        var since = world.Time - pulse.Time;
+        var share = Mathf.Clamp((Machines.Sim.Survival.WiredBalance.LocateTime - since) / 2, 0, 1);
+        if (share <= 0)
+            return [];
+        return Finds(run).Where(p => NVector2.Distance(p, pulse.At) <= pulse.Reach).Select(p => (p, share)).ToList();
     }
 }
