@@ -240,7 +240,7 @@ public sealed partial class ClassicAssets
         if (MeshySet && File.Exists(built))
             return built;
         var meshy = Path.Combine(_modelFolder, "..", "meshy", "models", colour, Path.GetFileName(path));
-        if (MeshySet && File.Exists(meshy))
+        if ((MeshySet || StoryGrunt(id)) && File.Exists(meshy))
             return meshy;
         // The remake look uses the upgraded model (rounded edges, baked occlusion; tools/blender/upgrade_classic.py)
         // where it has been made.
@@ -252,6 +252,14 @@ public sealed partial class ClassicAssets
     public string? ModelFile(string id, Race race) => ModelPath(id, race);
 
     private ModelLook Models => _models ?? GraphicsSettings.Models;
+
+    /// <summary>
+    /// In a story the Grunts (Ike, Bob, the foes and the chassis lying about) are the HD ones, the Meshy remakes, in the
+    /// remake's looks whichever is chosen, as the story's pod is (user 2026-11-30: "verwende die grunt hd modelle"); the
+    /// Original look keeps the original's.
+    /// </summary>
+    private bool StoryGrunt(string id) =>
+        GraphicsSettings.Story && Models != ModelLook.Original && id.Contains("_GRUNT_", StringComparison.Ordinal);
 
     /// <summary>The HD models, or MACHINES_MODEL_SET=meshy with the overhauled ones (to compare from the command line).</summary>
     private bool MeshySet => Models == ModelLook.Hd
