@@ -3,3 +3,5 @@
 # Docker reads these in a Linux build
 Dockerfile text eol=lf
 *.dockerignore text eol=lf
+# The remade HD machines and their textures (see .gitignore) in Git LFS
+classic/** filter=lfs diff=lfs merge=lfs -text
