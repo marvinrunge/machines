@@ -241,19 +241,30 @@ public static partial class Act1
     /// <summary>The way down: its top on the plain before the breach (checkpoint 4 there), and its foot on the crater's floor.</summary>
     public static readonly Vector2 WayTop = new(2204, 1373), WayFoot = new(2283, 1115);
 
-    /// <summary>The open middle's goals are done (each sets its flag; with all three the finale comes).</summary>
-    public const string GraveyardDone = "graveyard_done", MastDone = "mast_done", WreckDone = "wreck_done";
+    /// <summary>
+    /// The open middle's goals are done (each sets its flag): the three preparations, and the wreck, whose blueprint brings the
+    /// finale.
+    /// </summary>
+    public const string GraveyardDone = "graveyard_done", MastDone = "mast_done", WorkshopDone = "workshop_done", WreckDone = "wreck_done";
 
     /// <summary>A goal of the open middle: its name on the HUD (English), where it lies, and the flag set when it is done.</summary>
     public sealed record Goal(string Name, Vector2 At, string Flag);
 
-    /// <summary>The open middle's three goals, in any order.</summary>
-    public static readonly IReadOnlyList<Goal> Goals =
+    /// <summary>
+    /// The open middle (user 2026-12-01: "dass die letzte Aufgabe ... am Wrack die Leute zu verkloppen und sich dann einen
+    /// Dozer-Bauplan zu holen"): one goal that matters, the stern field stormed for the Dozer's blueprint, and three
+    /// preparations in any order that each make the storm easier: the graveyard (the old Grunts' cores, the old chassis'
+    /// blueprints), the radio mast (their alarm jammed) and the workshop (old Grunts woken as a squad).
+    /// </summary>
+    public static readonly IReadOnlyList<Goal> Preparations =
     [
         new("Graveyard", GraveyardMiddle, GraveyardDone),
         new("Radio mast", Mast, MastDone),
-        new("Wreck", WayTop, WreckDone),
+        new("Workshop", Workshop, WorkshopDone),
     ];
+
+    /// <summary>The open middle's goals: the preparations and the wreck.</summary>
+    public static readonly IReadOnlyList<Goal> Goals = [.. Preparations, new("Wreck", WayTop, WreckDone)];
 
     /// <summary>Whether a point lies on the graveyard's plain (<paramref name="grow"/> as a share of its radii).</summary>
     public static bool InGraveyard(Vector2 at, float grow = 1)
@@ -264,15 +275,18 @@ public static partial class Act1
 
     // ---- the graveyard ------------------------------------------------------------------------------------------
 
-    /// <summary>A wreck of the graveyard to strip: its spot's name, where it lies, and what it gives (a part, StoryParts).</summary>
+    /// <summary>A wreck of the graveyard to strip: its spot's name, where it lies, and what it gives (a core, <see cref="Core"/>).</summary>
     public sealed record GraveWreck(string Name, Vector2 At, string Part)
     {
         /// <summary>The find as the story keeps it, named for its wreck (<see cref="StoryParts.Plain"/>).</summary>
         public string Kept => $"{Part}@{Name}";
-
-        /// <summary>Whether it gives an old Bolter (else an old Grunt chassis).</summary>
-        public bool Bolter => Part == StoryParts.Weapon(OldBolter);
     }
+
+    /// <summary>
+    /// An old Grunt's core: its control unit, the old firmware from before the growth directive, still holding a charge in a
+    /// dead wreck. The workshop's old Grunts lost theirs; each one woken takes one (<see cref="StorySpot.Uses"/>).
+    /// </summary>
+    public const string Core = "core:grunt_proto";
 
     /// <summary>The weapon the old Grunts carried: the Bolter, the Grunts' first.</summary>
     public const string OldBolter = "BOLTER";
@@ -281,16 +295,32 @@ public static partial class Act1
     public const string OldChassis = "grunt_proto";
 
     /// <summary>
-    /// The old Grunt wrecks to strip, on the plain's south side, the pod's: two with their Bolters still on (the Grunts'
-    /// first weapons, one each: Grunt 1 and 2 have a light mounting each), two whose chassis is good for another Grunt.
+    /// The old Grunt wrecks to strip, on the plain's south side, the pod's: each still holds its core (user 2026-12-01: "die
+    /// Wracks dort geben die Kerne"), one for each of the workshop's old Grunts.
     /// </summary>
     public static readonly IReadOnlyList<GraveWreck> GraveWrecks =
     [
-        new("grave_bolter_a", new(1012, 1798), StoryParts.Weapon(OldBolter)),
-        new("grave_bolter_b", new(1184, 1726), StoryParts.Weapon(OldBolter)),
-        new("grave_chassis_a", new(930, 1652), StoryParts.Chassis(OldChassis)),
-        new("grave_chassis_b", new(1252, 1588), StoryParts.Chassis(OldChassis)),
+        new("grave_core_a", new(1012, 1798), Core),
+        new("grave_core_b", new(1184, 1726), Core),
+        new("grave_core_c", new(930, 1652), Core),
+        new("grave_core_d", new(1252, 1588), Core),
     ];
+
+    /// <summary>
+    /// The graveyard's old computer, in the plain's middle by the old Locator's pod: where it stands, and where the Locator
+    /// hacks it (its panel, on its south side); its hack target. Hacked, it gives the old chassis' blueprints (user
+    /// 2026-12-01: "nur im Friedhof an einem alten Computer kann man die alten Chassis Baupläne herunterladen").
+    /// </summary>
+    public static readonly Vector2 GraveComputer = new(1100, 1581), GraveComputerPanel = new(1100, 1584.5f);
+
+    public const string ComputerTarget = "grave_computer";
+
+    /// <summary>
+    /// The old chassis' blueprints (for later: the hangar builds from blueprints from act 2): the old two-eyed Grunt, the flat
+    /// four-eyed one, and the tall walker (a stand-in for now; its model is to be made anew).
+    /// </summary>
+    public static readonly IReadOnlyList<string> OldBlueprints =
+        [BlueprintKind + "grunt_proto", BlueprintKind + "grunt_proto_quad", BlueprintKind + "walker_proto"];
 
     /// <summary>How long Use is held to strip a wreck.</summary>
     public const float StripSeconds = 3;
@@ -334,6 +364,15 @@ public static partial class Act1
 
         /// <summary>The finale's film: the HUD knows the machine on the bow ("ID: ERASER. Status: active.").</summary>
         public const string Eraser = "A1_HUD_ERASER";
+
+        /// <summary>The graveyard's old computer hacked: the old chassis' blueprints, what L-7 makes of them.</summary>
+        public const string Computer = "A1_L7_COMPUTER";
+
+        /// <summary>At the top of the way with no old Grunt woken: L-7 sees the field is too much for three.</summary>
+        public const string TooMany = "A1_L7_TOO_MANY";
+
+        /// <summary>The download begun (L-7), the survivors' radio jammed (the mast hacked), their reinforcements coming (Ike).</summary>
+        public const string Download = "A1_L7_DOWNLOAD", Jammed = "A1_L7_JAMMED", Reinforcements = "A1_IKE_REINFORCEMENTS";
 
         /// <summary>The workshop (Act1.Workshop.cs): its work order on the fragment, L-7 seeing it, the old Grunt mended.</summary>
         public const string WorkshopOrder = "A1_L7_PIT_ORDER", Workshop = "A1_L7_PIT", ProtoMended = "A1_L7_PIT_MENDED";
@@ -435,9 +474,16 @@ public static partial class Act1
         new("goals", Open, new Always(), [new GoalsObjective()], ["explore"], Repeat: true, Every: 1),
         // A find taken now (one the story kept before is done from the start, and says nothing again).
         .. GraveWrecks.Select(w => new StoryBeat("strip_" + w.Name, Open, Taking(w.Name, w.Kept), [new Keep(w.Kept, w.At)], ["explore"])),
+        // The old computer hacked: the old chassis' blueprints, kept.
+        new("computer", Open, new HackDone(ComputerTarget), [
+            .. OldBlueprints.Select(b => (StoryAction)new Keep(b, GraveComputer)),
+            .. OldBlueprints.Select(b => (StoryAction)new Cue("blueprint " + b[BlueprintKind.Length..])),
+            new Run("the computer's hack done", (_, run, _) => run.Hacks.Registered.Remove(ComputerTarget)),
+            new Say(Lines.Computer, StoryAudience.Inner, 0),
+        ], ["explore"]),
         // The fragment carries the workshop's work order: L-7 says where (unless the old Grunt there is woken already).
         new("fragment", Open, Taking(FragmentSpot, Fragment), [new Say(Lines.Fragment), new Keep(Fragment, OldLocator), new Cue("fragment")], ["explore"]),
-        new("fragment_order", Open, new AllOf(new Since("fragment", 3), new Not(new Kept(ProtoKept))), [new Say(Lines.WorkshopOrder, StoryAudience.Inner, 0)],
+        new("fragment_order", Open, new AllOf(new Since("fragment", 3), new Not(new Flagged(WorkshopDone))), [new Say(Lines.WorkshopOrder, StoryAudience.Inner, 0)],
             ["fragment"]),
         // A goal is done once its finds are kept; one whose finds the story kept already is done from the start (SetUp), unannounced.
         new("graveyard", Open, new AllOf(new GraveyardFound(), new Not(new Flagged(GraveyardDone))), [new Flag(GraveyardDone), new Cue("goal graveyard"),
@@ -445,9 +491,9 @@ public static partial class Act1
         .. MastBeats,
         .. WreckBeats,
         .. RoamerBeats,
-        // The side goal: the prototypes' workshop in the old mine (not one of the three goals).
+        // The prototypes' workshop in the old mine.
         .. WorkshopBeats,
-        // All three done, the finale: to the crater's rim, the Löscher on the wreck's bow (the film), and the act's end.
+        // The blueprint downloaded, the finale: to the crater's rim, the Löscher on the wreck's bow (the film), and the act's end.
         .. FinaleBeats,
 
         // The Schlepper's grab, while the pod is dark: a Grunt lies downed (the Locator puts it together), the Locator is lost.
@@ -596,8 +642,9 @@ public static partial class Act1
     /// <summary>Whether a goal's finds are kept (<see cref="StoryRun.Salvage"/>): then it is done.</summary>
     public static bool Found(StoryRun run, string goal) => goal switch
     {
-        GraveyardDone => run.Salvage.Contains(Fragment) && GraveWrecks.Where(w => w.Bolter).All(w => run.Salvage.Contains(w.Kept)),
+        GraveyardDone => OldBlueprints.All(run.Salvage.Contains),
         MastDone => run.Salvage.Contains(MastKept),
+        WorkshopDone => Stands.Any(s => run.Salvage.Contains(s.Kept) || run.Salvage.Contains(s.Lost)),
         WreckDone => run.Salvage.Contains(Blueprint),
         _ => false,
     };
@@ -615,6 +662,9 @@ public static partial class Act1
     /// </summary>
     private static void GraveSpots(StoryRun run)
     {
+        // The old computer, unless its blueprints are kept.
+        if (!OldBlueprints.All(run.Salvage.Contains))
+            run.Hacks.Registered[ComputerTarget] = (HackKind.Tower, GraveComputerPanel);
         foreach (var wreck in GraveWrecks)
         {
             if (run.Salvage.Contains(wreck.Kept))
@@ -711,25 +761,25 @@ public static partial class Act1
         }
     }
 
-    /// <summary>The graveyard's finds kept: its old Locator's fragment read and both old Bolters taken (the old chassis may wait).</summary>
+    /// <summary>The graveyard's old computer hacked: the old chassis' blueprints kept (its cores and its fragment may wait).</summary>
     public sealed record GraveyardFound : StoryTrigger
     {
         internal override bool Holds(GameWorld world, StoryRun run, StoryDirector director) => Found(run, GraveyardDone);
     }
 
     /// <summary>
-    /// The open middle's objective: the three goals and how many are done, each goal not yet done marked where it lies. On
-    /// the graveyard's plain its mark moves to the nearest of its finds left. Set anew only when it changes.
+    /// The open middle's objective: the storm on the stern field, and how many of the three preparations are done, each goal
+    /// not yet done marked where it lies. On the graveyard's plain its mark moves to the nearest of its finds left. Set anew
+    /// only when it changes; not while the blueprint downloads (its own objective) nor once it is kept (the finale's).
     /// </summary>
     public sealed record GoalsObjective : StoryAction
     {
         internal override void Do(GameWorld world, StoryRun run, StoryDirector director)
         {
-            var done = Goals.Count(g => run.Flags.Contains(g.Flag));
-            // All three done: the finale's objective (the rim) has the HUD from now on.
-            if (done == Goals.Count)
+            if (run.Flags.Contains(WreckDone) || run.Flags.Contains(Downloading))
                 return;
-            var text = $"Explore: the graveyard, the radio mast, the wreck ({done}/{Goals.Count})";
+            var done = Preparations.Count(g => run.Flags.Contains(g.Flag));
+            var text = $"Storm the stern field. Prepare: graveyard, radio mast, workshop ({done}/{Preparations.Count})";
             var from = world.HeroOf(run.Locator)?.Position ?? Pod;
             var marks = Goals.Where(g => !run.Flags.Contains(g.Flag)).Select(g => (g.Name, At(PlaceOf(g, run, from)))).ToList();
             if (StoryMarks.Objective(run) is { Place: null } now && now.Text == text && StoryMarks.Goals(run).SequenceEqual(marks))
@@ -746,7 +796,9 @@ public static partial class Act1
             if (goal.Flag != GraveyardDone || !InGraveyard(from, 1.15f))
                 return goal.At;
             var left = GraveWrecks.Select(w => (w.Name, w.At)).Append((Name: FragmentSpot, At: OldLocator))
-                .Where(f => run.Field.Spots.ContainsKey(f.Name)).OrderBy(f => Vector2.Distance(f.At, from)).ThenBy(f => f.Name, StringComparer.Ordinal);
+                .Where(f => run.Field.Spots.ContainsKey(f.Name))
+                .Concat(run.Hacks.Registered.ContainsKey(ComputerTarget) ? [(Name: ComputerTarget, At: GraveComputer)] : [])
+                .OrderBy(f => Vector2.Distance(f.At, from)).ThenBy(f => f.Name, StringComparer.Ordinal);
             return left.Select(f => f.At).DefaultIfEmpty(goal.At).First();
         }
     }

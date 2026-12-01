@@ -36,7 +36,9 @@ public partial class StoryPage(MenuScreens screens) : MenuPage(screens.ShowSingl
         // the blueprints apart, collected across the worlds for what can be built later.
         var blueprint = (string id) => id.StartsWith(Act1.BlueprintKind, StringComparison.Ordinal);
         // Act 2's squad apart too: its recruits by kind (one destroyed is kept lost, and not shown).
-        var squad = (string id) => id.StartsWith(StorySquad.RecruitKind, StringComparison.Ordinal) || id.StartsWith(StorySquad.LostKind, StringComparison.Ordinal);
+        var squad = (string id) => id.StartsWith(StorySquad.RecruitKind, StringComparison.Ordinal) || id.StartsWith(StorySquad.LostKind, StringComparison.Ordinal)
+            // What was used up or done on the way (act 1's cores put in, its old Grunts mended) is no find to show.
+            || id.StartsWith(StoryUses.UsedKind, StringComparison.Ordinal) || id.StartsWith("mended:", StringComparison.Ordinal);
         if (_progress.Salvaged.Where(id => !blueprint(id) && !squad(id)).ToList() is { Count: > 0 } kept)
             about.GetChild(0).AddChild(MenuTheme.Label(Lang.T("Kept: {0}", string.Join(", ", kept.Select(Salvage))), 20, MenuTheme.Dim));
         if (_progress.Salvaged.Where(id => id.StartsWith(StorySquad.RecruitKind, StringComparison.Ordinal)).ToList() is { Count: > 0 } recruits)
@@ -147,6 +149,8 @@ public partial class StoryPage(MenuScreens screens) : MenuPage(screens.ShowSingl
         Machines.Sim.Story.Act1.MastKept => Lang.T("radio log"),
         Machines.Sim.Story.Act1.Blueprint => Lang.T("Dozer"),
         Machines.Sim.Story.Act2.Blueprint => Lang.T("Factory"),
+        _ when id.StartsWith(Machines.Sim.Story.Act1.BlueprintKind, StringComparison.Ordinal) => Game.BlueprintName(id[Machines.Sim.Story.Act1.BlueprintKind.Length..]),
+        _ when Machines.Sim.Story.StoryParts.Plain(id) == Machines.Sim.Story.Act1.Core => Lang.T("old Grunt core"),
         // A find of act 1's graveyard, named for its wreck (StoryParts.Plain): the part's own name.
         _ when Machines.Sim.Story.StoryParts.Plain(id) is var part && part != id => HangarText.Name(part[(part.IndexOf(':') + 1)..]),
         _ => id,

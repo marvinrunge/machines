@@ -287,14 +287,26 @@ public partial class Game
             case ["blueprint", var chassis]:
                 StoryAudio.Play("console_chirp", at);
                 StoryAudio.Sting("sting_found");
-                _hud.Story?.Announce(Lang.T("Blueprint found").Caps(), chassis == "dozer1" ? Lang.T("Dozer") : chassis, MenuTheme.Glow, 5f);
+                _hud.Story?.Announce(Lang.T("Blueprint found").Caps(), BlueprintName(chassis), MenuTheme.Glow, 5f);
                 GD.Print($"act 1: blueprint {chassis} found at {_runTime:0.0}");
                 return true;
-            case ["wreck", "caught"]:
+            case ["download", "on"]:
+                // The download begun at the stern's console: the alarm goes (Act1.Alarm).
                 StoryAudio.Sting("sting_alarm");
-                GD.Print($"act 1: the Locator caught at {_runTime:0.0}");
+                StoryAudio.Play("console_chirp", at);
+                GD.Print($"act 1: the download begins at {_runTime:0.0}");
+                return true;
+            case ["wave", var wave]:
+                GD.Print($"act 1: {wave} out of the stern at {_runTime:0.0}");
                 return true;
         }
         return false;
     }
+    /// <summary>A blueprint's name as the HUD and the story page show it (<c>dozer1</c>, <c>factory1</c>, the old chassis').</summary>
+    public static string BlueprintName(string id) => id switch
+    {
+        "dozer1" => Lang.T("Dozer"),
+        "factory1" => Lang.T("Factory"),
+        _ => HangarText.Name(id),
+    };
 }

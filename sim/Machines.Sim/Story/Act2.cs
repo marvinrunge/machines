@@ -196,8 +196,8 @@ public static partial class Act2
         var behind = spawns[0].At - 10 * new Vector2(MathF.Cos(spawns[0].Angle * MathF.PI / 180), MathF.Sin(spawns[0].Angle * MathF.PI / 180));
         foreach (var clamp in Clamps.Where(c => run.Salvage.Contains(c.Kept)))
             world.AddRecruit(clamp.Kept, UnitOf(clamp.Kind), behind, spawns[0].Angle, exact: false);
-        // The old Grunt woken in act 1's workshop works on the graveyard.
-        Act1.SettleColony(world, run);
+        // The old Grunts woken in act 1's workshop, behind the trio as its recruits are.
+        Act1.KeptPrototypes(world, run);
         run.Director.SkipTo(checkpoint);
     }
 

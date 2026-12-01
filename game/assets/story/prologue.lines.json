@@ -1127,19 +1127,19 @@
    "id": "A1_L7_PIT_ORDER",
    "speaker": "l7",
    "channel": "thought",
-   "en": "A work order hangs on the fragment: the workshop in the old open-pit mine, one Grunt under repair. Open for centuries."
+   "en": "A work order hangs on the fragment: the workshop in the old open-pit mine, four Grunts under repair, their cores missing."
   },
   {
    "id": "A1_L7_PIT",
    "speaker": "l7",
    "channel": "thought",
-   "en": "The prototypes' workshop. One still stands in its frame."
+   "en": "The prototypes' workshop. Four still stand in their frames."
   },
   {
    "id": "A1_L7_PIT_MENDED",
    "speaker": "l7",
    "channel": "thought",
-   "en": "He has power again. Now his core."
+   "en": "He has power again. Now I have to wake him."
   },
   {
    "id": "A1_HUD_PROTO",
@@ -1151,13 +1151,43 @@
    "id": "A1_L7_PROTO",
    "speaker": "l7",
    "channel": "thought",
-   "en": "No. Nobody answered. But you can work again."
+   "en": "No. Nobody answered. But there is a new order: come with me."
   },
   {
    "id": "A1_BOB_PROTO",
    "speaker": "bob",
    "channel": "radio",
-   "en": "He's older than the pod. And off he goes."
+   "en": "He's older than the pod. And he listens to you."
+  },
+  {
+   "id": "A1_L7_COMPUTER",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The first generation's blueprints: two Grunts and a walker. With a factory we can build them again one day."
+  },
+  {
+   "id": "A1_L7_TOO_MANY",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The three of us won't get through that. We need more."
+  },
+  {
+   "id": "A1_L7_DOWNLOAD",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The download is running. Now they know we're here. Keep them off me."
+  },
+  {
+   "id": "A1_L7_JAMMED",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "I'm jamming their radio. Their alarm doesn't reach the camp."
+  },
+  {
+   "id": "A1_IKE_REINFORCEMENTS",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "More of them, out of the stern!"
   },
   {
    "id": "A2_L7_RADIO",

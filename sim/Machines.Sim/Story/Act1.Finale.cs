@@ -38,7 +38,7 @@ public static partial class Act1
     public const float FinaleSeconds = 25;
 
     /// <summary>The camp round the wreck as the view shows it: how far it has grown, one stage for each goal done (0 to 3).</summary>
-    public static int CampStage(StoryRun run) => Goals.Count(g => run.Flags.Contains(g.Flag));
+    public static int CampStage(StoryRun run) => Math.Min(3, Goals.Count(g => run.Flags.Contains(g.Flag)));
 
     /// <summary>
     /// The finale's beats: with all three goals done L-7 feels the restore speeding up and the objective asks for the rim;
@@ -46,7 +46,7 @@ public static partial class Act1
     /// </summary>
     private static StoryBeat[] FinaleBeats =>
     [
-        new("finale", Open, new AllOf(new Flagged(GraveyardDone), new Flagged(MastDone), new Flagged(WreckDone)), [
+        new("finale", Open, new Flagged(WreckDone), [
             new Objective("To the crater's rim", At(RimView)),
             new Say(Lines.Rim, StoryAudience.Inner, 0),
             new Cue("finale"),

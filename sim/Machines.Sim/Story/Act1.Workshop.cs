@@ -5,155 +5,161 @@ using static Machines.Sim.Story.When;
 
 namespace Machines.Sim.Story;
 
-// Act 1's side goal, the prototypes' workshop (docs/STORY.md, Akt 1 im Detail, "Die Weite"; Die Prototypen, "Wiederherstellen"):
-// on the floor of the old open-pit mine south-east of the graveyard (tools/planet-maker/wrackoede.py, PIT and PIT_WORKSHOP)
-// stands the workshop where the first generation was mended, and in its repair stand under the gantry crane still one old
-// Grunt, switched off for centuries. The graveyard's old Locator carries its work order (L-7 reads it with the fragment).
-// The Locator mends it, a Grunt lending a hand, for BMU from the foes' wrecks (StorySpot.Bmu), then hacks its core free (a
-// Grunt's board): it wakes, asks whether its recall was answered, and drives off to the graveyard to work there again, the
-// first of the colony that grows from it ("Aus dem Friedhof wird wieder eine Kolonie"). The story keeps it woken
-// (ProtoKept): from then on, and in act 2, it works on the graveyard from the start. Not one of the three goals: the finale
-// does not wait for it.
+// Act 1's preparation in the old open-pit mine, the prototypes' workshop (docs/STORY.md, Akt 1 im Detail; Die Prototypen,
+// "Wiederherstellen"): on the mine's floor south-east of the graveyard (tools/planet-maker/wrackoede.py, PIT and
+// PIT_WORKSHOP) stands the workshop where the first generation was mended, and in its four repair stands under the gantry
+// crane still four old Grunts, two two-eyed ones and two flat four-eyed ones, switched off for centuries, their cores gone.
+// The graveyard's old Locator carries its work order (L-7 reads it with the fragment). The Locator mends one, a Grunt lending
+// a hand, with a core from the graveyard's wrecks (StorySpot.Uses) and BMU from the foes' wrecks (StorySpot.Bmu), then hacks
+// it awake (a Grunt's board): it asks whether its recall was answered, takes an old Bolter from the workshop's rack and
+// follows the Locator as a recruit of its squad (StorySquad), as act 2's freed machines do (user 2026-12-01: the old Grunts
+// are fighting machines; with them the trio storms the stern field). The story keeps each one woken as a recruit, and one
+// destroyed lost, so it comes again at every checkpoint and in act 2, and its stand stays empty.
 public static partial class Act1
 {
-    /// <summary>The old Grunt in the workshop's repair stand on the pit's floor, metres, and which way it faces (west, to the haul road's end).</summary>
+    /// <summary>The workshop on the pit's floor, metres (its gantry crane's middle), and which way its stands face (west, to the haul road's end).</summary>
     public static readonly Vector2 Workshop = new(2172, 2412);
 
     public const float WorkshopFacing = 180;
 
-    /// <summary>Where the Locator hacks the old Grunt: before the repair stand, on the side it faces.</summary>
-    public static readonly Vector2 ProtoPanel = Workshop + new Vector2(-4.5f, 0);
+    /// <summary>
+    /// A repair stand of the workshop with its old Grunt: its name (its role, and its recruit's clamp), where it stands, its
+    /// chassis (<c>grunt_proto</c>, the two-eyed one, or <c>grunt_proto_quad</c>, the flat four-eyed one) and the model it is
+    /// drawn by (the demo's prototypes, tools/blender/recipes/grunt_proto.py: stand-ins until they are made anew).
+    /// </summary>
+    public sealed record Stand(string Name, Vector2 At, string Kind, string Model)
+    {
+        /// <summary>Its spot to mend it, and its hack target (the stand's name).</summary>
+        public string Spot => Name + "_mend";
 
-    /// <summary>The old Grunt's role in the workshop, its spot to mend it and its hack target; the find the story keeps once it is woken.</summary>
-    public const string ProtoRole = "pit_proto", ProtoSpot = "pit_mend", ProtoTarget = "pit_proto", ProtoKept = "woken:grunt_proto@pit";
+        /// <summary>Where the Locator hacks it: before the stand, on the side it faces.</summary>
+        public Vector2 Panel => At + new Vector2(-4.5f, 0);
 
-    /// <summary>The woken old Grunt's role, at work on the graveyard.</summary>
-    public const string ColonyRole = "colony";
+        /// <summary>Its recruit as the story keeps it (<c>recruit:grunt_proto@pit_a</c>), and lost.</summary>
+        public string Kept => $"{StorySquad.RecruitKind}{Kind}@{Name}";
 
-    /// <summary>What mending the old Grunt costs, BMU (a whole mend of one of the trio's is 30), and how long Use is held.</summary>
+        public string Lost => StorySquad.LostKind + Name;
+
+        /// <summary>Mended (its core in, its BMU paid), kept so that a checkpoint finds it so: only its hack is left.</summary>
+        public string Mended => "mended:" + Name;
+    }
+
+    public const string ProtoModel = "AGGRESSOR_1_GRUNT_PROTO", QuadModel = "AGGRESSOR_1_GRUNT_PROTO_QUAD";
+
+    /// <summary>The workshop's four stands, in a row along the crane from south to north.</summary>
+    public static readonly IReadOnlyList<Stand> Stands =
+    [
+        new("pit_a", Workshop + new Vector2(0, -9.75f), "grunt_proto", ProtoModel),
+        new("pit_b", Workshop + new Vector2(0, -3.25f), "grunt_proto_quad", QuadModel),
+        new("pit_c", Workshop + new Vector2(0, 3.25f), "grunt_proto", ProtoModel),
+        new("pit_d", Workshop + new Vector2(0, 9.75f), "grunt_proto_quad", QuadModel),
+    ];
+
+    /// <summary>What mending an old Grunt costs, BMU (a whole mend of one of the trio's is 30), and how long Use is held.</summary>
     public const float ProtoMendBmu = 30, ProtoMendSeconds = 4;
 
     /// <summary>How near the workshop the Locator must come for L-7 to see it for what it is, metres.</summary>
     public const float WorkshopReach = 40;
 
     /// <summary>
-    /// The old Grunt as it is (the original's Grunt 1, unarmed) and the model it is drawn by: the demo's two-eyed Grunt on
-    /// tracks (tools/blender/recipes/grunt_proto.py, the story's old Grunt chassis; without it the Grunt 1 stands in).
+    /// An old Grunt as the world has it: the original's Grunt 1 with an old Bolter from the workshop's rack (switched off it
+    /// carries none). It is drawn by its stand's model.
     /// </summary>
-    public static readonly StoryUnit ProtoUnit = new("AGGRESSOR", "GRUNT", 1, null);
+    public static readonly StoryUnit ProtoUnit = new("AGGRESSOR", "GRUNT", 1, "R_BOLTER");
 
-    public const string ProtoModel = "AGGRESSOR_1_GRUNT_PROTO";
-
-    /// <summary>
-    /// Where the woken old Grunt works on the graveyard, in turn: beside the old wrecks and in the plain's middle, by the
-    /// old Locator's pod, a few metres off each so it stands clear of what lies there.
-    /// </summary>
-    public static readonly IReadOnlyList<Vector2> ColonyWork =
-        [new(1094, 1592), new(1018, 1788), new(1176, 1716), new(938, 1664), new(1244, 1598)];
-
-    /// <summary>How long the woken old Grunt works at each place before it drives on to the next, seconds.</summary>
-    public const float ColonyDwell = 20;
+    /// <summary>The stand of a spot, a hack target or a recruit's clamp; null for any other.</summary>
+    public static Stand? StandOf(string name) => Stands.FirstOrDefault(s => s.Name == name || s.Spot == name);
 
     /// <summary>The workshop's beats.</summary>
     private static StoryBeat[] WorkshopBeats =>
     [
-        new("pit_proto", Open, new Always(), [new Run("the workshop's old Grunt", (world, run, director) => SetUpWorkshop(world, run, director))], ["explore"]),
-        new("pit_found", Open, new AllOf(new Near(At(Workshop), WorkshopReach), new Not(new Kept(ProtoKept))), [new Say(Lines.Workshop, StoryAudience.Inner, 0)],
-            ["pit_proto"]),
-        new("pit_mended", Open, new Flagged(StoryMarks.Done(ProtoSpot)), [new Run("the old Grunt's core to hack", (world, run, director) => Mended(world, run, director)),
-            new Say(Lines.ProtoMended, StoryAudience.Inner, 0)], ["pit_proto"]),
-        new("pit_woken", Open, new HackDone(ProtoTarget), [new Run("the old Grunt wakes", (world, run, director) => Wake(world, run, director)),
-            new Keep(ProtoKept, Workshop), new Say(Lines.Proto), new Say(Lines.ProtoAnswer, StoryAudience.Inner, 0),
-            new Say(Lines.BobProto, StoryAudience.Companion, 2)], ["pit_mended"]),
-        new("colony_work", Open, new Always(), [new Run("the colony at work", (world, run, director) => ColonyAtWork(world, director))], ["pit_proto"],
-            Repeat: true, Every: 1),
+        new("pit_protos", Open, new Always(), [new Run("the workshop's old Grunts", (world, run, director) => SetUpWorkshop(world, run, director))], ["explore"]),
+        new("pit_found", Open, new AllOf(new Near(At(Workshop), WorkshopReach), new Not(new Flagged(WorkshopDone))),
+            [new Say(Lines.Workshop, StoryAudience.Inner, 0)], ["pit_protos"]),
+        .. Stands.SelectMany(stand => (StoryBeat[])
+        [
+            new("mended_" + stand.Name, Open, Taking(stand.Spot, stand.Mended), [new Keep(stand.Mended, stand.At),
+                new Run("its core to hack", (world, run, director) => Mended(world, run, director, stand)),
+                new Say(Lines.ProtoMended, StoryAudience.Inner, 0)], ["pit_protos"]),
+            new("woken_" + stand.Name, Open, new HackDone(stand.Name), [new Run("it wakes", (world, run, director) => Wake(world, run, director, stand))],
+                ["pit_protos"]),
+        ]),
+        // The first one woken says what all of them would ask, and the workshop is done.
+        new("pit_woken", Open, new AllOf(new Flagged(Woken), new Not(new Flagged(WorkshopDone))), [new Flag(WorkshopDone), new Cue("goal workshop"),
+            new Say(Lines.Proto), new Say(Lines.ProtoAnswer, StoryAudience.Inner, 0), new Say(Lines.BobProto, StoryAudience.Companion, 2), new GoalsObjective()],
+            ["pit_protos"]),
     ];
 
+    /// <summary>An old Grunt has been woken in this run.</summary>
+    public const string Woken = "proto_woken";
+
     /// <summary>
-    /// The old Grunt in its stand, switched off (it sees nothing, does nothing, nothing hurts it), its spot to mend it; or,
-    /// once the story keeps it woken, at work on the graveyard from the start.
+    /// Each stand: its old Grunt woken before follows the Locator (a recruit, set down behind it) and its stand is empty, one
+    /// lost stays so; any other stands in it switched off (it sees nothing, does nothing, nothing hurts it), with its spot to
+    /// mend it, or, mended before, its board to hack.
     /// </summary>
     private static void SetUpWorkshop(GameWorld world, StoryRun run, StoryDirector director)
     {
-        if (run.Salvage.Contains(ProtoKept))
+        KeptPrototypes(world, run);
+        foreach (var stand in Stands)
         {
-            SettleColony(world, run);
-            return;
+            if (run.Salvage.Contains(stand.Kept) || run.Salvage.Contains(stand.Lost))
+                continue;
+            var machine = world.SpawnForStory(run.Options.Ship, stand.At, ProtoUnit, exact: true);
+            machine.Facing = WorkshopFacing * MathF.PI / 180;
+            machine.ModelAs = stand.Model;
+            machine.DefCon = DefCon.High;
+            machine.Weapons.Clear();
+            world.SendForStory(machine, new StandGroundOrder(), null);
+            world.StoryWatch(machine).Blind = true;
+            world.SetStoryLamp(machine.Id, false);
+            director.Held.Add(machine.Id);
+            director.Cast[stand.Name] = [machine.Id];
+            if (run.Salvage.Contains(stand.Mended))
+            {
+                run.Flags.Add(StoryMarks.Done(stand.Spot));
+                Mended(world, run, director, stand);
+            }
+            else
+                run.Field.Spots[stand.Spot] = new StorySpot(stand.At, ProtoMendSeconds, NeedsGrunt: true, Bmu: ProtoMendBmu, Uses: Core);
         }
-        var machine = world.SpawnForStory(run.Options.Ship, Workshop, ProtoUnit, exact: true);
-        machine.Facing = WorkshopFacing * MathF.PI / 180;
-        machine.ModelAs = ProtoModel;
-        machine.DefCon = DefCon.High;
-        machine.Weapons.Clear();
-        world.SendForStory(machine, new StandGroundOrder(), null);
-        world.StoryWatch(machine).Blind = true;
-        world.SetStoryLamp(machine.Id, false);
-        director.Held.Add(machine.Id);
-        director.Cast[ProtoRole] = [machine.Id];
-        run.Field.Spots[ProtoSpot] = new StorySpot(Workshop, ProtoMendSeconds, NeedsGrunt: true, Bmu: ProtoMendBmu);
+    }
+
+    /// <summary>
+    /// The old Grunts the story keeps woken (and not lost), set down as the squad's recruits behind the Locator, facing as it
+    /// does (act 1 from a checkpoint, act 2 at its start).
+    /// </summary>
+    internal static void KeptPrototypes(GameWorld world, StoryRun run)
+    {
+        if (world.HeroOf(run.Locator) is not { } locator)
+            return;
+        var behind = locator.Position - 10 * new Vector2(MathF.Cos(locator.Facing), MathF.Sin(locator.Facing));
+        foreach (var stand in Stands.Where(s => run.Salvage.Contains(s.Kept) && !run.Salvage.Contains(s.Lost)))
+            world.AddRecruit(stand.Kept, ProtoUnit, behind, locator.Facing * 180 / MathF.PI, exact: false).ModelAs = stand.Model;
     }
 
     /// <summary>Mended: its eyes light again, and its core is a Grunt's board to hack.</summary>
-    private static void Mended(GameWorld world, StoryRun run, StoryDirector director)
+    private static void Mended(GameWorld world, StoryRun run, StoryDirector director, Stand stand)
     {
-        foreach (var machine in director.Of(world, ProtoRole))
+        foreach (var machine in director.Of(world, stand.Name))
             world.SetStoryLamp(machine.Id, true);
-        run.Hacks.Registered[ProtoTarget] = (HackKind.Grunt, ProtoPanel);
+        run.Hacks.Registered[stand.Name] = (HackKind.Grunt, stand.Panel);
     }
 
-    /// <summary>Hacked free: the old Grunt is the trio's side's, no longer held, and drives off to the graveyard to work.</summary>
-    private static void Wake(GameWorld world, StoryRun run, StoryDirector director)
+    /// <summary>Hacked awake: it steps out of its stand as a recruit of the squad, an old Bolter from the rack on it, kept.</summary>
+    private static void Wake(GameWorld world, StoryRun run, StoryDirector director, Stand stand)
     {
-        foreach (var held in director.Of(world, ProtoRole).ToList())
+        foreach (var held in director.Of(world, stand.Name).ToList())
         {
             director.Held.Remove(held.Id);
             world.WithdrawForStory(held.Id);
         }
-        director.Cast.Remove(ProtoRole);
-        run.Hacks.Registered.Remove(ProtoTarget);
-        var woken = Colonist(world, run, Workshop, WorkshopFacing);
-        world.SetStoryLamp(woken.Id, true);
-        StoryEvents.Cue(world, "proto woken", Workshop, woken.Id);
-    }
-
-    /// <summary>The old Grunts the story keeps woken, at work on the graveyard (act 1 from the start, act 2).</summary>
-    internal static void SettleColony(GameWorld world, StoryRun run)
-    {
-        if (run.Salvage.Contains(ProtoKept))
-            world.SetStoryLamp(Colonist(world, run, ColonyWork[0], 270).Id, true);
-    }
-
-    /// <summary>A woken old Grunt of the trio's side, unarmed and drawn as the demo's prototype, set down at a place.</summary>
-    private static Machine Colonist(GameWorld world, StoryRun run, Vector2 at, float degrees)
-    {
-        var machine = world.SpawnForStory(run.Options.Race, at, ProtoUnit, exact: false);
-        machine.Facing = degrees * MathF.PI / 180;
-        machine.ModelAs = ProtoModel;
-        machine.Weapons.Clear();
-        if (!run.Director.Cast.TryGetValue(ColonyRole, out var ids))
-            run.Director.Cast[ColonyRole] = ids = [];
-        ids.Add(machine.Id);
-        return machine;
-    }
-
-    /// <summary>
-    /// The colony at work: each woken old Grunt drives to the graveyard and from one of its places to the next, staying
-    /// <see cref="ColonyDwell"/> at each (counted in the director's counters, so it is the same on every machine).
-    /// </summary>
-    private static void ColonyAtWork(GameWorld world, StoryDirector director)
-    {
-        foreach (var machine in director.Of(world, ColonyRole))
-        {
-            var key = $"colony_{machine.Id}";
-            var (place, stayed) = (director.Counters.GetValueOrDefault(key) / 1000, director.Counters.GetValueOrDefault(key) % 1000);
-            var target = ColonyWork[place % ColonyWork.Count];
-            if (Vector2.Distance(machine.Position, target) > 6)
-            {
-                if (machine.Order is not MoveOrder move || move.Target != target)
-                    world.SendForStory(machine, new MoveOrder(target), target);
-                continue;
-            }
-            director.Counters[key] = stayed + 1 >= ColonyDwell ? (place + 1) * 1000 : place * 1000 + stayed + 1;
-        }
+        director.Cast.Remove(stand.Name);
+        run.Hacks.Registered.Remove(stand.Name);
+        var woken = world.AddRecruit(stand.Kept, ProtoUnit, stand.At, WorkshopFacing, exact: true);
+        woken.ModelAs = stand.Model;
+        run.Flags.Add(Woken);
+        new Keep(stand.Kept, stand.At).Do(world, run, director);
+        StoryEvents.Cue(world, $"proto woken {stand.Name}", stand.At, woken.Id);
     }
 }

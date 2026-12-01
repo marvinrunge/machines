@@ -12,10 +12,9 @@ namespace Machines.Game;
 // fragment blinks faintly red until it is read. Everything old is dulled and dusted (Weathered).
 public partial class Game
 {
-    // The graveyard's finds, by their spot's name: the wrecks and the old Locator; the Bolters lying by their wrecks; the
+    // The graveyard's finds, by their spot's name: the wrecks and the old Locator; the
     // old Locator's blinking light while its fragment is unread.
     private readonly Dictionary<string, Node3D> _graveFinds = [];
-    private readonly Dictionary<string, Node3D> _graveGuns = [];
     private OmniLight3D? _graveBlink;
     private bool _graveBuilt;
 
@@ -123,22 +122,12 @@ public partial class Game
         if (!_graveBuilt)
         {
             _graveBuilt = true;
-            // The gun lies on the ground beside its wreck, not on a heap (WreckGun lays it on top of the heap it is given).
-            var ground = new Node3D();
+            // The old Grunts whose cores are to be taken (Act1.Core).
             foreach (var wreck in Act1.GraveWrecks)
             {
-                if (GraveFind("grunt", wreck.At, 0.5f) is not { } body)
-                    continue;
-                _graveFinds[wreck.Name] = body;
-                if (wreck.Bolter && !Taken(wreck.Name, wreck.Kept)
-                    && WreckGun(StoryWaveKind.Bolter, Look(Player), wreck.At + new NVector2(1.2f, 0.8f), (int)(wreck.At.X * 31 + wreck.At.Y), ground) is { } gun)
-                {
-                    Weathered(gun);
-                    AddChild(gun);
-                    _graveGuns[wreck.Name] = gun;
-                }
+                if (GraveFind("grunt", wreck.At, 0.5f) is { } body)
+                    _graveFinds[wreck.Name] = body;
             }
-            ground.Free();
             if (GraveFind("locator", Act1.OldLocator, 0.4f) is { } locator)
             {
                 _graveFinds[Act1.FragmentSpot] = locator;
@@ -149,11 +138,6 @@ public partial class Game
                         Position = Vector3.Up * 1.4f,
                     });
             }
-        }
-        foreach (var wreck in Act1.GraveWrecks)
-        {
-            if (Taken(wreck.Name, wreck.Kept) && _graveGuns.Remove(wreck.Name, out var gun))
-                StripWreckGun(gun);
         }
         if (_graveBlink is { } blink)
         {
@@ -226,14 +210,14 @@ public partial class Game
                 // Torn loose, or the old Locator's casing opened: sparks where the find was.
                 _effects.SparkShower(at + Vector3.Up * 0.8f, Vector3.Up, name == Act1.FragmentSpot ? 10 : 28);
                 return true;
-            case ["spot", Act1.ProtoSpot]:
-                // The workshop's old Grunt mended (Act1.Workshop.cs): welded, and its power back.
+            case ["spot", var mended] when Act1.StandOf(mended) is not null:
+                // A workshop's old Grunt mended (Act1.Workshop.cs): welded, its core in, its power back.
                 _effects.SparkShower(at + Vector3.Up * 1.2f, Vector3.Up, 36);
                 StoryAudio.Play("clamp_release", at);
                 return true;
-            case ["proto", "woken"]:
+            case ["proto", "woken", var stand]:
                 StoryAudio.Play("console_chirp", at);
-                GD.Print($"act 1: the workshop's old Grunt woken at {_runTime:0.0}");
+                GD.Print($"act 1: the workshop's old Grunt {stand} woken at {_runTime:0.0}");
                 return true;
             case ["kept", var find]:
                 if (find.StartsWith("lore:", StringComparison.Ordinal))
@@ -259,6 +243,7 @@ public partial class Game
                 {
                     "graveyard" => "The graveyard",
                     "mast" => "The radio mast",
+                    "workshop" => "The workshop",
                     _ => "The wreck",
                 }), MenuTheme.Glow, 3.5f);
                 return true;

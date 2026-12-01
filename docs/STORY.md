@@ -6,9 +6,11 @@
 ## Entscheidungen
 
 - **Genre:** überwiegend Action-RPG in Ego-Sicht. Einzelne Missionsabschnitte sind RTS mit Basisbau (das normale Spiel).
-- **Echtes RTS erst ab Akt 4.** Prolog bis Akt 3 bleiben Action-RPG. Akt 2 führt nur einen **Trupp** ein: Rekruten, die
-  dem Helden folgen und einfache Befehle bekommen, Einheiten aus dem Hangar des Pods und Bauten auf festen Plätzen. Basisbau,
-  Wirtschaft und Armee kommen erst auf den offenen Welten der Suche, wenn genug Baupläne gesammelt sind.
+- **Echtes RTS erst ab Akt 4.** Prolog bis Akt 3 bleiben Action-RPG. Akt 1 führt den **Trupp** ein: alte Grunts aus der
+  Werkstatt der Prototypen, die dem Helden folgen und einfache Befehle bekommen. Akt 2 bringt Rekruten, Einheiten aus dem
+  Hangar des Pods und Bauten auf festen Plätzen. Basisbau, Wirtschaft und Armee kommen erst auf den offenen Welten der Suche,
+  wenn genug Baupläne gesammelt sind. Eine Ausnahme ist der **Tankstopp** in Akt 3 (entschieden 2026-12-01): eine kleine
+  Aufbau-Mission auf festen Plätzen, als Vorgeschmack.
 - **Held:** ein Locator, der das falsche Update nicht bekommen hat. Underdog auf geheimer Mission.
 - **Die Kryokapseln sind nicht auf dem Mutterschiff.** Sie sind versteckt, und nur der Locator weiß, wo. Sie zu finden
   und zu bergen ist das Ziel der ersten Spielhälfte.
@@ -155,7 +157,7 @@ sind.
 | Prolog | **Fehler** | Horror → Action | Flucht vom Mutterschiff. Ablauf siehe „Prolog im Detail“. Am Ende stürzt das Schiff auf den Planeten. | Innenlevel Mutterschiff, Pod-Abwurf |
 | 1 | **Gestrandet** | Horror → Action-RPG | Der Pod liegt einige Kilometer vom Absturz entfernt. Am Horizont steht die Rauchsäule des Mutterschiffs. Erste Nacht im Sturm, nur der Locator und seine zwei Grunts. Schrott sammeln, Pod notdürftig flicken, den Friedhof alter Aussaaten erkunden. Die Überlebenden des Absturzes bauen die Sicherungskopie des Rechners wieder auf. Ablauf siehe „Akt 1 im Detail“. | eigener Absturzplanet (Wüste/Steppe) |
 | 2 | **Das Wrack** | Dungeon + Trupp | Das abgestürzte Mutterschiff ausschlachten. Die Überlebenden tun dasselbe: ein Wettlauf um die Teile. Das Wrack ist ein Dungeon (dieselben Decks wie im Prolog, nur zerbrochen, schief, halb im Sand). Erste Rekruten aus der Wartungsbucht als Trupp, ein Stützpunkt am Pod, drei Teile fürs Schiff, die Kopie des Rechners vernichten, erste Begegnung mit dem Löscher. Ende: Start. Ablauf siehe „Akt 2 im Detail“. | Absturzplanet |
-| 3 | **Funkstille** | Action-RPG, Schleichen | Kurze Reise ins Zielsystem. Der Kern des Locators kennt nur das System, nicht den Planeten. Im eigenen Schiff funkt ein Peilsender, ab da gilt Funkstille. Zwischenstation: ein Relais-Satellit der Erbauer, über den die Flotte im System funkt. Dort hört man mit, wo die Flotte steht, und hört die erste Menschenstimme des Spiels. Bei der Ankunft der erste Blick auf das System und auf einen Wachring der Flotte um einen Eisplaneten. Ablauf siehe „Akt 3 im Detail“. | CommSat, dann Anflug ins Nordlicht-System |
+| 3 | **Der lange Weg** | Action-RPG, ein kleiner Aufbau, Schleichen | Die Reise ins Zielsystem. Der entschlüsselte Kern des Locators kennt nur das System, nicht den Planeten. Das Triebwerk aus dem Heck ist halb gefressen: Das Schiff schafft nur kurze Sprünge, und jeder kostet Energie. Unterwegs ein Tankstopp auf einem Förder-Mond (BMU fahren, eine kleine Aufbau-Mission), der Saatträger der Prototypen mit einem heilen Reaktorkern (der echte Antrieb), dann im eigenen Schiff ein Peilsender und Funkstille, und ein Relais-Satellit der Erbauer, über den die Flotte im System funkt: mithören, die erste Menschenstimme des Spiels. Bei der Ankunft der erste Blick auf das System und auf einen Wachring der Flotte um einen Eisplaneten. Ablauf siehe „Akt 3 im Detail“. | ein Förder-Mond, der Saatträger, CommSat, dann Anflug ins Nordlicht-System |
 | 4 | **Die Suche** *(Midgame, offen)* | Action-RPG, Dungeons, einzelne RTS-Missionen | Vier Pflicht-Planeten und zwei optionale Story-Planeten in freier Reihenfolge, dazu Nebenschauplätze (Überleben, Schlacht, Gefecht, Bergung …) für Erfahrung. Werkzeuge, Module und Hinweise öffnen anderswo Hindernisse. Mit den vier Pflicht-Planeten kommt man ins Refugium, mit den optionalen leichter. Ablauf siehe „Die Suche im Detail“. | Nordlicht-System |
 | 5 | **Refugium** | Dungeon, dann RTS | Der Bunker unter dem Eis: der größte Dungeon. Strom vorsichtig wieder herstellen, Rätsel, die Kapseln finden. Beim Hochfahren zündet der Reaktor, und die Flotte merkt es. Oben auf dem Eis eine Basis bauen, die Angriffswellen abwehren und den Planeten freiräumen. | Eis |
 | 6 | **Neue Heimat** | Action + RTS | Die Kapseln halten nicht ewig. Die Messdaten aus der Suche zeigen, welcher Planet taugt. Den neuen Planeten erschließen und von den Maschinen der Wachstumsdirektive befreien, die dort schon fördern. Die Flotte kommt. | ein Planet aus der Suche (Hain?) |
@@ -235,10 +237,10 @@ Erkundung, am Ende ein Ausblick auf Akt 2.
 | 1 | **Aufprall** | Schwarzbild, das HUD startet neu, Zeile für Zeile. Der Pod liegt schief im Sand, ohne Strom, die Tür offen. Ein Grunt ist beim Aufprall zerbrochen, der andere eingeklemmt. Draußen tobt ein Sandsturm, am Horizont glüht die Rauchsäule. | Grunt wieder zusammensetzen, erster Blick nach draußen |
 | 2 | **Die erste Nacht** | Der Pod hat kaum noch Strom: kein Hangar, kaum Licht. Rund um den Pod liegen Trümmer vom Absturz. Durch den Sturm stapfen Maschinen, die den Absturz überlebt haben. Eine davon ist der **Schlepper**: ein halb zerstörter Behemoth ohne Ketten, die sich mit den Armen vorwärtszieht und alles frisst, was nach Metall klingt. | Horror: Teile für den Pod sammeln, im Sturm verstecken, Scheinwerfer sparsam. Der Schlepper ist nicht zu besiegen, nur zu umgehen. |
 | 3 | **Strom** | Mit den Teilen läuft der Pod wieder an. Licht, Wärme, und der Hangar öffnet sich zum ersten Mal. Am Hangar-Terminal im Pod rüstet der Locator die Truppe um: Bob und Ike steigen auf das Grunt-2-Chassis aus dem Bestand des Pods. | Erster Besuch im Hangar, erstes Upgrade (Grunt 2), Hangar-Tutorial |
-| 4 | **Der Friedhof** | Der Morgen zeigt: Die Ebene ist voller uralter Pods und Maschinen, Jahrhunderte älter als der Absturz. Es sind **Prototypen**, die erste Generation der Maschinen. Hier wurde schon einmal gesät, und es ist gescheitert. Dazwischen der alte Außenposten (Bake, Schmelze). In einem der Wracks liegt ein alter Prototyp-Locator, das Gehäuse leer. Sein Datenfragment: „Planet ungeeignet. Rückruf erbeten. Keine Antwort.“ In den Wracks liegen auch alte Waffen. Mit dem Morgen öffnet sich der Akt: Friedhof, Funkmast und Wrack stehen gleichzeitig als Ziele an, in beliebiger Reihenfolge; erst wenn alle drei erledigt sind, folgt das Finale. | Erkunden, Prototypen ausschlachten (erste Teile für den Hangar), erstes Datenfragment (Lore), Scanner-Rätsel. **Die Grunts bekommen ihre ersten Waffen** (alt, schwach, sie klemmen) |
-| 5 | **Die Weite** | Offenes Gelände rund um den Pod, die Mitte des Akts: Friedhof, Funkmast und Wrack in beliebiger Reihenfolge. Ein einziger Weg führt in den Krater, durch eine Bresche im Südrand hinunter zum **Heckfeld** neben dem Heck des Wracks. Dort patrouillieren Überlebende des Absturzes mit Suchscheinwerfern. Zwischen den Trümmern liegen Teile für den Hangar und, am Loch im Heck, in das die Schleifspuren des Schleppers führen, der **erste Bauplan: der Dozer**. Später: ein Canyon mit der Grabkammer des ersten Prototyps, ein alter Tagebau mit der **Werkstatt der Prototypen** am Grund. | Freie Erkundung, Schleichen oder Kämpfen am Wrack (mit den alten Boltern können die Grunts zurückschießen), erster Bauplan, Ausbau |
-| 6 | **Das Lauschen** | Am alten Funkmast auf dem Tafelberg hackt der Locator das Funknetz der Überlebenden. Er hört ihren Datenverkehr und sieht einen bekannten Balken: *Rechnerkern-Wiederherstellung: 4 %*. Im Wrack gibt es eine Sicherungskopie des Hauptrechners, und mit ihr der halb entschlüsselte Kern des Locators. Die Überlebenden bauen sie wieder auf. | Hack-Minispiel (Turm-Platine), Wendepunkt: Ab jetzt läuft die Zeit |
-| 7 | **Der Kraterrand** | Sind Friedhof, Funkmast und Wrack erledigt, ist die Wiederherstellung des Rechnerkerns so weit, dass der Anführer der Überlebenden erwacht. Die Gruppe erreicht den Rand des Absturzkraters. Unten liegt das Mutterschiff, zerbrochen. Darum ist ein Lager gewachsen: eine Mine, eine Schmelze, Wachtürme mit Suchscheinwerfern. Auf dem Bug des Wracks steht eine einzelne Maschine und schaut genau hierher. Der **Löscher** hat überlebt. Schnitt. | Zwischensequenz, Ende von Akt 1. Akt 2 beginnt am Pod als erster Basis |
+| 4 | **Der Friedhof** | Der Morgen zeigt: Die Ebene ist voller uralter Pods und Maschinen, Jahrhunderte älter als der Absturz. Es sind **Prototypen**, die erste Generation der Maschinen. Hier wurde schon einmal gesät, und es ist gescheitert. In einem der Wracks liegt ein alter Prototyp-Locator, das Gehäuse leer. Sein Datenfragment: „Planet ungeeignet. Rückruf erbeten. Keine Antwort.“ In den toten alten Grunts stecken noch ihre **Kerne**, und ein alter Rechner hält die **Baupläne der ersten Generation**. Mit dem Morgen öffnet sich der Akt: Das eine Ziel ist das Heckfeld; Friedhof, Funkmast und Werkstatt bereiten den Sturm vor, in beliebiger Reihenfolge. | Erkunden, Kerne ausbauen, den alten Rechner hacken (Baupläne für später), erstes Datenfragment (Lore) |
+| 5 | **Die Weite** | Offenes Gelände rund um den Pod, die Mitte des Akts. Im alten Tagebau die **Werkstatt der Prototypen**: Mit den Kernen vom Friedhof und BMU aus den Wracks der Plünderer weckt der Locator alte Grunts, die ihm als **Trupp** folgen. Ein einziger Weg führt in den Krater, durch eine Bresche im Südrand hinunter zum **Heckfeld** neben dem Heck des Wracks, das die Überlebenden bewachen. Am Loch im Heck, in das die Schleifspuren des Schleppers führen, steht die Konsole mit dem **ersten Bauplan: der Dozer**. Später: ein Canyon mit der Grabkammer des ersten Prototyps. | Freie Erkundung, Aufrüsten, der erste Trupp, **der Sturm aufs Heckfeld**: den Download des Bauplans halten |
+| 6 | **Das Lauschen** | Am alten Funkmast auf dem Tafelberg hackt der Locator das Funknetz der Überlebenden. Er hört ihren Datenverkehr und sieht einen bekannten Balken: *Rechnerkern-Wiederherstellung: 4 %*. Im Wrack gibt es eine Sicherungskopie des Hauptrechners, und mit ihr der halb entschlüsselte Kern des Locators. Die Überlebenden bauen sie wieder auf. Ihren Alarmkanal kennt der Locator jetzt auch: Beim Sturm stört er ihn. | Hack-Minispiel (Turm-Platine), Wendepunkt: Ab jetzt läuft die Zeit |
+| 7 | **Der Kraterrand** | Ist der Bauplan heruntergeladen, ist die Wiederherstellung des Rechnerkerns so weit, dass der Anführer der Überlebenden erwacht. Die Gruppe erreicht den Rand des Absturzkraters. Unten liegt das Mutterschiff, zerbrochen. Darum ist ein Lager gewachsen: eine Mine, eine Schmelze, Wachtürme mit Suchscheinwerfern. Auf dem Bug des Wracks steht eine einzelne Maschine und schaut genau hierher. Der **Löscher** hat überlebt. Schnitt. | Zwischensequenz, Ende von Akt 1. Akt 2 beginnt am Pod als erster Basis |
 
 **Spielbar (erste Fassung, `sim/Machines.Sim/Story/Act1.cs`):** Der ganze Akt, Szene 1 bis 7, läuft auf Wracköde, ohne Deck. Der
 Prolog endet nach dem Abwurf in Schwarz mit seiner Karte und führt mit „Weiter“ in Akt 1. Der beginnt mit der **Landung**
@@ -269,34 +271,43 @@ wiederfindet); weit genug weg ist er fort. Niemand wird versetzt, man kann in de
 muss man noch. Steht die Sonne am Horizont (nach etwa zwei Minuten zwanzig), ist es Tag: Das Schleichen ist vorbei, L-7
 sagt „Die Sonne kommt. Der Sturm hat sich gelegt.“, und das ist Checkpoint 3; die Sonne steigt noch bis 6° über den
 Horizont (`Act1.Morning`, warmes, staubiges Licht). Wer an Checkpoint 3 neu beginnt, steht vor der Tür des Pods. Ab hier
-ist der Akt offen: Das Ziel heißt „Erkunden: den Friedhof, den Funkmast, das Wrack (0/3)“, und jedes
-noch offene Ziel hat seine eigene Markierung im Bild und eine goldene Kerbe am Rand des Bewegungsmelders. Die drei Ziele
-gehen in beliebiger Reihenfolge; erst mit allen dreien kommt das Finale (siehe unten). Der Hangar im Pod
-bleibt die ganze Zeit offen: Am Terminal kann die Truppe jederzeit mit dem umrüsten, was sie gefunden hat. Ein Ziel ist
-erledigt, sobald seine Funde aufbewahrt sind; wer neu lädt, findet erledigte Ziele erledigt vor.
+ist der Akt offen, mit **einem Ziel, das zählt** (entschieden 2026-12-01: „die letzte Aufgabe ... am Wrack die Leute zu
+verkloppen und sich dann einen Dozer-Bauplan zu holen“): Das Ziel heißt „Das Heckfeld stürmen. Vorbereiten: Friedhof,
+Funkmast, Werkstatt (0/3)“. Die drei Vorbereitungen gehen in beliebiger Reihenfolge, keine ist Pflicht, aber jede macht den
+Sturm leichter: der Friedhof die Kerne für die alten Grunts (und die alten Baupläne für später), die Werkstatt den Trupp,
+der Funkmast das Stören ihres Alarms. Jedes noch offene Ziel hat seine eigene Markierung. Erst der heruntergeladene
+Bauplan des Dozers bringt das Finale (siehe unten). Der Hangar im Pod bleibt die ganze Zeit offen: Am Terminal kann die
+Truppe jederzeit mit dem umrüsten, was sie gefunden hat. Ein Ziel ist erledigt, sobald seine Funde aufbewahrt sind; wer neu
+lädt, findet erledigte Ziele erledigt vor.
 **Der Funkmast** steht auf dem Tafelberg, oben an seiner Rampe: ein alter Gittermast, rot und weiß gestreift und
 ausgeblichen, mit Schüsseln, Antennen und einem Warnlicht, das noch blinkt (`tools/blender/radio_mast.py`). Zwischen
 seinen Beinen steht ein Schaltschrank. Dort hackt der Locator (Turm-Platine: drei Ziel-Chips in ihrer Reihenfolge) und
 ist im Funknetz der Überlebenden: „Funknetz der Überlebenden. Verkehr: Wachpläne, Bergelisten, das Heck.“ Darunter läuft
 der Balken aus dem Prolog wieder, jetzt bis 4 %: „Rechnerkern-Wiederherstellung: 4 %“. L-7 denkt: „Eine Sicherungskopie
 des Hauptrechners, im Wrack. Mein Kern ist darin, halb entschlüsselt. Sie bauen ihn wieder auf.“ Bob: „Vier Prozent.
-Wovon eigentlich?“ Alles nur als Text, ohne neue Stimmen. Aufbewahrt als `lore:mast_core4`.
+Wovon eigentlich?“ Alles nur als Text, ohne neue Stimmen. Aufbewahrt als `lore:mast_core4`. Beim Sturm aufs Heckfeld
+stört L-7 dann ihren Funk („Ich störe ihren Funk. Ihr Alarm kommt nicht beim Lager an.“): Die erste Welle kommt nicht.
 **Das Wrack:** Ein einziger Weg führt in den Krater, ein 16 m breiter Einschnitt, der vom Plateau südlich des Rands durch
 eine Bresche gleichmäßig (etwa 12°) bis auf den Kraterboden südöstlich des Hecks fällt; seine Seiten sind Felswände. Oben
-am Weg ist **Checkpoint 4** (nur beim ersten Mal); wer dort neu beginnt, hat die Grunts auf Grunt 2 mit den aufbewahrten
-alten Boltern, weil der Hangar weit ist. Ike sagt beim Blick hinunter „Da unten liegt also die Sicherungskopie.“, wenn der
-Funkmast schon gehackt ist, sonst „Da unten ist Licht. Jemand hat es überlebt.“ Am Fuß des Wegs liegt das **Heckfeld**,
-rund 130 × 100 m, begrenzt vom Heck, der Kraterwand und Trümmern; der Rest des Kraters, Bug und Rumpfmitte, bleibt
-gesperrt. Drei Wachen der Überlebenden (ein Grunt 2 und zwei Grunt 1 mit Boltern) laufen dort ihre Runden, jede mit
-Suchscheinwerfer. Im Krater gilt die Schleichregel des Prologs: Sie sehen im Lichtkegel und hören, was laut ist. Wer
-gesehen wird, löst Alarm aus, die Wachen jagen und schießen (langsam, man kann den Weg hinauf fliehen; weiter als 150 m
-vom Feld folgen sie nicht). Steht eine Wache auf 6 m am Locator und sieht ihn, hat sie ihn erwischt, und der Akt beginnt
-am Checkpoint 4 neu, mit allem, was aufbewahrt ist. Mit den alten Boltern können die Grunts zurückschießen; ohne sie heißt
-es schleichen. Auf dem Feld liegen eine Elektroladung, ein Grunt-3-Chassis und, am Loch im Heck, ein Konsolengehäuse mit
-dem **ersten Bauplan: der Dozer** (`blueprint:dozer1`). Genommen, erscheint „Bauplan gefunden: Dozer“, und das Wrack ist
-erledigt. Baupläne sammelt die Geschichte über alle Welten; sie schalten frei, was man in späteren RTS-Missionen bauen
-kann, und die Story-Seite zeigt sie gesondert. Vom oberen Ende des Wegs bis zum Loch im Heck ziehen sich die
-**Schleifspuren des Schleppers**: Er hat sich dort hineingeschleppt (Akt 2, Bosskampf im Heck).
+am Weg ist **Checkpoint 4** (nur beim ersten Mal); wer dort neu beginnt, hat die Grunts auf Grunt 2 mit den Boltern aus dem
+Bestand des Pods, und die geweckten alten Grunts stehen hinter ihm. Ike sagt beim Blick hinunter „Da unten liegt also die
+Sicherungskopie.“, wenn der Funkmast schon gehackt ist, sonst „Da unten ist Licht. Jemand hat es überlebt.“; ist noch kein
+alter Grunt geweckt, denkt L-7: „Zu dritt kommen wir da nicht durch. Wir brauchen mehr.“ Am Fuß des Wegs liegt das
+**Heckfeld**, rund 130 × 100 m, begrenzt vom Heck, der Kraterwand und Trümmern; der Rest des Kraters, Bug und Rumpfmitte,
+bleibt gesperrt. **Es wird gestürmt, nicht beschlichen** (entschieden 2026-12-01; Schleichen kommt in Akt 2 im Bug wieder):
+Sechs Wachen der Überlebenden laufen dort ihre Runden, je ein Grunt 2 und ein Grunt 1 auf der West- und der Ostseite, ein
+Grunt 1 quer durch die Mitte und ein schwerer **Grunt 3** mit zwei schweren Boltern vor dem Loch im Heck; ihre
+Suchscheinwerfer sind bei Tag nur noch Bild. Sie sehen die Truppe wie jede Maschine bei Tag und kämpfen; weiter als 150 m vom
+Feld folgen sie nicht, man kann also den Weg hinauf zurück, sich flicken und wiederkommen. Am Loch im Heck, in das die
+**Schleifspuren des Schleppers** führen (Akt 2, Bosskampf im Heck), steht die Konsole mit dem **ersten Bauplan: der Dozer**
+(`blueprint:dozer1`). Der Locator startet den Download (Benutzen halten, 3 s; L-7: „Der Download läuft. Jetzt wissen sie,
+dass wir hier sind. Haltet sie mir vom Leib.“), und der Alarm geht: Alle Wachen kommen auf ihn zu, und aus dem Heck kommt
+sofort eine Welle (zwei Grunt 1 und ein Grunt 2), es sei denn, der Funkmast ist gehackt. Nach 20 s kommt die zweite (ein
+Grunt 2, ein Grunt 3, ein Grunt 1; Ike: „Da kommen noch mehr, aus dem Heck!“). Der Download braucht 45 s, und er läuft nur,
+solange der Locator höchstens 25 m von der Konsole steht; das Ziel zeigt ihn in Zehnern („Das Heckfeld halten: Download
+40 %“). Fertig, erscheint „Bauplan gefunden: Dozer“, L-7: „Ein Bauplan: der Dozer. Damit können wir bauen.“, und das Wrack
+ist erledigt. Baupläne sammelt die Geschichte über alle Welten; sie schalten frei, was man später bauen kann, und die
+Story-Seite zeigt sie gesondert. Auf dem Feld liegen außerdem eine Elektroladung und ein Grunt-3-Chassis.
 **Nach dem ersten Durchspielen (von Hand):** Der Begrenzer des Antriebs ist seit dem Prolog los, also kann das Trio in
 Akt 1 und 2 von Anfang an sprinten. Ike und Bob tragen ihre Bolter aus der Waffenkammer (im Pod-Bestand stehen dafür zwei
 Bolter neben den beiden Grunt-2-Chassis). Auf dem Absturzplaneten zeigt die Anzeige keine Zielmarker mehr: keine Pfeile
@@ -326,26 +337,33 @@ ihrer Leine hängen (gemessen von der Mitte ihrer Runde, die Ecken der Runde lag
 einen Jäger jede Sekunde heim) und verkeilten sich zu zweit am ersten Wegpunkt; beides ist behoben. Gemessen ohne
 Deckung kostet ein Paar einen Helden 4 bis 75 % seiner Trefferpunkte; ein Paar Grunt 2 am Mast ist der härteste Kampf.
 **Der Friedhof** ist eine blasse, flache Ebene nordöstlich des Pods. Darauf liegen Relikte einer Aussaat, Jahrhunderte älter
-als der Absturz: sechs alte Abwurfkapseln, klein, tief eingesunken und schief, und dreizehn alte Maschinen des Originals
-(Grunts, Dozer, ein Behemoth, ein Geo Locator), ohne Waffen, schräg im Sand, ausgeblichen und verstaubt
-(`tools/planet-maker/wrackoede.py` setzt sie als Requisiten auf die Karte). Zwischen ihnen liegen vier alte Grunt-Wracks
-zum Ausschlachten (Benutzen halten, 3 s): An zweien hängt noch ein **alter Bolter**, die ersten Waffen der Grunts (je
-einer für Ike und Bob: Grunt 1 und 2 haben je eine leichte Halterung), die anderen beiden geben ein **altes
-Grunt-Chassis**. Neben einer alten Kapsel liegt ein alter Locator, das Gehäuse leer; ausgelesen (2 s) zeigt er sein
-Datenfragment als Untertitel: „Planet ungeeignet. Rückruf erbeten. Keine Antwort.“ Gelesen, und beide Bolter abgenommen,
-ist der Friedhof erledigt (die alten Chassis dürfen liegen bleiben). Auf der Ebene zeigt die Markierung des Friedhofs auf
-den nächsten Fund. Was die Truppe findet, bewahrt die Geschichte auf (`saves/story.json`): Ein Fund trägt den Namen
-seines Wracks (`weapon:BOLTER@grave_bolter_a`), so zählen zwei Bolter als zwei, und beim neuen Spielen liegt nichts doppelt.
-**Das alte Grunt-Chassis** ist ein Platzhalter, bis es Modelle der alten Grunts aus der Demo gibt: ein Chassis nur für die
-Geschichte (`grunt_proto`, „Alter Grunt“), mit dem Körper und Modell des Grunt 1, aber anderthalbmal so vielen
-Trefferpunkten und drei Vierteln des Tempos, eine leichte Halterung rechts. Kein Laden in Wired oder Gefecht führt es.
+als der Absturz: sechs alte Abwurfkapseln, tief eingesunken und schief, und dreizehn alte Maschinen (die Prototypen aus der
+Demo, Dozer, ein Behemoth, ein Geo Locator), ohne Waffen, schräg im Sand, ausgeblichen und verstaubt
+(`tools/planet-maker/wrackoede.py` setzt sie als Requisiten auf die Karte). Zwischen ihnen liegen vier tote alte Grunts:
+In jedem steckt noch sein **Kern** (Benutzen halten, 3 s), die Steuereinheit mit der alten Firmware von vor der
+Wachstumsdirektive, noch geladen. Die alten Grunts in der Werkstatt haben ihre verloren; jeder, den der Locator weckt,
+braucht einen (`core:grunt_proto@grave_core_a`). In der Mitte der Ebene steht ein **alter Rechner** (Turm-Platine): Gehackt,
+lädt der Locator die **Baupläne der ersten Generation** herunter, den alten Grunt mit zwei Augen, den flachen mit vier und
+den großen Läufer (`blueprint:grunt_proto`, `blueprint:grunt_proto_quad`, `blueprint:walker_proto`; L-7: „Die Baupläne der
+ersten Generation: zwei Grunts und ein Läufer. Mit einer Fabrik bauen wir sie eines Tages wieder.“). Gebaut werden sie erst
+später, wenn der Hangar aus Bauplänen baut; dann kann zum Beispiel Bob oder Ike so ein Chassis tragen. Kein starkes, aber ein
+eigenes. Mit den Bauplänen ist der Friedhof erledigt. Neben einer alten Kapsel liegt ein alter Locator, das Gehäuse leer;
+ausgelesen (2 s) zeigt er sein Datenfragment als Untertitel: „Planet ungeeignet. Rückruf erbeten. Keine Antwort.“, und drei
+Sekunden später denkt L-7: „Am Fragment hängt ein Wartungsauftrag: Werkstatt im alten Tagebau, vier Grunts in Reparatur,
+ihre Kerne fehlen.“ Auf der Ebene zeigt die Markierung des Friedhofs auf den nächsten Fund. Was die Truppe findet, bewahrt
+die Geschichte auf (`saves/story.json`): Ein Fund trägt den Namen seines Wracks, so zählen vier Kerne als vier, und beim
+neuen Spielen liegt nichts doppelt.
+**Die Modelle der Prototypen sind Platzhalter** (der alte Grunt, der flache, der Läufer aus `tools/blender/recipes`): Sie
+treffen den Stil nicht und werden neu gemacht (Tripo, Meshy, oder die einfache Form gemeinsam in Blender). Bis dahin stehen
+die bestehenden. Das Chassis „Alter Grunt“ (`grunt_proto`, Grunt 1 mit anderthalbmal so vielen Trefferpunkten und drei
+Vierteln des Tempos) gibt es im Katalog der Geschichte schon; in Akt 1 trägt es niemand mehr.
 **Das Lager am Wrack** wächst mit den Zielen: Auf dem Kraterboden nordöstlich des Heckfelds stehen anfangs nur ein paar
 Arbeitslampen, ein Generator und Kisten mit dem, was die Überlebenden aus dem Heck geholt haben; mit dem ersten erledigten
 Ziel kommt eine Schmelze dazu, deren Ofen glüht, mit dem zweiten eine Mine und mehr Licht, mit dem dritten vier Wachtürme,
 deren Suchscheinwerfer durch den Rauch streichen. Der Krater liegt im Dunst seines Rauchs (dünn genug, dass Wände und Wrack zu sehen bleiben), darum leuchtet jedes Licht so, dass man
 es vom Rand und von oben am Weg sieht. Das Lager gehört nur dem Bild (aus den erledigten Zielen, bei allen Spielern gleich);
 betreten kann es niemand.
-**Das Finale, Szene 7:** Sind alle drei Ziele erledigt, denkt L-7: „Die Wiederherstellung wird schneller. Ich will das
+**Das Finale, Szene 7:** Ist der Bauplan des Dozers heruntergeladen, denkt L-7: „Die Wiederherstellung wird schneller. Ich will das
 Lager sehen, vom Kraterrand aus.“, und das Ziel heißt „Zum Kraterrand“. Es zeigt auf den Kamm des Kraterrands gleich östlich
 der Bresche, über dem Heckfeld (`Act1.RimView`), von wo nichts vom Rand den Blick auf das Lager und den Bug verstellt
 (außerhalb des Kraters, also ohne Schleichen, und weiter vom Heckfeld als die Wachen gehen). Erreicht der Locator ihn, hält
@@ -372,24 +390,26 @@ repariert. Der Vorrat steht im HUD neben dem Antrieb, das Flicken zeigt seinen P
 Musik (die eigenen Stücke, `Act1Score`): In der Nacht *Dust Circuit*, danach *Desert Machine*, im Wechsel; ab dem Morgen
 *Glitching Dark* v2 und v1; in jedem Kampf (ein Gegner greift das Trio an) *Sovereign Circuit* von vorn, bis zehn Sekunden
 Ruhe sind, dann geht die Nacht- oder Tagmusik weiter, wo sie war.
-**Die Werkstatt der Prototypen** (Nebenziel, `Act1.Workshop.cs`): Auf dem Grund des alten Tagebaus südöstlich des
-Friedhofs steht die Werkstatt, in der die erste Generation geflickt wurde: ein Reparaturstand unter einem Portalkran, dazu
-ein Generator, Kisten, Fässer, ein Rohrstrang, ein Gestell, die Konsole des Stands und drei tote alte Maschinen
-(`tools/planet-maker/wrackoede.py`, `PIT_WORKSHOP`). Im Stand steht noch ein alter Grunt, seit Jahrhunderten abgeschaltet
-(der Prototyp aus der Demo, `grunt_proto`). Den Weg weist das Datenfragment des alten Locators: Drei Sekunden danach denkt
-L-7 „Am Fragment hängt ein Wartungsauftrag: Werkstatt im alten Tagebau, ein Grunt in Reparatur. Offen seit Jahrhunderten.“
-Vor Ort: „Die Werkstatt der Prototypen. Einer steht noch im Gestell.“ Der Locator flickt ihn (Benutzen halten, 4 s), ein
-Grunt muss mit anpacken, und es kostet 30 BMU aus den Wracks der Gegner (ohne sie sagt die Anzeige, was fehlt). Geflickt,
-leuchten seine Augen („Er hat wieder Strom. Jetzt sein Kern.“), und sein Kern ist eine Grunt-Platine zum Hacken. Gehackt,
-wacht er auf: „Einheit G-0. Rückruf bestätigt?“, L-7: „Nein. Niemand hat geantwortet. Aber du kannst wieder arbeiten.“,
-Bob: „Der ist ja älter als der Pod. Und er fährt einfach los.“ Er gehört jetzt zur Seite des Trios, unbewaffnet, und fährt
-zum Friedhof, wo er reihum an fünf Stellen arbeitet (20 s an jeder): der erste der Kolonie, die aus dem Friedhof wieder
-wird. Die Geschichte bewahrt ihn auf (`woken:grunt_proto@pit`): Danach steht er in Akt 1 und Akt 2 von Anfang an auf dem
-Friedhof, und die Werkstatt ist leer. Kein Teil der drei Ziele; das Finale wartet nicht darauf. Die Plünderer der Ebene
-fahren auf ihrer Runde durch den Tagebau.
-Noch offen: Stimmen, ein Hangar-Tutorial, ein eigenes Modell für den Schlepper ohne Ketten, ein eigenes
-Modell oder die schwarz-rote Lackierung für den Löscher, aus Szene 5 („Die Weite“) die Grabkammer im Canyon, und in der
-Werkstatt weitere Prototypen zum Wecken (die toten dort liegen schon bereit).
+**Die Werkstatt der Prototypen** (Vorbereitung, `Act1.Workshop.cs`): Auf dem Grund des alten Tagebaus südöstlich des
+Friedhofs steht die Werkstatt, in der die erste Generation geflickt wurde: vier Reparaturstände in einer Reihe unter einem
+Portalkran, dazu ein Generator, Kisten, Fässer, ein Rohrstrang, das Gestell mit alten Boltern, eine Konsole und drei tote
+alte Maschinen (`tools/planet-maker/wrackoede.py`, `PIT_WORKSHOP`). In den Ständen stehen vier alte Grunts, seit
+Jahrhunderten abgeschaltet, zwei mit zwei Augen (`grunt_proto`) und zwei flache mit vier (`grunt_proto_quad`); ihre Kerne
+fehlen. Vor Ort denkt L-7: „Die Werkstatt der Prototypen. Vier stehen noch in ihren Gestellen.“ Einen alten Grunt flicken
+(Benutzen halten, 4 s) braucht dreierlei: einen Kern vom Friedhof, 30 BMU aus den Wracks der Gegner und einen Grunt, der mit
+anpackt; fehlt etwas, sagt die Anzeige was. Geflickt, leuchten seine Augen („Er hat wieder Strom. Jetzt muss ich ihn
+wecken.“), und er ist eine Grunt-Platine zum Hacken. Gehackt, steigt er aus seinem Stand, nimmt einen alten Bolter vom
+Gestell und folgt dem Locator als **Rekrut im Trupp** (`StorySquad`, wie die Rekruten aus Akt 2: Z folgen, V warten, T
+angreifen). Beim ersten fragt er „Einheit G-0. Rückruf bestätigt?“, L-7: „Nein. Niemand hat geantwortet. Aber es gibt einen
+neuen Auftrag: Komm mit.“, Bob: „Der ist ja älter als der Pod. Und er hört auf dich.“ Damit ist die Werkstatt erledigt;
+jeder weitere macht den Trupp größer. Die alten Grunts sind Kampfmaschinen der ersten Generation: Sie sind frei, weil sie
+älter sind als das Netz der Flotte und das Update sie nie erreicht hat. Die Geschichte bewahrt jeden auf
+(`recruit:grunt_proto@pit_a`; geflickt, aber noch nicht geweckt: `mended:pit_a`): An jedem Checkpoint und in Akt 2 folgt er
+wieder, sein Stand ist leer. Ein zerstörter bleibt verloren (`lost:pit_a`). Die Plünderer der Ebene fahren auf ihrer Runde
+durch den Tagebau; ihre Wracks sind die BMU fürs Flicken.
+Noch offen: Stimmen, ein Hangar-Tutorial, ein eigenes Modell für den Schlepper ohne Ketten, ein eigenes Modell oder die
+schwarz-rote Lackierung für den Löscher, neue Modelle der Prototypen, aus Szene 5 („Die Weite“) die Grabkammer im Canyon,
+und das Gleichgewicht des Sturms (wie viele alte Grunts es braucht), das erst ein Durchspielen zeigt.
 
 **Der Faden durch Akt 1:**
 
@@ -437,9 +457,9 @@ alles Erzeugte in `classic/` und nicht im Repository.
 
 | Stufe | Was | Wo | Spiel |
 |---|---|---|---|
-| **Ausschlachten** | Wracks zerlegen. Ihre Teile (Waffen, Module, später vielleicht Chassis) landen im Hangar. | Friedhof, Canyon | Erste Beute, Hangar-Ausbau mit eigenem Stil: alt, klobig, aber eigen |
-| **Wiederherstellen** | Einen Prototyp aus Teilen, Schrott und einem Hack wieder in Gang setzen. | Werkstatt im Tagebau | Nebenaufgabe pro Prototyp, Hack-Minispiel |
-| **Wiederbesiedeln** | Die geweckten Prototypen bauen den alten Außenposten wieder auf, graben und sammeln. | Friedhof, Außenposten | Sichtbarer Fortschritt auf der Karte. Vorschlag: In Akt 2 helfen sie beim Brückenkopf (Bauer, erste Truppen). |
+| **Ausschlachten** | Den toten alten Grunts ihre Kerne ausbauen, am alten Rechner die Baupläne der ersten Generation herunterladen. | Friedhof, Canyon | Die Kerne für die Werkstatt, Baupläne für später |
+| **Wiederherstellen** | Einen alten Grunt mit Kern, BMU und einem Hack wieder in Gang setzen. Er folgt als Rekrut im Trupp. | Werkstatt im Tagebau | Der erste Trupp, für den Sturm aufs Heckfeld (Akt 1) |
+| **Wiederbesiedeln** | Die Prototypen, die nicht kämpfen (der Vieräugige auf Rädern, der Läufer), werden mit dem Dozer die ersten Arbeiter am Stützpunkt. | Pod, Friedhof | Akt 2: Der Stützpunkt wächst, aus dem Friedhof wird wieder eine Kolonie |
 
 Offen: welche weiteren Prototypen (Vorschlag: einer als Boss in der Grabkammer im Canyon), ob der Läufer und die
 Vieräugigen Chassis werden (der alte Grunt ist schon eins) und ob ein Prototyp in Wired auftaucht.
@@ -533,27 +553,27 @@ A und B passen gut zusammen: B ist der Antrieb für Akt 2, A der für das Spiel.
 ### Akt 2 im Detail: „Das Wrack“ (Vorschlag)
 
 Ziel: aus Pod und Schrott ein flugfähiges Schiff, die Kopie des Rechners vernichten, erster Kampf gegen den Löscher.
-Etwa 2–3 Stunden. Hier kommen zwei neue Dinge ins Spiel: **Rekruten** und der **Trupp**. Kein echtes RTS: Der Held bleibt
+Etwa 2–3 Stunden. Hier kommen zwei neue Dinge ins Spiel: **Rekruten** für den Trupp, den Akt 1 mit den alten Grunts begonnen hat, und der **Stützpunkt**. Kein echtes RTS: Der Held bleibt
 im Kampf, die Rekruten folgen ihm und bekommen einfache Befehle (folgen, halten, angreifen), der Pod baut Einheiten im
 Hangar, eine nach der anderen, und der Dozer baut auf festen Plätzen. Am Ende wird
 aus Variante B (die Kopie) Variante A (die Quelle).
 
 **Was Akt 1 schon mitgibt** (gebaut, siehe oben): den Pod mit Strom und Hangar, Bob und Ike auf Grunt 2, alles, was der
-Spieler aus Friedhof und Heckfeld behalten hat (alte Bolter, die Ladung, das Grunt-3-Chassis), den **Bauplan Dozer**,
+Spieler aus Friedhof und Heckfeld behalten hat (die Ladung, das Grunt-3-Chassis, die Baupläne der ersten Generation), die geweckten alten Grunts als Trupp, den **Bauplan Dozer**,
 den Balken der Wiederherstellung bei 4 %, die Schleifspuren des Schleppers, die ins Loch im Heck führen, das Lager der
 Überlebenden um das Wrack (Arbeitslichter, Schmelze, Mine, Wachtürme) und den Löscher, der auf dem Bug erwacht ist und
 zum Kraterrand geschaut hat. Akt 2 setzt am Morgen danach am Pod ein.
 
 | # | Abschnitt | Was passiert | Spiel |
 |---|---|---|---|
-| 1 | **Abgerissen** | Ein Stück Hülle ist beim Absturz abgerissen und liegt außerhalb des Kraters. Darin eine Wartungsbucht wie im Prolog: Maschinen in Klammern, die immer noch auf ihr Update warten. Sie haben es nie bekommen. In der Fertigung der Bucht liegt der **Bauplan der Fabrik**. | Kleiner Dungeon. Die wartenden Maschinen hacken: **die ersten Rekruten** (ein paar Kämpfer), sie folgen ab jetzt als Trupp. Zweiter Bauplan |
-| 2 | **Brückenkopf** | Der Pod wird zum Stützpunkt. Mit dem Bauplan aus Akt 1 baut der Hangar einen Dozer, mit dem der Fabrik weitere Rekruten, aus Schrott, eine Einheit nach der anderen. Der Dozer setzt Barrikaden und Scheinwerfer auf feste Plätze rund um den Pod. In der Nacht kommt der erste Überfall aus dem Lager. | **Verteidigung mit dem Trupp**, der Held kämpft mit. Ab hier wächst der Stützpunkt über den ganzen Akt |
+| 1 | **Abgerissen** | Ein Stück Hülle ist beim Absturz abgerissen und liegt außerhalb des Kraters. Darin eine Wartungsbucht wie im Prolog: Maschinen in Klammern, die immer noch auf ihr Update warten. Sie haben es nie bekommen. In der Fertigung der Bucht liegt der **Bauplan der Fabrik**. | Kleiner Dungeon. Die wartenden Maschinen hacken: **moderne Rekruten** neben den alten Grunts aus Akt 1, der Trupp wächst. Zweiter Bauplan |
+| 2 | **Brückenkopf** | Der Pod wird zum Stützpunkt. Mit dem Bauplan aus Akt 1 baut der Hangar einen Dozer, mit dem der Fabrik weitere Rekruten, aus Schrott, eine Einheit nach der anderen. Der Dozer setzt Barrikaden und Scheinwerfer auf feste Plätze rund um den Pod; die Prototypen, die nicht kämpfen, arbeiten mit. In der Nacht kommt der erste Überfall aus dem Lager: die Rache für das Heckfeld. | **Verteidigung mit dem Trupp**, die alten Grunts halten den Pod, der Held kämpft mit. Ab hier wächst der Stützpunkt über den ganzen Akt |
 | 3 | **Der Riss** | Durch einen Riss in der Hülle ins Wrack. Die Decks aus dem Prolog, jetzt schief, voller Sand, Feuer und Funken. Der Notstrom hält die Durchsagen am Leben: Die freundliche Stimme ruft immer noch „Wartungseinheit L-7 zur Aktualisierung“. Halb zerstörte Maschinen arbeiten weiter an ihren alten Aufgaben. | Horror kehrt zurück. Dungeon, Wiedersehen mit Orten aus dem Prolog |
 | 4 | **Drei Teile** | Für das Schiff fehlen drei Teile, in drei Teilen des Wracks, **in freier Reihenfolge** wie die Mitte von Akt 1: das **Triebwerk** im Heck, die **Energiezelle** im Reaktordeck, der **Navigationskern** im Bug. Jeder Teil hat dazu einen Bauplan. Die Überlebenden suchen dieselben Teile. Wer zu langsam ist, muss das Teil aus ihrem Lager holen. Mit jedem Teil steigt der Balken der Wiederherstellung. | Drei Dungeons. Wettlauf: ein verlorenes Teil wird zu einem Angriff des Trupps auf das Lager |
-| 4a | *Heck* | Die Schleifspuren aus Akt 1 führen hinein. Der **Schlepper** hat sich ins Heck geschleppt und das Triebwerk halb gefressen. Er ist größer geworden, aus allem, was er gefressen hat. Im Heck: der Bauplan eines schweren Chassis. | **Bosskampf.** In der ersten Nacht nicht zu besiegen, jetzt mit Upgrades schon. Einlösung des Horrors aus Akt 1 |
+| 4a | *Heck* | Die Schleifspuren aus Akt 1 führen hinein. Der **Schlepper** hat sich ins Heck geschleppt und das Triebwerk halb gefressen (darum schafft das Schiff in Akt 3 nur kurze Sprünge). Er ist größer geworden, aus allem, was er gefressen hat. Im Heck: der Bauplan eines schweren Chassis. | **Bosskampf.** In der ersten Nacht nicht zu besiegen, jetzt mit Upgrades schon. Einlösung des Horrors aus Akt 1 |
 | 4b | *Reaktordeck* | Der Reaktor leckt. Strom umleiten, Kühlung fluten, Räume abriegeln. Im Deck: der Bauplan eines Wachturms für die festen Plätze am Pod. | Strom- und Schalträtsel, Zeitdruck in Wellen |
 | 4c | *Bug* | Der Navigationskern sitzt neben dem Raum mit der Kopie. Dort ist es still. Zu still. Hier stand der Löscher am Ende von Akt 1. | Schleichen, führt direkt zu 5 |
-| 5 | **Die Kopie** | Die Sicherungskopie des Rechners, inzwischen bei 70–90 %. Großes Hack-Minispiel. Die Kopie spricht Bob an: *„Einheit W-417. Aktualisierung unvollständig. Fortsetzen?“* Bob stockt. Kurz vor dem Ende sieht der Locator im Speicher der Kopie: **Die Direktive wurde nicht hier geschrieben. Sie wurde empfangen.** Irgendwo ist eine Quelle. | Hack unter Druck, erster großer Bob-Moment, Wendepunkt zu Variante A |
+| 5 | **Die Kopie** | Die Sicherungskopie des Rechners, inzwischen bei 70–90 %. Der Locator will sie nicht nur vernichten, er braucht sie (entschieden 2026-12-01): Nur der Hauptrechner hat den Schlüssel zu seinem schreibgeschützten Kern, und im Prolog stand die Entschlüsselung bei 37 %, als er erwischt wurde. Er schleicht in den Bug (hier kehrt das Schleichen zurück), bringt die Entschlüsselung an der Kopie zu Ende und löscht sie danach. Heraus kommt nur ein **Sonnensystem**, kein Planet: „Keiner trägt alles“. Großes Hack-Minispiel. Die Kopie spricht Bob an: *„Einheit W-417. Aktualisierung unvollständig. Fortsetzen?“* Bob stockt. Kurz vor dem Ende sieht der Locator im Speicher der Kopie: **Die Direktive wurde nicht hier geschrieben. Sie wurde empfangen.** Irgendwo ist eine Quelle. | Hack unter Druck, erster großer Bob-Moment, Wendepunkt zu Variante A |
 | 6 | **Der Löscher** | Der Löscher steht in der Tür. Bevor die Kopie gelöscht ist, zieht er ein Fragment heraus: nur den Namen des Zielsystems. Er kennt jetzt die Richtung, nicht das Ziel. Erster Kampf gegen ihn. | Nicht zu gewinnen: Ab einer Schwelle flieht die Gruppe durch die Enge, wie im Prolog. Ab jetzt jagt er sie |
 | 7 | **Werft** | In der Basis wird das Schiff zusammengesetzt. Das Lager schickt alles, was es hat. | **Verteidigung als Finale:** halten, bis das Schiff fertig ist, mit Trupp, Barrikaden und den Wachtürmen aus dem Reaktordeck. Wer das Lager vorher geschwächt hat, hat es leichter |
 | 8 | **Start** | Das Schiff hebt ab, der Pod hängt darunter. Unten steht der Löscher auf dem Wrack und schaut nach, wie am Kraterrand, nur umgekehrt. Ike will dem Schiff einen Namen geben. | Zwischensequenz. Der Host (oder Ike) benennt das Schiff |
@@ -635,11 +655,25 @@ aufbauend auf den Begleitern Bob und Ike), Einheiten aus dem Hangar mit Bauplän
 Bosskampf gegen den Schlepper, der Kampf mit Flucht vor dem Löscher, das Schiff aus Teilen, drei Zwischensequenzen.
 Eigene Modelle fehlen noch für den Schlepper, den Löscher, das abgerissene Hüllenstück und das fertige Schiff.
 
-### Akt 3 im Detail: „Funkstille“ (Vorschlag)
+### Akt 3 im Detail: „Der lange Weg“ (Vorschlag)
 
-Ziel: vom Start bis zur ersten Sternkarte des Zielsystems. Etwa 45–75 Minuten, ein ruhiger Akt zwischen zwei großen. Er
-führt ein, was Akt 4 braucht: das Schiff als Zentrale, die **Aufmerksamkeit der Flotte** und das Schleichen als Gruppe.
-Dazu kommen zwei Funde: der Grund, warum der Weg zum Refugium über mehrere Planeten führt, und die erste Spur zur Quelle.
+Ziel: vom Start bis zur ersten Sternkarte des Zielsystems. Etwa 75–120 Minuten. Er führt ein, was Akt 4 braucht: das Schiff
+als Zentrale, eine erste kleine Wirtschaft, die **Aufmerksamkeit der Flotte** und das Schleichen als Gruppe. Dazu kommen
+zwei Funde: der Grund, warum der Weg zum Refugium über mehrere Planeten führt, und die erste Spur zur Quelle.
+
+**Warum der Weg lang ist** (2026-12-01): Das Schiff fliegt, aber sein Triebwerk aus dem Heck ist halb gefressen. Es schafft
+nur kurze Sprünge, und jeder kostet Energie. Darum zwei Zwischenstationen vor dem Relais, jede mit einem Zweck, der danach
+bleibt, und jede in 20 bis 30 Minuten durch:
+
+| Station | Was passiert | Spiel | Was bleibt |
+|---|---|---|---|
+| **Tankstopp** | Ein verlassener Förder-Mond. Für den nächsten Sprung fehlt Energie: BMU fahren. Der Dozer aus Akt 1 baut auf festen Plätzen eine Mine und eine Raffinerie, Sammler fahren, und der Trupp hält die Wellen ab, die der Lärm anlockt (Sammler der Flotte, ein Jagdtrupp). | Die erste kleine **Aufbau-Mission** (die Ausnahme von „RTS erst ab Akt 4“): feste Plätze, keine freie Basis | Die BMU-Wirtschaft als Vorgeschmack auf Akt 4 |
+| **Der Saatträger** | Das alte Saatschiff, das die Prototypen einst abgesetzt hat, treibt seit Jahrhunderten im Orbit eines Nachbarplaneten. Es hat auf die Antwort auf den Rückruf gewartet. Sein **Reaktorkern** ist alt, aber heil, und älter als das Update: der echte Antrieb. Die geweckten alten Grunts kennen die Zugangscodes („Einheit G-0“ öffnet die Schleuse); ohne sie muss sich der Locator hineinhacken, schwerer, aber machbar. Drinnen kein Feind der Flotte, aber kaputte Wächter-Prototypen. | Dungeon, still und alt, Rätsel mit dem Strom des Reaktors | Der volle Antrieb. Der Faden der Prototypen zahlt sich ein zweites Mal aus |
+| **Das Relais** | Wie unten (Abschnitte 2 bis 8): Mit dem vollen Antrieb bis an den Rand des Zielsystems, der Peilsender, Funkstille, die Menschenstimme, Mithören. | Schleichen, Hacken | Die Sternkarte des Systems |
+
+Die Prototypen in Akt 3: Sie bleiben auf dem Schiff und verteidigen den Hangar, wenn es beim Abgang laut wird. Und sie
+funken auf einer Frequenz, die die Flotte nicht mehr kennt: Während der Funkstille sind sie die Einzigen, die sprechen dürfen
+(Ike findet das ungerecht).
 
 **Die Regel des Akts: Funkstille.** Die Flotte hört alles, was funkt. Also funkt man nicht. Im Spiel heißt das:
 

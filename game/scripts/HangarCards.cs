@@ -26,7 +26,10 @@ public static partial class HangarText
     }
 
     /// <summary>The names of the chassis the story alone has (WiredCatalogue.StoryChassis).</summary>
-    private static readonly Dictionary<string, string> StoryChassisNames = new() { ["grunt_proto"] = "Old Grunt" };
+    private static readonly Dictionary<string, string> StoryChassisNames = new()
+    {
+        ["grunt_proto"] = "Old Grunt", ["grunt_proto_quad"] = "Flat old Grunt", ["walker_proto"] = "Old walker",
+    };
 
     /// <summary>A word that means something else here than in the menus, where Load is a button: de.po has it under the context hangar.</summary>
     public static string Word(string text) => (string)TranslationServer.Translate(text, "hangar") is var word && word != text ? word : Lang.T(text);

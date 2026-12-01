@@ -6212,6 +6212,9 @@ msgstr "Der Friedhof"
 msgid "The radio mast"
 msgstr "Der Funkmast"
 
+msgid "The workshop"
+msgstr "Die Werkstatt"
+
 msgid "The wreck"
 msgstr "Das Wrack"
 
@@ -6221,26 +6224,107 @@ msgstr "Planet ungeeignet. Rückruf erbeten. Keine Antwort."
 msgid "Hack the radio mast ({0})"
 msgstr "Funkmast hacken ({0})"
 
-msgid "A work order hangs on the fragment: the workshop in the old open-pit mine, one Grunt under repair. Open for centuries."
-msgstr "Am Fragment hängt ein Wartungsauftrag: Werkstatt im alten Tagebau, ein Grunt in Reparatur. Offen seit Jahrhunderten."
+msgid "Hold the stern field: download 90 %"
+msgstr "Das Heckfeld halten: Download 90 %"
 
-msgid "The prototypes' workshop. One still stands in its frame."
-msgstr "Die Werkstatt der Prototypen. Einer steht noch im Gestell."
+msgid "Hold the stern field: download 80 %"
+msgstr "Das Heckfeld halten: Download 80 %"
 
-msgid "He has power again. Now his core."
-msgstr "Er hat wieder Strom. Jetzt sein Kern."
+msgid "Hold the stern field: download 70 %"
+msgstr "Das Heckfeld halten: Download 70 %"
+
+msgid "Hold the stern field: download 60 %"
+msgstr "Das Heckfeld halten: Download 60 %"
+
+msgid "Hold the stern field: download 50 %"
+msgstr "Das Heckfeld halten: Download 50 %"
+
+msgid "Hold the stern field: download 40 %"
+msgstr "Das Heckfeld halten: Download 40 %"
+
+msgid "Hold the stern field: download 30 %"
+msgstr "Das Heckfeld halten: Download 30 %"
+
+msgid "Hold the stern field: download 20 %"
+msgstr "Das Heckfeld halten: Download 20 %"
+
+msgid "Hold the stern field: download 10 %"
+msgstr "Das Heckfeld halten: Download 10 %"
+
+msgid "Hold the stern field: download 0 %"
+msgstr "Das Heckfeld halten: Download 0 %"
+
+msgid "Storm the stern field. Prepare: graveyard, radio mast, workshop (3/3)"
+msgstr "Das Heckfeld stürmen. Vorbereiten: Friedhof, Funkmast, Werkstatt (3/3)"
+
+msgid "Storm the stern field. Prepare: graveyard, radio mast, workshop (2/3)"
+msgstr "Das Heckfeld stürmen. Vorbereiten: Friedhof, Funkmast, Werkstatt (2/3)"
+
+msgid "Storm the stern field. Prepare: graveyard, radio mast, workshop (1/3)"
+msgstr "Das Heckfeld stürmen. Vorbereiten: Friedhof, Funkmast, Werkstatt (1/3)"
+
+msgid "Storm the stern field. Prepare: graveyard, radio mast, workshop (0/3)"
+msgstr "Das Heckfeld stürmen. Vorbereiten: Friedhof, Funkmast, Werkstatt (0/3)"
+
+msgid "Workshop"
+msgstr "Werkstatt"
+
+msgid "old Grunt core"
+msgstr "Kern eines alten Grunts"
+
+msgid "Old walker"
+msgstr "Alter Läufer"
+
+msgid "Flat old Grunt"
+msgstr "Flacher alter Grunt"
+
+msgid "Download the Dozer's blueprint ({0})"
+msgstr "Den Bauplan des Dozers herunterladen ({0})"
+
+msgid "Take the old Grunt's core ({0})"
+msgstr "Den Kern des alten Grunts ausbauen ({0})"
+
+msgid "Mending it takes an old Grunt's core: strip the graveyard's wrecks"
+msgstr "Zum Flicken fehlt ein Kern: schlachte die alten Grunts auf dem Friedhof aus"
+
+msgid "Wake the old Grunt ({0})"
+msgstr "Den alten Grunt wecken ({0})"
+
+msgid "Hack the old computer ({0})"
+msgstr "Den alten Rechner hacken ({0})"
+
+msgid "More of them, out of the stern!"
+msgstr "Da kommen noch mehr, aus dem Heck!"
+
+msgid "I'm jamming their radio. Their alarm doesn't reach the camp."
+msgstr "Ich störe ihren Funk. Ihr Alarm kommt nicht beim Lager an."
+
+msgid "The download is running. Now they know we're here. Keep them off me."
+msgstr "Der Download läuft. Jetzt wissen sie, dass wir hier sind. Haltet sie mir vom Leib."
+
+msgid "The three of us won't get through that. We need more."
+msgstr "Zu dritt kommen wir da nicht durch. Wir brauchen mehr."
+
+msgid "The first generation's blueprints: two Grunts and a walker. With a factory we can build them again one day."
+msgstr "Die Baupläne der ersten Generation: zwei Grunts und ein Läufer. Mit einer Fabrik bauen wir sie eines Tages wieder."
+
+msgid "He's older than the pod. And he listens to you."
+msgstr "Der ist ja älter als der Pod. Und er hört auf dich."
+
+msgid "No. Nobody answered. But there is a new order: come with me."
+msgstr "Nein. Niemand hat geantwortet. Aber es gibt einen neuen Auftrag: Komm mit."
+
+msgid "He has power again. Now I have to wake him."
+msgstr "Er hat wieder Strom. Jetzt muss ich ihn wecken."
+
+msgid "The prototypes' workshop. Four still stand in their frames."
+msgstr "Die Werkstatt der Prototypen. Vier stehen noch in ihren Gestellen."
+
+msgid "A work order hangs on the fragment: the workshop in the old open-pit mine, four Grunts under repair, their cores missing."
+msgstr "Am Fragment hängt ein Wartungsauftrag: Werkstatt im alten Tagebau, vier Grunts in Reparatur, ihre Kerne fehlen."
 
 msgid "Unit G-0. Recall confirmed?"
 msgstr "Einheit G-0. Rückruf bestätigt?"
-
-msgid "No. Nobody answered. But you can work again."
-msgstr "Nein. Niemand hat geantwortet. Aber du kannst wieder arbeiten."
-
-msgid "He's older than the pod. And off he goes."
-msgstr "Der ist ja älter als der Pod. Und er fährt einfach los."
-
-msgid "Hack the old Grunt's core ({0})"
-msgstr "Den Kern des alten Grunts hacken ({0})"
 
 msgid "Mend the old Grunt ({0}) · {1} BMU"
 msgstr "Den alten Grunt flicken ({0}) · {1} BMU"

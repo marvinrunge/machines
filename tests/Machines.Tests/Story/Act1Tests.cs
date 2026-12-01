@@ -254,8 +254,8 @@ public class Act1Tests
         Assert.Contains(Act1.PodPower, run.Flags);
         Assert.Contains(Act1.HangarOn, run.Flags);
         Assert.Contains(Act1.HangarSpot, run.Field.Spots.Keys);
-        Assert.Equal("Explore: the graveyard, the radio mast, the wreck (0/3)", StoryMarks.Objective(run)?.Text);
-        Assert.Equal(["Graveyard", "Radio mast", "Wreck"], StoryMarks.Goals(run).Select(g => g.Name));
+        Assert.Equal(Prepared(0), StoryMarks.Objective(run)?.Text);
+        Assert.Equal(["Graveyard", "Radio mast", "Workshop", "Wreck"], StoryMarks.Goals(run).Select(g => g.Name));
     }
 
     [Fact]
@@ -435,45 +435,42 @@ public class Act1Tests
         Assert.Null(run.Ending);
     }
 
+    private static string Prepared(int done) => $"Storm the stern field. Prepare: graveyard, radio mast, workshop ({done}/3)";
+
     [Fact]
-    public void Each_goal_done_counts_and_only_all_three_bring_the_finale()
+    public void The_stern_field_is_the_goal_each_preparation_counts_and_only_its_blueprint_brings_the_finale()
     {
         var world = Act(checkpoint: 3);
-        Run(world, 1);
+        Run(world, 1.5f);
         var run = world.Story!;
+        Assert.Equal(Prepared(0), StoryMarks.Objective(run)?.Text);
+        Assert.Equal(["Graveyard", "Radio mast", "Workshop", "Wreck"], StoryMarks.Goals(run).Select(g => g.Name));
         run.Flags.Add(Act1.MastDone);
         Run(world, 1.5f);
-        Assert.Equal("Explore: the graveyard, the radio mast, the wreck (1/3)", StoryMarks.Objective(run)?.Text);
-        Assert.Equal(["Graveyard", "Wreck"], StoryMarks.Goals(run).Select(g => g.Name));
-        run.Flags.Add(Act1.WreckDone);
+        Assert.Equal(Prepared(1), StoryMarks.Objective(run)?.Text);
+        Assert.Equal(["Graveyard", "Workshop", "Wreck"], StoryMarks.Goals(run).Select(g => g.Name));
+        // The graveyard done (its old computer's blueprints kept, as its hack keeps them).
+        foreach (var blueprint in Act1.OldBlueprints)
+            run.Salvage.Add(blueprint);
         Run(world, 1.5f);
-        Assert.Equal("Explore: the graveyard, the radio mast, the wreck (2/3)", StoryMarks.Objective(run)?.Text);
-        Assert.Equal(["Graveyard"], StoryMarks.Goals(run).Select(g => g.Name));
-        Assert.Equal($"{Act1.GraveyardMiddle.X:0},{Act1.GraveyardMiddle.Y:0}", StoryMarks.Goals(run)[0].Place);
+        Assert.Contains(Act1.GraveyardDone, run.Flags);
+        Assert.Equal(Prepared(2), StoryMarks.Objective(run)?.Text);
+        Assert.Equal(2, Act1.CampStage(run));
         Run(world, 5);
         Assert.Null(run.Ending);
-        // The graveyard done (its finds kept, as its spots keep them): the third, and the finale.
-        run.Flags.Remove(Act1.WreckDone);
-        run.Salvage.Add(Act1.Fragment);
-        foreach (var wreck in Act1.GraveWrecks.Where(w => w.Bolter))
-            run.Salvage.Add(wreck.Kept);
-        Run(world, 1);
-        Assert.Contains(Act1.GraveyardDone, run.Flags);
-        Assert.Null(run.Ending);
-        Assert.Equal(2, Act1.CampStage(run));
-        run.Flags.Add(Act1.WreckDone);
-        Run(world, 0.5f);
-        // All three: the finale asks for the crater's rim, and the goals' count does not come back over it.
+        // The blueprint alone brings the finale, whatever is prepared: the rim, and the count does not come back over it.
+        run.Salvage.Add(Act1.Blueprint);
+        Run(world, 1.5f);
+        Assert.Contains(Act1.WreckDone, run.Flags);
         Assert.Equal(3, Act1.CampStage(run));
         Assert.Equal("To the crater's rim", StoryMarks.Objective(run)?.Text);
-        Assert.Empty(StoryMarks.Goals(run));
         Run(world, 3);
         Assert.Equal("To the crater's rim", StoryMarks.Objective(run)?.Text);
         Assert.Null(run.Ending);
     }
 
     [Fact]
-    public void The_graveyards_wrecks_give_two_old_Bolters_and_old_chassis_and_its_Locator_a_fragment()
+    public void The_graveyards_wrecks_give_cores_its_old_computer_the_old_chassis_blueprints_and_its_Locator_a_fragment()
     {
         var world = Act(checkpoint: 3);
         Run(world, 1);
@@ -498,60 +495,45 @@ public class Act1Tests
         Run(world, 1.5f);
         Assert.Equal($"{Act1.GraveWrecks[0].At.X:0},{Act1.GraveWrecks[0].At.Y:0}", StoryMarks.Goals(run)[0].Place);
 
-        foreach (var wreck in Act1.GraveWrecks.Where(w => w.Bolter))
+        // Each old Grunt's core, kept by its wreck: one for each old Grunt of the workshop. No part for the hangar.
+        foreach (var wreck in Act1.GraveWrecks)
             Take(wreck.Name, wreck.At, Act1.StripSeconds);
-        // The two old ones beside the three the trio brought from the prologue's armoury.
-        Assert.Equal(5, StoryParts.Owned(run)[StoryParts.Weapon("BOLTER")]);
+        Assert.Equal(4, StoryUses.Unused(run, Act1.Core).Count());
         Assert.Contains(events, e => e.Kind == GameEventKind.StoryCue && e.Detail == "kept " + Act1.GraveWrecks[0].Kept);
-        // The weapons alone do not finish the graveyard: its old Locator is still to be read.
+        Assert.DoesNotContain(StoryParts.Free(world, run).Keys, k => k.StartsWith(StoryParts.ChassisKind) && k.Contains("proto"));
         Assert.DoesNotContain(Act1.GraveyardDone, run.Flags);
+
+        // The old computer: a tower's board; hacked, the old chassis' blueprints, and the graveyard is done.
+        Assert.Equal((HackKind.Tower, Act1.GraveComputerPanel), run.Hacks.Find(Act1.ComputerTarget, world.Deck));
+        events.AddRange(Hack(world, Act1.ComputerTarget));
+        Run(world, 1);
+        Assert.All(Act1.OldBlueprints, b => Assert.Contains(b, run.Salvage));
+        Assert.Contains(events, e => e.Kind == GameEventKind.StoryCue && e.Detail == "blueprint grunt_proto");
+        Assert.Contains(events, e => e.Kind == GameEventKind.StoryLine && e.Detail == Act1.Lines.Computer);
+        Assert.Contains(Act1.GraveyardDone, run.Flags);
+        Assert.Null(run.Hacks.Find(Act1.ComputerTarget, world.Deck));
+        Assert.Equal(Prepared(1), StoryMarks.Objective(run)?.Text);
+
+        // The old Locator's fragment is there to read still, as lore.
         Take(Act1.FragmentSpot, Act1.OldLocator, Act1.FragmentSeconds);
         Assert.Contains(events, e => e.Kind == GameEventKind.StoryLine && e.Detail == Act1.Lines.Fragment);
         Assert.Contains(Act1.Fragment, run.Salvage);
-        Run(world, 0.5f);
-        Assert.Contains(Act1.GraveyardDone, run.Flags);
-        Assert.Equal("Explore: the graveyard, the radio mast, the wreck (1/3)", StoryMarks.Objective(run)?.Text);
-        foreach (var wreck in Act1.GraveWrecks.Where(w => !w.Bolter))
-            Take(wreck.Name, wreck.At, Act1.StripSeconds);
-        Assert.Equal(2, StoryParts.Owned(run)[StoryParts.Chassis(Act1.OldChassis)]);
-
-        // Back in the pod's hangar: a Bolter for each Grunt, Ike on Grunt 2's left, Bob on the old Grunt's right.
-        for (var seat = 0; seat < 3; seat++)
-            Put(world, seat, Act1.Console + new Vector2(1.5f + seat * 3, 0));
-        world.Issue(Refit(world, 1, "grunt2", left: "BOLTER"));
-        world.Issue(new StoryRefitCommand(Race.Red, run.Seats[2], Act1.OldChassis, Right: "BOLTER"));
-        Run(world, 0.5f);
-        Assert.Empty(world.Rejected);
-        Assert.Equal("grunt2", Chassis(world, 1));
-        Assert.Equal(Act1.OldChassis, Chassis(world, 2));
-        Assert.Equal("BOLTER", Assert.Single(Hero(world, 1).Weapons).Spec.TypeName);
-        Assert.Equal("BOLTER", Assert.Single(Hero(world, 2).Weapons).Spec.TypeName);
-        // Five there are, the prologue's three and the graveyard's two: three worn (the Locator's too), two spare.
-        Assert.Equal(2, StoryParts.Free(world, run)[StoryParts.Weapon("BOLTER")]);
-        // The old Grunt: Grunt 1's body, tougher and slower.
-        var old = Machines.Sim.Survival.HeroBuild.Resolve(Data, world.Wired!.Heroes[run.Seats[2]].Loadout);
-        var grunt1 = Machines.Sim.Survival.HeroBuild.Resolve(Data, world.Wired.Heroes[run.Seats[1]].Loadout.OnChassis(new Machines.Sim.Survival.WiredItem(-5, Machines.Sim.Survival.WiredKind.Chassis, "grunt1")));
-        Assert.Equal("AGGRESSOR GRUNT", old.Spec.TypeName);
-        Assert.Equal(1, old.Chassis.Level);
-        Assert.True(old.Stats.HitPoints > grunt1.Stats.HitPoints, $"the old Grunt has {old.Stats.HitPoints} hit points, Grunt 1 {grunt1.Stats.HitPoints}");
-        Assert.True(old.Stats.Speed < grunt1.Stats.Speed, $"the old Grunt runs {old.Stats.Speed}, Grunt 1 {grunt1.Stats.Speed}");
-        // No shop or list of Wired's has it.
-        Assert.DoesNotContain(Machines.Sim.Survival.WiredCatalogue.Chassis, c => c.Id == Act1.OldChassis);
     }
 
     [Fact]
     public void The_graveyards_finds_kept_are_not_offered_again()
     {
-        var kept = Act1.GraveWrecks.Select(w => w.Kept).Append(Act1.Fragment).ToList();
+        var kept = Act1.GraveWrecks.Select(w => w.Kept).Append(Act1.Fragment).Concat(Act1.OldBlueprints).ToList();
         var world = Act(checkpoint: 3, salvage: kept);
         Run(world, 1.5f);
         var run = world.Story!;
         Assert.DoesNotContain(run.Field.Spots.Keys, Act1.IsGraveSpot);
+        Assert.Null(run.Hacks.Find(Act1.ComputerTarget, world.Deck));
         Assert.Contains(Act1.GraveyardDone, run.Flags);
-        Assert.Equal(5, StoryParts.Owned(run)[StoryParts.Weapon("BOLTER")]);
-        Assert.Equal("Explore: the graveyard, the radio mast, the wreck (1/3)", StoryMarks.Objective(run)?.Text);
-        // Kept by their wrecks: the same find is kept once.
-        Assert.Equal("weapon:BOLTER", StoryParts.Plain(Act1.GraveWrecks[0].Kept));
+        Assert.Equal(Prepared(1), StoryMarks.Objective(run)?.Text);
+        // Kept by their wrecks: four cores, each kept once.
+        Assert.Equal(Act1.Core, StoryParts.Plain(Act1.GraveWrecks[0].Kept));
+        Assert.Equal(4, StoryUses.Unused(run, Act1.Core).Count());
         Assert.Equal(kept.Count, run.Salvage.Count);
     }
 
@@ -649,7 +631,7 @@ public class Act1Tests
             .Append(("way top", Act1.WayTop)).Append(("way foot", Act1.WayFoot)).Append(("stern field", Act1.FieldMiddle)).Append(("crater rim", Act1.RimView))
             .Concat(Act1.RimSpawns.Select(s => ("rim", s.At))).Concat(Act1.SternFinds.Select(f => (f.Name, f.At)))
             .Concat(Act1.Guards.Concat(Act1.Roamers).SelectMany(g => g.Places.Select(p => (g.Round + " " + p, Act1.Place(p)))))
-            .Append(("workshop's panel", Act1.ProtoPanel)).Concat(Act1.ColonyWork.Select(w => ("colony", w)));
+            .Concat(Act1.Stands.Select(st => (st.Name + "'s panel", st.Panel))).Append(("old computer's panel", Act1.GraveComputerPanel));
         Assert.All(places, place =>
         {
             var cell = nav.Cell(place.Item2);
@@ -672,38 +654,50 @@ public class Act1Tests
     // ---- the workshop -------------------------------------------------------------------------------------------
 
     [Fact]
-    public void The_workshops_old_Grunt_is_mended_for_BMU_with_a_Grunt_by_and_hacked_awake_it_drives_to_the_graveyard()
+    public void The_workshops_old_Grunts_are_mended_with_a_core_and_BMU_and_hacked_awake_they_follow_as_the_squad()
     {
         var world = Act(checkpoint: 3);
         Run(world, 1);
         var run = world.Story!;
-        // Switched off in its stand on the mine's floor, drawn as the demo's prototype; its spot to mend it.
-        var held = Assert.Single(run.Director.Of(world, Act1.ProtoRole));
-        Assert.Equal(Act1.ProtoModel, held.ModelAs);
-        Assert.Equal(run.Options.Ship, held.Race);
-        Assert.True(Vector2.Distance(held.Position, Act1.Workshop) < 1);
-        Assert.Contains(Act1.ProtoSpot, run.Field.Spots.Keys);
-        Assert.Null(run.Hacks.Find(Act1.ProtoTarget, world.Deck));
+        // Four, switched off in their stands on the mine's floor, drawn as the demo's prototypes; their spots to mend them.
+        Assert.Equal(4, Act1.Stands.Count);
+        foreach (var each in Act1.Stands)
+        {
+            var held = Assert.Single(run.Director.Of(world, each.Name));
+            Assert.Equal(each.Model, held.ModelAs);
+            Assert.Equal(run.Options.Ship, held.Race);
+            Assert.True(Vector2.Distance(held.Position, each.At) < 1);
+            Assert.Contains(each.Spot, run.Field.Spots.Keys);
+            Assert.Null(run.Hacks.Find(each.Name, world.Deck));
+        }
+        var stand = Act1.Stands[0];
 
-        // The Locator alone, or without the BMU, mends nothing.
-        Put(world, 0, Act1.ProtoPanel);
+        // Without a core, without a Grunt by, or without the BMU nothing is mended.
+        Put(world, 0, stand.Panel);
+        Put(world, 1, stand.Panel + new Vector2(0, 5));
         run.Scrap = 40;
-        Hold(world, StoryField.Target + Act1.ProtoSpot, Act1.ProtoMendSeconds + 1);
-        Assert.Contains(Act1.ProtoSpot, run.Field.Spots.Keys);
-        Put(world, 1, Act1.ProtoPanel + new Vector2(0, 5));
+        Hold(world, StoryField.Target + stand.Spot, Act1.ProtoMendSeconds + 1);
+        Assert.Contains(stand.Spot, run.Field.Spots.Keys);
+        run.Salvage.Add(Act1.GraveWrecks[0].Kept);
+        Put(world, 1, stand.Panel + new Vector2(0, 30));
+        Hold(world, StoryField.Target + stand.Spot, Act1.ProtoMendSeconds + 1);
+        Assert.Contains(stand.Spot, run.Field.Spots.Keys);
+        Put(world, 1, stand.Panel + new Vector2(0, 5));
         run.Scrap = Act1.ProtoMendBmu - 1;
-        Hold(world, StoryField.Target + Act1.ProtoSpot, Act1.ProtoMendSeconds + 1);
-        Assert.Contains(Act1.ProtoSpot, run.Field.Spots.Keys);
+        Hold(world, StoryField.Target + stand.Spot, Act1.ProtoMendSeconds + 1);
+        Assert.Contains(stand.Spot, run.Field.Spots.Keys);
 
-        // With a Grunt by and the BMU: mended, paid, its core a Grunt's board.
+        // With all three: mended, the core used up and the BMU paid, its board to hack; kept mended.
         run.Scrap = 40;
-        Hold(world, StoryField.Target + Act1.ProtoSpot, Act1.ProtoMendSeconds + 1);
-        Assert.DoesNotContain(Act1.ProtoSpot, run.Field.Spots.Keys);
+        Hold(world, StoryField.Target + stand.Spot, Act1.ProtoMendSeconds + 1);
+        Assert.DoesNotContain(stand.Spot, run.Field.Spots.Keys);
         Assert.Equal(40 - Act1.ProtoMendBmu, run.Scrap, 3);
-        Assert.Equal((HackKind.Grunt, Act1.ProtoPanel), run.Hacks.Find(Act1.ProtoTarget, world.Deck));
+        Assert.Empty(StoryUses.Unused(run, Act1.Core));
+        Assert.Contains(stand.Mended, run.Salvage);
+        Assert.Equal((HackKind.Grunt, stand.Panel), run.Hacks.Find(stand.Name, world.Deck));
 
-        // Hacked: woken on the trio's side, kept, and on its way to the graveyard.
-        var events = Hack(world, Act1.ProtoTarget);
+        // Hacked: a recruit of the squad on the trio's side, with an old Bolter, drawn as its prototype, kept; the workshop is done.
+        var events = Hack(world, stand.Name);
         for (var i = 0; i < 2 * GameWorld.TicksPerSecond; i++)
         {
             world.Step();
@@ -712,37 +706,42 @@ public class Act1Tests
         string[] said = [.. events.Where(e => e.Kind == GameEventKind.StoryLine).Select(e => e.Detail!)];
         Assert.Contains(Act1.Lines.Proto, said);
         Assert.Contains(Act1.Lines.ProtoAnswer, said);
-        Assert.Contains(Act1.ProtoKept, run.Salvage);
-        Assert.Empty(run.Director.Of(world, Act1.ProtoRole));
-        var woken = Assert.Single(run.Director.Of(world, Act1.ColonyRole));
+        Assert.Contains(stand.Kept, run.Salvage);
+        Assert.Contains(Act1.WorkshopDone, run.Flags);
+        Assert.Empty(run.Director.Of(world, stand.Name));
+        var woken = Assert.Single(world.Recruits());
         Assert.Equal(run.Options.Race, woken.Race);
-        Assert.Equal(Act1.ProtoModel, woken.ModelAs);
-        Assert.Empty(woken.Weapons);
-        Assert.Equal(Act1.ColonyWork[0], Assert.IsType<MoveOrder>(woken.Order).Target);
-        var from = Vector2.Distance(woken.Position, Act1.ColonyWork[0]);
-        Run(world, 20);
-        Assert.True(Vector2.Distance(woken.Position, Act1.ColonyWork[0]) < from - 20, "the woken old Grunt does not drive to the graveyard");
-        // Not one of the three goals.
-        Assert.Equal("Explore: the graveyard, the radio mast, the wreck (0/3)", StoryMarks.Objective(run)?.Text);
+        Assert.Equal(stand.Model, woken.ModelAs);
+        Assert.Equal("BOLTER", Assert.Single(woken.Weapons).Spec.TypeName);
+        Assert.Equal(stand.Kept, world.RecruitOf(woken.Id)!.Kept);
+        // It follows the Locator.
+        Put(world, 0, stand.Panel + new Vector2(-60, 0));
+        Run(world, 15);
+        Assert.True(Vector2.Distance(woken.Position, Hero(world, 0).Position) < 30, "the woken old Grunt does not follow the Locator");
+        Assert.Equal(Prepared(1), StoryMarks.Objective(run)?.Text);
     }
 
     [Fact]
-    public void An_old_Grunt_woken_before_works_on_the_graveyard_from_the_start_and_the_workshop_is_empty()
+    public void Old_Grunts_woken_before_follow_from_a_checkpoint_and_into_act_2_and_one_mended_waits_for_its_hack()
     {
-        var world = Act(checkpoint: 3, salvage: [Act1.ProtoKept]);
+        var (a, b) = (Act1.Stands[0], Act1.Stands[1]);
+        var world = Act(checkpoint: 4, salvage: [a.Kept, b.Mended]);
         Run(world, 1);
         var run = world.Story!;
-        Assert.Empty(run.Director.Of(world, Act1.ProtoRole));
-        Assert.DoesNotContain(Act1.ProtoSpot, run.Field.Spots.Keys);
-        var woken = Assert.Single(run.Director.Of(world, Act1.ColonyRole));
-        Assert.True(Vector2.Distance(woken.Position, Act1.ColonyWork[0]) < 8);
-        // It works from one place to the next.
-        Run(world, Act1.ColonyDwell + 15);
-        Assert.True(Vector2.Distance(woken.Position, Act1.ColonyWork[0]) > 10, "the old Grunt stays at its first place");
-        // And in act 2 it is there too.
-        var act2 = Act(checkpoint: 1, salvage: [Act1.ProtoKept], chapter: StoryOptions.Act2);
+        var woken = Assert.Single(world.Recruits());
+        Assert.Equal(a.Model, woken.ModelAs);
+        Assert.True(Vector2.Distance(woken.Position, Hero(world, 0).Position) < 20);
+        Assert.Empty(run.Director.Of(world, a.Name));
+        Assert.DoesNotContain(a.Spot, run.Field.Spots.Keys);
+        // The mended one stands in its stand, its board to hack.
+        Assert.Single(run.Director.Of(world, b.Name));
+        Assert.DoesNotContain(b.Spot, run.Field.Spots.Keys);
+        Assert.Equal((HackKind.Grunt, b.Panel), run.Hacks.Find(b.Name, world.Deck));
+        Assert.Contains(Act1.WorkshopDone, run.Flags);
+        // In act 2 the woken one is in the squad too, and one lost stays lost.
+        var act2 = Act(checkpoint: 1, salvage: [a.Kept, Act1.Stands[2].Lost], chapter: StoryOptions.Act2);
         Run(act2, 1);
-        Assert.Single(act2.Story!.Director.Of(act2, Act1.ColonyRole));
+        Assert.Equal(a.Model, Assert.Single(act2.Recruits()).ModelAs);
     }
 
     [Fact]
@@ -811,8 +810,8 @@ public class Act1Tests
         Assert.Contains(events, e => e.Kind == GameEventKind.StoryCue && e.Detail == "goal mast");
         Assert.Contains(Act1.MastKept, run.Salvage);
         Assert.Contains(Act1.MastDone, run.Flags);
-        Assert.Equal("Explore: the graveyard, the radio mast, the wreck (1/3)", StoryMarks.Objective(run)?.Text);
-        Assert.Equal(["Graveyard", "Wreck"], StoryMarks.Goals(run).Select(g => g.Name));
+        Assert.Equal(Prepared(1), StoryMarks.Objective(run)?.Text);
+        Assert.Equal(["Graveyard", "Workshop", "Wreck"], StoryMarks.Goals(run).Select(g => g.Name));
         // A lore find: nobody wears it.
         Assert.Equal(StoryParts.Free(world, run).Keys.Where(k => k.StartsWith("chassis:") || k.StartsWith("weapon:")), StoryParts.Free(world, run).Keys.Where(k => !k.StartsWith("lore:")));
     }
@@ -826,7 +825,7 @@ public class Act1Tests
         Assert.Contains(Act1.MastDone, run.Flags);
         Assert.DoesNotContain("goal mast", cues);
         Assert.Null(run.Hacks.Find(Act1.MastTarget, world.Deck));
-        Assert.Equal("Explore: the graveyard, the radio mast, the wreck (1/3)", StoryMarks.Objective(run)?.Text);
+        Assert.Equal(Prepared(1), StoryMarks.Objective(run)?.Text);
     }
 
     // ---- the wreck ------------------------------------------------------------------------------------------------
@@ -897,7 +896,7 @@ public class Act1Tests
     [Fact]
     public void Checkpoint_4_starts_at_the_rim_with_the_goals_kept_and_the_Grunts_armed_and_the_guards_on_their_rounds()
     {
-        string[] kept = [.. Act1.GraveWrecks.Select(w => w.Kept), Act1.Fragment, Act1.MastKept];
+        string[] kept = [.. Act1.GraveWrecks.Select(w => w.Kept), Act1.Fragment, .. Act1.OldBlueprints, Act1.MastKept];
         var world = Act(checkpoint: 4, salvage: kept);
         var cues = Cues(world, 1.5f);
         var run = world.Story!;
@@ -911,9 +910,9 @@ public class Act1Tests
         Assert.Contains(Act1.GraveyardDone, run.Flags);
         Assert.Contains(Act1.MastDone, run.Flags);
         Assert.DoesNotContain(Act1.WreckDone, run.Flags);
-        Assert.Equal("Explore: the graveyard, the radio mast, the wreck (2/3)", StoryMarks.Objective(run)?.Text);
-        Assert.Equal(["Wreck"], StoryMarks.Goals(run).Select(g => g.Name));
-        // Far from the pod's hangar: each Grunt on Grunt 2 with an old Bolter the story kept.
+        Assert.Equal(Prepared(2), StoryMarks.Objective(run)?.Text);
+        Assert.Equal(["Workshop", "Wreck"], StoryMarks.Goals(run).Select(g => g.Name));
+        // Far from the pod's hangar: each Grunt on Grunt 2 with a Bolter of the pod's stock.
         Assert.Equal("grunt2", Chassis(world, 1));
         Assert.Equal("BOLTER", Assert.Single(Hero(world, 1).Weapons).Spec.TypeName);
         Assert.Equal("BOLTER", Assert.Single(Hero(world, 2).Weapons).Spec.TypeName);
@@ -928,51 +927,135 @@ public class Act1Tests
             Assert.True(Act1.IsGuard(run, machine.Id));
         }
         Assert.All(Act1.SternFinds, f => Assert.Contains(f.Name, run.Field.Spots.Keys));
-        // Sneaking holds in the crater only.
-        Assert.DoesNotContain(StoryMarks.Stealth, run.Flags);
+        // A heavy Grunt 3 among them, by the hole in the stern.
+        Assert.Equal(3, Assert.Single(run.Director.Of(world, "guard_hole")).Stats.HardwareLevel);
+        // The stern field is stormed, not sneaked: no sneaking's rule in the crater.
         Put(world, 0, Act1.WayFoot);
-        Run(world, 1);
-        Assert.Contains(StoryMarks.Stealth, run.Flags);
-        Assert.True(world.StoryStalks(run.Director.Of(world, Act1.Guards[0].Role).First()));
-        Put(world, 0, Act1.WayTop);
         Run(world, 1);
         Assert.DoesNotContain(StoryMarks.Stealth, run.Flags);
     }
 
-    [Fact]
-    public void A_guard_that_catches_the_Locator_starts_the_act_again_at_the_rim_with_what_was_found()
+    /// <summary>The stern field's guards, and every wave out of the stern so far, taken far away (for a test of what else happens there).</summary>
+    private static void ClearTheField(GameWorld world)
     {
-        string[] kept = [Act1.MastKept];
-        var world = Act(checkpoint: 3, salvage: kept);
+        var run = world.Story!;
+        foreach (var role in Act1.Guards.Select(g => g.Role).Concat(Act1.Waves.Select(w => w.Role)))
+            foreach (var machine in run.Director.Of(world, role).ToList())
+                machine.Position = new Vector2(2700, 2700);
+    }
+
+    /// <summary>The Locator at the stern's console holds Use until the download begins; the events meanwhile.</summary>
+    private static List<GameEvent> StartDownload(GameWorld world)
+    {
+        var console = Act1.SternFinds.Single(f => f.Name == Act1.BlueprintSpot);
+        Put(world, 0, console.At + new Vector2(1.5f, 0));
+        world.Issue(new StoryUseCommand(Race.Red, StoryField.Target + console.Name));
+        var events = new List<GameEvent>();
+        for (var i = 0; i < (console.Seconds + 0.5f) * GameWorld.TicksPerSecond; i++)
+        {
+            world.Step();
+            events.AddRange(world.Events);
+        }
+        world.Issue(new StoryUseCommand(Race.Red, StoryField.Target + console.Name, Held: false));
+        world.Step();
+        events.AddRange(world.Events);
+        return events;
+    }
+
+    /// <summary>
+    /// Seconds of the world with the field kept clear of all that comes for the Locator, and the Locator whole (and kept
+    /// where <paramref name="at"/> says, as a player holding it there would); the events meanwhile.
+    /// </summary>
+    private static List<GameEvent> HoldTheField(GameWorld world, float seconds, Vector2? at = null)
+    {
+        var events = new List<GameEvent>();
+        for (var i = 0; i < seconds * GameWorld.TicksPerSecond; i++)
+        {
+            world.Step();
+            events.AddRange(world.Events);
+            if (i % 10 == 0)
+            {
+                ClearTheField(world);
+                Hero(world, 0).HitPoints = Hero(world, 0).MaxHitPoints;
+                if (at is { } here)
+                    Put(world, 0, here);
+            }
+        }
+        return events;
+    }
+
+    [Fact]
+    public void The_download_at_the_stern_runs_only_with_the_Locator_by_the_console_while_waves_come_out_of_the_stern()
+    {
+        var world = Act(checkpoint: 4);
         Run(world, 1);
         var run = world.Story!;
-        Put(world, 0, Act1.WayTop);
-        Run(world, 2);
-        Assert.Equal(4, run.Checkpoint);
-        // In a guard's beam, out of its reach: it sees the Locator and hunts it, and its fire wears it down, slowly.
-        var guard = run.Director.Of(world, Act1.Guards[2].Role).First();
-        var ahead = new Vector2(MathF.Cos(guard.Facing), MathF.Sin(guard.Facing));
-        var locator = Hero(world, 0);
-        Put(world, 0, guard.Position + ahead * 20);
-        var full = locator.HitPoints;
-        var cues = Cues(world, 5);
-        Assert.Null(run.Ending);
-        Assert.True(world.StorySeekerOf(guard.Id)!.Suspicion >= 1);
-        Assert.IsType<AttackOrder>(guard.Order);
-        Assert.Contains(StoryMarks.Spotted, run.Flags);
-        Assert.True(locator.HitPoints > full * 0.6f, $"the Locator is down to {locator.HitPoints} of {full} in five seconds");
-        // Walked right up to it: caught.
-        Put(world, 0, guard.Position + ahead * 7);
-        for (var i = 0; i < 3 * GameWorld.TicksPerSecond && run.Ending is null; i++)
-            world.Step();
-        Assert.Equal(StoryEnding.LocatorLost, run.Ending);
-        Assert.Equal(4, run.Checkpoint);
+        ClearTheField(world);
+        var events = StartDownload(world);
+        // The alarm: the download begun, the first wave out of the stern at once, at the Locator.
+        Assert.Contains(Act1.Downloading, run.Flags);
+        Assert.Contains(events, e => e.Kind == GameEventKind.StoryCue && e.Detail == "download on");
+        Assert.Contains(events, e => e.Kind == GameEventKind.StoryLine && e.Detail == Act1.Lines.Download);
+        Assert.DoesNotContain(Act1.Blueprint, run.Salvage);
+        events.AddRange(HoldTheField(world, 0.5f));
+        Assert.Equal(3, run.Director.Of(world, "wave_alarm").Count());
+        Assert.Contains(events, e => e.Kind == GameEventKind.StoryCue && e.Detail == "wave wave_alarm");
+        Assert.StartsWith("Hold the stern field: download ", StoryMarks.Objective(run)?.Text);
+        // Away from the console it waits.
+        var console = Act1.SternFinds.Single(f => f.Name == Act1.BlueprintSpot).At;
+        Put(world, 0, console + new Vector2(Act1.DownloadReach + 15, 0));
+        var before = run.Director.Counters.GetValueOrDefault(Act1.DownloadCount);
+        HoldTheField(world, 5);
+        Assert.Equal(before, run.Director.Counters.GetValueOrDefault(Act1.DownloadCount));
+        // By it, it runs on; twenty seconds in the second wave comes, with Ike's call.
+        Put(world, 0, console + new Vector2(3, 0));
+        events.AddRange(HoldTheField(world, 18, console + new Vector2(3, 0)));
+        Assert.Equal(3, run.Director.Of(world, "wave_late").Count());
+        Assert.Contains(events, e => e.Kind == GameEventKind.StoryLine && e.Detail == Act1.Lines.Reinforcements);
+        Assert.DoesNotContain(Act1.Blueprint, run.Salvage);
+        // Done: the Dozer's blueprint kept, the wreck done, the finale.
+        events.AddRange(HoldTheField(world, Act1.DownloadSeconds - 15, console + new Vector2(3, 0)));
+        Assert.Contains(Act1.Blueprint, run.Salvage);
+        Assert.Contains(events, e => e.Kind == GameEventKind.StoryCue && e.Detail == "blueprint dozer1");
+        Assert.Contains(events, e => e.Kind == GameEventKind.StoryLine && e.Detail == Act1.Lines.Blueprint);
+        HoldTheField(world, 1);
+        Assert.DoesNotContain(Act1.Downloading, run.Flags);
+        Assert.Contains(Act1.WreckDone, run.Flags);
+        Assert.Equal("To the crater's rim", StoryMarks.Objective(run)?.Text);
+    }
 
-        // Again from the rim: the mast still done.
-        var again = Act(checkpoint: run.Checkpoint, salvage: [.. run.Salvage]);
-        Run(again, 1);
-        Assert.Contains(Act1.MastDone, again.Story!.Flags);
-        Assert.True(Vector2.Distance(Hero(again, 0).Position, Act1.RimSpawns[0].At) < 3);
+    [Fact]
+    public void With_the_radio_mast_hacked_the_first_wave_does_not_hear_the_alarm()
+    {
+        var world = Act(checkpoint: 4, salvage: [Act1.MastKept]);
+        Run(world, 1);
+        var run = world.Story!;
+        ClearTheField(world);
+        var events = StartDownload(world);
+        events.AddRange(HoldTheField(world, 2));
+        Assert.Contains(events, e => e.Kind == GameEventKind.StoryLine && e.Detail == Act1.Lines.Jammed);
+        Assert.Empty(run.Director.Of(world, "wave_alarm"));
+        HoldTheField(world, 20);
+        Assert.Equal(3, run.Director.Of(world, "wave_late").Count());
+    }
+
+    [Fact]
+    public void At_the_top_of_the_way_without_old_Grunts_L7_says_the_field_is_too_much_for_three()
+    {
+        foreach (var woken in new[] { false, true })
+        {
+            var world = Act(checkpoint: 3, salvage: woken ? [Act1.Stands[0].Kept] : []);
+            Run(world, 1);
+            Put(world, 0, Act1.WayTop);
+            var lines = new List<string>();
+            for (var i = 0; i < 4 * GameWorld.TicksPerSecond; i++)
+            {
+                world.Step();
+                lines.AddRange(world.Events.Where(e => e.Kind == GameEventKind.StoryLine).Select(e => e.Detail!));
+            }
+            Assert.Contains(Act1.Lines.IkeWreck, lines);
+            Assert.Equal(!woken, lines.Contains(Act1.Lines.TooMany));
+        }
     }
 
     [Fact]
@@ -1000,35 +1083,27 @@ public class Act1Tests
     }
 
     [Fact]
-    public void The_stern_fields_finds_are_kept_and_the_Dozers_blueprint_finishes_the_wreck()
+    public void The_stern_fields_finds_are_kept_and_the_Dozers_blueprint_downloaded_finishes_the_wreck()
     {
         var world = Act(checkpoint: 4);
         Run(world, 1);
         var run = world.Story!;
-        // The guards taken away for this test.
-        foreach (var guard in Act1.Guards)
-            foreach (var machine in run.Director.Of(world, guard.Role).ToList())
-                machine.Position = new Vector2(2700, 2700);
+        ClearTheField(world);
         var events = new List<GameEvent>();
-        foreach (var find in Act1.SternFinds)
+        foreach (var find in Act1.SternFinds.Where(f => f.Name != Act1.BlueprintSpot))
         {
             Put(world, 0, find.At + new Vector2(1.5f, 0));
             world.Issue(new StoryUseCommand(Race.Red, StoryField.Target + find.Name));
-            for (var i = 0; i < (find.Seconds + 0.5f) * GameWorld.TicksPerSecond; i++)
-            {
-                world.Step();
-                events.AddRange(world.Events);
-            }
+            events.AddRange(HoldTheField(world, find.Seconds + 0.5f));
             world.Issue(new StoryUseCommand(Race.Red, StoryField.Target + find.Name, Held: false));
-            Run(world, 0.5f);
+            HoldTheField(world, 0.5f);
             Assert.Contains(find.Kept, run.Salvage);
         }
+        events.AddRange(StartDownload(world));
+        events.AddRange(HoldTheField(world, Act1.DownloadSeconds + 2, Act1.SternFinds[0].At + new Vector2(1.5f, 0)));
         Assert.Contains(Act1.Blueprint, run.Salvage);
-        Assert.Contains(events, e => e.Kind == GameEventKind.StoryCue && e.Detail == "blueprint dozer1");
         Assert.Contains(events, e => e.Kind == GameEventKind.StoryCue && e.Detail == "kept " + Act1.Blueprint);
-        Assert.Contains(events, e => e.Kind == GameEventKind.StoryLine && e.Detail == Act1.Lines.Blueprint);
         Assert.Contains(Act1.WreckDone, run.Flags);
-        Assert.Equal("Explore: the graveyard, the radio mast, the wreck (1/3)", StoryMarks.Objective(run)?.Text);
         // The parts are the hangar's: a Grunt 3 chassis and an electric charge (the blueprint is worn by nobody).
         var owned = StoryParts.Owned(run);
         Assert.Equal(1, owned[StoryParts.Chassis("grunt3")]);
@@ -1059,7 +1134,7 @@ public class Act1Tests
     private static readonly string[] AllGoals = [.. Act1.GraveWrecks.Select(w => w.Kept), Act1.Fragment, Act1.MastKept, Act1.Blueprint];
 
     [Fact]
-    public void With_all_three_goals_kept_the_finale_comes_from_either_checkpoint()
+    public void With_the_blueprint_kept_the_finale_comes_from_either_checkpoint()
     {
         foreach (var checkpoint in new[] { 3, 4 })
         {
@@ -1070,7 +1145,7 @@ public class Act1Tests
             Assert.Equal($"{Act1.RimView.X:0},{Act1.RimView.Y:0}", StoryMarks.Objective(run)?.Place);
             Assert.Null(run.Ending);
         }
-        // Two of three: not yet.
+        // All but the blueprint: not yet.
         var two = Act(checkpoint: 4, salvage: [.. AllGoals.Where(k => k != Act1.Blueprint)]);
         Run(two, 2);
         Assert.NotEqual("To the crater's rim", StoryMarks.Objective(two.Story!)?.Text);
