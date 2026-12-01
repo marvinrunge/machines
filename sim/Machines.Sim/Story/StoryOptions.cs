@@ -71,13 +71,20 @@ public sealed record StoryOptions
     /// </summary>
     public IReadOnlyList<string> Salvage { get; init; } = [];
 
+    /// <summary>
+    /// The BMUs the trio carries in (saves/story.json's Scrap; user 2026-12-01: kept over checkpoints, so that gathering them
+    /// for a later use, the tomb's power, is worth it): a chapter after the prologue starts with them in
+    /// <see cref="StoryRun.Scrap"/>. In the options for the same reason as <see cref="Salvage"/>.
+    /// </summary>
+    public float Scrap { get; init; }
+
     // The list is compared by what it holds, not as the same list, so options that went through the net still equal the host's.
     public bool Equals(StoryOptions? other) =>
         other is not null && Chapter == other.Chapter && Checkpoint == other.Checkpoint && IkeName == other.IkeName
         && BobName == other.BobName && Race == other.Race && Ship == other.Ship && Unscripted == other.Unscripted
-        && Difficulty == other.Difficulty && Salvage.SequenceEqual(other.Salvage);
+        && Difficulty == other.Difficulty && Salvage.SequenceEqual(other.Salvage) && Scrap == other.Scrap;
 
-    public override int GetHashCode() => HashCode.Combine(Chapter, Checkpoint, IkeName, BobName, Race, Ship, Unscripted, HashCode.Combine(Difficulty, Salvage.Count));
+    public override int GetHashCode() => HashCode.Combine(Chapter, Checkpoint, IkeName, BobName, Race, Ship, Unscripted, HashCode.Combine(Difficulty, Salvage.Count, Scrap));
 }
 
 /// <summary>How hard a story chapter is (<see cref="StoryOptions.Difficulty"/>).</summary>

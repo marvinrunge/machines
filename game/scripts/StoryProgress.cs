@@ -53,6 +53,12 @@ public sealed partial class StoryProgress
         return true;
     }
 
+    /// <summary>
+    /// The BMUs the trio carried at its last checkpoint or chapter's end, or when it started again from a checkpoint (the
+    /// host's; StoryOptions.Scrap): a chapter after the prologue starts with them.
+    /// </summary>
+    public float Scrap { get; set; }
+
     /// <summary>A find the story kept is gone again (act 2's recruit destroyed: it is kept lost instead). True when it was kept.</summary>
     public bool RemoveSalvaged(string id) => Salvaged.Remove(id);
 
@@ -145,6 +151,7 @@ public sealed partial class StoryProgress
             Chapter = chapter, Checkpoint = checkpoint, IkeName = StorySeats.Named(IkeName, "Ike"), BobName = StorySeats.Named(BobName, "Bob"),
             Difficulty = AskedDifficulty ?? Difficulty,
             Salvage = chapter == StoryOptions.Prologue ? [] : [.. Salvaged],
+            Scrap = chapter == StoryOptions.Prologue ? 0 : Scrap,
         };
 
     /// <summary>

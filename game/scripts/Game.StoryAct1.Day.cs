@@ -226,6 +226,12 @@ public partial class Game
                 StoryAudio.Play("console_chirp", at);
                 GD.Print($"act 1: the capsule heard {how} at {_runTime:0.0}");
                 return true;
+            case ["recall", var step]:
+                // The way back to the pod (Act1.Recall): the beacon's chirp as it is called, a whine as it fetches the trio.
+                if (step is "on" or "done")
+                    StoryAudio.Play("console_chirp", at);
+                GD.Print($"act 1: the way back to the pod {step} at {_runTime:0.0}");
+                return true;
             case ["walker", "ready"]:
                 StoryAudio.Play("console_chirp", at);
                 _hud.Story?.Announce(Lang.T("Blueprint complete").Caps(), Lang.T("Old walker"), MenuTheme.Glow, 5f);

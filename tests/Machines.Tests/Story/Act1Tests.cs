@@ -652,6 +652,94 @@ public class Act1Tests
         Assert.False(nav.IsFree(mast.X, mast.Y, false), "the radio mast's tower is not in the way");
     }
 
+    // ---- the way back to the pod, the BMUs carried ---------------------------------------------------------------
+
+    /// <summary>Every machine of the ship's far from a place (to test what holds with no foe near).</summary>
+    private static void ClearAround(GameWorld world, Vector2 at, float reach)
+    {
+        foreach (var machine in world.Machines.Where(m => m.Race != Race.Red && Vector2.Distance(m.Position, at) < reach).ToList())
+            machine.Position = new Vector2(2700, 2700);
+    }
+
+    [Fact]
+    public void Held_long_enough_far_from_foes_the_pods_beacon_fetches_the_trio_and_its_squad_back_before_its_door()
+    {
+        var world = Act(checkpoint: 3, salvage: [Act1.Stands[0].Kept]);
+        Run(world, 1);
+        var run = world.Story!;
+        var far = Act1.GraveyardMiddle;
+        Put(world, 0, far);
+        Put(world, 1, far + new Vector2(6, 0));
+        Put(world, 2, far + new Vector2(-6, 0));
+        var recruit = Assert.Single(world.Recruits());
+        recruit.Position = far + new Vector2(0, 8);
+        ClearAround(world, far, 120);
+        world.Issue(new StoryRecallCommand(Race.Red));
+        world.Step();
+        Assert.Empty(world.Rejected);
+        Assert.NotNull(Act1.RecallShare(world, run));
+        // Not before its time.
+        Run(world, Act1.RecallSeconds - 1);
+        Assert.True(Vector2.Distance(Hero(world, 0).Position, far) < 5);
+        Run(world, 1.5f);
+        Assert.Null(Act1.RecallShare(world, run));
+        for (var seat = 0; seat < 3; seat++)
+            Assert.True(Vector2.Distance(Hero(world, seat).Position, Act1.MorningSpawns[seat].At) < 3, $"seat {seat} not at the pod");
+        Assert.True(Vector2.Distance(recruit.Position, Act1.Pod) < 70);
+        // At the pod there is nowhere to go back to.
+        Assert.Equal("already at the pod", Act1.WhyNoRecall(world, run));
+    }
+
+    [Fact]
+    public void The_way_back_is_shut_with_foes_near_by_night_and_while_the_blueprint_downloads_and_a_hit_breaks_it_off()
+    {
+        var night = Act(checkpoint: 1);
+        Run(night, 1);
+        Assert.Equal("the pod's beacon is dark", Act1.WhyNoRecall(night, night.Story!));
+
+        var world = Act(checkpoint: 3);
+        Run(world, 1);
+        var run = world.Story!;
+        var far = Act1.GraveyardMiddle;
+        Put(world, 0, far);
+        ClearAround(world, far, 120);
+        Assert.Null(Act1.WhyNoRecall(world, run));
+        // A foe within reach.
+        var foe = world.Machines.First(m => m.Race != Race.Red);
+        foe.Position = far + new Vector2(30, 0);
+        Assert.Equal("foes are near", Act1.WhyNoRecall(world, run));
+        foe.Position = new Vector2(2700, 2700);
+        // A beat forbidding it, the download running.
+        run.Flags.Add(Act1.NoRecall);
+        Assert.Equal("not now", Act1.WhyNoRecall(world, run));
+        run.Flags.Remove(Act1.NoRecall);
+
+        // Held, then hit: broken off, the trio stays where it is.
+        world.Issue(new StoryRecallCommand(Race.Red));
+        Run(world, 1);
+        Hero(world, 0).HitPoints -= 5;
+        Run(world, Act1.RecallSeconds + 1);
+        Assert.Null(Act1.RecallShare(world, run));
+        Assert.True(Vector2.Distance(Hero(world, 0).Position, far) < 5);
+        // Let go before its time: broken off too.
+        world.Issue(new StoryRecallCommand(Race.Red));
+        Run(world, 1);
+        world.Issue(new StoryRecallCommand(Race.Red, Held: false));
+        Run(world, Act1.RecallSeconds);
+        Assert.True(Vector2.Distance(Hero(world, 0).Position, far) < 5);
+    }
+
+    [Fact]
+    public void A_chapter_on_the_crash_planet_starts_with_the_BMUs_the_story_carried_in_the_prologue_with_none()
+    {
+        var world = MatchSetup.Create(Data, StoryOptions.ScenarioOf(StoryOptions.Act1), StoryOptions.PlanetOf(StoryOptions.Act1),
+            new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = Controller.Ai }, 5,
+            new MatchOptions { Story = new StoryOptions { Chapter = StoryOptions.Act1, Checkpoint = 3, Scrap = 42 }, FogOfWar = false });
+        Assert.Equal(42, world.Story!.Scrap);
+        Assert.Equal(0, new StoryRun(new StoryOptions { Chapter = StoryOptions.Prologue, Scrap = 42 }).Scrap);
+        Assert.NotEqual(new StoryOptions { Scrap = 1 }, new StoryOptions { Scrap = 2 });
+    }
+
     // ---- the buried capsule -------------------------------------------------------------------------------------
 
     /// <summary>The Locator at a place sends out its scanner's pulse; the events of the next second.</summary>

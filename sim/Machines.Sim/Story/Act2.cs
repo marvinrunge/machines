@@ -108,6 +108,7 @@ public static partial class Act2
         // The morning at the pod: what the radio said, and the way to the hull.
         new("start", 0, new Always(), [new Objective("To the torn-off hull", Act1.At(BreakOutside)), new Cue("act2 morning")]),
         Act1.PodMends(),
+        Act1.RecallBeat(1),
         new("radio", 0, new Since("start", 1.5f), [new Say(Lines.Radio, StoryAudience.Inner, 0)], ["start"]),
         // Before the break: checkpoint 1.
         new("break", 0, new Near(Act1.At(BreakOutside), BreakReach), [new Checkpoint(1), new Cue("hull break")], ["start"]),

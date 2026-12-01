@@ -12,6 +12,13 @@ public partial class StoryHud
 {
     private void DrawField(StoryReadout now)
     {
+        // The way back to the pod while its key is held (Act1.Recall): its bar under the middle.
+        if (_game.World is { Story: { } calling } calledFrom && now.IsLocator && Act1.RecallShare(calledFrom, calling) is { } recall)
+        {
+            var centre = Left + (_size.X - Left) / 2;
+            _ink.Prompt(new Vector2(centre, _size.Y * 0.58f), Lang.T("Back to the pod"), MenuTheme.Glow, 24);
+            _ink.Bar(new Rect2(new Vector2(centre - 160 * _u, _size.Y * 0.58f + 16 * _u), new Vector2(320, 10) * _u), recall, MenuTheme.Glow);
+        }
         if (_game.World is not { Story: { } run } world || run.Field.Spots.Count == 0 && run.Hacks.Registered.Count == 0)
             return;
         DrawSpots(world, run);

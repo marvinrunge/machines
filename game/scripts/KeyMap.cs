@@ -58,6 +58,7 @@ public static class KeyMap
         SquadStrike,
         ChaseView,
         Creep,
+        Recall,
     }
 
     /// <summary>Where an action's key works. Two actions that work in the same place cannot share a key.</summary>
@@ -140,6 +141,8 @@ public static class KeyMap
         // The story's creep (package S): held, the hero goes at half its pace and is barely heard. On Ctrl, which first person
         // had hard-wired for going slow before: the one action that may keep that key (Refuses), or leave it for another.
         [Act.Creep] = new("Creep", Key.Ctrl, Where.FirstPerson | Where.Story),
+        // The way back to the pod on the crash planet (Act1.Recall), held: B for back, the assembly point's only on the ground.
+        [Act.Recall] = new("Back to the pod", Key.B, Where.FirstPerson | Where.Story),
     };
 
     /// <summary>

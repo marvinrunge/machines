@@ -238,7 +238,7 @@ Erkundung, am Ende ein Ausblick auf Akt 2.
 | 2 | **Die erste Nacht** | Der Pod hat kaum noch Strom: kein Hangar, kaum Licht. Rund um den Pod liegen Trümmer vom Absturz. Durch den Sturm stapfen Maschinen, die den Absturz überlebt haben. Eine davon ist der **Schlepper**: ein halb zerstörter Behemoth ohne Ketten, die sich mit den Armen vorwärtszieht und alles frisst, was nach Metall klingt. | Horror: Teile für den Pod sammeln, im Sturm verstecken, Scheinwerfer sparsam. Der Schlepper ist nicht zu besiegen, nur zu umgehen. |
 | 3 | **Strom** | Mit den Teilen läuft der Pod wieder an. Licht, Wärme, und der Hangar öffnet sich zum ersten Mal. Am Hangar-Terminal im Pod rüstet der Locator die Truppe um: Bob und Ike steigen auf das Grunt-2-Chassis aus dem Bestand des Pods. | Erster Besuch im Hangar, erstes Upgrade (Grunt 2), Hangar-Tutorial |
 | 4 | **Der Friedhof** | Der Morgen zeigt: Die Ebene ist voller uralter Pods und Maschinen, Jahrhunderte älter als der Absturz. Es sind **Prototypen**, die erste Generation der Maschinen. Hier wurde schon einmal gesät, und es ist gescheitert. In einem der Wracks liegt ein alter Prototyp-Locator, das Gehäuse leer. Sein Datenfragment: „Planet ungeeignet. Rückruf erbeten. Keine Antwort.“ In den toten alten Grunts stecken noch ihre **Kerne**, und ein alter Rechner hält die **Baupläne der ersten Generation**. Mit dem Morgen öffnet sich der Akt: Das eine Ziel ist das Heckfeld; Friedhof, Funkmast und Werkstatt bereiten den Sturm vor, in beliebiger Reihenfolge. | Erkunden, Kerne ausbauen, den alten Rechner hacken (Baupläne für später), erstes Datenfragment (Lore) |
-| 5 | **Die Weite** | Offenes Gelände rund um den Pod, die Mitte des Akts. Im alten Tagebau die **Werkstatt der Prototypen**: Mit den Kernen vom Friedhof und BMU aus den Wracks der Plünderer weckt der Locator alte Grunts, die ihm als **Trupp** folgen. Ein einziger Weg führt in den Krater, durch eine Bresche im Südrand hinunter zum **Heckfeld** neben dem Heck des Wracks, das die Überlebenden bewachen. Am Loch im Heck, in das die Schleifspuren des Schleppers führen, steht die Konsole mit dem **ersten Bauplan: der Dozer**. Später: ein Canyon mit der Grabkammer des ersten Prototyps. | Freie Erkundung, Aufrüsten, der erste Trupp, **der Sturm aufs Heckfeld**: den Download des Bauplans halten |
+| 5 | **Die Weite** | Offenes Gelände rund um den Pod, die Mitte des Akts. Im alten Tagebau die **Werkstatt der Prototypen**: Mit den Kernen vom Friedhof und BMU aus den Wracks der Plünderer weckt der Locator alte Grunts, die ihm als **Trupp** folgen. Ein einziger Weg führt in den Krater, durch eine Bresche im Südrand hinunter zum **Heckfeld** neben dem Heck des Wracks, das die Überlebenden bewachen. Am Loch im Heck, in das die Schleifspuren des Schleppers führen, steht die Konsole mit dem **ersten Bauplan: der Dozer**. Am Ende des Canyons die verschüttete **Grabkammer des ersten Prototyps** (freiwillig, von Anfang an). | Freie Erkundung, Aufrüsten, der erste Trupp, **der Sturm aufs Heckfeld**: den Download des Bauplans halten |
 | 6 | **Das Lauschen** | Am alten Funkmast auf dem Tafelberg hackt der Locator das Funknetz der Überlebenden. Er hört ihren Datenverkehr und sieht einen bekannten Balken: *Rechnerkern-Wiederherstellung: 4 %*. Im Wrack gibt es eine Sicherungskopie des Hauptrechners, und mit ihr der halb entschlüsselte Kern des Locators. Die Überlebenden bauen sie wieder auf. Ihren Alarmkanal kennt der Locator jetzt auch: Beim Sturm stört er ihn. | Hack-Minispiel (Turm-Platine), Wendepunkt: Ab jetzt läuft die Zeit |
 | 7 | **Der Kraterrand** | Ist der Bauplan heruntergeladen, ist die Wiederherstellung des Rechnerkerns so weit, dass der Anführer der Überlebenden erwacht. Die Gruppe erreicht den Rand des Absturzkraters. Unten liegt das Mutterschiff, zerbrochen. Darum ist ein Lager gewachsen: eine Mine, eine Schmelze, Wachtürme mit Suchscheinwerfern. Auf dem Bug des Wracks steht eine einzelne Maschine und schaut genau hierher. Der **Löscher** hat überlebt. Schnitt. | Zwischensequenz, Ende von Akt 1. Akt 2 beginnt am Pod als erster Basis |
 
@@ -425,8 +425,39 @@ dem Tafelberg. Bergung abgebrochen.“ Mit **Bauplan und Kern** (in beliebiger R
 der Läufer erst später im Spielverlauf, wenn die Geschichte eine Fabrik hat: ein starkes Chassis, aber nicht zu stark, das es im
 Original nicht gab, früh gefunden, und man freut sich darauf, es endlich zu tragen. Ohne den Kern gibt es ihn nicht, und es gibt ihn **nur über die Geschichte** (Entscheidung 2026-12-01): nicht im Katalog von Wired, Gefecht oder Schlacht, auch nicht zum Freischalten dort. Der
 Puls ist laut, wer in der Nähe ist, hört ihn: Wer zu oft pulst, holt sich Plünderer.
+**Die Grabkammer** (Vorschlag, noch nicht gebaut; Entscheidungen 2026-12-01): Am Ende des Canyons im Nordwesten, wo die alte
+Sonde liegt, ist ein Eingang in den Fels verschüttet. Die Grabkammer gehört zur offenen Mitte von Akt 1 und ist von Anfang an
+machbar, freiwillig wie die Kapsel; in Akt 2 (dieselbe Karte) bleibt sie offen, wenn man sie ausgelassen hat. Drinnen ist es
+dunkel und eng, eher unheimlich als laut: ein kurzer Horror-Abschnitt mitten im hellen Wüstenakt. Jede Sperre braucht ein
+anderes Werkzeug, das man in Akt 1 schon kennt:
+
+| Sperre | Was | Woher |
+|---|---|---|
+| **Der Haupteingang** (Pflicht) | Mit einer **großen Sprengladung** freisprengen. Ein Grunt trägt sie, langsamer als sonst; wird er getroffen, geht sie hoch, und man holt eine neue. | Alte Bergbau-Ladungen in einem Schuppen am Rand des Friedhofs (nicht im Tagebau: der Weg quer über die Karte wäre zu lang) |
+| **Die Nebengänge** (freiwillig) | Mit **kleinen Ladungen** freihauen. Dahinter Extras: BMU, ein Stück Vorgeschichte, ein Teil für den Hangar. | Die Plünderer der Überlebenden graben nach Schrott und tragen Ladungen; man nimmt sie ihren Wracks ab |
+| **Der Energieraum** (Pflicht) | Die Tür der inneren Kammer hat keinen Strom. Man **opfert BMU**, bis die Versorgung wieder läuft, dann **hackt** L-7 die Tür. | Die BMU aus den Wracks; sie bleiben dafür über Checkpoints erhalten (siehe unten) |
+
+Hinter der Tür steht der **Wächter**, eine alte Maschine der ersten Generation, die nicht wegen des Updates feindlich ist,
+sondern weil sie noch ihren uralten Befehl befolgt: die Kammer schützen. Er wird **bekämpft**; besiegt, wird er nicht
+zerstört, sondern bleibt beschädigt liegen, und man hat die Wahl: L-7 **hackt** ihn und nimmt ihn als Verbündeten in den
+Trupp, oder man lässt ihn liegen und geht. Sein Modell ist erst ein Platzhalter aus dem Original. Ganz hinten liegt die
+**Belohnung** (Vorschlag, offen): eine Aufzeichnung, die zeigt, dass der Rückruf der ersten Aussaat nicht vergessen, sondern
+absichtlich nicht beantwortet wurde, der erste harte Hinweis auf die Wachstumsdirektive; und ein **Ausbau für den Scanner**
+(mehr Reichweite für den Puls), der danach bei allem hilft, was man suchen muss.
+**Der Rückweg:** Die Sprengung am Haupteingang ist laut, die Überlebenden hören sie. Kommt man nach dem Wächter wieder heraus,
+wartet am Ausgang des Canyons ein **Trupp Plünderer**, immer, auch wenn das Heckfeld schon gestürmt ist (dann kommen sie aus
+dem Lager). Solange sie da sind, geht der Rückweg zum Pod nicht (`Act1.NoRecall`): erst freikämpfen, dann nach Hause.
+**Der Rückweg zum Pod** (gebaut, `Act1.Recall.cs`; user 2026-12-01: „eine Schnelltaste für zurück zum Pod“): Die Karte ist
+groß, und wer bis ans Ende des Canyons fährt, soll nicht alles zurückfahren müssen. Der Locator hält **B** vier Sekunden, dann
+holt die Bake des Pods das Trio und den Trupp vor seine Tür. Das geht nur bei Tag und mit Strom im Pod, nicht vom Pod aus,
+nicht mit einem Gegner im Umkreis von 60 m, nicht während des Downloads am Heckfeld, und ein Treffer bricht es ab. Zurück
+geht es nur zum Pod, nicht zu beliebigen Orten: Die Wege hinaus bleiben weit. Im Koop lohnt es sich dadurch auch, sich
+aufzuteilen.
+**Die BMU bleiben erhalten** (gebaut): über Checkpoints, einen Neustart vom Checkpoint und von Akt 1 nach Akt 2
+(`StoryOptions.Scrap`, im Spielstand `Scrap`). Bisher fielen sie an jedem Checkpoint auf 0; jetzt lohnt es sich, sie für den
+Energieraum der Grabkammer oder die alten Grunts zu sammeln.
 Noch offen: Stimmen, ein Hangar-Tutorial, ein eigenes Modell für den Schlepper ohne Ketten, ein eigenes Modell oder die
-schwarz-rote Lackierung für den Löscher, neue Modelle der Prototypen, aus Szene 5 („Die Weite“) die Grabkammer im Canyon,
+schwarz-rote Lackierung für den Löscher, neue Modelle der Prototypen, die Grabkammer im Canyon zu bauen (siehe oben),
 und das Gleichgewicht des Sturms (wie viele alte Grunts es braucht), das erst ein Durchspielen zeigt.
 
 **Der Faden durch Akt 1:**

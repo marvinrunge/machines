@@ -50,6 +50,43 @@ public partial class Game
         return true;
     }
 
+    private bool _storyRecallHeld;
+
+    /// <summary>
+    /// The way back to the pod's key (acts 1 and 2, the Locator's): held, it calls the pod (Act1.Recall), let go it breaks
+    /// the call off; refused, the HUD says why.
+    /// </summary>
+    private bool StoryRecall(InputEvent @event)
+    {
+        if (World.Story is not { } story || Watching || MatchOver || !StoryOptions.OnCrashPlanet(story.Options.Chapter))
+            return false;
+        if (KeyMap.IsUp(@event, KeyMap.Act.Recall))
+        {
+            if (!_storyRecallHeld)
+                return false;
+            _storyRecallHeld = false;
+            Issue(new StoryRecallCommand(Player, Held: false));
+            return true;
+        }
+        if (!KeyMap.Is(@event, KeyMap.Act.Recall) || Me != story.Locator)
+            return false;
+        if (Act1.WhyNoRecall(World, story) is { } why)
+        {
+            RunRefused(why switch
+            {
+                "foes are near" => Lang.T("Not with foes near"),
+                "already at the pod" => Lang.T("Already at the pod"),
+                "the pod's beacon is dark" => Lang.T("The pod's beacon is dark"),
+                "the hero is down" => HangarText.Reason(why),
+                _ => Lang.T("Not now"),
+            });
+            return true;
+        }
+        _storyRecallHeld = true;
+        Issue(new StoryRecallCommand(Player));
+        return true;
+    }
+
     /// <summary>Whether a target still to be hacked is in reach: then the key is the hack's (<see cref="TryOpenHack"/>).</summary>
     private bool HackInReach(StoryRun story, Machine hero) =>
         story.Hacks.Targets(World.Deck).Any(t => !story.Hacks.Done.Contains(t.Target) && !story.Hacks.Locked.Contains(t.Target)

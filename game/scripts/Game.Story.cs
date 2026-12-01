@@ -79,7 +79,7 @@ public partial class Game
             or Godot.InputEventJoypadButton { Pressed: true, ButtonIndex: Godot.JoyButton.LeftStick })
             StorySprintPressed();
         // Use held for a downed Grunt, a switch, a rack or the hatch (the companions', Game.Companions).
-        if (StoryUse(@event))
+        if (StoryUse(@event) || StoryRecall(@event))
             return;
         if (KeyMap.Is(@event, KeyMap.Act.GruntFollow))
             GruntOrder(KeyMap.Act.GruntFollow);

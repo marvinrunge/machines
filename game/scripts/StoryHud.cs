@@ -85,6 +85,9 @@ public partial class StoryHud : Control
             {
                 var progress = StoryProgress.Load();
                 progress.Reached(now.Chapter, now.Checkpoint);
+                // The BMUs carried on from here (StoryOptions.Scrap).
+                if (_game.World?.Story is { } run)
+                    progress.Scrap = run.Scrap;
                 progress.Save();
             }
         }

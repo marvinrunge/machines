@@ -254,6 +254,7 @@ public partial class InGameMenu(Game game, bool statistics = false, bool debrief
             game.World.Story is not null ?
             [
                 ("Hack / use", K(KeyMap.Act.Use)), ("Scanner pulse", K(KeyMap.Act.Scan)), ("Lamp", K(KeyMap.Act.Light)),
+                .. Machines.Sim.Story.StoryOptions.OnCrashPlanet(game.World.Story.Options.Chapter) ? new[] { ("Back to the pod", K(KeyMap.Act.Recall)) } : [],
                 ("Grunts: follow", K(KeyMap.Act.GruntFollow)), ("Grunts: wait here", K(KeyMap.Act.GruntWait)), ("Grunts: distract", K(KeyMap.Act.GruntDistract)),
                 .. game.World.Story.Squad.Recruits.Count > 0 ? new[] { ("Squad: attack my target", K(KeyMap.Act.SquadStrike)) } : [],
             ] :

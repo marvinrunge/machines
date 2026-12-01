@@ -466,6 +466,7 @@ public static partial class Act1
         new("morning", 2, new Sunup(), [new Run("the morning", (world, run, _) => Daylight(world, run)), new Say(Lines.Dawn, StoryAudience.Inner, 0),
             new Cue("morning"), new Checkpoint(3)], ["dawn"]),
         PodMends(),
+        RecallBeat(1),
         new("schlepper_off", 2, new Always(), [new Run("the Schlepper gone", (world, run, director) => SchlepperAway(world, run, director))], ["dawn"],
             Repeat: true, Every: 1),
 

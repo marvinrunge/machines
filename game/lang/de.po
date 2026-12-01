@@ -6197,6 +6197,21 @@ msgstr "Alten Grunt ausschlachten ({0})"
 msgid "Read the old Locator ({0})"
 msgstr "Alten Locator auslesen ({0})"
 
+msgid "Not now"
+msgstr "Nicht jetzt"
+
+msgid "The pod's beacon is dark"
+msgstr "Die Bake des Pods ist dunkel"
+
+msgid "Already at the pod"
+msgstr "Schon beim Pod"
+
+msgid "Not with foes near"
+msgstr "Nicht mit Gegnern in der Nähe"
+
+msgid "Back to the pod"
+msgstr "Zurück zum Pod"
+
 msgid "Blueprint complete"
 msgstr "Bauplan vollständig"
 
