@@ -580,6 +580,9 @@ public partial class StoryHud : Control
                     else
                         Notch(at, new Color(HudInk.Gold, share));
                 }
+            // The buried capsule heard faintly (Act1.Capsule.cs): a pale notch its way, roughly, flickering.
+            if (_game.World is { Story: { } heard } listening && CapsuleBearing(listening, heard) is { } faint)
+                Notch(faint.At, new Color(HudInk.Gold, faint.Share * (0.35f + 0.25f * Mathf.Sin(_capsuleFlicker += 0.3f))));
             // The machines the survivors' radio gives away (act 1's mast hacked): rings within reach, notches beyond.
             foreach (var at in now.Radio)
             {

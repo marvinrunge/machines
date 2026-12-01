@@ -493,6 +493,8 @@ public static partial class Act1
         .. RoamerBeats,
         // The prototypes' workshop in the old mine.
         .. WorkshopBeats,
+        // The old walker's core, buried in a capsule only the scanner hears.
+        .. CapsuleBeats,
         // The blueprint downloaded, the finale: to the crater's rim, the Löscher on the wreck's bow (the film), and the act's end.
         .. FinaleBeats,
 

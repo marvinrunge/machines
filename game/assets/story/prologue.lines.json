@@ -1190,6 +1190,66 @@
    "en": "More of them, out of the stern!"
   },
   {
+   "id": "A1_L7_WALKER_MISSING",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The walker's blueprint. But without its core it's worth nothing. It has to be somewhere on this cursed planet."
+  },
+  {
+   "id": "A1_BOB_LOCATE",
+   "speaker": "bob",
+   "channel": "radio",
+   "en": "You're a Locator, aren't you? So locate it."
+  },
+  {
+   "id": "A1_L7_WHOLE_PLANET",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Then I'd have to scan the whole planet."
+  },
+  {
+   "id": "A1_IKE_SO_BE_IT",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "Then that's how it is."
+  },
+  {
+   "id": "A1_L7_CAPSULE_FAINT",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Something's there. A signal, very faint. Somewhere that way."
+  },
+  {
+   "id": "A1_L7_CAPSULE_HEARD",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "There's an old capsule down there in the sand. It's still sending. A Grunt has to dig it out."
+  },
+  {
+   "id": "A1_L7_WALKER_CORE",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "A core, too big for a Grunt. It's the walker's core."
+  },
+  {
+   "id": "A1_L7_WALKER_READY",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The walker's blueprint and core. As soon as we have a factory, we'll build it."
+  },
+  {
+   "id": "A1_HUD_PROBE",
+   "speaker": "hud",
+   "channel": "thought",
+   "en": "Capsule W-1 driven off course in the storm. Last bearing: east, a rock spire below the mesa. Recovery aborted."
+  },
+  {
+   "id": "A1_L7_PROBE",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "W-1. The walker came in a capsule of its own. And nobody ever fetched it."
+  },
+  {
    "id": "A2_L7_RADIO",
    "speaker": "l7",
    "channel": "thought",

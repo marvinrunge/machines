@@ -6197,6 +6197,51 @@ msgstr "Alten Grunt ausschlachten ({0})"
 msgid "Read the old Locator ({0})"
 msgstr "Alten Locator auslesen ({0})"
 
+msgid "Blueprint complete"
+msgstr "Bauplan vollständig"
+
+msgid "old walker core"
+msgstr "Kern des alten Läufers"
+
+msgid "probe's log"
+msgstr "Logbuch der Sonde"
+
+msgid "Dig out the capsule ({0})"
+msgstr "Die Kapsel ausgraben ({0})"
+
+msgid "Read the old probe ({0})"
+msgstr "Die alte Sonde auslesen ({0})"
+
+msgid "W-1. The walker came in a capsule of its own. And nobody ever fetched it."
+msgstr "W-1. Der Läufer kam in einer eigenen Kapsel. Und keiner hat sie je geholt."
+
+msgid "Capsule W-1 driven off course in the storm. Last bearing: east, a rock spire below the mesa. Recovery aborted."
+msgstr "Kapsel W-1 im Sturm vom Kurs abgekommen. Letzte Peilung: Osten, eine Felsnadel unter dem Tafelberg. Bergung abgebrochen."
+
+msgid "The walker's blueprint and core. As soon as we have a factory, we'll build it."
+msgstr "Bauplan und Kern des Läufers. Sobald wir eine Fabrik haben, bauen wir ihn."
+
+msgid "A core, too big for a Grunt. It's the walker's core."
+msgstr "Ein Kern, zu groß für einen Grunt. Das ist der Kern des Läufers."
+
+msgid "There's an old capsule down there in the sand. It's still sending. A Grunt has to dig it out."
+msgstr "Da unten im Sand liegt eine alte Kapsel. Sie sendet noch. Ein Grunt muss sie ausgraben."
+
+msgid "Something's there. A signal, very faint. Somewhere that way."
+msgstr "Da ist etwas. Ein Signal, ganz schwach. Irgendwo in der Richtung."
+
+msgid "Then that's how it is."
+msgstr "Dann ist das eben so."
+
+msgid "Then I'd have to scan the whole planet."
+msgstr "Dann müsste ich den ganzen Planeten abscannen."
+
+msgid "You're a Locator, aren't you? So locate it."
+msgstr "Du bist doch ein Locator. Dann lokalisier ihn halt."
+
+msgid "The walker's blueprint. But without its core it's worth nothing. It has to be somewhere on this cursed planet."
+msgstr "Der Bauplan des Läufers. Aber ohne seinen Kern ist er nichts wert. Der muss doch irgendwo auf diesem verfluchten Planeten sein."
+
 msgid "Old Grunt"
 msgstr "Alter Grunt"
 

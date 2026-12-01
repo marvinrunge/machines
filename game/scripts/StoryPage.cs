@@ -147,6 +147,8 @@ public partial class StoryPage(MenuScreens screens) : MenuPage(screens.ShowSingl
         Machines.Sim.Story.StoryWaves.ElectricCharge => Lang.T("electric charge"),
         Machines.Sim.Story.Act1.Fragment => Lang.T("data fragment"),
         Machines.Sim.Story.Act1.MastKept => Lang.T("radio log"),
+        Machines.Sim.Story.Act1.ProbeLog => Lang.T("probe's log"),
+        Machines.Sim.Story.Act1.WalkerCore => Lang.T("old walker core"),
         Machines.Sim.Story.Act1.Blueprint => Lang.T("Dozer"),
         Machines.Sim.Story.Act2.Blueprint => Lang.T("Factory"),
         _ when id.StartsWith(Machines.Sim.Story.Act1.BlueprintKind, StringComparison.Ordinal) => Game.BlueprintName(id[Machines.Sim.Story.Act1.BlueprintKind.Length..]),

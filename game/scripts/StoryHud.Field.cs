@@ -58,6 +58,8 @@ public partial class StoryHud
             Act1.PowerSpot => Lang.T("Put the cells in ({0})", key),
             Act1.HangarSpot => Lang.T("Open the hangar ({0})", key),
             Act1.FragmentSpot => Lang.T("Read the old Locator ({0})", key),
+            Act1.ProbeSpot => Lang.T("Read the old probe ({0})", key),
+            Act1.CapsuleSpot => Lang.T("Dig out the capsule ({0})", key),
             _ when Act1.WreckOf(name) is not null => Lang.T("Take the old Grunt's core ({0})", key),
             Act1.BlueprintSpot => Lang.T("Download the Dozer's blueprint ({0})", key),
             _ when Act1.StandOf(name) is not null => Lang.T("Mend the old Grunt ({0}) · {1} BMU", key, Act1.ProtoMendBmu.ToString("0")),
@@ -101,6 +103,26 @@ public partial class StoryHud
             if (!near)
                 _ink.Say(screen + new Vector2(0, 24) * _u, $"{Mathf.RoundToInt(NVector2.Distance(place, me.Position))} m", 14, colour, 0.5f, outline: 1);
         }
+    }
+
+    private float _capsuleFlicker;
+
+    /// <summary>
+    /// The buried capsule's bearing while the player's last pulse shows, if it went out farther off than the scanner's reach
+    /// but within <see cref="Act1.CapsuleFaint"/> of it, the core not kept and its spot not open: a point off the capsule by up
+    /// to a tenth of the way (so the bearing is rough), and how much it still shows.
+    /// </summary>
+    private (NVector2 At, float Share)? CapsuleBearing(GameWorld world, StoryRun run)
+    {
+        if (run.Options.Chapter != StoryOptions.Act1 || _game.MyPulse is not { } pulse || run.Salvage.Contains(Act1.WalkerCore)
+            || run.Field.Spots.ContainsKey(Act1.CapsuleSpot))
+            return null;
+        var distance = NVector2.Distance(pulse.At, Act1.Capsule);
+        var share = Mathf.Clamp((Machines.Sim.Survival.WiredBalance.LocateTime - (world.Time - pulse.Time)) / 2, 0, 1);
+        if (distance <= pulse.Reach || distance > Act1.CapsuleFaint || share <= 0)
+            return null;
+        var off = (pulse.At.X * 7 + pulse.At.Y * 13) % 360 * MathF.PI / 180;
+        return (Act1.Capsule + new NVector2(MathF.Cos(off), MathF.Sin(off)) * distance * 0.1f, share);
     }
 
     /// <summary>What is left to find on open ground: each spot left to use, and each hack waiting.</summary>

@@ -407,6 +407,24 @@ jeder weitere macht den Trupp größer. Die alten Grunts sind Kampfmaschinen der
 (`recruit:grunt_proto@pit_a`; geflickt, aber noch nicht geweckt: `mended:pit_a`): An jedem Checkpoint und in Akt 2 folgt er
 wieder, sein Stand ist leer. Ein zerstörter bleibt verloren (`lost:pit_a`). Die Plünderer der Ebene fahren auf ihrer Runde
 durch den Tagebau; ihre Wracks sind die BMU fürs Flicken.
+**Die verschüttete Kapsel** (Geheimnis, `Act1.Capsule.cs`; Entscheidung 2026-12-01: „was nur Spieler finden, die wirklich
+sich Mühe gegeben haben und entdeckungsfreudig sind“): Der Bauplan des Läufers vom alten Rechner allein reicht nicht, zum
+Läufer gehört sein eigener **Kern** (`core:walker_proto`), größer als der eines Grunts. Vier Sekunden nach dem Download
+fehlt er L-7: „Der Bauplan des Läufers. Aber ohne seinen Kern ist er nichts wert. Der muss doch irgendwo auf diesem
+verfluchten Planeten sein.“ Bob: „Du bist doch ein Locator. Dann lokalisier ihn halt.“ L-7: „Dann müsste ich den ganzen
+Planeten abscannen.“ Ike: „Dann ist das eben so.“ Der Kern liegt in einer Kapsel der ersten Aussaat, die der Sturm vom Kurs
+abgetrieben hat, im Sand vergraben an der Felsnadel südöstlich unter dem Tafelberg, nahe dem Ostrand, weit weg von jedem
+Ziel. Nichts markiert sie. Nur der **Scannerpuls** (J) hört sie: aus bis zu 400 m schwach (eine blasse, flackernde Kerbe am
+Rand des Bewegungsmelders, nur ungefähr in ihre Richtung; L-7 beim ersten Mal: „Da ist etwas. Ein Signal, ganz schwach.
+Irgendwo in der Richtung.“), aus Scannerreichweite deutlich (die Fundstelle öffnet sich: „Da unten im Sand liegt eine alte
+Kapsel. Sie sendet noch. Ein Grunt muss sie ausgraben.“). Ein Grunt gräbt sie aus (6 s, laut), darin der Kern. Wer
+regelmäßig pulst, während er unterwegs ist, kann sie zufällig finden; leichter wird es mit dem **Hinweis**: Hinten im Canyon
+liegt eine alte Sonde, ihr Logbuch sagt „Kapsel W-1 im Sturm vom Kurs abgekommen. Letzte Peilung: Osten, eine Felsnadel unter
+dem Tafelberg. Bergung abgebrochen.“ Mit **Bauplan und Kern** (in beliebiger Reihenfolge, `Act1.WalkerReady`) meldet der HUD
+„Bauplan vollständig: Alter Läufer“, und L-7 sagt: „Sobald wir eine Fabrik haben, bauen wir ihn.“ Gebaut und ausgerüstet wird
+der Läufer erst später im Spielverlauf, wenn die Geschichte eine Fabrik hat: ein starkes Chassis, aber nicht zu stark, das es im
+Original nicht gab, früh gefunden, und man freut sich darauf, es endlich zu tragen. Ohne den Kern gibt es ihn nicht. Der
+Puls ist laut, wer in der Nähe ist, hört ihn: Wer zu oft pulst, holt sich Plünderer.
 Noch offen: Stimmen, ein Hangar-Tutorial, ein eigenes Modell für den Schlepper ohne Ketten, ein eigenes Modell oder die
 schwarz-rote Lackierung für den Löscher, neue Modelle der Prototypen, aus Szene 5 („Die Weite“) die Grabkammer im Canyon,
 und das Gleichgewicht des Sturms (wie viele alte Grunts es braucht), das erst ein Durchspielen zeigt.
@@ -446,7 +464,8 @@ Ecken, eigene Texturen), für alle vier Rassen:
 - **Der lange Läufer**: schlank und groß, auf dem Rig des Gorilla (er läuft, dreht und schlägt mit dessen Bewegungen),
   ein kleiner Kopf mit zwei Lampen, lange Arme, auf der rechten Schulter ein Kasten mit sechs weißen Raketenköpfen (seine
   Waffe am rechten Halter). Auf dem Friedhof kniet er als großes Relikt vornübergesunken im Sand, auf 0,6 seiner Größe
-  (gut 8 m stehend). Ein Chassis ist er noch nicht.
+  (gut 8 m stehend). Ein Chassis wird er später: mit seinem Bauplan vom alten Rechner und seinem Kern aus der verschütteten
+  Kapsel (Akt 1, Geheimnis), gebaut, sobald die Geschichte eine Fabrik hat; tragen kann ihn dann Bob oder Ike.
 
 Relikte und Wracks sind verwittert: der Lack verblasst, Staub darauf, kein Licht mehr in den Augen. Am Chassis eines Grunts
 lebt der alte Grunt: die Augen leuchten, der Lack ist alt, aber nicht vom Sand gebleicht. Die Rezepte sind
@@ -459,10 +478,10 @@ alles Erzeugte in `classic/` und nicht im Repository.
 |---|---|---|---|
 | **Ausschlachten** | Den toten alten Grunts ihre Kerne ausbauen, am alten Rechner die Baupläne der ersten Generation herunterladen. | Friedhof, Canyon | Die Kerne für die Werkstatt, Baupläne für später |
 | **Wiederherstellen** | Einen alten Grunt mit Kern, BMU und einem Hack wieder in Gang setzen. Er folgt als Rekrut im Trupp. | Werkstatt im Tagebau | Der erste Trupp, für den Sturm aufs Heckfeld (Akt 1) |
-| **Wiederbesiedeln** | Die Prototypen, die nicht kämpfen (der Vieräugige auf Rädern, der Läufer), werden mit dem Dozer die ersten Arbeiter am Stützpunkt. | Pod, Friedhof | Akt 2: Der Stützpunkt wächst, aus dem Friedhof wird wieder eine Kolonie |
+| **Wiederbesiedeln** | Die Prototypen, die nicht kämpfen (der Vieräugige auf Rädern), werden mit dem Dozer die ersten Arbeiter am Stützpunkt. | Pod, Friedhof | Akt 2: Der Stützpunkt wächst, aus dem Friedhof wird wieder eine Kolonie |
 
-Offen: welche weiteren Prototypen (Vorschlag: einer als Boss in der Grabkammer im Canyon), ob der Läufer und die
-Vieräugigen Chassis werden (der alte Grunt ist schon eins) und ob ein Prototyp in Wired auftaucht.
+Offen: welche weiteren Prototypen (Vorschlag: einer als Boss in der Grabkammer im Canyon), ob die Vieräugigen Chassis
+werden (der alte Grunt ist schon eins, der Läufer wird eins) und ob ein Prototyp in Wired auftaucht.
 
 ### Karte von Akt 1 (Vorschlag)
 

@@ -631,7 +631,8 @@ public class Act1Tests
             .Append(("way top", Act1.WayTop)).Append(("way foot", Act1.WayFoot)).Append(("stern field", Act1.FieldMiddle)).Append(("crater rim", Act1.RimView))
             .Concat(Act1.RimSpawns.Select(s => ("rim", s.At))).Concat(Act1.SternFinds.Select(f => (f.Name, f.At)))
             .Concat(Act1.Guards.Concat(Act1.Roamers).SelectMany(g => g.Places.Select(p => (g.Round + " " + p, Act1.Place(p)))))
-            .Concat(Act1.Stands.Select(st => (st.Name + "'s panel", st.Panel))).Append(("old computer's panel", Act1.GraveComputerPanel));
+            .Concat(Act1.Stands.Select(st => (st.Name + "'s panel", st.Panel))).Append(("old computer's panel", Act1.GraveComputerPanel))
+            .Append(("old probe", Act1.Probe)).Append(("buried capsule", Act1.Capsule));
         Assert.All(places, place =>
         {
             var cell = nav.Cell(place.Item2);
@@ -649,6 +650,119 @@ public class Act1Tests
         // The old mast stands where its tower is (the Locator hacks it from its cabinet's panel, south of it).
         var mast = nav.Cell(Act1.MastTower);
         Assert.False(nav.IsFree(mast.X, mast.Y, false), "the radio mast's tower is not in the way");
+    }
+
+    // ---- the buried capsule -------------------------------------------------------------------------------------
+
+    /// <summary>The Locator at a place sends out its scanner's pulse; the events of the next second.</summary>
+    private static List<GameEvent> Pulse(GameWorld world, Vector2 at)
+    {
+        Put(world, 0, at);
+        world.Step();
+        world.Issue(new WiredSpecialCommand(Race.Red));
+        var events = new List<GameEvent>();
+        for (var i = 0; i < GameWorld.TicksPerSecond; i++)
+        {
+            world.Step();
+            events.AddRange(world.Events);
+        }
+        // The next pulse ready at once (as the cooldown would have it later).
+        world.Wired!.Heroes[world.Story!.Locator].LocateReadyAt = world.Time;
+        return events;
+    }
+
+    [Fact]
+    public void Only_the_scanners_pulse_hears_the_buried_capsule_faintly_from_afar_and_close_by_a_Grunt_digs_out_the_walkers_core()
+    {
+        var world = Act(checkpoint: 3, salvage: [.. Act1.OldBlueprints]);
+        Run(world, 1);
+        var run = world.Story!;
+        // Nothing marks it, nothing is offered there.
+        Assert.DoesNotContain(Act1.CapsuleSpot, run.Field.Spots.Keys);
+        // Far off a pulse hears nothing.
+        var events = Pulse(world, Act1.Capsule + new Vector2(-Act1.CapsuleFaint - 50, 0));
+        Assert.DoesNotContain(events, e => e.Kind == GameEventKind.StoryCue && e.Detail!.StartsWith("capsule"));
+        // Within reach of its faint signal: a pale bearing, L-7 hears something, still no spot.
+        events = Pulse(world, Act1.Capsule + new Vector2(-Act1.CapsuleFaint + 50, 0));
+        Assert.Contains(events, e => e.Kind == GameEventKind.StoryCue && e.Detail == "capsule faint");
+        Assert.Contains(events, e => e.Kind == GameEventKind.StoryLine && e.Detail == Act1.CapsuleLines.Faint);
+        Assert.DoesNotContain(Act1.CapsuleSpot, run.Field.Spots.Keys);
+        // Close by: heard clearly, its spot opens.
+        events = Pulse(world, Act1.Capsule + new Vector2(-20, 0));
+        Assert.Contains(events, e => e.Kind == GameEventKind.StoryCue && e.Detail == "capsule heard");
+        Assert.Contains(events, e => e.Kind == GameEventKind.StoryLine && e.Detail == Act1.CapsuleLines.Heard);
+        var spot = run.Field.Spots[Act1.CapsuleSpot];
+        Assert.True(spot.NeedsGrunt);
+        // A Grunt digs it out: the walker's core; with its blueprint kept already, the walker is the trio's to build one day.
+        Put(world, 0, Act1.Capsule + new Vector2(1.5f, 0));
+        Put(world, 1, Act1.Capsule + new Vector2(-1.5f, 1));
+        events.Clear();
+        world.Issue(new StoryUseCommand(Race.Red, StoryField.Target + Act1.CapsuleSpot));
+        for (var i = 0; i < (Act1.DigSeconds + 1) * GameWorld.TicksPerSecond; i++)
+        {
+            world.Step();
+            events.AddRange(world.Events);
+        }
+        world.Issue(new StoryUseCommand(Race.Red, StoryField.Target + Act1.CapsuleSpot, Held: false));
+        Run(world, 0.5f);
+        events.AddRange(world.Events);
+        Assert.Contains(Act1.WalkerCore, run.Salvage);
+        Assert.True(Act1.WalkerReady(run));
+        Assert.Contains(events, e => e.Kind == GameEventKind.StoryLine && e.Detail == Act1.CapsuleLines.Core);
+        Run(world, 0.5f);
+        Assert.Contains(run.Director.Fired.Keys, k => k == "walker_ready");
+        // Not for the workshop's old Grunts: their cores are the graveyard's.
+        Assert.Empty(StoryUses.Unused(run, Act1.Core));
+
+        // Kept, the capsule is done from the start; pulses there hear nothing more.
+        var again = Act(checkpoint: 3, salvage: [.. run.Salvage]);
+        Run(again, 1);
+        events = Pulse(again, Act1.Capsule + new Vector2(-20, 0));
+        Assert.DoesNotContain(events, e => e.Kind == GameEventKind.StoryCue && e.Detail!.StartsWith("capsule"));
+        Assert.DoesNotContain(Act1.CapsuleSpot, again.Story!.Field.Spots.Keys);
+        Assert.DoesNotContain(again.Story.Director.Fired.Keys, k => k == "walker_ready");
+    }
+
+    [Fact]
+    public void The_walkers_blueprint_without_its_core_sets_the_trio_on_scanning_the_planet_and_the_old_probe_tells_roughly_where()
+    {
+        var world = Act(checkpoint: 3);
+        Run(world, 1);
+        var run = world.Story!;
+        var events = Hack(world, Act1.ComputerTarget);
+        for (var i = 0; i < 6 * GameWorld.TicksPerSecond; i++)
+        {
+            world.Step();
+            events.AddRange(world.Events);
+        }
+        var lines = events.Where(e => e.Kind == GameEventKind.StoryLine).Select(e => e.Detail).ToList();
+        string[] talk = [Act1.CapsuleLines.Missing, Act1.CapsuleLines.BobLocate, Act1.CapsuleLines.WholePlanet, Act1.CapsuleLines.IkeSoBeIt];
+        Assert.Equal(talk, lines.Where(talk.Contains));
+        Assert.False(Act1.WalkerReady(run));
+
+        // The probe at the canyon's end: its log, kept, says roughly where.
+        Put(world, 0, Act1.Probe + new Vector2(1.5f, 0));
+        events.Clear();
+        world.Issue(new StoryUseCommand(Race.Red, StoryField.Target + Act1.ProbeSpot));
+        for (var i = 0; i < (Act1.FragmentSeconds + 1) * GameWorld.TicksPerSecond; i++)
+        {
+            world.Step();
+            events.AddRange(world.Events);
+        }
+        Assert.Contains(Act1.ProbeLog, run.Salvage);
+        Assert.Contains(events, e => e.Kind == GameEventKind.StoryLine && e.Detail == Act1.CapsuleLines.ProbeLog);
+
+        // With the core already kept the computer's blueprint brings the walker at once, and no talk of scanning.
+        var found = Act(checkpoint: 3, salvage: [Act1.WalkerCore]);
+        Run(found, 1);
+        events = Hack(found, Act1.ComputerTarget);
+        for (var i = 0; i < 6 * GameWorld.TicksPerSecond; i++)
+        {
+            found.Step();
+            events.AddRange(found.Events);
+        }
+        Assert.Contains(events, e => e.Kind == GameEventKind.StoryCue && e.Detail == "walker ready");
+        Assert.DoesNotContain(events, e => e.Kind == GameEventKind.StoryLine && e.Detail == Act1.CapsuleLines.Missing);
     }
 
     // ---- the workshop -------------------------------------------------------------------------------------------

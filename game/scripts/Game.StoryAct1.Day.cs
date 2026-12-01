@@ -128,6 +128,9 @@ public partial class Game
                 if (GraveFind("grunt", wreck.At, 0.5f) is { } body)
                     _graveFinds[wreck.Name] = body;
             }
+            // The old probe at the canyon's end (Act1.Capsule.cs): an old Locator's model, its casing broken.
+            if (GraveFind("locator", Act1.Probe, 0.5f) is { } probe)
+                _graveFinds[Act1.ProbeSpot] = probe;
             if (GraveFind("locator", Act1.OldLocator, 0.4f) is { } locator)
             {
                 _graveFinds[Act1.FragmentSpot] = locator;
@@ -209,6 +212,23 @@ public partial class Game
             case ["spot", var name] when Act1.IsGraveSpot(name):
                 // Torn loose, or the old Locator's casing opened: sparks where the find was.
                 _effects.SparkShower(at + Vector3.Up * 0.8f, Vector3.Up, name == Act1.FragmentSpot ? 10 : 28);
+                return true;
+            case ["spot", Act1.ProbeSpot]:
+                _effects.SparkShower(at + Vector3.Up * 0.8f, Vector3.Up, 10);
+                return true;
+            case ["spot", Act1.CapsuleSpot]:
+                // The capsule dug out of the sand: sparks where it broke open.
+                _effects.SparkShower(at + Vector3.Up * 0.5f, Vector3.Up, 40);
+                StoryAudio.Play("strip_snap", at);
+                return true;
+            case ["capsule", var how]:
+                // A pulse heard the buried capsule (StoryHud draws its bearing while the pulse shows).
+                StoryAudio.Play("console_chirp", at);
+                GD.Print($"act 1: the capsule heard {how} at {_runTime:0.0}");
+                return true;
+            case ["walker", "ready"]:
+                StoryAudio.Play("console_chirp", at);
+                _hud.Story?.Announce(Lang.T("Blueprint complete").Caps(), Lang.T("Old walker"), MenuTheme.Glow, 5f);
                 return true;
             case ["spot", var mended] when Act1.StandOf(mended) is not null:
                 // A workshop's old Grunt mended (Act1.Workshop.cs): welded, its core in, its power back.
