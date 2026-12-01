@@ -6,7 +6,7 @@
 "use strict";
 
 module.exports = h => {
-    const { load, scale, stretch, spread, scaleShapes, middle, nodes, world, ground, inModel, solid, faces, box, shell, ring,
+    const { load, original, scale, stretch, spread, scaleShapes, middle, nodes, world, ground, inModel, solid, faces, box, shell, ring,
         ball, spire, beam, mount, arm, texture, toNode, boxOf, surfaceZ, cloneLeg, move, points, boxUnder, tilt, mul, turnZ } = h;
     const ALL = [0, 0, 1, 1];
     const LEGS = ["l1t", "l2t", "r1t", "r2t", "l1s", "l2s", "r1s", "r2s"];
@@ -635,11 +635,14 @@ module.exports = h => {
         // the hero aims (the story's Locator, GameWorld.StoryTurret), over the hull that carries the legs. It is turned a
         // quarter round first, so its face looks ahead along +x instead of to the side (the hull's own frame is turned a
         // quarter the other way), its animations with it. The weapon hangs from the head on the hull's left side (+y),
-        // out from its wall by a little and 0.3 m over its top (user: "Bolter höher"), its barrel about level with the
+        // out from its wall by a little and 0.3 m over its top (user: "Bolter höher"; the HD 0.5 m), its barrel about level with the
         // face, ahead of the middle, looking ahead; it swings round with
         // the head, and it hangs there as it is (HeroDonors.Hangs), not drawn in over the roof as a weapon on top is.
         crab: {
             line: "MACHINE GEO_LOCATOR 1 WIRED",
+            // Made again from the HD Geo Locator (user 2026-12-01: "Für L7 kannst du auch das HD-Modell aus Main nehmen"):
+            // the same rig, its antennas modelled rather than spinners.
+            built: "GEO_LOCATOR_1",
             make: colour => {
                 const m = load(colour, "GEO_LOCATOR_1");
                 const [[head, index]] = nodes(m, "head");
@@ -652,8 +655,23 @@ module.exports = h => {
                 // The flat antenna that stood straight out of the head's left side (along its +y, z 1.46) went through
                 // any weapon hung there: it is left off; the right one, the rods on the roof and the face's stay.
                 head.spinners = head.spinners.filter(sp => !(sp.axis[1] > 0.9 && sp.base[1] > 0));
-                const [lo, hi] = boxOf(m, "hips");
-                mount(m, "head", "gun", [(lo[0] + hi[0]) / 2 + 0.35, hi[1] + 0.28, hi[2] + 0.3]);
+                // The HD head models it as a tube with a nozzle, beyond the block's side (whose wall is at y 0.6): its
+                // triangles are left out.
+                for (const part of head.parts.filter(p => p.maps)) {
+                    const kept = [];
+                    for (let t = 0; t + 2 < part.indices.length; t += 3) {
+                        const corners = part.indices.slice(t, t + 3);
+                        if (corners.every(i => part.positions[i * 3 + 1] <= 0.66))
+                            kept.push(...corners);
+                    }
+                    part.indices = kept;
+                }
+                // Measured on the original's hull either way: the HD hull is smaller and lower, and a weapon hung by it
+                // sat on the HD's front left thigh. Its thighs also rise steeper out of the hull: there the weapon hangs
+                // 0.2 m higher still to keep off them.
+                const [lo, hi] = boxOf(original(colour, "GEO_LOCATOR_1"), "hips");
+                const lift = head.parts.some(p => p.maps) ? 0.5 : 0.3;
+                mount(m, "head", "gun", [(lo[0] + hi[0]) / 2 + 0.35, hi[1] + 0.28, hi[2] + lift]);
                 return m;
             },
         },

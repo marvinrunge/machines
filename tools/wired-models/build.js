@@ -16,6 +16,11 @@ const paint = require("./paint");
 const ROOT = path.resolve(__dirname, "..", "..");
 const SOURCE = path.join(ROOT, "classic", "models");
 const TARGET = path.join(ROOT, "classic", "wired");
+// The machines rebuilt in HD (classic/built/models/<colour>/<id>.json, tools/tripo-hd; ClassicAssets.ModelPath): a recipe
+// that names one in `built` is made a second time from it and written there, next to the HD original, so the HD look and
+// a story show Wired's machine in HD too.
+const BUILT = path.join(ROOT, "classic", "built");
+let from = SOURCE;
 const COLOURS = ["red", "blue", "green", "yellow"];
 
 // ---- matrices --------------------------------------------------------------------------------------------------
@@ -45,8 +50,13 @@ const tiltY = (deg, at = [0, 0, 0]) => {
 // ---- a model ---------------------------------------------------------------------------------------------------
 
 function load(colour, id) {
-    const file = path.join(SOURCE, colour, id + ".json");
+    const file = path.join(from, colour, id + ".json");
     return JSON.parse(fs.readFileSync(file, "utf8"));
+}
+
+/** The original's export of a model, also while a recipe is made from its HD rebuild (to measure by the original). */
+function original(colour, id) {
+    return JSON.parse(fs.readFileSync(path.join(SOURCE, colour, id + ".json"), "utf8"));
 }
 
 const nodes = (m, name) => {
@@ -375,7 +385,7 @@ function shell(m, name, profile, y0, y1, thickness, gap, texture, uv, bend = () 
 function boxOf(m, name, local = false) {
     const [[n, index]] = nodes(m, name);
     const w = local ? IDENTITY : world(m, index), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-    for (const part of n.parts.filter(p => p.texture))
+    for (const part of n.parts.filter(p => p.texture || p.maps))
         for (let k = 0; k < part.positions.length; k += 3)
             point(w, part.positions.slice(k, k + 3)).forEach((v, i) => { lo[i] = Math.min(lo[i], v); hi[i] = Math.max(hi[i], v); });
     return [lo, hi];
@@ -513,17 +523,17 @@ function flatten(m) {
 
 const round = (key, value) => (typeof value === "number" ? Math.round(value * 1e6) / 1e6 : value);
 
-function write(m, colour, words) {
+function write(m, colour, words, target = TARGET) {
     flatten(m);
     delete m.scale;
-    const folder = path.join(TARGET, "models", colour);
+    const folder = path.join(target, "models", colour);
     fs.mkdirSync(folder, { recursive: true });
     fs.writeFileSync(path.join(folder, m.id + ".json"), JSON.stringify(m, round));
 }
 
 // ---- the machines ----------------------------------------------------------------------------------------------
 
-const RECIPES = require("./recipes")({ load, scale, stretch, spread, scaleShapes, middle, nodes, world, ground, inModel,
+const RECIPES = require("./recipes")({ load, original, scale, stretch, spread, scaleShapes, middle, nodes, world, ground, inModel,
     solid, faces, box, shell, ring, ball, spire, beam, mount, arm, texture, toNode, boxOf, surfaceZ, cloneLeg, move, points, boxUnder, tilt,
     mul, turnZ });
 
@@ -576,6 +586,16 @@ else {
             const m = recipe.make(colour);
             m.id = id;
             write(m, colour, recipe.line);
+            if (recipe.built && fs.existsSync(path.join(BUILT, "models", colour, recipe.built + ".json"))) {
+                from = path.join(BUILT, "models");
+                try {
+                    const hd = recipe.make(colour);
+                    hd.id = id;
+                    write(hd, colour, recipe.line, BUILT);
+                } finally {
+                    from = SOURCE;
+                }
+            }
         }
         lines.set(id, recipe.line);
         console.log(`${name}: ${id}`);
