@@ -423,7 +423,7 @@ liegt eine alte Sonde, ihr Logbuch sagt „Kapsel W-1 im Sturm vom Kurs abgekomm
 dem Tafelberg. Bergung abgebrochen.“ Mit **Bauplan und Kern** (in beliebiger Reihenfolge, `Act1.WalkerReady`) meldet der HUD
 „Bauplan vollständig: Alter Läufer“, und L-7 sagt: „Sobald wir eine Fabrik haben, bauen wir ihn.“ Gebaut und ausgerüstet wird
 der Läufer erst später im Spielverlauf, wenn die Geschichte eine Fabrik hat: ein starkes Chassis, aber nicht zu stark, das es im
-Original nicht gab, früh gefunden, und man freut sich darauf, es endlich zu tragen. Ohne den Kern gibt es ihn nicht. Der
+Original nicht gab, früh gefunden, und man freut sich darauf, es endlich zu tragen. Ohne den Kern gibt es ihn nicht, und es gibt ihn **nur über die Geschichte** (Entscheidung 2026-12-01): nicht im Katalog von Wired, Gefecht oder Schlacht, auch nicht zum Freischalten dort. Der
 Puls ist laut, wer in der Nähe ist, hört ihn: Wer zu oft pulst, holt sich Plünderer.
 Noch offen: Stimmen, ein Hangar-Tutorial, ein eigenes Modell für den Schlepper ohne Ketten, ein eigenes Modell oder die
 schwarz-rote Lackierung für den Löscher, neue Modelle der Prototypen, aus Szene 5 („Die Weite“) die Grabkammer im Canyon,
