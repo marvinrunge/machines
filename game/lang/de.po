@@ -6391,3 +6391,12 @@ msgstr "Die Maschinen aus ihren Klammern befreien (3/4)"
 
 msgid "This version brings new assets for the looks. Import again to unlock them."
 msgstr "Diese Version bringt neue Assets für die Grafiken mit. Importiere erneut, um sie aufzuschließen."
+
+msgid "Not enough BMU"
+msgstr "Zu wenig BMU"
+
+msgid "Not enough BMU to mend {0}: take the foes' wrecks"
+msgstr "Zu wenig BMU, um {0} zu flicken: sammle die Wracks der Gegner ein"
+
+msgid "Mend ({0}): {1} {2} % · {3} BMU"
+msgstr "Flicken ({0}): {1} {2} % · {3} BMU"

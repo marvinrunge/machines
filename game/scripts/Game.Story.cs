@@ -27,6 +27,10 @@ public partial class Game
             _storyGoggles = true;
             _screen.ToggleGoggles();
         }
+        // MACHINES_SCREENSHOT_SCRAP=<bmu>: the trio's scrap at the start (StoryScrap), for pictures of its plate and prompts.
+        if (_runTime == 0 && World.Story is { } scrapped && float.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_SCRAP"),
+                System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var scrap))
+            scrapped.Scrap = scrap;
         if (_runTime != 0 || World.Story is not { } story
             || System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_STORY")?.Split(',') is not { Length: >= 2 } at)
             return;
@@ -559,6 +563,14 @@ public partial class Game
                 StoryAudio.Play("lockdown_bolt", at);
                 break;
             case ["door", "unlocked", _]:
+                break;
+            // The trio's scrap (Machines.Sim.Story.StoryScrap): a foe's wreck picked up, shared by the three; a mend stopped for want of it.
+            case ["scrap", "short"]:
+                _hud.Story?.Float(Lang.T("Not enough BMU"), HudInk.Warning);
+                break;
+            case ["scrap", var bmu]:
+                _audio.Play("SID_RESOURCE_PICKUP", at);
+                _hud.Story?.Float($"+{bmu} BMU");
                 break;
             default:
                 // The cues of stage 7's sections, each package's own (Game.StoryStealth, .StoryArmoury, .StoryEscape).

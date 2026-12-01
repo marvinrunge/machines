@@ -59,7 +59,8 @@ public sealed partial class GameWorld
         // It burns out after a minute, or, while any race has a scavenger, two seconds more per BMU
         // (MachLogDebris::setLifeTime). In a Wired run it lies until the next wave begins and sweeps it up (SweepWrecks):
         // the hero is fighting meanwhile, not watching a clock on each wreck.
-        var lifetime = Wired is not null ? float.PositiveInfinity : Machines.Any(m => m.IsScavenger) ? DebrisBurnTime + quantity * 2 : DebrisBurnTime;
+        // After the prologue a story's wrecks lie until the trio picks them up (StoryScrap).
+        var lifetime = Wired is not null || Story is { } story && ScrapCounts(story) ? float.PositiveInfinity : Machines.Any(m => m.IsScavenger) ? DebrisBurnTime + quantity * 2 : DebrisBurnTime;
         Debris.Add(new DebrisState(_nextDebrisId++, actor.Race, position, quantity, boundary, Time, Time + lifetime));
         // The armoury keeps what each wave unit's wreck was, for what stripping it yields (GameWorld.StoryUse.Armoury).
         if (Story is not null && actor is Machine dropped)

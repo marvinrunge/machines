@@ -93,7 +93,16 @@ public partial class StoryHud
         var key = KeyMap.Name(KeyMap.Act.Use);
         if (target.StartsWith(GameWorld.MendTarget, StringComparison.Ordinal) && Seat(target[GameWorld.MendTarget.Length..]) is { } mend
             && world.HeroOf(mend) is { } hurt)
-            return Lang.T("Mend ({0}): {1} {2} %", key, StoryReadout.NameOf(world, run, mend), Mathf.RoundToInt(100f * hurt.HitPoints / Mathf.Max(1, hurt.MaxHitPoints)));
+        {
+            var name = StoryReadout.NameOf(world, run, mend);
+            var share = (float)hurt.HitPoints / Mathf.Max(1, hurt.MaxHitPoints);
+            if (!GameWorld.ScrapCounts(run))
+                return Lang.T("Mend ({0}): {1} {2} %", key, name, Mathf.RoundToInt(100 * share));
+            // After the prologue a mend is paid from the trio's scrap: what mending it whole costs, or that there is too little.
+            if (run.Scrap < 1 && hurt.HitPoints < hurt.MaxHitPoints)
+                return Lang.T("Not enough BMU to mend {0}: take the foes' wrecks", name);
+            return Lang.T("Mend ({0}): {1} {2} % · {3} BMU", key, name, Mathf.RoundToInt(100 * share), Mathf.CeilToInt(StoryScrap.MendCost * (1 - share)));
+        }
         if (target.StartsWith(GameWorld.MountTarget, StringComparison.Ordinal) && Seat(target[GameWorld.MountTarget.Length..]) is { } mount)
             return Lang.T("Mount ({0}): {1}", key, StoryReadout.NameOf(world, run, mount));
         if (target.StartsWith(StoryMarks.WreckTarget, StringComparison.Ordinal)

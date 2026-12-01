@@ -123,7 +123,10 @@ public sealed partial class GameWorld
             return "too far away";
         if (mount)
             return waves.Carried is null ? "no Bolter carried" : grunt.Weapons.Count > 0 ? "it is armed" : null;
-        return grunt.HitPoints >= grunt.MaxHitPoints && grunt.Armour >= grunt.MaxArmour ? "it is whole" : null;
+        if (grunt.HitPoints >= grunt.MaxHitPoints && grunt.Armour >= grunt.MaxArmour)
+            return "it is whole";
+        return ScrapCounts(run) && grunt.HitPoints < grunt.MaxHitPoints && run.Scrap < StoryScrap.MendCost * StoryWaves.MendRate * Dt
+            ? "not enough BMU" : null;
     }
 
     /// <summary>
@@ -170,9 +173,16 @@ public sealed partial class GameWorld
         var seat = new PlayerId(int.Parse(what[MendTarget.Length..], CultureInfo.InvariantCulture));
         if (HeroOf(seat) is not { } grunt)
             return false;
-        // Nothing while a hit has just broken it; then 10 % a second, armour too.
+        // Nothing while a hit has just broken it; then 10 % a second, armour too, paid from the trio's scrap after the
+        // prologue (StoryScrap): without enough, the hold ends.
         if (hold.Ticks <= 1)
             return true;
+        if (grunt.HitPoints < grunt.MaxHitPoints && !PayStoryScrap(run, StoryScrap.MendCost * StoryWaves.MendRate * Dt))
+        {
+            run.Waves.Holds.Remove(holder.Value);
+            StoryEvents.Cue(this, "scrap short", grunt.Position, grunt.Id);
+            return false;
+        }
         AddHitPoints(grunt, grunt.MaxHitPoints * StoryWaves.MendRate * Dt);
         if (grunt.Armour < grunt.MaxArmour)
             grunt.ArmourRegen += grunt.MaxArmour * StoryWaves.MendRate * Dt;

@@ -298,10 +298,37 @@ public class Act1Tests
         ike.HitPoints = ike.MaxHitPoints / 3;
         var target = GameWorld.MendTarget + run.Seats[1].Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
         Assert.Equal(target, world.StoryUseTarget(run.Seats[0]));
+        // Without BMUs nothing is mended (StoryScrap).
+        Hold(world, target, 3);
+        Assert.Equal(ike.MaxHitPoints / 3, ike.HitPoints);
+        // With them it is, two thirds of a whole mend's cost paid for two thirds of its hit points.
+        run.Scrap = 100;
         Hold(world, target, 12);
         Assert.Equal(ike.MaxHitPoints, ike.HitPoints);
+        Assert.InRange(run.Scrap, 100 - StoryScrap.MendCost * 0.7f, 100 - StoryScrap.MendCost * 0.6f);
         // Whole, it is offered no more; and only the Locator mends.
         Assert.NotEqual(target, world.StoryUseTarget(run.Seats[0]));
+    }
+
+    [Fact]
+    public void A_foes_wreck_lies_until_one_of_the_trio_drives_over_it_and_pays_its_BMUs()
+    {
+        var world = Act(checkpoint: 3);
+        Run(world, 1);
+        var run = world.Story!;
+        var roamer = run.Director.Of(world, Act1.Roamers[0].Role).First();
+        roamer.HitPoints = 0;
+        Run(world, 1);
+        var wreck = Assert.Single(world.Debris, d => d.Race == roamer.Race);
+        Assert.True(wreck.Quantity > 0);
+        // It does not burn out as wreckage of the original's does.
+        Run(world, GameWorld.DebrisBurnTime + 5);
+        Assert.Contains(wreck, world.Debris);
+        Assert.Equal(0, run.Scrap);
+        Put(world, 2, wreck.Position + new Vector2(2, 0));
+        Run(world, 0.5f);
+        Assert.DoesNotContain(wreck, world.Debris);
+        Assert.Equal(wreck.Quantity, run.Scrap);
     }
 
     [Fact]
@@ -315,10 +342,11 @@ public class Act1Tests
         l7.HitPoints = l7.MaxHitPoints / 2;
         Run(world, 3);
         Assert.Equal(l7.MaxHitPoints / 2, l7.HitPoints);
-        // With its power back it mends the Locator in it, a tenth a second, and not outside.
+        // With its power back it mends the Locator in it, a tenth a second, and not outside, paid from the trio's scrap.
         world = Act(checkpoint: 2);
         Run(world, 1);
         Assert.Contains(Act1.PodPower, world.Story!.Flags);
+        world.Story!.Scrap = 100;
         l7 = Hero(world, 0);
         Put(world, 0, Act1.Pod + new Vector2(40, 0));
         l7.HitPoints = l7.MaxHitPoints / 2;
@@ -329,6 +357,12 @@ public class Act1Tests
         Assert.InRange(l7.HitPoints, l7.MaxHitPoints * 0.7f, l7.MaxHitPoints * 0.9f);
         Run(world, 4);
         Assert.Equal(l7.MaxHitPoints, l7.HitPoints);
+        Assert.InRange(world.Story!.Scrap, 100 - StoryScrap.PodCost * 0.55f, 100 - StoryScrap.PodCost * 0.45f);
+        // Without BMUs the pod gives nothing back.
+        world.Story!.Scrap = 0;
+        l7.HitPoints = l7.MaxHitPoints / 2;
+        Run(world, 3);
+        Assert.Equal(l7.MaxHitPoints / 2, l7.HitPoints);
     }
 
     [Fact]

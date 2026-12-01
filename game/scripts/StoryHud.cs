@@ -156,6 +156,17 @@ public partial class StoryHud : Control
         _ink.Bar(health, now.Health, hurt ? HudInk.Danger : now.Health < 0.6f ? HudInk.Warning : MenuTheme.Glow);
         _ink.Thin(new Rect2(at + new Vector2(56, 43) * _u, new Vector2(228, 3) * _u), now.Armour, HudInk.Ice);
         DrawDrive(now, at + new Vector2(308, 0) * _u);
+        if (_game.World.Story is { } run && GameWorld.ScrapCounts(run))
+            DrawScrap(run, at + new Vector2(448, 0) * _u);
+    }
+
+    /// <summary>The trio's scrap beside the drive (Machines.Sim.Story.StoryScrap): the BMUs gathered from the foes' wrecks, which repairs cost.</summary>
+    private void DrawScrap(StoryRun run, Vector2 at)
+    {
+        var box = new Rect2(at, new Vector2(104, 52) * _u);
+        _ink.Plate(box, HudInk.Plating, MenuTheme.Edge, 8);
+        _ink.Say(at + new Vector2(10, 18) * _u, "BMU", 13, MenuTheme.Dim);
+        _ink.Say(at + new Vector2(10, 42) * _u, Mathf.FloorToInt(run.Scrap).ToString(System.Globalization.CultureInfo.InvariantCulture), 21, run.Scrap < 1 ? MenuTheme.Dim : HudInk.Gold);
     }
 
     /// <summary>

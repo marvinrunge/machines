@@ -779,6 +779,7 @@ public sealed partial class GameWorld
         UpdateHolds(run);
         UpdateReserve(run);
         UpdateRepairStation(run);
+        UpdateStoryScrap(run);
         // A Grunt a person took over carries no crate in the computer's hands; a person pushes crates by driving into them.
         foreach (var seat in run.Seats.Skip(1))
         {

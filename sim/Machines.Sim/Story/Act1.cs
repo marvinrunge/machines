@@ -527,7 +527,8 @@ public static partial class Act1
     {
         if (world.HeroOf(run.Locator) is not { IsDead: false } hero || !InPod(hero.Position) || run.Flags.Contains(StoryMarks.L7Down))
             return;
-        if (hero.HitPoints < hero.MaxHitPoints)
+        // Paid from the trio's scrap (StoryScrap): without enough the pod gives nothing back.
+        if (hero.HitPoints < hero.MaxHitPoints && world.PayStoryScrap(run, StoryScrap.PodCost * PodMendRate * 0.25f))
             world.AddHitPoints(hero, hero.MaxHitPoints * PodMendRate * 0.25f);
         if (hero.Armour < hero.MaxArmour)
             hero.ArmourRegen += hero.MaxArmour * PodMendRate * 0.25f;

@@ -104,6 +104,9 @@ public sealed class StoryRun(StoryOptions options)
     /// </summary>
     public SortedSet<string> Salvage { get; } = new(options.Chapter == StoryOptions.Prologue ? [] : options.Salvage, StringComparer.Ordinal);
 
+    /// <summary>The BMUs the trio has gathered from the foes' wrecks and not yet spent on repairs (<see cref="StoryScrap"/>; after the prologue).</summary>
+    public float Scrap { get; set; }
+
     /// <summary>The chapter's director: its script and what it keeps between ticks (<see cref="StoryDirector"/>).</summary>
     public StoryDirector Director { get; } = new(options.Unscripted ? [] : StoryScripts.Of(options.Chapter));
 
@@ -147,6 +150,9 @@ public sealed class StoryRun(StoryOptions options)
             hash.Mix(Squad.Fingerprint());
         foreach (var part in Salvage)
             hash.Mix(part);
+        // Only once there is any, so a run that never gathers scrap keeps its checksum.
+        if (Scrap != 0)
+            hash.Mix(BitConverter.SingleToInt32Bits(Scrap));
         return hash.Value;
     }
 }
