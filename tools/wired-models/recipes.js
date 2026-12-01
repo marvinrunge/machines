@@ -635,7 +635,8 @@ module.exports = h => {
         // the hero aims (the story's Locator, GameWorld.StoryTurret), over the hull that carries the legs. It is turned a
         // quarter round first, so its face looks ahead along +x instead of to the side (the hull's own frame is turned a
         // quarter the other way), its animations with it. The weapon hangs from the head on the hull's left side (+y),
-        // out from its wall by a little at the height of its top, ahead of the middle, looking ahead; it swings round with
+        // out from its wall by a little and 0.3 m over its top (user: "Bolter höher"), its barrel about level with the
+        // face, ahead of the middle, looking ahead; it swings round with
         // the head, and it hangs there as it is (HeroDonors.Hangs), not drawn in over the roof as a weapon on top is.
         crab: {
             line: "MACHINE GEO_LOCATOR 1 WIRED",
@@ -652,7 +653,7 @@ module.exports = h => {
                 // any weapon hung there: it is left off; the right one, the rods on the roof and the face's stay.
                 head.spinners = head.spinners.filter(sp => !(sp.axis[1] > 0.9 && sp.base[1] > 0));
                 const [lo, hi] = boxOf(m, "hips");
-                mount(m, "head", "gun", [(lo[0] + hi[0]) / 2 + 0.35, hi[1] + 0.22, hi[2] + 0.0]);
+                mount(m, "head", "gun", [(lo[0] + hi[0]) / 2 + 0.35, hi[1] + 0.28, hi[2] + 0.3]);
                 return m;
             },
         },
