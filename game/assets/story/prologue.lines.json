@@ -1124,6 +1124,42 @@
    "en": "ID: ERASER. Status: active."
   },
   {
+   "id": "A1_L7_PIT_ORDER",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "A work order hangs on the fragment: the workshop in the old open-pit mine, one Grunt under repair. Open for centuries."
+  },
+  {
+   "id": "A1_L7_PIT",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The prototypes' workshop. One still stands in its frame."
+  },
+  {
+   "id": "A1_L7_PIT_MENDED",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "He has power again. Now his core."
+  },
+  {
+   "id": "A1_HUD_PROTO",
+   "speaker": "hud",
+   "channel": "thought",
+   "en": "Unit G-0. Recall confirmed?"
+  },
+  {
+   "id": "A1_L7_PROTO",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "No. Nobody answered. But you can work again."
+  },
+  {
+   "id": "A1_BOB_PROTO",
+   "speaker": "bob",
+   "channel": "radio",
+   "en": "He's older than the pod. And off he goes."
+  },
+  {
    "id": "A2_L7_RADIO",
    "speaker": "l7",
    "channel": "thought",

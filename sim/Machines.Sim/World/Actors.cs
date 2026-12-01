@@ -49,6 +49,12 @@ public abstract class Actor
     /// </summary>
     public Race? DisplayAs { get; set; }
 
+    /// <summary>
+    /// The model a story's machine is drawn by instead of its own (act 1's old Grunt in the workshop: the demo's prototype
+    /// on the Grunt 1's rig, Act1.ProtoModel); null for its own. Only the view reads it.
+    /// </summary>
+    public string? ModelAs { get; set; }
+
     /// <summary>The race it looks like (see <see cref="DisplayAs"/>).</summary>
     public Race ShownRace => DisplayAs ?? Race;
 

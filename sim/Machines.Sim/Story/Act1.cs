@@ -334,6 +334,12 @@ public static partial class Act1
 
         /// <summary>The finale's film: the HUD knows the machine on the bow ("ID: ERASER. Status: active.").</summary>
         public const string Eraser = "A1_HUD_ERASER";
+
+        /// <summary>The workshop (Act1.Workshop.cs): its work order on the fragment, L-7 seeing it, the old Grunt mended.</summary>
+        public const string WorkshopOrder = "A1_L7_PIT_ORDER", Workshop = "A1_L7_PIT", ProtoMended = "A1_L7_PIT_MENDED";
+
+        /// <summary>The old Grunt woken: what it asks (the HUD's), L-7's answer, Bob watching it drive off.</summary>
+        public const string Proto = "A1_HUD_PROTO", ProtoAnswer = "A1_L7_PROTO", BobProto = "A1_BOB_PROTO";
     }
 
     /// <summary>Whether a spot is one of the graveyard's.</summary>
@@ -429,13 +435,18 @@ public static partial class Act1
         new("goals", Open, new Always(), [new GoalsObjective()], ["explore"], Repeat: true, Every: 1),
         // A find taken now (one the story kept before is done from the start, and says nothing again).
         .. GraveWrecks.Select(w => new StoryBeat("strip_" + w.Name, Open, Taking(w.Name, w.Kept), [new Keep(w.Kept, w.At)], ["explore"])),
+        // The fragment carries the workshop's work order: L-7 says where (unless the old Grunt there is woken already).
         new("fragment", Open, Taking(FragmentSpot, Fragment), [new Say(Lines.Fragment), new Keep(Fragment, OldLocator), new Cue("fragment")], ["explore"]),
+        new("fragment_order", Open, new AllOf(new Since("fragment", 3), new Not(new Kept(ProtoKept))), [new Say(Lines.WorkshopOrder, StoryAudience.Inner, 0)],
+            ["fragment"]),
         // A goal is done once its finds are kept; one whose finds the story kept already is done from the start (SetUp), unannounced.
         new("graveyard", Open, new AllOf(new GraveyardFound(), new Not(new Flagged(GraveyardDone))), [new Flag(GraveyardDone), new Cue("goal graveyard"),
             new GoalsObjective()], ["explore"]),
         .. MastBeats,
         .. WreckBeats,
         .. RoamerBeats,
+        // The side goal: the prototypes' workshop in the old mine (not one of the three goals).
+        .. WorkshopBeats,
         // All three done, the finale: to the crater's rim, the Löscher on the wreck's bow (the film), and the act's end.
         .. FinaleBeats,
 
@@ -773,9 +784,9 @@ public static partial class Act1
 public static partial class Then
 {
     /// <summary>A spot to use on open ground (<see cref="StoryField"/>): its name, place, seconds of Use, whether a Grunt must stand by.</summary>
-    public sealed record Spot(string Name, Vector2 At, float Seconds, bool NeedsGrunt = false, bool Loud = false) : StoryAction
+    public sealed record Spot(string Name, Vector2 At, float Seconds, bool NeedsGrunt = false, bool Loud = false, float Bmu = 0) : StoryAction
     {
         internal override void Do(GameWorld world, StoryRun run, StoryDirector director) =>
-            run.Field.Spots[Name] = new StorySpot(At, Seconds, NeedsGrunt, Loud);
+            run.Field.Spots[Name] = new StorySpot(At, Seconds, NeedsGrunt, Loud, Bmu);
     }
 }

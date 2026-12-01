@@ -648,7 +648,8 @@ public class Act1Tests
             .Append(("graveyard", Act1.GraveyardMiddle)).Append(("ramp foot", Act1.RampFoot)).Append(("ramp top", Act1.RampTop)).Append(("radio mast", Act1.Mast))
             .Append(("way top", Act1.WayTop)).Append(("way foot", Act1.WayFoot)).Append(("stern field", Act1.FieldMiddle)).Append(("crater rim", Act1.RimView))
             .Concat(Act1.RimSpawns.Select(s => ("rim", s.At))).Concat(Act1.SternFinds.Select(f => (f.Name, f.At)))
-            .Concat(Act1.Guards.Concat(Act1.Roamers).SelectMany(g => g.Places.Select(p => (g.Round + " " + p, Act1.Place(p)))));
+            .Concat(Act1.Guards.Concat(Act1.Roamers).SelectMany(g => g.Places.Select(p => (g.Round + " " + p, Act1.Place(p)))))
+            .Append(("workshop's panel", Act1.ProtoPanel)).Concat(Act1.ColonyWork.Select(w => ("colony", w)));
         Assert.All(places, place =>
         {
             var cell = nav.Cell(place.Item2);
@@ -666,6 +667,99 @@ public class Act1Tests
         // The old mast stands where its tower is (the Locator hacks it from its cabinet's panel, south of it).
         var mast = nav.Cell(Act1.MastTower);
         Assert.False(nav.IsFree(mast.X, mast.Y, false), "the radio mast's tower is not in the way");
+    }
+
+    // ---- the workshop -------------------------------------------------------------------------------------------
+
+    [Fact]
+    public void The_workshops_old_Grunt_is_mended_for_BMU_with_a_Grunt_by_and_hacked_awake_it_drives_to_the_graveyard()
+    {
+        var world = Act(checkpoint: 3);
+        Run(world, 1);
+        var run = world.Story!;
+        // Switched off in its stand on the mine's floor, drawn as the demo's prototype; its spot to mend it.
+        var held = Assert.Single(run.Director.Of(world, Act1.ProtoRole));
+        Assert.Equal(Act1.ProtoModel, held.ModelAs);
+        Assert.Equal(run.Options.Ship, held.Race);
+        Assert.True(Vector2.Distance(held.Position, Act1.Workshop) < 1);
+        Assert.Contains(Act1.ProtoSpot, run.Field.Spots.Keys);
+        Assert.Null(run.Hacks.Find(Act1.ProtoTarget, world.Deck));
+
+        // The Locator alone, or without the BMU, mends nothing.
+        Put(world, 0, Act1.ProtoPanel);
+        run.Scrap = 40;
+        Hold(world, StoryField.Target + Act1.ProtoSpot, Act1.ProtoMendSeconds + 1);
+        Assert.Contains(Act1.ProtoSpot, run.Field.Spots.Keys);
+        Put(world, 1, Act1.ProtoPanel + new Vector2(0, 5));
+        run.Scrap = Act1.ProtoMendBmu - 1;
+        Hold(world, StoryField.Target + Act1.ProtoSpot, Act1.ProtoMendSeconds + 1);
+        Assert.Contains(Act1.ProtoSpot, run.Field.Spots.Keys);
+
+        // With a Grunt by and the BMU: mended, paid, its core a Grunt's board.
+        run.Scrap = 40;
+        Hold(world, StoryField.Target + Act1.ProtoSpot, Act1.ProtoMendSeconds + 1);
+        Assert.DoesNotContain(Act1.ProtoSpot, run.Field.Spots.Keys);
+        Assert.Equal(40 - Act1.ProtoMendBmu, run.Scrap, 3);
+        Assert.Equal((HackKind.Grunt, Act1.ProtoPanel), run.Hacks.Find(Act1.ProtoTarget, world.Deck));
+
+        // Hacked: woken on the trio's side, kept, and on its way to the graveyard.
+        var events = Hack(world, Act1.ProtoTarget);
+        for (var i = 0; i < 2 * GameWorld.TicksPerSecond; i++)
+        {
+            world.Step();
+            events.AddRange(world.Events);
+        }
+        string[] said = [.. events.Where(e => e.Kind == GameEventKind.StoryLine).Select(e => e.Detail!)];
+        Assert.Contains(Act1.Lines.Proto, said);
+        Assert.Contains(Act1.Lines.ProtoAnswer, said);
+        Assert.Contains(Act1.ProtoKept, run.Salvage);
+        Assert.Empty(run.Director.Of(world, Act1.ProtoRole));
+        var woken = Assert.Single(run.Director.Of(world, Act1.ColonyRole));
+        Assert.Equal(run.Options.Race, woken.Race);
+        Assert.Equal(Act1.ProtoModel, woken.ModelAs);
+        Assert.Empty(woken.Weapons);
+        Assert.Equal(Act1.ColonyWork[0], Assert.IsType<MoveOrder>(woken.Order).Target);
+        var from = Vector2.Distance(woken.Position, Act1.ColonyWork[0]);
+        Run(world, 20);
+        Assert.True(Vector2.Distance(woken.Position, Act1.ColonyWork[0]) < from - 20, "the woken old Grunt does not drive to the graveyard");
+        // Not one of the three goals.
+        Assert.Equal("Explore: the graveyard, the radio mast, the wreck (0/3)", StoryMarks.Objective(run)?.Text);
+    }
+
+    [Fact]
+    public void An_old_Grunt_woken_before_works_on_the_graveyard_from_the_start_and_the_workshop_is_empty()
+    {
+        var world = Act(checkpoint: 3, salvage: [Act1.ProtoKept]);
+        Run(world, 1);
+        var run = world.Story!;
+        Assert.Empty(run.Director.Of(world, Act1.ProtoRole));
+        Assert.DoesNotContain(Act1.ProtoSpot, run.Field.Spots.Keys);
+        var woken = Assert.Single(run.Director.Of(world, Act1.ColonyRole));
+        Assert.True(Vector2.Distance(woken.Position, Act1.ColonyWork[0]) < 8);
+        // It works from one place to the next.
+        Run(world, Act1.ColonyDwell + 15);
+        Assert.True(Vector2.Distance(woken.Position, Act1.ColonyWork[0]) > 10, "the old Grunt stays at its first place");
+        // And in act 2 it is there too.
+        var act2 = Act(checkpoint: 1, salvage: [Act1.ProtoKept], chapter: StoryOptions.Act2);
+        Run(act2, 1);
+        Assert.Single(act2.Story!.Director.Of(act2, Act1.ColonyRole));
+    }
+
+    [Fact]
+    public void The_old_Locators_fragment_tells_where_the_workshop_is()
+    {
+        var world = Act(checkpoint: 3);
+        Run(world, 1);
+        Put(world, 0, Act1.OldLocator + new Vector2(0, 3));
+        world.Issue(new StoryUseCommand(Race.Red, StoryField.Target + Act1.FragmentSpot));
+        var lines = new List<string>();
+        for (var i = 0; i < 7 * GameWorld.TicksPerSecond; i++)
+        {
+            world.Step();
+            lines.AddRange(world.Events.Where(e => e.Kind == GameEventKind.StoryLine).Select(e => e.Detail!));
+        }
+        Assert.Contains(Act1.Lines.Fragment, lines);
+        Assert.Contains(Act1.Lines.WorkshopOrder, lines);
     }
 
     // ---- the radio mast ------------------------------------------------------------------------------------------

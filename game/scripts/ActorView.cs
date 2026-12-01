@@ -1003,6 +1003,8 @@ public partial class ActorView : Node3D
     {
         switch (actor)
         {
+            case Machine { ModelAs: { } model } m:
+                return (model, new Vector3(m.Radius * 1.6f, m.Radius * 1.4f, m.Radius * 1.6f));
             case Machine m:
             {
                 var parts = new List<string> { m.Spec.Type, m.Stats.HardwareLevel.ToString() };

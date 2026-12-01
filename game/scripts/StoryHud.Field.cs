@@ -35,6 +35,7 @@ public partial class StoryHud
         var near = run.Hacks.Registered.Where(t => !run.Hacks.Done.Contains(t.Key) && !run.Hacks.Locked.Contains(t.Key)
             && NVector2.Distance(t.Value.Position, hero.Position) <= GameWorld.HackReach).Select(t => t.Key).FirstOrDefault();
         return near == Act1.MastTarget ? Lang.T("Hack the radio mast ({0})", KeyMap.Name(KeyMap.Act.Use))
+            : near == Act1.ProtoTarget ? Lang.T("Hack the old Grunt's core ({0})", KeyMap.Name(KeyMap.Act.Use))
             : near is not null && Act2.ClampOf(near) is not null ? Lang.T("Hack the clamp ({0})", KeyMap.Name(KeyMap.Act.Use)) : null;
     }
 
@@ -47,6 +48,8 @@ public partial class StoryHud
         var name = target[StoryField.Target.Length..];
         if (run.Field.Spots.GetValueOrDefault(name) is { NeedsGrunt: true } spot && !GruntNear(world, run, spot.At))
             return Lang.T("A Grunt must lend a hand");
+        if (run.Field.Spots.GetValueOrDefault(name) is { Bmu: > 0 } costly && costly.Bmu > run.Scrap)
+            return Lang.T("Mending it takes {0} BMU: take the foes' wrecks", costly.Bmu.ToString("0"));
         return name switch
         {
             Act1.PowerSpot => Lang.T("Put the cells in ({0})", key),
@@ -54,6 +57,7 @@ public partial class StoryHud
             Act1.FragmentSpot => Lang.T("Read the old Locator ({0})", key),
             _ when Act1.WreckOf(name) is { } wreck => wreck.Bolter ? Lang.T("Take the old Bolter ({0})", key) : Lang.T("Strip the old Grunt ({0})", key),
             Act1.BlueprintSpot => Lang.T("Take the Dozer's blueprint ({0})", key),
+            Act1.ProtoSpot => Lang.T("Mend the old Grunt ({0}) · {1} BMU", key, Act1.ProtoMendBmu.ToString("0")),
             Act2.BlueprintSpot => Lang.T("Take the factory's blueprint ({0})", key),
             "stern_charge" => Lang.T("Take the electric charge ({0})", key),
             "stern_chassis" => Lang.T("Strip the Grunt 3 ({0})", key),

@@ -4,7 +4,8 @@ using Machines.Sim.Story;
 namespace Machines.Sim.World;
 
 // The Use targets of open ground (act 1): the director's spots (StoryField), "spot:<name>". Only the Locator does them,
-// holding Use within reach and standing still for the spot's seconds; a spot that needs a Grunt waits for one standing by.
+// holding Use within reach and standing still for the spot's seconds; a spot that needs a Grunt waits for one standing by,
+// and one that costs BMU for the trio's stock to hold them (paid when it is done).
 public sealed partial class GameWorld
 {
     /// <summary>Adds the spots the Locator could use from where it stands.</summary>
@@ -45,6 +46,8 @@ public sealed partial class GameWorld
             return "too far away";
         if (spot.NeedsGrunt && !GruntBy(run, spot.At))
             return "a Grunt must lend a hand";
+        if (spot.Bmu > run.Scrap)
+            return "Not enough BMU";
         return null;
     }
 
@@ -75,6 +78,7 @@ public sealed partial class GameWorld
             return true;
         run.Field.Spots.Remove(name);
         run.Field.Held.Remove(holder.Value);
+        run.Scrap -= spot.Bmu;
         run.Flags.Add(StoryMarks.Done(name));
         StoryEvents.Cue(this, $"spot {name}", spot.At);
         if (spot.Loud)

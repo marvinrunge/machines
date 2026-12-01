@@ -6221,6 +6221,33 @@ msgstr "Planet ungeeignet. Rückruf erbeten. Keine Antwort."
 msgid "Hack the radio mast ({0})"
 msgstr "Funkmast hacken ({0})"
 
+msgid "A work order hangs on the fragment: the workshop in the old open-pit mine, one Grunt under repair. Open for centuries."
+msgstr "Am Fragment hängt ein Wartungsauftrag: Werkstatt im alten Tagebau, ein Grunt in Reparatur. Offen seit Jahrhunderten."
+
+msgid "The prototypes' workshop. One still stands in its frame."
+msgstr "Die Werkstatt der Prototypen. Einer steht noch im Gestell."
+
+msgid "He has power again. Now his core."
+msgstr "Er hat wieder Strom. Jetzt sein Kern."
+
+msgid "Unit G-0. Recall confirmed?"
+msgstr "Einheit G-0. Rückruf bestätigt?"
+
+msgid "No. Nobody answered. But you can work again."
+msgstr "Nein. Niemand hat geantwortet. Aber du kannst wieder arbeiten."
+
+msgid "He's older than the pod. And off he goes."
+msgstr "Der ist ja älter als der Pod. Und er fährt einfach los."
+
+msgid "Hack the old Grunt's core ({0})"
+msgstr "Den Kern des alten Grunts hacken ({0})"
+
+msgid "Mend the old Grunt ({0}) · {1} BMU"
+msgstr "Den alten Grunt flicken ({0}) · {1} BMU"
+
+msgid "Mending it takes {0} BMU: take the foes' wrecks"
+msgstr "Das Flicken kostet {0} BMU: sammle die Wracks der Gegner ein"
+
 msgid "Survivors' radio net. Traffic: patrol rotas, salvage lists, the stern."
 msgstr "Funknetz der Überlebenden. Verkehr: Wachpläne, Bergelisten, das Heck."
 

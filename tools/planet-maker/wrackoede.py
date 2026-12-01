@@ -673,6 +673,10 @@ def graveyard_field(h, seed=23):
             ground = float(h[row, col])
             lines.append(f"AT {point[0]:.1f} {point[1]:.1f} {ground - sink:.2f} {rng.uniform(0, 360):.0f}")
             done += 1
+        # The workshop's dead old machines on the mine's floor (pit_workshop), sunk only a little.
+        for dx, dy, angle in PIT_RELICS.get(name, []):
+            x, y = PIT_WORKSHOP_AT[0] + dx, PIT_WORKSHOP_AT[1] + dy
+            lines.append(f"AT {x:.1f} {y:.1f} {float(h[int(round(y / SPACING)), int(round(x / SPACING))]) - 0.3:.2f} {angle}")
     return lines
 
 
@@ -858,6 +862,43 @@ def radio_mast(h):
             f"AT {MAST[0]:.1f} {MAST[1]:.1f} {ground:.2f} 0"]
 
 
+# The prototypes' workshop on the floor of the old open-pit mine (act 1's side goal, sim/Machines.Sim/Story/Act1.Workshop.cs,
+# metres): the repair stand the old Grunt stands in, under a gantry crane across it (both DUMB: driven under and round, the
+# old Grunt is a machine of its own), and round it what was left when the workshop stopped: a generator, crates, barrels, a
+# pipe run, a rack, the stand's panel and two old Grunts and a four-eyed one lying dead. Each: name@pit (a story prop at a
+# size of its own), whether it blocks, its footprint (across, deep) and height, how deep it is sunk, and where it stands
+# from the old Grunt (east, along the map's y) with its turn in degrees. The relics are the graveyard's kinds (PIT_RELICS).
+PIT_WORKSHOP_AT = (2172, 2412)
+PIT_WORKSHOP = [
+    ("repair_station@pit", False, 5, 5, 3.6, 0.0, [(0, 0, 0)]),
+    ("bay_crane@pit", False, 20, 11.8, 7.55, 0.0, [(0, 0, 90)]),
+    ("generator@pit", True, 4, 3.7, 3.6, 0.1, [(9, -9, 12)]),
+    ("crate_large@pit", True, 3, 2.1, 2.1, 0.0, [(11, 6, 20), (11.5, 9.2, 14), (-7, 11, 75)]),
+    ("crate_small@pit", True, 1.4, 1.4, 1.5, 0.0, [(13, 3.5, 40), (-8.5, 8, 10), (6, -12, 65)]),
+    ("barrel@pit", True, 0.85, 0.85, 1.4, 0.0, [(12.5, -6, 0), (13.4, -7, 0), (12.8, -8.2, 0), (-9, -7, 0)]),
+    ("pipe_run@pit", True, 4, 0.7, 1.9, 0.1, [(1, -13, 0), (5, -13, 0)]),
+    ("weapon_rack@pit", True, 3, 1, 2.4, 0.0, [(-1, 10.5, 0)]),
+    ("clamp_terminal@pit", True, 1, 1, 2, 0.0, [(-4.5, -4, 90)]),
+]
+PIT_RELICS = {"relic@grunt": [(-4, -14, 130), (16, -2, 300)], "relic@grunt_quad": [(17, 11, 210)]}
+
+
+def pit_workshop(h):
+    wx, wy = PIT_WORKSHOP_AT
+    lines = []
+    for name, blocks, across, deep, height, sink, places in PIT_WORKSHOP:
+        half_x, half_y = across / 2, deep / 2
+        kind = "ACTIVE" if blocks else "DUMB"
+        boundary = f"{half_x:g} {-half_y:g} {half_x:g} {half_y:g} {-half_x:g} {half_y:g} {-half_x:g} {-half_y:g}"
+        # A DUMB artefact has no box: it shows its prop at the prop's own size (the across, deep and height given are those).
+        lines.append(f"{kind} {name} COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT {height:g} BOUNDARY {boundary}" if blocks else f"{kind} {name}")
+        for dx, dy, angle in places:
+            x, y = wx + dx, wy + dy
+            ground = float(h[int(round(y / SPACING)), int(round(x / SPACING))])
+            lines.append(f"AT {x:.1f} {y:.1f} {ground - sink:.2f} {angle % 360:.0f}")
+    return lines
+
+
 def scenario(h):
     """A scenario to walk the planet: red with its pod where the plan has it, blue in the crater, ore by the pod."""
     def at(x, y):
@@ -878,6 +919,7 @@ def scenario(h):
     lines += graveyard_field(h)
     lines += stern_field(h)
     lines += radio_mast(h)
+    lines += pit_workshop(h)
     lines += ["ENDARTEFACTS", "", "RACE RED none", f"CAMERA_POS {POD[0] * PX:.0f} {POD[1] * PX + 120:.0f} 80 -90 41 0 ZENITH", "CONSTRUCTIONS",
               f"POD 1 {at(*POD)} 0 T_ION_ORBITAL_CANNON", "MACHINES",
               f"GEO_LOCATOR 1 1 {at(POD[0] + 12, POD[1] - 10)} 45",

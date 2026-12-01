@@ -226,6 +226,15 @@ public partial class Game
                 // Torn loose, or the old Locator's casing opened: sparks where the find was.
                 _effects.SparkShower(at + Vector3.Up * 0.8f, Vector3.Up, name == Act1.FragmentSpot ? 10 : 28);
                 return true;
+            case ["spot", Act1.ProtoSpot]:
+                // The workshop's old Grunt mended (Act1.Workshop.cs): welded, and its power back.
+                _effects.SparkShower(at + Vector3.Up * 1.2f, Vector3.Up, 36);
+                StoryAudio.Play("clamp_release", at);
+                return true;
+            case ["proto", "woken"]:
+                StoryAudio.Play("console_chirp", at);
+                GD.Print($"act 1: the workshop's old Grunt woken at {_runTime:0.0}");
+                return true;
             case ["kept", var find]:
                 if (find.StartsWith("lore:", StringComparison.Ordinal))
                     StoryAudio.Play("console_chirp", at);

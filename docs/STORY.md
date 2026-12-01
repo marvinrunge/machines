@@ -372,9 +372,24 @@ repariert. Der Vorrat steht im HUD neben dem Antrieb, das Flicken zeigt seinen P
 Musik (die eigenen Stücke, `Act1Score`): In der Nacht *Dust Circuit*, danach *Desert Machine*, im Wechsel; ab dem Morgen
 *Glitching Dark* v2 und v1; in jedem Kampf (ein Gegner greift das Trio an) *Sovereign Circuit* von vorn, bis zehn Sekunden
 Ruhe sind, dann geht die Nacht- oder Tagmusik weiter, wo sie war.
+**Die Werkstatt der Prototypen** (Nebenziel, `Act1.Workshop.cs`): Auf dem Grund des alten Tagebaus südöstlich des
+Friedhofs steht die Werkstatt, in der die erste Generation geflickt wurde: ein Reparaturstand unter einem Portalkran, dazu
+ein Generator, Kisten, Fässer, ein Rohrstrang, ein Gestell, die Konsole des Stands und drei tote alte Maschinen
+(`tools/planet-maker/wrackoede.py`, `PIT_WORKSHOP`). Im Stand steht noch ein alter Grunt, seit Jahrhunderten abgeschaltet
+(der Prototyp aus der Demo, `grunt_proto`). Den Weg weist das Datenfragment des alten Locators: Drei Sekunden danach denkt
+L-7 „Am Fragment hängt ein Wartungsauftrag: Werkstatt im alten Tagebau, ein Grunt in Reparatur. Offen seit Jahrhunderten.“
+Vor Ort: „Die Werkstatt der Prototypen. Einer steht noch im Gestell.“ Der Locator flickt ihn (Benutzen halten, 4 s), ein
+Grunt muss mit anpacken, und es kostet 30 BMU aus den Wracks der Gegner (ohne sie sagt die Anzeige, was fehlt). Geflickt,
+leuchten seine Augen („Er hat wieder Strom. Jetzt sein Kern.“), und sein Kern ist eine Grunt-Platine zum Hacken. Gehackt,
+wacht er auf: „Einheit G-0. Rückruf bestätigt?“, L-7: „Nein. Niemand hat geantwortet. Aber du kannst wieder arbeiten.“,
+Bob: „Der ist ja älter als der Pod. Und er fährt einfach los.“ Er gehört jetzt zur Seite des Trios, unbewaffnet, und fährt
+zum Friedhof, wo er reihum an fünf Stellen arbeitet (20 s an jeder): der erste der Kolonie, die aus dem Friedhof wieder
+wird. Die Geschichte bewahrt ihn auf (`woken:grunt_proto@pit`): Danach steht er in Akt 1 und Akt 2 von Anfang an auf dem
+Friedhof, und die Werkstatt ist leer. Kein Teil der drei Ziele; das Finale wartet nicht darauf. Die Plünderer der Ebene
+fahren auf ihrer Runde durch den Tagebau.
 Noch offen: Stimmen, ein Hangar-Tutorial, ein eigenes Modell für den Schlepper ohne Ketten, ein eigenes
-Modell oder die schwarz-rote Lackierung für den Löscher, und aus Szene 5 („Die Weite“) die Nebenziele: die Grabkammer im Canyon und die Werkstatt der
-Prototypen im alten Tagebau.
+Modell oder die schwarz-rote Lackierung für den Löscher, aus Szene 5 („Die Weite“) die Grabkammer im Canyon, und in der
+Werkstatt weitere Prototypen zum Wecken (die toten dort liegen schon bereit).
 
 **Der Faden durch Akt 1:**
 

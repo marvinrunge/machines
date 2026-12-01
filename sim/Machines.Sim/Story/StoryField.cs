@@ -39,6 +39,7 @@ public sealed class StoryField
             hash.Mix(BitConverter.SingleToInt32Bits(spot.Seconds));
             hash.Mix(spot.NeedsGrunt ? 1 : 0);
             hash.Mix(spot.Loud ? 1 : 0);
+            hash.Mix(BitConverter.SingleToInt32Bits(spot.Bmu));
         }
         foreach (var (player, ticks) in Held)
         {
@@ -51,6 +52,7 @@ public sealed class StoryField
 
 /// <summary>
 /// A spot to use on open ground: where it is, how long Use is held to do it, whether a Grunt must stand by, and whether
-/// doing it is loud (the clatter carries: <see cref="StoryField"/> lures the hunters to it).
+/// doing it is loud (the clatter carries: <see cref="StoryField"/> lures the hunters to it), and how many BMU of the trio's
+/// stock it costs (<see cref="StoryRun.Scrap"/>, act 1's workshop: paid when it is done, not begun without them).
 /// </summary>
-public sealed record StorySpot(Vector2 At, float Seconds, bool NeedsGrunt = false, bool Loud = false);
+public sealed record StorySpot(Vector2 At, float Seconds, bool NeedsGrunt = false, bool Loud = false, float Bmu = 0);
