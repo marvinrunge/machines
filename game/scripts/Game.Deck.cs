@@ -201,7 +201,10 @@ public partial class Game
     {
         bool Clear(float x, float z)
         {
-            foreach (var (dx, dz) in new[] { (0f, 0f), (WallClearance, 0f), (-WallClearance, 0f), (0f, WallClearance), (0f, -WallClearance) })
+            // Straight out and slantwise (an outer corner of the walls lies slantwise), each that far away.
+            const float slant = WallClearance * 0.7071f;
+            foreach (var (dx, dz) in new[] { (0f, 0f), (WallClearance, 0f), (-WallClearance, 0f), (0f, WallClearance), (0f, -WallClearance),
+                         (slant, slant), (slant, -slant), (-slant, slant), (-slant, -slant) })
                 if (deck.Cell((int)MathF.Floor(x + dx), (int)MathF.Floor(z + dz)) is Machines.Import.Model.DeckCell.Wall or Machines.Import.Model.DeckCell.High or Machines.Import.Model.DeckCell.Grate)
                     return false;
             return true;
