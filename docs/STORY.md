@@ -414,7 +414,7 @@ fehlt er L-7: „Der Bauplan des Läufers. Aber ohne seinen Kern ist er nichts w
 verfluchten Planeten sein.“ Bob: „Du bist doch ein Locator. Dann lokalisier ihn halt.“ L-7: „Dann müsste ich den ganzen
 Planeten abscannen.“ Ike: „Dann ist das eben so.“ Der Kern liegt in einer Kapsel der ersten Aussaat, die der Sturm vom Kurs
 abgetrieben hat, im Sand vergraben an der Felsnadel südöstlich unter dem Tafelberg, nahe dem Ostrand, weit weg von jedem
-Ziel. Nichts markiert sie. Nur der **Scannerpuls** (J) hört sie: aus bis zu 400 m schwach (eine blasse, flackernde Kerbe am
+Ziel. Nichts markiert sie. Nur der **Scannerpuls** (J) hört sie: aus bis zu 250 m schwach (eine blasse, flackernde Kerbe am
 Rand des Bewegungsmelders, nur ungefähr in ihre Richtung; L-7 beim ersten Mal: „Da ist etwas. Ein Signal, ganz schwach.
 Irgendwo in der Richtung.“), aus Scannerreichweite deutlich (die Fundstelle öffnet sich: „Da unten im Sand liegt eine alte
 Kapsel. Sie sendet noch. Ein Grunt muss sie ausgraben.“). Ein Grunt gräbt sie aus (6 s, laut), darin der Kern. Wer

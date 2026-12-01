@@ -33,7 +33,7 @@ public static partial class Act1
     public const float DigSeconds = 6;
 
     /// <summary>How far off the scanner's pulse hears the capsule at all (a pale notch on the tracker's rim), metres.</summary>
-    public const float CapsuleFaint = 400;
+    public const float CapsuleFaint = 250;
 
     /// <summary>
     /// The capsule heard clearly (a pulse close enough), its spot open to dig; and the tick of the Locator's last pulse that was
