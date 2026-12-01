@@ -545,10 +545,12 @@ public partial class ActorView : Node3D
     /// <summary>Render layer of a machine being driven: the first-person camera does not draw it, so it never blocks the view.</summary>
     public const uint DrivenLayer = 2;
 
-    /// <summary>Hides the model from the first-person camera (it still casts its shadow and shows elsewhere); in a story its lamp still lights the view.</summary>
+    /// <summary>Hides the model from the first-person camera (ShowSelf shows it again but for the parts the camera sits in, which cast only their shadow); in a story its lamp still lights the view.</summary>
     public void SetDriven(bool driven)
     {
         SetLayers(this, driven ? DrivenLayer : 1);
+        if (!driven)
+            RestoreSelf(this);
         if (driven || _inHead)
             Hum = driven ? "SID_INHEAD" : null;
         _inHead = _driven = driven;

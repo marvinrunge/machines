@@ -362,7 +362,7 @@ Gesicht schaut nach vorn, und der Bolter hängt links am Turm und zeigt mit ihm 
 `HeroDonors.Hangs`). Im Prolog sieht L-7 genauso aus, zielt aber wie zuvor mit dem ganzen Körper. In der Story ist L-7 der
 HD-Geo-Locator aus classic/built (`node tools/wired-models/build.js crab` baut die Krabbe auch daraus); dort hängt der Bolter
 20 cm höher, über den steiler ansetzenden Oberschenkeln. Der hohe Antennenstab steht dafür auf der rechten Seite des Kopfes,
-und die schwarze Augenplatte sitzt in der Öffnung des HD-Augenkastens.
+und die schwarze Augenplatte sitzt in der Öffnung des HD-Augenkastens. Zieht der Turm der Maus hinterher, schwenkt das Fadenkreuz (gedimmt) vom Rand her stetig zur Mitte, statt am Rand zu warten und dann hineinzuspringen; genau steht es, sobald der Turm weniger als gut die Hälfte des Wegs zum Bildrand abweicht. In der Ego-Sicht werfen die ausgeblendeten Teile (der Kopf, in dem die Kamera sitzt) weiter ihren Schatten.
 Reparieren und Heilen: L-7 repariert die Grunts wie in der Waffenkammer des Prologs, jetzt überall (E halten neben einem
 verletzten Grunt, ein Zehntel seiner Trefferpunkte pro Sekunde; `GameWorld.MendsAnywhere`); sich selbst heilt L-7 im Pod,
 sobald dessen Strom wieder da ist (ein Zehntel pro Sekunde, `Act1.PodMends`, auch in Akt 2). Beides kostet BMU (`StoryScrap`):

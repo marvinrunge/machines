@@ -332,7 +332,7 @@ own Locator down, counted as a fallback). `MACHINES_OPTIONS=soft_list=on` turns 
 
 Act 1 (`MACHINES_STORY=akt1`, or `akt1,1` for the first night's checkpoint, `akt1,2` for the pod with its power back, `akt1,3` for the morning, `akt1,4` for the top of the way down into the crater) is played on open ground, the crash planet
 wrackoede, without a deck: its seats start at places of its own (`StoryScripts.OpenSpawns`), its spots to use are
-`StoryField`'s, and `MACHINES_SCREENSHOT_STORY=x,y,angle` sets the trio down on it as on a deck. Its pod is the game's
+`StoryField`'s, and `MACHINES_SCREENSHOT_STORY=x,y,angle` sets the trio down on it as on a deck. `MACHINES_SCREENSHOT_LOOK=-30` tilts the view down that many degrees with it. Its pod is the game's
 Pod drawn by the view alone (`Game.StoryAct1.cs`), leaning with the pad the generator tilts under it; in the sim it is a
 ring of invisible wall artefacts on the nav grid's 4 m cells with its door open to the north (`Act1.PodWalls`). The view
 moves its door leaves itself (`RigView.Animate`, as no building of the sim does); `MACHINES_SCREENSHOT_POD_POWER=<seconds>`

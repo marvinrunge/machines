@@ -114,7 +114,7 @@ public partial class Crosshair : Control
     /// <summary>Where on the screen the sight stands, its bitmap and spread marks: null for the middle.</summary>
     public Vector2? At { get; set; }
 
-    /// <summary>Whether the sight stands clamped to the edge of the screen, the gun pointing off it: the sight alone, at half strength.</summary>
+    /// <summary>Whether the sight stands only as a sign of the gun's turn, the gun pointing off the screen or well aside of where it is drawn (Game.SightSweep): the sight alone, at half strength.</summary>
     public bool Clamped { get; set; }
 
     /// <summary>Whether a dot marks the middle, where the view looks; the bars and brackets stand round it.</summary>

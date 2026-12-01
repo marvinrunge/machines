@@ -51,6 +51,10 @@ public partial class Game
             hero.Facing = facing;
         }
         _aimYaw = facing;
+        // MACHINES_SCREENSHOT_LOOK=-40 tilts the view that many degrees, down when negative, as in first person elsewhere.
+        if (float.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_LOOK")?.Split(',')[0],
+                System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var look))
+            _lookPitch = Godot.Mathf.DegToRad(look);
         SyncViews();
     }
 
