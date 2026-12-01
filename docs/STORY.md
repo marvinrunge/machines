@@ -361,7 +361,8 @@ L-7s Turm: Nach dem Prolog dreht L-7 seinen Kopf als Turm dorthin, wohin der Spi
 Gesicht schaut nach vorn, und der Bolter hängt links am Turm und zeigt mit ihm dorthin (tools/wired-models, die Krabbe;
 `HeroDonors.Hangs`). Im Prolog sieht L-7 genauso aus, zielt aber wie zuvor mit dem ganzen Körper. In der Story ist L-7 der
 HD-Geo-Locator aus classic/built (`node tools/wired-models/build.js crab` baut die Krabbe auch daraus); dort hängt der Bolter
-20 cm höher, über den steiler ansetzenden Oberschenkeln.
+20 cm höher, über den steiler ansetzenden Oberschenkeln. Der hohe Antennenstab steht dafür auf der rechten Seite des Kopfes,
+und die schwarze Augenplatte sitzt in der Öffnung des HD-Augenkastens.
 Reparieren und Heilen: L-7 repariert die Grunts wie in der Waffenkammer des Prologs, jetzt überall (E halten neben einem
 verletzten Grunt, ein Zehntel seiner Trefferpunkte pro Sekunde; `GameWorld.MendsAnywhere`); sich selbst heilt L-7 im Pod,
 sobald dessen Strom wieder da ist (ein Zehntel pro Sekunde, `Act1.PodMends`, auch in Akt 2). Beides kostet BMU (`StoryScrap`):

@@ -634,7 +634,8 @@ module.exports = h => {
         // an die Seite") the head is a turret, the rig's upper body: its faceplate, its block and its antennas turn where
         // the hero aims (the story's Locator, GameWorld.StoryTurret), over the hull that carries the legs. It is turned a
         // quarter round first, so its face looks ahead along +x instead of to the side (the hull's own frame is turned a
-        // quarter the other way), its animations with it. The weapon hangs from the head on the hull's left side (+y),
+        // quarter the other way), its animations with it. The weapon hangs from the head on the hull's left side (-y here: the game's
+        // import mirrors y, ClassicAssets.MeshFromParts; user: "Mach den Bolter lieber auf die linke Seite"),
         // out from its wall by a little and 0.3 m over its top (user: "Bolter höher"; the HD 0.5 m), its barrel about level with the
         // face, ahead of the middle, looking ahead; it swings round with
         // the head, and it hangs there as it is (HeroDonors.Hangs), not drawn in over the roof as a weapon on top is.
@@ -652,26 +653,55 @@ module.exports = h => {
                     for (const track of clip.tracks.filter(t => t.node === index))
                         track.samples = track.samples.map(x => mul(x, turn));
                 m.rig.upperBody = index;
-                // The flat antenna that stood straight out of the head's left side (along its +y, z 1.46) went through
-                // any weapon hung there: it is left off; the right one, the rods on the roof and the face's stay.
-                head.spinners = head.spinners.filter(sp => !(sp.axis[1] > 0.9 && sp.base[1] > 0));
-                // The HD head models it as a tube with a nozzle, beyond the block's side (whose wall is at y 0.6): its
-                // triangles are left out.
+                // The flat antenna that stood straight out of the head's side towards the weapon (along its -y, z 1.61)
+                // went through it: it is left off; the other side's, the rods on the roof and the face's stay.
+                head.spinners = head.spinners.filter(sp => !(Math.abs(sp.axis[1]) > 0.9 && sp.base[1] < 0));
+                // The HD head models it as a flat blade beyond the block's side, low on the head (below its z 0.45, under
+                // the tall rod that rises at y -0.8): its triangles are left out. The game draws a part's corners three by
+                // three as they come (ClassicAssets.MeshFromParts), not by its indices, so the corners go.
+                // The tall rod stood on that side too (head y -0.8, from its hub at z 0.3 up to z 1.7) and went through
+                // the weapon's back: it stands mirrored on the other side, the spinner and the HD's modelled rod and hub.
+                for (const sp of head.spinners.filter(sp => sp.axis[2] > 0.9 && sp.base[1] < -0.6))
+                    sp.base[1] = -sp.base[1];
                 for (const part of head.parts.filter(p => p.maps)) {
-                    const kept = [];
-                    for (let t = 0; t + 2 < part.indices.length; t += 3) {
-                        const corners = part.indices.slice(t, t + 3);
-                        if (corners.every(i => part.positions[i * 3 + 1] <= 0.66))
-                            kept.push(...corners);
+                    const per = { positions: 3, normals: 3, uvs: 2, ao: 1 }, kept = Object.fromEntries(Object.keys(per).map(k => [k, []]));
+                    const count = part.positions.length / 3;
+                    for (let t = 0; t + 2 < count; t += 3) {
+                        const y = i => part.positions[i * 3 + 1], z = i => part.positions[i * 3 + 2];
+                        if ([t, t + 1, t + 2].every(i => y(i) < -0.9 && z(i) < 0.45))
+                            continue;
+                        // Mirrored, the corners go the other way round, so the triangle still faces out.
+                        const mirrored = [t, t + 1, t + 2].every(i => y(i) < -0.6);
+                        for (const [key, size] of Object.entries(per))
+                            if (part[key])
+                                for (const i of mirrored ? [t, t + 2, t + 1] : [t, t + 1, t + 2]) {
+                                    const values = part[key].slice(i * size, i * size + size);
+                                    if (mirrored && (key === "positions" || key === "normals"))
+                                        values[1] = -values[1];
+                                    kept[key].push(...values);
+                                }
                     }
-                    part.indices = kept;
+                    for (const key of Object.keys(per))
+                        if (part[key])
+                            part[key] = kept[key];
+                    part.indices = [...Array(part.positions.length / 3).keys()];
                 }
+                // The HD's eye box is smaller than the original's black eye plate, which it keeps: the plate lay in front
+                // of the box's frame (front at x 0, y -0.34 to 0.34, z -0.18 to 0.16 on the faceplate) and over it at its
+                // left and bottom. It is fitted into the frame's opening (y -0.30 to 0.31, z -0.14 to 0.12), on the HD's
+                // own dark screen there, which is flush with the frame (x 0 to -0.01): just in front of it, as before.
+                for (const plate of nodes(m, "fplat")[0][0].parts.filter(p => !p.maps && p.positions.length === 18 && m.rig.nodes.some(n => n.parts.some(q => q.maps))))
+                    for (let k = 0; k < 18; k += 3) {
+                        plate.positions[k] = 0.004;
+                        plate.positions[k + 1] = plate.positions[k + 1] > 0 ? 0.31 : -0.30;
+                        plate.positions[k + 2] = plate.positions[k + 2] > 0 ? 0.12 : -0.14;
+                    }
                 // Measured on the original's hull either way: the HD hull is smaller and lower, and a weapon hung by it
                 // sat on the HD's front left thigh. Its thighs also rise steeper out of the hull: there the weapon hangs
                 // 0.2 m higher still to keep off them.
                 const [lo, hi] = boxOf(original(colour, "GEO_LOCATOR_1"), "hips");
                 const lift = head.parts.some(p => p.maps) ? 0.5 : 0.3;
-                mount(m, "head", "gun", [(lo[0] + hi[0]) / 2 + 0.35, hi[1] + 0.28, hi[2] + lift]);
+                mount(m, "head", "gun", [(lo[0] + hi[0]) / 2 + 0.35, lo[1] - 0.28, hi[2] + lift]);
                 return m;
             },
         },
