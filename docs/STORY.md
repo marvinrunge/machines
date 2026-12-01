@@ -428,7 +428,8 @@ Puls ist laut, wer in der Nähe ist, hört ihn: Wer zu oft pulst, holt sich Plü
 **Die Grabkammer** (Vorschlag, noch nicht gebaut; Entscheidungen 2026-12-01): Am Ende des Canyons im Nordwesten, wo die alte
 Sonde liegt, ist ein Eingang in den Fels verschüttet. Die Grabkammer gehört zur offenen Mitte von Akt 1 und ist von Anfang an
 machbar, freiwillig wie die Kapsel; in Akt 2 (dieselbe Karte) bleibt sie offen, wenn man sie ausgelassen hat. Drinnen ist es
-dunkel und eng, eher unheimlich als laut: ein kurzer Horror-Abschnitt mitten im hellen Wüstenakt. Jede Sperre braucht ein
+dunkel und eng, eher unheimlich als laut: ein kurzer Horror-Abschnitt mitten im hellen Wüstenakt.
+**Bauweise und Stil** (Entscheidung 2026-12-01): ein abgeschlossenes Innen-Level, das beim Eingang geladen wird; beim Herauskommen geht es am Ausgang des Canyons weiter. Gebaut wie die Innen-Level des Originals: aus Kacheln mit Wänden, ohne Dach, darüber schwarz (so sind `control`, `m_contrl`, `kidnap` und `sat` gemacht, und das Spiel lädt solche Planeten schon). Im Stil des Originals `control`: rostige Bodenplatten, Kupfer- und Stahlrohre, dunkle Wände, ein rotes Glühen, alt und verfallen; nicht der sauberere Stationsstil von `kidnap`, der den Decks des Schiffs zu nah ist. Die Texturen werden moderner und schärfer neu gemacht (Gemini, mit den alten als Vorlage), der Stil bleibt. Jede Sperre braucht ein
 anderes Werkzeug, das man in Akt 1 schon kennt:
 
 | Sperre | Was | Woher |
