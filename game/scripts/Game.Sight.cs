@@ -241,10 +241,22 @@ public partial class Game
         if (MathF.Abs(lag) <= Mathf.DegToRad(0.05f))
             (cross.At, cross.Clamped) = (null, false);
         else
-            (cross.At, cross.Clamped) = SightSweep(camera, size, new NVector2(view.GlobalPosition.X, view.GlobalPosition.Z), dot, seen.Y, lag);
+        {
+            // Turned about the hero's middle at the dot's distance, but at least SightNear away: a dot on a wall or a duct's side
+            // right before the face (or on the camera itself) would turn round behind the camera, and the sight would wait at
+            // the edge until the gun stood on it (play test 2026-12-01, the prologue's ducts).
+            var hero = new NVector2(view.GlobalPosition.X, view.GlobalPosition.Z);
+            var away = dot - hero;
+            var far = away.Length();
+            var toward = far > 0.5f ? away / far : new NVector2(MathF.Cos(_aimYaw), MathF.Sin(_aimYaw));
+            (cross.At, cross.Clamped) = SightSweep(camera, size, hero, hero + toward * MathF.Max(far, SightNear), seen.Y, lag);
+        }
         ShowArc(machine, view, seen, size);
         cross.Show(Kind(onGun), _gun.On);
     }
+
+    /// <summary>How far from the hero the gun sight's line is taken at least, metres (<see cref="ShowGunSight"/>).</summary>
+    private const float SightNear = 8;
 
     /// <summary>The share of the way to the view's edge within which the gun sight stands exactly where the drawn gun points.</summary>
     private const float SightKnee = 0.6f;
