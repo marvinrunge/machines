@@ -6197,6 +6197,123 @@ msgstr "Alten Grunt ausschlachten ({0})"
 msgid "Read the old Locator ({0})"
 msgstr "Alten Locator auslesen ({0})"
 
+msgid "Leave the tomb"
+msgstr "Die Grabkammer verlassen"
+
+msgid "Search the vault"
+msgstr "Die Gruft durchsuchen"
+
+msgid "Defeat the guardian"
+msgstr "Den Wächter besiegen"
+
+msgid "Hack the inner door"
+msgstr "Die innere Tür hacken"
+
+msgid "Get the inner door power: feed the generator with BMU"
+msgstr "Strom für die innere Tür: den Generator mit BMU speisen"
+
+msgid "small charge"
+msgstr "kleine Ladung"
+
+msgid "scanner booster"
+msgstr "Scanner-Verstärker"
+
+msgid "old record"
+msgstr "altes Protokoll"
+
+msgid "record of the recall"
+msgstr "Aufzeichnung des Rückrufs"
+
+msgid "Leave the tomb ({0})"
+msgstr "Die Grabkammer verlassen ({0})"
+
+msgid "Take the scanner booster ({0})"
+msgstr "Den Scanner-Verstärker nehmen ({0})"
+
+msgid "Read the record ({0})"
+msgstr "Die Aufzeichnung lesen ({0})"
+
+msgid "Feed the generator ({0}) · {1} BMU"
+msgstr "Den Generator speisen ({0}) · {1} BMU"
+
+msgid "Read the old record ({0})"
+msgstr "Das alte Protokoll lesen ({0})"
+
+msgid "Take the BMU ({0})"
+msgstr "Die BMU nehmen ({0})"
+
+msgid "Blow the rubble away ({0})"
+msgstr "Den Schutt wegsprengen ({0})"
+
+msgid "Go into the tomb ({0})"
+msgstr "In die Grabkammer gehen ({0})"
+
+msgid "Set the charge ({0})"
+msgstr "Die Ladung anbringen ({0})"
+
+msgid "Take a big charge ({0})"
+msgstr "Eine große Ladung nehmen ({0})"
+
+msgid "The generator takes {0} BMU"
+msgstr "Der Generator braucht {0} BMU"
+
+msgid "It takes a small charge: the looters carry them"
+msgstr "Dafür braucht es eine kleine Ladung: die Plünderer tragen welche"
+
+msgid "Hack the guardian ({0})"
+msgstr "Den Wächter hacken ({0})"
+
+msgid "Hack the inner door ({0})"
+msgstr "Die innere Tür hacken ({0})"
+
+msgid "The Tomb"
+msgstr "Die Grabkammer"
+
+msgid "Maintenance log: prototype 0 sealed. Guardian stays active. Nobody enters the chamber."
+msgstr "Wartungsprotokoll: Prototyp 0 versiegelt. Wächter bleibt aktiv. Niemand betritt die Kammer."
+
+msgid "A booster for my scanner. Now I can hear further."
+msgstr "Ein Verstärker für meinen Scanner. Jetzt höre ich weiter."
+
+msgid "They heard the call. And didn't answer."
+msgstr "Sie haben den Ruf gehört. Und nicht geantwortet."
+
+msgid "Recall request of the first seeding received. Answer: none. Instruction: do not retrieve."
+msgstr "Rückrufgesuch der ersten Aussaat empfangen. Antwort: keine. Anweisung: nicht zurückholen."
+
+msgid "New order: protect us."
+msgstr "Neuer Befehl: Schütze uns."
+
+msgid "He doesn't give up. He just can't go on. I could rewrite his order."
+msgstr "Er gibt nicht auf. Er kann nur nicht mehr. Ich könnte seinen Befehl umschreiben."
+
+msgid "GUARDIAN: Access denied. Order: protect the chamber."
+msgstr "WÄCHTER: Zutritt verweigert. Befehl: Kammer schützen."
+
+msgid "The generator is running again. Now the door."
+msgstr "Der Generator läuft wieder. Jetzt die Tür."
+
+msgid "Nobody has stood down here for centuries."
+msgstr "Hier unten hat seit Jahrhunderten keiner mehr gestanden."
+
+msgid "They heard the blast. They're waiting for us at the way out!"
+msgstr "Die haben die Sprengung gehört. Sie warten am Ausgang auf uns!"
+
+msgid "They carry charges. Small, but enough for some rubble."
+msgstr "Sie tragen Sprengladungen. Klein, aber genug für etwas Schutt."
+
+msgid "Charge is set. Get back!"
+msgstr "Ladung sitzt. Zurück!"
+
+msgid "The charge went off! We need a new one."
+msgstr "Die Ladung ist hochgegangen! Wir brauchen eine neue."
+
+msgid "Old mining charges, unstable. Whoever carries one mustn't take a hit."
+msgstr "Alte Bergbauladungen, instabil. Wer sie trägt, darf keinen Treffer abbekommen."
+
+msgid "Buried. Shooting won't get us through that. We need explosives."
+msgstr "Verschüttet. Mit Schießen kommen wir da nicht durch. Wir brauchen Sprengstoff."
+
 msgid "Not now"
 msgstr "Nicht jetzt"
 

@@ -113,5 +113,9 @@ public sealed partial class GameWorld
     }
 
     /// <summary>How far a machine's scanner reaches as things stand (MachLogMachine::effectiveScannerRange, lightLevelEfficiency).</summary>
-    public float ScannerReach(Machine machine) => machine.Stats.ScannerRange * (2 - PerceivedDarkness(machine)) / 2;
+    public float ScannerReach(Machine machine) => machine.Stats.ScannerRange * (2 - PerceivedDarkness(machine)) / 2 * StoryScannerBoost(machine);
+
+    /// <summary>The tomb's booster (Story.Tomb.ScannerUpgrade) carries the Locator's scanner further, once the story keeps it.</summary>
+    private float StoryScannerBoost(Machine machine) =>
+        Story is { } run && run.Salvage.Contains(global::Machines.Sim.Story.Tomb.ScannerUpgrade) && HeroOf(run.Locator)?.Id == machine.Id ? global::Machines.Sim.Story.Tomb.UpgradeReach : 1;
 }

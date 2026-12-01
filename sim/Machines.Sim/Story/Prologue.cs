@@ -15,6 +15,7 @@ public static class StoryScripts
         StoryOptions.Prologue => Prologue.Script,
         StoryOptions.Act1 => Act1.Script,
         StoryOptions.Act2 => Act2.Script,
+        StoryOptions.Tomb => Tomb.Script,
         _ => [],
     };
 
@@ -27,6 +28,8 @@ public static class StoryScripts
             Act1.SetUp(world, run, run.Checkpoint);
         else if (run.Options.Chapter == StoryOptions.Act2)
             Act2.SetUp(world, run, run.Checkpoint);
+        else if (run.Options.Chapter == StoryOptions.Tomb)
+            Tomb.SetUp(world, run, run.Checkpoint);
     }
 
     /// <summary>

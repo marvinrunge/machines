@@ -1250,6 +1250,96 @@
    "en": "W-1. The walker came in a capsule of its own. And nobody ever fetched it."
   },
   {
+   "id": "A1_L7_TOMB_SEALED",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Buried. Shooting won't get us through that. We need explosives."
+  },
+  {
+   "id": "A1_L7_SHED",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Old mining charges, unstable. Whoever carries one mustn't take a hit."
+  },
+  {
+   "id": "A1_IKE_CHARGE_LOST",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "The charge went off! We need a new one."
+  },
+  {
+   "id": "A1_L7_CHARGE_SET",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Charge is set. Get back!"
+  },
+  {
+   "id": "A1_L7_SMALL_CHARGE",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "They carry charges. Small, but enough for some rubble."
+  },
+  {
+   "id": "A1_IKE_AMBUSH",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "They heard the blast. They're waiting for us at the way out!"
+  },
+  {
+   "id": "A1_L7_TOMB",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Nobody has stood down here for centuries."
+  },
+  {
+   "id": "A1_L7_TOMB_POWER",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The generator is running again. Now the door."
+  },
+  {
+   "id": "A1_HUD_GUARDIAN",
+   "speaker": "hud",
+   "channel": "thought",
+   "en": "GUARDIAN: Access denied. Order: protect the chamber."
+  },
+  {
+   "id": "A1_L7_GUARDIAN_DOWN",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "He doesn't give up. He just can't go on. I could rewrite his order."
+  },
+  {
+   "id": "A1_L7_GUARDIAN_JOINS",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "New order: protect us."
+  },
+  {
+   "id": "A1_HUD_RECORD",
+   "speaker": "hud",
+   "channel": "thought",
+   "en": "Recall request of the first seeding received. Answer: none. Instruction: do not retrieve."
+  },
+  {
+   "id": "A1_L7_RECORD",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "They heard the call. And didn't answer."
+  },
+  {
+   "id": "A1_L7_UPGRADE",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "A booster for my scanner. Now I can hear further."
+  },
+  {
+   "id": "A1_HUD_TOMB_LORE",
+   "speaker": "hud",
+   "channel": "thought",
+   "en": "Maintenance log: prototype 0 sealed. Guardian stays active. Nobody enters the chamber."
+  },
+  {
    "id": "A2_L7_RADIO",
    "speaker": "l7",
    "channel": "thought",

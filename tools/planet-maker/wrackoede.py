@@ -883,10 +883,21 @@ PIT_WORKSHOP = [
 PIT_RELICS = {"relic@grunt": [(-4, -14, 130), (16, -2, 300)], "relic@grunt_quad": [(17, 11, 210)]}
 
 
-def pit_workshop(h):
-    wx, wy = PIT_WORKSHOP_AT
+# The old mining shed on the graveyard's north edge (act 1, Act1.Shed, metres): its big charges in crates and barrels round
+# the spot where a Grunt takes one up (kept clear, 3 m round it), for the tomb's buried entrance at the canyon's end.
+SHED_AT = (1010, 1300)
+SHED = [
+    ("crate_large@shed", True, 3, 2.1, 2.1, 0.0, [(4.5, -3, 15), (5, 0.6, 80), (-4.5, -4, 40)]),
+    ("crate_small@shed", True, 1.4, 1.4, 1.5, 0.0, [(2.5, 4.2, 20), (-1.5, -5.2, 70)]),
+    ("barrel@shed", True, 0.85, 0.85, 1.4, 0.0, [(-4.2, 3, 0), (-3.3, 4.2, 0), (-5.2, 4.1, 0)]),
+    ("generator@shed", True, 4, 3.7, 3.6, 0.1, [(0, -8, 90)]),
+]
+
+
+def pit_workshop(h, at=None, props=None):
+    wx, wy = at or PIT_WORKSHOP_AT
     lines = []
-    for name, blocks, across, deep, height, sink, places in PIT_WORKSHOP:
+    for name, blocks, across, deep, height, sink, places in props or PIT_WORKSHOP:
         half_x, half_y = across / 2, deep / 2
         kind = "ACTIVE" if blocks else "DUMB"
         boundary = f"{half_x:g} {-half_y:g} {half_x:g} {half_y:g} {-half_x:g} {half_y:g} {-half_x:g} {-half_y:g}"
@@ -933,6 +944,7 @@ def scenario(h):
     lines += stern_field(h)
     lines += radio_mast(h)
     lines += pit_workshop(h)
+    lines += pit_workshop(h, SHED_AT, SHED)
     lines += grave_computer(h)
     lines += ["ENDARTEFACTS", "", "RACE RED none", f"CAMERA_POS {POD[0] * PX:.0f} {POD[1] * PX + 120:.0f} 80 -90 41 0 ZENITH", "CONSTRUCTIONS",
               f"POD 1 {at(*POD)} 0 T_ION_ORBITAL_CANNON", "MACHINES",

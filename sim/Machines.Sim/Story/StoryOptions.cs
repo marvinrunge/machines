@@ -26,6 +26,13 @@ public sealed record StoryOptions
     /// <summary>Whether a chapter is played on the crash planet, Wracköde (acts 1 and 2).</summary>
     public static bool OnCrashPlanet(string chapter) => chapter is Act1 or Act2;
 
+    /// <summary>
+    /// The tomb of the first prototype (Machines.Sim.Story.Tomb): act 1's enclosed level at the canyon's end, a deck of its own
+    /// (data/planets/grabkammer), entered from act 1 and left back into it (<see cref="StoryRun.Travel"/>). Not a chapter of
+    /// the story page's list.
+    /// </summary>
+    public const string Tomb = "grabkammer";
+
     /// <summary>The planet a chapter is played on: the prologue on its deck of the same name, acts 1 and 2 on the crash planet.</summary>
     public static string PlanetOf(string chapter) => OnCrashPlanet(chapter) ? "wrackoede" : chapter;
 
@@ -78,13 +85,19 @@ public sealed record StoryOptions
     /// </summary>
     public float Scrap { get; init; }
 
+    /// <summary>
+    /// Where a chapter is entered other than at its checkpoint's place, or null: act 1's morning (checkpoint 3) with
+    /// <c>tomb</c> sets the trio down before the tomb's entrance, come out of it (Act1.Tomb.cs).
+    /// </summary>
+    public string? Entry { get; init; }
+
     // The list is compared by what it holds, not as the same list, so options that went through the net still equal the host's.
     public bool Equals(StoryOptions? other) =>
         other is not null && Chapter == other.Chapter && Checkpoint == other.Checkpoint && IkeName == other.IkeName
         && BobName == other.BobName && Race == other.Race && Ship == other.Ship && Unscripted == other.Unscripted
-        && Difficulty == other.Difficulty && Salvage.SequenceEqual(other.Salvage) && Scrap == other.Scrap;
+        && Difficulty == other.Difficulty && Salvage.SequenceEqual(other.Salvage) && Scrap == other.Scrap && Entry == other.Entry;
 
-    public override int GetHashCode() => HashCode.Combine(Chapter, Checkpoint, IkeName, BobName, Race, Ship, Unscripted, HashCode.Combine(Difficulty, Salvage.Count, Scrap));
+    public override int GetHashCode() => HashCode.Combine(Chapter, Checkpoint, IkeName, BobName, Race, Ship, Unscripted, HashCode.Combine(Difficulty, Salvage.Count, Scrap, Entry));
 }
 
 /// <summary>How hard a story chapter is (<see cref="StoryOptions.Difficulty"/>).</summary>

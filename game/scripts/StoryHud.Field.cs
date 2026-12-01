@@ -44,7 +44,9 @@ public partial class StoryHud
         return near == Act1.MastTarget ? Lang.T("Hack the radio mast ({0})", KeyMap.Name(KeyMap.Act.Use))
             : near == Act1.ComputerTarget ? Lang.T("Hack the old computer ({0})", KeyMap.Name(KeyMap.Act.Use))
             : near is not null && Act1.StandOf(near) is not null ? Lang.T("Wake the old Grunt ({0})", KeyMap.Name(KeyMap.Act.Use))
-            : near is not null && Act2.ClampOf(near) is not null ? Lang.T("Hack the clamp ({0})", KeyMap.Name(KeyMap.Act.Use)) : null;
+            : near is not null && Act2.ClampOf(near) is not null ? Lang.T("Hack the clamp ({0})", KeyMap.Name(KeyMap.Act.Use))
+            : near == Tomb.InnerTarget ? Lang.T("Hack the inner door ({0})", KeyMap.Name(KeyMap.Act.Use))
+            : near == Tomb.GuardianTarget ? Lang.T("Hack the guardian ({0})", KeyMap.Name(KeyMap.Act.Use)) : null;
     }
 
     /// <summary>The prompt of the spot the Locator stands at, with the key; null when none.</summary>
@@ -57,9 +59,11 @@ public partial class StoryHud
         if (run.Field.Spots.GetValueOrDefault(name) is { NeedsGrunt: true } spot && !GruntNear(world, run, spot.At))
             return Lang.T("A Grunt must lend a hand");
         if (run.Field.Spots.GetValueOrDefault(name) is { Uses: { } kind } && !StoryUses.Unused(run, kind).Any())
-            return Lang.T("Mending it takes an old Grunt's core: strip the graveyard's wrecks");
+            return kind == Tomb.SmallCharge ? Lang.T("It takes a small charge: the looters carry them")
+                : Lang.T("Mending it takes an old Grunt's core: strip the graveyard's wrecks");
         if (run.Field.Spots.GetValueOrDefault(name) is { Bmu: > 0 } costly && costly.Bmu > run.Scrap)
-            return Lang.T("Mending it takes {0} BMU: take the foes' wrecks", costly.Bmu.ToString("0"));
+            return name == Tomb.GeneratorSpot ? Lang.T("The generator takes {0} BMU", costly.Bmu.ToString("0"))
+                : Lang.T("Mending it takes {0} BMU: take the foes' wrecks", costly.Bmu.ToString("0"));
         return name switch
         {
             Act1.PowerSpot => Lang.T("Put the cells in ({0})", key),
@@ -67,6 +71,17 @@ public partial class StoryHud
             Act1.FragmentSpot => Lang.T("Read the old Locator ({0})", key),
             Act1.ProbeSpot => Lang.T("Read the old probe ({0})", key),
             Act1.CapsuleSpot => Lang.T("Dig out the capsule ({0})", key),
+            Act1.ShedSpot => Lang.T("Take a big charge ({0})", key),
+            Act1.SetChargeSpot => Lang.T("Set the charge ({0})", key),
+            Act1.EnterSpot => Lang.T("Go into the tomb ({0})", key),
+            Tomb.ChargeW or Tomb.ChargeO => Lang.T("Blow the rubble away ({0})", key),
+            Tomb.CacheSpot => Lang.T("Take the BMU ({0})", key),
+            Tomb.LoreSpot => Lang.T("Read the old record ({0})", key),
+            Tomb.PartSpot => Lang.T("Take the electric charge ({0})", key),
+            Tomb.GeneratorSpot => Lang.T("Feed the generator ({0}) · {1} BMU", key, Tomb.PowerBmu.ToString("0")),
+            Tomb.RecordSpot => Lang.T("Read the record ({0})", key),
+            Tomb.UpgradeSpot => Lang.T("Take the scanner booster ({0})", key),
+            Tomb.ExitSpot => Lang.T("Leave the tomb ({0})", key),
             _ when Act1.WreckOf(name) is not null => Lang.T("Take the old Grunt's core ({0})", key),
             Act1.BlueprintSpot => Lang.T("Download the Dozer's blueprint ({0})", key),
             _ when Act1.StandOf(name) is not null => Lang.T("Mend the old Grunt ({0}) · {1} BMU", key, Act1.ProtoMendBmu.ToString("0")),

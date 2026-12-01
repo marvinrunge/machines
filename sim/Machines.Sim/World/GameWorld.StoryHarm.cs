@@ -17,6 +17,17 @@ public sealed partial class GameWorld
     {
         if (Story is not { } run)
             return StoryHarmVerdict.Pass;
+        // A machine the story spares (the tomb's guardian) is brought down to its floor, never under it.
+        if (target is Machine spared && run.Spared.TryGetValue(spared.Id, out var floor))
+        {
+            if (spared.HitPoints <= floor)
+                return StoryHarmVerdict.Veto;
+            if (spared.HitPoints - damage < floor)
+            {
+                damage = spared.HitPoints - floor + Math.Max(0, target.Armour);
+                return StoryHarmVerdict.Fixed;
+            }
+        }
         var trio = target is Machine hero && InTrio(run, hero);
         // The trio never hurts itself in the story (C11): a Grunt's Bolter round in the Locator's back, a blast of its own.
         if (trio && dealer is Machine own && InTrio(run, own))

@@ -496,6 +496,8 @@ public static partial class Act1
         .. WorkshopBeats,
         // The old walker's core, buried in a capsule only the scanner hears.
         .. CapsuleBeats,
+        // The tomb at the canyon's end: its entrance blown open with a big charge, the looters' small charges, the way out.
+        .. TombBeats,
         // The blueprint downloaded, the finale: to the crater's rim, the Löscher on the wreck's bow (the film), and the act's end.
         .. FinaleBeats,
 
@@ -543,6 +545,8 @@ public static partial class Act1
                 world.StoryRefit(new StoryRefitCommand(run.Options.Race, seat, "grunt2", Left: KeptWeapon(world, run)) { Issuer = seat });
             if (checkpoint >= 4)
                 AtTheRim(world, run);
+            else if (run.Options.Entry == TombEntry)
+                OutOfTheTomb(world, run);
             else
                 OutOfThePod(world, run);
             foreach (var goal in Goals.Where(g => Found(run, g.Flag)))

@@ -1,0 +1,35 @@
+// The story's grabkammer: written by tools/deck/deck.mjs from data/planets/grabkammer/grabkammer.deck; edit the deck, not this.
+// RED is the trio (the story's heroes), BLUE the ship. No machines: the story's director sets everything down.
+// Doors closed at the start and the props that move or break are artefacts (ids: doors 1000 + 10 a door in DOORS order,
+// the second leaf one more, so they never meet a prop; props as the deck gives them, all below 1000).
+RACES_DEFAULT
+	RED PC
+	BLUE AI
+ENDRACES_DEFAULT
+
+ARTEFACTS
+MODELS models/planet/grabkammer/grabkammer.arf
+ACTIVE door_leaf_5 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 14 BOUNDARY 2.5 -1 2.5 1 -2.5 1 -2.5 -1
+AT 65 48.5 0 90 ID 1000	// door W rubble_w (locked)
+AT 65 53.5 0 90 ID 1001	// door W rubble_w (locked)
+AT 95 48.5 0 90 ID 1010	// door O rubble_o (locked)
+AT 95 53.5 0 90 ID 1011	// door O rubble_o (locked)
+ACTIVE door_leaf_6 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 14 BOUNDARY 3 -1 3 1 -3 1 -3 -1
+AT 77 97 0 0 ID 1020	// door I inner (locked)
+AT 83 97 0 0 ID 1021	// door I inner (locked)
+ACTIVE door_leaf_4 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 8 BOUNDARY 2 -1 2 1 -2 1 -2 -1
+AT 78 131 0 0 ID 1030	// door V vault (locked)
+AT 82 131 0 0 ID 1031	// door V vault (locked)
+ENDARTEFACTS
+
+RACE RED none
+CAMERA_POS 80 14 1.5 90 0 0 GROUND
+NBMU 0
+NORE 0
+ENDRACE
+
+RACE BLUE none
+CAMERA_POS 80 76 100 -90 55 0 ZENITH
+NBMU 0
+NORE 0
+ENDRACE

@@ -578,7 +578,7 @@ public partial class Game
                 break;
             default:
                 // The cues of stage 7's sections, each package's own (Game.StoryStealth, .StoryArmoury, .StoryEscape).
-                _ = StoryCueStealth(words, at) || StoryCueArmoury(words, at) || StoryCueEscape(words, at) || StoryCueAct1(words, at);
+                _ = StoryCueStealth(words, at) || StoryCueArmoury(words, at) || StoryCueEscape(words, at) || StoryCueTomb(words, at) || StoryCueAct1(words, at);
                 break;
         }
     }

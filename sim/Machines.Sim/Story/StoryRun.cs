@@ -110,6 +110,19 @@ public sealed class StoryRun(StoryOptions options)
     /// </summary>
     public float Scrap { get; set; } = options.Chapter == StoryOptions.Prologue ? 0 : MathF.Max(0, options.Scrap);
 
+    /// <summary>
+    /// Where the story goes on from here in another chapter, once a beat says so (act 1 into the tomb and out again,
+    /// Then.Travel): its chapter, checkpoint and entry. The view starts it as a checkpoint is started again, with what the
+    /// story kept and the BMUs carried. Null while the trio stays.
+    /// </summary>
+    public (string Chapter, int Checkpoint, string? Entry)? Travel { get; internal set; }
+
+    /// <summary>
+    /// Machines the story keeps from falling (the tomb's guardian): by id, the hit points no hit takes them under. A hit
+    /// that would is cut to leave them so many (GameWorld.StoryHarmSeam).
+    /// </summary>
+    public SortedDictionary<int, int> Spared { get; } = [];
+
     /// <summary>The chapter's director: its script and what it keeps between ticks (<see cref="StoryDirector"/>).</summary>
     public StoryDirector Director { get; } = new(options.Unscripted ? [] : StoryScripts.Of(options.Chapter));
 
@@ -151,6 +164,13 @@ public sealed class StoryRun(StoryOptions options)
             hash.Mix(Field.Fingerprint());
         if (Squad.Any)
             hash.Mix(Squad.Fingerprint());
+        foreach (var (id, floor) in Spared)
+        {
+            hash.Mix(id);
+            hash.Mix(floor);
+        }
+        if (Travel is { } travel)
+            hash.Mix(travel.Chapter + "@" + travel.Checkpoint + travel.Entry);
         foreach (var part in Salvage)
             hash.Mix(part);
         // Only once there is any, so a run that never gathers scrap keeps its checksum.

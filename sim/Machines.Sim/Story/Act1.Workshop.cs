@@ -136,6 +136,9 @@ public static partial class Act1
         var behind = locator.Position - 10 * new Vector2(MathF.Cos(locator.Facing), MathF.Sin(locator.Facing));
         foreach (var stand in Stands.Where(s => run.Salvage.Contains(s.Kept) && !run.Salvage.Contains(s.Lost)))
             world.AddRecruit(stand.Kept, ProtoUnit, behind, locator.Facing * 180 / MathF.PI, exact: false).ModelAs = stand.Model;
+        // The tomb's guardian, hacked into the squad (Tomb.cs).
+        if (run.Salvage.Contains(Tomb.GuardianKept) && !run.Salvage.Contains(Tomb.GuardianLost))
+            world.AddRecruit(Tomb.GuardianKept, Tomb.Guardian, behind, locator.Facing * 180 / MathF.PI, exact: false);
     }
 
     /// <summary>Mended: its eyes light again, and its core is a Grunt's board to hack.</summary>
