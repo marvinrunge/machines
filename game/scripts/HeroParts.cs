@@ -117,6 +117,13 @@ public static class HeroDonors
     /// </summary>
     public static bool Sinks(string chassis) => chassis is "ballista4" or "titan6";
 
+    /// <summary>
+    /// Whether a chassis' weapon hangs at its mount as it is, beside the body, rather than being pushed onto it: the crab's
+    /// on its turret's right side (tools/wired-models; user 2026-12-01: "Bolter an die Seite"), where the seat's fit would
+    /// draw it in over the roof and into the antennas.
+    /// </summary>
+    public static bool Hangs(string chassis) => chassis == "geo1";
+
     /// <summary>Whether a chassis' mount hangs under its body: the Bee's holds a bomb, anything else rides on its back, where it shows.</summary>
     public static bool Rides(string chassis) => chassis == "boss2";
 

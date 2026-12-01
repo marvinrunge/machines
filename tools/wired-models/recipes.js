@@ -7,7 +7,7 @@
 
 module.exports = h => {
     const { load, scale, stretch, spread, scaleShapes, middle, nodes, world, ground, inModel, solid, faces, box, shell, ring,
-        ball, spire, beam, mount, arm, texture, toNode, boxOf, surfaceZ, cloneLeg, move, points, boxUnder, tilt } = h;
+        ball, spire, beam, mount, arm, texture, toNode, boxOf, surfaceZ, cloneLeg, move, points, boxUnder, tilt, mul, turnZ } = h;
     const ALL = [0, 0, 1, 1];
     const LEGS = ["l1t", "l2t", "r1t", "r2t", "l1s", "l2s", "r1s", "r2s"];
     const SHINS = ["l1s", "l2s", "r1s", "r2s"], THIGHS = ["l1t", "l2t", "r1t", "r2t"];
@@ -630,12 +630,29 @@ module.exports = h => {
         // (x 0.27 to 0.62, y -0.62 to -0.1, up to z 2.18); a weapon there stood through the rods and the bump. On the
         // back half, a little ahead of the middle (x 0.2, y 0.4, z 1.81), it keeps clear of all of them, its back end
         // of the tall rod (the smaller sizes in HeroDonors.Scale see to the rest).
+        // Since 2026-12-01 (user: "L7s Turm soll drehbar sein und der Bolter in Richtung Sicht ausgerichtet sein. Bolter
+        // an die Seite") the head is a turret, the rig's upper body: its faceplate, its block and its antennas turn where
+        // the hero aims (the story's Locator, GameWorld.StoryTurret), over the hull that carries the legs. It is turned a
+        // quarter round first, so its face looks ahead along +x instead of to the side (the hull's own frame is turned a
+        // quarter the other way), its animations with it. The weapon hangs from the head on the hull's left side (+y),
+        // out from its wall by a little at the height of its top, ahead of the middle, looking ahead; it swings round with
+        // the head, and it hangs there as it is (HeroDonors.Hangs), not drawn in over the roof as a weapon on top is.
         crab: {
             line: "MACHINE GEO_LOCATOR 1 WIRED",
             make: colour => {
                 const m = load(colour, "GEO_LOCATOR_1");
-                const [x, y] = [0.2, 0.4];
-                mount(m, "head", "gun", [x, y, surfaceZ(m, x, y, ["head"])]);
+                const [[head, index]] = nodes(m, "head");
+                const turn = turnZ(90);
+                head.transform = mul(head.transform, turn);
+                for (const clip of Object.values(m.rig.animations ?? {}))
+                    for (const track of clip.tracks.filter(t => t.node === index))
+                        track.samples = track.samples.map(x => mul(x, turn));
+                m.rig.upperBody = index;
+                // The flat antenna that stood straight out of the head's left side (along its +y, z 1.46) went through
+                // any weapon hung there: it is left off; the right one, the rods on the roof and the face's stay.
+                head.spinners = head.spinners.filter(sp => !(sp.axis[1] > 0.9 && sp.base[1] > 0));
+                const [lo, hi] = boxOf(m, "hips");
+                mount(m, "head", "gun", [(lo[0] + hi[0]) / 2 + 0.35, hi[1] + 0.22, hi[2] + 0.0]);
                 return m;
             },
         },

@@ -141,6 +141,13 @@ public class WiredLocatorTests
     }
 
     [Fact]
+    public void In_Wired_the_crab_aims_with_its_hull_as_before()
+    {
+        var hero = Hero(Waiting("geo1"));
+        Assert.False(hero.CanTurnUpperBody);
+    }
+
+    [Fact]
     public void Driven_the_crab_and_grunt_1_turn_alike_at_the_first_person_cap()
     {
         var turns = new[] { "geo1", "grunt1" }.Select(chassis =>

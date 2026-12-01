@@ -524,7 +524,8 @@ function write(m, colour, words) {
 // ---- the machines ----------------------------------------------------------------------------------------------
 
 const RECIPES = require("./recipes")({ load, scale, stretch, spread, scaleShapes, middle, nodes, world, ground, inModel,
-    solid, faces, box, shell, ring, ball, spire, beam, mount, arm, texture, toNode, boxOf, surfaceZ, cloneLeg, move, points, boxUnder, tilt });
+    solid, faces, box, shell, ring, ball, spire, beam, mount, arm, texture, toNode, boxOf, surfaceZ, cloneLeg, move, points, boxUnder, tilt,
+    mul, turnZ });
 
 // ---- running ---------------------------------------------------------------------------------------------------
 

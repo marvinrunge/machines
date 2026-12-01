@@ -357,6 +357,9 @@ lackiert, mit roten Augen, rot und kalt angeleuchtet. Er bleibt stehen, dreht si
 fährt langsam heran, und das HUD kennt ihn: „Kennung: LÖSCHER. Status: aktiv.“ (nur Text). Schnitt auf Schwarz. Danach
 endet der Akt: Auf Schwarz steht seine Karte, „Akt 1 abgeschlossen“, „Gestrandet“, „Weiter mit Akt 2: auf der Story-Seite
 ‚Weiter‘.“, und „Weiter“ führt zur Story-Seite, von der „Weiter“ Akt 2 beginnt. Der Fortschritt merkt sich Akt 1 als gespielt. Akt 2 („Das Wrack“) beginnt am Pod als erster Basis.
+L-7s Turm: Nach dem Prolog dreht L-7 seinen Kopf als Turm dorthin, wohin der Spieler schaut (`GameWorld.StoryTurret`); das
+Gesicht schaut nach vorn, und der Bolter hängt links am Turm und zeigt mit ihm dorthin (tools/wired-models, die Krabbe;
+`HeroDonors.Hangs`). Im Prolog sieht L-7 genauso aus, zielt aber wie zuvor mit dem ganzen Körper.
 Reparieren und Heilen: L-7 repariert die Grunts wie in der Waffenkammer des Prologs, jetzt überall (E halten neben einem
 verletzten Grunt, ein Zehntel seiner Trefferpunkte pro Sekunde; `GameWorld.MendsAnywhere`); sich selbst heilt L-7 im Pod,
 sobald dessen Strom wieder da ist (ein Zehntel pro Sekunde, `Act1.PodMends`, auch in Akt 2). Beides kostet BMU (`StoryScrap`):

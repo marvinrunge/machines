@@ -311,6 +311,22 @@ public class Act1Tests
     }
 
     [Fact]
+    public void After_the_prologue_the_Locator_turns_its_head_as_a_turret_and_its_Grunts_do_not_change()
+    {
+        var world = Act(checkpoint: 3);
+        Run(world, 1);
+        var l7 = Hero(world, 0);
+        Assert.True(l7.CanTurnUpperBody);
+        Assert.Equal(GameWorld.StoryTurretRate, l7.Stats.BodyTurnRate);
+        // Its Grunts keep what their own chassis has.
+        Assert.NotEqual("head", Hero(world, 1).Stats.BodyTurnLink);
+        // The prologue's Locator stays as it was made and tuned for.
+        var prologue = Act(chapter: StoryOptions.Prologue);
+        Run(prologue, 1);
+        Assert.False(Hero(prologue, 0).CanTurnUpperBody);
+    }
+
+    [Fact]
     public void A_foes_wreck_lies_until_one_of_the_trio_drives_over_it_and_pays_its_BMUs()
     {
         var world = Act(checkpoint: 3);
