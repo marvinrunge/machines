@@ -104,6 +104,11 @@ public sealed partial class GameWorld
                 ? DriveInput.TryGetValue(hero.Id, out var held) && held.Slow
                 : StoryBotPlays(seat) && run.Stealth.Creep.Contains(seat.Value);
             drive.Sprinting = free && wants && !drive.Creeping && !drive.Blocked && hero.Inside is null && !StoryLies(hero) && !HeldByStory(hero.Id);
+            // After the prologue (whose escape is tuned to the Grunts' own pace) the computer's Grunt following the Locator
+            // sprints as fast as the Locator can, and a little faster, where its own chassis is slower.
+            drive.KeepUp = drive.Sprinting && !hero.DrivenByPlayer && run.Options.Chapter != StoryOptions.Prologue && locator is not null && locator.Id != hero.Id
+                && run.Crew.Of(seat) is { Task: CompanionTask.None, Order: CompanionOrder.Follow } && hero.Stats.Speed > 0
+                ? MathF.Max(1, locator.Stats.Speed * StoryDrive.KeepUpMargin / hero.Stats.Speed) : 1;
         }
         // A hero made anew (a refit) drives on with a drive of its own; the old one's goes.
         foreach (var gone in run.Drives.Of.Keys.Where(id => !run.Seats.Any(seat => HeroOf(seat)?.Id == id)).ToList())

@@ -740,6 +740,41 @@ public class Act1Tests
         Assert.NotEqual(new StoryOptions { Scrap = 1 }, new StoryOptions { Scrap = 2 });
     }
 
+    [Fact]
+    public void The_computers_Grunts_following_a_sprinting_Locator_keep_up_though_their_chassis_is_slower()
+    {
+        var world = Act(checkpoint: 3);
+        Run(world, 1);
+        var run = world.Story!;
+        var start = new Vector2(1500, 2050);
+        Put(world, 0, start);
+        Put(world, 1, start + new Vector2(-5, 4));
+        Put(world, 2, start + new Vector2(0, 9));
+        foreach (var foe in world.Machines.Where(m => m.Race != Race.Red).ToList())
+            foe.Position = new Vector2(2700, 2700);
+        var locator = Hero(world, 0);
+        locator.Facing = -MathF.PI / 2;
+        Assert.True(Hero(world, 1).Stats.Speed < locator.Stats.Speed);
+        // Six seconds of sprint over the open plain, northward: after the first three, in which the Grunts fall in behind the
+        // Locator at their places, the gap no longer grows.
+        var gaps = new float[3];
+        for (var i = 0; i < 6 * GameWorld.TicksPerSecond; i++)
+        {
+            world.Issue(new DriveCommand(Race.Red, locator.Id, Driving: true, Forward: 1, Sprint: true));
+            world.Step();
+            if (i == 3 * GameWorld.TicksPerSecond)
+                foreach (var seat in new[] { 1, 2 })
+                    gaps[seat] = Vector2.Distance(Hero(world, seat).Position, locator.Position);
+        }
+        Assert.True(Vector2.Distance(locator.Position, start) > 70, $"the Locator went {Vector2.Distance(locator.Position, start):0} m");
+        Assert.True(run.Drives.For(Hero(world, 1).Id).KeepUp > 1);
+        foreach (var seat in new[] { 1, 2 })
+        {
+            var gap = Vector2.Distance(Hero(world, seat).Position, locator.Position);
+            Assert.True(gap <= gaps[seat] + 2, $"seat {seat} fell from {gaps[seat]:0} to {gap:0} m behind");
+        }
+    }
+
     // ---- the buried capsule -------------------------------------------------------------------------------------
 
     /// <summary>The Locator at a place sends out its scanner's pulse; the events of the next second.</summary>

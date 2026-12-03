@@ -84,13 +84,23 @@ public sealed class StoryDrive
     public Vector2 Last { get; set; }
 
     /// <summary>
+    /// How much faster than its own top speed a computer's Grunt sprints while it follows the Locator, so it keeps up with a
+    /// Locator faster than its chassis (user 2026-12-03: "die Grunts viel zu langsam wenn man als L7 sprintet": L-7's 16 m/s
+    /// against a Grunt 2's 11); 1 when it goes as fast as its chassis does.
+    /// </summary>
+    public float KeepUp { get; set; } = 1;
+
+    /// <summary>How much faster than the Locator a following Grunt sprints, so that it closes up rather than only holds its gap.</summary>
+    public const float KeepUpMargin = 1.3f;
+
+    /// <summary>
     /// The share of its top speed it goes at on <paramref name="tick"/>: the whole of it sprinting, <see cref="Walk"/> walking,
     /// and on the stutter's off beats less still.
     /// </summary>
     public float Pace(int tick)
     {
         if (Sprinting)
-            return 1;
+            return KeepUp;
         if (Creeping)
             return Walk * Creep;
         if (Blocked && BlockedAt >= 0 && tick - BlockedAt < StutterTicks && (tick - BlockedAt) / BeatTicks % 2 == 1)
@@ -112,6 +122,9 @@ public sealed class StoryDrive
         hash.Mix(Sprinting ? 1 : 0);
         hash.Mix(BitConverter.SingleToInt32Bits(Last.X));
         hash.Mix(BitConverter.SingleToInt32Bits(Last.Y));
+        // Only while it keeps up faster than its chassis, so a run without it keeps its checksum.
+        if (KeepUp != 1)
+            hash.Mix(BitConverter.SingleToInt32Bits(KeepUp));
         // Only while it creeps, so a run without the creep keeps its checksum.
         if (Creeping)
             hash.Mix(0x43524550);
