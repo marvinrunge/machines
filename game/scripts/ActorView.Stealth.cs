@@ -28,6 +28,14 @@ public partial class ActorView
     /// <summary>His walk on his round as a share of its own pace at the slowest, and how hard the warp brings his feet down (design-stealth §13).</summary>
     private const float StalkerSlowest = 0.2f, StalkerWarp = 0.6f;
 
+    /// <summary>
+    /// Every other machine's walk at the slowest in a story, as a share of its own pace: the escape's pack slows to the
+    /// trio's walk on its leash (StoryPack.LeashSpeed), a quarter of a Reaper's top speed and less, and at the usual half its
+    /// legs ran ahead of the ground (user 2026-12-03: "die reaper werden sehr langsam je näher sie kommen, und dazu passt die
+    /// laufanimation nicht"). Outside a story 0.5, as ever.
+    /// </summary>
+    private const float StorySlowest = 0.1f, Slowest = 0.5f;
+
     /// <summary>A plant drops his hips this far (metres) and rolls him this much to the planted side, his beam this much down.</summary>
     private const float HipDrop = 0.25f, HipRoll = 1.5f, BeamJolt = 1.5f;
 
@@ -48,13 +56,15 @@ public partial class ActorView
             legs.FootDown = plant => { if (Visible) Planted(legs, plant); };
         }
         var now = Stalker is { } look && look.Id == actor.Id;
+        if (!now && _rigView is not null)
+            _rigView.SlowestWalk = StoryGaits ? StorySlowest : Slowest;
         if (now == _stalker)
             return;
         _stalker = now;
         _lastWalk = null;
         if (_rigView is not null)
         {
-            _rigView.SlowestWalk = now ? StalkerSlowest : 0.5f;
+            _rigView.SlowestWalk = now ? StalkerSlowest : StoryGaits ? StorySlowest : Slowest;
             _rigView.WalkWarp = now ? StalkerWarp : 0;
             if (!now)
                 _rigView.Transform = Transform3D.Identity;
