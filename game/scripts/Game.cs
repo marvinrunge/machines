@@ -3721,7 +3721,14 @@ public partial class Game : Node3D
             // Modern: Q and E turn; A and D step sideways where the machine can (legs, hover, flight), else turn too.
             if (machine.CanStrafe)
                 strafe = keys;
-            if (machine.CanTurnUpperBody)
+            if (machine.CanTurnUpperBody && HullFollowsView(machine))
+            {
+                // The story's Locator: its head looks where the view looks at once, and its legs turn after it as a hull
+                // without an upper body does (user 2026-12-03: the turret's own keys felt wholly changed).
+                turn = FollowTurn(machine, out _);
+                _headTarget = Mathf.Wrap(_aimYaw - machine.Facing, -Mathf.Pi, Mathf.Pi);
+            }
+            else if (machine.CanTurnUpperBody)
             {
                 // The upper body keeps the view's heading in the world while the hull turns under it.
                 turn = KeyTurn(machine);
@@ -3887,7 +3894,7 @@ public partial class Game : Node3D
             LookWithKeys();
         // With the modern keys a machine without an upper body turns its view with the keys, smoothly, and the hull
         // follows it at the same rate.
-        if (FreeLook && !machine.CanTurnUpperBody && (!Paused || Online) && !ScreenOver && !InCutscene)
+        if (FreeLook && (!machine.CanTurnUpperBody || HullFollowsView(machine)) && (!Paused || Online) && !ScreenOver && !InCutscene)
             _aimYaw = Mathf.Wrap(_aimYaw - KeyTurn(machine) * HullTurnRate(machine, SlowHeld()) * (float)GetProcessDeltaTime(),
                 -Mathf.Pi, Mathf.Pi);
         // A sighted driver's gun as it will stand, and where its sight is drawn; the upper body points there at once.

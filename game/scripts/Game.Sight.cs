@@ -144,7 +144,15 @@ public partial class Game
 
     /// <summary>The turn the next command will carry, as <see cref="UpdateDriving"/> works it out (before its sign is put right).</summary>
     private float NextTurn(Machine machine) =>
-        ScreenOver ? 0 : machine.CanTurnUpperBody || GunArc(machine) > 0 && KeyTurn(machine) != 0 ? KeyTurn(machine) : FollowTurn(machine, out _);
+        ScreenOver ? 0 : machine.CanTurnUpperBody && !HullFollowsView(machine) || GunArc(machine) > 0 && KeyTurn(machine) != 0 ? KeyTurn(machine) : FollowTurn(machine, out _);
+
+    /// <summary>
+    /// Whether a machine with an upper body is driven as one without: the hull turns after the view, the upper body looks
+    /// there at once. The story's Locator after the prologue, whose head is a turret (GameWorld.StoryTurret) only so that its
+    /// Bolter looks where its driver looks; its keys stay those it always had.
+    /// </summary>
+    private bool HullFollowsView(Machine machine) =>
+        World.Story is { } run && run.Options.Chapter != Machines.Sim.Story.StoryOptions.Prologue && World.HeroOf(run.Locator)?.Id == machine.Id;
 
     /// <summary>
     /// The held weapons whose bits go into the command, with "Fire waits for the gun" (<see cref="GunPrediction.Gate"/>);
