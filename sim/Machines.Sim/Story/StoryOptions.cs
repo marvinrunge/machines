@@ -19,6 +19,13 @@ public sealed record StoryOptions
     /// <summary>The checkpoint the chapter is played from: 0 is its start. A checkpoint is a fresh match, set up for it.</summary>
     public int Checkpoint { get; init; }
 
+    /// <summary>
+    /// The way the trio comes into the chapter by, when it came from another (a deck's exit, <see cref="StoryExits"/>): its
+    /// heroes start at the deck's markers <c>arrive_&lt;entry&gt;_l7</c>, <c>_ike</c> and <c>_bob</c>. Empty at the chapter's
+    /// own start (and for a deck that has no such markers): the spawns.
+    /// </summary>
+    public string Entry { get; init; } = "";
+
     /// <summary>The names of the two Grunts the Locator wakes, as the host gave them (the lines never speak them).</summary>
     public string IkeName { get; init; } = "Ike";
 
@@ -66,6 +73,25 @@ public static class StorySeats
 
     /// <summary>The marker each seat starts at at checkpoint 0, in seat order.</summary>
     public static readonly IReadOnlyList<string> Spawns = ["spawn_l7", "spawn_ike", "spawn_bob"];
+
+    /// <summary>The end of each seat's marker name, in seat order: <c>spawn_l7</c>, <c>arrive_&lt;entry&gt;_l7</c>.</summary>
+    public static readonly IReadOnlyList<string> Marks = ["l7", "ike", "bob"];
+
+    /// <summary>
+    /// The marker each seat starts at on <paramref name="deck"/> when the trio comes in by <paramref name="entry"/>
+    /// (<see cref="StoryOptions.Entry"/>): the deck's three arrival markers of that name, or the spawns when the entry is
+    /// empty or the deck lacks one of them.
+    /// </summary>
+    public static IReadOnlyList<DeckMarker> StartsOn(Deck deck, string entry)
+    {
+        if (entry.Length > 0)
+        {
+            var arrivals = Marks.Select(m => deck.Markers.FirstOrDefault(k => k.Name == $"arrive_{entry}_{m}")).ToList();
+            if (arrivals.All(m => m is not null))
+                return arrivals!;
+        }
+        return Spawns.Select(deck.Marker).ToList();
+    }
 
     /// <summary>The chassis (WiredCatalogue) each seat wears, in seat order: Geo Locator 1 (as heroes have it tuned), then Grunt 1 twice.</summary>
     public static readonly IReadOnlyList<string> Chassis = ["geo1", "grunt1", "grunt1"];

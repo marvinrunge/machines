@@ -1,0 +1,32 @@
+Reachability on wachtstation.deck (tools/deck/deck.mjs). Rooms are the ZONES tagged room; 4-connected cells.
+
+## Doors as they start (only DOORS marked open)
+- Locator (A, crawls) from spawn_l7: reaches DK
+    not: SL RS RW RN RO KO DP KW SP V1a V1b V1c ST TR HE KR
+- Grunt (A, wheels) from spawn_ike: reaches DK
+    not: SL RS RW RN RO KO DP KW SP V1a V1b V1c ST TR HE KR
+- Reaper/Commander (B) from spawn_reaper_1: reaches nothing
+    not: DK SL RS RW RN RO KO DP KW SP V1a V1b V1c ST TR HE KR
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: DK SL RS RW RN RO KO DP KW SP V1a V1b V1c ST TR HE KR
+
+## Every door open
+- Locator (A, crawls) from spawn_l7: reaches DK SL RS RW RN RO KO DP KW SP V1a V1b V1c ST TR HE KR
+    not: -
+- Grunt (A, wheels) from spawn_ike: reaches DK SL RS RW RN RO KO DP KW SP ST TR HE KR
+    not: V1a V1b V1c
+- Reaper/Commander (B) from spawn_reaper_1: reaches nothing
+    not: DK SL RS RW RN RO KO DP KW SP V1a V1b V1c ST TR HE KR
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: DK SL RS RW RN RO KO DP KW SP V1a V1b V1c ST TR HE KR
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, doors as they start
+- reaches DK
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, every door open
+- reaches DK SL RS RW RN RO KO DP KW SP ST TR HE KR
+
+## Checks (every door open, unless they say otherwise)
+PASS the Locator reaches every room
+PASS Grunts reach no duct
+PASS Grunts reach every room but the ducts and the rooms tagged nogrunt

@@ -1,0 +1,32 @@
+Reachability on bucht.deck (tools/deck/deck.mjs). Rooms are the ZONES tagged room; 4-connected cells.
+
+## Doors as they start (only DOORS marked open)
+- Locator (A, crawls) from spawn_l7: reaches RISS G1 S1 V1a V1b V1c
+    not: G2 R1 R3 R4 R2 OUT
+- Grunt (A, wheels) from spawn_ike: reaches RISS G1
+    not: S1 V1a V1b V1c G2 R1 R3 R4 R2 OUT
+- Reaper/Commander (B) from spawn_reaper_1: reaches OUT
+    not: RISS G1 S1 V1a V1b V1c G2 R1 R3 R4 R2
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: RISS G1 S1 V1a V1b V1c G2 R1 R3 R4 R2 OUT
+
+## Every door open
+- Locator (A, crawls) from spawn_l7: reaches RISS G1 S1 V1a V1b V1c G2 R1 R3 R4 R2 OUT
+    not: -
+- Grunt (A, wheels) from spawn_ike: reaches RISS G1 S1 G2 R1 R3 R4 R2 OUT
+    not: V1a V1b V1c
+- Reaper/Commander (B) from spawn_reaper_1: reaches R1 R2 OUT
+    not: RISS G1 S1 V1a V1b V1c G2 R3 R4
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: RISS G1 S1 V1a V1b V1c G2 R1 R3 R4 R2 OUT
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, doors as they start
+- reaches RISS G1
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, every door open
+- reaches RISS G1 S1 G2 R1 R3 R4 R2 OUT
+
+## Checks (every door open, unless they say otherwise)
+PASS the Locator reaches every room
+PASS Grunts reach no duct
+PASS Grunts reach every room but the ducts and the rooms tagged nogrunt

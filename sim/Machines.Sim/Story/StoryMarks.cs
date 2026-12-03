@@ -36,6 +36,13 @@ public static class StoryMarks
     /// </summary>
     public const string ThirdPerson = "third_person";
 
+    /// <summary>
+    /// Set while the deck's exits are open (<see cref="StoryExits"/>): the Locator stepping into one ends the chapter there and
+    /// the story goes on on the deck it leads to. A chapter without a script has them open from its start; a script sets it
+    /// when the trio may leave.
+    /// </summary>
+    public const string ExitsOpen = "exits_open";
+
     /// <summary>Whether the story has let its hero be seen from behind (<see cref="ThirdPerson"/>).</summary>
     public static bool ThirdPersonUnlocked(StoryRun run) => run.Flags.Contains(ThirdPerson);
 

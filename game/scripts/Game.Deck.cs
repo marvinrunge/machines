@@ -23,6 +23,8 @@ public partial class Game
     {
         var deck = World.Deck;
         PlanetLook.Interior = deck is not null;
+        // The deck's own light (its .look file; the ship's without one), before the look and the deck's view are made.
+        DeckLook.Current = deck is null ? DeckLook.Ship : DeckLook.Load(request.Planet);
         PlanetLook.Gloom = 1;
         _gloomKnown = false;
         // Occlusion culling only pays where walls hide most of the world; on open ground it would only cost.

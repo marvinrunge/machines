@@ -1,0 +1,10 @@
+// The light of the deck wrack (game/scripts/DeckLook.cs has the format; the view's alone, a first draft). Akt 2, the
+// wreck: the prologue's ship, broken and half in the sand. Dust hangs in it, warm and dim; the emergency power still
+// burns red.
+ambient 0.062 0.052 0.042 3.0
+haze 0.66 0.55 0.42 0.018
+fog 25 150
+lamp 1.00 0.84 0.62 1.5
+emergency 1.00 0.14 0.07 0.7
+dark 0.050 0.038 0.026
+glow 0.90 0.72 0.50 0.025

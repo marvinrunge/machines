@@ -1,0 +1,73 @@
+// Glut (planet gracko): built from tools/maps/plans/glut.plan by tools/maps/build.mjs. Change the plan, not this file.
+// Akt 4, Glut (STORY.md "Die Suche im Detail"): der Einstiegsplanet. Im Wrack eines Bergbaufrachters liegen der
+// Flammenwerfer und der Reaktorkern (innen: Deck frachter). Nichts steht im Weg; hier lernt die Gruppe, draußen Fuß zu fassen.
+//
+// Gelände: gracko (Asche und Glut, ein Kessel mit einem Felsriegel in der Mitte). Das eigene Schiff landet im Süden,
+// Erz liegt links und rechts davon. Der Frachter liegt im Norden in der Felsnische, das Hecktor an seiner Nordseite.
+// Gewonnen: L-7 steht am Frachter. Verloren: L-7 fällt.
+//
+// Erfunden für diese Karte: ein Bergungstrupp der Flotte, der das Wrack schon ausschlachtet, und ein Posten im Nordosten.
+// Besetzung (Vorschlag, nur Maschinen des Spiels): L-7 als Overseer 2, Ike und Bob als Grunts, ein Dozer, ein Geo Locator,
+// ein Resource Carrier. Flotte: Grunts, Assassins, zwei Resource Carrier.
+RACES_DEFAULT
+	RED PC
+	BLUE AI
+ENDRACES_DEFAULT
+
+MINERAL SITES
+SITE 1 5000 731 875 0.038
+SITE 1 5000 843 944 0.255
+SITE 1 4000 732 728 -0.065
+SITE 1 5000 366 807 0.820
+SITE 1 4000 359 660 -0.065
+SITE 1 4000 237 928 0.180
+SITE 1 4000 166 914 0.995
+ENDSITES
+
+CONDITIONS
+	REACHED_LOCATION landeplatz RACE RED 1 AT 545 830 RANGE 70 ANY
+	REACHED_LOCATION erz_ost RACE RED 1 AT 800 880 RANGE 90 ANY
+	REACHED_LOCATION erz_west RACE RED 1 AT 290 800 RANGE 100 ANY
+	REACHED_LOCATION frachter RACE RED 1 AT 514 335 RANGE 45 ADMINISTRATOR
+	REACHED_LOCATION hecktor RACE RED 1 AT 479 190 RANGE 40 ANY
+	LOW_UNIT_COUNT l7_gefallen RACE RED 1 ADMINISTRATOR
+ENDCONDITIONS
+ACTIONS
+	WON ON frachter RACE RED
+	LOST ON l7_gefallen RACE RED
+ENDACTIONS
+
+RACE RED none
+CAMERA_POS 545 890 80 -90 41 0 ZENITH
+CONSTRUCTIONS
+POD 1 545.00 850.00 -0.065 0 T_ION_ORBITAL_CANNON
+MACHINES
+ADMINISTRATOR 2 2 545.00 800.00 -0.065 OVERSEER LR_PULSE_RIFLE_X2
+AGGRESSOR 1 1 560.00 790.00 -0.065 GRUNT R_BOLTER
+AGGRESSOR 1 1 530.00 790.00 -0.033 GRUNT R_ELECTRIC_CHARGE
+CONSTRUCTOR 1 1 590.00 820.00 0.255 DOZER
+GEO_LOCATOR 1 1 500.00 820.00 -0.065
+RESOURCE_CARRIER 1 1 600.00 850.00 -0.065
+NBMU 800
+NORE 0
+VIRTUAL_BEACON LEVEL_1_BEACON
+ENDRACE
+
+RACE BLUE data/glut-blue.spl
+CAMERA_POS 514 395 80 -90 41 0 ZENITH
+CONSTRUCTIONS
+MACHINES
+RESOURCE_CARRIER 1 1 480.00 230.00 14.935 SQUAD 0
+RESOURCE_CARRIER 1 1 487.90 234.31 14.988 SQUAD 0
+AGGRESSOR 1 1 514.00 400.00 15.008 GRUNT R_BOLTER SQUAD 1
+AGGRESSOR 1 1 516.62 407.17 15.143 GRUNT R_BOLTER SQUAD 1
+AGGRESSOR 1 1 511.22 411.65 14.760 GRUNT R_BOLTER SQUAD 1
+AGGRESSOR 2 2 752.00 300.00 -0.065 ASSASSIN L_AUTO_CANNON SQUAD 2
+AGGRESSOR 2 2 759.90 304.31 0.528 ASSASSIN L_AUTO_CANNON SQUAD 2
+NBMU 0
+NORE 0
+ASSEMBLY AGGRESSOR 514 420
+ENDRACE
+
+RESEARCH_ITEMS data/default.rsi
+ENDRESEARCH_ITEMS

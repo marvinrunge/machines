@@ -1,0 +1,9 @@
+// The light of the deck frachter (game/scripts/DeckLook.cs has the format; the view's alone, a first draft). Akt 4,
+// Glut: the wreck of a mining freighter in ash and embers. Heat, orange through every crack.
+ambient 0.105 0.052 0.026 3.0
+haze 0.92 0.46 0.20 0.021
+fog 22 130
+lamp 1.00 0.72 0.44 1.6
+emergency 1.00 0.20 0.05 0.8
+dark 0.120 0.040 0.010
+glow 1.00 0.45 0.12 0.060

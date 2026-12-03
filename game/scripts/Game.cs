@@ -856,6 +856,7 @@ public partial class Game : Node3D
         UpdateFirstPersonCamera();
         CutsceneIfAsked(delta);
         FollowStoryEnd(delta);
+        FollowStoryExit();
         FollowStoryFilm(delta);
         FollowStealth(delta);
         UpdateTowerMode();

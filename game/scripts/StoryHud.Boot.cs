@@ -80,7 +80,9 @@ public partial class StoryHud
 
     /// <summary>Whether this match starts with a boot the director has not begun yet (its first frames).</summary>
     private bool BootDue => _game.World.Story is { } run && run.Options.Unscripted != true && run.Checkpoint == 0
-        && !run.Director.Has("boot_done") && run.Ending is null;
+        && !run.Director.Has("boot_done") && run.Ending is null
+        // A chapter without a script (a greybox to be walked) has no boot, and nothing would ever end one.
+        && StoryScripts.Of(run.Options.Chapter).Count > 0;
 
     /// <summary>Seconds into the boot: past its end when there is none; the demo holds it at one moment.</summary>
     private double BootClock

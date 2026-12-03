@@ -1,0 +1,223 @@
+// Akt 2, Abschnitte 4c "Bug", 5 "Die Kopie" and 6 "Der Löscher" (docs/STORY.md, Akt 2 im Detail): the bow of the crashed
+// mothership. Stealth on the way in (still, too still), the navigation core beside the room with the backup copy of the
+// main computer, the great hack under pressure, then the Löscher (a Widow, a Reaper-class hunter) stands in the door: a
+// fight that cannot be won, and the trio flees through the narrow ways, as in the prologue's "Die Enge".
+//   node tools/deck/build.mjs tools/deck/plans/bug.plan && node tools/deck/deck.mjs data/planets/bug/bug.deck
+// As on the hub (tools/deck/plans/wrack.plan): bow is west, stern is east. The trio comes in by the east edge, from the
+// hub's Bugschott (exit_bug); the bow's tip with the copy and the navigation core is in the west, dug into the sand.
+// The ship's spine HG runs down the middle to the copy's blast door. The way in (section 4) keeps north of it, the
+// flight (section 6) south of it, so the Löscher walks the spine beside the trio and shoots through the grates.
+// Size classes: L-7 crawls the ducts (3 m): V1, V2 on the way in, VE1, VE2 in the flight. The Grunts take the 8 m doors,
+// the 8 m cable passage K and the 6 m crack; they cannot follow L-7 round the locked doors G and Q, which he opens for
+// them from the other side. The Löscher (Reaper class, 9 m) has the spine HG, its stub ST, the sentries' hall N1 by the
+// blast door E, the copy's room KO by I, and the bulkhead chamber SK if nobody holds the shutter X. spawn_reaper_1
+// starts the reach report's Reaper class at the copy's door.
+deck bug 480 300
+title Akt 2, 4c Bug, 5 Die Kopie, 6 Der Löscher: the bow, the backup copy and the flight (docs/STORY.md, Akt 2 im Detail, Abschnitte 4c, 5, 6)
+note Bow is WEST, stern is EAST, as on the hub (wrack). The way in (4): from the hub (EIN) north round the sealed spine,
+note through the hall of the sleeping sentries N1 and the sensor hall N2 to the navigation core NK (L-7 crawls V2 round
+note the locked door G). The copy (5): KO beside it, the shutter H falls behind the trio. The flight (6): out of KO by the
+note door S or the vent V, the cable cellar E0, the cable passage K under the spine's grates, the bulkhead chamber SK (the
+note Grunts hold the shutter X, L-7 crawls VE2 and opens Q), the rib chambers SP1, SP2 past the stub's grates, the crack,
+note and out by the hatch LK.
+
+// ---- Section 4: the way in, north of the spine -----------------------------------------------------------------------
+room EIN 428 128 468 172 h=12 s=4 | Einstieg hinter dem Bugschott (vom Wrack)
+door A hauptgang_ost blast locked 424 144 428 156         // the spine is sealed from here; the Löscher comes by it later
+door B einstieg_nord door closed 444 172 452 176
+room N0 440 176 456 236 h=10 s=4 | Seitengang Nord
+room N0b 384 224 440 236 h=10 s=4 | Seitengang Nord (Knick)
+marker spawn_l7 448 150 180 hero
+marker spawn_ike 458 140 180 hero
+marker spawn_bob 458 160 180 hero
+marker entry_hub 464 150 180 route
+// Back to the hub the way the trio came: the wreck's Bugschott.
+zone exit_hub_zone 462 142 468 158 trigger to=wrack at=bug
+light einstieg EIN emergency
+light seitengang N0 off
+light seitengang_b N0b off
+
+// The hall of the sleeping sentries: two gantry rows with Reaper-class machines in their clamps, switched off. The trio
+// crosses it from C to D: by the aisle between the rows, behind the north row, or along the south wall, whose grates
+// look onto the lit spine. L-7 can crawl V1 from the side corridor.
+room N1 268 164 380 268 h=20 s=4 | Wächterhalle (abgeschaltet)
+door C seitengang_waechter door closed 380 224 384 232
+door D waechter_sensor door closed 264 200 268 208
+door E waechter_hauptgang blast closed 320 160 332 164     // the sentries' way out to the spine, should they wake
+fill h 360 240 368 252            // north row: gantry posts, a clamp bay between each two
+fill h 336 240 344 252
+fill h 312 240 320 252
+fill h 288 240 296 252
+fill h 360 184 368 196            // south row
+fill h 336 184 344 196
+fill h 312 184 320 196
+fill h 288 184 296 196
+fill g 344 160 368 164
+fill g 280 160 308 164
+fill c 340 212 348 220
+fill c 304 216 312 224
+prop n1_1 crate_large 284 256 0 301
+prop n1_2 crate_large 280 256 0 302
+prop n1_3 crate_large 374 172 0 303
+marker clamp_n1 352 246 270 clamp sleeper
+marker clamp_n2 328 246 270 clamp sleeper
+marker clamp_n3 304 246 270 clamp sleeper
+marker clamp_s1 352 190 90 clamp sleeper
+marker clamp_s2 328 190 90 clamp empty      // one clamp hangs open and empty
+marker clamp_s3 304 190 90 clamp sleeper
+marker scare_sleeper 304 238 270 scare       // a head that turns after the trio has passed
+marker patrol_n1_1 374 258 180 patrol         // a round for one sentry that is not asleep, should the script want one: round the north row
+marker patrol_n1_2 276 258 270 patrol
+marker patrol_n1_3 276 230 0 patrol
+marker patrol_n1_4 366 234 90 patrol
+marker waechter_weg_1 326 172 270 hostile route   // the woken sentries' way during the hack: E, the spine, the door I
+marker waechter_weg_2 326 150 180 hostile route
+marker waechter_weg_3 160 146 180 hostile route
+marker hide_n1_o 374 190 180 hide            // behind the south row's end posts, and in the empty clamp
+marker hide_n1_w 278 190 0 hide
+marker hide_klammer 328 186 90 hide
+duct V1 380 197 440 200 s=4 | Kriechschacht (Seitengang - Wächterhalle)
+light waechter N1 off
+
+// The sensor hall: masts, two light barriers to slip round, shards that make noise.
+room N2 164 172 264 252 h=16 s=4 | Sensorhalle
+door F sensor_buggang door closed 160 208 164 216
+fill h 236 212 244 220
+fill h 236 236 244 244
+fill h 208 188 216 196
+fill h 208 224 216 232
+fill h 180 204 188 212
+fill h 180 236 188 244
+fill c 248 180 256 184
+fill c 168 180 176 184
+marker sensor_1 212 210 0 sensor
+marker sensor_2 184 224 0 sensor
+marker hide_n2 252 248 270 hide
+zone schranke_1 224 172 228 216 barrier
+zone schranke_2 196 208 200 252 barrier
+zone scherben_1 248 220 260 232 noise
+zone scherben_2 164 216 180 228 noise
+light sensorhalle N2 on
+
+// The bow corridor and the navigation core. Door G is locked: L-7 crawls V2 and opens it from the core's side.
+// The bow has dug itself into the sand (the hub's note): it has come in through the core room's outer wall.
+room G3 128 204 160 220 h=10 s=4 | Buggang
+door G buggang_navkern door locked 124 208 128 216
+duct V2a 145 220 148 243 s=4 | Kriechschacht (Buggang - Navigationskern)
+duct V2b 97 240 148 243 s=4
+duct V2c 97 228 100 243 s=4
+room NK 76 188 124 228 h=14 s=4 | Navigationskern
+fill c 104 200 108 204
+fill c 92 200 96 204
+marker pickup_navkern 100 208 270 pickup
+marker console_g 118 222 0 terminal hack
+zone sand_navkern 76 188 88 228 sand
+light buggang G3 emergency
+light navkern NK emergency
+
+// ---- Section 5: the copy ---------------------------------------------------------------------------------------------
+// The backup computer's room, built as the prologue's Rechnerkern: the core in the middle, the blast door I to the spine,
+// the Grunts' door S and the vent V in the south wall. The shutter H to the navigation core falls behind the trio.
+room KO 68 120 132 184 h=40 s=5 | Sicherungsrechner (die Kopie)
+door H navkern_kopie shutter open 96 184 104 188
+door I kopie_hauptgang blast closed 132 144 136 156
+door S kopie_kabelkeller door closed 104 116 112 120
+door V kopie_schacht vent closed 84 116 88 120
+prop kopie core 100 152 0 400
+prop ko_1 crate_large 126 130 90 304
+prop ko_2 crate_large 126 136 90 305
+prop ko_3 crate_large 126 164 90 306
+prop ko_4 crate_large 126 170 90 307
+prop ko_5 crate_large 76 178 0 308
+prop ko_6 crate_large 76 126 0 309
+fill c 76 132 84 136              // console banks: cover from the door I
+fill c 80 168 88 172
+marker hack_kopie 80 152 0 hack
+marker screen_kopie 100 176 270 screen             // the bar: 70-90 %
+marker console_ko_n 114 180 90 terminal
+marker barricade_I_1 129 146 180 barricade
+marker barricade_I_2 129 150 180 barricade
+marker barricade_I_3 129 154 180 barricade
+zone kopie_raum 68 120 132 184 trigger
+light kopie KO on
+
+// ---- Section 6: the Löscher and the flight, south of the spine ---------------------------------------------------------
+// The spine: 20 m wide, lit. The Löscher stands in the door I, then walks the spine beside the fleeing trio.
+room HG 136 140 424 160 h=20 s=6 | Hauptgang (Rückgrat)
+marker loescher_tuer 142 150 180 boss hostile
+marker spawn_reaper_1 152 150 180 reaper
+marker loescher_weg_1 196 150 0 hostile route
+marker loescher_weg_2 256 150 0 hostile route
+marker loescher_weg_3 302 150 270 hostile route
+marker loescher_weg_4 402 150 270 hostile route
+marker loescher_weg_5 402 112 270 hostile route
+zone loescher_auftritt 132 140 152 160 trigger
+light hauptgang HG on
+
+// Out of the copy's room: the cable cellar (Grunts by S) and the vent's duct VE1 (L-7), which meet in the cable passage.
+room E0 100 92 140 116 h=8 s=6 | Kabelkeller
+door W kabelkeller_kabelgang door closed 140 100 144 108
+fill c 104 96 112 100
+duct VE1a 85 81 88 116 s=6 | Kriechschacht (Kopie - Kabelgang)
+duct VE1b 85 81 152 84 s=6
+duct VE1c 149 81 152 96 s=6
+room Ks 144 96 152 128 h=8 s=6 | Kabelgang (Aufstieg)
+// The cable passage: 8 m wide under the spine's south wall, running east. Three grate windows the Löscher shoots
+// through, two niches in the far wall between them to wait in; under the third grate the passage is pinched to 6 m.
+room K 144 128 280 136 h=8 s=6 | Kabelgang
+fill g 168 136 184 140
+fill g 208 136 224 140
+fill g 248 136 264 140
+fill . 192 120 204 128
+fill . 232 120 244 128
+fill h 248 128 264 130
+zone nische_k1 192 120 204 128 hide
+zone nische_k2 232 120 244 128 hide
+marker flucht_1 148 112 90 route
+marker flucht_2 198 124 0 route hide
+marker flucht_3 238 124 0 route hide
+light kabelkeller E0 emergency
+light kabelgang_s Ks emergency
+light kabelgang K emergency
+
+// The bulkhead chamber: the Grunts' way ends at the locked door Q. The shutter X (12 m) is the Löscher's way in from the
+// spine: the Grunts hold it shut while L-7 crawls VE2 to the switch niche and opens Q from the other side.
+room SK 284 112 316 136 h=10 s=6 | Schottkammer
+fill . 280 128 284 136
+door X hauptgang_schott shutter open 296 136 308 140
+door Q schott_schaltnische door locked 316 120 320 128
+fill c 284 112 292 116
+marker hold_x_ike 306 130 90 hold
+marker hold_x_bob 298 130 90 hold
+duct VE2a 297 97 300 112 s=6 | Kriechschacht (Schottkammer - Schaltnische)
+duct VE2b 297 97 344 100 s=6
+duct VE2c 341 97 344 112 s=6
+room SN 320 112 356 136 h=10 s=6 | Schaltnische
+fill g 332 136 348 140            // a grate onto the spine: the Löscher watches L-7 at the console
+door P schaltnische_spant door closed 356 116 360 124
+marker console_q 326 132 180 terminal hack
+light schottkammer SK emergency
+light schaltnische SN emergency
+
+// The rib chambers and the spine's stub: the Löscher gets into the stub (12 m) and shoots through its grates into both
+// chambers; the doors are 8 m. Then the crack (6 m) in the buckled frame, and the hatch back to the hub.
+room ST 396 100 408 140 h=16 s=6 | Stichgang (Sackgasse)
+room SP1 360 100 392 132 h=8 s=6 | Spantenkammer 1
+room SP2 364 60 404 96 h=8 s=6 | Spantenkammer 2
+door R spant_1_2 door closed 376 96 384 100
+fill g 392 108 396 124
+fill g 396 96 408 100
+fill c 364 124 372 128
+fill c 368 64 376 72
+fill . 404 72 412 78              // the crack: 6 m, the Grunts scrape through
+fill . 412 64 420 80              // the pocket before the hatch
+room LK 424 52 456 96 h=10 s=6 | Notluke (zurück zum Wrack)
+door Z notluke shutter open 420 68 424 76                 // falls shut behind the trio
+marker flucht_4 370 116 0 route
+marker flucht_5 384 80 0 route
+marker exit_luke 448 74 0 route
+zone exit_zone 424 52 456 96 trigger to=wrack at=bug
+light stichgang ST on
+light spant_1 SP1 off
+light spant_2 SP2 off
+light notluke LK emergency

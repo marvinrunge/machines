@@ -15,6 +15,9 @@ public enum StoryEnding
 
     /// <summary>The trio got away: the chapter is won.</summary>
     Escaped,
+
+    /// <summary>The trio left the deck by one of its exits (<see cref="StoryRun.Exit"/>): the story goes on on another deck.</summary>
+    Left,
 }
 
 /// <summary>
@@ -55,6 +58,9 @@ public sealed class StoryRun(StoryOptions options)
     public StoryEnding? Ending { get; set; }
 
     public bool Over => Ending is not null;
+
+    /// <summary>The exit the trio left the deck by (<see cref="StoryEnding.Left"/>): where it leads; null until then.</summary>
+    public StoryExit? Exit { get; set; }
 
     /// <summary>The chapter's hacks: what can be hacked, the boards under way, what is done (<see cref="HackDesk"/>).</summary>
     public HackDesk Hacks { get; } = new();
@@ -133,6 +139,14 @@ public sealed class StoryRun(StoryOptions options)
             hash.Mix(Harm.Fingerprint());
         foreach (var part in Salvage)
             hash.Mix(part);
+        // Only for a run that came in by an exit or left by one, so every other keeps its checksum.
+        if (Options.Entry.Length > 0)
+            hash.Mix(Options.Entry);
+        if (Exit is { } exit)
+        {
+            hash.Mix(exit.Chapter);
+            hash.Mix(exit.Entry);
+        }
         return hash.Value;
     }
 }

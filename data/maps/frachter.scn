@@ -1,0 +1,59 @@
+// The story's frachter: written by tools/deck/deck.mjs from data/planets/frachter/frachter.deck; edit the deck, not this.
+// RED is the trio (the story's heroes), BLUE the ship. No machines: the story's director sets everything down.
+// Doors closed at the start and the props that move or break are artefacts (ids: doors 1000 + 10 a door in DOORS order,
+// the second leaf one more, so they never meet a prop; props as the deck gives them, all below 1000).
+RACES_DEFAULT
+	RED PC
+	BLUE AI
+ENDRACES_DEFAULT
+
+ARTEFACTS
+MODELS models/planet/frachter/frachter.arf
+ACTIVE crate_large COST 0 HP 150 ARMOUR 5 IDS 0 HEIGHT 2.2 BOUNDARY 1.5 -1 1.5 1 -1.5 1 -1.5 -1
+AT 60 48 0 0 ID 301	// prop lager_1
+AT 60 56 0 0 ID 302	// prop lager_2
+AT 76 92 0 90 ID 303	// prop lager_3
+ACTIVE crate_small COST 0 HP 60 ARMOUR 2 IDS 0 HEIGHT 1.5 BOUNDARY 0.75 -0.75 0.75 0.75 -0.75 0.75 -0.75 -0.75
+AT 84 48 0 0 ID 304	// prop lager_4
+AT 92 92 0 0 ID 305	// prop lager_5
+ACTIVE core COST 0 HP 2000 ARMOUR 10 IDS 0 HEIGHT 28 BOUNDARY 8 3.314 3.314 8 -3.314 8 -8 3.314 -8 -3.314 -3.314 -8 3.314 -8 8 -3.314
+AT 316 118 0 0 ID 310	// prop reaktorkern
+ACTIVE container COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 4 BOUNDARY 6 -4 6 4 -6 4 -6 -4
+AT 300 154 0 0 ID 311	// prop fracht_1
+AT 346 72 0 90 ID 312	// prop fracht_2
+ACTIVE door_leaf_4 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 8 BOUNDARY 2 -1 2 1 -2 1 -2 -1
+AT 58 106 0 0 ID 1000	// door I gang_lager (closed)
+AT 62 106 0 0 ID 1001	// door I gang_lager (closed)
+AT 66 130 0 0 ID 1010	// door B gang_bunker (closed)
+AT 70 130 0 0 ID 1011	// door B gang_bunker (closed)
+AT 158 130 0 0 ID 1020	// door C bunker_verteiler (locked)
+AT 162 130 0 0 ID 1021	// door C bunker_verteiler (locked)
+AT 174 106 0 0 ID 1030	// door D verteiler_schmelze (closed)
+AT 178 106 0 0 ID 1031	// door D verteiler_schmelze (closed)
+AT 234 66 0 90 ID 1040	// door H schmelze_werkstatt (closed)
+AT 234 70 0 90 ID 1041	// door H schmelze_werkstatt (closed)
+AT 250 106 0 0 ID 1050	// door E werkstatt_gang (closed)
+AT 254 106 0 0 ID 1051	// door E werkstatt_gang (closed)
+AT 254 130 0 0 ID 1060	// door G leitstand_gang (locked)
+AT 258 130 0 0 ID 1061	// door G leitstand_gang (locked)
+AT 374 162 0 90 ID 1090	// door S heckschleuse (locked)
+AT 374 166 0 90 ID 1091	// door S heckschleuse (locked)
+ACTIVE door_leaf_6 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 14 BOUNDARY 3 -1 3 1 -3 1 -3 -1
+AT 274 115 0 90 ID 1070	// door F gang_laderaum (locked)
+AT 274 121 0 90 ID 1071	// door F gang_laderaum (locked)
+ACTIVE gate_leaf_14 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 16 BOUNDARY 7 -1 7 1 -7 1 -7 -1
+AT 374 111 0 90 ID 1080	// door T hecktor (locked)
+AT 374 125 0 90 ID 1081	// door T hecktor (locked)
+ENDARTEFACTS
+
+RACE RED none
+CAMERA_POS 28 118 1.5 90 0 0 GROUND
+NBMU 0
+NORE 0
+ENDRACE
+
+RACE BLUE none
+CAMERA_POS 210 120 100 -90 55 0 ZENITH
+NBMU 0
+NORE 0
+ENDRACE

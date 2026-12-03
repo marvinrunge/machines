@@ -51,6 +51,31 @@ public partial class Game
             GD.Print($"scene: the chapter ends with its film{(online ? ", the room left" : "")}");
     }
 
+    /// <summary>
+    /// The trio left the deck by one of its exits (<see cref="StoryEnding.Left"/>, <see cref="StoryExits"/>): the story goes
+    /// on on the deck the exit leads to, behind the loading screen, the trio at the way in there. Played alone only (the
+    /// decks after the prologue are not online yet), and the player's progress is left as it is: so far only the chapters
+    /// without a script have open exits, and walking those is not playing the story.
+    /// </summary>
+    private void FollowStoryExit()
+    {
+        if (_storyEnding || Watching || Online || World.Story is not { Ending: StoryEnding.Left, Exit: { } exit } story)
+            return;
+        // Not while this match is still coming up behind its own loading screen, which would swallow the next one.
+        if (Hidden || LoadingScreen.Busy)
+            return;
+        _storyEnding = true;
+        if (!System.IO.File.Exists(System.IO.Path.Combine(Paths.Data.PlanetsFolder, exit.Chapter, exit.Chapter + ".deck")))
+        {
+            GD.PushWarning($"story: the exit leads to {exit.Chapter}, which has no deck");
+            return;
+        }
+        var next = StoryExits.Next(story.Options, exit);
+        GD.Print($"story: on to {next.Chapter}{(next.Entry.Length > 0 ? $" by {next.Entry}" : "")}");
+        MatchRequest.Current = MatchRequest.ForStory(next);
+        LoadingScreen.Show(GetTree(), StoryProgress.Heading(next.Chapter), Lang.T("STORY"));
+    }
+
     /// <summary>The view goes black and stays so: the bay's part of the chapter's film ended in black, and the outside comes up from it.</summary>
     private void HoldStoryBlack()
     {

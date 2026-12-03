@@ -1,0 +1,172 @@
+// Akt 5, the long way round into the Refugium (docs/STORY.md, "Die Suche im Detail": the steel door whose electronics
+// have melted; "Ohne ihn geht es über einen langen Umweg durch die Eishöhlen (ein zusätzlicher Dungeon)"). For those who
+// come without the Goliath. STORY.md says no more than that, so everything in here is a first draft.
+//   node tools/deck/build.mjs tools/deck/plans/eishoehlen.plan && node tools/deck/deck.mjs data/planets/eishoehlen/eishoehlen.deck
+//
+// Caves, so nothing is in line: every cavern is a main room with lobes (fill .), bites (fill #) and ice pillars (h), all on
+// the 4 m grid. The way runs in an arc from the south-west (the ice breach behind the antechamber's north store, the
+// refugium's exit_eishoehlen) over the north to the south-east (the builders' burst coolant tunnel, which ends in the
+// refugium's pump room: from_eishoehlen).
+// Cells used for what the legend has no cell for:
+//   g  open water in the lake and the chasm: nothing walks there, sight and shots pass. The greybox draws it as a 4 m
+//      block until the game has a pit; the picture shows it blue.
+//   =  the builders' survey catwalk over the chasm.
+// Who fits where: the Grunts' ways are 8 m and more; L-7 alone crawls the squeezes (ducts, 3 m): V1/V2 round the ice plug A
+// by the crystal chamber, V3 from the quiet chamber round the chasm to the catwalk's far end.
+deck eishoehlen 480 360
+title Akt 5 "Eishöhlen", the long way round the Refugium's steel door (docs/STORY.md, "Die Suche im Detail")
+note The way: the ice breach and the first gallery (1), the blue hall, where the Grunts' way is shut by an ice plug (A) that
+note L-7 gets behind through two squeezes and the crystal chamber (2), the frozen lake: open water to walk round, thin ice
+note in the middle that carries only L-7 (3), the chasm: the builders' catwalk with its span drawn in (B); L-7 crawls from
+note the quiet chamber to the far side and runs it out (4), then the cold ground and the builders' burst coolant tunnel (5).
+
+// ---- Section 1: the ice breach (the trio comes out of the antechamber's north store) and the first gallery, which
+// winds east and north. A side pocket half way.
+room C1 20 28 68 72 h=10 s=1 | Eisbruch (hinter dem Gerätelager der Vorhalle)
+fill . 12 40 20 60
+fill . 28 20 52 28
+fill . 68 36 80 64
+fill . 28 72 60 80
+fill # 20 28 28 32
+fill # 60 28 68 36
+fill # 20 64 24 72
+fill # 60 68 68 72
+fill h 40 52 48 60
+marker from_refugium 40 24 90 route entry
+marker spawn_l7 40 40 0 hero
+marker spawn_ike 32 34 0 hero
+marker spawn_bob 50 34 0 hero
+room P1 80 44 116 56 h=6 s=1 | Erster Gang
+fill . 108 52 124 72
+fill . 116 68 132 92
+fill . 132 76 144 88
+room P2 104 88 124 104 h=6 s=1 | Erster Gang, Windung
+fill . 92 100 112 124
+fill . 96 120 108 136
+marker pickup_gang 140 82 180 pickup
+light eisbruch C1 off
+light erster_gang P1 off
+light erster_gang_windung P2 off
+
+// ---- Section 2: the blue hall. East, the Grunts' way (the narrows, 8 m) ends at an ice plug, A: too thick from this
+// side. L-7 crawls the first squeeze from the hall's north tip into the crystal chamber and the second on into the lake
+// cavern, behind the plug, where it is thin (the script decides how it opens: melted with the flamethrower, or blown).
+room C2 36 140 108 204 h=14 s=2 | Blaue Halle
+fill . 24 152 120 192
+fill . 48 132 100 212
+fill . 60 212 92 224
+fill . 88 128 112 144
+fill . 16 164 24 184
+fill h 56 160 64 172
+fill h 80 176 92 184
+fill h 72 148 80 156
+fill c 40 188 48 196
+marker pickup_blaue_halle 20 174 180 pickup
+room E1 120 164 140 172 h=6 s=2 | Die Enge
+fill . 132 164 140 188
+fill . 132 180 156 188
+fill . 148 180 156 208
+fill . 148 200 172 208
+door A eispfropf gate locked 172 200 176 208
+fill . 176 200 180 208
+duct V1a 72 224 75 272 s=2 | Erste Engstelle (nur L-7)
+duct V1b 72 269 124 272 s=2
+room KK 124 260 160 292 h=5 s=2 nogrunt | Kristallkammer
+fill # 124 260 132 268
+fill # 152 284 160 292
+marker pickup_kristall 136 284 90 pickup
+duct V2a 160 276 192 279 s=2 | Zweite Engstelle (hinter den Eispfropf)
+duct V2b 189 272 192 279 s=2
+marker eispfropf_duenn 184 204 180 switch
+zone t_eispfropf 148 200 172 208 trigger
+light blaue_halle C2 emergency
+light enge E1 off
+light kristallkammer KK emergency
+
+// ---- Section 3: the frozen lake, the caves' great hall. Open water (g) breaks the ice: everyone walks round it, and can
+// see and shoot across. The zone duennes_eis lies between the holes: it carries L-7 and no Grunt (for the script; the
+// cells are floor). Ice blocks along the shores for cover; the fleet's scouts may wait on the north shore.
+room C3 196 180 300 276 h=24 s=3 | Der gefrorene See
+fill . 180 196 316 260
+fill . 212 164 284 292
+fill . 228 152 268 304
+fill . 284 268 312 296
+fill . 184 256 204 272
+fill g 224 208 248 220
+fill g 236 220 256 228
+fill g 256 236 280 252
+fill g 248 252 264 260
+fill g 208 236 224 248
+fill g 268 204 284 216
+fill c 196 212 204 220
+fill c 292 224 300 236
+fill c 224 272 236 280
+fill c 260 280 272 288
+fill c 240 164 252 172
+fill h 204 184 212 192
+fill h 288 188 296 196
+zone duennes_eis 224 220 264 252 thin_ice
+marker wrack_vermesser 244 232 315 wreck
+marker seeufer_nord_1 240 298 270 hostile
+marker seeufer_nord_2 216 284 270 hostile
+marker seeufer_ost 306 244 180 hostile
+marker deckung_see 192 216 0 hide
+light see C3 emergency
+
+// ---- Section 4: the high gallery north round to the chasm. The chasm cuts its cavern from wall to wall (g); the builders'
+// survey catwalk crosses it, its span (B) drawn in, the console on the far side. So the Grunts wait at the west edge, and
+// L-7 goes back to the lake's south tip, down into the quiet chamber and through the long squeeze V3 into the cold ground,
+// from where the far side is open. The quiet chamber: an old survey machine of the builders in the ice, a place to rest.
+fill . 304 288 324 308
+room P3 316 300 348 316 h=8 s=4 | Hoher Gang
+fill . 340 292 360 312
+room C4 352 164 432 276 h=30 s=4 | Die Spalte
+fill . 344 180 440 260
+fill . 360 152 424 288
+fill . 344 268 368 296
+fill g 388 256 408 288
+fill g 384 224 404 256
+fill g 392 192 412 224
+fill g 388 152 408 192
+fill = 376 236 412 244
+door B stegsegment gate locked 392 236 396 244
+fill c 364 248 372 256
+fill c 368 216 376 224
+fill c 420 248 428 256
+fill h 352 196 360 204
+marker console_steg 426 220 180 terminal hack
+marker warten_spalte 368 240 0 route
+zone t_spalte 352 224 376 256 trigger
+fill . 236 136 252 156
+fill . 244 120 264 140
+fill . 252 104 268 124
+room C6 208 56 300 104 h=12 s=4 | Stille Kammer
+fill . 196 64 312 92
+fill . 224 44 284 112
+fill . 248 104 272 116
+fill h 236 68 248 80
+fill c 272 56 280 64
+marker wrack_stille_kammer 242 86 90 wreck terminal
+marker rast_stille_kammer 284 80 180 safe repair
+duct V3a 312 76 340 79 s=4 | Lange Engstelle (um die Spalte herum)
+duct V3b 337 76 340 92 s=4
+duct V3c 337 89 372 92 s=4
+light hoher_gang P3 off
+light spalte C4 off
+light stille_kammer C6 emergency
+
+// ---- Section 5: the cold ground under the chasm's east side and the builders' coolant tunnel, burst by the ice: the
+// one straight piece of the map. It ends in the Refugium's pump room, behind the steel door.
+fill . 412 132 428 156
+fill . 400 112 420 136
+room C5 380 68 440 112 h=10 s=5 | Kalter Grund
+fill . 372 80 452 100
+fill . 392 60 428 120
+fill h 408 84 416 92
+fill . 424 44 440 68
+room KS 404 28 468 44 h=8 s=5 | Kältestollen der Erbauer (geborsten, zur Pumpenkammer)
+fill c 408 28 416 32
+marker exit_refugium 460 36 0 route exit
+zone t_rueckweg 448 28 468 44 trigger exit
+light kalter_grund C5 off
+light kaeltestollen KS emergency

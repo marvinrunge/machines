@@ -1,0 +1,32 @@
+Reachability on fabrik.deck (tools/deck/deck.mjs). Rooms are the ZONES tagged room; 4-connected cells.
+
+## Doors as they start (only DOORS marked open)
+- Locator (A, crawls) from spawn_l7: reaches PL
+    not: G1 LA PW GE RB MH V1 LS AU
+- Grunt (A, wheels) from spawn_ike: reaches PL
+    not: G1 LA PW GE RB MH V1 LS AU
+- Reaper/Commander (B) from spawn_reaper_1: reaches nothing
+    not: PL G1 LA PW GE RB MH V1 LS AU
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: PL G1 LA PW GE RB MH V1 LS AU
+
+## Every door open
+- Locator (A, crawls) from spawn_l7: reaches PL G1 LA PW GE RB MH V1 LS AU
+    not: -
+- Grunt (A, wheels) from spawn_ike: reaches PL G1 LA PW GE RB MH LS AU
+    not: V1
+- Reaper/Commander (B) from spawn_reaper_1: reaches nothing
+    not: PL G1 LA PW GE RB MH V1 LS AU
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: PL G1 LA PW GE RB MH V1 LS AU
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, doors as they start
+- reaches PL
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, every door open
+- reaches PL G1 LA PW GE RB MH LS AU
+
+## Checks (every door open, unless they say otherwise)
+PASS the Locator reaches every room
+PASS Grunts reach no duct
+PASS Grunts reach every room but the ducts and the rooms tagged nogrunt

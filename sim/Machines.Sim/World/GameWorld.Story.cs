@@ -30,13 +30,15 @@ public sealed partial class GameWorld
         Wired = new WiredRun(new WiredOptions()) { Phase = WiredPhase.Story, Enemy = options.Ship };
         var run = Story = new StoryRun(options);
         var seats = StorySeats.Of(Players, options.Race);
+        // At the chapter's spawns, or where the way in from the deck it left comes out (StoryOptions.Entry).
+        var starts = StorySeats.StartsOn(deck, options.Entry);
         for (var i = 0; i < seats.Count; i++)
         {
             var player = seats[i];
             var state = WiredState.ForStory(options.Race, StorySeats.Chassis[i], player);
             Wired.Heroes[player] = state;
             run.Seats.Add(player);
-            var marker = deck.Marker(StorySeats.Spawns[i]);
+            var marker = starts[i];
             var hero = AddHero(options.Race, marker.Position, HeroBuild.Resolve(Data, state.Loadout), player);
             hero.Facing = marker.Angle * MathF.PI / 180;
             state.Hero = hero.Id;
@@ -65,6 +67,22 @@ public sealed partial class GameWorld
         Timed("  story director", () => run.Director.Update(this, run));
         // Last, so the sprint the director freed this tick and the heat of this tick's moves count from the next.
         Timed("  story drives", UpdateDrives);
+        LeaveByExit(run);
+    }
+
+    /// <summary>
+    /// The deck's exits (<see cref="StoryExits"/>), while they are open (<see cref="StoryMarks.ExitsOpen"/>): the Locator
+    /// standing in one ends the chapter there (<see cref="StoryEnding.Left"/>), and the run tells where the exit leads. The
+    /// Grunts come along wherever they stand.
+    /// </summary>
+    private void LeaveByExit(StoryRun run)
+    {
+        if (run.Over || !run.Flags.Contains(StoryMarks.ExitsOpen) || Planet.Deck is not { } deck || HeroOf(run.Locator) is not { } locator)
+            return;
+        if (StoryExits.At(deck, locator.Position) is not { } exit)
+            return;
+        run.Exit = exit;
+        run.Ending = StoryEnding.Left;
     }
 
     /// <summary>
@@ -90,8 +108,8 @@ public sealed partial class GameWorld
         if (Story is not { Over: true } run || Wired is not { Phase: not WiredPhase.Ended } heroes)
             return;
         heroes.Phase = WiredPhase.Ended;
-        // Got away: the trio's race wins the chapter.
-        if (run.Ending == StoryEnding.Escaped)
+        // Got away, or on to the next deck: the trio's race wins the chapter.
+        if (run.Ending is StoryEnding.Escaped or StoryEnding.Left)
         {
             Winner = run.Options.Race;
             return;

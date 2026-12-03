@@ -1,0 +1,32 @@
+Reachability on relais.deck (tools/deck/deck.mjs). Rooms are the ZONES tagged room; 4-connected cells.
+
+## Doors as they start (only DOORS marked open)
+- Locator (A, crawls) from spawn_l7: reaches SW HW WN1 WN2 AH EN V1 V3 V5 V5a V5s V6 V6a
+    not: WS1 WS2 RW RN RS RE HK AV AT FV FS LB HE SO ES V2 V4
+- Grunt (A, wheels) from spawn_ike: reaches SW HW
+    not: WN1 WN2 WS1 WS2 RW RN RS RE HK AV AH AT FV FS LB HE SO EN ES V1 V2 V3 V4 V5 V5a V5s V6 V6a
+- Reaper/Commander (B) from spawn_reaper_1: reaches SO
+    not: SW HW WN1 WN2 WS1 WS2 RW RN RS RE HK AV AH AT FV FS LB HE EN ES V1 V2 V3 V4 V5 V5a V5s V6 V6a
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: SW HW WN1 WN2 WS1 WS2 RW RN RS RE HK AV AH AT FV FS LB HE SO EN ES V1 V2 V3 V4 V5 V5a V5s V6 V6a
+
+## Every door open
+- Locator (A, crawls) from spawn_l7: reaches SW HW WN1 WN2 WS1 WS2 RW RN RS RE HK AV AH AT FV FS LB HE SO EN ES V1 V2 V3 V4 V5 V5a V5s V6 V6a
+    not: -
+- Grunt (A, wheels) from spawn_ike: reaches SW HW WN1 WN2 WS1 WS2 RW RN RS RE HK AV AH AT FV FS LB HE SO EN ES
+    not: V1 V2 V3 V4 V5 V5a V5s V6 V6a
+- Reaper/Commander (B) from spawn_reaper_1: reaches SW HW RW RN RS RE HE SO
+    not: WN1 WN2 WS1 WS2 HK AV AH AT FV FS LB EN ES V1 V2 V3 V4 V5 V5a V5s V6 V6a
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: SW HW WN1 WN2 WS1 WS2 RW RN RS RE HK AV AH AT FV FS LB HE SO EN ES V1 V2 V3 V4 V5 V5a V5s V6 V6a
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, doors as they start
+- reaches SW HW
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, every door open
+- reaches SW HW WN1 WN2 WS1 WS2 RW RN RS RE HK AV AH AT FV FS LB HE SO EN ES
+
+## Checks (every door open, unless they say otherwise)
+PASS the Locator reaches every room
+PASS Grunts reach no duct
+PASS Grunts reach every room but the ducts and the rooms tagged nogrunt

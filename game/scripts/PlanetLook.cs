@@ -410,13 +410,10 @@ public partial class PlanetLook : Node
     /// </summary>
     public static float Gloom { get; set; } = 1;
 
-    // Indoors: the ambient light, the dark the far end of a corridor fades into (metres), occlusion and bounced light about
-    // the size of a machine, and the haze.
-    private static readonly Color InteriorAmbient = new(0.04f, 0.042f, 0.05f);
-    private const float InteriorFogBegin = 25, InteriorFogEnd = 140;
+    // Indoors: occlusion and bounced light about the size of a machine, and how far the haze is worked out. The ambient
+    // light, the dark the far end of a corridor fades into and the haze itself are the deck's (DeckLook).
     private const float InteriorOcclusion = 1.5f, InteriorBounce = 2.5f;
-    private static readonly Color InteriorHaze = new(0.55f, 0.56f, 0.6f);
-    private const float InteriorHazeDensity = 0.012f, InteriorHazeLength = 60;
+    private const float InteriorHazeLength = 60;
 
     /// <summary>The look indoors (<see cref="Interior"/>), over what the planet's own light set.</summary>
     private void Indoors()
@@ -445,8 +442,8 @@ public partial class PlanetLook : Node
         _environment.VolumetricFogDetailSpread = 2;
         _environment.VolumetricFogSkyAffect = 0;
         _environment.VolumetricFogTemporalReprojectionEnabled = true;
-        _environment.VolumetricFogAlbedo = InteriorHaze;
-        _environment.VolumetricFogDensity = InteriorHazeDensity;
+        _environment.VolumetricFogAlbedo = DeckLook.Colour(DeckLook.Current.Haze);
+        _environment.VolumetricFogDensity = DeckLook.Current.HazeDensity;
         // Dark rooms are most of the picture: the remake's contrast would take them to black (see Update).
         _environment.AdjustmentContrast = 1;
     }
@@ -459,17 +456,19 @@ public partial class PlanetLook : Node
             quad.Visible = false;
         if (!NightVision)
         {
-            _environment.AmbientLightColor = InteriorAmbient;
-            _environment.AmbientLightEnergy = Gloom;
+            _environment.AmbientLightColor = DeckLook.Colour(DeckLook.Current.Ambient);
+            _environment.AmbientLightEnergy = Gloom * DeckLook.Current.AmbientEnergy;
         }
-        _environment.FogLightColor = NightVision ? _nvgFog * 0.25f : Colors.Black;
+        _environment.FogLightColor = NightVision ? _nvgFog * 0.25f : DeckLook.Colour(DeckLook.Current.Dark);
         _environment.FogDensity = 1;
-        _environment.FogDepthBegin = NightVision ? InteriorFogBegin * 2 : InteriorFogBegin;
-        _environment.FogDepthEnd = NightVision ? InteriorFogEnd * 2 : InteriorFogEnd;
+        _environment.FogDepthBegin = NightVision ? DeckLook.Current.FogBegin * 2 : DeckLook.Current.FogBegin;
+        _environment.FogDepthEnd = NightVision ? DeckLook.Current.FogEnd * 2 : DeckLook.Current.FogEnd;
         if (_environment.VolumetricFogEnabled)
         {
-            _environment.VolumetricFogDensity = InteriorHazeDensity;
-            _environment.VolumetricFogAlbedo = NightVision ? _nvgFog : InteriorHaze;
+            _environment.VolumetricFogDensity = DeckLook.Current.HazeDensity;
+            _environment.VolumetricFogAlbedo = NightVision ? _nvgFog : DeckLook.Colour(DeckLook.Current.Haze);
+            _environment.VolumetricFogEmission = DeckLook.Colour(DeckLook.Current.Glow);
+            _environment.VolumetricFogEmissionEnergy = NightVision ? 0 : DeckLook.Current.GlowEnergy;
             _environment.VolumetricFogSkyAffect = 0;
         }
         if (_softShadows)

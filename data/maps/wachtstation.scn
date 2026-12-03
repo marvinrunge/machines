@@ -1,0 +1,56 @@
+// The story's wachtstation: written by tools/deck/deck.mjs from data/planets/wachtstation/wachtstation.deck; edit the deck, not this.
+// RED is the trio (the story's heroes), BLUE the ship. No machines: the story's director sets everything down.
+// Doors closed at the start and the props that move or break are artefacts (ids: doors 1000 + 10 a door in DOORS order,
+// the second leaf one more, so they never meet a prop; props as the deck gives them, all below 1000).
+RACES_DEFAULT
+	RED PC
+	BLUE AI
+ENDRACES_DEFAULT
+
+ARTEFACTS
+MODELS models/planet/wachtstation/wachtstation.arf
+ACTIVE crate_large COST 0 HP 150 ARMOUR 5 IDS 0 HEIGHT 2.2 BOUNDARY 1.5 -1 1.5 1 -1.5 1 -1.5 -1
+AT 116 16 0 0 ID 301	// prop dock_1
+AT 116 24 0 0 ID 302	// prop dock_2
+AT 220 104 0 0 ID 304	// prop depot_1
+AT 220 112 0 0 ID 305	// prop depot_2
+ACTIVE crate_small COST 0 HP 60 ARMOUR 2 IDS 0 HEIGHT 1.5 BOUNDARY 0.75 -0.75 0.75 0.75 -0.75 0.75 -0.75 -0.75
+AT 186 40 0 0 ID 303	// prop dock_3
+AT 236 136 0 0 ID 306	// prop depot_3
+ACTIVE door_leaf_8 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 16 BOUNDARY 4 -1 4 1 -4 1 -4 -1
+AT 148 50 0 0 ID 1000	// door A dock_schleuse (closed)
+AT 156 50 0 0 ID 1001	// door A dock_schleuse (closed)
+AT 148 74 0 0 ID 1010	// door B schleuse_ring (closed)
+AT 156 74 0 0 ID 1011	// door B schleuse_ring (closed)
+AT 82 80 0 90 ID 1020	// door C schott_west (locked)
+AT 82 88 0 90 ID 1021	// door C schott_west (locked)
+AT 222 80 0 90 ID 1030	// door D schott_ost (locked)
+AT 222 88 0 90 ID 1031	// door D schott_ost (locked)
+AT 148 242 0 0 ID 1080	// door G ring_vorraum (closed)
+AT 156 242 0 0 ID 1081	// door G ring_vorraum (closed)
+AT 148 210 0 0 ID 1090	// door I herztor (locked)
+AT 156 210 0 0 ID 1091	// door I herztor (locked)
+ACTIVE door_leaf_4 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 8 BOUNDARY 2 -1 2 1 -2 1 -2 -1
+AT 246 106 0 90 ID 1040	// door L ring_depot (closed)
+AT 246 110 0 90 ID 1041	// door L ring_depot (closed)
+AT 58 118 0 90 ID 1050	// door E ring_speicher_sued (closed)
+AT 58 122 0 90 ID 1051	// door E ring_speicher_sued (closed)
+AT 58 210 0 90 ID 1060	// door F ring_speicher_nord (closed)
+AT 58 214 0 90 ID 1061	// door F ring_speicher_nord (closed)
+AT 246 198 0 90 ID 1070	// door H steuerung_ring (locked)
+AT 246 202 0 90 ID 1071	// door H steuerung_ring (locked)
+AT 150 134 0 0 ID 1100	// door K herz_karte (closed)
+AT 154 134 0 0 ID 1101	// door K herz_karte (closed)
+ENDARTEFACTS
+
+RACE RED none
+CAMERA_POS 152 22 1.5 90 0 0 GROUND
+NBMU 0
+NORE 0
+ENDRACE
+
+RACE BLUE none
+CAMERA_POS 150 135 100 -90 55 0 ZENITH
+NBMU 0
+NORE 0
+ENDRACE

@@ -333,6 +333,37 @@ tells the Grunts to wait on deck A's lane once, so one goes down and is put toge
 light with its lamp on until it is lost, then says how far he is after the restart; without it the driver fails the run
 when he is sure of L-7 (see `StoryDriver.Stealth.cs`).
 
+The interiors of the acts after the prologue are decks too (`data/planets/<chapter>/<chapter>.deck`; docs/MAPS.md lists
+them): greyboxes without a script yet. `node tools/deck/build.mjs tools/deck/plans/<chapter>.plan` builds a deck from its
+room plan (one line a room, door, marker; the plan language is at the top of `build.mjs`), and
+`node tools/deck/deck.mjs data/planets/<chapter>/<chapter>.deck` writes its greybox, scenario, picture and reach report as
+for the prologue. `MACHINES_STORY=<chapter>` starts one to walk it: the trio at its spawns, and every door open, since a
+chapter without a script has nobody to open them (`StoryScripts.SetUp`). With it,
+`MACHINES_DECK_MAP=<file.png>,x0,y0,x1,y1[,pixels per metre[,cut]]` saves the game's own view straight down on that part
+of the deck and quits (`Game.DeckMap.cs`); in an unattended run add `MACHINES_SCREENSHOT=<file>` with
+`MACHINES_SCREENSHOT_AFTER=40`, which takes the loading screen's key press. `GreyboxDeckTests` loads every such deck as
+a chapter.
+
+Decks hang together by their exits (`StoryExits`): a zone tagged `to=<chapter>` leads there, with `at=<entry>` to the
+markers `arrive_<entry>_l7`, `_ike` and `_bob` instead of that deck's spawns. While the run's mark `exits_open` is set (a
+chapter without a script has it from its start), the Locator stepping into one ends the chapter as
+`StoryEnding.Left` with `StoryRun.Exit`, and the game starts the next behind the loading screen (`Game.FollowStoryExit`;
+alone only, and the player's progress is not touched). `MACHINES_STORY=<chapter>,at=<entry>` starts at a way in;
+`MACHINES_SCREENSHOT_STORY=x,y` on an exit walks the change in an unattended run (it does not move the trio on the deck
+come into). So far act 2's decks are joined (docs/MAPS.md has the table). Each deck has its own light in
+`data/planets/<chapter>/<chapter>.look` (`DeckLook.cs` has the format: ambient, haze and its glow, fog, the far dark,
+lamp and emergency colours); it is the view's alone, and a deck without the file has the prologue ship's.
+
+The story's maps outdoors are scenarios on planets of the original (`data/maps/story.txt` lists them: scenario, planet,
+title; so far the six planets of act 4). `MACHINES_MISSION=<scenario>[,<planet>]` plays one as a mission: its races as its
+RACES_DEFAULT has them, its own script deciding it (`MatchRequest.ForMission`; nothing goes into the campaign's progress).
+Each is built from a plan: `node tools/maps/build.mjs tools/maps/plans/<map>.plan` writes `data/maps/<map>.scn`, the other
+sides' AI scripts (`data/maps/<map>-<race>.spl`; `GameData.LoadAiScript` looks there before the original's) and the map
+from above (`docs/story/maps/<map>.png`). It reads the ground from the game copy (`classic/planets`), so it runs only
+where that is. Change the plan and build again, not the scenario. `node tools/maps/ground.mjs <planet> <out.png>
+[scenario]` draws a planet's ground to plan on. StoryMapTests loads every map, checks that its places are reached and
+that its script decides it as its plan says. The story itself (hero, sight, companions) runs on decks only so far.
+
 | Control | Does |
 | --- | --- |
 | Left click / drag | Select (Ctrl or Shift adds; Ctrl and a click takes one out); with a command in hand, its target |

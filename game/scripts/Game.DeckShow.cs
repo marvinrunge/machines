@@ -259,7 +259,8 @@ public partial class Game
             weapon.Visible = !story.Flags.Contains(StoryMarks.Done(marker));
         // The dark start (sections 1 and 2, the bays and the dark maintenance decks): the ambient lower and the emergency
         // lamps weaker, a few of them dead; it lifts over a few seconds once the trio is through to the core.
-        var gloom = story.Section <= 2 ? GloomShare : 1;
+        // The prologue's alone: a deck after it has its own light (DeckLook) from its start.
+        var gloom = story.Options.Chapter == StoryOptions.Prologue && story.Section <= 2 ? GloomShare : 1;
         PlanetLook.Gloom = _gloomKnown ? Mathf.MoveToward(PlanetLook.Gloom, gloom, (float)delta * 0.2f) : gloom;
         _gloomKnown = true;
         _deckView.SetGloom(PlanetLook.Gloom);

@@ -1,0 +1,32 @@
+Reachability on refugium.deck (tools/deck/deck.mjs). Rooms are the ZONES tagged room; 4-connected cells.
+
+## Doors as they start (only DOORS marked open)
+- Locator (A, crawls) from spawn_l7: reaches EIN ZU ZK ZS V1a V1b V1c SW
+    not: SL EH GN EB GS TR HA PK PS G1 G2 G7 G3 G6 G5 G8 G4 S1 V2 S2 S3 V4 S4 RO NG KN K1 K2 V3 SG KS K3 K4 NH AP OA RW KA RK AH BB
+- Grunt (A, wheels) from spawn_ike: reaches EIN ZU ZK ZS
+    not: V1a V1b V1c SW SL EH GN EB GS TR HA PK PS G1 G2 G7 G3 G6 G5 G8 G4 S1 V2 S2 S3 V4 S4 RO NG KN K1 K2 V3 SG KS K3 K4 NH AP OA RW KA RK AH BB
+- Reaper/Commander (B) from spawn_reaper_1: reaches BB
+    not: EIN ZU ZK ZS V1a V1b V1c SW SL EH GN EB GS TR HA PK PS G1 G2 G7 G3 G6 G5 G8 G4 S1 V2 S2 S3 V4 S4 RO NG KN K1 K2 V3 SG KS K3 K4 NH AP OA RW KA RK AH
+- Thresher (C) from spawn_thresher: reaches BB
+    not: EIN ZU ZK ZS V1a V1b V1c SW SL EH GN EB GS TR HA PK PS G1 G2 G7 G3 G6 G5 G8 G4 S1 V2 S2 S3 V4 S4 RO NG KN K1 K2 V3 SG KS K3 K4 NH AP OA RW KA RK AH
+
+## Every door open
+- Locator (A, crawls) from spawn_l7: reaches EIN ZU ZK ZS V1a V1b V1c SW SL EH GN EB GS TR HA PK PS G1 G2 G7 G3 G6 G5 G8 G4 S1 V2 S2 S3 V4 S4 RO NG KN K1 K2 V3 SG KS K3 K4 NH AP OA RW KA RK AH BB
+    not: -
+- Grunt (A, wheels) from spawn_ike: reaches EIN ZU ZK ZS SL EH GN EB GS TR HA PK PS G1 G2 G7 G3 G6 G5 G8 G4 S1 S2 S3 S4 RO NG KN K1 K2 SG KS K3 K4 NH AP OA RW KA RK AH BB
+    not: V1a V1b V1c SW V2 V4 V3
+- Reaper/Commander (B) from spawn_reaper_1: reaches EIN ZU ZK ZS SL EH TR HA RO NG KN K1 K2 SG KS K3 K4 OA RK AH BB
+    not: V1a V1b V1c SW GN EB GS PK PS G1 G2 G7 G3 G6 G5 G8 G4 S1 V2 S2 S3 V4 S4 V3 NH AP RW KA
+- Thresher (C) from spawn_thresher: reaches EIN ZU ZK ZS SL EH TR HA RO NG KN K1 K2 SG KS K3 K4 OA RK AH BB
+    not: V1a V1b V1c SW GN EB GS PK PS G1 G2 G7 G3 G6 G5 G8 G4 S1 V2 S2 S3 V4 S4 V3 NH AP RW KA
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, doors as they start
+- reaches EIN ZU ZK ZS
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, every door open
+- reaches EIN ZU ZK ZS SL EH GN EB GS TR HA PK PS G1 G2 G7 G3 G6 G5 G8 G4 S1 S2 S3 S4 RO NG KN K1 K2 SG KS K3 K4 NH AP OA RW KA RK AH BB
+
+## Checks (every door open, unless they say otherwise)
+PASS the Locator reaches every room
+PASS Grunts reach no duct
+PASS Grunts reach every room but the ducts and the rooms tagged nogrunt
