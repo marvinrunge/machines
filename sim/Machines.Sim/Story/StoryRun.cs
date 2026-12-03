@@ -94,11 +94,40 @@ public sealed class StoryRun(StoryOptions options)
 
     public StoryBudget Budget { get; } = new();
 
+    /// <summary>The spots to use on open ground (act 1; <see cref="StoryField"/>).</summary>
+    public StoryField Field { get; } = new();
+
+    /// <summary>Act 2's squad: the clamps still holding their machines, the recruits freed from them (<see cref="StorySquad"/>).</summary>
+    public StorySquad Squad { get; } = new();
+
     /// <summary>What the harm seam keeps (GameWorld.StoryHarm: the Thresher's counted shots).</summary>
     public StoryHarm Harm { get; } = new();
 
-    /// <summary>What the Locator stripped and marked in the wreck for act 2 (plan stufe7 §7: <c>chassis:grunt2</c>, <c>weapon:ELECTRIC_CHARGE</c>).</summary>
-    public SortedSet<string> Salvage { get; } = new(StringComparer.Ordinal);
+    /// <summary>
+    /// What the Locator stripped and marked in the wreck (plan stufe7 §7: <c>chassis:grunt2</c>, <c>weapon:ELECTRIC_CHARGE</c>).
+    /// A chapter after the prologue starts with what the host's story kept (<see cref="StoryOptions.Salvage"/>); the prologue
+    /// fills it afresh, as its stash's beat counts what it holds.
+    /// </summary>
+    public SortedSet<string> Salvage { get; } = new(options.Chapter == StoryOptions.Prologue ? [] : options.Salvage, StringComparer.Ordinal);
+
+    /// <summary>
+    /// The BMUs the trio has gathered from the foes' wrecks and not yet spent (<see cref="StoryScrap"/>; after the prologue): a
+    /// chapter after the prologue starts with what the host's story carried in (<see cref="StoryOptions.Scrap"/>).
+    /// </summary>
+    public float Scrap { get; set; } = options.Chapter == StoryOptions.Prologue ? 0 : MathF.Max(0, options.Scrap);
+
+    /// <summary>
+    /// Where the story goes on from here in another chapter, once a beat says so (act 1 into the tomb and out again,
+    /// Then.Travel): its chapter, checkpoint and entry. The view starts it as a checkpoint is started again, with what the
+    /// story kept and the BMUs carried. Null while the trio stays.
+    /// </summary>
+    public (string Chapter, int Checkpoint, string? Entry)? Travel { get; internal set; }
+
+    /// <summary>
+    /// Machines the story keeps from falling (the tomb's guardian): by id, the hit points no hit takes them under. A hit
+    /// that would is cut to leave them so many (GameWorld.StoryHarmSeam).
+    /// </summary>
+    public SortedDictionary<int, int> Spared { get; } = [];
 
     /// <summary>The chapter's director: its script and what it keeps between ticks (<see cref="StoryDirector"/>).</summary>
     public StoryDirector Director { get; } = new(options.Unscripted ? [] : StoryScripts.Of(options.Chapter));
@@ -137,6 +166,17 @@ public sealed class StoryRun(StoryOptions options)
         // Only once the seam keeps anything, so a run that never uses it keeps its checksum.
         if (Harm.Any)
             hash.Mix(Harm.Fingerprint());
+        if (Field.Any)
+            hash.Mix(Field.Fingerprint());
+        if (Squad.Any)
+            hash.Mix(Squad.Fingerprint());
+        foreach (var (id, floor) in Spared)
+        {
+            hash.Mix(id);
+            hash.Mix(floor);
+        }
+        if (Travel is { } travel)
+            hash.Mix(travel.Chapter + "@" + travel.Checkpoint + travel.Entry);
         foreach (var part in Salvage)
             hash.Mix(part);
         // Only for a run that came in by an exit or left by one, so every other keeps its checksum.
@@ -147,6 +187,9 @@ public sealed class StoryRun(StoryOptions options)
             hash.Mix(exit.Chapter);
             hash.Mix(exit.Entry);
         }
+        // Only once there is any, so a run that never gathers scrap keeps its checksum.
+        if (Scrap != 0)
+            hash.Mix(BitConverter.SingleToInt32Bits(Scrap));
         return hash.Value;
     }
 }

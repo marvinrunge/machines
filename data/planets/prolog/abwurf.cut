@@ -3,12 +3,12 @@
 // Read by game/scripts/CutsceneScript.cs. Plan and pictures: renders/prologue/abwurf/PLAN.md.
 //
 // Four parts in two runs. The deck run plays live when pod 3 launches (MACHINES_STORY=prolog): "brand" (space), "bucht"
-// (the deck) and "fall" (space) play as one, and it ends black: the prologue ends there. "aussen", the pod's landing, is
-// the opening of act 1 (the player's choice, 2026-11-25: the load between them belongs between the acts, not inside one
-// cutscene); once act 1 exists it plays as that act's first scene on its crash map, and it moves into act 1's own script.
-// Until then it plays outside on m_desert at dusk (data/maps/prolog-abwurf.scn): live
-// (MACHINES_MAP=prolog-abwurf,m_desert with MACHINES_CUTSCENE=abwurf) and as a film (MACHINES_CINEMATIC=prolog-abwurf,
-// tools/cinematic/films.txt).
+// (the deck) and "fall" (space) play as one, and it ends black: the prologue ends there, its card over the black. The pod's
+// landing is the opening of act 1 (the player's choice, 2026-11-25: the load between them belongs between the acts, not
+// inside one cutscene): it plays at night on the crash planet as data/planets/wrackoede/landung.cut. "aussen" here is the
+// landing as it was first made, on m_desert at dusk (data/maps/prolog-abwurf.scn), kept for the trailer's film
+// (MACHINES_CINEMATIC=prolog-abwurf, tools/cinematic/films.txt) and to play live (MACHINES_MAP=prolog-abwurf,m_desert with
+// MACHINES_CUTSCENE=abwurf); the game no longer plays it.
 //
 // In space (game/scripts/SpaceStage.cs) points are metres x, y, up with no ground; the planet's centre and radius, and the
 // sun's way (yaw from +x towards +y, pitch over the level) are the part's options. The mothership

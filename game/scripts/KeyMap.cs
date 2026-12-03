@@ -55,8 +55,10 @@ public static class KeyMap
         GruntFollow,
         GruntWait,
         GruntDistract,
+        SquadStrike,
         ChaseView,
         Creep,
+        Recall,
     }
 
     /// <summary>Where an action's key works. Two actions that work in the same place cannot share a key.</summary>
@@ -131,12 +133,16 @@ public static class KeyMap
         [Act.GruntFollow] = new("Grunts: follow", Key.Z, Where.FirstPerson | Where.Story),
         [Act.GruntWait] = new("Grunts: wait here", Key.V, Where.FirstPerson | Where.Story),
         [Act.GruntDistract] = new("Grunts: distract", Key.X, Where.FirstPerson | Where.Story),
+        // Act 2's squad of recruits (follow and wait are the Grunts' keys, which order it too): what the sight rests on, attacked.
+        [Act.SquadStrike] = new("Squad: attack my target", Key.T, Where.FirstPerson | Where.Story),
         // First or third person for the hero: on the key that leaves first person elsewhere, which a run keeps the driver in.
         // A story's Hack / use shares it: a story is played from the faceplate until it lets the hero out (Game.StoryView).
         [Act.ChaseView] = new("Third person", Key.F, Where.FirstPerson | Where.Run),
         // The story's creep (package S): held, the hero goes at half its pace and is barely heard. On Ctrl, which first person
         // had hard-wired for going slow before: the one action that may keep that key (Refuses), or leave it for another.
         [Act.Creep] = new("Creep", Key.Ctrl, Where.FirstPerson | Where.Story),
+        // The way back to the pod on the crash planet (Act1.Recall), held: B for back, the assembly point's only on the ground.
+        [Act.Recall] = new("Back to the pod", Key.B, Where.FirstPerson | Where.Story),
     };
 
     /// <summary>

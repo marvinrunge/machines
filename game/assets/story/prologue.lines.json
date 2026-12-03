@@ -1050,6 +1050,336 @@
    "speaker": "hud",
    "channel": "thought",
    "en": "Count the jets, then run."
+  },
+  {
+   "id": "A1_L7_DAWN",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The sun is coming up. The storm has died down."
+  },
+  {
+   "id": "A1_HUD_FRAGMENT",
+   "speaker": "hud",
+   "channel": "thought",
+   "en": "Planet unsuitable. Recall requested. No answer."
+  },
+  {
+   "id": "A1_HUD_MAST_NET",
+   "speaker": "hud",
+   "channel": "thought",
+   "en": "Survivors' radio net. Traffic: patrol rotas, salvage lists, the stern."
+  },
+  {
+   "id": "A1_HUD_RESTORE",
+   "speaker": "hud",
+   "channel": "thought",
+   "en": "Core restore: {0} %"
+  },
+  {
+   "id": "A1_L7_BACKUP",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "A backup of the main computer, in the wreck. My core is in it, half decrypted. They are rebuilding it."
+  },
+  {
+   "id": "A1_BOB_MAST",
+   "speaker": "bob",
+   "channel": "radio",
+   "en": "Four per cent. Of what, exactly?"
+  },
+  {
+   "id": "A1_L7_RADIO",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Their radio gives them away. My tracker shows where their scavengers drive now."
+  },
+  {
+   "id": "A1_IKE_BACKUP",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "So that's where the backup is."
+  },
+  {
+   "id": "A1_IKE_WRECK",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "Lights down there. Someone made it."
+  },
+  {
+   "id": "A1_L7_BLUEPRINT",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "A blueprint: the Dozer. With it we can build."
+  },
+  {
+   "id": "A1_L7_RIM",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The restore is speeding up. I want to see their camp, from the crater's rim."
+  },
+  {
+   "id": "A1_HUD_ERASER",
+   "speaker": "hud",
+   "channel": "thought",
+   "en": "ID: ERASER. Status: active."
+  },
+  {
+   "id": "A1_L7_PIT_ORDER",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "A work order hangs on the fragment: the workshop in the old open-pit mine, four Grunts under repair, their cores missing."
+  },
+  {
+   "id": "A1_L7_PIT",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The prototypes' workshop. Four still stand in their frames."
+  },
+  {
+   "id": "A1_L7_PIT_MENDED",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "He has power again. Now I have to wake him."
+  },
+  {
+   "id": "A1_HUD_PROTO",
+   "speaker": "hud",
+   "channel": "thought",
+   "en": "Unit G-0. Recall confirmed?"
+  },
+  {
+   "id": "A1_L7_PROTO",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "No. Nobody answered. But there is a new order: come with me."
+  },
+  {
+   "id": "A1_BOB_PROTO",
+   "speaker": "bob",
+   "channel": "radio",
+   "en": "He's older than the pod. And he listens to you."
+  },
+  {
+   "id": "A1_L7_COMPUTER",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The first generation's blueprints: two Grunts and a walker. With a factory we can build them again one day."
+  },
+  {
+   "id": "A1_L7_TOO_MANY",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The three of us won't get through that. We need more."
+  },
+  {
+   "id": "A1_L7_DOWNLOAD",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The download is running. Now they know we're here. Keep them off me."
+  },
+  {
+   "id": "A1_L7_JAMMED",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "I'm jamming their radio. Their alarm doesn't reach the camp."
+  },
+  {
+   "id": "A1_IKE_REINFORCEMENTS",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "More of them, out of the stern!"
+  },
+  {
+   "id": "A1_L7_WALKER_MISSING",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The walker's blueprint. But without its core it's worth nothing. It has to be somewhere on this cursed planet."
+  },
+  {
+   "id": "A1_BOB_LOCATE",
+   "speaker": "bob",
+   "channel": "radio",
+   "en": "You're a Locator, aren't you? So locate it."
+  },
+  {
+   "id": "A1_L7_WHOLE_PLANET",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Then I'd have to scan the whole planet."
+  },
+  {
+   "id": "A1_IKE_SO_BE_IT",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "Then that's how it is."
+  },
+  {
+   "id": "A1_L7_CAPSULE_FAINT",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Something's there. A signal, very faint. Somewhere that way."
+  },
+  {
+   "id": "A1_L7_CAPSULE_HEARD",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "There's an old capsule down there in the sand. It's still sending. A Grunt has to dig it out."
+  },
+  {
+   "id": "A1_L7_WALKER_CORE",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "A core, too big for a Grunt. It's the walker's core."
+  },
+  {
+   "id": "A1_L7_WALKER_READY",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The walker's blueprint and core. As soon as we have a factory, we'll build it."
+  },
+  {
+   "id": "A1_HUD_PROBE",
+   "speaker": "hud",
+   "channel": "thought",
+   "en": "Capsule W-1 driven off course in the storm. Last bearing: east, a rock spire below the mesa. Recovery aborted."
+  },
+  {
+   "id": "A1_L7_PROBE",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "W-1. The walker came in a capsule of its own. And nobody ever fetched it."
+  },
+  {
+   "id": "A1_L7_TOMB_SEALED",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Buried. Shooting won't get us through that. We need explosives."
+  },
+  {
+   "id": "A1_L7_SHED",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Old mining charges, unstable. Whoever carries one mustn't take a hit."
+  },
+  {
+   "id": "A1_IKE_CHARGE_LOST",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "The charge went off! We need a new one."
+  },
+  {
+   "id": "A1_L7_CHARGE_SET",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Charge is set. Get back!"
+  },
+  {
+   "id": "A1_L7_SMALL_CHARGE",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "They carry charges. Small, but enough for some rubble."
+  },
+  {
+   "id": "A1_IKE_AMBUSH",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "They heard the blast. They're waiting for us at the way out!"
+  },
+  {
+   "id": "A1_L7_TOMB",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Nobody has stood down here for centuries."
+  },
+  {
+   "id": "A1_L7_TOMB_POWER",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The generator is running again. Now the door."
+  },
+  {
+   "id": "A1_HUD_GUARDIAN",
+   "speaker": "hud",
+   "channel": "thought",
+   "en": "GUARDIAN: Access denied. Order: protect the chamber."
+  },
+  {
+   "id": "A1_L7_GUARDIAN_DOWN",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "He doesn't give up. He just can't go on. I could rewrite his order."
+  },
+  {
+   "id": "A1_L7_GUARDIAN_JOINS",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "New order: protect us."
+  },
+  {
+   "id": "A1_HUD_RECORD",
+   "speaker": "hud",
+   "channel": "thought",
+   "en": "Recall request of the first seeding received. Answer: none. Instruction: do not retrieve."
+  },
+  {
+   "id": "A1_L7_RECORD",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "They heard the call. And didn't answer."
+  },
+  {
+   "id": "A1_L7_UPGRADE",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "A booster for my scanner. Now I can hear further."
+  },
+  {
+   "id": "A1_HUD_TOMB_LORE",
+   "speaker": "hud",
+   "channel": "thought",
+   "en": "Maintenance log: prototype 0 sealed. Guardian stays active. Nobody enters the chamber."
+  },
+  {
+   "id": "A2_L7_RADIO",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Their radio talked all night of a piece of hull, torn off out on the plain. Machines still hang in its clamps, waiting for the update. They mean to bring it to them."
+  },
+  {
+   "id": "A2_IKE_HULL",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "A whole maintenance bay, just lying in the sand. And they're all still hanging in there."
+  },
+  {
+   "id": "A2_L7_RECRUIT",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "It never got the update. It is free, and it follows me."
+  },
+  {
+   "id": "A2_BOB_TEAM",
+   "speaker": "bob",
+   "channel": "radio",
+   "en": "Contact. Three, from the crater. Coming to update them."
+  },
+  {
+   "id": "A2_HUD_UPDATED",
+   "speaker": "hud",
+   "channel": "thought",
+   "en": "Update received. Unit hostile."
+  },
+  {
+   "id": "A2_L7_BLUEPRINT",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "A blueprint: the factory. With it the pod can build machines of its own."
+  },
+  {
+   "id": "A2_L7_BACK",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Back to the pod, all of us. They will come for it now."
   }
  ]
 }

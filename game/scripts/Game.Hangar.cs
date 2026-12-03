@@ -1,4 +1,5 @@
 using Godot;
+using Machines.Sim.Story;
 using Machines.Sim.Survival;
 using Machines.Sim.World;
 
@@ -66,12 +67,16 @@ public partial class Game
     private const double WiredRetry = 2;
 
     private HangarHost? _hangar;
+    private StoryHangarHost? _storyHangar;
     private readonly HangarWatch _hangarWatch = new();
     private bool _hangarScripted, _wiredCounted;
     private double _wiredRetryAt;
 
     /// <summary>Whether the hangar is up over the run.</summary>
-    public bool HangarOpen => _hangar is not null && IsInstanceValid(_hangar);
+    public bool HangarOpen => _hangar is not null && IsInstanceValid(_hangar) || StoryHangarOpen;
+
+    /// <summary>Whether the story's hangar (act 1's pod, <see cref="StoryDesk"/>) is up over the chapter.</summary>
+    public bool StoryHangarOpen => _storyHangar is not null && IsInstanceValid(_storyHangar);
 
     /// <summary>
     /// Opens the hangar, which stops the countdown and leaves the world running. The hero has to be at the pod with no wave
@@ -80,6 +85,12 @@ public partial class Game
     /// </summary>
     public void OpenHangar()
     {
+        // The story's hangar is a pod's, where a chapter has one (act 1, once the pod's power is back and its console used).
+        if (World.Story is not null)
+        {
+            OpenStoryHangar();
+            return;
+        }
         // A battle has no hangar: what a hero wears is chosen in the pod before it. Nor has the story, whose heroes wear what they find.
         if (HangarOpen || Watching || World.Borrowed || World.Wired?.Heroes.GetValueOrDefault(Me) is not { } state)
             return;
@@ -103,9 +114,42 @@ public partial class Game
         Input.MouseMode = Input.MouseModeEnum.Visible;
     }
 
+    /// <summary>
+    /// The story's hangar over the chapter (<see cref="StoryHangarHost"/>): where the chapter has one open for this player's
+    /// hero (act 1: in the pod, its console used, <see cref="Act1.HangarFor"/>). The world goes on behind it; nothing is
+    /// asked of it to open, as the story's hangar holds nothing up.
+    /// </summary>
+    public void OpenStoryHangar()
+    {
+        if (HangarOpen || Watching || MatchOver || World.Story is not { } story || !Act1.HangarFor(World, story, Me))
+            return;
+        EndBand();
+        _rightPress = null;
+        _rig.Drag = Vector2I.Zero;
+        // A hold on Use ends here: its key comes up over the hangar, where the field does not hear it.
+        if (_storyUseHeld)
+        {
+            _storyUseHeld = false;
+            Issue(new StoryUseCommand(Player, Held: false));
+        }
+        var layer = new CanvasLayer { Layer = 10, Name = "StoryHangar" };
+        AddChild(layer);
+        _storyHangar = new StoryHangarHost(this, _assets);
+        _storyHangar.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        layer.AddChild(_storyHangar);
+        _rig.Active = false;
+        Input.MouseMode = Input.MouseModeEnum.Visible;
+        GD.Print("story: the pod's hangar is open");
+    }
+
     /// <summary>Back to the run.</summary>
     public void CloseHangar()
     {
+        if (StoryHangarOpen)
+        {
+            TakeDownHangar();
+            return;
+        }
         if (!HangarOpen)
             return;
         Issue(new WiredHangarCommand(Player, false));
@@ -116,8 +160,8 @@ public partial class Game
     /// <summary>The screen goes; the mouse goes back to what it was doing, first person and all.</summary>
     private void TakeDownHangar()
     {
-        _hangar!.GetParent().QueueFree();
-        _hangar = null;
+        ((Control?)_storyHangar ?? _hangar)!.GetParent().QueueFree();
+        (_hangar, _storyHangar) = (null, null);
         _rig.Active = _driven is null;
         if (_driven is not null)
             Input.MouseMode = Input.MouseModeEnum.Captured;
@@ -184,6 +228,13 @@ public partial class Game
     /// </summary>
     private void FollowHangar()
     {
+        // The story's goes when its chapter ends or the hero leaves the pod.
+        if (World.Story is { } story)
+        {
+            if (StoryHangarOpen && !Act1.HangarFor(World, story, Me))
+                TakeDownHangar();
+            return;
+        }
         if (Watching || World.Wired?.Heroes.GetValueOrDefault(Me) is not { } state)
             return;
         switch (_hangarWatch.Follow(HangarOpen, state.HangarOpen, state.HangarOpens))
@@ -207,9 +258,18 @@ public partial class Game
                 TakeDownHangar();
         }
         if (HangarOpen)
-            _hangar!.Refuse(why);
+            HangarRefuses(why);
         else
             RunRefused(HangarText.Reason(why));
+    }
+
+    /// <summary>The hangar up says why the world said no.</summary>
+    private void HangarRefuses(string why)
+    {
+        if (_storyHangar is not null && StoryHangarOpen)
+            _storyHangar.Refuse(why);
+        else
+            _hangar?.Refuse(why);
     }
 
     /// <summary>

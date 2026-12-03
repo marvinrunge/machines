@@ -102,6 +102,28 @@ music or world sample reaches full scale. The voice stem has one transient at +0
 P_L7_BOOT_EYES, before the StoryMix bus's hard limiter at -1 dBFS, which catches it): a voice file's level, not the
 music's.
 
+## Act 1's score
+
+Act 1 plays the user's own pieces (`Act1Score` in game/scripts/StoryAudioPlan.cs, played by `StoryMusic.LookAct1`), made
+from their MP3s as the prologue's were (Ogg Vorbis q5, the ends' silence trimmed, a static gain with a limiter at -1 dBFS;
+peaks -2.3 to -6.7 dBFS).
+
+| File | From | Length | Loudness | Plays |
+|---|---|---|---|---|
+| `dust_circuit.ogg` | Dust Circuit, 0.88–239.85 s | 238.97 s | -19 LUFS | the night 1, from the start |
+| `desert_machine.ogg` | Desert Machine, 2.42 s to its end, its last 3 s faded out (it stops at full level) | 237.62 s | -19 LUFS | the night 2 |
+| `glitching_dark_v2.ogg` | Glitching_Dark_v2, 0.34–196.55 s | 196.21 s | -19 LUFS | the day 1, from the morning |
+| `glitching_dark_v1.ogg` | Glitching_Dark_v1, 0.31–191.85 s | 191.54 s | -19 LUFS | the day 2 |
+| `sovereign_circuit_v1.ogg` | Sovereign_Circuit_v1, 0.30 s to its end | 192.41 s | -15 LUFS | a fight |
+
+- **The night** (from the start until the sun is up): Dust Circuit first, then Desert Machine, round again (2 s overlap),
+  drawing back -1.5 dB while a seeker is uneasy about the trio and -4 dB while it hunts it, as the prologue's lists do.
+- **The day** (the flag `daylight`, set at the morning): Glitching Dark v2, then v1, round again; the night's piece gives
+  way over 6 s. A chapter begun at checkpoint 3 or later starts with it.
+- **A fight** (a foe with an attack order on one of the trio within 120 m of this player's hero, `Game.StoryFight`): the
+  list is cut over 1 s and Sovereign Circuit v1 plays from its start at its own level, round again should the fight
+  outlast it. Ten seconds after the last attack it gives way over 4 s, and the list comes back where it was (over 4 s).
+
 ## The cues and their stand-ins
 
 Other chapters (and the prologue, should its score be missing) use cues: `StoryMusic` plays a stand-in for each cue,

@@ -85,6 +85,9 @@ public partial class StoryHud : Control
             {
                 var progress = StoryProgress.Load();
                 progress.Reached(now.Chapter, now.Checkpoint);
+                // The BMUs carried on from here (StoryOptions.Scrap).
+                if (_game.World?.Story is { } run)
+                    progress.Scrap = run.Scrap;
                 progress.Save();
             }
         }
@@ -132,6 +135,8 @@ public partial class StoryHud : Control
         DrawEscape(now);
         // Section 2's eye, IM LICHT, ERFASST, SCHLEICHEN and the Thresher's last place on the tracker (StoryHud.Stealth).
         DrawStealth(now);
+        // Act 1's spots on open ground: their marks, prompts and the hold's bar (StoryHud.Field).
+        DrawField(now);
         DrawConsole();
         DrawHolds();
         DrawEnd(now);
@@ -154,6 +159,17 @@ public partial class StoryHud : Control
         _ink.Bar(health, now.Health, hurt ? HudInk.Danger : now.Health < 0.6f ? HudInk.Warning : MenuTheme.Glow);
         _ink.Thin(new Rect2(at + new Vector2(56, 43) * _u, new Vector2(228, 3) * _u), now.Armour, HudInk.Ice);
         DrawDrive(now, at + new Vector2(308, 0) * _u);
+        if (_game.World.Story is { } run && GameWorld.ScrapCounts(run))
+            DrawScrap(run, at + new Vector2(448, 0) * _u);
+    }
+
+    /// <summary>The trio's scrap beside the drive (Machines.Sim.Story.StoryScrap): the BMUs gathered from the foes' wrecks, which repairs cost.</summary>
+    private void DrawScrap(StoryRun run, Vector2 at)
+    {
+        var box = new Rect2(at, new Vector2(104, 52) * _u);
+        _ink.Plate(box, HudInk.Plating, MenuTheme.Edge, 8);
+        _ink.Say(at + new Vector2(10, 18) * _u, "BMU", 13, MenuTheme.Dim);
+        _ink.Say(at + new Vector2(10, 42) * _u, Mathf.FloorToInt(run.Scrap).ToString(System.Globalization.CultureInfo.InvariantCulture), 21, run.Scrap < 1 ? MenuTheme.Dim : HudInk.Gold);
     }
 
     /// <summary>
@@ -251,10 +267,20 @@ public partial class StoryHud : Control
             DrawTextureRect(Edge.Value, new Rect2(Vector2.Zero, _size), false, new Color(HudInk.Danger, 0.18f + 0.1f * MathF.Sin((float)_time * 6)));
     }
 
-    /// <summary>The way: the next waypoint marked where it lies and the objective once it is in sight, by an arrow at the edge when out of view.</summary>
+    /// <summary>
+    /// The way: the next waypoint marked where it lies and the objective once it is in sight, by an arrow at the edge when
+    /// out of view; an objective of several goals marks each by its name.
+    /// </summary>
     private void DrawWay(StoryReadout now)
     {
-        if (GetViewport().GetCamera3D() is not { } camera || _game.World.HeroOf(Game.Me) is not { } hero || now.ObjectivePlace is not { } goal || now.Ending is not null)
+        if (GetViewport().GetCamera3D() is not { } camera || _game.World.HeroOf(Game.Me) is not { } hero || now.Ending is not null)
+            return;
+        foreach (var (name, at) in now.Goals)
+        {
+            var metres = Mathf.RoundToInt(System.Numerics.Vector2.Distance(at, hero.Position));
+            Pointer(camera, ActorView.World(at) + Vector3.Up * 3, HudInk.Gold, $"{Lang.T(name)}  {metres} m", strong: false);
+        }
+        if (now.ObjectivePlace is not { } goal)
             return;
         if (now.Waypoints.Count > 0)
         {
@@ -362,6 +388,8 @@ public partial class StoryHud : Control
         _ink.Say(at + new Vector2(10, 18) * _u, Lang.T(now.IsLocator ? "Grunts" : "Trio").Caps(), 13, MenuTheme.Dim);
         if (Driving && now.IsLocator && now.Ending is null)
             DrawOrders(at);
+        // Act 2's squad on its own plate beside them (StoryHud.Squad).
+        DrawRecruits(now, at + new Vector2(width + 10, 0) * _u);
         for (var i = 0; i < now.Grunts.Count; i++)
         {
             var grunt = now.Grunts[i];
@@ -410,11 +438,13 @@ public partial class StoryHud : Control
         const float height = 26, sign = 20, gap = 8;
         float Wide(KeyMap.Act act) => Mathf.Max(_ink.Width(KeyMap.Name(act), 13) / _u + 8, 18);
         float Word(string word) => _ink.Width(Lang.T(word), 12) / _u;
-        var width = Orders.Sum(order => Wide(order.Act) + sign + Word(order.Word) + gap * 2) + gap;
+        // With a squad (act 2) its own order joins the tab.
+        var orders = _game.World.Story?.Squad.Recruits.Count > 0 ? [.. Orders, (KeyMap.Act.SquadStrike, GruntDoing.Moving, "Attack")] : Orders;
+        var width = orders.Sum(order => Wide(order.Act) + sign + Word(order.Word) + gap * 2) + gap;
         var tab = new Rect2(at - new Vector2(0, height + 2) * _u, new Vector2(width, height) * _u);
         _ink.Plate(tab, HudInk.Plating, MenuTheme.Edge, 6);
         var x = tab.Position.X + gap * _u;
-        foreach (var (act, doing, word) in Orders)
+        foreach (var (act, doing, word) in orders)
         {
             var flash = _orderGiven == act ? (float)Math.Clamp(1 - (_time - _orderGivenAt) / 1.2, 0, 1) : 0;
             var cap = new Rect2(x, tab.Position.Y + 4 * _u, Wide(act) * _u, 18 * _u);
@@ -513,6 +543,57 @@ public partial class StoryHud : Control
             var at = centre + new Vector2(MathF.Sin(angle), -MathF.Cos(angle)) * reach;
             DrawCircle(at, 9 * _u, new Color(MenuTheme.Glow, 0.15f * lit + 0.05f));
             DrawCircle(at, 4.5f * _u, new Color(MenuTheme.Glow.Lerp(Colors.White, 0.4f), 0.35f + 0.65f * lit));
+        }
+        // A notch on the rim towards a place beyond the tracker's reach.
+        void Notch(System.Numerics.Vector2 at, Color colour)
+        {
+            var local = camera!.GlobalTransform.AffineInverse() * ActorView.World(at);
+            var angle = MathF.Atan2(local.X, -local.Z);
+            var way = new Vector2(MathF.Sin(angle), -MathF.Cos(angle));
+            var tip = centre + way * (radius + 2 * _u);
+            var side = new Vector2(-way.Y, way.X) * 5 * _u;
+            DrawColoredPolygon([tip, tip - way * 9 * _u + side, tip - way * 9 * _u - side], colour);
+        }
+        // Where a place within its reach lies on the tracker, or null beyond it.
+        Vector2? OnTracker(System.Numerics.Vector2 at)
+        {
+            var hero = _game.World?.HeroOf(Game.Me);
+            if (hero is null || System.Numerics.Vector2.Distance(at, hero.Position) > StoryReadout.TrackerRange)
+                return null;
+            var local = camera!.GlobalTransform.AffineInverse() * ActorView.World(at);
+            var angle = MathF.Atan2(local.X, -local.Z);
+            var reach = System.Numerics.Vector2.Distance(at, hero.Position) / StoryReadout.TrackerRange * radius;
+            return centre + new Vector2(MathF.Sin(angle), -MathF.Cos(angle)) * reach;
+        }
+        // The goals' bearings, gold notches on the rim.
+        foreach (var (_, at) in now.Goals)
+        {
+            if (camera is null)
+                break;
+            Notch(at, HudInk.Gold);
+        }
+        if (camera is not null)
+        {
+            // What the scanner's pulse found (StoryHud.Field): gold points within reach, gold notches beyond, fading with it.
+            if (_game.World is { Story: { } run } world)
+                foreach (var (at, share) in PulsedFinds(world, run))
+                {
+                    if (OnTracker(at) is { } point)
+                        DrawColoredPolygon([point + new Vector2(0, -5) * _u, point + new Vector2(5, 0) * _u, point + new Vector2(0, 5) * _u, point + new Vector2(-5, 0) * _u], new Color(HudInk.Gold, share));
+                    else
+                        Notch(at, new Color(HudInk.Gold, share));
+                }
+            // The buried capsule heard faintly (Act1.Capsule.cs): a pale notch its way, roughly, flickering.
+            if (_game.World is { Story: { } heard } listening && CapsuleBearing(listening, heard) is { } faint)
+                Notch(faint.At, new Color(HudInk.Gold, faint.Share * (0.35f + 0.25f * Mathf.Sin(_capsuleFlicker += 0.3f))));
+            // The machines the survivors' radio gives away (act 1's mast hacked): rings within reach, notches beyond.
+            foreach (var at in now.Radio)
+            {
+                if (OnTracker(at) is { } point)
+                    DrawArc(point, 7 * _u, 0, Mathf.Tau, 20, HudInk.Warning, 1.5f * _u, true);
+                else
+                    Notch(at, HudInk.Warning);
+            }
         }
         var label = now.Contacts.Count > 0 ? $"{Mathf.RoundToInt(now.Contacts[0].Distance)} m" : "--";
         _ink.Say(new Vector2(box.Position.X + 10 * _u, box.End.Y - 9 * _u), Lang.T("Motion").Caps(), 12, MenuTheme.Dim);

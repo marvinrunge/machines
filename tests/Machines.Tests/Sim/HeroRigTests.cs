@@ -190,7 +190,7 @@ public class HeroRigTests
     [Fact]
     public void Every_part_of_the_catalogue_has_its_donor()
     {
-        Assert.Equal(WiredCatalogue.Chassis.Select(c => c.Id).Order(), HeroDonors.Chassis.Keys.Order());
+        Assert.Equal(WiredCatalogue.Chassis.Concat(WiredCatalogue.StoryChassis).Select(c => c.Id).Order(), HeroDonors.Chassis.Keys.Order());
         Assert.Equal(WiredCatalogue.Weapons.Select(w => w.Id).Order(), HeroDonors.Weapons.Order());
     }
 

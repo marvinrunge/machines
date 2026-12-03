@@ -81,7 +81,7 @@ public static class TerrainMaterials
     private static readonly Family[] Families =
     [
         // Desert: dunes and layered sandstone.
-        new(["m_desert", "daynight", "desspy"],
+        new(["m_desert", "daynight", "desspy", "wrackoede"],
             [new("sand", "#c68440", 1), new("sandstone", "#846b47", 0.5f)], 1, [],
             [(0, 32.5f, 11.4f, 27.7f), (0, 54.4f, 16.4f, 44.5f), (0, 64.6f, 20.8f, 47.2f),
              (1, 32.5f, 3.4f, 17.8f), (1, 46.8f, 5.5f, 28.4f), (1, 59.6f, 3.2f, 24.5f)]),

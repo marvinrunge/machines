@@ -33,6 +33,8 @@ public partial class Game
         // While the Locator boots its lamp is dark until the boot tests it, in the view alone (Game.StoryBoot).
         ActorView.LampAllowed = deck is null ? null : id => BootLamp(id) ?? World.StoryLampOn(id);
         ActorView.Searchlight = deck is null ? null : id => World.StorySeekerOf(id)?.Searchlight == true;
+        ActorView.DayLamp = null;
+        ActorView.FilmedAway = null;
         // The trio's lamps came through the update damaged: dim, flickering now and then (the view's alone).
         ActorView.LampDamaged = deck is null ? null
             : id => World.Story is { } run && run.Seats.Any(seat => World.HeroOf(seat)?.Id == id);
@@ -201,7 +203,10 @@ public partial class Game
     {
         bool Clear(float x, float z)
         {
-            foreach (var (dx, dz) in new[] { (0f, 0f), (WallClearance, 0f), (-WallClearance, 0f), (0f, WallClearance), (0f, -WallClearance) })
+            // Straight out and slantwise (an outer corner of the walls lies slantwise), each that far away.
+            const float slant = WallClearance * 0.7071f;
+            foreach (var (dx, dz) in new[] { (0f, 0f), (WallClearance, 0f), (-WallClearance, 0f), (0f, WallClearance), (0f, -WallClearance),
+                         (slant, slant), (slant, -slant), (-slant, slant), (-slant, -slant) })
                 if (deck.Cell((int)MathF.Floor(x + dx), (int)MathF.Floor(z + dz)) is Machines.Import.Model.DeckCell.Wall or Machines.Import.Model.DeckCell.High or Machines.Import.Model.DeckCell.Grate)
                     return false;
             return true;

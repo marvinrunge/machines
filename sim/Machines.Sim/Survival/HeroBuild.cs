@@ -162,10 +162,10 @@ public sealed record HeroBuild
 
         var overload = capacity <= 0 ? 0 : MathF.Max(0, load / (float)capacity - 1);
         var burden = MathF.Max(0, 1 - overload * WiredBalance.OverloadCost);
-        var (move, rotate) = ((1 + speed) * burden, (1 + turn) * burden);
+        var (move, rotate) = ((1 + speed) * burden * chassis.SpeedShare, (1 + turn) * burden);
         var stats = level with
         {
-            HitPoints = (int)MathF.Round(level.HitPoints * WiredBalance.HeroHitPoints * (1 + hitPoints)),
+            HitPoints = (int)MathF.Round(level.HitPoints * WiredBalance.HeroHitPoints * (1 + hitPoints) * chassis.HitPointShare),
             Armour = (int)MathF.Round(level.Armour * WiredBalance.HeroArmour * (1 + armour + chips.Armour)),
             RepairRate = level.RepairRate * (1 + repair),
             Speed = level.Speed * move,

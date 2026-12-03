@@ -188,43 +188,78 @@ public partial class DeckView : Node3D
         Corners();
     }
 
-    /// <summary>Faces shorter than this (metres) take no corner column: the reveals of doorways and ducts.</summary>
+    /// <summary>Faces shorter than this (metres) that stand out at both ends are reveals (of doorways and ducts) and take no corner column.</summary>
     private const float CornerFace = 1.5f;
+
+    /// <summary>
+    /// Whether a face is a reveal: short, and an outer corner at both its ends (a lintel's, short, counts too). The short side
+    /// of a niche or of a duct's bend is not one: it goes into the wall at one end, and the corner at its other end takes
+    /// its column, else the seam there stays open and the dark behind the walls shows through (user 2026-12-01: "Lücken,
+    /// dass man durch die Wände gucken kann, gerade bei so Ecken").
+    /// </summary>
+    private bool Reveal(DeckFace face)
+    {
+        bool Outer(NVector2 at)
+        {
+            var (x, y) = ((int)MathF.Round(at.X), (int)MathF.Round(at.Y));
+            return (Layout.IsOpen(x - 1, y - 1) ? 1 : 0) + (Layout.IsOpen(x, y - 1) ? 1 : 0) + (Layout.IsOpen(x - 1, y) ? 1 : 0) + (Layout.IsOpen(x, y) ? 1 : 0) == 3;
+        }
+        return face.Length < CornerFace && (face.Bottom > 0 || Outer(face.From) && Outer(face.To));
+    }
+
+    /// <summary>How far a corner column stands out of the wall faces it joins (kit_wall_corner's box: -0.4 to 0.14 m).</summary>
+    private const float ColumnReach = 0.14f;
 
     /// <summary>
     /// A steel column on every outer corner of the walls (kit_wall_corner, kit_wall_low_corner on walls up to 5 m), over
     /// the seam where two runs of wall modules meet at a right angle: where one face ends at a point and runs away from it
-    /// against the other's normal, and the other alike. Not at the reveals of doorways and ducts (faces under
-    /// <see cref="CornerFace"/>), not round the door frames, which cover their corners, and not where a pillar stands.
+    /// against the other's normal, and the other alike. Not at the reveals of doorways and ducts (<see cref="Reveal"/>),
+    /// not round the door frames, which cover their corners, and not where a pillar stands.
     /// The column's origin is the corner, its +z along the first face's normal and its +x along the second's.
+    /// On every inner corner (each face runs away along the other's normal) a column stands too, but back in the wall
+    /// cell behind the corner, flush with both faces: the modules' relief stops short of their ends, and without it the
+    /// gap at the corner looked into the empty dark behind the walls (and at the rooms beyond).
     /// </summary>
     private void Corners()
     {
         static NVector2 Cw(NVector2 v) => new(v.Y, -v.X);
-        var ends = Layout.Faces.Where(f => f.Length >= CornerFace)
+        static bool Same(NVector2 a, NVector2 b) => NVector2.Distance(a, b) <= 0.01f;
+        var ends = Layout.Faces.Where(f => !Reveal(f))
             .SelectMany(f => new[] { (At: f.From, Into: NVector2.Normalize(f.To - f.From), Face: f), (At: f.To, Into: NVector2.Normalize(f.From - f.To), Face: f) })
             .GroupBy(e => (MathF.Round(e.At.X), MathF.Round(e.At.Y)));
         var pillars = Layout.Pieces.Where(p => p.Prop == "kit_pillar").Select(p => new NVector2(p.Position.X, p.Position.Y)).ToList();
         foreach (var corner in ends)
         {
             var at = corner.First().At;
-            if (Layout.Frames.Any(f => NVector2.Distance(f.Centre, at) < f.Half + 2.5f) || pillars.Any(p => NVector2.Distance(p, at) < 1.2f))
-                continue;
+            var covered = Layout.Frames.Any(f => NVector2.Distance(f.Centre, at) < f.Half + 2.5f) || pillars.Any(p => NVector2.Distance(p, at) < 1.2f);
             foreach (var a in corner)
                 foreach (var b in corner)
                 {
-                    // b's normal is a's turned clockwise (the column's +x), and each face runs away against the other's normal.
-                    if (NVector2.Distance(b.Face.Normal, Cw(a.Face.Normal)) > 0.01f
-                        || NVector2.Distance(a.Into, -b.Face.Normal) > 0.01f || NVector2.Distance(b.Into, -a.Face.Normal) > 0.01f)
+                    // b's normal is a's turned clockwise (the column's +x); an outer corner where each face runs away
+                    // against the other's normal, an inner one where it runs away along it.
+                    if (!Same(b.Face.Normal, Cw(a.Face.Normal)))
+                        continue;
+                    var outer = Same(a.Into, -b.Face.Normal) && Same(b.Into, -a.Face.Normal);
+                    var inner = Same(a.Into, b.Face.Normal) && Same(b.Into, a.Face.Normal);
+                    if (outer ? covered : !inner)
                         continue;
                     var bottom = Math.Max(a.Face.Bottom, b.Face.Bottom);
                     var top = Math.Min(a.Face.Top, b.Face.Top);
                     if (top - bottom < 0.5f)
                         continue;
+                    var place = at;
+                    if (inner)
+                    {
+                        // Only into a wall: the cell behind the corner may be a lower open one (a doorway under a lintel).
+                        var behind = at - (a.Face.Normal + b.Face.Normal) * 0.5f;
+                        if (Layout.IsOpen((int)MathF.Floor(behind.X), (int)MathF.Floor(behind.Y)))
+                            continue;
+                        place = at - (a.Face.Normal + b.Face.Normal) * ColumnReach;
+                    }
                     var span = top + WallOverlap - bottom;
                     var prop = span <= 5 ? "kit_wall_low_corner" : "kit_wall_corner";
                     if (Props.Get(prop) is { } model)
-                        Add(prop, new NVector3(at, bottom), DeckLayout.Degrees(a.Face.Normal), new Vector3(1, span / model.Size.Y, 1));
+                        Add(prop, new NVector3(place, bottom), DeckLayout.Degrees(a.Face.Normal), new Vector3(1, span / model.Size.Y, 1), shadow: outer);
                 }
         }
     }

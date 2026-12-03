@@ -487,6 +487,9 @@ public static class Props
         "gas_main" => "pipe_run",
         // The Kühlschlange's crate walls (GameWorld.UpdateBarricades): crates stacked across the lane (CrateWall).
         "barricade" => "crate_large",
+        // A prop under another name, so a map can set the same prop at several sizes (one artefact type each):
+        // "debris_panel@big" shows debris_panel.
+        _ when type.IndexOf('@') is > 0 and var at => Exists(type[..at]) ? type[..at] : null,
         _ => Exists(type) ? type : null,
     };
 
@@ -510,8 +513,24 @@ public static class Props
             scale = new Vector3(across / Mathf.Max(size.X, 0.01f), (type.Height ?? size.Y) / Mathf.Max(size.Y, 0.01f), thin ? 1 : deep / Mathf.Max(size.Z, 0.01f));
         }
         // The scenario turns an artefact by its orientation; the prop's own frame is then the artefact's.
-        var place = new Transform3D(new Basis(Vector3.Up, -Mathf.DegToRad(placement.Orientation)) * Basis.FromScale(scale), at) * model.Offset;
+        var turn = new Basis(Vector3.Up, -Mathf.DegToRad(placement.Orientation));
+        if (placement.TypeName.EndsWith("@old", StringComparison.Ordinal))
+            turn = Lean(placement.Position.X, placement.Position.Y) * turn;
+        var place = new Transform3D(turn * Basis.FromScale(scale), at) * model.Offset;
         return new MeshInstance3D { Name = placement.TypeName, Mesh = model.Mesh, Transform = place };
+    }
+
+    /// <summary>
+    /// How a relic lies that has sunk where it came down centuries ago (a story prop at the size <c>old</c>, act 1's
+    /// graveyard; and its old machines): leaning 9 to 26 degrees one way, the same each match for the same place.
+    /// </summary>
+    public static Basis Lean(float x, float y)
+    {
+        var seed = (uint)(Mathf.RoundToInt(x * 7) * 73856093 ^ Mathf.RoundToInt(y * 7) * 19349663);
+        float Share(int shift) => ((seed >> shift) & 0xFF) / 255f;
+        var towards = Share(0) * Mathf.Tau;
+        var by = Mathf.DegToRad(9 + 17 * Share(8));
+        return new Basis(new Vector3(Mathf.Cos(towards), 0, Mathf.Sin(towards)), by);
     }
 
     /// <summary>

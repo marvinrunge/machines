@@ -9,10 +9,11 @@ namespace Machines.Game;
 /// game (<c>classic/models</c>, see tools/classic-export) and loads textures straight from that copy; falls
 /// back to simple race-coloured shapes when they are missing.
 /// </summary>
-public sealed class ClassicAssets
+public sealed partial class ClassicAssets
 {
     private readonly string? _modelFolder;
     private readonly string? _planetFolder;
+    private readonly string _ownPlanetFolder;
     private readonly string? _gameFolder;
     private readonly Dictionary<string, Lazy<Mesh?>> _meshes = [];
     private readonly Dictionary<string, Lazy<Material>> _materials = [];
@@ -41,6 +42,7 @@ public sealed class ClassicAssets
         _modelFolder = Directory.Exists(models) ? models : null;
         var planets = Path.Combine(repositoryFolder, "classic", "planets");
         _planetFolder = Directory.Exists(planets) ? planets : null;
+        _ownPlanetFolder = Path.Combine(repositoryFolder, "data", "planets");
         var gamePath = Path.Combine(repositoryFolder, "classic", "game_path.txt");
         if (File.Exists(gamePath))
         {
@@ -239,7 +241,7 @@ public sealed class ClassicAssets
         if ((MeshySet || StoryBuilt) && File.Exists(built))
             return built;
         var meshy = Path.Combine(_modelFolder, "..", "meshy", "models", colour, Path.GetFileName(path));
-        if (MeshySet && File.Exists(meshy))
+        if ((MeshySet || StoryGrunt(id)) && File.Exists(meshy))
             return meshy;
         // The remake look uses the upgraded model (rounded edges, baked occlusion; tools/blender/upgrade_classic.py)
         // where it has been made.
@@ -252,6 +254,15 @@ public sealed class ClassicAssets
 
     private ModelLook Models => _models ?? GraphicsSettings.Models;
 
+    /// <summary>
+    /// In a story the Grunts (Ike, Bob, the foes and the chassis lying about) that have no build in classic/built
+    /// (<see cref="StoryBuilt"/>, which comes first: Grunt 1 and 2 with the bolter and the electric charge) are the Meshy
+    /// remakes, in the remake's looks whichever is chosen, as the story's pod is (user 2026-11-30: "verwende die grunt hd
+    /// modelle"); the Original look keeps the original's there.
+    /// </summary>
+    private bool StoryGrunt(string id) =>
+        StoryHd && GraphicsSettings.Story && Models != ModelLook.Original && id.Contains("_GRUNT_", StringComparison.Ordinal);
+
     /// <summary>The HD models, or MACHINES_MODEL_SET=meshy with the overhauled ones (to compare from the command line).</summary>
     private bool MeshySet => Models == ModelLook.Hd
         || (Models != ModelLook.Original && System.Environment.GetEnvironmentVariable("MACHINES_MODEL_SET") == "meshy");
@@ -261,7 +272,10 @@ public sealed class ClassicAssets
     /// the player sees it (assets made for one look, the model viewer's or the setup page's, keep it). They are shown even
     /// where the HD look is not offered (<see cref="GraphicsSettings.HdModels"/>).
     /// </summary>
-    private bool StoryBuilt => _models is null && GraphicsSettings.Story;
+    private bool StoryBuilt => StoryHd && _models is null && GraphicsSettings.Story;
+
+    /// <summary>MACHINES_STORY_HD=0 leaves the story's HD machines out (<see cref="StoryBuilt"/>, <see cref="StoryGrunt"/>), to compare.</summary>
+    private static bool StoryHd => System.Environment.GetEnvironmentVariable("MACHINES_STORY_HD") != "0";
 
     /// <summary>
     /// The overhauled and HD models show the upgraded models and their bare metal; MACHINES_MODEL_UPGRADE=0 shows the
@@ -330,12 +344,13 @@ public sealed class ClassicAssets
 
     /// <summary>
     /// The planet's original terrain tiles (<c>classic/planets/&lt;planet&gt;/terrain.json</c>, see
-    /// tools/classic-export), or null when they have not been exported.
+    /// tools/classic-export), or null when they have not been exported. One of the remake's own planets with heights
+    /// of its own has its ground built from them (<see cref="OwnTerrain"/>).
     /// </summary>
     public Mesh? PlanetTerrain(string planet)
     {
         var path = _planetFolder is null ? null : Path.Combine(_planetFolder, planet, "terrain.json");
-        return path is not null && File.Exists(path) ? MeshFromJson(path) : null;
+        return path is not null && File.Exists(path) ? MeshFromJson(path) : OwnTerrain(planet);
     }
 
     /// <summary>
@@ -344,7 +359,7 @@ public sealed class ClassicAssets
     /// </summary>
     public SkySprite? PlanetSky(string planet, string satellite)
     {
-        var path = _planetFolder is null ? null : Path.Combine(_planetFolder, planet, "sky", satellite + ".json");
+        var path = _planetFolder is null ? null : Path.Combine(_planetFolder, SkyPlanet(planet), "sky", satellite + ".json");
         if (path is null || !File.Exists(path))
             return null;
         using var document = JsonDocument.Parse(File.ReadAllBytes(path));
@@ -363,7 +378,7 @@ public sealed class ClassicAssets
     /// </summary>
     public (Mesh Mesh, Texture2D Texture, float Radius)? PlanetSkyDome(string planet)
     {
-        var path = _planetFolder is null ? null : Path.Combine(_planetFolder, planet, "sky", "sky.json");
+        var path = _planetFolder is null ? null : Path.Combine(_planetFolder, SkyPlanet(planet), "sky", "sky.json");
         if (path is null || !File.Exists(path))
             return null;
         // The day-and-night planets' sky is a box, and its untextured lid and floor were drawn with it: fitted to the
@@ -385,7 +400,7 @@ public sealed class ClassicAssets
     /// <summary>The planet's skyline (EnvSkyline), a ring of hills round the camera before the sky, and how far out it lies; null where it has none.</summary>
     public (Mesh Mesh, float Radius)? PlanetSkyline(string planet)
     {
-        var path = _planetFolder is null ? null : Path.Combine(_planetFolder, planet, "sky", "skyline.json");
+        var path = _planetFolder is null ? null : Path.Combine(_planetFolder, SkyPlanet(planet), "sky", "skyline.json");
         if (path is null || !File.Exists(path))
             return null;
         using var document = JsonDocument.Parse(File.ReadAllBytes(path));
@@ -458,10 +473,15 @@ public sealed class ClassicAssets
 
     private readonly Dictionary<string, Lazy<Mesh?>> _plates = [];
 
-    /// <summary>The terrain heights the original engine reported for the planet (<c>heights.bin</c>), if exported.</summary>
+    /// <summary>
+    /// The terrain heights the original engine reported for the planet (<c>heights.bin</c>), if exported; one of the
+    /// remake's own planets may bring its own.
+    /// </summary>
     public byte[]? PlanetHeights(string planet)
     {
         var path = _planetFolder is null ? null : Path.Combine(_planetFolder, planet, "heights.bin");
+        if (path is null || !File.Exists(path))
+            path = OwnPlanet(planet) is { } own ? Path.Combine(own, "heights.bin") : null;
         return path is not null && File.Exists(path) ? File.ReadAllBytes(path) : null;
     }
 
@@ -873,7 +893,7 @@ public sealed class ClassicAssets
                 _ => null,
             } : null;
             var material = effect ?? (maps is { } meshyMaps
-                ? MeshyMaterial(meshyMaps, part.TryGetProperty("emissionEnergy", out var energy) ? energy.GetSingle() : 1)
+                ? MeshyMaterial(meshyMaps, part.TryGetProperty("emissionEnergy", out var energy) ? energy.GetSingle() : 1, occluded)
                 : MaterialFor(part.GetProperty("texture").GetString() ?? "", diffuse, race, emissive, vertexColours, occluded, roughness));
 
             // The triangles drawn from both sides first, then those lying back to back on another, from the front alone.
@@ -992,20 +1012,26 @@ public sealed class ClassicAssets
     /// green, metal in blue), all in classic/ under the paths the part names. The remade effect models may bring an
     /// emission map too, glowing <paramref name="emissionEnergy"/> times as bright.
     /// </summary>
-    private Material MeshyMaterial(JsonElement maps, float emissionEnergy = 1)
+    private Material MeshyMaterial(JsonElement maps, float emissionEnergy = 1, bool occluded = false)
     {
         string? MapPath(string key) => maps.TryGetProperty(key, out var p) && _modelFolder is not null
             ? Path.Combine(_modelFolder, "..", p.GetString() ?? "")
             : null;
         var albedo = MapPath("albedo") ?? "";
-        return Cached(_materials, "meshy|" + albedo, () => MakeMeshyMaterial(albedo, MapPath, emissionEnergy));
+        return Cached(_materials, (occluded ? "meshy-ao|" : "meshy|") + albedo, () => MakeMeshyMaterial(albedo, MapPath, emissionEnergy, occluded));
     }
 
-    private Material MakeMeshyMaterial(string albedo, Func<string, string?> mapPath, float emissionEnergy)
+    /// <summary>The Meshy and built models' roughness map is read this many times as rough (capped at 1), their reflection this strong (Godot's 0.5 by default).</summary>
+    private const float MeshyRoughness = 1.7f, MeshySpecular = 0.3f;
+
+    private Material MakeMeshyMaterial(string albedo, Func<string, string?> mapPath, float emissionEnergy, bool occluded)
     {
         var material = new StandardMaterial3D
         {
             AlbedoTexture = LoadPng(albedo, Image.CompressSource.Srgb),
+            // The occlusion baked into the vertices (tools/blender/bake_ao.py, the HD machines' maps bring none) darkens
+            // the colour, as the upgraded models' does.
+            VertexColorUseAsAlbedo = occluded,
             TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic,
             CullMode = BaseMaterial3D.CullModeEnum.Disabled,
         };
@@ -1019,7 +1045,11 @@ public sealed class ClassicAssets
         {
             material.RoughnessTexture = orm;
             material.RoughnessTextureChannel = BaseMaterial3D.TextureChannel.Green;
-            material.Roughness = 1;
+            // Their maps bring no occlusion (its channel is white), so a glossy coat would mirror the bright sky even in
+            // shade and under the hull, and the machine would seem to glow (user 2026-12-01, the HD Grunts): rougher than
+            // the map says (its 0.35 reads as 0.6) and a weaker reflection.
+            material.Roughness = MeshyRoughness;
+            material.MetallicSpecular = MeshySpecular;
             material.MetallicTexture = orm;
             material.MetallicTextureChannel = BaseMaterial3D.TextureChannel.Blue;
             material.Metallic = 1;

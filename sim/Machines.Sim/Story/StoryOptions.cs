@@ -14,6 +14,31 @@ public sealed record StoryOptions
     /// <summary>The prologue, "Fehler": the Locator's escape from the mothership (docs/STORY.md, Prolog im Detail).</summary>
     public const string Prologue = "prolog";
 
+    /// <summary>Act 1, "Gestrandet": the crash, the first night by the pod (docs/STORY.md, Akt 1 im Detail).</summary>
+    public const string Act1 = "akt1";
+
+    /// <summary>
+    /// Act 2, "Das Wrack": the morning after the crater's rim, from the pod (docs/STORY.md, Akt 2 im Detail). Played on act 1's
+    /// crash planet and scenario, which it shares (<see cref="ScenarioOf"/>).
+    /// </summary>
+    public const string Act2 = "akt2";
+
+    /// <summary>Whether a chapter is played on the crash planet, Wracköde (acts 1 and 2).</summary>
+    public static bool OnCrashPlanet(string chapter) => chapter is Act1 or Act2;
+
+    /// <summary>
+    /// The tomb of the first prototype (Machines.Sim.Story.Tomb): act 1's enclosed level at the canyon's end, a deck of its own
+    /// (data/planets/grabkammer), entered from act 1 and left back into it (<see cref="StoryRun.Travel"/>). Not a chapter of
+    /// the story page's list.
+    /// </summary>
+    public const string Tomb = "grabkammer";
+
+    /// <summary>The planet a chapter is played on: the prologue on its deck of the same name, acts 1 and 2 on the crash planet.</summary>
+    public static string PlanetOf(string chapter) => OnCrashPlanet(chapter) ? "wrackoede" : chapter;
+
+    /// <summary>The scenario a chapter is played on: its own (data/maps/&lt;chapter&gt;.scn), act 2 act 1's.</summary>
+    public static string ScenarioOf(string chapter) => chapter == Act2 ? Act1 : chapter;
+
     public string Chapter { get; init; } = Prologue;
 
     /// <summary>The checkpoint the chapter is played from: 0 is its start. A checkpoint is a fresh match, set up for it.</summary>
@@ -22,7 +47,9 @@ public sealed record StoryOptions
     /// <summary>
     /// The way the trio comes into the chapter by, when it came from another (a deck's exit, <see cref="StoryExits"/>): its
     /// heroes start at the deck's markers <c>arrive_&lt;entry&gt;_l7</c>, <c>_ike</c> and <c>_bob</c>. Empty at the chapter's
-    /// own start (and for a deck that has no such markers): the spawns.
+    /// own start (and for a deck that has no such markers): the spawns. On open ground, which has no markers, the chapter
+    /// reads it itself: act 1's morning (checkpoint 3) with <c>tomb</c> sets the trio down before the tomb's entrance, come
+    /// out of it (Act1.Tomb.cs).
     /// </summary>
     public string Entry { get; init; } = "";
 
@@ -52,6 +79,28 @@ public sealed record StoryOptions
 
     /// <summary>The seconds Easy adds to the countdown at each of its starts (the Notgang and the checkpoints 12–14).</summary>
     public const float EasyCountdown = 60;
+
+    /// <summary>
+    /// What the host's story has kept so far (saves/story.json's Salvaged: <c>chassis:grunt2</c>, <c>weapon:ELECTRIC_CHARGE</c>
+    /// ...): a chapter after the prologue starts with it in <see cref="StoryRun.Salvage"/>, its parts the trio's to wear
+    /// (<see cref="StoryParts"/>). In the options, so that co-op peers and a recording start with the same.
+    /// </summary>
+    public IReadOnlyList<string> Salvage { get; init; } = [];
+
+    /// <summary>
+    /// The BMUs the trio carries in (saves/story.json's Scrap; user 2026-12-01: kept over checkpoints, so that gathering them
+    /// for a later use, the tomb's power, is worth it): a chapter after the prologue starts with them in
+    /// <see cref="StoryRun.Scrap"/>. In the options for the same reason as <see cref="Salvage"/>.
+    /// </summary>
+    public float Scrap { get; init; }
+
+    // The list is compared by what it holds, not as the same list, so options that went through the net still equal the host's.
+    public bool Equals(StoryOptions? other) =>
+        other is not null && Chapter == other.Chapter && Checkpoint == other.Checkpoint && IkeName == other.IkeName
+        && BobName == other.BobName && Race == other.Race && Ship == other.Ship && Unscripted == other.Unscripted
+        && Difficulty == other.Difficulty && Salvage.SequenceEqual(other.Salvage) && Scrap == other.Scrap && Entry == other.Entry;
+
+    public override int GetHashCode() => HashCode.Combine(Chapter, Checkpoint, IkeName, BobName, Race, Ship, Unscripted, HashCode.Combine(Difficulty, Salvage.Count, Scrap, Entry));
 }
 
 /// <summary>How hard a story chapter is (<see cref="StoryOptions.Difficulty"/>).</summary>

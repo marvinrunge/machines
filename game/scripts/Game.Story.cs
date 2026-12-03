@@ -27,6 +27,10 @@ public partial class Game
             _storyGoggles = true;
             _screen.ToggleGoggles();
         }
+        // MACHINES_SCREENSHOT_SCRAP=<bmu>: the trio's scrap at the start (StoryScrap), for pictures of its plate and prompts.
+        if (_runTime == 0 && World.Story is { } scrapped && float.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_SCRAP"),
+                System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var scrap))
+            scrapped.Scrap = scrap;
         // Not on a deck the trio came into by an exit (StoryExits): there it stands at its way in, so a picture can be taken
         // of where a walk from the deck before comes out.
         if (_runTime != 0 || World.Story is not { Options.Entry: "" } story
@@ -49,6 +53,10 @@ public partial class Game
             hero.Facing = facing;
         }
         _aimYaw = facing;
+        // MACHINES_SCREENSHOT_LOOK=-40 tilts the view that many degrees, down when negative, as in first person elsewhere.
+        if (float.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_LOOK")?.Split(',')[0],
+                System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var look))
+            _lookPitch = Godot.Mathf.DegToRad(look);
         SyncViews();
     }
 
@@ -73,7 +81,7 @@ public partial class Game
             or Godot.InputEventJoypadButton { Pressed: true, ButtonIndex: Godot.JoyButton.LeftStick })
             StorySprintPressed();
         // Use held for a downed Grunt, a switch, a rack or the hatch (the companions', Game.Companions).
-        if (StoryUse(@event))
+        if (StoryUse(@event) || StoryRecall(@event))
             return;
         if (KeyMap.Is(@event, KeyMap.Act.GruntFollow))
             GruntOrder(KeyMap.Act.GruntFollow);
@@ -81,6 +89,8 @@ public partial class Game
             GruntOrder(KeyMap.Act.GruntWait);
         else if (KeyMap.Is(@event, KeyMap.Act.GruntDistract))
             GruntOrder(KeyMap.Act.GruntDistract);
+        else if (KeyMap.Is(@event, KeyMap.Act.SquadStrike))
+            SquadStrike();
         else if (KeyMap.Is(@event, KeyMap.Act.Scan))
             UseSpecial();
         else if (KeyMap.Is(@event, KeyMap.Act.Light))
@@ -91,6 +101,9 @@ public partial class Game
             UseAbility(1);
         else if (KeyMap.Is(@event, KeyMap.Act.Dash))
             StoryDash();
+        // The pod's hangar again, where the chapter has opened it (act 1: in the pod, its console used).
+        else if (KeyMap.Is(@event, KeyMap.Act.Hangar))
+            OpenStoryHangar();
     }
 
     /// <summary>
@@ -115,6 +128,34 @@ public partial class Game
         _hud.Story?.OrderGiven(act);
         if (_sceneScripted)
             Godot.GD.Print($"scene: grunt order {act}");
+    }
+
+    /// <summary>
+    /// Act 2's squad at what the sight rests on (Game.Companions: StoryOrderCommand with <see cref="Machines.Sim.Story.CompanionOrder.Attack"/>):
+    /// refused without a squad or with nothing to attack in the sight; the tab lights up and the click answers as for the Grunts.
+    /// </summary>
+    private void SquadStrike()
+    {
+        if (World.Story is not { } story || Me != story.Locator)
+            return;
+        if (story.Squad.Recruits.Count == 0)
+        {
+            RunRefused(HangarText.Reason("there is no squad to order"));
+            return;
+        }
+        if (World.HeroOf(Me) is null || RefusesOrders())
+            return;
+        var (sight, target) = SightAt(GetViewport().GetVisibleRect().Size / 2, OrderSight);
+        if (target is null || !World.CanAttack(Player, target) || World.StoryInert(target))
+        {
+            RunRefused(HangarText.Reason("nothing in the sight to attack"));
+            return;
+        }
+        Issue(new Machines.Sim.Story.StoryOrderCommand(Player, Machines.Sim.Story.CompanionOrder.Attack, new System.Numerics.Vector2(sight.X, sight.Z), Target: target.Id));
+        _audio.PlayGui("gui/sounds/taskmach.wav");
+        _hud.Story?.OrderGiven(KeyMap.Act.SquadStrike);
+        if (_sceneScripted)
+            Godot.GD.Print($"scene: squad attacks {target.Id}");
     }
 
     /// <summary>
@@ -287,6 +328,14 @@ public partial class Game
                     if (e.Player != Me && hack.What switch { "open" or "done" or "board" => HackSounds.Connect, "traced" => HackSounds.TraceBack, "broken" => HackSounds.Fail, _ => null } is { } sound)
                         StoryAudio.Play(sound, at);
                     break;
+                case GameEventKind.WiredLocated when World.Find<Machine>(e.Actor) is { } pulser:
+                    // The Locator's scanner pulse (Wired's ShowRunEvents does not run in a story): its ring over the ground
+                    // and the scanner's sonar where it went out; for the player's own, what it found (StoryHud.PulsedFinds).
+                    _effects.LocatePulse(at, World.ScannerReach(pulser), LocateGlow);
+                    StoryAudio.Play("scanner_sonar", at);
+                    if (e.Actor == World.HeroOf(Me)?.Id)
+                        MyPulse = (e.Position, World.ScannerReach(pulser), World.Time);
+                    break;
                 case GameEventKind.StoryCue when Machines.Sim.Story.StoryEvents.CueOf(e) is ["drive", var state]:
                     DriveCue(state, e.Actor, at);
                     break;
@@ -358,6 +407,12 @@ public partial class Game
             hud.Decrypt();
             return;
         }
+        // Act 1's radio mast shows the same bar: the ship's core being restored.
+        if (id == Machines.Sim.Story.Act1.Lines.Restore && _hud.Story is { } restoring)
+        {
+            restoring.Restore();
+            return;
+        }
         if (StoryLines.Find(id) is not { } line || SubtitleQueue.Parse(line.Speaker) is not { } speaker)
             return;
         if (speaker == StorySpeaker.Whisper)
@@ -407,6 +462,12 @@ public partial class Game
                 break;
             case ["clamp", _]:
                 StoryAudio.Play("clamp_release", at);
+                break;
+            case ["jam", var jammed] when int.TryParse(jammed, out var gun):
+                // Sand in a Bolter (GameWorld.StoryJams): a dry click where it stands, and a word to its own player.
+                StoryAudio.Play("hack_click", at + Godot.Vector3.Up * 1.5f, 0, 0.55f);
+                if (gun == World.HeroOf(Me)?.Id)
+                    _hud.Message(Lang.T("Jammed: sand in the Bolter"));
                 break;
             case ["sprint", "free"]:
                 SprintFreed();
@@ -509,9 +570,17 @@ public partial class Game
                 break;
             case ["door", "unlocked", _]:
                 break;
+            // The trio's scrap (Machines.Sim.Story.StoryScrap): a foe's wreck picked up, shared by the three; a mend stopped for want of it.
+            case ["scrap", "short"]:
+                _hud.Story?.Float(Lang.T("Not enough BMU"), HudInk.Warning);
+                break;
+            case ["scrap", var bmu]:
+                _audio.Play("SID_RESOURCE_PICKUP", at);
+                _hud.Story?.Float($"+{bmu} BMU");
+                break;
             default:
                 // The cues of stage 7's sections, each package's own (Game.StoryStealth, .StoryArmoury, .StoryEscape).
-                _ = StoryCueStealth(words, at) || StoryCueArmoury(words, at) || StoryCueEscape(words, at);
+                _ = StoryCueStealth(words, at) || StoryCueArmoury(words, at) || StoryCueEscape(words, at) || StoryCueTomb(words, at) || StoryCueAct1(words, at);
                 break;
         }
     }

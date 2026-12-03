@@ -356,4 +356,57 @@ public class StoryScoreTests
         Assert.Equal(StoryScore.AfterCaughtDb, StoryScore.PlaylistDb(5, 0));
         Assert.Equal(StoryScore.AfterCaughtDb + StoryScore.HuntedDb, StoryScore.PlaylistDb(6, 2));
     }
+
+    // ---- act 1 (Act1Score) ----
+
+    [Fact]
+    public void Act1sPiecesAreThereAndTheNightBeginsWithDustCircuit()
+    {
+        Assert.Equal(["dust_circuit", "desert_machine"], Act1Score.Night.Select(p => p.Name));
+        Assert.Equal(["glitching_dark_v2", "glitching_dark_v1"], Act1Score.Day.Select(p => p.Name));
+        Assert.Equal(["sovereign_circuit_v1"], Act1Score.Fight.Select(p => p.Name));
+        foreach (var piece in Act1Score.Pieces)
+        {
+            var file = Music(piece.Name + ".ogg");
+            Assert.True(File.Exists(file), file);
+            Assert.InRange(OggSeconds(file), piece.Seconds - 0.05, piece.Seconds + 0.05);
+            Assert.Contains("loop=false", File.ReadAllText(file + ".import"));
+        }
+        Assert.Equal(1, StoryScore.Next(StoryList.Act1Night, 0));
+        Assert.Equal(0, StoryScore.Next(StoryList.Act1Night, 1));
+        Assert.Equal(0, StoryScore.Next(StoryList.Act1Fight, 0));
+    }
+
+    [Fact]
+    public void Act1PlaysTheNightUntilTheMorningAndTheDayAfterIt()
+    {
+        var score = new Act1Score();
+        Assert.Equal(StoryList.Act1Night, score.Follow(day: false, fighting: false, now: 0));
+        Assert.Equal(StoryList.Act1Night, score.Follow(false, false, 600));
+        Assert.Equal(StoryList.Act1Day, score.Follow(true, false, 601));
+        Assert.Equal(Act1Score.DayFade, Act1Score.Fade(StoryList.Act1Night, StoryList.Act1Day));
+        // A new start of the act begins with Dust Circuit; the morning's checkpoint with the day's first piece.
+        Assert.Equal((0, 0.0), StoryScore.Start(StoryList.Act1Night, 0, (1, 80)));
+        Assert.Equal((0, 0.0), StoryScore.Start(StoryList.Act1Day, 3, null));
+    }
+
+    [Fact]
+    public void Act1sFightPieceHoldsUntilTenCalmSecondsAndBeginsFromItsStart()
+    {
+        var score = new Act1Score();
+        Assert.Equal(StoryList.Act1Fight, score.Follow(false, true, 100));
+        Assert.Equal(StoryList.Act1Fight, score.Follow(false, false, 100 + Act1Score.CalmAfter - 0.25));
+        Assert.Equal(StoryList.Act1Night, score.Follow(false, false, 100 + Act1Score.CalmAfter));
+        // The day's fight the same, and the list comes back after it.
+        Assert.Equal(StoryList.Act1Fight, score.Follow(true, true, 300));
+        Assert.Equal(StoryList.Act1Day, score.Follow(true, false, 300 + Act1Score.CalmAfter + 1));
+        // In quickly, out slowly; every fight from the piece's start, even at a later checkpoint.
+        Assert.Equal(Act1Score.FightIn, Act1Score.Fade(StoryList.Act1Day, StoryList.Act1Fight));
+        Assert.Equal(Act1Score.FightOut, Act1Score.Fade(StoryList.Act1Fight, StoryList.Act1Night));
+        Assert.Equal((0, 0.0), StoryScore.Start(StoryList.Act1Fight, 3, (0, 90)));
+        // The fight at its own level, the lists drawing back while hunted.
+        Assert.Equal(0, Act1Score.Db(StoryList.Act1Fight, 2));
+        Assert.Equal(StoryScore.HuntedDb, Act1Score.Db(StoryList.Act1Night, 2));
+        Assert.Equal(StoryScore.UneasyDb, Act1Score.Db(StoryList.Act1Day, 1));
+    }
 }

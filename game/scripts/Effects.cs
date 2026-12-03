@@ -408,31 +408,36 @@ public partial class Effects : Node3D
     /// <summary>
     /// Flames licking up from a badly damaged machine or building (MachPhysDoublesidedFlame, MachPhysSTFFlame)
     /// over <paramref name="width"/> metres, about <paramref name="height"/> metres high, while it is emitting; in the
-    /// remake's effects tongues of the rendered fire.
+    /// remake's effects the filmed fire the mothership burns with in the cutscene (Unity Labs' FireBall02, as
+    /// <see cref="HullFire"/>): fireballs boiling up out of the wound, rising and swelling as they burn out.
     /// </summary>
     public static GpuParticles3D DamageFire(float width, float height) => GraphicsSettings.Effects ? new()
     {
         Name = "DamageFire",
-        Amount = 12,
-        Lifetime = 0.8f,
+        Amount = 14,
+        Lifetime = 1.3f,
         LocalCoords = false,
         Emitting = false,
         CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        DrawPass1 = Flipbook("flame", tall: true),
+        DrawPass1 = Book("fireball_loop", 8, 8, additive: true, loop: true, fade: Mathf.Max(width * 0.5f, 1)),
         ProcessMaterial = new ParticleProcessMaterial
         {
             EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Box,
-            EmissionBoxExtents = new Vector3(width / 2, 0.2f, width / 2),
+            EmissionBoxExtents = new Vector3(width * 0.35f, 0.2f, width * 0.35f),
             Direction = Vector3.Up,
-            Spread = 10,
-            InitialVelocityMin = height / 0.8f * 0.4f,
-            InitialVelocityMax = height / 0.8f * 0.7f,
-            Gravity = Vector3.Zero,
-            ScaleMin = Mathf.Max(width, height * 0.5f) * 0.5f,
-            ScaleMax = Mathf.Max(width, height * 0.5f) * 0.8f,
-            AnimSpeedMin = 1,
-            AnimSpeedMax = 1,
-            ColorRamp = Ramp(new Color(1.8f, 1.7f, 1.6f, 0.9f), new Color(1.4f, 1.3f, 1.2f, 1), new Color(1, 1, 1, 0)),
+            Spread = 14,
+            InitialVelocityMin = height / 1.3f * 0.35f,
+            InitialVelocityMax = height / 1.3f * 0.6f,
+            Gravity = new Vector3(0, height * 0.25f, 0),
+            ScaleMin = Mathf.Max(width, height * 0.5f) * 0.75f,
+            ScaleMax = Mathf.Max(width, height * 0.5f) * 1.15f,
+            ScaleCurve = Grow(0.45f),
+            AngleMin = -180,
+            AngleMax = 180,
+            AnimSpeedMin = 0.8f,
+            AnimSpeedMax = 1.2f,
+            AnimOffsetMax = 1,
+            ColorRamp = Ramp(new Color(1.4f, 1.2f, 1f, 0), new Color(1.5f, 1.15f, 0.9f, 1), new Color(0.5f, 0.25f, 0.12f, 0), hold: 0.2f),
         },
     } : new()
     {

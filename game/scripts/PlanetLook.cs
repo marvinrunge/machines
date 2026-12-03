@@ -548,7 +548,7 @@ public partial class PlanetLook : Node
     /// </summary>
     private static readonly Dictionary<string, string> SkyThemes = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["m_desert"] = "desert", ["desspy"] = "desert", ["daynight"] = "desert", ["desert"] = "desert",
+        ["m_desert"] = "desert", ["desspy"] = "desert", ["daynight"] = "desert", ["desert"] = "desert", ["wrackoede"] = "desert",
         ["m_green"] = "green", ["mgreendn"] = "green", ["m_dales"] = "green", ["mdalesdn"] = "green", ["finger"] = "green",
         ["hilly"] = "green", ["talonth8"] = "green",
         ["ice"] = "ice", ["icedn"] = "ice", ["micey"] = "ice", ["miceydn"] = "ice", ["resfac"] = "ice",

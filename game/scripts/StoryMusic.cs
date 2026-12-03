@@ -16,6 +16,8 @@ namespace Machines.Game;
 /// (<see cref="Caught"/>), the old playlist after it, the armoury's fight piece while its waves run, the boss's piece, the
 /// escape's piece from the lift's burst. Where each list stood is kept for the session, so that a checkpoint loaded after a
 /// fall goes on with the piece that played.</para>
+/// <para>Act 1 has its score (<see cref="Act1Score"/>): the night's pieces until the morning, the day's after it, the
+/// fight's piece over either while a foe attacks the trio (<see cref="LookAct1"/>).</para>
 /// <para>Stage 7 (package M) reads the director's cues (<see cref="Hear"/>): the Thresher's distance and state duck the
 /// stealth's music in section 2 (<see cref="StoryDuck"/>, with a low-pass on the Music bus); the armoury's waves and pauses
 /// bring in Static Dread v2 and set its level, the boss Static Dread v1; <c>score escape</c> anchors Circuitry v1, which
@@ -108,6 +110,11 @@ public partial class StoryMusic(StoryAudio audio) : Node
         _thresherSeen = thresherDistance;
         if (_threat.Update(thresherDistance, suspicion, audio.Clock))
             Level();
+        if (_pinned is null && Act1() is { } act1)
+        {
+            LookAct1(act1);
+            return;
+        }
         if (_pinned is null && Score() is { } score)
         {
             LookScore(score, section, countdownLeft);
@@ -314,6 +321,44 @@ public partial class StoryMusic(StoryAudio audio) : Node
         return _hasScore == true ? _score ??= new StoryScore(audio.StartCheckpoint) : null;
     }
 
+    /// <summary>Act 1's score while its files are there (<see cref="Act1Score"/>); null elsewhere.</summary>
+    private Act1Score? Act1()
+    {
+        _hasAct1 ??= audio.Chapter == Machines.Sim.Story.StoryOptions.Act1 && Act1Score.Pieces.All(p => StoryAudio.Exists(Piece(p)));
+        return _hasAct1 == true ? _act1 ??= new Act1Score() : null;
+    }
+
+    private Act1Score? _act1;
+    private bool? _hasAct1;
+
+    /// <summary>
+    /// Act 1: the night's list until the morning, the day's after it, the fight's piece over either while a foe attacks the
+    /// trio; a list cut for a fight comes back where it was.
+    /// </summary>
+    private void LookAct1(Act1Score score)
+    {
+        // Not before the chapter shows: the night's first piece is not spent behind the loading screen.
+        if (!_scored && !audio.Shown())
+            return;
+        StopCue();
+        _scored = true;
+        var list = score.Follow(audio.Daylight(), audio.Fighting(), audio.Clock);
+        if (_list is not null && _listKind != list)
+        {
+            audio.Trace($"score {_listKind.ToString().ToLowerInvariant()} gives way to {list.ToString().ToLowerInvariant()}");
+            Remember();
+            Leave(ref _list, Act1Score.Fade(_listKind, list));
+        }
+        var db = Act1Score.Db(list, _threat.Level);
+        if (db != _listDb && _list is not null)
+            audio.Trace($"score level {db:0.#} dB");
+        _listDb = db;
+        if (_list is null)
+            ResumeList(list);
+        else if (_list.Target != db)
+            _list.To(db, ListSpeed);
+    }
+
     private static string Piece(StoryPiece piece) => $"{StoryAudio.MusicFolder}/{piece.Name}.ogg";
 
     /// <summary>The break-in: the stealth's music is cut and the loud part of Lost In The Dark plays once from its entry.</summary>
@@ -403,7 +448,8 @@ public partial class StoryMusic(StoryAudio audio) : Node
     private void ResumeList(StoryList list)
     {
         var was = _remembered.TryGetValue(list, out var r) && r.Chapter == audio.Chapter ? (r.Track, r.At) : ((int Track, double At)?)null;
-        var resumed = _listsPlayed.Contains(list);
+        // Act 1's fight piece begins from its start with every fight.
+        var resumed = _listsPlayed.Contains(list) && list != StoryList.Act1Fight;
         var (track, at) = resumed && was is { } here ? here : StoryScore.Start(list, audio.StartCheckpoint, was);
         var pieces = StoryScore.Of(list);
         if (at > Length(pieces[track]) - StoryScore.Overlap - 1)

@@ -181,7 +181,7 @@ public partial class Game
 
     /// <summary>
     /// Each frame: the gun foreseen with the command this frame would send, and the heading the gun sight is drawn along,
-    /// which moves towards it at a quarter more than the gun's rate and takes it once within 0.05° or on the sight. The
+    /// which moves towards it at a quarter more than the gun's rate and takes it once within 0.05°. The
     /// driven model's upper body points there.
     /// </summary>
     private void TurnDrawnGun(Machine machine, ActorView view)
@@ -193,7 +193,9 @@ public partial class Game
         var rest = MathF.IEEERemainder(_gun.Heading - _gunDrawn, 2 * MathF.PI);
         var rate = GameWorld.HeadStep(machine) is > 0 and var step ? step / GameWorld.Dt : HullTurnRate(machine, false);
         var most = 1.25f * rate * (float)GetProcessDeltaTime();
-        _gunDrawn = _gun.On || MathF.Abs(rest) <= Mathf.DegToRad(0.05f) ? _gun.Heading : _gunDrawn + Mathf.Clamp(rest, -most, most);
+        // Once on the sight it still closes the last of a turn at that rate (the gun foreseen steps a tick's turn at a
+        // time), so the sight does not jump the last few degrees into the middle.
+        _gunDrawn = MathF.Abs(rest) <= Mathf.DegToRad(0.05f) ? _gun.Heading : _gunDrawn + Mathf.Clamp(rest, -most, most);
         view.GunBearing = _gunDrawn;
         // Guns that angle in their arc stand towards the drawn gun from the hull as it is drawn (its yaw is the facing's negative).
         var arc = GunArc(machine);
@@ -233,26 +235,66 @@ public partial class Game
         if (onGun is not null && InShadow(onGun))
             onGun = null;
 
-        // Where the drawn gun points, from where the model stands in the picture.
-        if (_gun.On)
+        // Where the drawn gun points, from where the model stands in the picture: in the middle once the drawn gun is there,
+        // where it is seen while it points well inside the view, and beyond that sweeping in from the edge (SightSweep).
+        var lag = MathF.IEEERemainder(_gunDrawn - _aimYaw, 2 * MathF.PI);
+        if (MathF.Abs(lag) <= Mathf.DegToRad(0.05f))
             (cross.At, cross.Clamped) = (null, false);
         else
         {
-            var lag = MathF.IEEERemainder(_gunDrawn - _aimYaw, 2 * MathF.PI);
-            var drawnPoint = GameWorld.GunPoint(new NVector2(view.GlobalPosition.X, view.GlobalPosition.Z), lag, dot);
-            var point = new Vector3(drawnPoint.X, seen.Y, drawnPoint.Y);
-            var inset = 0.06f * size.Y;
-            if (camera.IsPositionBehind(point))
-                (cross.At, cross.Clamped) = (new Vector2(lag > 0 ? size.X - inset : inset, size.Y / 2), true);
-            else
-            {
-                var at = camera.UnprojectPosition(point);
-                var edge = OntoScreen(at, size, inset);
-                (cross.At, cross.Clamped) = (edge ?? at, edge is not null);
-            }
+            // Turned about the hero's middle at the dot's distance, but at least SightNear away: a dot on a wall or a duct's side
+            // right before the face (or on the camera itself) would turn round behind the camera, and the sight would wait at
+            // the edge until the gun stood on it (play test 2026-12-01, the prologue's ducts).
+            var hero = new NVector2(view.GlobalPosition.X, view.GlobalPosition.Z);
+            var away = dot - hero;
+            var far = away.Length();
+            var toward = far > 0.5f ? away / far : new NVector2(MathF.Cos(_aimYaw), MathF.Sin(_aimYaw));
+            (cross.At, cross.Clamped) = SightSweep(camera, size, hero, hero + toward * MathF.Max(far, SightNear), seen.Y, lag);
         }
         ShowArc(machine, view, seen, size);
         cross.Show(Kind(onGun), _gun.On);
+    }
+
+    /// <summary>How far from the hero the gun sight's line is taken at least, metres (<see cref="ShowGunSight"/>).</summary>
+    private const float SightNear = 8;
+
+    /// <summary>The share of the way to the view's edge within which the gun sight stands exactly where the drawn gun points.</summary>
+    private const float SightKnee = 0.6f;
+
+    /// <summary>
+    /// Where the gun sight stands for a drawn gun <paramref name="lag"/> radians off the view (anticlockwise), and whether it
+    /// stands there only as a sign of the turn. Within <see cref="SightKnee"/> of the way to the view's edge it stands where
+    /// the gun's line meets the dot's distance, as seen; further round it sweeps on from there towards the edge as the gun
+    /// lags further, at first as fast as it moved at the knee and ever slower, so that a gun turning in from behind (a
+    /// head that lags the mouse, user 2026-12-01: "ich hätte erwartet, dass das Crosshair von links nach rechts schwingt")
+    /// is seen coming in across the screen rather than waiting at its edge and then darting to the middle. It is dimmed
+    /// there, as the gun does not point at it yet.
+    /// </summary>
+    private static (Vector2? At, bool Clamped) SightSweep(Camera3D camera, Vector2 size, NVector2 hero, NVector2 dot, float height, float lag)
+    {
+        var inset = 0.06f * size.Y;
+        Vector2? Seen(float angle)
+        {
+            var aim = GameWorld.GunPoint(hero, angle, dot);
+            var point = new Vector3(aim.X, height, aim.Y);
+            return camera.IsPositionBehind(point) ? null : camera.UnprojectPosition(point);
+        }
+        // The angle off the view at which a point stands at the screen's edge, and the knee short of it.
+        var halfWidth = MathF.Tan(Mathf.DegToRad(camera.Fov) / 2) * size.X / size.Y;
+        var knee = SightKnee * MathF.Atan(halfWidth * (1 - 2 * inset / size.X));
+        var off = MathF.Abs(lag);
+        if (off <= knee && Seen(lag) is { } at)
+            return OntoScreen(at, size, inset) is { } edge ? (edge, true) : (at, false);
+        var side = MathF.Sign(lag);
+        if (Seen(side * knee) is not { } kneeAt || Seen(side * (knee + 0.01f)) is not { } past)
+            return (new Vector2(lag > 0 ? size.X - inset : inset, size.Y / 2), true);
+        // From the knee the sight goes on at the speed it had there and closes on the edge ever more slowly.
+        var rate = (past.X - kneeAt.X) / 0.01f;
+        var edgeX = rate > 0 ? size.X - inset : inset;
+        var room = edgeX - kneeAt.X;
+        var x = MathF.Abs(room) < 1 ? edgeX : kneeAt.X + room * (1 - MathF.Exp(-(off - knee) * MathF.Abs(rate / room)));
+        var swept = new Vector2(x, kneeAt.Y);
+        return (OntoScreen(swept, size, inset) ?? swept, true);
     }
 
     /// <summary>

@@ -1,0 +1,86 @@
+using Godot;
+using Machines.Sim.Story;
+
+namespace Machines.Game;
+
+// The tomb of the first prototype (Machines.Sim.Story.Tomb, and its way in on the crash planet, Act1.Tomb.cs): the story
+// going on in another chapter when a beat says so (StoryRun.Travel: into the tomb, and out again before its entrance),
+// and the cues of both sides. Its walls are the deck's greybox for now (data/planets/grabkammer).
+public partial class Game
+{
+    private bool _travelling;
+
+    /// <summary>
+    /// The story goes on in another chapter (StoryRun.Travel): started as a checkpoint is started again, with what the story
+    /// kept, the BMUs carried and the entry; online the room is opened again on it (without the entry for now: the trio
+    /// comes out at the chapter's checkpoint).
+    /// </summary>
+    private void FollowStoryTravel()
+    {
+        if (_travelling || Watching || World.Story is not { Travel: { } travel } story)
+            return;
+        _travelling = true;
+        GD.Print($"story: on to {travel.Chapter} {travel.Checkpoint} {travel.Entry} at {_runTime:0.0}");
+        if (Me == story.Locator)
+        {
+            var progress = StoryProgress.Load();
+            progress.Scrap = story.Scrap;
+            progress.Save();
+        }
+        if (Online)
+        {
+            MultiplayerPage.BackToStoryRoom(travel.Chapter, travel.Checkpoint);
+            ExitToMenus();
+            return;
+        }
+        StoryProgress.Play(GetTree(), story.Options with
+        {
+            Chapter = travel.Chapter,
+            Checkpoint = travel.Checkpoint,
+            Entry = travel.Entry ?? "",
+            Salvage = [.. story.Salvage],
+            Scrap = story.Scrap,
+        });
+    }
+
+    /// <summary>The tomb's cues, inside it and on its way in on the crash planet.</summary>
+    private bool StoryCueTomb(string[] words, Vector3 at)
+    {
+        if (World.Story is not { } run)
+            return false;
+        var inside = run.Options.Chapter == StoryOptions.Tomb;
+        switch (words)
+        {
+            case ["travel", _]:
+                StoryAudio.Play("console_chirp", at);
+                return true;
+            case ["charge", "carried", var seat]:
+                StoryAudio.Play("clamp_release", at);
+                GD.Print($"act 1: the big charge carried by seat {seat} at {_runTime:0.0}");
+                return true;
+            case ["charge", "lost"]:
+                GD.Print($"act 1: the big charge went off at {_runTime:0.0}");
+                return true;
+            case ["charge", "set"]:
+                StoryAudio.Play("console_chirp", at);
+                return true;
+            case ["tomb"]:
+                GD.Print($"tomb: entered at {_runTime:0.0}");
+                return true;
+            case ["spot", var spot] when inside && Tomb.IsTombSpot(spot):
+                _effects.SparkShower(at + Vector3.Up * 0.8f, Vector3.Up, spot == Tomb.GeneratorSpot ? 36 : 14);
+                return true;
+            case ["kept", var find] when inside:
+                StoryAudio.Play(find.StartsWith("lore:", System.StringComparison.Ordinal) ? "console_chirp" : "strip_snap", at);
+                // The host keeps what was found at once, as act 1 does (Game.StoryAct1.Day).
+                if (Me == run.Locator && !Watching)
+                {
+                    var progress = StoryProgress.Load();
+                    if (progress.AddSalvaged(find))
+                        progress.Save();
+                }
+                return true;
+        }
+        return false;
+    }
+}

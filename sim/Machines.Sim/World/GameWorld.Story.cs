@@ -26,21 +26,24 @@ public sealed partial class GameWorld
     /// </summary>
     internal void StartStory(StoryOptions options)
     {
-        var deck = Planet.Deck ?? throw new ArgumentException($"the story is played on a deck, which planet {Planet.Name} has none of");
+        // On a deck the seats start at its markers; a chapter on open ground names its own places (StoryScripts.OpenSpawns).
+        var deck = Planet.Deck;
+        var open = deck is null ? StoryScripts.OpenSpawns(options.Chapter)
+            ?? throw new ArgumentException($"chapter {options.Chapter} is played on a deck, which planet {Planet.Name} has none of") : null;
         Wired = new WiredRun(new WiredOptions()) { Phase = WiredPhase.Story, Enemy = options.Ship };
         var run = Story = new StoryRun(options);
         var seats = StorySeats.Of(Players, options.Race);
         // At the chapter's spawns, or where the way in from the deck it left comes out (StoryOptions.Entry).
-        var starts = StorySeats.StartsOn(deck, options.Entry);
+        var starts = deck is null ? null : StorySeats.StartsOn(deck, options.Entry);
         for (var i = 0; i < seats.Count; i++)
         {
             var player = seats[i];
             var state = WiredState.ForStory(options.Race, StorySeats.Chassis[i], player);
             Wired.Heroes[player] = state;
             run.Seats.Add(player);
-            var marker = starts[i];
-            var hero = AddHero(options.Race, marker.Position, HeroBuild.Resolve(Data, state.Loadout), player);
-            hero.Facing = marker.Angle * MathF.PI / 180;
+            var (at, angle) = open is not null ? open[i] : (starts![i].Position, starts[i].Angle);
+            var hero = AddHero(options.Race, at, HeroBuild.Resolve(Data, state.Loadout), player);
+            hero.Facing = angle * MathF.PI / 180;
             state.Hero = hero.Id;
             GiveStoryDrive(run, hero);
         }
@@ -62,6 +65,7 @@ public sealed partial class GameWorld
         Timed("  story sight", UpdateSight);
         Timed("  story hacks", UpdateHacks);
         Timed("  story companions", UpdateCompanions);
+        Timed("  story squad", UpdateSquad);
         // What the sight and the companions told this tick, for the director (Hear).
         TellDirector(run);
         Timed("  story director", () => run.Director.Update(this, run));

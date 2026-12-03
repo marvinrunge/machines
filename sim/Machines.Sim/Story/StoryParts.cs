@@ -1,0 +1,104 @@
+using Machines.Import.Model;
+using Machines.Sim.Survival;
+using Machines.Sim.World;
+
+namespace Machines.Sim.Story;
+
+/// <summary>
+/// The parts the trio owns in a story chapter, shared by all three: the chassis each seat came with
+/// (<see cref="StorySeats.Chassis"/>), the chapter's own stock (act 1's pod: <see cref="Act1.PodStock"/>) and what the story
+/// kept (<see cref="StoryRun.Salvage"/>), each a <c>kind:id</c> (<c>chassis:grunt2</c>, <c>weapon:ELECTRIC_CHARGE</c>), so
+/// many of each. What a hero wears is taken from it: a part worn by one is not there for another, and a part taken off is
+/// there again. Nothing of it is kept apart from the heroes' loadouts, so it needs no place of its own in the checksum.
+/// <para>A find the story keeps is named for where it was found, after an <c>@</c> (<c>weapon:BOLTER@grave_bolter_a</c>, a
+/// Bolter from a wreck in act 1's graveyard): so two alike are two parts in the kept set, and a find kept once is not kept
+/// again when the chapter is played anew. Other kinds of find (<c>lore:</c>, a data fragment) are kept the same way and
+/// worn by nobody.</para>
+/// </summary>
+public static class StoryParts
+{
+    public const string ChassisKind = "chassis:", WeaponKind = "weapon:";
+
+    /// <summary>A chassis as a part.</summary>
+    public static string Chassis(string id) => ChassisKind + id;
+
+    /// <summary>A weapon as a part.</summary>
+    public static string Weapon(string id) => WeaponKind + id;
+
+    /// <summary>The part a kept find is: its name without the place it was found (<c>weapon:BOLTER@grave_bolter_a</c> is a Bolter).</summary>
+    public static string Plain(string find) => find.IndexOf('@') is > 0 and var at ? find[..at] : find;
+
+    /// <summary>The chapter's own stock of parts: act 1's pod's, which act 2 still has; none elsewhere.</summary>
+    public static IReadOnlyList<string> Stock(string chapter) => StoryOptions.OnCrashPlanet(chapter) ? Act1.PodStock : [];
+
+    /// <summary>How many of each part the trio owns.</summary>
+    public static SortedDictionary<string, int> Owned(StoryRun run)
+    {
+        var owned = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        foreach (var part in StorySeats.Chassis.Take(run.Seats.Count).Select(Chassis).Concat(Stock(run.Options.Chapter)).Concat(run.Salvage.Select(Plain)))
+            owned[part] = owned.GetValueOrDefault(part) + 1;
+        return owned;
+    }
+
+    /// <summary>The parts a loadout wears: its chassis and every weapon on it, a battery's copies each.</summary>
+    public static IEnumerable<string> Of(HeroLoadout loadout) =>
+        loadout.Worn.Where(i => i.Kind is WiredKind.Chassis or WiredKind.Weapon)
+            .Select(i => i.Kind == WiredKind.Chassis ? Chassis(i.Catalogue) : Weapon(i.Catalogue));
+
+    /// <summary>The parts a refit asks a hero to wear.</summary>
+    public static IEnumerable<string> Of(StoryRefitCommand refit) =>
+        new[] { Chassis(refit.Chassis) }.Concat(new[] { refit.Left, refit.Right, refit.Top }.OfType<string>().Select(Weapon));
+
+    /// <summary>How many of each part is worn by the trio, the seat <paramref name="but"/> left out.</summary>
+    public static SortedDictionary<string, int> Worn(GameWorld world, StoryRun run, PlayerId? but = null)
+    {
+        var worn = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        foreach (var seat in run.Seats)
+        {
+            if (seat == but || world.Wired?.Heroes.GetValueOrDefault(seat) is not { } state)
+                continue;
+            foreach (var part in Of(state.Loadout))
+                worn[part] = worn.GetValueOrDefault(part) + 1;
+        }
+        return worn;
+    }
+
+    /// <summary>What the trio owns and nobody wears, with how many of each (the seat <paramref name="but"/>'s own counted as free).</summary>
+    public static SortedDictionary<string, int> Free(GameWorld world, StoryRun run, PlayerId? but = null)
+    {
+        var free = Owned(run);
+        foreach (var (part, count) in Worn(world, run, but))
+        {
+            if (free.TryGetValue(part, out var have))
+                free[part] = have - count;
+        }
+        foreach (var part in free.Where(p => p.Value <= 0).Select(p => p.Key).ToList())
+            free.Remove(part);
+        return free;
+    }
+
+    /// <summary>Whether a chassis is one a seat may wear: the Locator a locator's (it stays L-7), a Grunt any other.</summary>
+    public static string? WhyNotSeat(int seat, WiredChassis chassis) =>
+        seat == 0 ? chassis.Type == "GEO_LOCATOR" ? null : "the Locator stays a locator"
+        : chassis.Type is "GEO_LOCATOR" or "SPY_LOCATOR" ? "a Grunt is no locator" : null;
+}
+
+/// <summary>
+/// A hero of the trio is fitted out anew from the parts the trio owns (<see cref="StoryParts"/>): its chassis and the weapon
+/// on each mounting, by catalogue id (null leaves the mounting empty). Where the chapter has a hangar for it (act 1: the
+/// pod's, once its power is back and its console used, the hero and the one who refits it in the pod). The Locator's
+/// player refits its own hero and every Grunt the computer plays; a Grunt's person their own.
+/// </summary>
+public sealed record StoryRefitCommand(Race Race, PlayerId Seat, string Chassis, string? Left = null, string? Right = null, string? Top = null)
+    : StoryCommand(Race)
+{
+    protected internal override string? ApplyTo(GameWorld world) => world.StoryRefit(this);
+
+    /// <summary>The weapon asked for on a mounting.</summary>
+    public string? On(Combat.Mounting mounting) => mounting switch
+    {
+        Combat.Mounting.Left => Left,
+        Combat.Mounting.Right => Right,
+        _ => Top,
+    };
+}

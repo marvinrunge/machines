@@ -74,7 +74,7 @@ public partial class HangarPage
             return row;
         }
         if (desk.Shop is null)
-            return Row(Stock.Where(s => desk.Shelves.Contains(s.Shelf)).Append((HangarShelf.Tree, "Path")));
+            return Row(Stock.Where(s => desk.Shelves.Contains(s.Shelf)).Concat(desk.HasTree ? [(HangarShelf.Tree, "Path")] : []));
         _stockTab = new HangarTab { Text = "" };
         _storeTab = new HangarTab { Text = Lang.T("Shop").ToUpperInvariant() };
         _stockTab.Pressed += () => ShowShelf(_lastStock);
@@ -219,7 +219,7 @@ public partial class HangarPage
     /// <summary>An empty shelf says so, and how it fills.</summary>
     private void Nothing()
     {
-        var (none, how) = _shelf switch
+        var (none, how) = desk.Empty(_shelf) ?? _shelf switch
         {
             HangarShelf.Weapons => ("No spare weapons.", "What you buy in the shop or take off the hero waits here."),
             HangarShelf.Modules => ("No spare modules.", "What you buy in the shop or take off the hero waits here."),

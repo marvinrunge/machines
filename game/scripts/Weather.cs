@@ -21,7 +21,7 @@ public partial class Weather : Node3D
 
     private static readonly Dictionary<string, Kind> Planets = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["m_desert"] = Kind.Desert, ["desspy"] = Kind.Desert, ["daynight"] = Kind.Desert, ["desert"] = Kind.Desert,
+        ["m_desert"] = Kind.Desert, ["desspy"] = Kind.Desert, ["daynight"] = Kind.Desert, ["desert"] = Kind.Desert, ["wrackoede"] = Kind.Desert,
         ["m_green"] = Kind.Green, ["mgreendn"] = Kind.Green, ["m_dales"] = Kind.Green, ["mdalesdn"] = Kind.Green, ["finger"] = Kind.Green,
         ["hilly"] = Kind.Green, ["talonth8"] = Kind.Green, ["fortmdn"] = Kind.Green, ["fortmult"] = Kind.Green, ["fortsdn"] = Kind.Green,
         ["fortseig"] = Kind.Green, ["seige"] = Kind.Green, ["5o1"] = Kind.Green,
@@ -65,6 +65,12 @@ public partial class Weather : Node3D
 
     /// <summary>For automated checks: MACHINES_WEATHER=&lt;0..1&gt; holds a storm that strong.</summary>
     private float? _forced;
+
+    /// <summary>
+    /// A storm the match asks for while it lasts (act 1's first night, Act1.Storm), as strong as it says; null: the
+    /// weather's own. Set by the match for its whole length.
+    /// </summary>
+    public static Func<float?>? Asked { get; set; }
 
     /// <summary>The weather of a planet, or null for planets without (stations, industrial worlds).</summary>
     public static Weather? Create(string planet, int seed, Func<float> time, Func<Vector3> focus, Func<float> distance)
@@ -126,7 +132,7 @@ public partial class Weather : Node3D
     /// <summary>How strong the storm is at a time: rising and falling over 25 seconds at its ends.</summary>
     private float StormAt(float t)
     {
-        if (_forced is { } forced)
+        if ((_forced ?? Asked?.Invoke()) is { } forced)
             return forced;
         foreach (var (start, length) in _storms)
         {

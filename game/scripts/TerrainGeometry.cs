@@ -437,6 +437,23 @@ public static class TerrainGeometry
         return meshes.Select(m => m.GetMesh());
     }
 
+    /// <summary>
+    /// The terrain's surfaces as they are, for ground already built at the grid's own shape (the remake's own planets,
+    /// ClassicAssets.OwnTerrain): splitting and smoothing it would only take time and blur its rock. Corners without a
+    /// colour take the surface's tint, as <see cref="Refine"/> gives them.
+    /// </summary>
+    public static Part[] AsBuilt(Mesh terrain)
+    {
+        var parts = new Part[terrain.GetSurfaceCount()];
+        for (var s = 0; s < parts.Length; s++)
+        {
+            var part = Read(terrain.SurfaceGetArrays(s));
+            var tint = terrain.SurfaceGetMaterial(s) is StandardMaterial3D standard ? standard.AlbedoColor with { A = 1 } : Colors.White;
+            parts[s] = part.Colours is not null ? part : part with { Colours = Enumerable.Repeat(tint, part.Vertices.Length).ToArray() };
+        }
+        return parts;
+    }
+
     private static Part Read(Godot.Collections.Array arrays)
     {
         Variant Get(Mesh.ArrayType type) => arrays[(int)type];

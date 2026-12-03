@@ -22,7 +22,20 @@ public partial class Game
             ExitToMenus();
             return;
         }
-        StoryProgress.Play(GetTree(), story.Options with { Checkpoint = story.Checkpoint });
+        // With what the story kept since the match began (a find, a recruit freed or lost), as the host's save has it, and the
+        // BMUs the trio carries now (gathered, not lost with the checkpoint; saved for the host, StoryOptions.Scrap).
+        if (Me == story.Locator && !Watching && story.Options.Chapter != Machines.Sim.Story.StoryOptions.Prologue)
+        {
+            var progress = StoryProgress.Load();
+            progress.Scrap = story.Scrap;
+            progress.Save();
+        }
+        StoryProgress.Play(GetTree(), story.Options with
+        {
+            Checkpoint = story.Checkpoint,
+            Salvage = story.Options.Chapter == Machines.Sim.Story.StoryOptions.Prologue ? story.Options.Salvage : [.. story.Salvage],
+            Scrap = story.Options.Chapter == Machines.Sim.Story.StoryOptions.Prologue ? 0 : story.Scrap,
+        });
     }
 
     /// <summary>Whether this player opens the room again after a chapter lost online: the host, who plays the Locator.</summary>

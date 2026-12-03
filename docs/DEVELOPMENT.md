@@ -301,6 +301,12 @@ briefing or debriefing; the menu pages `campaign`, `missions` and `briefing` can
 the AI against a simple driver of the player's side, and writes how each went.
 `MACHINES_TAA=0` leaves the remake light's temporal smoothing out for a run (see `PlanetLook.Smooth`), and
 `MACHINES_SCREENSHOT_EXPLODE=<seconds>,<size>` blows something of that size up where the camera looks, that far into the match.
+`MACHINES_SCREENSHOT_STAND=x,y,towardsX,towardsY` with `MACHINES_SCREENSHOT_FIRSTPERSON=1` sets the driven machine down at a
+point of the planet, facing another, to look at a place of a map from where it shows best.
+The remake's own planets with heights of their own (`data/planets/<name>` with `heights.bin`, `materials.png` and
+`sky.txt`) are made by `tools/planet-maker` (act 1's crash planet: `python tools/planet-maker/wrackoede.py`, then
+`MACHINES_MAP=akt1,wrackoede`); the game builds their ground from the heights (`ClassicAssets.OwnPlanets.cs`) and sets
+story props named by a scenario's artefacts on them.
 `MACHINES_OPTIONS=gamma=1.8,reverse_keys=on,reverse_mouse=on,selection_2d=on,sound_3d=off,dof=strong,film=on` sets
 the options (see `GameOptions.cs`) for one run without saving them, `MACHINES_LANG=de` or `en` the language,
 and `MACHINES_AI=easy`, `normal` or `hard` how well the AIs of a `MACHINES_MAP` run play. `MACHINES_PERF=<seconds>`
@@ -324,6 +330,190 @@ runs section 7 on its own legs to the bay (`StoryDriver.Escape.cs`), printing ea
 in the hold's west landing until the Notabschaltung has come and gone that often (after 40 s without one it shoots its
 own Locator down, counted as a fallback). `MACHINES_OPTIONS=soft_list=on` turns on Soften the list for a run.
 
+Act 1 (`MACHINES_STORY=akt1`, or `akt1,1` for the first night's checkpoint, `akt1,2` for the pod with its power back, `akt1,3` for the morning, `akt1,4` for the top of the way down into the crater) is played on open ground, the crash planet
+wrackoede, without a deck: its seats start at places of its own (`StoryScripts.OpenSpawns`), its spots to use are
+`StoryField`'s, and `MACHINES_SCREENSHOT_STORY=x,y,angle` sets the trio down on it as on a deck. `MACHINES_SCREENSHOT_LOOK=-30` tilts the view down that many degrees with it. Its pod is the game's
+Pod drawn by the view alone (`Game.StoryAct1.cs`), leaning with the pad the generator tilts under it; in the sim it is a
+ring of invisible wall artefacts on the nav grid's 4 m cells with its door open to the north (`Act1.PodWalls`). The view
+moves its door leaves itself (`RigView.Animate`, as no building of the sim does); `MACHINES_SCREENSHOT_POD_POWER=<seconds>`
+shows its power coming back that far into the run (lamps flickering on, the door shutting and opening again), for pictures.
+`MACHINES_SCREENSHOT_PULSE=<seconds>` sends out L-7's scanner pulse that far into the run: on the crash planet it shows every
+find within its reach for ten seconds (StoryHud.PulsedFinds; the pulse's event is handled in Game.Story, since the Wired
+HUD that shows it elsewhere does not exist in a story).
+Inside the shell the view lays a floor of its own over the pad (`PodFloor`): the prologue's deck plating (`kit_floor`'s
+material, tiled at the deck's 4 m) with black-amber bands across the door and the open arch at the back, 4 cm over the
+sand, as a child of the pod so it leans and hides with it; the ground's stones are cleared from under it.
+From inside, the pod is the original's own interior of the Pod (the HD model keeps the classic `interior` node: red walls
+with their arches, the grilles, the mast of screens under the roof, its lamps), shown while the faceplate is within it and
+the shell then only casting its shadow, as `ShowInteriors` does for any building. The original closed its doorway (black
+`chim1` planes and the gate painted behind the doors); `RigView.OpenInteriorEntrance` cuts the planes across the doorway
+away below its ceiling and draws the door leaves from inside too, so the world shows through the open door. Without the
+pod's power its interior's lamps stay dark (`RigView.InteriorDark`).
+The act opens with the pod's landing (`data/planets/wrackoede/landung.cut`, the beat `landing` at checkpoint 0): the view
+plays it once the match shows, with the pod and the trio hidden, and lifts the black over the pod after it; a picture that
+sets the trio down (`MACHINES_SCREENSHOT_STORY`) goes without it. The prologue has no film outside any more
+(`StoryFilm.Outside`): its card follows the black of "Abwurf" in the story's own match.
+Scene 3 (checkpoint 2, the power back) has the pod's hangar: its console (`Act1.Console`, a `StoryField` spot) opens the
+story's hangar over the match (`StoryDesk`/`StoryHangarHost` on the hangar's page; the Hangar key opens it again in the
+pod). It fits a hero of the trio out by `StoryRefitCommand` (chassis and a weapon per mounting) from the parts the trio
+owns together (`StoryParts`: the seats' own chassis, the pod's stock `Act1.PodStock` of two Grunt 2 chassis, and the
+host's kept salvage, `StoryProgress.Salvaged`, which goes into the match as `StoryOptions.Salvage` for every chapter after
+the prologue); the world refuses parts not owned or worn by another, a chassis of the wrong kind (the Locator stays a
+locator), and anyone outside the pod. `MACHINES_SCREENSHOT_STORY_HANGAR=l7|ike|bob|both` (with `MACHINES_STORY=akt1,2` and the trio set
+down at the console, e.g. `MACHINES_SCREENSHOT_STORY=603,2514,180,-6`) uses the console at once and puts that hero on the
+bench, a Grunt fitted out with Grunt 2 (`both`: Ike, then Bob, then Done, and seven seconds later the morning), printing
+`act 1 hangar: ...` lines; from checkpoint 3 `bolter` puts an old Bolter on Ike and `old` puts Bob on the old Grunt with
+one and closes the hangar four seconds later, given the finds by `MACHINES_STORY_SALVAGE=<find>,...` (a chapter after the prologue starts with these as if the save
+had kept them, e.g. `weapon:BOLTER@grave_bolter_a,chassis:grunt_proto@grave_chassis_a`).
+Scene 4: both Grunts above Grunt 1, five seconds later the beat `dawn`, with no cut: the flag `dawning` set, the beat
+`dawning` moves the held hour from `Act1.Midnight` to `Act1.Morning` over `Act1.DawnSeconds` (210 s, every quarter of a
+second), the storm flag goes at `Act1.StormEnds` and the view's storm dies down before it (`Act1.StormLeft`, Weather.Asked),
+and the Schlepper is sent off blind (`Withdraw` to `Act1.SchlepperOff`) and taken off the map once 220 m from all the trio
+or 90 s after the morning (`schlepper_off`). At `Act1.Sunrise` (the sun at the horizon) the beat `morning`: the stealth
+flag goes, daylight comes, L-7 says `A1_L7_DAWN`, checkpoint 3; nobody is moved. `SetUp` for checkpoint 3 holds the hour
+at `Act1.Morning` and sets the trio before the pod's door (`Act1.MorningSpawns`), with the hangar's console open and both Grunts on the pod's Grunt 2. The open middle's three
+goals stand at once (`Act1.Goals`: graveyard, radio mast, wreck, each with its done flag `graveyard_done`, `mast_done`,
+`wreck_done`); the objective "Explore: ... (n/3)" has no place of its own but goals (`StoryMarks.SetGoals`/`Goals`, flags
+`goal:<n>:<name>@<place>` cleared with the objective), which the HUD marks each by name in the view and as gold notches on
+the motion tracker's rim (`StoryReadout.Goals`); the beat `goals` keeps count and marks up every second, the graveyard's
+moving to its nearest find left while the Locator is on its plain. The beat `finale` waits for all three flags (see the
+finale below; the mast's and the wreck's stages set their flags). The graveyard
+(`Act1.GraveWrecks`, `Act1.OldLocator`): four old Grunt wrecks to strip and the old Locator to read, `StoryField` spots
+whose finds `Then.Keep` puts in `StoryRun.Salvage` (cue `kept <find>`, which the host's view saves at once,
+`StoryProgress.AddSalvaged`). A find is named for its wreck after an `@` (`weapon:BOLTER@grave_bolter_a`;
+`StoryParts.Plain` drops it when counting parts), so two Bolters are two parts and a find kept is not offered again; the
+fragment is kept as `lore:graveyard_fragment` and its line `A1_HUD_FRAGMENT` (text only, speaker hud) shows as a subtitle.
+The fragment and both Bolters kept set `graveyard_done`. The old Grunt chassis is `grunt_proto`, a chassis the story
+alone has (`WiredCatalogue.StoryChassis`: `FindChassis` finds it, no list of Wired's or Battle's has it): Grunt 1's body
+with `HitPointShare` 1.5 and `SpeedShare` 0.75 (two knobs of `WiredChassis` that are 1 for every other chassis), and the Machines demo's two-eyed Grunt on tracks as
+model (`AGGRESSOR_1_GRUNT_PROTO`, tools/blender/recipes/grunt_proto.py; the Grunt 1 where it has not been built).
+The relics on the plain are scenario artefacts (`wrackoede.py`'s `graveyard_field`): `pod_drop@old`, a story prop that
+`Props.Lean` tilts as every `@old` prop, and `relic@<kind>` (grunt, grunt_quad, grunt_wheels, walker, dozer, behemoth,
+locator), old machines that the view shows by their models, unarmed (`Game.Relic`, `OldMachine`): the demo's prototypes
+(the old Grunt, the four-eyed ones on tracks and on wheels, the tall walker knelt down at 0.6 of its size; see
+tools/blender/README.md) and the original's Dozer, Behemoth and Locator; both are weathered (`Weathered`: faded, no glow,
+a veil of dust). `MACHINES_SCREENSHOT_STORY_USE=<spot>` has the Locator hold Use on that spot as soon as it stands at it,
+for pictures of a strip or the fragment (or a find of the stern field: `stern_blueprint`, `stern_charge`, `stern_chassis`).
+Goal flags are not saved, only kept finds are: `SetUp` from checkpoint 3 on sets each goal's flag whose finds the story kept
+(`Act1.Found`: the fragment and both Bolters, `lore:mast_core4`, `blueprint:dozer1`), and the goal beats fire only for a
+goal not yet set, so a goal done before is not announced again; likewise a find's own beat (a strip, the fragment, a find of
+the stern field) fires only for a find taken now (`Act1.Taking`: its spot done and the find not kept before), so a kept
+blueprint or fragment says nothing at a checkpoint. The open middle's beats have span 4, so they run from
+checkpoint 3 and again from 4 (the director counts beats of a lower span fired at a later checkpoint).
+The radio mast (`Act1.Mast.cs`): `tools/planet-maker/wrackoede.py` sets `radio_mast` on the mesa's top, an artefact 5 by
+5 m and 48 m high (in the way and of sight) shown by the story prop `radio_mast.glb` (`tools/blender/radio_mast.py`: a
+lattice tower banded red and white, two dishes, a beacon, the cabinet between its legs; the view adds a solid banded shaft
+beyond 140 m, where the lattice is thinner than a pixel, and the beacon's red glow). The beat `mast_target` registers the
+hack target `radio_mast` at the cabinet (`HackDesk.Registered`, a tower's board: three target chips in order) unless the
+story kept the mast's finding; there is no deck marker for it, so the field HUD prompts for it (`StoryHud.Field`, "Hack
+the radio mast") and marks it. Hacked (`mast_hacked`): the lines `A1_HUD_MAST_NET`, `A1_HUD_RESTORE` (shown as the HUD's
+own bar, as the prologue's `P_HUD_DECRYPT`, counting up to `Act1.CoreRestore` = 4 %: `StoryHud.Restore`), `A1_L7_BACKUP`
+and Bob's `A1_BOB_MAST`, all text only, and `lore:mast_core4` is kept; then `mast_done`.
+`MACHINES_HACK_SCRIPT=radio_mast[,<png>]` (with `MACHINES_STORY=akt1,3`) plays its board for pictures.
+The wreck (`Act1.Wreck.cs`): the crater is closed but for one way down (`wrackoede.py`'s `CRATER_WAY`): a cut about 16 m
+wide that falls evenly (some 12 degrees) from the plain south of the rim through a breach in it to the floor south-east of
+the stern, its sides cliffs; at its foot the stern field (`STERN_FIELD`, an ellipse of about 128 by 104 m, `Act1.FieldMiddle`),
+which the obstacles leave open in the crater's closed floor, with the stern's wreckage strewn along its edge and some
+inside for cover (`stern_field`: `<prop>@stern` artefacts). Reaching the way's top (`Act1.WayTop`, within 24 m) is
+checkpoint 4 (the beat `rim`, span 3, once); `SetUp` for 4 sets the trio there (`Act1.RimSpawns`) with each Grunt on
+Grunt 2 and a light weapon the story kept (an old Bolter first), as the pod's hangar is far. The wreck goal's mark points
+at the way's top, and at the blueprint once the Locator is in the crater (`Act1.InCrater`: within 486 m of its middle).
+Three guards (`Act1.Guards`: a Grunt 2 and two Grunt 1, Bolters) walk rounds over the field (`StoryStealth.Rounds`,
+`wreck_west`, `wreck_east`, `wreck_middle`), searchlights on (`StoryWatch` makes them searchlight seekers; the view's
+`ActorView.Searchlight` and `ActorView.DayLamp` show their cones by day in the crater's smoke). The sneaking's flag
+(`StoryMarks.Stealth`) is set while the Locator is in the crater only (beat `crater_stealth`), so there they see by the
+Thresher's rule; seen, they hunt, call each other and fire (half harm, slowly), and a guard with the Locator in its sight
+within 6 m of it has caught it (`GuardCatches`: cue `wreck caught`, `LocatorLost`): the act starts again at checkpoint 4,
+with what was kept. A guard that hunts or searches more than 150 m from the field gives up and goes back to its round
+(`guards_home`), so the rim stays safe. The field's finds (`Act1.SternFinds`, `StoryField` spots): `stern_charge`
+(`weapon:ELECTRIC_CHARGE@stern_charge`), `stern_chassis` (`chassis:grunt3@stern_chassis`) and, by the hole in the stern,
+`stern_blueprint`: the first blueprint, kept as `blueprint:dozer1` (cue `blueprint dozer1`: "Blueprint found: Dozer",
+and L-7's `A1_L7_BLUEPRINT`); kept, `wreck_done`. Blueprints are kept as any find and shown apart on the story page
+("Blueprints: ..."); they are to unlock what later RTS missions can build. Ike's line at the rim differs by whether the
+mast was hacked first (`A1_IKE_BACKUP`, else `A1_IKE_WRECK`). The view (`Game.StoryAct1.Wreck.cs`) draws the Schlepper's
+drag marks from the way's top down to the hole in the stern (`Act1.DragMarks`), a console with the blueprint blinking, the
+charge by a crate and a Grunt 3 lying on its side.
+The survivors' camp (`Game.StoryAct1.Camp.cs`, the view's alone) stands on the crater's closed floor north-east of the stern
+field and grows with the goals done (`Act1.CampStage`, 0 to 3 from the run's flags, so every peer shows the same): work
+lights on poles, a generator and crates at first; a working SMELTER_1 with its furnace's glow; a MINE_1 and more lights; four
+watch towers (a scaffold with a Missile Emplacement 2 turret and a sweeping searchlight). The crater's gloom (`fx_gloom`, a
+FogVolume of smoke-brown haze, `Effects.GloomDensity` 0.025 at its bottom, thinned from a near-black 0.08 so the walls and
+the wreck still show) dims it, so each light has an unfogged glow dot that keeps a few pixels far off (read from the
+rim and the way's top), lights the smoke round it (`LightVolumetricFogEnergy`), and a FogVolume of negative density over
+the camp thins the gloom there, so its buildings show from close by.
+The finale (`Act1.Finale.cs`, scene 7 "Der Kraterrand"): with all three goals done the beat `finale` says L-7's
+`A1_L7_RIM` (text only) and sets the objective "To the crater's rim" at `Act1.RimView` (2298,1248, the rim's crest just
+east of the breach, out of the crater and beyond the guards' leash, with nothing of the rim between it and the camp or the
+bow; `GoalsObjective` no longer sets the count once all three are done). The Locator within `Act1.RimViewReach` (14 m) of it
+fires `crater_rim`: the objective goes, the trio is held (`Hold`) and the cue `cutscene kraterrand` plays the film
+(`data/planets/wrackoede/kraterrand.cut`, its outside part, in the act's own match, ending black: `StoryFilm.Of(akt1)` is the
+act's last cutscene, without a film outside). `Act1.FinaleSeconds` (25) later the beat `act_end` ends the act
+(`StoryEnding.Escaped`); the view's `FollowStoryEnd` then notes act 1 done in the host's progress and shows the act's card
+over the black ("Act 1 complete", „Gestrandet“, "Act 2 is coming.": `StoryProgress.Completion`), and Continue leaves for
+the story page. Leaving for the menus is deferred to the frame's end (`LeaveStoryFilm`): changing the scene at once from
+`_Process` took the match out of the tree mid-frame (a one-frame `!is_inside_tree` error and a NullReferenceException in
+`UpdateHover`). While a film of act 1 plays the trio's views stay hidden (`ActorView.FilmedAway`, which the views apply each
+frame). The film: from the rim over the crater (the wreck in smoke and fire, the camp's lights), down to the camp, from the
+rim again panning to the bow and closing in (fixed takes with the format's new `to=` glide, `lookto=` pan and `fovto=`
+zoom), the Löscher walking up the bow's deck to its broken end (`Act1.BowTop`, 2398,748, some 53 m over the plain) and
+turning to look up at the rim (prop cues with the new `walk=1`, `turn=`, `paint=` and `eyes=`), the HUD's
+`A1_HUD_ERASER` ("ID: ERASER. Status: active."), and black. The Löscher is Wired's Widow
+(`AGGRESSOR_6_ASSASSIN_LR_PLASMA_RIFLE_X2`) at 1.5 times its size, painted dark and with red eyes, until he has his own
+black and red. Heights in a cutscene's points outside are over the ground below but never under 0 (`FilmCamera.Ground`),
+so in the crater they are the plain's own (the floor -59.5, the bow's deck +47 to +55). For pictures of the film,
+`MACHINES_STORY=akt1,4` with all three goals' finds in `MACHINES_STORY_SALVAGE` and `MACHINES_SCREENSHOT_STORY=2298,1250,-84`
+starts it at once; `MACHINES_SCREENSHOT_AFTER` is then about the film's own seconds (`MACHINES_CUTSCENE_STILLS` hangs on
+open ground).
+Act 2 (`MACHINES_STORY=akt2`, or `akt2,1` for the hull section's break, `akt2,2` for the squad back at the pod) is played
+on act 1's ground: `StoryOptions.ScenarioOf(akt2)` is `akt1` (the scenario, which `MatchRequest.ForStory` loads) and
+`PlanetOf` is wrackoede, so nothing of the map is copied. Its sim is `Act2.cs` and `Act2.Hull.cs`; the view's
+`Game.StoryAct1.cs` runs for both chapters on the crash planet (`StoryOptions.OnCrashPlanet`: the pod, its console and
+hangar, the camp, the mast) and calls `Game.StoryAct2.cs` for the act's own. `SetUp` holds the hour at `Act2.Morning` (the
+sun some 14 degrees up), sets the pod's power, hangar and console as act 1 left them, the three goals' flags (so the camp
+stands at stage 3), both Grunts on Grunt 2 with a kept light weapon each, and the flag `StoryMarks.Daylight`: by day,
+outside the sneaking, the ship's seekers see the trio as machines see each other (lit, their full scanner's reach;
+`GameWorld.StoryPerceives`), or the survivors would be blind by day. Give a chapter after the prologue what act 1 keeps for
+pictures, e.g. `MACHINES_STORY_SALVAGE=weapon:BOLTER@grave_bolter_a,weapon:BOLTER@grave_bolter_b,lore:graveyard_fragment,lore:mast_core4,blueprint:dozer1`;
+a recruit kept is `recruit:<kind>@<clamp>` (`recruit:grunt2@hull_clamp_c`), one destroyed `lost:<clamp>`.
+The hull section (`Act2.Hull`, 1872,1844, its outer walls 1844..1900 by 1828..1860) lies where the plan has `HULL`;
+`wrackoede.py` levels the ground under it (`HULL_BOX`, then regenerate the planet). In the sim it is a ring of invisible
+`hull_wall` artefacts, one per 4 m cell (`Act2.Walls`: a shot or a look is stopped by an artefact's square box round its
+middle, as wide as its farthest corner, so one long wall artefact would block everything tens of metres either side),
+open only at the 16 m break in the west. The view builds it in code (`Game.StoryAct2.cs`, no model file): the shell is an
+outline extruded along the hull (flanks bulging above machine height, a ridge on the back), rolled 3 degrees, in the
+mothership's own red panels (a strip of `mothership_wreck_basecolor-8k.jpg` and its normal map, tiled mirrored in metres by
+the shader `HullShader`, with sand, grime and soot), its torn west face burnt black with frames, stringers and deck slabs
+sticking out; inside, the bay of the prologue's deck kit (floor plates and grates, walls, a ceiling at 8 m), four `clamp`s
+with a `clamp_terminal` each and a status lamp (amber blinking: waiting, fast while being updated; dark: freed; red:
+updated), the `core_console` with the blueprint blinking blue, red emergency lamps that stutter, a `ReflectionProbe` that
+sets the bay's own dim red ambient light (the sky's would light it as outdoors), a dust `FogVolume`, sand blown in at the
+break and a torn cable throwing sparks. Reaching the break (within 20 m of `Act2.BreakOutside`) is checkpoint 1. Each clamp
+is a hack target registered at its terminal (`HackDesk.Registered`, a Grunt's board); `MACHINES_HACK_SCRIPT=hull_clamp_a`
+(with `MACHINES_STORY=akt2,1`) plays one for pictures, and the field HUD prompts "Hack the clamp". Hacked, its machine
+(hanging inert of the ship's race: `StoryInert` covers `StorySquad.Hanging`, nothing fires at it or hurts it) is withdrawn
+and a recruit of the trio's race set down in its place (`GameWorld.AddRecruit`), kept as `recruit:<kind>@<clamp>`. The
+squad (`StorySquad`, in the checksum once it holds anything; `GameWorld.StorySquad.cs`) thinks every half second: a
+recruit follows in a line (each the one before it, the first the Locator) at DefCon Low and fights what it meets within 45 m
+of the Locator; told to wait it holds where it stood; told to attack it goes for the target and follows again once it has
+fallen; a fight through the hull's wall goes round by the break (`Act2.WallBetween`). The orders are the Grunts'
+`StoryOrderCommand` (Z follow and V wait reach the recruits too, a distraction stays the Grunts') and the new
+`CompanionOrder.Attack` with its `Target`, on the story's key T (`KeyMap.Act.SquadStrike`, "Squad: attack my target", only
+with a squad; the orders' tab shows it then); the HUD draws the squad's plate beside the Grunts' (`StoryHud.Squad.cs`). A
+recruit destroyed is lost: off the squad, `lost:<clamp>` kept in its place (cues `lost <find>` and `kept <find>`, which the
+host's save follows: `StoryProgress.RemoveSalvaged`). With a recruit (freed now or kept) and a clamp still holding its
+machine, `Act2.TeamAfter` (4 s) later the survivors' team (`Act2.Team`, role `survivors`) is set down 120 m north-east of
+the hull and drives to the nearest clamp still holding its machine (`TeamThink`); one standing within 6 m of it for
+`Act2.UpdateSeconds` (5) updates it (cue `updated <clamp>`): its machine turns the ship's, armed (role `updated`), and is
+lost as a recruit. The factory's blueprint is the spot `hull_blueprint` at the console (`MACHINES_SCREENSHOT_STORY_USE=hull_blueprint`
+takes it for pictures), kept as `blueprint:factory1` (cue `blueprint factory1`, "Blueprint found: Factory"). With it kept
+and no clamp holding its machine, the objective is "Back to the pod with the squad"; the Locator within 26 m of the pod's
+door with every recruit within 40 m of it is checkpoint 2, and `Act2.StageEnd` (6 s) later the act ends as won. Section 2 is
+not built yet: `StoryFilm.Of(akt2)` has no film, its card says "Act 2: to be continued", and `FollowStoryEnd` notes the
+chapter reached at checkpoint 2 instead of done (`StoryProgress.ToBeContinued`), so Continue goes on from there (and,
+until section 2 exists, ends again after those six seconds). Act 1's card leads on into act 2 (`StoryProgress.Chapters`
+has `akt2`; "Act 2 follows: Continue on the Story page."). A chapter lost goes on from its checkpoint with what the story
+kept since the match began (`Game.FromCheckpoint` passes the run's salvage, not the options' first), so a recruit freed or
+lost before the Locator fell counts. No `NetJson.Protocol` change: the story relay offers the prologue only.
 The prologue's section 2 (the Thresher) has two switches of its own, with `MACHINES_STORY=prolog,<checkpoint>` and
 `MACHINES_MAP=prolog`. `MACHINES_STORY_STOMP_TEST=1` (offline) puts L-7 in the niche off deck A (`=x,y` elsewhere), its
 lamp off, unseen and unhurt, while the Thresher walks his round past it, and prints a line for each plant of his feet: the

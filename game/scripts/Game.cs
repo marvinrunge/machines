@@ -86,6 +86,74 @@ public partial class Game : Node3D
     // The wreckage on the ground, by wreck, with its fire.
     private readonly Dictionary<int, (Node3D View, GpuParticles3D Fire, GameAudio.LoopSound Crackle)> _debris = [];
 
+    // The original's wreck without its burn mark, made once from the mesh it is made from.
+    private (Mesh Source, Mesh Scrap)? _scrap;
+
+    /// <summary>
+    /// The wreck (fx/debris) without the dark patch under it, which lay under every heap (play test 2026-11-29, "die muss
+    /// weg"): the original's burn mark (its blast_bt plane, keyed black on the ground) and the remade wreck's disc of ash
+    /// (the piece of it that lies flat on the ground and reaches as far out as the whole heap).
+    /// </summary>
+    private Mesh Scrap(Mesh original)
+    {
+        if (_scrap is { } made && made.Source == original)
+            return made.Scrap;
+        if (original is not ArrayMesh mesh)
+            return original;
+        var scrap = new ArrayMesh();
+        var bounds = mesh.GetAabb();
+        var reach = new[] { bounds.Position, bounds.End }.Max(v => Mathf.Max(Mathf.Abs(v.X), Mathf.Abs(v.Z)));
+        for (var s = 0; s < mesh.GetSurfaceCount(); s++)
+        {
+            var material = mesh.SurfaceGetMaterial(s);
+            if (material?.GetMeta("texture", "").AsString() == "blast_bt.bmp")
+                continue;
+            var arrays = mesh.SurfaceGetArrays(s);
+            if (WithoutGroundPatch(arrays, reach) is { } trimmed)
+                arrays[(int)Mesh.ArrayType.Index] = trimmed;
+            scrap.AddSurfaceFromArrays(mesh.SurfaceGetPrimitiveType(s), arrays);
+            scrap.SurfaceSetMaterial(scrap.GetSurfaceCount() - 1, material);
+        }
+        _scrap = (original, scrap);
+        return scrap;
+    }
+
+    /// <summary>
+    /// A surface's triangles without the piece of it (the triangles joined by shared corners) that lies flat on the ground,
+    /// under 30 cm high, and reaches out nine tenths of <paramref name="reach"/> or more; null when it has none.
+    /// </summary>
+    private static int[]? WithoutGroundPatch(Godot.Collections.Array arrays, float reach)
+    {
+        var vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var indices = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+        if (indices.Length == 0)
+            return null;
+        // Corners at the same place (to the millimetre) are one, whatever their texture coordinates.
+        var places = new Dictionary<(int, int, int), int>();
+        var corner = vertices.Select(v => (Mathf.RoundToInt(v.X * 1000), Mathf.RoundToInt(v.Y * 1000), Mathf.RoundToInt(v.Z * 1000)))
+            .Select(key => places.TryGetValue(key, out var id) ? id : places[key] = places.Count).ToArray();
+        var root = Enumerable.Range(0, places.Count).ToArray();
+        int Find(int x)
+        {
+            while (root[x] != x)
+                x = root[x] = root[root[x]];
+            return x;
+        }
+        for (var t = 0; t + 2 < indices.Length; t += 3)
+            for (var k = 0; k < 2; k++)
+                root[Find(corner[indices[t + k]])] = Find(corner[indices[t + k + 1]]);
+        var patches = Enumerable.Range(0, indices.Length / 3).GroupBy(t => Find(corner[indices[t * 3]]));
+        var flat = patches.FirstOrDefault(piece =>
+        {
+            var points = piece.SelectMany(t => new[] { vertices[indices[t * 3]], vertices[indices[t * 3 + 1]], vertices[indices[t * 3 + 2]] }).ToList();
+            return points.Max(v => v.Y) - points.Min(v => v.Y) < 0.3f && points.Max(v => new Vector2(v.X, v.Z).Length()) >= reach * 0.9f;
+        });
+        if (flat is null)
+            return null;
+        var dropped = flat.ToHashSet();
+        return Enumerable.Range(0, indices.Length / 3).Where(t => !dropped.Contains(t)).SelectMany(t => indices[(t * 3)..(t * 3 + 3)]).ToArray();
+    }
+
     /// <summary>
     /// Wreckage shows as a heap of dark scrap over the ground it covers, as the original's debris units lay, on fire
     /// for its first minute (MachPhysDebris::startBurning) and smoking until it burns out or is gathered.
@@ -106,7 +174,7 @@ public partial class Game : Node3D
             if (_assets.EffectMesh("debris") is { } original)
                 heap.AddChild(new MeshInstance3D
                 {
-                    Mesh = original,
+                    Mesh = Scrap(original),
                     Position = ActorView.World(wreck.Position),
                     Rotation = new Vector3(0, Between(0, Mathf.Tau), 0),
                 });
@@ -467,6 +535,8 @@ public partial class Game : Node3D
             AddChild(Artefacts(_artefactSection = artefacts));
         AddLighting();
         // The weather follows what the camera looks at (or the camera, driving), and its own time is the match's.
+        // Act 1's first night blows a sandstorm while its director keeps the flag up, dying down as the dawn runs on.
+        Weather.Asked = () => World.Story?.Flags.Contains(Machines.Sim.Story.Act1.Storm) == true ? 0.7f * Machines.Sim.Story.Act1.StormLeft(World) : null;
         if (Weather.Create(request.Planet, _seed, () => World.Time, () => _driven is not null ? _firstPersonCamera.GlobalPosition : _rig.GlobalPosition,
                 () => _driven is not null ? 30 : _rig.Distance) is { } weather)
             AddChild(weather);
@@ -597,8 +667,8 @@ public partial class Game : Node3D
         if (World.Deck is not null)
             return DeckArtefacts(section);
         var root = new Node3D { Name = "Artefacts" };
-        if (section.ModelsPath is not { } models)
-            return root;
+        // The remake's own maps may have no models file and set the story's props instead (Props: a wreck, ruins ...).
+        var models = section.ModelsPath ?? "";
         Vector3 At(Vector2 position, float z) => new(position.X, HeightField.Current?.At(position.X, position.Y) ?? z, position.Y);
         var placements = section.Placements.Select((placement, index) => (Placement: placement, Index: index)).ToList();
         if (GraphicsSettings.Scenery)
@@ -615,8 +685,31 @@ public partial class Game : Node3D
         }
         foreach (var (placement, index) in placements)
         {
-            if (_assets.ArtefactMesh(models, placement.TypeName) is not { } mesh)
+            if (models.Length == 0 || _assets.ArtefactMesh(models, placement.TypeName) is not { } mesh)
+            {
+                // A story prop of the artefact's name, set on the ground as a deck sets its own (Props.Artefact); or a
+                // lasting effect (smoke, fire, gloom), at the height the scenario gives (Effects.MapEffect).
+                var type = section.Types.FirstOrDefault(t => t.Name == placement.TypeName);
+                var ground = At(new Vector2(placement.Position.X, placement.Position.Y), placement.Position.Z);
+                // A prop the scenario sets below the ground there is sunk into it (a wreck, debris half in the sand).
+                if (Props.Artefact(type, placement, ground with { Y = Mathf.Min(ground.Y, placement.Position.Z) }) is { } prop)
+                {
+                    // A relic of a seeding centuries old (name@old, act 1's graveyard) is faded and dusted.
+                    if (placement.TypeName.EndsWith("@old", StringComparison.Ordinal))
+                        Weathered(prop);
+                    root.AddChild(prop);
+                    _artefactModels[index] = prop;
+                }
+                else if (Effects.MapEffect(placement.TypeName, ground with { Y = Mathf.Max(ground.Y, placement.Position.Z) }) is { } effect)
+                    root.AddChild(effect);
+                // An old machine of the original's lying dead, half sunk (relic@<kind>, act 1's graveyard: Game.StoryAct1.Graveyard).
+                else if (Relic(placement, ground with { Y = Mathf.Min(ground.Y, placement.Position.Z) }) is { } relic)
+                {
+                    root.AddChild(relic);
+                    _artefactModels[index] = relic;
+                }
                 continue;
+            }
             var at = At(new Vector2(placement.Position.X, placement.Position.Y), placement.Position.Z);
             var model = new MeshInstance3D
             {
@@ -730,7 +823,7 @@ public partial class Game : Node3D
         var clock = float.TryParse(setting, System.Globalization.CultureInfo.InvariantCulture, out var c) ? c
             : setting == "noon" ? PlanetLook.Noon(World.Planet.Environment) : 0;
         var planet = MatchRequest.Current.Planet;
-        _planetLook = PlanetLook.Create(World.Planet.Environment, planet, () => World.Time + clock, () => _driven is not null ? 0 : _rig?.Distance ?? 160,
+        _planetLook = PlanetLook.Create(World.Planet.Environment, planet, () => World.SkyTime + clock, () => _driven is not null ? 0 : _rig?.Distance ?? 160,
             satellite => _assets.PlanetSky(planet, satellite), _assets.PlanetSkyDome(planet), _assets.PlanetSkyline(planet));
         AddChild(_planetLook);
     }
@@ -859,6 +952,8 @@ public partial class Game : Node3D
         FollowStoryExit();
         FollowStoryFilm(delta);
         FollowStealth(delta);
+        FollowAct1();
+        FollowStoryTravel();
         UpdateTowerMode();
         ShowFilmLook();
         ShowInteriors();
@@ -884,6 +979,8 @@ public partial class Game : Node3D
         {
             if (rejected.Command is WiredCommand)
                 WiredRefused(rejected.Command, rejected.Reason);
+            else if (rejected.Command is Machines.Sim.Story.StoryRefitCommand && StoryHangarOpen)
+                HangarRefuses(rejected.Reason);
             else
                 _hud.Message(rejected.Reason);
         }
@@ -1176,7 +1273,11 @@ public partial class Game : Node3D
         ScriptHangar();
         var path = System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT");
         if (string.IsNullOrEmpty(path))
+        {
+            // The run's own clock goes on in a played run too: the story's fades, blinking lights and lamps go by it.
+            _runTime += delta;
             return;
+        }
         _rig.EdgePan = false;
         ScriptRefit();
         PlaceStoryTrioIfAsked();
@@ -1360,6 +1461,15 @@ public partial class Game : Node3D
                     var inward = NVector2.Normalize(door.EntranceInside!.Value - door.EntranceOutside!.Value);
                     walker.Position = door.Door!.Value - inward * before;
                     walker.Facing = MathF.Atan2(inward.Y, inward.X);
+                }
+                // MACHINES_SCREENSHOT_STAND=x,y,towardsX,towardsY sets it down at a point of the planet, facing another:
+                // to look at a place of a map from where it shows best.
+                if (System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_STAND")?.Split(',') is { Length: 4 } stand
+                    && SelectedMachines().FirstOrDefault() is { } stander)
+                {
+                    var at = stand.Select(s => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+                    stander.Position = new NVector2(at[0], at[1]);
+                    stander.Facing = MathF.Atan2(at[3] - at[1], at[2] - at[0]);
                 }
                 EnterFirstPerson();
                 // MACHINES_SCREENSHOT_GOGGLES=1 puts the night vision goggles on.

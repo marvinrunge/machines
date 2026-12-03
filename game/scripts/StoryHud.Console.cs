@@ -49,6 +49,8 @@ public partial class StoryHud
         ["chock"] = (KeyMap.Act.Use, "[{0}] Push the chock into the lane"),
         ["lever"] = (KeyMap.Act.Use, "[{0}] Lane lever: two lanes stop for a moment"),
         ["gas"] = (null, "Shoot the gas main beside door Y: its fire holds the pack in the doorway"),
+        // Act 2's squad, as the first recruit is freed.
+        ["squad"] = (KeyMap.Act.SquadStrike, "[{0}] Squad: attack your target. Follow and wait order it too"),
     };
 
     private sealed record ConsoleLine(string Text, double Since, float Seconds, float? Bar)
@@ -102,6 +104,12 @@ public partial class StoryHud
 
     /// <summary>The core's decryption: its line, the share counting up to <see cref="DecryptShare"/> % on a bar under it.</summary>
     public void Decrypt() => _console.Add(new ConsoleLine(Lang.T("Decrypting protected core: {0} %"), _time, 10, DecryptShare / 100f));
+
+    /// <summary>
+    /// Act 1's radio mast: the survivors restoring the ship's core, on the same bar the prologue's decryption ran on, counting
+    /// up to <see cref="Machines.Sim.Story.Act1.CoreRestore"/> %.
+    /// </summary>
+    public void Restore() => _console.Add(new ConsoleLine(Lang.T("Core restore: {0} %"), _time, 14, Machines.Sim.Story.Act1.CoreRestore / 100f));
 
     private void DrawConsole()
     {

@@ -127,7 +127,7 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
         var starts = new StartPositions(story.Race,
             new Dictionary<Race, Controller> { [story.Race] = Controller.Player, [story.Ship] = Controller.Ai },
             new Dictionary<Race, Race> { [story.Race] = story.Race, [story.Ship] = story.Ship });
-        return new MatchRequest(story.Chapter, story.Chapter, starts, new MatchOptions { Story = story, FogOfWar = false })
+        return new MatchRequest(StoryOptions.ScenarioOf(story.Chapter), StoryOptions.PlanetOf(story.Chapter), starts, new MatchOptions { Story = story, FogOfWar = false })
         {
             Me = me,
             Players = players,
@@ -140,8 +140,8 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
     /// </summary>
     public static MatchRequest ForStoryFilm(StoryFilm film)
     {
-        var slots = Paths.Data.LoadScenario(film.Scenario).Races.Select(r => r.Race).ToList();
-        return new MatchRequest(film.Scenario, film.Planet, StartPositions.Assign(slots, slots.Count, slots.Min(), random: false, new Random(0)),
+        var slots = Paths.Data.LoadScenario(film.Scenario!).Races.Select(r => r.Race).ToList();
+        return new MatchRequest(film.Scenario!, film.Planet!, StartPositions.Assign(slots, slots.Count, slots.Min(), random: false, new Random(0)),
             new MatchOptions { FogOfWar = false })
         {
             Film = film,
@@ -169,7 +169,8 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
 
     /// <summary>
     /// For automated checks: MACHINES_STORY=&lt;chapter&gt;[,&lt;checkpoint&gt;] plays a chapter of the story (prolog) from a
-    /// checkpoint (0, its start, when not given).
+    /// checkpoint (0, its start, when not given). MACHINES_STORY_SALVAGE=&lt;find&gt;,... gives a chapter after the prologue
+    /// what the story kept, as a save would (<c>weapon:BOLTER@grave_bolter_a,chassis:grunt_proto@grave_chassis_a</c>), for pictures.
     /// </summary>
     private static MatchRequest StoryFromEnvironment(string setting)
     {
@@ -181,7 +182,9 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
         var unscripted = Asked("MACHINES_STORY_SIGHT_TEST") || Asked("MACHINES_STORY_COMPANION_TEST");
         // MACHINES_STORY=<chapter>,at=<entry>: the trio comes in by that way (StoryOptions.Entry), as from the deck before.
         var entry = parts.FirstOrDefault(p => p.StartsWith("at=", StringComparison.Ordinal))?[3..] ?? "";
-        return ForStory(new StoryOptions { Chapter = chapter, Checkpoint = checkpoint, Unscripted = unscripted, Entry = entry });
+        var salvage = (System.Environment.GetEnvironmentVariable("MACHINES_STORY_SALVAGE") ?? "")
+            .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        return ForStory(new StoryOptions { Chapter = chapter, Checkpoint = checkpoint, Unscripted = unscripted, Entry = entry, Salvage = salvage });
     }
 
     /// <summary>
@@ -251,7 +254,7 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
         if (System.Environment.GetEnvironmentVariable("MACHINES_MISSION") is { Length: > 0 } own)
             return ForMission(own);
         // MACHINES_STORY_FILM=<chapter> plays the film a chapter ends with, then its card (StoryFilm).
-        if (System.Environment.GetEnvironmentVariable("MACHINES_STORY_FILM") is { Length: > 0 } ending && StoryFilm.Of(ending, online: false) is { } film)
+        if (System.Environment.GetEnvironmentVariable("MACHINES_STORY_FILM") is { Length: > 0 } ending && StoryFilm.Of(ending, online: false) is { Outside: true } film)
             return ForStoryFilm(film);
         // MACHINES_STORY=<chapter>[,<checkpoint>] plays the story (see StoryFromEnvironment).
         if (System.Environment.GetEnvironmentVariable("MACHINES_STORY") is { Length: > 0 } story)

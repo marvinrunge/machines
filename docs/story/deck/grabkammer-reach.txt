@@ -1,0 +1,37 @@
+Reachability on grabkammer.deck (tools/deck/deck.mjs). Rooms are the ZONES tagged room; 4-connected cells.
+
+## Doors as they start (only DOORS marked open)
+- Locator (A, crawls) from spawn_l7: reaches eingang gang gang_w gang_o halle durchgang energie
+    not: kammer_w kammer_o waechter gruft
+- Grunt (A, wheels) from spawn_ike: reaches eingang gang gang_w gang_o halle durchgang energie
+    not: kammer_w kammer_o waechter gruft
+- Reaper/Commander (B) from spawn_reaper_1: reaches nothing
+    not: eingang gang gang_w kammer_w gang_o kammer_o halle durchgang energie waechter gruft
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: eingang gang gang_w kammer_w gang_o kammer_o halle durchgang energie waechter gruft
+
+## Every door open
+- Locator (A, crawls) from spawn_l7: reaches eingang gang gang_w kammer_w gang_o kammer_o halle durchgang energie waechter gruft
+    not: -
+- Grunt (A, wheels) from spawn_ike: reaches eingang gang gang_w kammer_w gang_o kammer_o halle durchgang energie waechter gruft
+    not: -
+- Reaper/Commander (B) from spawn_reaper_1: reaches nothing
+    not: eingang gang gang_w kammer_w gang_o kammer_o halle durchgang energie waechter gruft
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: eingang gang gang_w kammer_w gang_o kammer_o halle durchgang energie waechter gruft
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, doors as they start
+- reaches eingang gang gang_w gang_o halle durchgang energie
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, every door open
+- reaches eingang gang gang_w kammer_w gang_o kammer_o halle durchgang energie waechter gruft
+
+## Checks (every door open, unless they say otherwise)
+PASS the Locator reaches every room
+PASS Grunts reach no duct
+PASS Grunts reach every room but the ducts, the Lager and the Schaltraum (R5 behind the grate F, R7: ducts only)
+PASS Reapers and the Commander never enter K, S, the ducts, the bays, the Lager, the Schaltraum, R13a-R16 or the escape's rooms
+PASS the Thresher keeps to its ring R4 WL R6 EL
+
+Note: with every door open the Reapers reach the decks through R8 (12 m doors); in the story the blast doors H and I
+and the barricades keep them in R9, R10, P1, P2 and R12.

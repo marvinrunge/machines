@@ -1,0 +1,7225 @@
+PLANET_SIZE 38 38
+TILE_SIZE 80
+TILE_CELLS 4 4
+TILE_BOUNDS -40 -40 40 40
+BACKGROUND_FILE m_desert.bg
+
+// Tile(0,0)
+ROTATION 0
+HEIGHT 99.972
+TILE lod\ariz00.lod
+
+// Tile(1,0)
+ROTATION 0
+HEIGHT 88.590
+TILE lod\ariz00.lod
+
+// Tile(2,0)
+ROTATION 0
+HEIGHT 76.905
+TILE lod\ariz00.lod
+
+// Tile(3,0)
+ROTATION 0
+HEIGHT 81.891
+TILE lod\ariz00.lod
+
+// Tile(4,0)
+ROTATION 0
+HEIGHT 84.080
+TILE lod\ariz00.lod
+
+// Tile(5,0)
+ROTATION 0
+HEIGHT 83.857
+TILE lod\ariz00.lod
+
+// Tile(6,0)
+ROTATION 0
+HEIGHT 81.214
+TILE lod\ariz00.lod
+
+// Tile(7,0)
+ROTATION 0
+HEIGHT 81.855
+TILE lod\ariz00.lod
+
+// Tile(8,0)
+ROTATION 0
+HEIGHT 82.702
+TILE lod\ariz00.lod
+
+// Tile(9,0)
+ROTATION 0
+HEIGHT 75.838
+TILE lod\ariz00.lod
+
+// Tile(10,0)
+ROTATION 0
+HEIGHT 70.951
+TILE lod\ariz00.lod
+
+// Tile(11,0)
+ROTATION 0
+HEIGHT 74.367
+TILE lod\ariz00.lod
+
+// Tile(12,0)
+ROTATION 0
+HEIGHT 71.472
+TILE lod\ariz00.lod
+
+// Tile(13,0)
+ROTATION 0
+HEIGHT 77.277
+TILE lod\ariz00.lod
+
+// Tile(14,0)
+ROTATION 0
+HEIGHT 73.263
+TILE lod\ariz00.lod
+
+// Tile(15,0)
+ROTATION 0
+HEIGHT 78.958
+TILE lod\ariz00.lod
+
+// Tile(16,0)
+ROTATION 0
+HEIGHT 81.766
+TILE lod\ariz00.lod
+
+// Tile(17,0)
+ROTATION 0
+HEIGHT 72.200
+TILE lod\ariz00.lod
+
+// Tile(18,0)
+ROTATION 0
+HEIGHT 69.714
+TILE lod\ariz00.lod
+
+// Tile(19,0)
+ROTATION 0
+HEIGHT 63.979
+TILE lod\ariz00.lod
+
+// Tile(20,0)
+ROTATION 0
+HEIGHT 65.692
+TILE lod\ariz00.lod
+
+// Tile(21,0)
+ROTATION 0
+HEIGHT 66.625
+TILE lod\ariz00.lod
+
+// Tile(22,0)
+ROTATION 0
+HEIGHT 67.042
+TILE lod\ariz00.lod
+
+// Tile(23,0)
+ROTATION 0
+HEIGHT 68.293
+TILE lod\ariz00.lod
+
+// Tile(24,0)
+ROTATION 0
+HEIGHT 73.417
+TILE lod\ariz00.lod
+
+// Tile(25,0)
+ROTATION 0
+HEIGHT 74.163
+TILE lod\ariz00.lod
+
+// Tile(26,0)
+ROTATION 0
+HEIGHT 73.513
+TILE lod\ariz00.lod
+
+// Tile(27,0)
+ROTATION 0
+HEIGHT 76.186
+TILE lod\ariz00.lod
+
+// Tile(28,0)
+ROTATION 0
+HEIGHT 79.888
+TILE lod\ariz00.lod
+
+// Tile(29,0)
+ROTATION 0
+HEIGHT 79.342
+TILE lod\ariz00.lod
+
+// Tile(30,0)
+ROTATION 0
+HEIGHT 84.336
+TILE lod\ariz00.lod
+
+// Tile(31,0)
+ROTATION 0
+HEIGHT 87.552
+TILE lod\ariz00.lod
+
+// Tile(32,0)
+ROTATION 0
+HEIGHT 84.392
+TILE lod\ariz00.lod
+
+// Tile(33,0)
+ROTATION 0
+HEIGHT 80.046
+TILE lod\ariz00.lod
+
+// Tile(34,0)
+ROTATION 0
+HEIGHT 73.085
+TILE lod\ariz00.lod
+
+// Tile(35,0)
+ROTATION 0
+HEIGHT 72.937
+TILE lod\ariz00.lod
+
+// Tile(36,0)
+ROTATION 0
+HEIGHT 74.046
+TILE lod\ariz00.lod
+
+// Tile(37,0)
+ROTATION 0
+HEIGHT 79.920
+TILE lod\ariz00.lod
+
+// Tile(0,1)
+ROTATION 0
+HEIGHT 60.406
+TILE lod\ariz00.lod
+
+// Tile(1,1)
+ROTATION 0
+HEIGHT 54.975
+TILE lod\ariz00.lod
+
+// Tile(2,1)
+ROTATION 0
+HEIGHT 64.254
+TILE lod\ariz00.lod
+
+// Tile(3,1)
+ROTATION 0
+HEIGHT 69.209
+TILE lod\ariz00.lod
+
+// Tile(4,1)
+ROTATION 0
+HEIGHT 77.247
+TILE lod\ariz00.lod
+
+// Tile(5,1)
+ROTATION 0
+HEIGHT 86.291
+TILE lod\ariz00.lod
+
+// Tile(6,1)
+ROTATION 0
+HEIGHT 84.525
+TILE lod\ariz00.lod
+
+// Tile(7,1)
+ROTATION 0
+HEIGHT 79.909
+TILE lod\ariz00.lod
+
+// Tile(8,1)
+ROTATION 0
+HEIGHT 74.873
+TILE lod\ariz00.lod
+
+// Tile(9,1)
+ROTATION 0
+HEIGHT 73.194
+TILE lod\ariz00.lod
+
+// Tile(10,1)
+ROTATION 0
+HEIGHT 72.809
+TILE lod\ariz00.lod
+
+// Tile(11,1)
+ROTATION 0
+HEIGHT 74.922
+TILE lod\ariz00.lod
+
+// Tile(12,1)
+ROTATION 0
+HEIGHT 66.057
+TILE lod\ariz00.lod
+
+// Tile(13,1)
+ROTATION 0
+HEIGHT 71.296
+TILE lod\ariz00.lod
+
+// Tile(14,1)
+ROTATION 0
+HEIGHT 65.255
+TILE lod\ariz00.lod
+
+// Tile(15,1)
+ROTATION 0
+HEIGHT 59.623
+TILE lod\ariz00.lod
+
+// Tile(16,1)
+ROTATION 0
+HEIGHT 69.181
+TILE lod\ariz00.lod
+
+// Tile(17,1)
+ROTATION 0
+HEIGHT 69.394
+TILE lod\ariz00.lod
+
+// Tile(18,1)
+ROTATION 0
+HEIGHT 72.487
+TILE lod\ariz00.lod
+
+// Tile(19,1)
+ROTATION 0
+HEIGHT 62.530
+TILE lod\ariz00.lod
+
+// Tile(20,1)
+ROTATION 0
+HEIGHT 53.364
+TILE lod\ariz00.lod
+
+// Tile(21,1)
+ROTATION 0
+HEIGHT 52.743
+TILE lod\ariz00.lod
+
+// Tile(22,1)
+ROTATION 0
+HEIGHT 53.546
+TILE lod\ariz00.lod
+
+// Tile(23,1)
+ROTATION 0
+HEIGHT 68.766
+TILE lod\ariz00.lod
+
+// Tile(24,1)
+ROTATION 0
+HEIGHT 75.280
+TILE lod\ariz00.lod
+
+// Tile(25,1)
+ROTATION 0
+HEIGHT 76.889
+TILE lod\ariz00.lod
+
+// Tile(26,1)
+ROTATION 0
+HEIGHT 77.421
+TILE lod\ariz00.lod
+
+// Tile(27,1)
+ROTATION 0
+HEIGHT 78.596
+TILE lod\ariz00.lod
+
+// Tile(28,1)
+ROTATION 0
+HEIGHT 80.584
+TILE lod\ariz00.lod
+
+// Tile(29,1)
+ROTATION 0
+HEIGHT 81.700
+TILE lod\ariz00.lod
+
+// Tile(30,1)
+ROTATION 0
+HEIGHT 85.732
+TILE lod\ariz00.lod
+
+// Tile(31,1)
+ROTATION 0
+HEIGHT 85.329
+TILE lod\ariz00.lod
+
+// Tile(32,1)
+ROTATION 0
+HEIGHT 86.183
+TILE lod\ariz00.lod
+
+// Tile(33,1)
+ROTATION 0
+HEIGHT 82.936
+TILE lod\ariz00.lod
+
+// Tile(34,1)
+ROTATION 0
+HEIGHT 76.082
+TILE lod\ariz00.lod
+
+// Tile(35,1)
+ROTATION 0
+HEIGHT 76.947
+TILE lod\ariz00.lod
+
+// Tile(36,1)
+ROTATION 0
+HEIGHT 76.984
+TILE lod\ariz00.lod
+
+// Tile(37,1)
+ROTATION 0
+HEIGHT 78.620
+TILE lod\ariz00.lod
+
+// Tile(0,2)
+ROTATION 0
+HEIGHT 29.748
+TILE lod\ariz00.lod
+
+// Tile(1,2)
+ROTATION 0
+HEIGHT 18.969
+TILE lod\ariz00.lod
+
+// Tile(2,2)
+ROTATION 0
+HEIGHT 25.404
+TILE lod\ariz00.lod
+
+// Tile(3,2)
+ROTATION 0
+HEIGHT 32.419
+TILE lod\ariz00.lod
+
+// Tile(4,2)
+ROTATION 0
+HEIGHT 32.886
+TILE lod\ariz00.lod
+
+// Tile(5,2)
+ROTATION 0
+HEIGHT 42.962
+TILE lod\ariz00.lod
+
+// Tile(6,2)
+ROTATION 0
+HEIGHT 58.025
+TILE lod\ariz00.lod
+
+// Tile(7,2)
+ROTATION 0
+HEIGHT 58.685
+TILE lod\ariz00.lod
+
+// Tile(8,2)
+ROTATION 0
+HEIGHT 43.321
+TILE lod\ariz00.lod
+
+// Tile(9,2)
+ROTATION 0
+HEIGHT 44.798
+TILE lod\ariz00.lod
+
+// Tile(10,2)
+ROTATION 0
+HEIGHT 46.851
+TILE lod\ariz00.lod
+
+// Tile(11,2)
+ROTATION 0
+HEIGHT 55.954
+TILE lod\ariz00.lod
+
+// Tile(12,2)
+ROTATION 0
+HEIGHT 51.536
+TILE lod\ariz00.lod
+
+// Tile(13,2)
+ROTATION 0
+HEIGHT 52.933
+TILE lod\ariz00.lod
+
+// Tile(14,2)
+ROTATION 0
+HEIGHT 52.952
+TILE lod\ariz00.lod
+
+// Tile(15,2)
+ROTATION 0
+HEIGHT 52.218
+TILE lod\ariz00.lod
+
+// Tile(16,2)
+ROTATION 0
+HEIGHT 55.811
+TILE lod\ariz00.lod
+
+// Tile(17,2)
+ROTATION 0
+HEIGHT 55.384
+TILE lod\ariz00.lod
+
+// Tile(18,2)
+ROTATION 0
+HEIGHT 56.603
+TILE lod\ariz00.lod
+
+// Tile(19,2)
+ROTATION 0
+HEIGHT 40.484
+TILE lod\ariz00.lod
+
+// Tile(20,2)
+ROTATION 0
+HEIGHT 10.305
+TILE lod\ariz00.lod
+
+// Tile(21,2)
+ROTATION 0
+HEIGHT 9.437
+TILE lod\ariz00.lod
+
+// Tile(22,2)
+ROTATION 0
+HEIGHT 10.267
+TILE lod\ariz00.lod
+
+// Tile(23,2)
+ROTATION 0
+HEIGHT 19.416
+TILE lod\ariz00.lod
+
+// Tile(24,2)
+ROTATION 0
+HEIGHT 48.385
+TILE lod\ariz00.lod
+
+// Tile(25,2)
+ROTATION 0
+HEIGHT 67.832
+TILE lod\ariz00.lod
+
+// Tile(26,2)
+ROTATION 0
+HEIGHT 69.503
+TILE lod\ariz00.lod
+
+// Tile(27,2)
+ROTATION 0
+HEIGHT 77.714
+TILE lod\ariz00.lod
+
+// Tile(28,2)
+ROTATION 0
+HEIGHT 84.345
+TILE lod\ariz00.lod
+
+// Tile(29,2)
+ROTATION 0
+HEIGHT 87.910
+TILE lod\ariz00.lod
+
+// Tile(30,2)
+ROTATION 0
+HEIGHT 90.890
+TILE lod\ariz00.lod
+
+// Tile(31,2)
+ROTATION 0
+HEIGHT 89.654
+TILE lod\ariz00.lod
+
+// Tile(32,2)
+ROTATION 0
+HEIGHT 86.487
+TILE lod\ariz00.lod
+
+// Tile(33,2)
+ROTATION 0
+HEIGHT 79.141
+TILE lod\ariz00.lod
+
+// Tile(34,2)
+ROTATION 0
+HEIGHT 77.923
+TILE lod\ariz00.lod
+
+// Tile(35,2)
+ROTATION 0
+HEIGHT 80.730
+TILE lod\ariz00.lod
+
+// Tile(36,2)
+ROTATION 0
+HEIGHT 78.364
+TILE lod\ariz00.lod
+
+// Tile(37,2)
+ROTATION 0
+HEIGHT 74.674
+TILE lod\ariz00.lod
+
+// Tile(0,3)
+ROTATION 0
+HEIGHT 27.802
+TILE lod\ariz00.lod
+
+// Tile(1,3)
+ROTATION 0
+HEIGHT 17.424
+TILE lod\ariz00.lod
+
+// Tile(2,3)
+ROTATION 0
+HEIGHT 31.038
+TILE lod\ariz00.lod
+
+// Tile(3,3)
+ROTATION 0
+HEIGHT 51.478
+TILE lod\ariz00.lod
+
+// Tile(4,3)
+ROTATION 0
+HEIGHT 54.057
+TILE lod\ariz00.lod
+
+// Tile(5,3)
+ROTATION 0
+HEIGHT 55.352
+TILE lod\ariz00.lod
+
+// Tile(6,3)
+ROTATION 0
+HEIGHT 46.977
+TILE lod\ariz00.lod
+
+// Tile(7,3)
+ROTATION 0
+HEIGHT 44.435
+TILE lod\ariz00.lod
+
+// Tile(8,3)
+ROTATION 0
+HEIGHT 43.303
+TILE lod\ariz00.lod
+
+// Tile(9,3)
+ROTATION 0
+HEIGHT 51.785
+TILE lod\ariz00.lod
+
+// Tile(10,3)
+ROTATION 0
+HEIGHT 52.757
+TILE lod\ariz00.lod
+
+// Tile(11,3)
+ROTATION 0
+HEIGHT 47.489
+TILE lod\ariz00.lod
+
+// Tile(12,3)
+ROTATION 0
+HEIGHT 58.559
+TILE lod\ariz00.lod
+
+// Tile(13,3)
+ROTATION 0
+HEIGHT 53.416
+TILE lod\ariz00.lod
+
+// Tile(14,3)
+ROTATION 0
+HEIGHT 59.578
+TILE lod\ariz00.lod
+
+// Tile(15,3)
+ROTATION 0
+HEIGHT 52.659
+TILE lod\ariz00.lod
+
+// Tile(16,3)
+ROTATION 0
+HEIGHT 55.387
+TILE lod\ariz00.lod
+
+// Tile(17,3)
+ROTATION 0
+HEIGHT 54.615
+TILE lod\ariz00.lod
+
+// Tile(18,3)
+ROTATION 0
+HEIGHT 51.546
+TILE lod\ariz00.lod
+
+// Tile(19,3)
+ROTATION 0
+HEIGHT 50.491
+TILE lod\ariz00.lod
+
+// Tile(20,3)
+ROTATION 0
+HEIGHT 17.042
+TILE lod\ariz00.lod
+
+// Tile(21,3)
+ROTATION 0
+HEIGHT 8.566
+TILE lod\ariz00.lod
+
+// Tile(22,3)
+ROTATION 0
+HEIGHT 10.277
+TILE lod\ariz00.lod
+
+// Tile(23,3)
+ROTATION 0
+HEIGHT 12.563
+TILE lod\ariz00.lod
+
+// Tile(24,3)
+ROTATION 0
+HEIGHT 15.333
+TILE lod\ariz00.lod
+
+// Tile(25,3)
+ROTATION 0
+HEIGHT 23.348
+TILE lod\ariz00.lod
+
+// Tile(26,3)
+ROTATION 0
+HEIGHT 27.446
+TILE lod\ariz00.lod
+
+// Tile(27,3)
+ROTATION 0
+HEIGHT 25.600
+TILE lod\ariz00.lod
+
+// Tile(28,3)
+ROTATION 0
+HEIGHT 39.633
+TILE lod\ariz00.lod
+
+// Tile(29,3)
+ROTATION 0
+HEIGHT 72.048
+TILE lod\ariz00.lod
+
+// Tile(30,3)
+ROTATION 0
+HEIGHT 82.297
+TILE lod\ariz00.lod
+
+// Tile(31,3)
+ROTATION 0
+HEIGHT 68.741
+TILE lod\ariz00.lod
+
+// Tile(32,3)
+ROTATION 0
+HEIGHT 46.167
+TILE lod\ariz00.lod
+
+// Tile(33,3)
+ROTATION 0
+HEIGHT 30.088
+TILE lod\ariz00.lod
+
+// Tile(34,3)
+ROTATION 0
+HEIGHT 28.150
+TILE lod\ariz00.lod
+
+// Tile(35,3)
+ROTATION 0
+HEIGHT 37.040
+TILE lod\ariz00.lod
+
+// Tile(36,3)
+ROTATION 0
+HEIGHT 66.218
+TILE lod\ariz00.lod
+
+// Tile(37,3)
+ROTATION 0
+HEIGHT 72.454
+TILE lod\ariz00.lod
+
+// Tile(0,4)
+ROTATION 0
+HEIGHT 28.070
+TILE lod\ariz00.lod
+
+// Tile(1,4)
+ROTATION 0
+HEIGHT 17.729
+TILE lod\ariz00.lod
+
+// Tile(2,4)
+ROTATION 0
+HEIGHT 26.247
+TILE lod\ariz00.lod
+
+// Tile(3,4)
+ROTATION 0
+HEIGHT 55.025
+TILE lod\ariz00.lod
+
+// Tile(4,4)
+ROTATION 0
+HEIGHT 55.293
+TILE lod\ariz00.lod
+
+// Tile(5,4)
+ROTATION 0
+HEIGHT 56.439
+TILE lod\ariz00.lod
+
+// Tile(6,4)
+ROTATION 0
+HEIGHT 54.441
+TILE lod\ariz00.lod
+
+// Tile(7,4)
+ROTATION 0
+HEIGHT 52.065
+TILE lod\ariz00.lod
+
+// Tile(8,4)
+ROTATION 0
+HEIGHT 49.220
+TILE lod\ariz00.lod
+
+// Tile(9,4)
+ROTATION 0
+HEIGHT 51.730
+TILE lod\ariz00.lod
+
+// Tile(10,4)
+ROTATION 0
+HEIGHT 36.629
+TILE lod\ariz00.lod
+
+// Tile(11,4)
+ROTATION 0
+HEIGHT 5.381
+TILE lod\ariz00.lod
+
+// Tile(12,4)
+ROTATION 0
+HEIGHT 52.929
+TILE lod\ariz00.lod
+
+// Tile(13,4)
+ROTATION 0
+HEIGHT 53.039
+TILE lod\ariz00.lod
+
+// Tile(14,4)
+ROTATION 0
+HEIGHT 58.001
+TILE lod\ariz00.lod
+
+// Tile(15,4)
+ROTATION 0
+HEIGHT 52.499
+TILE lod\ariz00.lod
+
+// Tile(16,4)
+ROTATION 0
+HEIGHT 50.355
+TILE lod\ariz00.lod
+
+// Tile(17,4)
+ROTATION 0
+HEIGHT 51.578
+TILE lod\ariz00.lod
+
+// Tile(18,4)
+ROTATION 0
+HEIGHT 50.593
+TILE lod\ariz00.lod
+
+// Tile(19,4)
+ROTATION 0
+HEIGHT 51.958
+TILE lod\ariz00.lod
+
+// Tile(20,4)
+ROTATION 0
+HEIGHT 45.979
+TILE lod\ariz00.lod
+
+// Tile(21,4)
+ROTATION 0
+HEIGHT 17.843
+TILE lod\ariz00.lod
+
+// Tile(22,4)
+ROTATION 0
+HEIGHT 12.129
+TILE lod\ariz00.lod
+
+// Tile(23,4)
+ROTATION 0
+HEIGHT 16.319
+TILE lod\ariz00.lod
+
+// Tile(24,4)
+ROTATION 0
+HEIGHT 21.854
+TILE lod\ariz00.lod
+
+// Tile(25,4)
+ROTATION 0
+HEIGHT 21.906
+TILE lod\ariz00.lod
+
+// Tile(26,4)
+ROTATION 0
+HEIGHT -0.344
+TILE lod\ariz00.lod
+
+// Tile(27,4)
+ROTATION 0
+HEIGHT -39.390
+TILE lod\ariz00.lod
+
+// Tile(28,4)
+ROTATION 0
+HEIGHT -44.261
+TILE lod\ariz00.lod
+
+// Tile(29,4)
+ROTATION 0
+HEIGHT -22.475
+TILE lod\ariz00.lod
+
+// Tile(30,4)
+ROTATION 0
+HEIGHT -2.584
+TILE lod\ariz00.lod
+
+// Tile(31,4)
+ROTATION 0
+HEIGHT 8.068
+TILE lod\ariz00.lod
+
+// Tile(32,4)
+ROTATION 0
+HEIGHT 13.758
+TILE lod\ariz00.lod
+
+// Tile(33,4)
+ROTATION 0
+HEIGHT 20.893
+TILE lod\ariz00.lod
+
+// Tile(34,4)
+ROTATION 0
+HEIGHT 13.932
+TILE lod\ariz00.lod
+
+// Tile(35,4)
+ROTATION 0
+HEIGHT 20.889
+TILE lod\ariz00.lod
+
+// Tile(36,4)
+ROTATION 0
+HEIGHT 68.472
+TILE lod\ariz00.lod
+
+// Tile(37,4)
+ROTATION 0
+HEIGHT 71.371
+TILE lod\ariz00.lod
+
+// Tile(0,5)
+ROTATION 0
+HEIGHT 31.551
+TILE lod\ariz00.lod
+
+// Tile(1,5)
+ROTATION 0
+HEIGHT 19.929
+TILE lod\ariz00.lod
+
+// Tile(2,5)
+ROTATION 0
+HEIGHT 18.025
+TILE lod\ariz00.lod
+
+// Tile(3,5)
+ROTATION 0
+HEIGHT 52.229
+TILE lod\ariz00.lod
+
+// Tile(4,5)
+ROTATION 0
+HEIGHT 54.187
+TILE lod\ariz00.lod
+
+// Tile(5,5)
+ROTATION 0
+HEIGHT 55.318
+TILE lod\ariz00.lod
+
+// Tile(6,5)
+ROTATION 0
+HEIGHT 50.362
+TILE lod\ariz00.lod
+
+// Tile(7,5)
+ROTATION 0
+HEIGHT 50.520
+TILE lod\ariz00.lod
+
+// Tile(8,5)
+ROTATION 0
+HEIGHT 50.457
+TILE lod\ariz00.lod
+
+// Tile(9,5)
+ROTATION 0
+HEIGHT 43.747
+TILE lod\ariz00.lod
+
+// Tile(10,5)
+ROTATION 0
+HEIGHT 17.474
+TILE lod\ariz00.lod
+
+// Tile(11,5)
+ROTATION 0
+HEIGHT 15.550
+TILE lod\ariz00.lod
+
+// Tile(12,5)
+ROTATION 0
+HEIGHT 54.981
+TILE lod\ariz00.lod
+
+// Tile(13,5)
+ROTATION 0
+HEIGHT 53.210
+TILE lod\ariz00.lod
+
+// Tile(14,5)
+ROTATION 0
+HEIGHT 54.736
+TILE lod\ariz00.lod
+
+// Tile(15,5)
+ROTATION 0
+HEIGHT 53.395
+TILE lod\ariz00.lod
+
+// Tile(16,5)
+ROTATION 0
+HEIGHT 51.400
+TILE lod\ariz00.lod
+
+// Tile(17,5)
+ROTATION 0
+HEIGHT 53.830
+TILE lod\ariz00.lod
+
+// Tile(18,5)
+ROTATION 0
+HEIGHT 51.791
+TILE lod\ariz00.lod
+
+// Tile(19,5)
+ROTATION 0
+HEIGHT 52.275
+TILE lod\ariz00.lod
+
+// Tile(20,5)
+ROTATION 0
+HEIGHT 55.617
+TILE lod\ariz00.lod
+
+// Tile(21,5)
+ROTATION 0
+HEIGHT 37.515
+TILE lod\ariz00.lod
+
+// Tile(22,5)
+ROTATION 0
+HEIGHT 16.093
+TILE lod\ariz00.lod
+
+// Tile(23,5)
+ROTATION 0
+HEIGHT 21.357
+TILE lod\ariz00.lod
+
+// Tile(24,5)
+ROTATION 0
+HEIGHT 23.810
+TILE lod\ariz00.lod
+
+// Tile(25,5)
+ROTATION 0
+HEIGHT -21.343
+TILE lod\ariz00.lod
+
+// Tile(26,5)
+ROTATION 0
+HEIGHT -51.784
+TILE lod\ariz00.lod
+
+// Tile(27,5)
+ROTATION 0
+HEIGHT -56.613
+TILE lod\ariz00.lod
+
+// Tile(28,5)
+ROTATION 0
+HEIGHT -56.821
+TILE lod\ariz00.lod
+
+// Tile(29,5)
+ROTATION 0
+HEIGHT -56.179
+TILE lod\ariz00.lod
+
+// Tile(30,5)
+ROTATION 0
+HEIGHT -53.539
+TILE lod\ariz00.lod
+
+// Tile(31,5)
+ROTATION 0
+HEIGHT -52.392
+TILE lod\ariz00.lod
+
+// Tile(32,5)
+ROTATION 0
+HEIGHT -42.987
+TILE lod\ariz00.lod
+
+// Tile(33,5)
+ROTATION 0
+HEIGHT 10.368
+TILE lod\ariz00.lod
+
+// Tile(34,5)
+ROTATION 0
+HEIGHT 19.377
+TILE lod\ariz00.lod
+
+// Tile(35,5)
+ROTATION 0
+HEIGHT 21.190
+TILE lod\ariz00.lod
+
+// Tile(36,5)
+ROTATION 0
+HEIGHT 65.033
+TILE lod\ariz00.lod
+
+// Tile(37,5)
+ROTATION 0
+HEIGHT 74.543
+TILE lod\ariz00.lod
+
+// Tile(0,6)
+ROTATION 0
+HEIGHT 33.645
+TILE lod\ariz00.lod
+
+// Tile(1,6)
+ROTATION 0
+HEIGHT 19.718
+TILE lod\ariz00.lod
+
+// Tile(2,6)
+ROTATION 0
+HEIGHT 13.874
+TILE lod\ariz00.lod
+
+// Tile(3,6)
+ROTATION 0
+HEIGHT 50.124
+TILE lod\ariz00.lod
+
+// Tile(4,6)
+ROTATION 0
+HEIGHT 56.336
+TILE lod\ariz00.lod
+
+// Tile(5,6)
+ROTATION 0
+HEIGHT 55.898
+TILE lod\ariz00.lod
+
+// Tile(6,6)
+ROTATION 0
+HEIGHT 49.650
+TILE lod\ariz00.lod
+
+// Tile(7,6)
+ROTATION 0
+HEIGHT 47.507
+TILE lod\ariz00.lod
+
+// Tile(8,6)
+ROTATION 0
+HEIGHT 39.736
+TILE lod\ariz00.lod
+
+// Tile(9,6)
+ROTATION 0
+HEIGHT 10.673
+TILE lod\ariz00.lod
+
+// Tile(10,6)
+ROTATION 0
+HEIGHT 11.590
+TILE lod\ariz00.lod
+
+// Tile(11,6)
+ROTATION 0
+HEIGHT 40.175
+TILE lod\ariz00.lod
+
+// Tile(12,6)
+ROTATION 0
+HEIGHT 54.752
+TILE lod\ariz00.lod
+
+// Tile(13,6)
+ROTATION 0
+HEIGHT 52.885
+TILE lod\ariz00.lod
+
+// Tile(14,6)
+ROTATION 0
+HEIGHT 55.350
+TILE lod\ariz00.lod
+
+// Tile(15,6)
+ROTATION 0
+HEIGHT 55.630
+TILE lod\ariz00.lod
+
+// Tile(16,6)
+ROTATION 0
+HEIGHT 54.494
+TILE lod\ariz00.lod
+
+// Tile(17,6)
+ROTATION 0
+HEIGHT 56.634
+TILE lod\ariz00.lod
+
+// Tile(18,6)
+ROTATION 0
+HEIGHT 53.243
+TILE lod\ariz00.lod
+
+// Tile(19,6)
+ROTATION 0
+HEIGHT 52.306
+TILE lod\ariz00.lod
+
+// Tile(20,6)
+ROTATION 0
+HEIGHT 51.086
+TILE lod\ariz00.lod
+
+// Tile(21,6)
+ROTATION 0
+HEIGHT 23.474
+TILE lod\ariz00.lod
+
+// Tile(22,6)
+ROTATION 0
+HEIGHT 18.925
+TILE lod\ariz00.lod
+
+// Tile(23,6)
+ROTATION 0
+HEIGHT 26.277
+TILE lod\ariz00.lod
+
+// Tile(24,6)
+ROTATION 0
+HEIGHT -0.180
+TILE lod\ariz00.lod
+
+// Tile(25,6)
+ROTATION 0
+HEIGHT -52.169
+TILE lod\ariz00.lod
+
+// Tile(26,6)
+ROTATION 0
+HEIGHT -56.822
+TILE lod\ariz00.lod
+
+// Tile(27,6)
+ROTATION 0
+HEIGHT -57.794
+TILE lod\ariz00.lod
+
+// Tile(28,6)
+ROTATION 0
+HEIGHT -58.063
+TILE lod\ariz00.lod
+
+// Tile(29,6)
+ROTATION 0
+HEIGHT -57.840
+TILE lod\ariz00.lod
+
+// Tile(30,6)
+ROTATION 0
+HEIGHT -57.645
+TILE lod\ariz00.lod
+
+// Tile(31,6)
+ROTATION 0
+HEIGHT -57.375
+TILE lod\ariz00.lod
+
+// Tile(32,6)
+ROTATION 0
+HEIGHT -56.649
+TILE lod\ariz00.lod
+
+// Tile(33,6)
+ROTATION 0
+HEIGHT -25.485
+TILE lod\ariz00.lod
+
+// Tile(34,6)
+ROTATION 0
+HEIGHT 23.469
+TILE lod\ariz00.lod
+
+// Tile(35,6)
+ROTATION 0
+HEIGHT 20.101
+TILE lod\ariz00.lod
+
+// Tile(36,6)
+ROTATION 0
+HEIGHT 52.021
+TILE lod\ariz00.lod
+
+// Tile(37,6)
+ROTATION 0
+HEIGHT 75.888
+TILE lod\ariz00.lod
+
+// Tile(0,7)
+ROTATION 0
+HEIGHT 34.409
+TILE lod\ariz00.lod
+
+// Tile(1,7)
+ROTATION 0
+HEIGHT 19.050
+TILE lod\ariz00.lod
+
+// Tile(2,7)
+ROTATION 0
+HEIGHT 14.716
+TILE lod\ariz00.lod
+
+// Tile(3,7)
+ROTATION 0
+HEIGHT 53.263
+TILE lod\ariz00.lod
+
+// Tile(4,7)
+ROTATION 0
+HEIGHT 58.643
+TILE lod\ariz00.lod
+
+// Tile(5,7)
+ROTATION 0
+HEIGHT 54.999
+TILE lod\ariz00.lod
+
+// Tile(6,7)
+ROTATION 0
+HEIGHT 50.241
+TILE lod\ariz00.lod
+
+// Tile(7,7)
+ROTATION 0
+HEIGHT 38.815
+TILE lod\ariz00.lod
+
+// Tile(8,7)
+ROTATION 0
+HEIGHT 8.186
+TILE lod\ariz00.lod
+
+// Tile(9,7)
+ROTATION 0
+HEIGHT 15.165
+TILE lod\ariz00.lod
+
+// Tile(10,7)
+ROTATION 0
+HEIGHT 45.076
+TILE lod\ariz00.lod
+
+// Tile(11,7)
+ROTATION 0
+HEIGHT 52.099
+TILE lod\ariz00.lod
+
+// Tile(12,7)
+ROTATION 0
+HEIGHT 53.263
+TILE lod\ariz00.lod
+
+// Tile(13,7)
+ROTATION 0
+HEIGHT 51.712
+TILE lod\ariz00.lod
+
+// Tile(14,7)
+ROTATION 0
+HEIGHT 55.524
+TILE lod\ariz00.lod
+
+// Tile(15,7)
+ROTATION 0
+HEIGHT 58.291
+TILE lod\ariz00.lod
+
+// Tile(16,7)
+ROTATION 0
+HEIGHT 60.737
+TILE lod\ariz00.lod
+
+// Tile(17,7)
+ROTATION 0
+HEIGHT 60.568
+TILE lod\ariz00.lod
+
+// Tile(18,7)
+ROTATION 0
+HEIGHT 58.270
+TILE lod\ariz00.lod
+
+// Tile(19,7)
+ROTATION 0
+HEIGHT 55.556
+TILE lod\ariz00.lod
+
+// Tile(20,7)
+ROTATION 0
+HEIGHT 43.871
+TILE lod\ariz00.lod
+
+// Tile(21,7)
+ROTATION 0
+HEIGHT 16.235
+TILE lod\ariz00.lod
+
+// Tile(22,7)
+ROTATION 0
+HEIGHT 19.730
+TILE lod\ariz00.lod
+
+// Tile(23,7)
+ROTATION 0
+HEIGHT 18.567
+TILE lod\ariz00.lod
+
+// Tile(24,7)
+ROTATION 0
+HEIGHT -35.250
+TILE lod\ariz00.lod
+
+// Tile(25,7)
+ROTATION 0
+HEIGHT -55.987
+TILE lod\ariz00.lod
+
+// Tile(26,7)
+ROTATION 0
+HEIGHT -57.675
+TILE lod\ariz00.lod
+
+// Tile(27,7)
+ROTATION 0
+HEIGHT -58.679
+TILE lod\ariz00.lod
+
+// Tile(28,7)
+ROTATION 0
+HEIGHT -59.061
+TILE lod\ariz00.lod
+
+// Tile(29,7)
+ROTATION 0
+HEIGHT -59.011
+TILE lod\ariz00.lod
+
+// Tile(30,7)
+ROTATION 0
+HEIGHT -58.897
+TILE lod\ariz00.lod
+
+// Tile(31,7)
+ROTATION 0
+HEIGHT -58.250
+TILE lod\ariz00.lod
+
+// Tile(32,7)
+ROTATION 0
+HEIGHT -57.700
+TILE lod\ariz00.lod
+
+// Tile(33,7)
+ROTATION 0
+HEIGHT -53.662
+TILE lod\ariz00.lod
+
+// Tile(34,7)
+ROTATION 0
+HEIGHT -0.990
+TILE lod\ariz00.lod
+
+// Tile(35,7)
+ROTATION 0
+HEIGHT 23.567
+TILE lod\ariz00.lod
+
+// Tile(36,7)
+ROTATION 0
+HEIGHT 44.444
+TILE lod\ariz00.lod
+
+// Tile(37,7)
+ROTATION 0
+HEIGHT 73.790
+TILE lod\ariz00.lod
+
+// Tile(0,8)
+ROTATION 0
+HEIGHT 33.248
+TILE lod\ariz00.lod
+
+// Tile(1,8)
+ROTATION 0
+HEIGHT 18.029
+TILE lod\ariz00.lod
+
+// Tile(2,8)
+ROTATION 0
+HEIGHT 16.648
+TILE lod\ariz00.lod
+
+// Tile(3,8)
+ROTATION 0
+HEIGHT 57.404
+TILE lod\ariz00.lod
+
+// Tile(4,8)
+ROTATION 0
+HEIGHT 58.300
+TILE lod\ariz00.lod
+
+// Tile(5,8)
+ROTATION 0
+HEIGHT 55.639
+TILE lod\ariz00.lod
+
+// Tile(6,8)
+ROTATION 0
+HEIGHT 51.765
+TILE lod\ariz00.lod
+
+// Tile(7,8)
+ROTATION 0
+HEIGHT 23.551
+TILE lod\ariz00.lod
+
+// Tile(8,8)
+ROTATION 0
+HEIGHT 12.341
+TILE lod\ariz00.lod
+
+// Tile(9,8)
+ROTATION 0
+HEIGHT 46.020
+TILE lod\ariz00.lod
+
+// Tile(10,8)
+ROTATION 0
+HEIGHT 51.660
+TILE lod\ariz00.lod
+
+// Tile(11,8)
+ROTATION 0
+HEIGHT 51.982
+TILE lod\ariz00.lod
+
+// Tile(12,8)
+ROTATION 0
+HEIGHT 48.712
+TILE lod\ariz00.lod
+
+// Tile(13,8)
+ROTATION 0
+HEIGHT 49.793
+TILE lod\ariz00.lod
+
+// Tile(14,8)
+ROTATION 0
+HEIGHT 53.244
+TILE lod\ariz00.lod
+
+// Tile(15,8)
+ROTATION 0
+HEIGHT 59.695
+TILE lod\ariz00.lod
+
+// Tile(16,8)
+ROTATION 0
+HEIGHT 61.503
+TILE lod\ariz00.lod
+
+// Tile(17,8)
+ROTATION 0
+HEIGHT 62.287
+TILE lod\ariz00.lod
+
+// Tile(18,8)
+ROTATION 0
+HEIGHT 58.295
+TILE lod\ariz00.lod
+
+// Tile(19,8)
+ROTATION 0
+HEIGHT 54.353
+TILE lod\ariz00.lod
+
+// Tile(20,8)
+ROTATION 0
+HEIGHT 33.928
+TILE lod\ariz00.lod
+
+// Tile(21,8)
+ROTATION 0
+HEIGHT 15.071
+TILE lod\ariz00.lod
+
+// Tile(22,8)
+ROTATION 0
+HEIGHT 23.232
+TILE lod\ariz00.lod
+
+// Tile(23,8)
+ROTATION 0
+HEIGHT -5.087
+TILE lod\ariz00.lod
+
+// Tile(24,8)
+ROTATION 0
+HEIGHT -52.849
+TILE lod\ariz00.lod
+
+// Tile(25,8)
+ROTATION 0
+HEIGHT -56.805
+TILE lod\ariz00.lod
+
+// Tile(26,8)
+ROTATION 0
+HEIGHT -58.097
+TILE lod\ariz00.lod
+
+// Tile(27,8)
+ROTATION 0
+HEIGHT -59.149
+TILE lod\ariz00.lod
+
+// Tile(28,8)
+ROTATION 0
+HEIGHT -59.552
+TILE lod\ariz00.lod
+
+// Tile(29,8)
+ROTATION 0
+HEIGHT -59.471
+TILE lod\ariz00.lod
+
+// Tile(30,8)
+ROTATION 0
+HEIGHT -59.298
+TILE lod\ariz00.lod
+
+// Tile(31,8)
+ROTATION 0
+HEIGHT -58.221
+TILE lod\ariz00.lod
+
+// Tile(32,8)
+ROTATION 0
+HEIGHT -57.463
+TILE lod\ariz00.lod
+
+// Tile(33,8)
+ROTATION 0
+HEIGHT -56.284
+TILE lod\ariz00.lod
+
+// Tile(34,8)
+ROTATION 0
+HEIGHT -11.662
+TILE lod\ariz00.lod
+
+// Tile(35,8)
+ROTATION 0
+HEIGHT 23.488
+TILE lod\ariz00.lod
+
+// Tile(36,8)
+ROTATION 0
+HEIGHT 48.182
+TILE lod\ariz00.lod
+
+// Tile(37,8)
+ROTATION 0
+HEIGHT 69.120
+TILE lod\ariz00.lod
+
+// Tile(0,9)
+ROTATION 0
+HEIGHT 31.614
+TILE lod\ariz00.lod
+
+// Tile(1,9)
+ROTATION 0
+HEIGHT 16.054
+TILE lod\ariz00.lod
+
+// Tile(2,9)
+ROTATION 0
+HEIGHT 14.959
+TILE lod\ariz00.lod
+
+// Tile(3,9)
+ROTATION 0
+HEIGHT 54.994
+TILE lod\ariz00.lod
+
+// Tile(4,9)
+ROTATION 0
+HEIGHT 57.934
+TILE lod\ariz00.lod
+
+// Tile(5,9)
+ROTATION 0
+HEIGHT 56.084
+TILE lod\ariz00.lod
+
+// Tile(6,9)
+ROTATION 0
+HEIGHT 52.928
+TILE lod\ariz00.lod
+
+// Tile(7,9)
+ROTATION 0
+HEIGHT 16.346
+TILE lod\ariz00.lod
+
+// Tile(8,9)
+ROTATION 0
+HEIGHT 19.893
+TILE lod\ariz00.lod
+
+// Tile(9,9)
+ROTATION 0
+HEIGHT 49.434
+TILE lod\ariz00.lod
+
+// Tile(10,9)
+ROTATION 0
+HEIGHT 51.742
+TILE lod\ariz00.lod
+
+// Tile(11,9)
+ROTATION 0
+HEIGHT 51.682
+TILE lod\ariz00.lod
+
+// Tile(12,9)
+ROTATION 0
+HEIGHT 49.132
+TILE lod\ariz00.lod
+
+// Tile(13,9)
+ROTATION 0
+HEIGHT 49.681
+TILE lod\ariz00.lod
+
+// Tile(14,9)
+ROTATION 0
+HEIGHT 54.352
+TILE lod\ariz00.lod
+
+// Tile(15,9)
+ROTATION 0
+HEIGHT 57.795
+TILE lod\ariz00.lod
+
+// Tile(16,9)
+ROTATION 0
+HEIGHT 58.586
+TILE lod\ariz00.lod
+
+// Tile(17,9)
+ROTATION 0
+HEIGHT 61.036
+TILE lod\ariz00.lod
+
+// Tile(18,9)
+ROTATION 0
+HEIGHT 57.819
+TILE lod\ariz00.lod
+
+// Tile(19,9)
+ROTATION 0
+HEIGHT 38.967
+TILE lod\ariz00.lod
+
+// Tile(20,9)
+ROTATION 0
+HEIGHT 14.613
+TILE lod\ariz00.lod
+
+// Tile(21,9)
+ROTATION 0
+HEIGHT 15.811
+TILE lod\ariz00.lod
+
+// Tile(22,9)
+ROTATION 0
+HEIGHT 24.299
+TILE lod\ariz00.lod
+
+// Tile(23,9)
+ROTATION 0
+HEIGHT -27.648
+TILE lod\ariz00.lod
+
+// Tile(24,9)
+ROTATION 0
+HEIGHT -56.120
+TILE lod\ariz00.lod
+
+// Tile(25,9)
+ROTATION 0
+HEIGHT -57.424
+TILE lod\ariz00.lod
+
+// Tile(26,9)
+ROTATION 0
+HEIGHT -58.210
+TILE lod\ariz00.lod
+
+// Tile(27,9)
+ROTATION 0
+HEIGHT -58.877
+TILE lod\ariz00.lod
+
+// Tile(28,9)
+ROTATION 0
+HEIGHT -59.486
+TILE lod\ariz00.lod
+
+// Tile(29,9)
+ROTATION 0
+HEIGHT -59.562
+TILE lod\ariz00.lod
+
+// Tile(30,9)
+ROTATION 0
+HEIGHT -59.277
+TILE lod\ariz00.lod
+
+// Tile(31,9)
+ROTATION 0
+HEIGHT -58.027
+TILE lod\ariz00.lod
+
+// Tile(32,9)
+ROTATION 0
+HEIGHT -56.724
+TILE lod\ariz00.lod
+
+// Tile(33,9)
+ROTATION 0
+HEIGHT -51.507
+TILE lod\ariz00.lod
+
+// Tile(34,9)
+ROTATION 0
+HEIGHT 9.928
+TILE lod\ariz00.lod
+
+// Tile(35,9)
+ROTATION 0
+HEIGHT 21.144
+TILE lod\ariz00.lod
+
+// Tile(36,9)
+ROTATION 0
+HEIGHT 49.749
+TILE lod\ariz00.lod
+
+// Tile(37,9)
+ROTATION 0
+HEIGHT 64.655
+TILE lod\ariz00.lod
+
+// Tile(0,10)
+ROTATION 0
+HEIGHT 31.463
+TILE lod\ariz00.lod
+
+// Tile(1,10)
+ROTATION 0
+HEIGHT 15.713
+TILE lod\ariz00.lod
+
+// Tile(2,10)
+ROTATION 0
+HEIGHT 4.651
+TILE lod\ariz00.lod
+
+// Tile(3,10)
+ROTATION 0
+HEIGHT 37.471
+TILE lod\ariz00.lod
+
+// Tile(4,10)
+ROTATION 0
+HEIGHT 56.653
+TILE lod\ariz00.lod
+
+// Tile(5,10)
+ROTATION 0
+HEIGHT 55.561
+TILE lod\ariz00.lod
+
+// Tile(6,10)
+ROTATION 0
+HEIGHT 52.422
+TILE lod\ariz00.lod
+
+// Tile(7,10)
+ROTATION 0
+HEIGHT 13.601
+TILE lod\ariz00.lod
+
+// Tile(8,10)
+ROTATION 0
+HEIGHT 23.726
+TILE lod\ariz00.lod
+
+// Tile(9,10)
+ROTATION 0
+HEIGHT 48.496
+TILE lod\ariz00.lod
+
+// Tile(10,10)
+ROTATION 0
+HEIGHT 48.086
+TILE lod\ariz00.lod
+
+// Tile(11,10)
+ROTATION 0
+HEIGHT 50.848
+TILE lod\ariz00.lod
+
+// Tile(12,10)
+ROTATION 0
+HEIGHT 50.562
+TILE lod\ariz00.lod
+
+// Tile(13,10)
+ROTATION 0
+HEIGHT 52.888
+TILE lod\ariz00.lod
+
+// Tile(14,10)
+ROTATION 0
+HEIGHT 57.608
+TILE lod\ariz00.lod
+
+// Tile(15,10)
+ROTATION 0
+HEIGHT 56.527
+TILE lod\ariz00.lod
+
+// Tile(16,10)
+ROTATION 0
+HEIGHT 54.190
+TILE lod\ariz00.lod
+
+// Tile(17,10)
+ROTATION 0
+HEIGHT 57.870
+TILE lod\ariz00.lod
+
+// Tile(18,10)
+ROTATION 0
+HEIGHT 51.221
+TILE lod\ariz00.lod
+
+// Tile(19,10)
+ROTATION 0
+HEIGHT 18.380
+TILE lod\ariz00.lod
+
+// Tile(20,10)
+ROTATION 0
+HEIGHT 10.662
+TILE lod\ariz00.lod
+
+// Tile(21,10)
+ROTATION 0
+HEIGHT 15.645
+TILE lod\ariz00.lod
+
+// Tile(22,10)
+ROTATION 0
+HEIGHT 24.049
+TILE lod\ariz00.lod
+
+// Tile(23,10)
+ROTATION 0
+HEIGHT -22.134
+TILE lod\ariz00.lod
+
+// Tile(24,10)
+ROTATION 0
+HEIGHT -56.166
+TILE lod\ariz00.lod
+
+// Tile(25,10)
+ROTATION 0
+HEIGHT -56.990
+TILE lod\ariz00.lod
+
+// Tile(26,10)
+ROTATION 0
+HEIGHT -57.879
+TILE lod\ariz00.lod
+
+// Tile(27,10)
+ROTATION 0
+HEIGHT -58.486
+TILE lod\ariz00.lod
+
+// Tile(28,10)
+ROTATION 0
+HEIGHT -59.088
+TILE lod\ariz00.lod
+
+// Tile(29,10)
+ROTATION 0
+HEIGHT -59.586
+TILE lod\ariz00.lod
+
+// Tile(30,10)
+ROTATION 0
+HEIGHT -59.239
+TILE lod\ariz00.lod
+
+// Tile(31,10)
+ROTATION 0
+HEIGHT -57.879
+TILE lod\ariz00.lod
+
+// Tile(32,10)
+ROTATION 0
+HEIGHT -56.477
+TILE lod\ariz00.lod
+
+// Tile(33,10)
+ROTATION 0
+HEIGHT -46.918
+TILE lod\ariz00.lod
+
+// Tile(34,10)
+ROTATION 0
+HEIGHT 11.598
+TILE lod\ariz00.lod
+
+// Tile(35,10)
+ROTATION 0
+HEIGHT 19.692
+TILE lod\ariz00.lod
+
+// Tile(36,10)
+ROTATION 0
+HEIGHT 34.163
+TILE lod\ariz00.lod
+
+// Tile(37,10)
+ROTATION 0
+HEIGHT 66.589
+TILE lod\ariz00.lod
+
+// Tile(0,11)
+ROTATION 0
+HEIGHT 31.732
+TILE lod\ariz00.lod
+
+// Tile(1,11)
+ROTATION 0
+HEIGHT 15.942
+TILE lod\ariz00.lod
+
+// Tile(2,11)
+ROTATION 0
+HEIGHT 3.609
+TILE lod\ariz00.lod
+
+// Tile(3,11)
+ROTATION 0
+HEIGHT 30.561
+TILE lod\ariz00.lod
+
+// Tile(4,11)
+ROTATION 0
+HEIGHT 55.697
+TILE lod\ariz00.lod
+
+// Tile(5,11)
+ROTATION 0
+HEIGHT 55.302
+TILE lod\ariz00.lod
+
+// Tile(6,11)
+ROTATION 0
+HEIGHT 53.458
+TILE lod\ariz00.lod
+
+// Tile(7,11)
+ROTATION 0
+HEIGHT 21.156
+TILE lod\ariz00.lod
+
+// Tile(8,11)
+ROTATION 0
+HEIGHT 17.077
+TILE lod\ariz00.lod
+
+// Tile(9,11)
+ROTATION 0
+HEIGHT 47.175
+TILE lod\ariz00.lod
+
+// Tile(10,11)
+ROTATION 0
+HEIGHT 46.747
+TILE lod\ariz00.lod
+
+// Tile(11,11)
+ROTATION 0
+HEIGHT 49.086
+TILE lod\ariz00.lod
+
+// Tile(12,11)
+ROTATION 0
+HEIGHT 49.109
+TILE lod\ariz00.lod
+
+// Tile(13,11)
+ROTATION 0
+HEIGHT 54.026
+TILE lod\ariz00.lod
+
+// Tile(14,11)
+ROTATION 0
+HEIGHT 57.185
+TILE lod\ariz00.lod
+
+// Tile(15,11)
+ROTATION 0
+HEIGHT 55.712
+TILE lod\ariz00.lod
+
+// Tile(16,11)
+ROTATION 0
+HEIGHT 54.098
+TILE lod\ariz00.lod
+
+// Tile(17,11)
+ROTATION 0
+HEIGHT 55.272
+TILE lod\ariz00.lod
+
+// Tile(18,11)
+ROTATION 0
+HEIGHT 22.881
+TILE lod\ariz00.lod
+
+// Tile(19,11)
+ROTATION 0
+HEIGHT 7.462
+TILE lod\ariz00.lod
+
+// Tile(20,11)
+ROTATION 0
+HEIGHT 9.238
+TILE lod\ariz00.lod
+
+// Tile(21,11)
+ROTATION 0
+HEIGHT 14.591
+TILE lod\ariz00.lod
+
+// Tile(22,11)
+ROTATION 0
+HEIGHT 21.381
+TILE lod\ariz00.lod
+
+// Tile(23,11)
+ROTATION 0
+HEIGHT -6.758
+TILE lod\ariz00.lod
+
+// Tile(24,11)
+ROTATION 0
+HEIGHT -54.295
+TILE lod\ariz00.lod
+
+// Tile(25,11)
+ROTATION 0
+HEIGHT -56.362
+TILE lod\ariz00.lod
+
+// Tile(26,11)
+ROTATION 0
+HEIGHT -57.209
+TILE lod\ariz00.lod
+
+// Tile(27,11)
+ROTATION 0
+HEIGHT -57.961
+TILE lod\ariz00.lod
+
+// Tile(28,11)
+ROTATION 0
+HEIGHT -58.465
+TILE lod\ariz00.lod
+
+// Tile(29,11)
+ROTATION 0
+HEIGHT -58.992
+TILE lod\ariz00.lod
+
+// Tile(30,11)
+ROTATION 0
+HEIGHT -58.843
+TILE lod\ariz00.lod
+
+// Tile(31,11)
+ROTATION 0
+HEIGHT -57.936
+TILE lod\ariz00.lod
+
+// Tile(32,11)
+ROTATION 0
+HEIGHT -56.449
+TILE lod\ariz00.lod
+
+// Tile(33,11)
+ROTATION 0
+HEIGHT -35.127
+TILE lod\ariz00.lod
+
+// Tile(34,11)
+ROTATION 0
+HEIGHT 18.299
+TILE lod\ariz00.lod
+
+// Tile(35,11)
+ROTATION 0
+HEIGHT 19.438
+TILE lod\ariz00.lod
+
+// Tile(36,11)
+ROTATION 0
+HEIGHT 21.134
+TILE lod\ariz00.lod
+
+// Tile(37,11)
+ROTATION 0
+HEIGHT 67.662
+TILE lod\ariz00.lod
+
+// Tile(0,12)
+ROTATION 0
+HEIGHT 30.987
+TILE lod\ariz00.lod
+
+// Tile(1,12)
+ROTATION 0
+HEIGHT 15.874
+TILE lod\ariz00.lod
+
+// Tile(2,12)
+ROTATION 0
+HEIGHT 6.120
+TILE lod\ariz00.lod
+
+// Tile(3,12)
+ROTATION 0
+HEIGHT 31.718
+TILE lod\ariz00.lod
+
+// Tile(4,12)
+ROTATION 0
+HEIGHT 55.543
+TILE lod\ariz00.lod
+
+// Tile(5,12)
+ROTATION 0
+HEIGHT 54.626
+TILE lod\ariz00.lod
+
+// Tile(6,12)
+ROTATION 0
+HEIGHT 51.937
+TILE lod\ariz00.lod
+
+// Tile(7,12)
+ROTATION 0
+HEIGHT 35.520
+TILE lod\ariz00.lod
+
+// Tile(8,12)
+ROTATION 0
+HEIGHT 4.877
+TILE lod\ariz00.lod
+
+// Tile(9,12)
+ROTATION 0
+HEIGHT 25.899
+TILE lod\ariz00.lod
+
+// Tile(10,12)
+ROTATION 0
+HEIGHT 44.364
+TILE lod\ariz00.lod
+
+// Tile(11,12)
+ROTATION 0
+HEIGHT 47.105
+TILE lod\ariz00.lod
+
+// Tile(12,12)
+ROTATION 0
+HEIGHT 50.509
+TILE lod\ariz00.lod
+
+// Tile(13,12)
+ROTATION 0
+HEIGHT 53.938
+TILE lod\ariz00.lod
+
+// Tile(14,12)
+ROTATION 0
+HEIGHT 57.133
+TILE lod\ariz00.lod
+
+// Tile(15,12)
+ROTATION 0
+HEIGHT 55.945
+TILE lod\ariz00.lod
+
+// Tile(16,12)
+ROTATION 0
+HEIGHT 54.198
+TILE lod\ariz00.lod
+
+// Tile(17,12)
+ROTATION 0
+HEIGHT 44.345
+TILE lod\ariz00.lod
+
+// Tile(18,12)
+ROTATION 0
+HEIGHT 10.009
+TILE lod\ariz00.lod
+
+// Tile(19,12)
+ROTATION 0
+HEIGHT 7.756
+TILE lod\ariz00.lod
+
+// Tile(20,12)
+ROTATION 0
+HEIGHT 9.530
+TILE lod\ariz00.lod
+
+// Tile(21,12)
+ROTATION 0
+HEIGHT 24.384
+TILE lod\ariz00.lod
+
+// Tile(22,12)
+ROTATION 0
+HEIGHT 19.403
+TILE lod\ariz00.lod
+
+// Tile(23,12)
+ROTATION 0
+HEIGHT 13.083
+TILE lod\ariz00.lod
+
+// Tile(24,12)
+ROTATION 0
+HEIGHT -33.050
+TILE lod\ariz00.lod
+
+// Tile(25,12)
+ROTATION 0
+HEIGHT -53.947
+TILE lod\ariz00.lod
+
+// Tile(26,12)
+ROTATION 0
+HEIGHT -56.295
+TILE lod\ariz00.lod
+
+// Tile(27,12)
+ROTATION 0
+HEIGHT -57.127
+TILE lod\ariz00.lod
+
+// Tile(28,12)
+ROTATION 0
+HEIGHT -57.489
+TILE lod\ariz00.lod
+
+// Tile(29,12)
+ROTATION 0
+HEIGHT -57.843
+TILE lod\ariz00.lod
+
+// Tile(30,12)
+ROTATION 0
+HEIGHT -57.865
+TILE lod\ariz00.lod
+
+// Tile(31,12)
+ROTATION 0
+HEIGHT -57.136
+TILE lod\ariz00.lod
+
+// Tile(32,12)
+ROTATION 0
+HEIGHT -47.562
+TILE lod\ariz00.lod
+
+// Tile(33,12)
+ROTATION 0
+HEIGHT 1.491
+TILE lod\ariz00.lod
+
+// Tile(34,12)
+ROTATION 0
+HEIGHT 24.199
+TILE lod\ariz00.lod
+
+// Tile(35,12)
+ROTATION 0
+HEIGHT 17.201
+TILE lod\ariz00.lod
+
+// Tile(36,12)
+ROTATION 0
+HEIGHT 14.240
+TILE lod\ariz00.lod
+
+// Tile(37,12)
+ROTATION 0
+HEIGHT 55.895
+TILE lod\ariz00.lod
+
+// Tile(0,13)
+ROTATION 0
+HEIGHT 29.426
+TILE lod\ariz00.lod
+
+// Tile(1,13)
+ROTATION 0
+HEIGHT 15.650
+TILE lod\ariz00.lod
+
+// Tile(2,13)
+ROTATION 0
+HEIGHT 7.762
+TILE lod\ariz00.lod
+
+// Tile(3,13)
+ROTATION 0
+HEIGHT 43.383
+TILE lod\ariz00.lod
+
+// Tile(4,13)
+ROTATION 0
+HEIGHT 52.561
+TILE lod\ariz00.lod
+
+// Tile(5,13)
+ROTATION 0
+HEIGHT 52.561
+TILE lod\ariz00.lod
+
+// Tile(6,13)
+ROTATION 0
+HEIGHT 50.512
+TILE lod\ariz00.lod
+
+// Tile(7,13)
+ROTATION 0
+HEIGHT 48.920
+TILE lod\ariz00.lod
+
+// Tile(8,13)
+ROTATION 0
+HEIGHT 29.082
+TILE lod\ariz00.lod
+
+// Tile(9,13)
+ROTATION 0
+HEIGHT 4.832
+TILE lod\ariz00.lod
+
+// Tile(10,13)
+ROTATION 0
+HEIGHT 25.698
+TILE lod\ariz00.lod
+
+// Tile(11,13)
+ROTATION 0
+HEIGHT 46.489
+TILE lod\ariz00.lod
+
+// Tile(12,13)
+ROTATION 0
+HEIGHT 51.984
+TILE lod\ariz00.lod
+
+// Tile(13,13)
+ROTATION 0
+HEIGHT 54.798
+TILE lod\ariz00.lod
+
+// Tile(14,13)
+ROTATION 0
+HEIGHT 57.904
+TILE lod\ariz00.lod
+
+// Tile(15,13)
+ROTATION 0
+HEIGHT 56.160
+TILE lod\ariz00.lod
+
+// Tile(16,13)
+ROTATION 0
+HEIGHT 46.878
+TILE lod\ariz00.lod
+
+// Tile(17,13)
+ROTATION 0
+HEIGHT 20.208
+TILE lod\ariz00.lod
+
+// Tile(18,13)
+ROTATION 0
+HEIGHT 7.216
+TILE lod\ariz00.lod
+
+// Tile(19,13)
+ROTATION 0
+HEIGHT 7.971
+TILE lod\ariz00.lod
+
+// Tile(20,13)
+ROTATION 0
+HEIGHT 9.184
+TILE lod\ariz00.lod
+
+// Tile(21,13)
+ROTATION 0
+HEIGHT 12.444
+TILE lod\ariz00.lod
+
+// Tile(22,13)
+ROTATION 0
+HEIGHT 16.713
+TILE lod\ariz00.lod
+
+// Tile(23,13)
+ROTATION 0
+HEIGHT 20.436
+TILE lod\ariz00.lod
+
+// Tile(24,13)
+ROTATION 0
+HEIGHT 18.839
+TILE lod\ariz00.lod
+
+// Tile(25,13)
+ROTATION 0
+HEIGHT -12.584
+TILE lod\ariz00.lod
+
+// Tile(26,13)
+ROTATION 0
+HEIGHT -54.121
+TILE lod\ariz00.lod
+
+// Tile(27,13)
+ROTATION 0
+HEIGHT -56.173
+TILE lod\ariz00.lod
+
+// Tile(28,13)
+ROTATION 0
+HEIGHT -56.196
+TILE lod\ariz00.lod
+
+// Tile(29,13)
+ROTATION 0
+HEIGHT -56.251
+TILE lod\ariz00.lod
+
+// Tile(30,13)
+ROTATION 0
+HEIGHT -55.076
+TILE lod\ariz00.lod
+
+// Tile(31,13)
+ROTATION 0
+HEIGHT -41.449
+TILE lod\ariz00.lod
+
+// Tile(32,13)
+ROTATION 0
+HEIGHT 7.652
+TILE lod\ariz00.lod
+
+// Tile(33,13)
+ROTATION 0
+HEIGHT 23.956
+TILE lod\ariz00.lod
+
+// Tile(34,13)
+ROTATION 0
+HEIGHT 18.866
+TILE lod\ariz00.lod
+
+// Tile(35,13)
+ROTATION 0
+HEIGHT 13.247
+TILE lod\ariz00.lod
+
+// Tile(36,13)
+ROTATION 0
+HEIGHT 16.961
+TILE lod\ariz00.lod
+
+// Tile(37,13)
+ROTATION 0
+HEIGHT 55.656
+TILE lod\ariz00.lod
+
+// Tile(0,14)
+ROTATION 0
+HEIGHT 29.949
+TILE lod\ariz00.lod
+
+// Tile(1,14)
+ROTATION 0
+HEIGHT 15.246
+TILE lod\ariz00.lod
+
+// Tile(2,14)
+ROTATION 0
+HEIGHT 4.344
+TILE lod\ariz00.lod
+
+// Tile(3,14)
+ROTATION 0
+HEIGHT 40.427
+TILE lod\ariz00.lod
+
+// Tile(4,14)
+ROTATION 0
+HEIGHT 49.184
+TILE lod\ariz00.lod
+
+// Tile(5,14)
+ROTATION 0
+HEIGHT 51.777
+TILE lod\ariz00.lod
+
+// Tile(6,14)
+ROTATION 0
+HEIGHT 50.451
+TILE lod\ariz00.lod
+
+// Tile(7,14)
+ROTATION 0
+HEIGHT 51.808
+TILE lod\ariz00.lod
+
+// Tile(8,14)
+ROTATION 0
+HEIGHT 50.520
+TILE lod\ariz00.lod
+
+// Tile(9,14)
+ROTATION 0
+HEIGHT 25.876
+TILE lod\ariz00.lod
+
+// Tile(10,14)
+ROTATION 0
+HEIGHT 4.908
+TILE lod\ariz00.lod
+
+// Tile(11,14)
+ROTATION 0
+HEIGHT 35.958
+TILE lod\ariz00.lod
+
+// Tile(12,14)
+ROTATION 0
+HEIGHT 53.877
+TILE lod\ariz00.lod
+
+// Tile(13,14)
+ROTATION 0
+HEIGHT 57.097
+TILE lod\ariz00.lod
+
+// Tile(14,14)
+ROTATION 0
+HEIGHT 55.540
+TILE lod\ariz00.lod
+
+// Tile(15,14)
+ROTATION 0
+HEIGHT 44.712
+TILE lod\ariz00.lod
+
+// Tile(16,14)
+ROTATION 0
+HEIGHT 21.201
+TILE lod\ariz00.lod
+
+// Tile(17,14)
+ROTATION 0
+HEIGHT 6.509
+TILE lod\ariz00.lod
+
+// Tile(18,14)
+ROTATION 0
+HEIGHT 6.738
+TILE lod\ariz00.lod
+
+// Tile(19,14)
+ROTATION 0
+HEIGHT 6.826
+TILE lod\ariz00.lod
+
+// Tile(20,14)
+ROTATION 0
+HEIGHT 8.688
+TILE lod\ariz00.lod
+
+// Tile(21,14)
+ROTATION 0
+HEIGHT 11.432
+TILE lod\ariz00.lod
+
+// Tile(22,14)
+ROTATION 0
+HEIGHT 10.701
+TILE lod\ariz00.lod
+
+// Tile(23,14)
+ROTATION 0
+HEIGHT -1.077
+TILE lod\ariz00.lod
+
+// Tile(24,14)
+ROTATION 0
+HEIGHT 2.517
+TILE lod\ariz00.lod
+
+// Tile(25,14)
+ROTATION 0
+HEIGHT 22.596
+TILE lod\ariz00.lod
+
+// Tile(26,14)
+ROTATION 0
+HEIGHT -7.910
+TILE lod\ariz00.lod
+
+// Tile(27,14)
+ROTATION 0
+HEIGHT -39.324
+TILE lod\ariz00.lod
+
+// Tile(28,14)
+ROTATION 0
+HEIGHT -46.062
+TILE lod\ariz00.lod
+
+// Tile(29,14)
+ROTATION 0
+HEIGHT -36.348
+TILE lod\ariz00.lod
+
+// Tile(30,14)
+ROTATION 0
+HEIGHT -17.981
+TILE lod\ariz00.lod
+
+// Tile(31,14)
+ROTATION 0
+HEIGHT 20.387
+TILE lod\ariz00.lod
+
+// Tile(32,14)
+ROTATION 0
+HEIGHT 23.276
+TILE lod\ariz00.lod
+
+// Tile(33,14)
+ROTATION 0
+HEIGHT 18.520
+TILE lod\ariz00.lod
+
+// Tile(34,14)
+ROTATION 0
+HEIGHT 14.610
+TILE lod\ariz00.lod
+
+// Tile(35,14)
+ROTATION 0
+HEIGHT 13.134
+TILE lod\ariz00.lod
+
+// Tile(36,14)
+ROTATION 0
+HEIGHT 27.024
+TILE lod\ariz00.lod
+
+// Tile(37,14)
+ROTATION 0
+HEIGHT 63.702
+TILE lod\ariz00.lod
+
+// Tile(0,15)
+ROTATION 0
+HEIGHT 30.946
+TILE lod\ariz00.lod
+
+// Tile(1,15)
+ROTATION 0
+HEIGHT 15.414
+TILE lod\ariz00.lod
+
+// Tile(2,15)
+ROTATION 0
+HEIGHT 4.835
+TILE lod\ariz00.lod
+
+// Tile(3,15)
+ROTATION 0
+HEIGHT 38.527
+TILE lod\ariz00.lod
+
+// Tile(4,15)
+ROTATION 0
+HEIGHT 44.925
+TILE lod\ariz00.lod
+
+// Tile(5,15)
+ROTATION 0
+HEIGHT 47.910
+TILE lod\ariz00.lod
+
+// Tile(6,15)
+ROTATION 0
+HEIGHT 43.297
+TILE lod\ariz00.lod
+
+// Tile(7,15)
+ROTATION 0
+HEIGHT 41.819
+TILE lod\ariz00.lod
+
+// Tile(8,15)
+ROTATION 0
+HEIGHT 41.860
+TILE lod\ariz00.lod
+
+// Tile(9,15)
+ROTATION 0
+HEIGHT 38.142
+TILE lod\ariz00.lod
+
+// Tile(10,15)
+ROTATION 0
+HEIGHT 9.956
+TILE lod\ariz00.lod
+
+// Tile(11,15)
+ROTATION 0
+HEIGHT 8.874
+TILE lod\ariz00.lod
+
+// Tile(12,15)
+ROTATION 0
+HEIGHT 23.587
+TILE lod\ariz00.lod
+
+// Tile(13,15)
+ROTATION 0
+HEIGHT 9.213
+TILE lod\ariz00.lod
+
+// Tile(14,15)
+ROTATION 0
+HEIGHT 6.419
+TILE lod\ariz00.lod
+
+// Tile(15,15)
+ROTATION 0
+HEIGHT 10.251
+TILE lod\ariz00.lod
+
+// Tile(16,15)
+ROTATION 0
+HEIGHT 7.031
+TILE lod\ariz00.lod
+
+// Tile(17,15)
+ROTATION 0
+HEIGHT 6.034
+TILE lod\ariz00.lod
+
+// Tile(18,15)
+ROTATION 0
+HEIGHT 5.525
+TILE lod\ariz00.lod
+
+// Tile(19,15)
+ROTATION 0
+HEIGHT 6.307
+TILE lod\ariz00.lod
+
+// Tile(20,15)
+ROTATION 0
+HEIGHT 8.482
+TILE lod\ariz00.lod
+
+// Tile(21,15)
+ROTATION 0
+HEIGHT 7.449
+TILE lod\ariz00.lod
+
+// Tile(22,15)
+ROTATION 0
+HEIGHT -0.716
+TILE lod\ariz00.lod
+
+// Tile(23,15)
+ROTATION 0
+HEIGHT -1.019
+TILE lod\ariz00.lod
+
+// Tile(24,15)
+ROTATION 0
+HEIGHT 14.149
+TILE lod\ariz00.lod
+
+// Tile(25,15)
+ROTATION 0
+HEIGHT 21.902
+TILE lod\ariz00.lod
+
+// Tile(26,15)
+ROTATION 0
+HEIGHT 23.822
+TILE lod\ariz00.lod
+
+// Tile(27,15)
+ROTATION 0
+HEIGHT 11.700
+TILE lod\ariz00.lod
+
+// Tile(28,15)
+ROTATION 0
+HEIGHT -0.124
+TILE lod\ariz00.lod
+
+// Tile(29,15)
+ROTATION 0
+HEIGHT 21.106
+TILE lod\ariz00.lod
+
+// Tile(30,15)
+ROTATION 0
+HEIGHT 26.085
+TILE lod\ariz00.lod
+
+// Tile(31,15)
+ROTATION 0
+HEIGHT 23.534
+TILE lod\ariz00.lod
+
+// Tile(32,15)
+ROTATION 0
+HEIGHT 18.457
+TILE lod\ariz00.lod
+
+// Tile(33,15)
+ROTATION 0
+HEIGHT 14.901
+TILE lod\ariz00.lod
+
+// Tile(34,15)
+ROTATION 0
+HEIGHT 11.070
+TILE lod\ariz00.lod
+
+// Tile(35,15)
+ROTATION 0
+HEIGHT 12.164
+TILE lod\ariz00.lod
+
+// Tile(36,15)
+ROTATION 0
+HEIGHT 37.940
+TILE lod\ariz00.lod
+
+// Tile(37,15)
+ROTATION 0
+HEIGHT 74.991
+TILE lod\ariz00.lod
+
+// Tile(0,16)
+ROTATION 0
+HEIGHT 27.022
+TILE lod\ariz00.lod
+
+// Tile(1,16)
+ROTATION 0
+HEIGHT 14.853
+TILE lod\ariz00.lod
+
+// Tile(2,16)
+ROTATION 0
+HEIGHT 5.375
+TILE lod\ariz00.lod
+
+// Tile(3,16)
+ROTATION 0
+HEIGHT 6.091
+TILE lod\ariz00.lod
+
+// Tile(4,16)
+ROTATION 0
+HEIGHT 1.065
+TILE lod\ariz00.lod
+
+// Tile(5,16)
+ROTATION 0
+HEIGHT 3.268
+TILE lod\ariz00.lod
+
+// Tile(6,16)
+ROTATION 0
+HEIGHT 2.567
+TILE lod\ariz00.lod
+
+// Tile(7,16)
+ROTATION 0
+HEIGHT -0.636
+TILE lod\ariz00.lod
+
+// Tile(8,16)
+ROTATION 0
+HEIGHT 2.041
+TILE lod\ariz00.lod
+
+// Tile(9,16)
+ROTATION 0
+HEIGHT 1.753
+TILE lod\ariz00.lod
+
+// Tile(10,16)
+ROTATION 0
+HEIGHT 0.200
+TILE lod\ariz00.lod
+
+// Tile(11,16)
+ROTATION 0
+HEIGHT -0.580
+TILE lod\ariz00.lod
+
+// Tile(12,16)
+ROTATION 0
+HEIGHT -1.215
+TILE lod\ariz00.lod
+
+// Tile(13,16)
+ROTATION 0
+HEIGHT -1.139
+TILE lod\ariz00.lod
+
+// Tile(14,16)
+ROTATION 0
+HEIGHT -0.658
+TILE lod\ariz00.lod
+
+// Tile(15,16)
+ROTATION 0
+HEIGHT 0.648
+TILE lod\ariz00.lod
+
+// Tile(16,16)
+ROTATION 0
+HEIGHT 2.728
+TILE lod\ariz00.lod
+
+// Tile(17,16)
+ROTATION 0
+HEIGHT 5.915
+TILE lod\ariz00.lod
+
+// Tile(18,16)
+ROTATION 0
+HEIGHT 5.703
+TILE lod\ariz00.lod
+
+// Tile(19,16)
+ROTATION 0
+HEIGHT 7.244
+TILE lod\ariz00.lod
+
+// Tile(20,16)
+ROTATION 0
+HEIGHT 6.919
+TILE lod\ariz00.lod
+
+// Tile(21,16)
+ROTATION 0
+HEIGHT 1.330
+TILE lod\ariz00.lod
+
+// Tile(22,16)
+ROTATION 0
+HEIGHT -0.085
+TILE lod\ariz00.lod
+
+// Tile(23,16)
+ROTATION 0
+HEIGHT 7.752
+TILE lod\ariz00.lod
+
+// Tile(24,16)
+ROTATION 0
+HEIGHT 12.091
+TILE lod\ariz00.lod
+
+// Tile(25,16)
+ROTATION 0
+HEIGHT 13.859
+TILE lod\ariz00.lod
+
+// Tile(26,16)
+ROTATION 0
+HEIGHT 16.649
+TILE lod\ariz00.lod
+
+// Tile(27,16)
+ROTATION 0
+HEIGHT 6.812
+TILE lod\ariz00.lod
+
+// Tile(28,16)
+ROTATION 0
+HEIGHT 17.632
+TILE lod\ariz00.lod
+
+// Tile(29,16)
+ROTATION 0
+HEIGHT 18.208
+TILE lod\ariz00.lod
+
+// Tile(30,16)
+ROTATION 0
+HEIGHT 26.840
+TILE lod\ariz00.lod
+
+// Tile(31,16)
+ROTATION 0
+HEIGHT 22.446
+TILE lod\ariz00.lod
+
+// Tile(32,16)
+ROTATION 0
+HEIGHT 15.398
+TILE lod\ariz00.lod
+
+// Tile(33,16)
+ROTATION 0
+HEIGHT 11.384
+TILE lod\ariz00.lod
+
+// Tile(34,16)
+ROTATION 0
+HEIGHT 7.629
+TILE lod\ariz00.lod
+
+// Tile(35,16)
+ROTATION 0
+HEIGHT 9.999
+TILE lod\ariz00.lod
+
+// Tile(36,16)
+ROTATION 0
+HEIGHT 50.907
+TILE lod\ariz00.lod
+
+// Tile(37,16)
+ROTATION 0
+HEIGHT 76.473
+TILE lod\ariz00.lod
+
+// Tile(0,17)
+ROTATION 0
+HEIGHT 25.220
+TILE lod\ariz00.lod
+
+// Tile(1,17)
+ROTATION 0
+HEIGHT 15.290
+TILE lod\ariz00.lod
+
+// Tile(2,17)
+ROTATION 0
+HEIGHT -0.012
+TILE lod\ariz00.lod
+
+// Tile(3,17)
+ROTATION 0
+HEIGHT -3.655
+TILE lod\ariz00.lod
+
+// Tile(4,17)
+ROTATION 0
+HEIGHT 0.267
+TILE lod\ariz00.lod
+
+// Tile(5,17)
+ROTATION 0
+HEIGHT -4.402
+TILE lod\ariz00.lod
+
+// Tile(6,17)
+ROTATION 0
+HEIGHT -3.462
+TILE lod\ariz00.lod
+
+// Tile(7,17)
+ROTATION 0
+HEIGHT -2.149
+TILE lod\ariz00.lod
+
+// Tile(8,17)
+ROTATION 0
+HEIGHT 1.470
+TILE lod\ariz00.lod
+
+// Tile(9,17)
+ROTATION 0
+HEIGHT 0.825
+TILE lod\ariz00.lod
+
+// Tile(10,17)
+ROTATION 0
+HEIGHT 0.728
+TILE lod\ariz00.lod
+
+// Tile(11,17)
+ROTATION 0
+HEIGHT 0.539
+TILE lod\ariz00.lod
+
+// Tile(12,17)
+ROTATION 0
+HEIGHT 0.690
+TILE lod\ariz00.lod
+
+// Tile(13,17)
+ROTATION 0
+HEIGHT 1.250
+TILE lod\ariz00.lod
+
+// Tile(14,17)
+ROTATION 0
+HEIGHT 0.708
+TILE lod\ariz00.lod
+
+// Tile(15,17)
+ROTATION 0
+HEIGHT 1.559
+TILE lod\ariz00.lod
+
+// Tile(16,17)
+ROTATION 0
+HEIGHT 2.082
+TILE lod\ariz00.lod
+
+// Tile(17,17)
+ROTATION 0
+HEIGHT 3.418
+TILE lod\ariz00.lod
+
+// Tile(18,17)
+ROTATION 0
+HEIGHT 4.998
+TILE lod\ariz00.lod
+
+// Tile(19,17)
+ROTATION 0
+HEIGHT 9.132
+TILE lod\ariz00.lod
+
+// Tile(20,17)
+ROTATION 0
+HEIGHT 5.613
+TILE lod\ariz00.lod
+
+// Tile(21,17)
+ROTATION 0
+HEIGHT 2.142
+TILE lod\ariz00.lod
+
+// Tile(22,17)
+ROTATION 0
+HEIGHT 5.064
+TILE lod\ariz00.lod
+
+// Tile(23,17)
+ROTATION 0
+HEIGHT 7.944
+TILE lod\ariz00.lod
+
+// Tile(24,17)
+ROTATION 0
+HEIGHT 9.219
+TILE lod\ariz00.lod
+
+// Tile(25,17)
+ROTATION 0
+HEIGHT 10.198
+TILE lod\ariz00.lod
+
+// Tile(26,17)
+ROTATION 0
+HEIGHT 11.883
+TILE lod\ariz00.lod
+
+// Tile(27,17)
+ROTATION 0
+HEIGHT 11.318
+TILE lod\ariz00.lod
+
+// Tile(28,17)
+ROTATION 0
+HEIGHT 15.249
+TILE lod\ariz00.lod
+
+// Tile(29,17)
+ROTATION 0
+HEIGHT 13.685
+TILE lod\ariz00.lod
+
+// Tile(30,17)
+ROTATION 0
+HEIGHT 14.665
+TILE lod\ariz00.lod
+
+// Tile(31,17)
+ROTATION 0
+HEIGHT 35.272
+TILE lod\ariz00.lod
+
+// Tile(32,17)
+ROTATION 0
+HEIGHT 15.694
+TILE lod\ariz00.lod
+
+// Tile(33,17)
+ROTATION 0
+HEIGHT 12.159
+TILE lod\ariz00.lod
+
+// Tile(34,17)
+ROTATION 0
+HEIGHT 12.434
+TILE lod\ariz00.lod
+
+// Tile(35,17)
+ROTATION 0
+HEIGHT 9.638
+TILE lod\ariz00.lod
+
+// Tile(36,17)
+ROTATION 0
+HEIGHT 66.761
+TILE lod\ariz00.lod
+
+// Tile(37,17)
+ROTATION 0
+HEIGHT 84.663
+TILE lod\ariz00.lod
+
+// Tile(0,18)
+ROTATION 0
+HEIGHT 24.677
+TILE lod\ariz00.lod
+
+// Tile(1,18)
+ROTATION 0
+HEIGHT 14.945
+TILE lod\ariz00.lod
+
+// Tile(2,18)
+ROTATION 0
+HEIGHT -0.047
+TILE lod\ariz00.lod
+
+// Tile(3,18)
+ROTATION 0
+HEIGHT -3.581
+TILE lod\ariz00.lod
+
+// Tile(4,18)
+ROTATION 0
+HEIGHT -3.495
+TILE lod\ariz00.lod
+
+// Tile(5,18)
+ROTATION 0
+HEIGHT -4.524
+TILE lod\ariz00.lod
+
+// Tile(6,18)
+ROTATION 0
+HEIGHT -3.617
+TILE lod\ariz00.lod
+
+// Tile(7,18)
+ROTATION 0
+HEIGHT -1.150
+TILE lod\ariz00.lod
+
+// Tile(8,18)
+ROTATION 0
+HEIGHT 1.726
+TILE lod\ariz00.lod
+
+// Tile(9,18)
+ROTATION 0
+HEIGHT 1.613
+TILE lod\ariz00.lod
+
+// Tile(10,18)
+ROTATION 0
+HEIGHT 2.027
+TILE lod\ariz00.lod
+
+// Tile(11,18)
+ROTATION 0
+HEIGHT 1.398
+TILE lod\ariz00.lod
+
+// Tile(12,18)
+ROTATION 0
+HEIGHT 1.367
+TILE lod\ariz00.lod
+
+// Tile(13,18)
+ROTATION 0
+HEIGHT 2.852
+TILE lod\ariz00.lod
+
+// Tile(14,18)
+ROTATION 0
+HEIGHT 1.865
+TILE lod\ariz00.lod
+
+// Tile(15,18)
+ROTATION 0
+HEIGHT 1.640
+TILE lod\ariz00.lod
+
+// Tile(16,18)
+ROTATION 0
+HEIGHT 1.997
+TILE lod\ariz00.lod
+
+// Tile(17,18)
+ROTATION 0
+HEIGHT 2.112
+TILE lod\ariz00.lod
+
+// Tile(18,18)
+ROTATION 0
+HEIGHT 3.113
+TILE lod\ariz00.lod
+
+// Tile(19,18)
+ROTATION 0
+HEIGHT 4.572
+TILE lod\ariz00.lod
+
+// Tile(20,18)
+ROTATION 0
+HEIGHT 3.824
+TILE lod\ariz00.lod
+
+// Tile(21,18)
+ROTATION 0
+HEIGHT 3.740
+TILE lod\ariz00.lod
+
+// Tile(22,18)
+ROTATION 0
+HEIGHT 5.286
+TILE lod\ariz00.lod
+
+// Tile(23,18)
+ROTATION 0
+HEIGHT 5.791
+TILE lod\ariz00.lod
+
+// Tile(24,18)
+ROTATION 0
+HEIGHT 6.644
+TILE lod\ariz00.lod
+
+// Tile(25,18)
+ROTATION 0
+HEIGHT 7.731
+TILE lod\ariz00.lod
+
+// Tile(26,18)
+ROTATION 0
+HEIGHT 8.293
+TILE lod\ariz00.lod
+
+// Tile(27,18)
+ROTATION 0
+HEIGHT 10.302
+TILE lod\ariz00.lod
+
+// Tile(28,18)
+ROTATION 0
+HEIGHT 11.626
+TILE lod\ariz00.lod
+
+// Tile(29,18)
+ROTATION 0
+HEIGHT 13.538
+TILE lod\ariz00.lod
+
+// Tile(30,18)
+ROTATION 0
+HEIGHT 35.172
+TILE lod\ariz00.lod
+
+// Tile(31,18)
+ROTATION 0
+HEIGHT 47.367
+TILE lod\ariz00.lod
+
+// Tile(32,18)
+ROTATION 0
+HEIGHT 51.921
+TILE lod\ariz00.lod
+
+// Tile(33,18)
+ROTATION 0
+HEIGHT 54.222
+TILE lod\ariz00.lod
+
+// Tile(34,18)
+ROTATION 0
+HEIGHT 45.253
+TILE lod\ariz00.lod
+
+// Tile(35,18)
+ROTATION 0
+HEIGHT 6.674
+TILE lod\ariz00.lod
+
+// Tile(36,18)
+ROTATION 0
+HEIGHT 61.185
+TILE lod\ariz00.lod
+
+// Tile(37,18)
+ROTATION 0
+HEIGHT 79.416
+TILE lod\ariz00.lod
+
+// Tile(0,19)
+ROTATION 0
+HEIGHT 24.192
+TILE lod\ariz00.lod
+
+// Tile(1,19)
+ROTATION 0
+HEIGHT 14.235
+TILE lod\ariz00.lod
+
+// Tile(2,19)
+ROTATION 0
+HEIGHT -0.136
+TILE lod\ariz00.lod
+
+// Tile(3,19)
+ROTATION 0
+HEIGHT -3.348
+TILE lod\ariz00.lod
+
+// Tile(4,19)
+ROTATION 0
+HEIGHT -4.383
+TILE lod\ariz00.lod
+
+// Tile(5,19)
+ROTATION 0
+HEIGHT -4.082
+TILE lod\ariz00.lod
+
+// Tile(6,19)
+ROTATION 0
+HEIGHT -3.346
+TILE lod\ariz00.lod
+
+// Tile(7,19)
+ROTATION 0
+HEIGHT -1.278
+TILE lod\ariz00.lod
+
+// Tile(8,19)
+ROTATION 0
+HEIGHT 1.436
+TILE lod\ariz00.lod
+
+// Tile(9,19)
+ROTATION 0
+HEIGHT 1.674
+TILE lod\ariz00.lod
+
+// Tile(10,19)
+ROTATION 0
+HEIGHT 1.880
+TILE lod\ariz00.lod
+
+// Tile(11,19)
+ROTATION 0
+HEIGHT 2.216
+TILE lod\ariz00.lod
+
+// Tile(12,19)
+ROTATION 0
+HEIGHT 1.017
+TILE lod\ariz00.lod
+
+// Tile(13,19)
+ROTATION 0
+HEIGHT 2.283
+TILE lod\ariz00.lod
+
+// Tile(14,19)
+ROTATION 0
+HEIGHT 2.776
+TILE lod\ariz00.lod
+
+// Tile(15,19)
+ROTATION 0
+HEIGHT 1.671
+TILE lod\ariz00.lod
+
+// Tile(16,19)
+ROTATION 0
+HEIGHT 2.920
+TILE lod\ariz00.lod
+
+// Tile(17,19)
+ROTATION 0
+HEIGHT 2.005
+TILE lod\ariz00.lod
+
+// Tile(18,19)
+ROTATION 0
+HEIGHT 2.475
+TILE lod\ariz00.lod
+
+// Tile(19,19)
+ROTATION 0
+HEIGHT 2.509
+TILE lod\ariz00.lod
+
+// Tile(20,19)
+ROTATION 0
+HEIGHT 4.331
+TILE lod\ariz00.lod
+
+// Tile(21,19)
+ROTATION 0
+HEIGHT 4.293
+TILE lod\ariz00.lod
+
+// Tile(22,19)
+ROTATION 0
+HEIGHT 4.705
+TILE lod\ariz00.lod
+
+// Tile(23,19)
+ROTATION 0
+HEIGHT 4.255
+TILE lod\ariz00.lod
+
+// Tile(24,19)
+ROTATION 0
+HEIGHT 4.752
+TILE lod\ariz00.lod
+
+// Tile(25,19)
+ROTATION 0
+HEIGHT 5.984
+TILE lod\ariz00.lod
+
+// Tile(26,19)
+ROTATION 0
+HEIGHT 6.985
+TILE lod\ariz00.lod
+
+// Tile(27,19)
+ROTATION 0
+HEIGHT 8.617
+TILE lod\ariz00.lod
+
+// Tile(28,19)
+ROTATION 0
+HEIGHT 9.332
+TILE lod\ariz00.lod
+
+// Tile(29,19)
+ROTATION 0
+HEIGHT 16.344
+TILE lod\ariz00.lod
+
+// Tile(30,19)
+ROTATION 0
+HEIGHT 61.496
+TILE lod\ariz00.lod
+
+// Tile(31,19)
+ROTATION 0
+HEIGHT 61.977
+TILE lod\ariz00.lod
+
+// Tile(32,19)
+ROTATION 0
+HEIGHT 62.130
+TILE lod\ariz00.lod
+
+// Tile(33,19)
+ROTATION 0
+HEIGHT 61.630
+TILE lod\ariz00.lod
+
+// Tile(34,19)
+ROTATION 0
+HEIGHT 60.773
+TILE lod\ariz00.lod
+
+// Tile(35,19)
+ROTATION 0
+HEIGHT 12.345
+TILE lod\ariz00.lod
+
+// Tile(36,19)
+ROTATION 0
+HEIGHT 35.043
+TILE lod\ariz00.lod
+
+// Tile(37,19)
+ROTATION 0
+HEIGHT 72.779
+TILE lod\ariz00.lod
+
+// Tile(0,20)
+ROTATION 0
+HEIGHT 26.203
+TILE lod\ariz00.lod
+
+// Tile(1,20)
+ROTATION 0
+HEIGHT 14.210
+TILE lod\ariz00.lod
+
+// Tile(2,20)
+ROTATION 0
+HEIGHT 0.159
+TILE lod\ariz00.lod
+
+// Tile(3,20)
+ROTATION 0
+HEIGHT -2.822
+TILE lod\ariz00.lod
+
+// Tile(4,20)
+ROTATION 0
+HEIGHT -3.701
+TILE lod\ariz00.lod
+
+// Tile(5,20)
+ROTATION 0
+HEIGHT -2.893
+TILE lod\ariz00.lod
+
+// Tile(6,20)
+ROTATION 0
+HEIGHT -2.579
+TILE lod\ariz00.lod
+
+// Tile(7,20)
+ROTATION 0
+HEIGHT -2.297
+TILE lod\ariz00.lod
+
+// Tile(8,20)
+ROTATION 0
+HEIGHT 0.899
+TILE lod\ariz00.lod
+
+// Tile(9,20)
+ROTATION 0
+HEIGHT 1.880
+TILE lod\ariz00.lod
+
+// Tile(10,20)
+ROTATION 0
+HEIGHT 1.546
+TILE lod\ariz00.lod
+
+// Tile(11,20)
+ROTATION 0
+HEIGHT 2.010
+TILE lod\ariz00.lod
+
+// Tile(12,20)
+ROTATION 0
+HEIGHT 1.604
+TILE lod\ariz00.lod
+
+// Tile(13,20)
+ROTATION 0
+HEIGHT 1.745
+TILE lod\ariz00.lod
+
+// Tile(14,20)
+ROTATION 0
+HEIGHT 2.906
+TILE lod\ariz00.lod
+
+// Tile(15,20)
+ROTATION 0
+HEIGHT 1.155
+TILE lod\ariz00.lod
+
+// Tile(16,20)
+ROTATION 0
+HEIGHT 3.244
+TILE lod\ariz00.lod
+
+// Tile(17,20)
+ROTATION 0
+HEIGHT 2.115
+TILE lod\ariz00.lod
+
+// Tile(18,20)
+ROTATION 0
+HEIGHT 1.995
+TILE lod\ariz00.lod
+
+// Tile(19,20)
+ROTATION 0
+HEIGHT 2.153
+TILE lod\ariz00.lod
+
+// Tile(20,20)
+ROTATION 0
+HEIGHT 5.381
+TILE lod\ariz00.lod
+
+// Tile(21,20)
+ROTATION 0
+HEIGHT 4.678
+TILE lod\ariz00.lod
+
+// Tile(22,20)
+ROTATION 0
+HEIGHT 4.089
+TILE lod\ariz00.lod
+
+// Tile(23,20)
+ROTATION 0
+HEIGHT 3.361
+TILE lod\ariz00.lod
+
+// Tile(24,20)
+ROTATION 0
+HEIGHT 3.695
+TILE lod\ariz00.lod
+
+// Tile(25,20)
+ROTATION 0
+HEIGHT 4.054
+TILE lod\ariz00.lod
+
+// Tile(26,20)
+ROTATION 0
+HEIGHT 5.240
+TILE lod\ariz00.lod
+
+// Tile(27,20)
+ROTATION 0
+HEIGHT 6.431
+TILE lod\ariz00.lod
+
+// Tile(28,20)
+ROTATION 0
+HEIGHT 7.066
+TILE lod\ariz00.lod
+
+// Tile(29,20)
+ROTATION 0
+HEIGHT 10.555
+TILE lod\ariz00.lod
+
+// Tile(30,20)
+ROTATION 0
+HEIGHT 57.827
+TILE lod\ariz00.lod
+
+// Tile(31,20)
+ROTATION 0
+HEIGHT 61.933
+TILE lod\ariz00.lod
+
+// Tile(32,20)
+ROTATION 0
+HEIGHT 61.855
+TILE lod\ariz00.lod
+
+// Tile(33,20)
+ROTATION 0
+HEIGHT 61.964
+TILE lod\ariz00.lod
+
+// Tile(34,20)
+ROTATION 0
+HEIGHT 59.566
+TILE lod\ariz00.lod
+
+// Tile(35,20)
+ROTATION 0
+HEIGHT 10.109
+TILE lod\ariz00.lod
+
+// Tile(36,20)
+ROTATION 0
+HEIGHT 17.358
+TILE lod\ariz00.lod
+
+// Tile(37,20)
+ROTATION 0
+HEIGHT 66.733
+TILE lod\ariz00.lod
+
+// Tile(0,21)
+ROTATION 0
+HEIGHT 29.480
+TILE lod\ariz00.lod
+
+// Tile(1,21)
+ROTATION 0
+HEIGHT 15.735
+TILE lod\ariz00.lod
+
+// Tile(2,21)
+ROTATION 0
+HEIGHT 1.525
+TILE lod\ariz00.lod
+
+// Tile(3,21)
+ROTATION 0
+HEIGHT -2.145
+TILE lod\ariz00.lod
+
+// Tile(4,21)
+ROTATION 0
+HEIGHT -2.247
+TILE lod\ariz00.lod
+
+// Tile(5,21)
+ROTATION 0
+HEIGHT 1.431
+TILE lod\ariz00.lod
+
+// Tile(6,21)
+ROTATION 0
+HEIGHT -2.324
+TILE lod\ariz00.lod
+
+// Tile(7,21)
+ROTATION 0
+HEIGHT -1.985
+TILE lod\ariz00.lod
+
+// Tile(8,21)
+ROTATION 0
+HEIGHT -0.165
+TILE lod\ariz00.lod
+
+// Tile(9,21)
+ROTATION 0
+HEIGHT 1.465
+TILE lod\ariz00.lod
+
+// Tile(10,21)
+ROTATION 0
+HEIGHT 1.146
+TILE lod\ariz00.lod
+
+// Tile(11,21)
+ROTATION 0
+HEIGHT 1.459
+TILE lod\ariz00.lod
+
+// Tile(12,21)
+ROTATION 0
+HEIGHT 1.568
+TILE lod\ariz00.lod
+
+// Tile(13,21)
+ROTATION 0
+HEIGHT 1.410
+TILE lod\ariz00.lod
+
+// Tile(14,21)
+ROTATION 0
+HEIGHT 2.321
+TILE lod\ariz00.lod
+
+// Tile(15,21)
+ROTATION 0
+HEIGHT 1.124
+TILE lod\ariz00.lod
+
+// Tile(16,21)
+ROTATION 0
+HEIGHT 2.088
+TILE lod\ariz00.lod
+
+// Tile(17,21)
+ROTATION 0
+HEIGHT 1.058
+TILE lod\ariz00.lod
+
+// Tile(18,21)
+ROTATION 0
+HEIGHT 2.787
+TILE lod\ariz00.lod
+
+// Tile(19,21)
+ROTATION 0
+HEIGHT 3.842
+TILE lod\ariz00.lod
+
+// Tile(20,21)
+ROTATION 0
+HEIGHT 4.548
+TILE lod\ariz00.lod
+
+// Tile(21,21)
+ROTATION 0
+HEIGHT 4.448
+TILE lod\ariz00.lod
+
+// Tile(22,21)
+ROTATION 0
+HEIGHT 2.801
+TILE lod\ariz00.lod
+
+// Tile(23,21)
+ROTATION 0
+HEIGHT 2.769
+TILE lod\ariz00.lod
+
+// Tile(24,21)
+ROTATION 0
+HEIGHT 2.903
+TILE lod\ariz00.lod
+
+// Tile(25,21)
+ROTATION 0
+HEIGHT 3.420
+TILE lod\ariz00.lod
+
+// Tile(26,21)
+ROTATION 0
+HEIGHT 4.251
+TILE lod\ariz00.lod
+
+// Tile(27,21)
+ROTATION 0
+HEIGHT 4.931
+TILE lod\ariz00.lod
+
+// Tile(28,21)
+ROTATION 0
+HEIGHT 5.423
+TILE lod\ariz00.lod
+
+// Tile(29,21)
+ROTATION 0
+HEIGHT 10.235
+TILE lod\ariz00.lod
+
+// Tile(30,21)
+ROTATION 0
+HEIGHT 58.471
+TILE lod\ariz00.lod
+
+// Tile(31,21)
+ROTATION 0
+HEIGHT 61.829
+TILE lod\ariz00.lod
+
+// Tile(32,21)
+ROTATION 0
+HEIGHT 61.489
+TILE lod\ariz00.lod
+
+// Tile(33,21)
+ROTATION 0
+HEIGHT 62.675
+TILE lod\ariz00.lod
+
+// Tile(34,21)
+ROTATION 0
+HEIGHT 44.642
+TILE lod\ariz00.lod
+
+// Tile(35,21)
+ROTATION 0
+HEIGHT 6.423
+TILE lod\ariz00.lod
+
+// Tile(36,21)
+ROTATION 0
+HEIGHT 5.819
+TILE lod\ariz00.lod
+
+// Tile(37,21)
+ROTATION 0
+HEIGHT 58.746
+TILE lod\ariz00.lod
+
+// Tile(0,22)
+ROTATION 0
+HEIGHT 33.114
+TILE lod\ariz00.lod
+
+// Tile(1,22)
+ROTATION 0
+HEIGHT 17.373
+TILE lod\ariz00.lod
+
+// Tile(2,22)
+ROTATION 0
+HEIGHT 4.438
+TILE lod\ariz00.lod
+
+// Tile(3,22)
+ROTATION 0
+HEIGHT -0.612
+TILE lod\ariz00.lod
+
+// Tile(4,22)
+ROTATION 0
+HEIGHT 4.370
+TILE lod\ariz00.lod
+
+// Tile(5,22)
+ROTATION 0
+HEIGHT 6.005
+TILE lod\ariz00.lod
+
+// Tile(6,22)
+ROTATION 0
+HEIGHT -1.262
+TILE lod\ariz00.lod
+
+// Tile(7,22)
+ROTATION 0
+HEIGHT -0.034
+TILE lod\ariz00.lod
+
+// Tile(8,22)
+ROTATION 0
+HEIGHT -0.611
+TILE lod\ariz00.lod
+
+// Tile(9,22)
+ROTATION 0
+HEIGHT -0.279
+TILE lod\ariz00.lod
+
+// Tile(10,22)
+ROTATION 0
+HEIGHT 1.104
+TILE lod\ariz00.lod
+
+// Tile(11,22)
+ROTATION 0
+HEIGHT 1.112
+TILE lod\ariz00.lod
+
+// Tile(12,22)
+ROTATION 0
+HEIGHT 1.666
+TILE lod\ariz00.lod
+
+// Tile(13,22)
+ROTATION 0
+HEIGHT 1.411
+TILE lod\ariz00.lod
+
+// Tile(14,22)
+ROTATION 0
+HEIGHT 2.003
+TILE lod\ariz00.lod
+
+// Tile(15,22)
+ROTATION 0
+HEIGHT 1.289
+TILE lod\ariz00.lod
+
+// Tile(16,22)
+ROTATION 0
+HEIGHT 1.041
+TILE lod\ariz00.lod
+
+// Tile(17,22)
+ROTATION 0
+HEIGHT 1.616
+TILE lod\ariz00.lod
+
+// Tile(18,22)
+ROTATION 0
+HEIGHT 3.623
+TILE lod\ariz00.lod
+
+// Tile(19,22)
+ROTATION 0
+HEIGHT 5.786
+TILE lod\ariz00.lod
+
+// Tile(20,22)
+ROTATION 0
+HEIGHT 4.010
+TILE lod\ariz00.lod
+
+// Tile(21,22)
+ROTATION 0
+HEIGHT 5.383
+TILE lod\ariz00.lod
+
+// Tile(22,22)
+ROTATION 0
+HEIGHT 2.569
+TILE lod\ariz00.lod
+
+// Tile(23,22)
+ROTATION 0
+HEIGHT 1.972
+TILE lod\ariz00.lod
+
+// Tile(24,22)
+ROTATION 0
+HEIGHT 2.347
+TILE lod\ariz00.lod
+
+// Tile(25,22)
+ROTATION 0
+HEIGHT 3.718
+TILE lod\ariz00.lod
+
+// Tile(26,22)
+ROTATION 0
+HEIGHT 4.535
+TILE lod\ariz00.lod
+
+// Tile(27,22)
+ROTATION 0
+HEIGHT 4.366
+TILE lod\ariz00.lod
+
+// Tile(28,22)
+ROTATION 0
+HEIGHT 4.548
+TILE lod\ariz00.lod
+
+// Tile(29,22)
+ROTATION 0
+HEIGHT 8.220
+TILE lod\ariz00.lod
+
+// Tile(30,22)
+ROTATION 0
+HEIGHT 44.026
+TILE lod\ariz00.lod
+
+// Tile(31,22)
+ROTATION 0
+HEIGHT 57.693
+TILE lod\ariz00.lod
+
+// Tile(32,22)
+ROTATION 0
+HEIGHT 61.098
+TILE lod\ariz00.lod
+
+// Tile(33,22)
+ROTATION 0
+HEIGHT 52.362
+TILE lod\ariz00.lod
+
+// Tile(34,22)
+ROTATION 0
+HEIGHT 14.939
+TILE lod\ariz00.lod
+
+// Tile(35,22)
+ROTATION 0
+HEIGHT 4.183
+TILE lod\ariz00.lod
+
+// Tile(36,22)
+ROTATION 0
+HEIGHT 5.845
+TILE lod\ariz00.lod
+
+// Tile(37,22)
+ROTATION 0
+HEIGHT 46.981
+TILE lod\ariz00.lod
+
+// Tile(0,23)
+ROTATION 0
+HEIGHT 34.114
+TILE lod\ariz00.lod
+
+// Tile(1,23)
+ROTATION 0
+HEIGHT 17.603
+TILE lod\ariz00.lod
+
+// Tile(2,23)
+ROTATION 0
+HEIGHT 6.611
+TILE lod\ariz00.lod
+
+// Tile(3,23)
+ROTATION 0
+HEIGHT 0.813
+TILE lod\ariz00.lod
+
+// Tile(4,23)
+ROTATION 0
+HEIGHT 1.517
+TILE lod\ariz00.lod
+
+// Tile(5,23)
+ROTATION 0
+HEIGHT 0.530
+TILE lod\ariz00.lod
+
+// Tile(6,23)
+ROTATION 0
+HEIGHT 0.243
+TILE lod\ariz00.lod
+
+// Tile(7,23)
+ROTATION 0
+HEIGHT 3.269
+TILE lod\ariz00.lod
+
+// Tile(8,23)
+ROTATION 0
+HEIGHT 0.018
+TILE lod\ariz00.lod
+
+// Tile(9,23)
+ROTATION 0
+HEIGHT -1.035
+TILE lod\ariz00.lod
+
+// Tile(10,23)
+ROTATION 0
+HEIGHT -0.562
+TILE lod\ariz00.lod
+
+// Tile(11,23)
+ROTATION 0
+HEIGHT -0.539
+TILE lod\ariz00.lod
+
+// Tile(12,23)
+ROTATION 0
+HEIGHT 0.457
+TILE lod\ariz00.lod
+
+// Tile(13,23)
+ROTATION 0
+HEIGHT 0.691
+TILE lod\ariz00.lod
+
+// Tile(14,23)
+ROTATION 0
+HEIGHT 1.538
+TILE lod\ariz00.lod
+
+// Tile(15,23)
+ROTATION 0
+HEIGHT -0.205
+TILE lod\ariz00.lod
+
+// Tile(16,23)
+ROTATION 0
+HEIGHT 0.309
+TILE lod\ariz00.lod
+
+// Tile(17,23)
+ROTATION 0
+HEIGHT 2.305
+TILE lod\ariz00.lod
+
+// Tile(18,23)
+ROTATION 0
+HEIGHT 2.367
+TILE lod\ariz00.lod
+
+// Tile(19,23)
+ROTATION 0
+HEIGHT 6.390
+TILE lod\ariz00.lod
+
+// Tile(20,23)
+ROTATION 0
+HEIGHT 4.333
+TILE lod\ariz00.lod
+
+// Tile(21,23)
+ROTATION 0
+HEIGHT 5.696
+TILE lod\ariz00.lod
+
+// Tile(22,23)
+ROTATION 0
+HEIGHT 3.353
+TILE lod\ariz00.lod
+
+// Tile(23,23)
+ROTATION 0
+HEIGHT 1.186
+TILE lod\ariz00.lod
+
+// Tile(24,23)
+ROTATION 0
+HEIGHT 1.956
+TILE lod\ariz00.lod
+
+// Tile(25,23)
+ROTATION 0
+HEIGHT 3.724
+TILE lod\ariz00.lod
+
+// Tile(26,23)
+ROTATION 0
+HEIGHT 4.868
+TILE lod\ariz00.lod
+
+// Tile(27,23)
+ROTATION 0
+HEIGHT 4.789
+TILE lod\ariz00.lod
+
+// Tile(28,23)
+ROTATION 0
+HEIGHT 4.429
+TILE lod\ariz00.lod
+
+// Tile(29,23)
+ROTATION 0
+HEIGHT 4.307
+TILE lod\ariz00.lod
+
+// Tile(30,23)
+ROTATION 0
+HEIGHT 6.189
+TILE lod\ariz00.lod
+
+// Tile(31,23)
+ROTATION 0
+HEIGHT 10.977
+TILE lod\ariz00.lod
+
+// Tile(32,23)
+ROTATION 0
+HEIGHT 29.431
+TILE lod\ariz00.lod
+
+// Tile(33,23)
+ROTATION 0
+HEIGHT 11.855
+TILE lod\ariz00.lod
+
+// Tile(34,23)
+ROTATION 0
+HEIGHT 5.249
+TILE lod\ariz00.lod
+
+// Tile(35,23)
+ROTATION 0
+HEIGHT 4.797
+TILE lod\ariz00.lod
+
+// Tile(36,23)
+ROTATION 0
+HEIGHT 5.367
+TILE lod\ariz00.lod
+
+// Tile(37,23)
+ROTATION 0
+HEIGHT 38.748
+TILE lod\ariz00.lod
+
+// Tile(0,24)
+ROTATION 0
+HEIGHT 35.002
+TILE lod\ariz00.lod
+
+// Tile(1,24)
+ROTATION 0
+HEIGHT 18.002
+TILE lod\ariz00.lod
+
+// Tile(2,24)
+ROTATION 0
+HEIGHT 5.973
+TILE lod\ariz00.lod
+
+// Tile(3,24)
+ROTATION 0
+HEIGHT 1.084
+TILE lod\ariz00.lod
+
+// Tile(4,24)
+ROTATION 0
+HEIGHT 1.450
+TILE lod\ariz00.lod
+
+// Tile(5,24)
+ROTATION 0
+HEIGHT 4.018
+TILE lod\ariz00.lod
+
+// Tile(6,24)
+ROTATION 0
+HEIGHT -0.742
+TILE lod\ariz00.lod
+
+// Tile(7,24)
+ROTATION 0
+HEIGHT 2.834
+TILE lod\ariz00.lod
+
+// Tile(8,24)
+ROTATION 0
+HEIGHT 0.778
+TILE lod\ariz00.lod
+
+// Tile(9,24)
+ROTATION 0
+HEIGHT -0.719
+TILE lod\ariz00.lod
+
+// Tile(10,24)
+ROTATION 0
+HEIGHT -1.543
+TILE lod\ariz00.lod
+
+// Tile(11,24)
+ROTATION 0
+HEIGHT -1.913
+TILE lod\ariz00.lod
+
+// Tile(12,24)
+ROTATION 0
+HEIGHT -1.937
+TILE lod\ariz00.lod
+
+// Tile(13,24)
+ROTATION 0
+HEIGHT -1.846
+TILE lod\ariz00.lod
+
+// Tile(14,24)
+ROTATION 0
+HEIGHT -1.276
+TILE lod\ariz00.lod
+
+// Tile(15,24)
+ROTATION 0
+HEIGHT -1.697
+TILE lod\ariz00.lod
+
+// Tile(16,24)
+ROTATION 0
+HEIGHT -0.028
+TILE lod\ariz00.lod
+
+// Tile(17,24)
+ROTATION 0
+HEIGHT 1.953
+TILE lod\ariz00.lod
+
+// Tile(18,24)
+ROTATION 0
+HEIGHT 1.623
+TILE lod\ariz00.lod
+
+// Tile(19,24)
+ROTATION 0
+HEIGHT 4.104
+TILE lod\ariz00.lod
+
+// Tile(20,24)
+ROTATION 0
+HEIGHT 3.999
+TILE lod\ariz00.lod
+
+// Tile(21,24)
+ROTATION 0
+HEIGHT 4.290
+TILE lod\ariz00.lod
+
+// Tile(22,24)
+ROTATION 0
+HEIGHT 3.959
+TILE lod\ariz00.lod
+
+// Tile(23,24)
+ROTATION 0
+HEIGHT 1.021
+TILE lod\ariz00.lod
+
+// Tile(24,24)
+ROTATION 0
+HEIGHT 1.832
+TILE lod\ariz00.lod
+
+// Tile(25,24)
+ROTATION 0
+HEIGHT 3.426
+TILE lod\ariz00.lod
+
+// Tile(26,24)
+ROTATION 0
+HEIGHT 4.824
+TILE lod\ariz00.lod
+
+// Tile(27,24)
+ROTATION 0
+HEIGHT 4.816
+TILE lod\ariz00.lod
+
+// Tile(28,24)
+ROTATION 0
+HEIGHT 4.961
+TILE lod\ariz00.lod
+
+// Tile(29,24)
+ROTATION 0
+HEIGHT 4.374
+TILE lod\ariz00.lod
+
+// Tile(30,24)
+ROTATION 0
+HEIGHT 3.778
+TILE lod\ariz00.lod
+
+// Tile(31,24)
+ROTATION 0
+HEIGHT 10.349
+TILE lod\ariz00.lod
+
+// Tile(32,24)
+ROTATION 0
+HEIGHT 10.878
+TILE lod\ariz00.lod
+
+// Tile(33,24)
+ROTATION 0
+HEIGHT 4.037
+TILE lod\ariz00.lod
+
+// Tile(34,24)
+ROTATION 0
+HEIGHT 4.980
+TILE lod\ariz00.lod
+
+// Tile(35,24)
+ROTATION 0
+HEIGHT 5.078
+TILE lod\ariz00.lod
+
+// Tile(36,24)
+ROTATION 0
+HEIGHT 9.062
+TILE lod\ariz00.lod
+
+// Tile(37,24)
+ROTATION 0
+HEIGHT 72.223
+TILE lod\ariz00.lod
+
+// Tile(0,25)
+ROTATION 0
+HEIGHT 34.144
+TILE lod\ariz00.lod
+
+// Tile(1,25)
+ROTATION 0
+HEIGHT 19.601
+TILE lod\ariz00.lod
+
+// Tile(2,25)
+ROTATION 0
+HEIGHT 5.407
+TILE lod\ariz00.lod
+
+// Tile(3,25)
+ROTATION 0
+HEIGHT 3.279
+TILE lod\ariz00.lod
+
+// Tile(4,25)
+ROTATION 0
+HEIGHT 1.682
+TILE lod\ariz00.lod
+
+// Tile(5,25)
+ROTATION 0
+HEIGHT 5.468
+TILE lod\ariz00.lod
+
+// Tile(6,25)
+ROTATION 0
+HEIGHT 0.118
+TILE lod\ariz00.lod
+
+// Tile(7,25)
+ROTATION 0
+HEIGHT 0.713
+TILE lod\ariz00.lod
+
+// Tile(8,25)
+ROTATION 0
+HEIGHT 1.701
+TILE lod\ariz00.lod
+
+// Tile(9,25)
+ROTATION 0
+HEIGHT 0.433
+TILE lod\ariz00.lod
+
+// Tile(10,25)
+ROTATION 0
+HEIGHT -2.021
+TILE lod\ariz00.lod
+
+// Tile(11,25)
+ROTATION 0
+HEIGHT -1.934
+TILE lod\ariz00.lod
+
+// Tile(12,25)
+ROTATION 0
+HEIGHT -1.660
+TILE lod\ariz00.lod
+
+// Tile(13,25)
+ROTATION 0
+HEIGHT -1.786
+TILE lod\ariz00.lod
+
+// Tile(14,25)
+ROTATION 0
+HEIGHT -1.348
+TILE lod\ariz00.lod
+
+// Tile(15,25)
+ROTATION 0
+HEIGHT -0.476
+TILE lod\ariz00.lod
+
+// Tile(16,25)
+ROTATION 0
+HEIGHT 1.251
+TILE lod\ariz00.lod
+
+// Tile(17,25)
+ROTATION 0
+HEIGHT 1.536
+TILE lod\ariz00.lod
+
+// Tile(18,25)
+ROTATION 0
+HEIGHT 2.624
+TILE lod\ariz00.lod
+
+// Tile(19,25)
+ROTATION 0
+HEIGHT 2.051
+TILE lod\ariz00.lod
+
+// Tile(20,25)
+ROTATION 0
+HEIGHT 2.919
+TILE lod\ariz00.lod
+
+// Tile(21,25)
+ROTATION 0
+HEIGHT 3.113
+TILE lod\ariz00.lod
+
+// Tile(22,25)
+ROTATION 0
+HEIGHT 4.001
+TILE lod\ariz00.lod
+
+// Tile(23,25)
+ROTATION 0
+HEIGHT 2.275
+TILE lod\ariz00.lod
+
+// Tile(24,25)
+ROTATION 0
+HEIGHT 1.757
+TILE lod\ariz00.lod
+
+// Tile(25,25)
+ROTATION 0
+HEIGHT 2.493
+TILE lod\ariz00.lod
+
+// Tile(26,25)
+ROTATION 0
+HEIGHT 3.800
+TILE lod\ariz00.lod
+
+// Tile(27,25)
+ROTATION 0
+HEIGHT 4.322
+TILE lod\ariz00.lod
+
+// Tile(28,25)
+ROTATION 0
+HEIGHT 4.453
+TILE lod\ariz00.lod
+
+// Tile(29,25)
+ROTATION 0
+HEIGHT 3.912
+TILE lod\ariz00.lod
+
+// Tile(30,25)
+ROTATION 0
+HEIGHT 2.414
+TILE lod\ariz00.lod
+
+// Tile(31,25)
+ROTATION 0
+HEIGHT 7.504
+TILE lod\ariz00.lod
+
+// Tile(32,25)
+ROTATION 0
+HEIGHT 4.021
+TILE lod\ariz00.lod
+
+// Tile(33,25)
+ROTATION 0
+HEIGHT 3.501
+TILE lod\ariz00.lod
+
+// Tile(34,25)
+ROTATION 0
+HEIGHT 3.019
+TILE lod\ariz00.lod
+
+// Tile(35,25)
+ROTATION 0
+HEIGHT 2.511
+TILE lod\ariz00.lod
+
+// Tile(36,25)
+ROTATION 0
+HEIGHT 22.935
+TILE lod\ariz00.lod
+
+// Tile(37,25)
+ROTATION 0
+HEIGHT 82.253
+TILE lod\ariz00.lod
+
+// Tile(0,26)
+ROTATION 0
+HEIGHT 29.812
+TILE lod\ariz00.lod
+
+// Tile(1,26)
+ROTATION 0
+HEIGHT 22.406
+TILE lod\ariz00.lod
+
+// Tile(2,26)
+ROTATION 0
+HEIGHT 4.384
+TILE lod\ariz00.lod
+
+// Tile(3,26)
+ROTATION 0
+HEIGHT 6.542
+TILE lod\ariz00.lod
+
+// Tile(4,26)
+ROTATION 0
+HEIGHT 2.911
+TILE lod\ariz00.lod
+
+// Tile(5,26)
+ROTATION 0
+HEIGHT 4.430
+TILE lod\ariz00.lod
+
+// Tile(6,26)
+ROTATION 0
+HEIGHT 3.520
+TILE lod\ariz00.lod
+
+// Tile(7,26)
+ROTATION 0
+HEIGHT 0.345
+TILE lod\ariz00.lod
+
+// Tile(8,26)
+ROTATION 0
+HEIGHT 2.414
+TILE lod\ariz00.lod
+
+// Tile(9,26)
+ROTATION 0
+HEIGHT 1.429
+TILE lod\ariz00.lod
+
+// Tile(10,26)
+ROTATION 0
+HEIGHT -0.689
+TILE lod\ariz00.lod
+
+// Tile(11,26)
+ROTATION 0
+HEIGHT -1.503
+TILE lod\ariz00.lod
+
+// Tile(12,26)
+ROTATION 0
+HEIGHT -1.699
+TILE lod\ariz00.lod
+
+// Tile(13,26)
+ROTATION 0
+HEIGHT -0.534
+TILE lod\ariz00.lod
+
+// Tile(14,26)
+ROTATION 0
+HEIGHT 0.864
+TILE lod\ariz00.lod
+
+// Tile(15,26)
+ROTATION 0
+HEIGHT 1.141
+TILE lod\ariz00.lod
+
+// Tile(16,26)
+ROTATION 0
+HEIGHT 1.574
+TILE lod\ariz00.lod
+
+// Tile(17,26)
+ROTATION 0
+HEIGHT 0.747
+TILE lod\ariz00.lod
+
+// Tile(18,26)
+ROTATION 0
+HEIGHT 2.657
+TILE lod\ariz00.lod
+
+// Tile(19,26)
+ROTATION 0
+HEIGHT 2.057
+TILE lod\ariz00.lod
+
+// Tile(20,26)
+ROTATION 0
+HEIGHT 2.191
+TILE lod\ariz00.lod
+
+// Tile(21,26)
+ROTATION 0
+HEIGHT 2.368
+TILE lod\ariz00.lod
+
+// Tile(22,26)
+ROTATION 0
+HEIGHT 3.028
+TILE lod\ariz00.lod
+
+// Tile(23,26)
+ROTATION 0
+HEIGHT 3.097
+TILE lod\ariz00.lod
+
+// Tile(24,26)
+ROTATION 0
+HEIGHT 1.655
+TILE lod\ariz00.lod
+
+// Tile(25,26)
+ROTATION 0
+HEIGHT 0.620
+TILE lod\ariz00.lod
+
+// Tile(26,26)
+ROTATION 0
+HEIGHT 0.642
+TILE lod\ariz00.lod
+
+// Tile(27,26)
+ROTATION 0
+HEIGHT -0.682
+TILE lod\ariz00.lod
+
+// Tile(28,26)
+ROTATION 0
+HEIGHT 2.083
+TILE lod\ariz00.lod
+
+// Tile(29,26)
+ROTATION 0
+HEIGHT 2.406
+TILE lod\ariz00.lod
+
+// Tile(30,26)
+ROTATION 0
+HEIGHT 1.798
+TILE lod\ariz00.lod
+
+// Tile(31,26)
+ROTATION 0
+HEIGHT 3.038
+TILE lod\ariz00.lod
+
+// Tile(32,26)
+ROTATION 0
+HEIGHT 2.501
+TILE lod\ariz00.lod
+
+// Tile(33,26)
+ROTATION 0
+HEIGHT 2.480
+TILE lod\ariz00.lod
+
+// Tile(34,26)
+ROTATION 0
+HEIGHT 1.848
+TILE lod\ariz00.lod
+
+// Tile(35,26)
+ROTATION 0
+HEIGHT 1.576
+TILE lod\ariz00.lod
+
+// Tile(36,26)
+ROTATION 0
+HEIGHT 26.203
+TILE lod\ariz00.lod
+
+// Tile(37,26)
+ROTATION 0
+HEIGHT 84.054
+TILE lod\ariz00.lod
+
+// Tile(0,27)
+ROTATION 0
+HEIGHT 28.426
+TILE lod\ariz00.lod
+
+// Tile(1,27)
+ROTATION 0
+HEIGHT 19.645
+TILE lod\ariz00.lod
+
+// Tile(2,27)
+ROTATION 0
+HEIGHT 3.913
+TILE lod\ariz00.lod
+
+// Tile(3,27)
+ROTATION 0
+HEIGHT 3.166
+TILE lod\ariz00.lod
+
+// Tile(4,27)
+ROTATION 0
+HEIGHT 6.295
+TILE lod\ariz00.lod
+
+// Tile(5,27)
+ROTATION 0
+HEIGHT 1.969
+TILE lod\ariz00.lod
+
+// Tile(6,27)
+ROTATION 0
+HEIGHT 2.628
+TILE lod\ariz00.lod
+
+// Tile(7,27)
+ROTATION 0
+HEIGHT 1.649
+TILE lod\ariz00.lod
+
+// Tile(8,27)
+ROTATION 0
+HEIGHT 1.446
+TILE lod\ariz00.lod
+
+// Tile(9,27)
+ROTATION 0
+HEIGHT 3.019
+TILE lod\ariz00.lod
+
+// Tile(10,27)
+ROTATION 0
+HEIGHT 0.773
+TILE lod\ariz00.lod
+
+// Tile(11,27)
+ROTATION 0
+HEIGHT -0.952
+TILE lod\ariz00.lod
+
+// Tile(12,27)
+ROTATION 0
+HEIGHT -0.768
+TILE lod\ariz00.lod
+
+// Tile(13,27)
+ROTATION 0
+HEIGHT 0.091
+TILE lod\ariz00.lod
+
+// Tile(14,27)
+ROTATION 0
+HEIGHT 1.205
+TILE lod\ariz00.lod
+
+// Tile(15,27)
+ROTATION 0
+HEIGHT 1.241
+TILE lod\ariz00.lod
+
+// Tile(16,27)
+ROTATION 0
+HEIGHT 1.920
+TILE lod\ariz00.lod
+
+// Tile(17,27)
+ROTATION 0
+HEIGHT 0.710
+TILE lod\ariz00.lod
+
+// Tile(18,27)
+ROTATION 0
+HEIGHT 2.028
+TILE lod\ariz00.lod
+
+// Tile(19,27)
+ROTATION 0
+HEIGHT 2.113
+TILE lod\ariz00.lod
+
+// Tile(20,27)
+ROTATION 0
+HEIGHT 2.167
+TILE lod\ariz00.lod
+
+// Tile(21,27)
+ROTATION 0
+HEIGHT 2.624
+TILE lod\ariz00.lod
+
+// Tile(22,27)
+ROTATION 0
+HEIGHT 0.645
+TILE lod\ariz00.lod
+
+// Tile(23,27)
+ROTATION 0
+HEIGHT -7.194
+TILE lod\ariz00.lod
+
+// Tile(24,27)
+ROTATION 0
+HEIGHT -9.753
+TILE lod\ariz00.lod
+
+// Tile(25,27)
+ROTATION 0
+HEIGHT -11.351
+TILE lod\ariz00.lod
+
+// Tile(26,27)
+ROTATION 0
+HEIGHT -10.130
+TILE lod\ariz00.lod
+
+// Tile(27,27)
+ROTATION 0
+HEIGHT -9.492
+TILE lod\ariz00.lod
+
+// Tile(28,27)
+ROTATION 0
+HEIGHT -7.328
+TILE lod\ariz00.lod
+
+// Tile(29,27)
+ROTATION 0
+HEIGHT -3.037
+TILE lod\ariz00.lod
+
+// Tile(30,27)
+ROTATION 0
+HEIGHT 2.056
+TILE lod\ariz00.lod
+
+// Tile(31,27)
+ROTATION 0
+HEIGHT 5.143
+TILE lod\ariz00.lod
+
+// Tile(32,27)
+ROTATION 0
+HEIGHT 4.534
+TILE lod\ariz00.lod
+
+// Tile(33,27)
+ROTATION 0
+HEIGHT 1.107
+TILE lod\ariz00.lod
+
+// Tile(34,27)
+ROTATION 0
+HEIGHT 1.976
+TILE lod\ariz00.lod
+
+// Tile(35,27)
+ROTATION 0
+HEIGHT 1.514
+TILE lod\ariz00.lod
+
+// Tile(36,27)
+ROTATION 0
+HEIGHT 3.475
+TILE lod\ariz00.lod
+
+// Tile(37,27)
+ROTATION 0
+HEIGHT 64.789
+TILE lod\ariz00.lod
+
+// Tile(0,28)
+ROTATION 0
+HEIGHT 29.376
+TILE lod\ariz00.lod
+
+// Tile(1,28)
+ROTATION 0
+HEIGHT 17.649
+TILE lod\ariz00.lod
+
+// Tile(2,28)
+ROTATION 0
+HEIGHT 4.423
+TILE lod\ariz00.lod
+
+// Tile(3,28)
+ROTATION 0
+HEIGHT 0.770
+TILE lod\ariz00.lod
+
+// Tile(4,28)
+ROTATION 0
+HEIGHT 1.942
+TILE lod\ariz00.lod
+
+// Tile(5,28)
+ROTATION 0
+HEIGHT 2.209
+TILE lod\ariz00.lod
+
+// Tile(6,28)
+ROTATION 0
+HEIGHT 1.731
+TILE lod\ariz00.lod
+
+// Tile(7,28)
+ROTATION 0
+HEIGHT 2.054
+TILE lod\ariz00.lod
+
+// Tile(8,28)
+ROTATION 0
+HEIGHT 0.240
+TILE lod\ariz00.lod
+
+// Tile(9,28)
+ROTATION 0
+HEIGHT 1.663
+TILE lod\ariz00.lod
+
+// Tile(10,28)
+ROTATION 0
+HEIGHT -0.680
+TILE lod\ariz00.lod
+
+// Tile(11,28)
+ROTATION 0
+HEIGHT 0.031
+TILE lod\ariz00.lod
+
+// Tile(12,28)
+ROTATION 0
+HEIGHT 0.097
+TILE lod\ariz00.lod
+
+// Tile(13,28)
+ROTATION 0
+HEIGHT -0.657
+TILE lod\ariz00.lod
+
+// Tile(14,28)
+ROTATION 0
+HEIGHT -0.797
+TILE lod\ariz00.lod
+
+// Tile(15,28)
+ROTATION 0
+HEIGHT 0.069
+TILE lod\ariz00.lod
+
+// Tile(16,28)
+ROTATION 0
+HEIGHT 0.591
+TILE lod\ariz00.lod
+
+// Tile(17,28)
+ROTATION 0
+HEIGHT 1.177
+TILE lod\ariz00.lod
+
+// Tile(18,28)
+ROTATION 0
+HEIGHT 2.060
+TILE lod\ariz00.lod
+
+// Tile(19,28)
+ROTATION 0
+HEIGHT 1.851
+TILE lod\ariz00.lod
+
+// Tile(20,28)
+ROTATION 0
+HEIGHT 2.727
+TILE lod\ariz00.lod
+
+// Tile(21,28)
+ROTATION 0
+HEIGHT 2.576
+TILE lod\ariz00.lod
+
+// Tile(22,28)
+ROTATION 0
+HEIGHT -6.934
+TILE lod\ariz00.lod
+
+// Tile(23,28)
+ROTATION 0
+HEIGHT -10.082
+TILE lod\ariz00.lod
+
+// Tile(24,28)
+ROTATION 0
+HEIGHT -18.244
+TILE lod\ariz00.lod
+
+// Tile(25,28)
+ROTATION 0
+HEIGHT -20.875
+TILE lod\ariz00.lod
+
+// Tile(26,28)
+ROTATION 0
+HEIGHT -21.328
+TILE lod\ariz00.lod
+
+// Tile(27,28)
+ROTATION 0
+HEIGHT -18.663
+TILE lod\ariz00.lod
+
+// Tile(28,28)
+ROTATION 0
+HEIGHT -14.397
+TILE lod\ariz00.lod
+
+// Tile(29,28)
+ROTATION 0
+HEIGHT -9.756
+TILE lod\ariz00.lod
+
+// Tile(30,28)
+ROTATION 0
+HEIGHT -3.868
+TILE lod\ariz00.lod
+
+// Tile(31,28)
+ROTATION 0
+HEIGHT 4.180
+TILE lod\ariz00.lod
+
+// Tile(32,28)
+ROTATION 0
+HEIGHT 7.928
+TILE lod\ariz00.lod
+
+// Tile(33,28)
+ROTATION 0
+HEIGHT 2.569
+TILE lod\ariz00.lod
+
+// Tile(34,28)
+ROTATION 0
+HEIGHT 17.918
+TILE lod\ariz00.lod
+
+// Tile(35,28)
+ROTATION 0
+HEIGHT 2.041
+TILE lod\ariz00.lod
+
+// Tile(36,28)
+ROTATION 0
+HEIGHT 3.923
+TILE lod\ariz00.lod
+
+// Tile(37,28)
+ROTATION 0
+HEIGHT 54.129
+TILE lod\ariz00.lod
+
+// Tile(0,29)
+ROTATION 0
+HEIGHT 31.610
+TILE lod\ariz00.lod
+
+// Tile(1,29)
+ROTATION 0
+HEIGHT 18.928
+TILE lod\ariz00.lod
+
+// Tile(2,29)
+ROTATION 0
+HEIGHT 4.314
+TILE lod\ariz00.lod
+
+// Tile(3,29)
+ROTATION 0
+HEIGHT 0.670
+TILE lod\ariz00.lod
+
+// Tile(4,29)
+ROTATION 0
+HEIGHT 1.093
+TILE lod\ariz00.lod
+
+// Tile(5,29)
+ROTATION 0
+HEIGHT 2.005
+TILE lod\ariz00.lod
+
+// Tile(6,29)
+ROTATION 0
+HEIGHT 1.483
+TILE lod\ariz00.lod
+
+// Tile(7,29)
+ROTATION 0
+HEIGHT 0.942
+TILE lod\ariz00.lod
+
+// Tile(8,29)
+ROTATION 0
+HEIGHT 0.155
+TILE lod\ariz00.lod
+
+// Tile(9,29)
+ROTATION 0
+HEIGHT 0.351
+TILE lod\ariz00.lod
+
+// Tile(10,29)
+ROTATION 0
+HEIGHT -0.777
+TILE lod\ariz00.lod
+
+// Tile(11,29)
+ROTATION 0
+HEIGHT 0.781
+TILE lod\ariz00.lod
+
+// Tile(12,29)
+ROTATION 0
+HEIGHT -0.512
+TILE lod\ariz00.lod
+
+// Tile(13,29)
+ROTATION 0
+HEIGHT -1.717
+TILE lod\ariz00.lod
+
+// Tile(14,29)
+ROTATION 0
+HEIGHT -1.522
+TILE lod\ariz00.lod
+
+// Tile(15,29)
+ROTATION 0
+HEIGHT -0.705
+TILE lod\ariz00.lod
+
+// Tile(16,29)
+ROTATION 0
+HEIGHT 0.122
+TILE lod\ariz00.lod
+
+// Tile(17,29)
+ROTATION 0
+HEIGHT 0.610
+TILE lod\ariz00.lod
+
+// Tile(18,29)
+ROTATION 0
+HEIGHT 2.002
+TILE lod\ariz00.lod
+
+// Tile(19,29)
+ROTATION 0
+HEIGHT 1.810
+TILE lod\ariz00.lod
+
+// Tile(20,29)
+ROTATION 0
+HEIGHT 1.746
+TILE lod\ariz00.lod
+
+// Tile(21,29)
+ROTATION 0
+HEIGHT 0.319
+TILE lod\ariz00.lod
+
+// Tile(22,29)
+ROTATION 0
+HEIGHT -9.377
+TILE lod\ariz00.lod
+
+// Tile(23,29)
+ROTATION 0
+HEIGHT -16.378
+TILE lod\ariz00.lod
+
+// Tile(24,29)
+ROTATION 0
+HEIGHT -21.444
+TILE lod\ariz00.lod
+
+// Tile(25,29)
+ROTATION 0
+HEIGHT -28.878
+TILE lod\ariz00.lod
+
+// Tile(26,29)
+ROTATION 0
+HEIGHT -29.379
+TILE lod\ariz00.lod
+
+// Tile(27,29)
+ROTATION 0
+HEIGHT -25.777
+TILE lod\ariz00.lod
+
+// Tile(28,29)
+ROTATION 0
+HEIGHT -19.435
+TILE lod\ariz00.lod
+
+// Tile(29,29)
+ROTATION 0
+HEIGHT -12.820
+TILE lod\ariz00.lod
+
+// Tile(30,29)
+ROTATION 0
+HEIGHT -5.579
+TILE lod\ariz00.lod
+
+// Tile(31,29)
+ROTATION 0
+HEIGHT 3.113
+TILE lod\ariz00.lod
+
+// Tile(32,29)
+ROTATION 0
+HEIGHT 8.216
+TILE lod\ariz00.lod
+
+// Tile(33,29)
+ROTATION 0
+HEIGHT 1.896
+TILE lod\ariz00.lod
+
+// Tile(34,29)
+ROTATION 0
+HEIGHT 5.555
+TILE lod\ariz00.lod
+
+// Tile(35,29)
+ROTATION 0
+HEIGHT 1.448
+TILE lod\ariz00.lod
+
+// Tile(36,29)
+ROTATION 0
+HEIGHT 6.854
+TILE lod\ariz00.lod
+
+// Tile(37,29)
+ROTATION 0
+HEIGHT 59.325
+TILE lod\ariz00.lod
+
+// Tile(0,30)
+ROTATION 0
+HEIGHT 33.896
+TILE lod\ariz00.lod
+
+// Tile(1,30)
+ROTATION 0
+HEIGHT 18.863
+TILE lod\ariz00.lod
+
+// Tile(2,30)
+ROTATION 0
+HEIGHT 4.549
+TILE lod\ariz00.lod
+
+// Tile(3,30)
+ROTATION 0
+HEIGHT 1.646
+TILE lod\ariz00.lod
+
+// Tile(4,30)
+ROTATION 0
+HEIGHT 0.671
+TILE lod\ariz00.lod
+
+// Tile(5,30)
+ROTATION 0
+HEIGHT 0.995
+TILE lod\ariz00.lod
+
+// Tile(6,30)
+ROTATION 0
+HEIGHT 1.023
+TILE lod\ariz00.lod
+
+// Tile(7,30)
+ROTATION 0
+HEIGHT -0.165
+TILE lod\ariz00.lod
+
+// Tile(8,30)
+ROTATION 0
+HEIGHT -0.876
+TILE lod\ariz00.lod
+
+// Tile(9,30)
+ROTATION 0
+HEIGHT 0.247
+TILE lod\ariz00.lod
+
+// Tile(10,30)
+ROTATION 0
+HEIGHT -0.280
+TILE lod\ariz00.lod
+
+// Tile(11,30)
+ROTATION 0
+HEIGHT 0.040
+TILE lod\ariz00.lod
+
+// Tile(12,30)
+ROTATION 0
+HEIGHT 1.031
+TILE lod\ariz00.lod
+
+// Tile(13,30)
+ROTATION 0
+HEIGHT -1.523
+TILE lod\ariz00.lod
+
+// Tile(14,30)
+ROTATION 0
+HEIGHT -1.249
+TILE lod\ariz00.lod
+
+// Tile(15,30)
+ROTATION 0
+HEIGHT -1.054
+TILE lod\ariz00.lod
+
+// Tile(16,30)
+ROTATION 0
+HEIGHT -0.489
+TILE lod\ariz00.lod
+
+// Tile(17,30)
+ROTATION 0
+HEIGHT 0.123
+TILE lod\ariz00.lod
+
+// Tile(18,30)
+ROTATION 0
+HEIGHT 1.009
+TILE lod\ariz00.lod
+
+// Tile(19,30)
+ROTATION 0
+HEIGHT 1.175
+TILE lod\ariz00.lod
+
+// Tile(20,30)
+ROTATION 0
+HEIGHT 1.753
+TILE lod\ariz00.lod
+
+// Tile(21,30)
+ROTATION 0
+HEIGHT 0.963
+TILE lod\ariz00.lod
+
+// Tile(22,30)
+ROTATION 0
+HEIGHT -9.200
+TILE lod\ariz00.lod
+
+// Tile(23,30)
+ROTATION 0
+HEIGHT -14.803
+TILE lod\ariz00.lod
+
+// Tile(24,30)
+ROTATION 0
+HEIGHT -21.386
+TILE lod\ariz00.lod
+
+// Tile(25,30)
+ROTATION 0
+HEIGHT -28.277
+TILE lod\ariz00.lod
+
+// Tile(26,30)
+ROTATION 0
+HEIGHT -29.333
+TILE lod\ariz00.lod
+
+// Tile(27,30)
+ROTATION 0
+HEIGHT -25.150
+TILE lod\ariz00.lod
+
+// Tile(28,30)
+ROTATION 0
+HEIGHT -19.355
+TILE lod\ariz00.lod
+
+// Tile(29,30)
+ROTATION 0
+HEIGHT -12.640
+TILE lod\ariz00.lod
+
+// Tile(30,30)
+ROTATION 0
+HEIGHT -6.146
+TILE lod\ariz00.lod
+
+// Tile(31,30)
+ROTATION 0
+HEIGHT 5.006
+TILE lod\ariz00.lod
+
+// Tile(32,30)
+ROTATION 0
+HEIGHT 7.201
+TILE lod\ariz00.lod
+
+// Tile(33,30)
+ROTATION 0
+HEIGHT 2.766
+TILE lod\ariz00.lod
+
+// Tile(34,30)
+ROTATION 0
+HEIGHT 2.513
+TILE lod\ariz00.lod
+
+// Tile(35,30)
+ROTATION 0
+HEIGHT 0.284
+TILE lod\ariz00.lod
+
+// Tile(36,30)
+ROTATION 0
+HEIGHT 10.485
+TILE lod\ariz00.lod
+
+// Tile(37,30)
+ROTATION 0
+HEIGHT 62.359
+TILE lod\ariz00.lod
+
+// Tile(0,31)
+ROTATION 0
+HEIGHT 33.935
+TILE lod\ariz00.lod
+
+// Tile(1,31)
+ROTATION 0
+HEIGHT 19.468
+TILE lod\ariz00.lod
+
+// Tile(2,31)
+ROTATION 0
+HEIGHT 4.373
+TILE lod\ariz00.lod
+
+// Tile(3,31)
+ROTATION 0
+HEIGHT 1.171
+TILE lod\ariz00.lod
+
+// Tile(4,31)
+ROTATION 0
+HEIGHT -0.238
+TILE lod\ariz00.lod
+
+// Tile(5,31)
+ROTATION 0
+HEIGHT 0.300
+TILE lod\ariz00.lod
+
+// Tile(6,31)
+ROTATION 0
+HEIGHT 0.374
+TILE lod\ariz00.lod
+
+// Tile(7,31)
+ROTATION 0
+HEIGHT -2.024
+TILE lod\ariz00.lod
+
+// Tile(8,31)
+ROTATION 0
+HEIGHT -0.161
+TILE lod\ariz00.lod
+
+// Tile(9,31)
+ROTATION 0
+HEIGHT 0.490
+TILE lod\ariz00.lod
+
+// Tile(10,31)
+ROTATION 0
+HEIGHT 0.127
+TILE lod\ariz00.lod
+
+// Tile(11,31)
+ROTATION 0
+HEIGHT 0.181
+TILE lod\ariz00.lod
+
+// Tile(12,31)
+ROTATION 0
+HEIGHT 2.706
+TILE lod\ariz00.lod
+
+// Tile(13,31)
+ROTATION 0
+HEIGHT -0.598
+TILE lod\ariz00.lod
+
+// Tile(14,31)
+ROTATION 0
+HEIGHT -0.456
+TILE lod\ariz00.lod
+
+// Tile(15,31)
+ROTATION 0
+HEIGHT 0.082
+TILE lod\ariz00.lod
+
+// Tile(16,31)
+ROTATION 0
+HEIGHT 0.397
+TILE lod\ariz00.lod
+
+// Tile(17,31)
+ROTATION 0
+HEIGHT 0.201
+TILE lod\ariz00.lod
+
+// Tile(18,31)
+ROTATION 0
+HEIGHT 0.294
+TILE lod\ariz00.lod
+
+// Tile(19,31)
+ROTATION 0
+HEIGHT 0.845
+TILE lod\ariz00.lod
+
+// Tile(20,31)
+ROTATION 0
+HEIGHT 2.148
+TILE lod\ariz00.lod
+
+// Tile(21,31)
+ROTATION 0
+HEIGHT 2.725
+TILE lod\ariz00.lod
+
+// Tile(22,31)
+ROTATION 0
+HEIGHT -3.503
+TILE lod\ariz00.lod
+
+// Tile(23,31)
+ROTATION 0
+HEIGHT -10.920
+TILE lod\ariz00.lod
+
+// Tile(24,31)
+ROTATION 0
+HEIGHT -16.538
+TILE lod\ariz00.lod
+
+// Tile(25,31)
+ROTATION 0
+HEIGHT -18.283
+TILE lod\ariz00.lod
+
+// Tile(26,31)
+ROTATION 0
+HEIGHT -19.789
+TILE lod\ariz00.lod
+
+// Tile(27,31)
+ROTATION 0
+HEIGHT -17.197
+TILE lod\ariz00.lod
+
+// Tile(28,31)
+ROTATION 0
+HEIGHT -12.355
+TILE lod\ariz00.lod
+
+// Tile(29,31)
+ROTATION 0
+HEIGHT -9.398
+TILE lod\ariz00.lod
+
+// Tile(30,31)
+ROTATION 0
+HEIGHT 0.004
+TILE lod\ariz00.lod
+
+// Tile(31,31)
+ROTATION 0
+HEIGHT 5.372
+TILE lod\ariz00.lod
+
+// Tile(32,31)
+ROTATION 0
+HEIGHT 5.584
+TILE lod\ariz00.lod
+
+// Tile(33,31)
+ROTATION 0
+HEIGHT 2.936
+TILE lod\ariz00.lod
+
+// Tile(34,31)
+ROTATION 0
+HEIGHT 0.396
+TILE lod\ariz00.lod
+
+// Tile(35,31)
+ROTATION 0
+HEIGHT -0.602
+TILE lod\ariz00.lod
+
+// Tile(36,31)
+ROTATION 0
+HEIGHT 4.507
+TILE lod\ariz00.lod
+
+// Tile(37,31)
+ROTATION 0
+HEIGHT 37.137
+TILE lod\ariz00.lod
+
+// Tile(0,32)
+ROTATION 0
+HEIGHT 32.406
+TILE lod\ariz00.lod
+
+// Tile(1,32)
+ROTATION 0
+HEIGHT 20.296
+TILE lod\ariz00.lod
+
+// Tile(2,32)
+ROTATION 0
+HEIGHT 4.863
+TILE lod\ariz00.lod
+
+// Tile(3,32)
+ROTATION 0
+HEIGHT 2.080
+TILE lod\ariz00.lod
+
+// Tile(4,32)
+ROTATION 0
+HEIGHT 1.262
+TILE lod\ariz00.lod
+
+// Tile(5,32)
+ROTATION 0
+HEIGHT 0.551
+TILE lod\ariz00.lod
+
+// Tile(6,32)
+ROTATION 0
+HEIGHT 0.015
+TILE lod\ariz00.lod
+
+// Tile(7,32)
+ROTATION 0
+HEIGHT 0.169
+TILE lod\ariz00.lod
+
+// Tile(8,32)
+ROTATION 0
+HEIGHT 1.903
+TILE lod\ariz00.lod
+
+// Tile(9,32)
+ROTATION 0
+HEIGHT 1.748
+TILE lod\ariz00.lod
+
+// Tile(10,32)
+ROTATION 0
+HEIGHT 1.375
+TILE lod\ariz00.lod
+
+// Tile(11,32)
+ROTATION 0
+HEIGHT 1.168
+TILE lod\ariz00.lod
+
+// Tile(12,32)
+ROTATION 0
+HEIGHT 4.301
+TILE lod\ariz00.lod
+
+// Tile(13,32)
+ROTATION 0
+HEIGHT 1.497
+TILE lod\ariz00.lod
+
+// Tile(14,32)
+ROTATION 0
+HEIGHT 0.783
+TILE lod\ariz00.lod
+
+// Tile(15,32)
+ROTATION 0
+HEIGHT 1.168
+TILE lod\ariz00.lod
+
+// Tile(16,32)
+ROTATION 0
+HEIGHT 1.295
+TILE lod\ariz00.lod
+
+// Tile(17,32)
+ROTATION 0
+HEIGHT 1.374
+TILE lod\ariz00.lod
+
+// Tile(18,32)
+ROTATION 0
+HEIGHT 1.378
+TILE lod\ariz00.lod
+
+// Tile(19,32)
+ROTATION 0
+HEIGHT 1.627
+TILE lod\ariz00.lod
+
+// Tile(20,32)
+ROTATION 0
+HEIGHT 2.621
+TILE lod\ariz00.lod
+
+// Tile(21,32)
+ROTATION 0
+HEIGHT 2.648
+TILE lod\ariz00.lod
+
+// Tile(22,32)
+ROTATION 0
+HEIGHT 1.973
+TILE lod\ariz00.lod
+
+// Tile(23,32)
+ROTATION 0
+HEIGHT -4.602
+TILE lod\ariz00.lod
+
+// Tile(24,32)
+ROTATION 0
+HEIGHT -8.622
+TILE lod\ariz00.lod
+
+// Tile(25,32)
+ROTATION 0
+HEIGHT -8.147
+TILE lod\ariz00.lod
+
+// Tile(26,32)
+ROTATION 0
+HEIGHT -9.941
+TILE lod\ariz00.lod
+
+// Tile(27,32)
+ROTATION 0
+HEIGHT -8.354
+TILE lod\ariz00.lod
+
+// Tile(28,32)
+ROTATION 0
+HEIGHT -4.376
+TILE lod\ariz00.lod
+
+// Tile(29,32)
+ROTATION 0
+HEIGHT -1.321
+TILE lod\ariz00.lod
+
+// Tile(30,32)
+ROTATION 0
+HEIGHT 4.958
+TILE lod\ariz00.lod
+
+// Tile(31,32)
+ROTATION 0
+HEIGHT 3.534
+TILE lod\ariz00.lod
+
+// Tile(32,32)
+ROTATION 0
+HEIGHT 2.633
+TILE lod\ariz00.lod
+
+// Tile(33,32)
+ROTATION 0
+HEIGHT 1.992
+TILE lod\ariz00.lod
+
+// Tile(34,32)
+ROTATION 0
+HEIGHT -0.856
+TILE lod\ariz00.lod
+
+// Tile(35,32)
+ROTATION 0
+HEIGHT -0.384
+TILE lod\ariz00.lod
+
+// Tile(36,32)
+ROTATION 0
+HEIGHT -0.002
+TILE lod\ariz00.lod
+
+// Tile(37,32)
+ROTATION 0
+HEIGHT 27.926
+TILE lod\ariz00.lod
+
+// Tile(0,33)
+ROTATION 0
+HEIGHT 30.770
+TILE lod\ariz00.lod
+
+// Tile(1,33)
+ROTATION 0
+HEIGHT 19.335
+TILE lod\ariz00.lod
+
+// Tile(2,33)
+ROTATION 0
+HEIGHT 4.881
+TILE lod\ariz00.lod
+
+// Tile(3,33)
+ROTATION 0
+HEIGHT 2.330
+TILE lod\ariz00.lod
+
+// Tile(4,33)
+ROTATION 0
+HEIGHT 2.204
+TILE lod\ariz00.lod
+
+// Tile(5,33)
+ROTATION 0
+HEIGHT 0.693
+TILE lod\ariz00.lod
+
+// Tile(6,33)
+ROTATION 0
+HEIGHT 1.183
+TILE lod\ariz00.lod
+
+// Tile(7,33)
+ROTATION 0
+HEIGHT 1.770
+TILE lod\ariz00.lod
+
+// Tile(8,33)
+ROTATION 0
+HEIGHT 2.827
+TILE lod\ariz00.lod
+
+// Tile(9,33)
+ROTATION 0
+HEIGHT 2.249
+TILE lod\ariz00.lod
+
+// Tile(10,33)
+ROTATION 0
+HEIGHT 2.366
+TILE lod\ariz00.lod
+
+// Tile(11,33)
+ROTATION 0
+HEIGHT 2.156
+TILE lod\ariz00.lod
+
+// Tile(12,33)
+ROTATION 0
+HEIGHT 2.905
+TILE lod\ariz00.lod
+
+// Tile(13,33)
+ROTATION 0
+HEIGHT 2.002
+TILE lod\ariz00.lod
+
+// Tile(14,33)
+ROTATION 0
+HEIGHT 2.245
+TILE lod\ariz00.lod
+
+// Tile(15,33)
+ROTATION 0
+HEIGHT 2.455
+TILE lod\ariz00.lod
+
+// Tile(16,33)
+ROTATION 0
+HEIGHT 2.204
+TILE lod\ariz00.lod
+
+// Tile(17,33)
+ROTATION 0
+HEIGHT 3.643
+TILE lod\ariz00.lod
+
+// Tile(18,33)
+ROTATION 0
+HEIGHT 2.475
+TILE lod\ariz00.lod
+
+// Tile(19,33)
+ROTATION 0
+HEIGHT 2.134
+TILE lod\ariz00.lod
+
+// Tile(20,33)
+ROTATION 0
+HEIGHT 3.169
+TILE lod\ariz00.lod
+
+// Tile(21,33)
+ROTATION 0
+HEIGHT 2.347
+TILE lod\ariz00.lod
+
+// Tile(22,33)
+ROTATION 0
+HEIGHT 1.831
+TILE lod\ariz00.lod
+
+// Tile(23,33)
+ROTATION 0
+HEIGHT 0.468
+TILE lod\ariz00.lod
+
+// Tile(24,33)
+ROTATION 0
+HEIGHT -0.211
+TILE lod\ariz00.lod
+
+// Tile(25,33)
+ROTATION 0
+HEIGHT -0.369
+TILE lod\ariz00.lod
+
+// Tile(26,33)
+ROTATION 0
+HEIGHT -1.457
+TILE lod\ariz00.lod
+
+// Tile(27,33)
+ROTATION 0
+HEIGHT 0.165
+TILE lod\ariz00.lod
+
+// Tile(28,33)
+ROTATION 0
+HEIGHT 3.161
+TILE lod\ariz00.lod
+
+// Tile(29,33)
+ROTATION 0
+HEIGHT 3.028
+TILE lod\ariz00.lod
+
+// Tile(30,33)
+ROTATION 0
+HEIGHT 2.723
+TILE lod\ariz00.lod
+
+// Tile(31,33)
+ROTATION 0
+HEIGHT 2.324
+TILE lod\ariz00.lod
+
+// Tile(32,33)
+ROTATION 0
+HEIGHT 0.204
+TILE lod\ariz00.lod
+
+// Tile(33,33)
+ROTATION 0
+HEIGHT 2.329
+TILE lod\ariz00.lod
+
+// Tile(34,33)
+ROTATION 0
+HEIGHT -0.905
+TILE lod\ariz00.lod
+
+// Tile(35,33)
+ROTATION 0
+HEIGHT -0.254
+TILE lod\ariz00.lod
+
+// Tile(36,33)
+ROTATION 0
+HEIGHT 2.920
+TILE lod\ariz00.lod
+
+// Tile(37,33)
+ROTATION 0
+HEIGHT 33.251
+TILE lod\ariz00.lod
+
+// Tile(0,34)
+ROTATION 0
+HEIGHT 30.275
+TILE lod\ariz00.lod
+
+// Tile(1,34)
+ROTATION 0
+HEIGHT 16.987
+TILE lod\ariz00.lod
+
+// Tile(2,34)
+ROTATION 0
+HEIGHT 2.613
+TILE lod\ariz00.lod
+
+// Tile(3,34)
+ROTATION 0
+HEIGHT 1.242
+TILE lod\ariz00.lod
+
+// Tile(4,34)
+ROTATION 0
+HEIGHT 1.284
+TILE lod\ariz00.lod
+
+// Tile(5,34)
+ROTATION 0
+HEIGHT 0.826
+TILE lod\ariz00.lod
+
+// Tile(6,34)
+ROTATION 0
+HEIGHT 1.691
+TILE lod\ariz00.lod
+
+// Tile(7,34)
+ROTATION 0
+HEIGHT 2.793
+TILE lod\ariz00.lod
+
+// Tile(8,34)
+ROTATION 0
+HEIGHT 3.870
+TILE lod\ariz00.lod
+
+// Tile(9,34)
+ROTATION 0
+HEIGHT 1.649
+TILE lod\ariz00.lod
+
+// Tile(10,34)
+ROTATION 0
+HEIGHT 2.122
+TILE lod\ariz00.lod
+
+// Tile(11,34)
+ROTATION 0
+HEIGHT 1.307
+TILE lod\ariz00.lod
+
+// Tile(12,34)
+ROTATION 0
+HEIGHT 1.812
+TILE lod\ariz00.lod
+
+// Tile(13,34)
+ROTATION 0
+HEIGHT 2.228
+TILE lod\ariz00.lod
+
+// Tile(14,34)
+ROTATION 0
+HEIGHT 3.340
+TILE lod\ariz00.lod
+
+// Tile(15,34)
+ROTATION 0
+HEIGHT 3.516
+TILE lod\ariz00.lod
+
+// Tile(16,34)
+ROTATION 0
+HEIGHT 3.676
+TILE lod\ariz00.lod
+
+// Tile(17,34)
+ROTATION 0
+HEIGHT 11.185
+TILE lod\ariz00.lod
+
+// Tile(18,34)
+ROTATION 0
+HEIGHT 7.445
+TILE lod\ariz00.lod
+
+// Tile(19,34)
+ROTATION 0
+HEIGHT 2.818
+TILE lod\ariz00.lod
+
+// Tile(20,34)
+ROTATION 0
+HEIGHT 3.173
+TILE lod\ariz00.lod
+
+// Tile(21,34)
+ROTATION 0
+HEIGHT 3.130
+TILE lod\ariz00.lod
+
+// Tile(22,34)
+ROTATION 0
+HEIGHT 1.538
+TILE lod\ariz00.lod
+
+// Tile(23,34)
+ROTATION 0
+HEIGHT 1.211
+TILE lod\ariz00.lod
+
+// Tile(24,34)
+ROTATION 0
+HEIGHT -1.365
+TILE lod\ariz00.lod
+
+// Tile(25,34)
+ROTATION 0
+HEIGHT -1.565
+TILE lod\ariz00.lod
+
+// Tile(26,34)
+ROTATION 0
+HEIGHT -0.794
+TILE lod\ariz00.lod
+
+// Tile(27,34)
+ROTATION 0
+HEIGHT -0.223
+TILE lod\ariz00.lod
+
+// Tile(28,34)
+ROTATION 0
+HEIGHT 1.043
+TILE lod\ariz00.lod
+
+// Tile(29,34)
+ROTATION 0
+HEIGHT 2.357
+TILE lod\ariz00.lod
+
+// Tile(30,34)
+ROTATION 0
+HEIGHT 0.880
+TILE lod\ariz00.lod
+
+// Tile(31,34)
+ROTATION 0
+HEIGHT 2.349
+TILE lod\ariz00.lod
+
+// Tile(32,34)
+ROTATION 0
+HEIGHT 0.529
+TILE lod\ariz00.lod
+
+// Tile(33,34)
+ROTATION 0
+HEIGHT 0.793
+TILE lod\ariz00.lod
+
+// Tile(34,34)
+ROTATION 0
+HEIGHT 0.343
+TILE lod\ariz00.lod
+
+// Tile(35,34)
+ROTATION 0
+HEIGHT -2.478
+TILE lod\ariz00.lod
+
+// Tile(36,34)
+ROTATION 0
+HEIGHT 2.330
+TILE lod\ariz00.lod
+
+// Tile(37,34)
+ROTATION 0
+HEIGHT 37.910
+TILE lod\ariz00.lod
+
+// Tile(0,35)
+ROTATION 0
+HEIGHT 28.432
+TILE lod\ariz00.lod
+
+// Tile(1,35)
+ROTATION 0
+HEIGHT 14.853
+TILE lod\ariz00.lod
+
+// Tile(2,35)
+ROTATION 0
+HEIGHT 2.200
+TILE lod\ariz00.lod
+
+// Tile(3,35)
+ROTATION 0
+HEIGHT 1.311
+TILE lod\ariz00.lod
+
+// Tile(4,35)
+ROTATION 0
+HEIGHT 2.178
+TILE lod\ariz00.lod
+
+// Tile(5,35)
+ROTATION 0
+HEIGHT 2.346
+TILE lod\ariz00.lod
+
+// Tile(6,35)
+ROTATION 0
+HEIGHT 3.134
+TILE lod\ariz00.lod
+
+// Tile(7,35)
+ROTATION 0
+HEIGHT 3.714
+TILE lod\ariz00.lod
+
+// Tile(8,35)
+ROTATION 0
+HEIGHT 4.387
+TILE lod\ariz00.lod
+
+// Tile(9,35)
+ROTATION 0
+HEIGHT 2.593
+TILE lod\ariz00.lod
+
+// Tile(10,35)
+ROTATION 0
+HEIGHT 2.686
+TILE lod\ariz00.lod
+
+// Tile(11,35)
+ROTATION 0
+HEIGHT 2.419
+TILE lod\ariz00.lod
+
+// Tile(12,35)
+ROTATION 0
+HEIGHT 2.839
+TILE lod\ariz00.lod
+
+// Tile(13,35)
+ROTATION 0
+HEIGHT 3.745
+TILE lod\ariz00.lod
+
+// Tile(14,35)
+ROTATION 0
+HEIGHT 4.277
+TILE lod\ariz00.lod
+
+// Tile(15,35)
+ROTATION 0
+HEIGHT 4.434
+TILE lod\ariz00.lod
+
+// Tile(16,35)
+ROTATION 0
+HEIGHT 4.667
+TILE lod\ariz00.lod
+
+// Tile(17,35)
+ROTATION 0
+HEIGHT 4.949
+TILE lod\ariz00.lod
+
+// Tile(18,35)
+ROTATION 0
+HEIGHT 4.730
+TILE lod\ariz00.lod
+
+// Tile(19,35)
+ROTATION 0
+HEIGHT 4.031
+TILE lod\ariz00.lod
+
+// Tile(20,35)
+ROTATION 0
+HEIGHT 3.962
+TILE lod\ariz00.lod
+
+// Tile(21,35)
+ROTATION 0
+HEIGHT 3.833
+TILE lod\ariz00.lod
+
+// Tile(22,35)
+ROTATION 0
+HEIGHT 1.524
+TILE lod\ariz00.lod
+
+// Tile(23,35)
+ROTATION 0
+HEIGHT -0.765
+TILE lod\ariz00.lod
+
+// Tile(24,35)
+ROTATION 0
+HEIGHT -0.274
+TILE lod\ariz00.lod
+
+// Tile(25,35)
+ROTATION 0
+HEIGHT -0.351
+TILE lod\ariz00.lod
+
+// Tile(26,35)
+ROTATION 0
+HEIGHT 0.130
+TILE lod\ariz00.lod
+
+// Tile(27,35)
+ROTATION 0
+HEIGHT 0.349
+TILE lod\ariz00.lod
+
+// Tile(28,35)
+ROTATION 0
+HEIGHT 0.284
+TILE lod\ariz00.lod
+
+// Tile(29,35)
+ROTATION 0
+HEIGHT 0.811
+TILE lod\ariz00.lod
+
+// Tile(30,35)
+ROTATION 0
+HEIGHT -0.770
+TILE lod\ariz00.lod
+
+// Tile(31,35)
+ROTATION 0
+HEIGHT 1.662
+TILE lod\ariz00.lod
+
+// Tile(32,35)
+ROTATION 0
+HEIGHT 2.178
+TILE lod\ariz00.lod
+
+// Tile(33,35)
+ROTATION 0
+HEIGHT 0.426
+TILE lod\ariz00.lod
+
+// Tile(34,35)
+ROTATION 0
+HEIGHT 1.134
+TILE lod\ariz00.lod
+
+// Tile(35,35)
+ROTATION 0
+HEIGHT -2.052
+TILE lod\ariz00.lod
+
+// Tile(36,35)
+ROTATION 0
+HEIGHT 0.019
+TILE lod\ariz00.lod
+
+// Tile(37,35)
+ROTATION 0
+HEIGHT 32.668
+TILE lod\ariz00.lod
+
+// Tile(0,36)
+ROTATION 0
+HEIGHT 27.933
+TILE lod\ariz00.lod
+
+// Tile(1,36)
+ROTATION 0
+HEIGHT 14.608
+TILE lod\ariz00.lod
+
+// Tile(2,36)
+ROTATION 0
+HEIGHT 8.490
+TILE lod\ariz00.lod
+
+// Tile(3,36)
+ROTATION 0
+HEIGHT 8.766
+TILE lod\ariz00.lod
+
+// Tile(4,36)
+ROTATION 0
+HEIGHT 10.506
+TILE lod\ariz00.lod
+
+// Tile(5,36)
+ROTATION 0
+HEIGHT 14.013
+TILE lod\ariz00.lod
+
+// Tile(6,36)
+ROTATION 0
+HEIGHT 12.986
+TILE lod\ariz00.lod
+
+// Tile(7,36)
+ROTATION 0
+HEIGHT 13.140
+TILE lod\ariz00.lod
+
+// Tile(8,36)
+ROTATION 0
+HEIGHT 13.826
+TILE lod\ariz00.lod
+
+// Tile(9,36)
+ROTATION 0
+HEIGHT 12.459
+TILE lod\ariz00.lod
+
+// Tile(10,36)
+ROTATION 0
+HEIGHT 13.367
+TILE lod\ariz00.lod
+
+// Tile(11,36)
+ROTATION 0
+HEIGHT 13.193
+TILE lod\ariz00.lod
+
+// Tile(12,36)
+ROTATION 0
+HEIGHT 12.471
+TILE lod\ariz00.lod
+
+// Tile(13,36)
+ROTATION 0
+HEIGHT 14.241
+TILE lod\ariz00.lod
+
+// Tile(14,36)
+ROTATION 0
+HEIGHT 13.667
+TILE lod\ariz00.lod
+
+// Tile(15,36)
+ROTATION 0
+HEIGHT 12.939
+TILE lod\ariz00.lod
+
+// Tile(16,36)
+ROTATION 0
+HEIGHT 13.527
+TILE lod\ariz00.lod
+
+// Tile(17,36)
+ROTATION 0
+HEIGHT 13.911
+TILE lod\ariz00.lod
+
+// Tile(18,36)
+ROTATION 0
+HEIGHT 14.321
+TILE lod\ariz00.lod
+
+// Tile(19,36)
+ROTATION 0
+HEIGHT 15.193
+TILE lod\ariz00.lod
+
+// Tile(20,36)
+ROTATION 0
+HEIGHT 15.887
+TILE lod\ariz00.lod
+
+// Tile(21,36)
+ROTATION 0
+HEIGHT 13.267
+TILE lod\ariz00.lod
+
+// Tile(22,36)
+ROTATION 0
+HEIGHT 12.619
+TILE lod\ariz00.lod
+
+// Tile(23,36)
+ROTATION 0
+HEIGHT 11.363
+TILE lod\ariz00.lod
+
+// Tile(24,36)
+ROTATION 0
+HEIGHT 8.577
+TILE lod\ariz00.lod
+
+// Tile(25,36)
+ROTATION 0
+HEIGHT 9.235
+TILE lod\ariz00.lod
+
+// Tile(26,36)
+ROTATION 0
+HEIGHT 10.309
+TILE lod\ariz00.lod
+
+// Tile(27,36)
+ROTATION 0
+HEIGHT 9.942
+TILE lod\ariz00.lod
+
+// Tile(28,36)
+ROTATION 0
+HEIGHT 9.892
+TILE lod\ariz00.lod
+
+// Tile(29,36)
+ROTATION 0
+HEIGHT 8.462
+TILE lod\ariz00.lod
+
+// Tile(30,36)
+ROTATION 0
+HEIGHT 8.086
+TILE lod\ariz00.lod
+
+// Tile(31,36)
+ROTATION 0
+HEIGHT 10.634
+TILE lod\ariz00.lod
+
+// Tile(32,36)
+ROTATION 0
+HEIGHT 10.206
+TILE lod\ariz00.lod
+
+// Tile(33,36)
+ROTATION 0
+HEIGHT 9.686
+TILE lod\ariz00.lod
+
+// Tile(34,36)
+ROTATION 0
+HEIGHT 11.364
+TILE lod\ariz00.lod
+
+// Tile(35,36)
+ROTATION 0
+HEIGHT 8.400
+TILE lod\ariz00.lod
+
+// Tile(36,36)
+ROTATION 0
+HEIGHT 7.810
+TILE lod\ariz00.lod
+
+// Tile(37,36)
+ROTATION 0
+HEIGHT 35.250
+TILE lod\ariz00.lod
+
+// Tile(0,37)
+ROTATION 0
+HEIGHT 28.780
+TILE lod\ariz00.lod
+
+// Tile(1,37)
+ROTATION 0
+HEIGHT 22.839
+TILE lod\ariz00.lod
+
+// Tile(2,37)
+ROTATION 0
+HEIGHT 25.812
+TILE lod\ariz00.lod
+
+// Tile(3,37)
+ROTATION 0
+HEIGHT 24.246
+TILE lod\ariz00.lod
+
+// Tile(4,37)
+ROTATION 0
+HEIGHT 25.186
+TILE lod\ariz00.lod
+
+// Tile(5,37)
+ROTATION 0
+HEIGHT 29.311
+TILE lod\ariz00.lod
+
+// Tile(6,37)
+ROTATION 0
+HEIGHT 26.049
+TILE lod\ariz00.lod
+
+// Tile(7,37)
+ROTATION 0
+HEIGHT 28.089
+TILE lod\ariz00.lod
+
+// Tile(8,37)
+ROTATION 0
+HEIGHT 29.809
+TILE lod\ariz00.lod
+
+// Tile(9,37)
+ROTATION 0
+HEIGHT 26.954
+TILE lod\ariz00.lod
+
+// Tile(10,37)
+ROTATION 0
+HEIGHT 30.730
+TILE lod\ariz00.lod
+
+// Tile(11,37)
+ROTATION 0
+HEIGHT 30.624
+TILE lod\ariz00.lod
+
+// Tile(12,37)
+ROTATION 0
+HEIGHT 27.735
+TILE lod\ariz00.lod
+
+// Tile(13,37)
+ROTATION 0
+HEIGHT 29.867
+TILE lod\ariz00.lod
+
+// Tile(14,37)
+ROTATION 0
+HEIGHT 29.194
+TILE lod\ariz00.lod
+
+// Tile(15,37)
+ROTATION 0
+HEIGHT 27.734
+TILE lod\ariz00.lod
+
+// Tile(16,37)
+ROTATION 0
+HEIGHT 29.910
+TILE lod\ariz00.lod
+
+// Tile(17,37)
+ROTATION 0
+HEIGHT 33.014
+TILE lod\ariz00.lod
+
+// Tile(18,37)
+ROTATION 0
+HEIGHT 29.729
+TILE lod\ariz00.lod
+
+// Tile(19,37)
+ROTATION 0
+HEIGHT 31.720
+TILE lod\ariz00.lod
+
+// Tile(20,37)
+ROTATION 0
+HEIGHT 33.594
+TILE lod\ariz00.lod
+
+// Tile(21,37)
+ROTATION 0
+HEIGHT 28.282
+TILE lod\ariz00.lod
+
+// Tile(22,37)
+ROTATION 0
+HEIGHT 28.848
+TILE lod\ariz00.lod
+
+// Tile(23,37)
+ROTATION 0
+HEIGHT 28.732
+TILE lod\ariz00.lod
+
+// Tile(24,37)
+ROTATION 0
+HEIGHT 22.812
+TILE lod\ariz00.lod
+
+// Tile(25,37)
+ROTATION 0
+HEIGHT 26.665
+TILE lod\ariz00.lod
+
+// Tile(26,37)
+ROTATION 0
+HEIGHT 26.752
+TILE lod\ariz00.lod
+
+// Tile(27,37)
+ROTATION 0
+HEIGHT 24.799
+TILE lod\ariz00.lod
+
+// Tile(28,37)
+ROTATION 0
+HEIGHT 27.953
+TILE lod\ariz00.lod
+
+// Tile(29,37)
+ROTATION 0
+HEIGHT 24.411
+TILE lod\ariz00.lod
+
+// Tile(30,37)
+ROTATION 0
+HEIGHT 23.273
+TILE lod\ariz00.lod
+
+// Tile(31,37)
+ROTATION 0
+HEIGHT 26.068
+TILE lod\ariz00.lod
+
+// Tile(32,37)
+ROTATION 0
+HEIGHT 22.939
+TILE lod\ariz00.lod
+
+// Tile(33,37)
+ROTATION 0
+HEIGHT 24.950
+TILE lod\ariz00.lod
+
+// Tile(34,37)
+ROTATION 0
+HEIGHT 28.482
+TILE lod\ariz00.lod
+
+// Tile(35,37)
+ROTATION 0
+HEIGHT 24.125
+TILE lod\ariz00.lod
+
+// Tile(36,37)
+ROTATION 0
+HEIGHT 25.148
+TILE lod\ariz00.lod
+
+// Tile(37,37)
+ROTATION 0
+HEIGHT 67.348
+TILE lod\ariz00.lod

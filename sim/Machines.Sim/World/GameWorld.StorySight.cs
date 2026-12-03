@@ -214,10 +214,15 @@ public sealed partial class GameWorld
             return known;
         var thresher = machine.Spec.TypeName == "AGGRESSOR ASSASSIN" && machine.Stats.HardwareLevel == 4;
         var prologue = run.Options.Chapter == StoryOptions.Prologue;
+        // Act 1's Schlepper stalks as the Thresher does, but blind (no lamp: Act1 puts it out) and by ear, and he cannot be
+        // put down: his eye's rules are the stalker's (StalkerPerceives), his catch the director's (Act1, caught).
+        var schlepper = Act1.IsSchlepper(run, machine.Id);
+        // Act 1's guards of the stern field carry searchlights, and sneaking in the crater is the Thresher's game again.
+        var guard = Act1.IsGuard(run, machine.Id);
         var seeker = new StorySeeker(machine.Id)
         {
-            Searchlight = thresher,
-            Unkillable = thresher && prologue,
+            Searchlight = thresher || schlepper || guard,
+            Unkillable = thresher && prologue || schlepper,
             // The horror of the decks draws fast and hits whole; the Commander leads his squad and leaves the killing to it.
             Draw = thresher ? StorySight.ThresherDraw : StorySight.Draw,
             Harm = thresher ? 1 : StorySight.HunterHarm,
@@ -231,7 +236,8 @@ public sealed partial class GameWorld
 
     /// <summary>Whether a machine of another race than the trio's watches for it by itself: it fights, is the trio's enemy, and nobody drives it.</summary>
     private bool WatchesByItself(StoryRun run, Machine machine) =>
-        !machine.IsDead && machine.CanFight && !machine.DrivenByPlayer && machine.Race != run.Options.Race && AreEnemies(machine.Race, run.Options.Race);
+        !machine.IsDead && (machine.CanFight || Act1.IsSchlepper(run, machine.Id)) && !machine.DrivenByPlayer && machine.Race != run.Options.Race
+        && AreEnemies(machine.Race, run.Options.Race);
 
     /// <summary>How suspicious the most suspicious seeker is of a hero (0 to 1): the HUD's ticker and the music's threat.</summary>
     public float StorySuspicionOf(int hero) =>
@@ -258,7 +264,9 @@ public sealed partial class GameWorld
         var signature = StorySignature(hero.Id);
         var distance = Vector2.Distance(seeker.Position, hero.Position);
         var nightEyes = seeker.Stats.NightVision || CommanderFor(seeker) is { } commander && Vector2.Distance(commander.Position, seeker.Position) < 100;
-        var reach = seeker.Stats.ScannerRange * (nightEyes ? 1 : 0.5f);
+        // Open ground by day (act 2, StoryMarks.Daylight): the trio is lit as anything is, and seen as far as the scanner reaches.
+        var daylight = run.Flags.Contains(StoryMarks.Daylight) && !run.Flags.Contains(StoryMarks.Stealth);
+        var reach = seeker.Stats.ScannerRange * (nightEyes || daylight ? 1 : 0.5f);
         var touch = StorySight.Touch * (1 + signature) + hero.Radius;
         var hearing = StorySight.Hearing * signature;
         if (distance > MathF.Max(reach, MathF.Max(touch, hearing)))
@@ -269,7 +277,7 @@ public sealed partial class GameWorld
         if (clear && distance <= reach && (eyes is not { Searchlight: true } || InBeam(seeker, hero)))
         {
             var light = StoryLightAt(hero.Position);
-            var lit = nightEyes || light == "on" || StoryLampOn(hero.Id)
+            var lit = daylight || nightEyes || light == "on" || StoryLampOn(hero.Id)
                 || eyes is { Searchlight: true } && distance <= StorySight.BeamLength && StoryLampOn(seeker.Id)
                 || light == "emergency" && distance <= StorySight.Dim;
             if (lit)

@@ -1,0 +1,38 @@
+// "Landung", act 1's opening (docs/STORY.md, Akt 1, scene "Aufprall"): the prologue's pod comes down on Wracköde at
+// night. Behind the dunes in the south-east the mothership's wreck burns in its crater, its smoke standing over it; the
+// pod streaks in out of the wreck's way, down towards the camera, and lands hard on the pad where act 1's pod stands
+// (Act1.Pod, 608,2508). Silence, a tick of cooling metal, black: the trio comes to inside it (Game.StoryAct1).
+// The prologue's "Abwurf" (data/planets/prolog/abwurf.cut) ends black in the sky; this is its part "aussen" moved onto
+// the crash planet, as the player chose (2026-11-25: the load between them belongs between the acts).
+// Read by game/scripts/CutsceneScript.cs; points are metres on the map (x east, y north, height over the ground below).
+// The crater lies at 2310,760, 2.4 km off the pod towards its door (tools/planet-maker/wrackoede.py, CRATER).
+// Act 1's beat "landing" plays it at the start (checkpoint 0). MACHINES_STORY=akt1 with MACHINES_CUTSCENE_STILLS=
+// <folder>;landung;<seconds>,... saves pictures of it.
+
+cutscene landung
+bars 0.12
+blend 0.5
+
+part aussen outside
+// Cut 1: from the ground beside the pad at night; over the dunes the wreck's fire glows and its smoke stands. The pod
+// streaks in out of the south-east, down towards the camera.
+take horizont 7.8 fixed 517,2601,1.8 look=1790,1295,120 rate=0.9 fov=56 blur=0.3
+// The pod lands hard, close by: framed whole.
+take landung 5.2 fixed 519,2598,1.6 look=pod@12|608,2508,12 rate=3 fov=58 blur=1
+// Silence. A tick of cooling metal. Black.
+take stille 4.42 fixed 519,2598,1.6 look=pod@12|608,2508,12 rate=1 fov=56 blur=1.2
+
+at 0 smoke 2310,760,0 420 rise=30 early=17
+at 0 sound amb_fire db=-14
+at 0 rumble 0.15 ease=0.65
+at 3.9 prop pod pod_drop 2600,450,900 608,2508,0 3.9 ease=in lean=35 trail=14 land=5 sink=7
+at 4.94 sound pod_drop_wind db=4
+at 6.24 sound hull_breach db=2
+at 6.37 shake camera 4 1.5
+at 6.37 rumble 0.8 ease=0.13
+at 7.8 sound pod_impact db=3
+at 8.06 rumble 0 ease=2.6
+at 8.32 smoke pod 3 rise=9
+at 13 silence 0.2
+at 13.78 sound cooling_tick
+at 14.82 fade 1 2.6

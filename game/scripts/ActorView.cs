@@ -48,9 +48,22 @@ public partial class ActorView : Node3D
 
     /// <summary>
     /// On a ship deck, whether a machine carries a searchlight (the Thresher, GameWorld.StorySight): its lamp is a long,
-    /// narrow, shadowed beam carried level ahead, the cone the sim sees by. Null in every other match.
+    /// narrow, shadowed beam carried level ahead, the cone the sim sees by. Act 1's view sets it for its crater's guards.
+    /// Null in every other match.
     /// </summary>
     public static Func<int, bool>? Searchlight { get; set; }
+
+    /// <summary>
+    /// A lamp that shines by day as well, and how strongly (a share of the night's): act 1's guards' searchlights in the
+    /// crater's smoke. 0 (or null for every machine) shows a lamp by the dark alone.
+    /// </summary>
+    public static Func<int, float>? DayLamp { get; set; }
+
+    /// <summary>
+    /// A machine kept out of the picture while a story's cutscene plays (act 1: the trio during its films, the landing and
+    /// the crater's rim). Null in every other match.
+    /// </summary>
+    public static Func<int, bool>? FilmedAway { get; set; }
 
     // Whether this view's lamp was made a searchlight.
     private bool _searchlight;
@@ -532,10 +545,12 @@ public partial class ActorView : Node3D
     /// <summary>Render layer of a machine being driven: the first-person camera does not draw it, so it never blocks the view.</summary>
     public const uint DrivenLayer = 2;
 
-    /// <summary>Hides the model from the first-person camera (it still casts its shadow and shows elsewhere); in a story its lamp still lights the view.</summary>
+    /// <summary>Hides the model from the first-person camera (ShowSelf shows it again but for the parts the camera sits in, which cast only their shadow); in a story its lamp still lights the view.</summary>
     public void SetDriven(bool driven)
     {
         SetLayers(this, driven ? DrivenLayer : 1);
+        if (!driven)
+            RestoreSelf(this);
         if (driven || _inHead)
             Hum = driven ? "SID_INHEAD" : null;
         _inHead = _driven = driven;
@@ -988,6 +1003,8 @@ public partial class ActorView : Node3D
     {
         switch (actor)
         {
+            case Machine { ModelAs: { } model } m:
+                return (model, new Vector3(m.Radius * 1.6f, m.Radius * 1.4f, m.Radius * 1.6f));
             case Machine m:
             {
                 var parts = new List<string> { m.Spec.Type, m.Stats.HardwareLevel.ToString() };
@@ -1057,12 +1074,14 @@ public partial class ActorView : Node3D
         if (_engine is not null)
         {
             var moving = _target.DistanceSquaredTo(_lastTarget) > 0.0001f;
-            if (_inHead && moving)
+            // L-7 in a story is heard by its steps alone (ActorView.Steps): neither the cabin's loop nor its legs' idle, which
+            // crackled on without end even at rest (play test 2026-11-29).
+            if (_inHead && (moving || Steps))
             {
                 _inHead = false;
                 Hum = null;
             }
-            if (actor is Machine { Inside: not null, DrivenByPlayer: false } || _constructAt is not null || _inHead)
+            if (actor is Machine { Inside: not null, DrivenByPlayer: false } || _constructAt is not null || _inHead || Steps)
                 _engine.Player.Stop();
             else
                 _engine.Update(moving && !Steps);
@@ -1084,7 +1103,7 @@ public partial class ActorView : Node3D
         // Unfinished buildings stand as a pulsing green hologram, more solid as the work goes on.
         Hologram(actor is Construction { Complete: false } site ? 100 * site.Built / Mathf.Max(1, site.Stats.Cost) : null);
 
-        Visible = actor is not Machine { Inside: not null } || SeenInside;
+        Visible = (actor is not Machine { Inside: not null } || SeenInside) && FilmedAway?.Invoke(ActorId) != true;
     }
 
     // A building under construction is drawn all in see-through glowing green whose opacity swings between a least
@@ -1207,8 +1226,9 @@ public partial class ActorView : Node3D
             if (!_searchlight && _lamp is SpotLight3D searching && Searchlight?.Invoke(ActorId) == true)
                 MakeSearchlight(searching);
             // A machine switched off shows no lamp, whatever the sim keeps for it.
-            _lamp.Visible = Visible && PlanetLook.Dark > 0.05f && (LampAllowed?.Invoke(ActorId) ?? true) && eyes != EyeLook.Off;
-            _lamp.LightEnergy = PlanetLook.Dark * _lampEnergy;
+            var dark = Mathf.Max(PlanetLook.Dark, DayLamp?.Invoke(ActorId) ?? 0);
+            _lamp.Visible = Visible && dark > 0.05f && (LampAllowed?.Invoke(ActorId) ?? true) && eyes != EyeLook.Off;
+            _lamp.LightEnergy = dark * _lampEnergy;
             if (_lamp.Visible && !_searchlight && LampDamaged?.Invoke(ActorId) == true)
             {
                 _flicker ??= new LampFlicker(ActorId);

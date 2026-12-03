@@ -428,6 +428,9 @@ public partial class Game
                     _effects.LocatePulse(at, World.ScannerReach(locator), LocateGlow);
                 if (e.Actor == World.HeroOf(Me)?.Id)
                 {
+                    // In a story it also finds what lies about (StoryHud.PulsedFinds).
+                    if (World.Find<Machine>(e.Actor) is { } mine)
+                        MyPulse = (e.Position, World.ScannerReach(mine), World.Time);
                     _hud.Message(Lang.T("{0} located", e.Other ?? 0));
                     _hud.Wired?.Pulsed();
                 }
@@ -437,6 +440,9 @@ public partial class Game
 
     /// <summary>When each geo locator hero last sent out its pulse, by the world's clock: its ring plays for a while after.</summary>
     private readonly Dictionary<int, float> _pulsedAt = [];
+
+    /// <summary>The player's own hero's last pulse: where it went out, how far it reached, and when (the world's clock); null before any.</summary>
+    internal (System.Numerics.Vector2 At, float Reach, float Time)? MyPulse { get; private set; }
 
     /// <summary>The amber of a pulse running out over the ground, as the HUD's brackets round what it has located.</summary>
     private static readonly Color LocateGlow = new(1f, 0.62f, 0.12f);

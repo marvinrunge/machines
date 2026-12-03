@@ -1,0 +1,29 @@
+{
+  "about": "The Pod's interior (the classic model's interior node), seen from inside in the story's pod.",
+  "style": {
+    "picture": "classic/meshy/textures/pod-1-fortress/albedo.jpg",
+    "crop": [1200, 1200, 2224, 2224]
+  },
+  "textures": [
+    {
+      "texture": "models/texture4/pod1_b.bmp",
+      "shows": "the inner wall of a landing pod: red steel wall, in its lower part an arched doorway with a dark band round its arch and in it a round closed hatch with an emblem."
+    },
+    {
+      "texture": "models/texture4/kfgrl1_b.bmp",
+      "shows": "a tall arched gate: a dark rounded arch filled with vertical steel bars, set in a red steel wall."
+    },
+    {
+      "texture": "models/texture4/gasid1.bmp",
+      "shows": "a plain sheet of grey brushed metal with a thin darker edge at its bottom."
+    },
+    {
+      "texture": "models/texture4/in256.bmp",
+      "shows": "an atlas of machine parts in cells: two round hatch plates at the top, below them rows of panels, vents, small indicator lamps and symbols. Every part stays exactly in its own cell."
+    },
+    {
+      "texture": "models/texture4/fangrl_t.bmp",
+      "shows": "a square ventilation grille: horizontal steel slats in a heavy metal frame."
+    }
+  ]
+}

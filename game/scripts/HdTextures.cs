@@ -30,17 +30,30 @@ public static partial class HdTextures
     public static bool Made => File.Exists(FormatFile)
         && int.TryParse(File.ReadAllText(FormatFile).Trim(), out var format) && format >= Format;
 
-    /// <summary>The enlarged texture for an original one (its path in the game folder), whether made or not.</summary>
-    public static string AlbedoPath(string relative) => Path.Combine(Folder, Key(relative) + ".png");
+    /// <summary>
+    /// Textures drawn again in high detail (tools/texture-redraw, with their maps) take the place of the enlarged ones:
+    /// <c>classic/redraw</c>, laid out as <c>classic/hd</c>.
+    /// </summary>
+    private static string RedrawFolder => Path.Combine(Paths.Classic, "redraw");
+
+    /// <summary>Where the upscaler writes an original texture's picture and maps (never over a redrawn one).</summary>
+    private static string Enlarged(string relative) => Path.Combine(Folder, Key(relative));
+
+    /// <summary>Where an original texture's sharp picture and maps lie: redrawn, or else enlarged.</summary>
+    private static string Base(string relative) =>
+        Path.Combine(File.Exists(Path.Combine(RedrawFolder, Key(relative) + ".png")) ? RedrawFolder : Folder, Key(relative));
+
+    /// <summary>The enlarged (or redrawn) texture for an original one (its path in the game folder), whether made or not.</summary>
+    public static string AlbedoPath(string relative) => Base(relative) + ".png";
 
     /// <summary>Its normal map (OpenGL convention: green points up the texture).</summary>
-    public static string NormalPath(string relative) => Path.Combine(Folder, Key(relative) + "_n.png");
+    public static string NormalPath(string relative) => Base(relative) + "_n.png";
 
     /// <summary>Its roughness map (grey).</summary>
-    public static string RoughnessPath(string relative) => Path.Combine(Folder, Key(relative) + "_r.png");
+    public static string RoughnessPath(string relative) => Base(relative) + "_r.png";
 
     /// <summary>Its metal mask (grey, white is bare metal), for machines and buildings; see <see cref="MakeMetalMap"/>.</summary>
-    public static string MetalPath(string relative) => Path.Combine(Folder, Key(relative) + "_m.png");
+    public static string MetalPath(string relative) => Base(relative) + "_m.png";
 
     /// <summary>
     /// The metal mask of a model texture, made from its enlarged picture the first time it is asked for: grey,
@@ -359,8 +372,8 @@ public static partial class HdTextures
             for (var i = 0; i < w * h; i++)
                 rgba[i * 4 + 3] = enlarged[i];
         }
-        Directory.CreateDirectory(Path.GetDirectoryName(AlbedoPath(job.Relative))!);
-        Save(Image.CreateFromData(w, h, false, Image.Format.Rgba8, rgba), AlbedoPath(job.Relative));
+        Directory.CreateDirectory(Path.GetDirectoryName(Enlarged(job.Relative))!);
+        Save(Image.CreateFromData(w, h, false, Image.Format.Rgba8, rgba), Enlarged(job.Relative) + ".png");
 
         var name = Path.GetFileName(job.Relative).ToLowerInvariant();
         if (!WithoutMaps.Any(name.StartsWith))
@@ -420,8 +433,8 @@ public static partial class HdTextures
                     : 0.55f + (0.45f - coarse[i]) * 0.35f + Mathf.Clamp(-height[i] * 2, 0, 0.3f);
                 roughness[i] = (byte)Mathf.RoundToInt(Mathf.Clamp(rough, job.Planet ? 0.6f : 0.25f, 1) * 255);
             }
-        Save(Image.CreateFromData(w, h, false, Image.Format.Rgb8, normals), NormalPath(job.Relative));
-        Save(Image.CreateFromData(w, h, false, Image.Format.L8, roughness), RoughnessPath(job.Relative));
+        Save(Image.CreateFromData(w, h, false, Image.Format.Rgb8, normals), Enlarged(job.Relative) + "_n.png");
+        Save(Image.CreateFromData(w, h, false, Image.Format.L8, roughness), Enlarged(job.Relative) + "_r.png");
     }
 
     private static void Save(Image image, string path)

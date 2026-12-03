@@ -65,10 +65,12 @@ public sealed partial class GameWorld
     /// <summary>Whether a Grunt still hangs switched off in its clamp, before the Locator hacks it awake.</summary>
     public bool CompanionDormant(PlayerId seat) => Story is { } run && run.Flags.Contains(StoryMarks.Dormant(seat));
 
-    /// <summary>Whether an actor is a Grunt of the story lying downed or dormant: nobody fires at it, nothing hurts it, it does nothing.</summary>
+    /// <summary>Whether an actor is a Grunt of the story lying downed or dormant, or a machine hanging in a clamp of act 2's: nobody fires at it, nothing hurts it, it does nothing.</summary>
     public bool StoryInert(Actor actor) =>
         Story is { } run && actor is Machine machine && (CompanionSeat(machine) is { } seat && (CompanionDown(seat) || CompanionDormant(seat))
-            || run.Flags.Contains(StoryMarks.L7Down) && HeroOf(run.Locator)?.Id == machine.Id);
+            || run.Flags.Contains(StoryMarks.L7Down) && HeroOf(run.Locator)?.Id == machine.Id
+            // A machine hanging switched off in a clamp of act 2's hull (StorySquad), until it is freed or updated.
+            || run.Squad.Hangs(machine.Id));
 
     /// <summary>Whether a Grunt of the story lies downed, so that it stands in nobody's way.</summary>
     private bool StoryLies(Machine machine) => Story is not null && CompanionSeat(machine) is { } seat && CompanionDown(seat);
@@ -197,6 +199,10 @@ public sealed partial class GameWorld
         var run = Story!;
         if ((command.Issuer ?? run.Locator) != run.Locator)
             return "only the Locator gives the Grunts orders";
+        // Act 2's recruits take an order to all (GameWorld.StorySquad); an attack is theirs alone.
+        var recruits = command.Seat is null ? OrderSquad(run, command) : 0;
+        if (command.Order == CompanionOrder.Attack)
+            return recruits > 0 ? null : run.Squad.Recruits.Count == 0 ? "there is no squad to order" : "nothing in the sight to attack";
         List<PlayerId> seats;
         if (command.Seat is { } one)
         {
@@ -228,7 +234,7 @@ public sealed partial class GameWorld
             taken.Add(seat);
         }
         if (taken.Count == 0)
-            return "no Grunt takes orders now";
+            return recruits > 0 ? null : "no Grunt takes orders now";
         // One of them answers, not both at once.
         var cue = command.Order switch
         {
@@ -465,6 +471,8 @@ public sealed partial class GameWorld
             return armoury;
         if (StoryUseEscape(run, player, seat, hero, target) is var escape && escape != NotMine)
             return escape;
+        if (StoryUseField(run, player, seat, hero, target) is var field && field != NotMine)
+            return field;
         if (Deck?.Markers.FirstOrDefault(m => m.Name == target) is not { } marker)
             return "nothing to use there";
         if (Vector2.Distance(marker.Position, hero.Position) > UseReach)
@@ -539,6 +547,7 @@ public sealed partial class GameWorld
         StoryUseTargetsStealth(run, seat, hero, near);
         StoryUseTargetsArmoury(run, seat, hero, near);
         StoryUseTargetsEscape(run, seat, hero, near);
+        StoryUseTargetsField(run, seat, hero, near);
         // The nearest of the highest kind (C9), by name on a tie.
         return near.OrderBy(n => n.Kind).ThenBy(n => n.Distance).ThenBy(n => n.Target, StringComparer.Ordinal).Select(n => n.Target).FirstOrDefault();
     }
@@ -770,6 +779,7 @@ public sealed partial class GameWorld
         UpdateHolds(run);
         UpdateReserve(run);
         UpdateRepairStation(run);
+        UpdateStoryScrap(run);
         // A Grunt a person took over carries no crate in the computer's hands; a person pushes crates by driving into them.
         foreach (var seat in run.Seats.Skip(1))
         {
@@ -902,6 +912,13 @@ public sealed partial class GameWorld
             if (StoryHoldArmoury(run, holder, hero, what) is { } going)
             {
                 if (!going)
+                    run.Crew.Holding.Remove(player);
+                continue;
+            }
+            // The spots of open ground keep themselves too (GameWorld.StoryUse.Field).
+            if (StoryHoldField(run, holder, hero, what) is { } holding)
+            {
+                if (!holding)
                     run.Crew.Holding.Remove(player);
                 continue;
             }

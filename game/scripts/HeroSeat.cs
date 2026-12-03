@@ -369,6 +369,13 @@ public static class HeroSeat
         var fitted = Fitted(chassis, worn);
         if (HeroDonors.AtHome(chassis, worn.Donor, worn.Side))
             return fitted;
+        // A weapon that hangs at its mount beside the body (the crab's): its middle at the mount, its back at the mount's
+        // side towards the body, not fitted onto the body.
+        if (HeroDonors.Hangs(chassis) && MountBox.Of(Shape(chassis, worn).SelectMany(s => s).ToList()) is { } hanging)
+        {
+            var sized = (worn.Donor.Mirrored ? hanging.Across : hanging) * HeroDonors.Scale(chassis, worn.Weapon);
+            return fitted * Matrix4x4.CreateTranslation(-(sized.MinX + sized.MaxX) / 2, -(sized.MinY + sized.MaxY) / 2, -(sized.MinZ + sized.MaxZ) / 2);
+        }
         var parts = Parts(body);
         var side = worn.Side;
         var own = RigGraft.MountOf(parts, side);
@@ -410,6 +417,9 @@ public static class HeroSeat
     /// <summary>What a weapon has to come up to (see <see cref="Fit"/>): how much of it the body has to hold and to stand under it.</summary>
     public static (float Held, float Over) Wanted(string chassis, HeroWorn worn)
     {
+        // A weapon that hangs beside the body (HeroDonors.Hangs) need not stand on it or over it.
+        if (HeroDonors.Hangs(chassis))
+            return (0, 0);
         var scale = HeroDonors.Scale(chassis, worn.Weapon);
         var area = Shape(chassis, worn).Sum(Area) * scale * scale;
         return (HeroDonors.Leans(worn.Weapon) ? LeastHeldLeaning : MathF.Min(LeastHeldLeaning, LeastHeld / area), worn.Side == Mounting.Top ? LeastOver : 0);

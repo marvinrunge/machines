@@ -158,10 +158,27 @@ public partial class RigView : Node3D
             _nodes[_interior].Visible = value;
             for (var i = 0; i < _nodes.Length; i++)
                 if (i != _interior && _nodes[i].GetNodeOrNull<MeshInstance3D>("Mesh") is { } mesh)
-                    mesh.CastShadow = value ? GeometryInstance3D.ShadowCastingSetting.ShadowsOnly : GeometryInstance3D.ShadowCastingSetting.On;
-            LightInterior(value);
+                    mesh.CastShadow = value && !(OpenEntrance && _doors.Any(d => d.Node == i))
+                        ? GeometryInstance3D.ShadowCastingSetting.ShadowsOnly : GeometryInstance3D.ShadowCastingSetting.On;
+            LightInterior(value && !InteriorDark);
         }
     }
+
+    /// <summary>The interior's own lamps stay dark (a building without power); the interior still shows.</summary>
+    public bool InteriorDark
+    {
+        get => _interiorDark;
+        set
+        {
+            if (_interiorDark == value)
+                return;
+            _interiorDark = value;
+            if (HasInterior && _nodes[_interior].Visible)
+                LightInterior(!value);
+        }
+    }
+
+    private bool _interiorDark;
 
     private OmniLight3D? _interiorLight;
 
@@ -455,6 +472,13 @@ public partial class RigView : Node3D
 
     /// <summary>Whether the building has doors that open (see <see cref="AddDoors(IEnumerable{ParmLine})"/>).</summary>
     public bool HasDoors => _doors.Count > 0;
+
+    /// <summary>The doors stood open or shut from the start, without sliding there.</summary>
+    public void DoorsAt(bool open)
+    {
+        DoorsOpen = open;
+        _doorOpening = open ? 1 : 0;
+    }
 
     /// <summary>
     /// The doors of a building's entrance (MachPhysConstruction::setupEntrances): the part called

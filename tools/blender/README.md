@@ -121,6 +121,36 @@ runs steps 1 to 6 (and the check in 7) in an empty Blender file, and it is run a
 - Ask for no painted eyes (a plain plate where the faceplate goes) and no weapons. Weapons are made on their own.
 - Check the licence of the generation (Meshy's free tier is CC BY 4.0) before it goes into the repo.
 
+## The demo's prototypes
+
+The story's prototypes (docs/STORY.md, "Die Prototypen") are built from primitives after the pictures of the Machines demo
+(1998), with no Meshy: `proto_kit.py` holds the solids, the worn materials (paint wearing through to metal at the edges,
+grime in the hollows, by bevel and occlusion nodes) baked by Cycles into one atlas per machine (albedo with the occlusion
+in it, normal, ORM, emission for the lamps), the tread tile the tracks scroll (made from a height field) and the export.
+
+```
+blender -b --factory-startup -P tools/blender/recipes/grunt_proto.py -- classic [two quad wheels] [--preview <folder>]
+blender -b --factory-startup -P tools/blender/recipes/walker_proto.py -- classic [--preview <folder>]
+powershell -File tools/race-recolour.ps1 -Only grunt-proto,grunt-proto-quad,grunt-proto-wheels,walker-proto -Force
+```
+
+- They are machines of the remake's own, so they are written where the game finds a model by its exact id in every look:
+  `classic/wired/models/<race>/<id>.json` (`ClassicAssets.Wired`), with their maps under `classic/meshy/textures/`. A
+  missing one falls back to the original of the same type and level (`AGGRESSOR_1_GRUNT_...` to the Grunt 1).
+- `AGGRESSOR_1_GRUNT_PROTO`, the old Grunt the trio can wear (chassis `grunt_proto`): the Grunt 1's rig (hip, `r_gun`,
+  `fplat`) with its wheels turned to tracks as the Grunt 2 has them (`r_trx`/`r_trs`, `l_trx`/`l_trs`, the treads'
+  `repeatsPerMeter` from their length); the gun bracket keeps within 0.85 m of the middle, so `HeroRig.Uncradled` leaves
+  it whole when unarmed, and `r_gun` stands where the Bolter sits (a Grunt 1's weapon stands there as exported).
+- `AGGRESSOR_1_GRUNT_PROTO_QUAD` and `_WHEELS`, the four-eyed ones: one rigid part each, relics.
+- `AGGRESSOR_5_NINJA_PROTO`, the walker: one part per node of the Gorilla's rig in its rest pose, its cycles taken over
+  from the Gorilla built in Blender (classic/built, planted feet) or else its export; the eye box moved into the small
+  head, the missile box the weapon on `r_gun`, the left launcher dropped. `AGGRESSOR_5_NINJA_PROTO_FALLEN` is the same
+  posed on its knees and slumped (`pose_fallen`) as one rigid part, for the graveyard.
+- The axes: Blender's x forward and z up with the left on +y; the export mirrors y (the original's axes are left-handed).
+- `--preview` renders each machine from the front three-quarter and the side with its baked maps.
+- `--sheet <folder>` renders each from the front, the back, the right and the left instead, flat on white at one scale;
+  `reference_sheets.py` puts them into the reference sheets for Tripo and Gemini (docs/story/prototypen-prompts.md).
+
 ## Projectiles
 
 The solid projectiles and what the weapons leave lying about are built from primitives by a script, with no

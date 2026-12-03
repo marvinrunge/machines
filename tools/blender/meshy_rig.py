@@ -20,8 +20,10 @@ axis the upper body turns about, in place of what Meshy built there (the Reapers
 their neighbours and they are left empty, or they would turn pieces of wall.
 
 "pins" gives objects of a GLB split by hand wholly to a node instead of cutting them, by object name prefix: the
-pod's four spikes (renders/meshy/buildings/pod-1-spike, objects spike_1..4) go to its top, which turns while it
-works: {"hull": "pod-1-spike", "whole": true, "pins": {"top": "spike_"}, "axis": {"turner": "top"}}. "axis" moves a
+pod's four spikes (objects spike_1..4) go to its top, which turns while it works: {"hull": "pod-1-fortress",
+"whole": true, "pins": {"top": "spike_"}, "axis": {"turner": "top"}}. pod-1-fortress is the player's Meshy "Crimson
+Spike Fortress" of 2026-11-23 (FBX; its four spikes are loose parts, separated and named, its 8k maps brought to 4k
+JPEGs, ORM made from the roughness and metallic maps); it replaced pod-1-spike, the older Fortress. "axis" moves a
 turning node's axis under the middle of its child (recentre), as the new cap's middle is not the original's pivot.
 
 "inner" names the parts inside a closed Meshy shell that come out of it (the ICBM's head and barrel, raised through its

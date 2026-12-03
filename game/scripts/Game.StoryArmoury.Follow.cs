@@ -56,6 +56,12 @@ public partial class Game
     private void FollowArmoury()
     {
         var sounds = StoryAudio.Current?.Sounds;
+        // After the prologue only the Locator's mending sounds (GameWorld.MendsAnywhere), wherever it holds Use.
+        if (World.Story is { } mending && GameWorld.MendsAnywhere(mending))
+        {
+            sounds?.Keep(ArmouryHeld, ArmouryHeldSounds(mending));
+            return;
+        }
         if (World.Story is not { Section: 6 } run)
         {
             sounds?.Keep(ArmouryHeld, new Dictionary<string, StorySounds.Held>());

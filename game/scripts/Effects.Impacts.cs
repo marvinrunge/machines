@@ -139,28 +139,55 @@ public partial class Effects
         Scorch(at, 3.5f * scale);
     }
 
-    /// <summary>Balls of fire swelling and cooling into smoke around <paramref name="centre"/>, about <paramref name="scale"/> times 6 m across.</summary>
-    private void Fireballs(Vector3 centre, float scale, int amount) =>
-        Burst(centre, amount, lifetime: 1.3f, Flipbook("fireball"), new ParticleProcessMaterial
+    /// <summary>
+    /// The blast's fire around <paramref name="centre"/>, about <paramref name="scale"/> times 6 m across: as the mothership's
+    /// blasts in the cutscene, filmed fireballs rolling into their own smoke (Unity Labs' Explosion02HD), a few
+    /// overlapping, and smaller ones bursting round them (Explosion01), each from white-hot to dark smoke over its life,
+    /// rising a little as hot air does.
+    /// </summary>
+    private void Fireballs(Vector3 centre, float scale, int amount)
+    {
+        Large(Burst(centre, Mathf.Clamp(amount / 3, 2, 4), 2.4f, Book("explosion_big", 5, 5, fade: 3 * scale), new ParticleProcessMaterial
         {
             EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere,
-            EmissionSphereRadius = 1.1f * scale,
+            EmissionSphereRadius = 0.6f * scale,
             Direction = Vector3.Up,
             Spread = 180,
-            InitialVelocityMin = 1.5f * scale,
-            InitialVelocityMax = 4.5f * scale,
-            Gravity = new Vector3(0, 1.5f, 0),
-            DampingMin = 3,
-            DampingMax = 5,
-            ScaleMin = 4.5f * scale,
-            ScaleMax = 7f * scale,
-            ScaleCurve = Grow(0.55f),
+            InitialVelocityMin = 0.3f * scale,
+            InitialVelocityMax = 1.2f * scale,
+            Gravity = new Vector3(0, 1.2f * scale, 0),
+            DampingMin = 0.5f,
+            DampingMax = 1,
+            ScaleMin = 7f * scale,
+            ScaleMax = 9.5f * scale,
+            ScaleCurve = Grow(0.5f),
             AngleMin = -180,
             AngleMax = 180,
             AnimSpeedMin = 1,
             AnimSpeedMax = 1,
-            ColorRamp = Ramp(new Color(2.6f, 2.4f, 2.2f, 1), new Color(1.6f, 1.5f, 1.4f, 1), new Color(1, 1, 1, 0)),
-        }, explosiveness: 0.85f);
+            ColorRamp = Ramp(new Color(1.9f, 1.7f, 1.5f, 1), new Color(1.15f, 1.1f, 1.05f, 1), new Color(0.9f, 0.88f, 0.86f, 0), hold: 0.5f),
+        }, explosiveness: 0.9f), 30 * scale);
+        Large(Burst(centre, amount, 2f, Book("explosion_small", 5, 5, fade: 2 * scale), new ParticleProcessMaterial
+        {
+            EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere,
+            EmissionSphereRadius = 1.6f * scale,
+            Direction = Vector3.Up,
+            Spread = 180,
+            InitialVelocityMin = 1.5f * scale,
+            InitialVelocityMax = 4f * scale,
+            Gravity = new Vector3(0, 1.5f * scale, 0),
+            DampingMin = 2,
+            DampingMax = 4,
+            ScaleMin = 3.2f * scale,
+            ScaleMax = 5.2f * scale,
+            ScaleCurve = Grow(0.55f),
+            AngleMin = -180,
+            AngleMax = 180,
+            AnimSpeedMin = 1,
+            AnimSpeedMax = 1.2f,
+            ColorRamp = Ramp(new Color(1.6f, 1.45f, 1.3f, 1), new Color(1.1f, 1.05f, 1f, 1), new Color(0.9f, 0.88f, 0.86f, 0), hold: 0.5f),
+        }, explosiveness: 0.5f), 30 * scale);
+    }
 
     /// <summary>Dark smoke rolling up (the billowing flipbook, darkened), <paramref name="size"/> metres across.</summary>
     private void Smoke(Vector3 at, int amount, float size, float lifetime) =>

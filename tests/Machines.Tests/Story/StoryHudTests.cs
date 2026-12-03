@@ -423,7 +423,7 @@ public class StoryHudTests
                 missing.Add(line.GetProperty("id").GetString()!);
         // The story's keys, by the names KeyMap gives them (KeyMap is Godot's: read from its source).
         var keys = Regex.Matches(File.ReadAllText(Repo("game/scripts/KeyMap.cs")), @"new\(""([^""]+)"", Key\.\w+, [^)]*Where\.Story\)").Select(m => m.Groups[1].Value).ToList();
-        Assert.Equal(7, keys.Count);
+        Assert.Equal(9, keys.Count);
         missing.AddRange(keys.Where(key => !known.Contains(key)));
         Assert.Empty(missing);
     }

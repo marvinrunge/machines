@@ -54,6 +54,15 @@ public sealed partial class StoryProgress
     }
 
     /// <summary>
+    /// The BMUs the trio carried at its last checkpoint or chapter's end, or when it started again from a checkpoint (the
+    /// host's; StoryOptions.Scrap): a chapter after the prologue starts with them.
+    /// </summary>
+    public float Scrap { get; set; }
+
+    /// <summary>A find the story kept is gone again (act 2's recruit destroyed: it is kept lost instead). True when it was kept.</summary>
+    public bool RemoveSalvaged(string id) => Salvaged.Remove(id);
+
+    /// <summary>
     /// The progress a file holds, or null when it is of an older checkpoint numbering (before stage 7, or without one): such
     /// a save is dropped and the story starts afresh. Throws <see cref="System.Text.Json.JsonException"/> on a broken file.
     /// </summary>
@@ -73,18 +82,44 @@ public sealed partial class StoryProgress
     public string BobName { get; set; } = "Bob";
 
     /// <summary>The chapters there are, in order, as the chapter list shows them.</summary>
-    public static IReadOnlyList<string> Chapters { get; } = [StoryOptions.Prologue];
+    public static IReadOnlyList<string> Chapters { get; } = [StoryOptions.Prologue, StoryOptions.Act1, StoryOptions.Act2];
 
-    /// <summary>Whether there is a chapter to go on with: one begun and not yet played to its end (there is no chapter after the prologue yet).</summary>
+    /// <summary>Whether there is a chapter to go on with: one begun and not yet played to its end, or the one after a chapter played to its end.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool CanContinue => Chapter is not null && !Ended;
+    public bool CanContinue => Chapter is not null && (!Ended || After(Chapter) is not null);
+
+    /// <summary>
+    /// What the card after a chapter's end says (StoryDoneCard, in English: the card translates it): the chapter done, and a
+    /// line on what comes after it (empty for none).
+    /// </summary>
+    public static (string Title, string Next) Completion(string chapter) => chapter switch
+    {
+        StoryOptions.Prologue => ("Prologue complete", "Act 1 follows: Continue on the Story page."),
+        StoryOptions.Act1 => ("Act 1 complete", "Act 2 follows: Continue on the Story page."),
+        // Act 2 so far only to the squad back at the pod: section 2 ("Brückenkopf") is to come (ToBeContinued).
+        StoryOptions.Act2 => ("Act 2: to be continued", "The bridgehead at the pod is coming."),
+        _ => ("Chapter complete", ""),
+    };
+
+    /// <summary>
+    /// Whether a chapter's end is only where it stops for now (act 2, until its section 2 is built): its card says so, but the
+    /// chapter is not noted as done; it stays the one to continue, from the checkpoint it stopped at.
+    /// </summary>
+    public static bool ToBeContinued(string chapter) => chapter == StoryOptions.Act2;
+
+    /// <summary>The chapter after <paramref name="chapter"/> in <see cref="Chapters"/>; null after the last.</summary>
+    public static string? After(string chapter) =>
+        Chapters.ToList().IndexOf(chapter) is var at && at >= 0 && at + 1 < Chapters.Count ? Chapters[at + 1] : null;
 
     /// <summary>
     /// The chapter and checkpoint a story goes on from (the story page's Continue, a co-op room the host opens): the last
-    /// reached, or the chapter from its start before any was or once it was played to its end.
+    /// reached; once a chapter was played to its end, the next from its start (or the last again, when it was the last).
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore]
-    public (string Chapter, int Checkpoint) Next => CanContinue ? (Chapter!, Checkpoint) : (Chapter ?? StoryOptions.Prologue, 0);
+    public (string Chapter, int Checkpoint) Next =>
+        Chapter is null ? (StoryOptions.Prologue, 0)
+        : !Ended ? (Chapter, Checkpoint)
+        : (After(Chapter) ?? Chapter, 0);
 
     /// <summary>A chapter played to its end: noted as done, nothing left of it to continue; begun again, it starts from its start.</summary>
     public void Finished(string chapter)
@@ -106,12 +141,17 @@ public sealed partial class StoryProgress
         Ended = false;
     }
 
-    /// <summary>The options a chapter starts with from <paramref name="checkpoint"/>, with the Grunts' names given.</summary>
+    /// <summary>
+    /// The options a chapter starts with from <paramref name="checkpoint"/>, with the Grunts' names given and, after the
+    /// prologue, what the story kept (<see cref="Salvaged"/>: the trio's parts, StoryOptions.Salvage).
+    /// </summary>
     public StoryOptions Options(string chapter, int checkpoint) =>
         new()
         {
             Chapter = chapter, Checkpoint = checkpoint, IkeName = StorySeats.Named(IkeName, "Ike"), BobName = StorySeats.Named(BobName, "Bob"),
             Difficulty = AskedDifficulty ?? Difficulty,
+            Salvage = chapter == StoryOptions.Prologue ? [] : [.. Salvaged],
+            Scrap = chapter == StoryOptions.Prologue ? 0 : Scrap,
         };
 
     /// <summary>

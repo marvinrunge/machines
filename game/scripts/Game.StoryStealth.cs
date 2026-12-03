@@ -18,6 +18,14 @@ public partial class Game
     private Action<Vector3, float>? _planted;
     private Func<int, float>? _crabOf;
     private Func<int, bool>? _trioMember;
+    private Func<Vector3, string>? _stepSound;
+
+    /// <summary>How far from the pod's middle its steel floor reaches, metres (Game.StoryAct1's PodFloor, short of the walls).</summary>
+    private const float PodFloorReach = 12.5f;
+
+    /// <summary>A step on the crash planet: on the pod's steel floor, or on the sand.</summary>
+    private static string OnCrashPlanetStep(Vector3 at) =>
+        new Vector2(at.X - Act1.Pod.X, at.Z - Act1.Pod.Y).Length() < PodFloorReach ? "l7_step" : "l7_sand";
 
     /// <summary>A director's cue of this package's section (Game.StoryCue forwards what it does not know); false: not its cue.</summary>
     private bool StoryCueStealth(string[] words, Godot.Vector3 at)
@@ -101,6 +109,8 @@ public partial class Game
         ActorView.StoryGaits = World.Story is not null || GaitTest;
         ActorView.TrioMember = World.Story is null ? null : _trioMember ??= id => World.Story is { } trio && trio.Seats.Any(s => World.HeroOf(s)?.Id == id);
         ActorView.SteppingId = World.Story is { } stepping && World.HeroOf(stepping.Locator) is { } locator ? locator.Id : 0;
+        // On the crash planet L-7 walks on sand, but on the pod's steel floor.
+        ActorView.StepSound = World.Story is { } ground && StoryOptions.OnCrashPlanet(ground.Options.Chapter) ? _stepSound ??= OnCrashPlanetStep : null;
         ActorView.CrabOf = World.Story is null ? null : _crabOf ??= World.CrabOf;
         ActorView.StalkerPlanted = World.Story is null ? null : _planted ??= Planted;
         // The gait test's camera keeps the walker in the middle.

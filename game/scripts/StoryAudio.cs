@@ -77,6 +77,9 @@ public partial class StoryAudio : Node
     public Func<int> Section { get; init; } = () => 1;
     /// <summary>Whether the Locator boots in its clamp (the score's playlist plays softly under it).</summary>
     public Func<bool> Booting { get; init; } = () => false;
+    /// <summary>Act 1: whether the morning has come (the day's music); whether a foe attacks the trio near where the story is heard (the fight's).</summary>
+    public Func<bool> Daylight { get; init; } = () => false;
+    public Func<bool> Fighting { get; init; } = () => false;
     public Func<float> LocatorHealth { get; init; } = () => 1;
     public Func<bool> Shown { get; init; } = () => true;
     public Func<bool> Over { get; init; } = () => false;

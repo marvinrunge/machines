@@ -62,11 +62,14 @@ public sealed class StoryStealth
     /// them. "a" is deck A's lane with its four dwells; "ring" both decks by the West and East links, dwelling at F's grate
     /// and at S's grate windows; "b" the oval round deck B's island.
     /// </summary>
-    public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> Rounds = new SortedDictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
+    public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> Rounds =
+        new SortedDictionary<string, IReadOnlyList<string>>(new Dictionary<string, IReadOnlyList<string>>(Act1.GuardRounds), StringComparer.Ordinal)
     {
         ["a"] = ["patrol_a_1", "patrol_a_2", "patrol_a_3", "patrol_a_4"],
         ["ring"] = ["136,52", "patrol_ring_r5", "128,151", "256,151", "patrol_ring_r2", "256,52"],
         ["b"] = ["patrol_b_1", "patrol_b_2", "patrol_b_3", "patrol_b_4"],
+        // Act 1's Schlepper, round the debris field by the pod, and (above) the stern field's guards' (places on open ground).
+        [Act1.RoundName] = Act1.RoundPlaces,
     };
 
     /// <summary>The round each seeker is on (by actor id), and how many times it has gone all round it.</summary>

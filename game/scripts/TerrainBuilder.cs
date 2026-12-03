@@ -43,8 +43,11 @@ public static class TerrainBuilder
             // gives those without corner colours some). The natural planets' ground is then painted from a material
             // map (TerrainMaterials); what it leaves (buildings, stations) gets its detail close up (TerrainDetail).
             // With the remade scenery, grass and stones grow on both (GroundScatter), the same each time on a planet. It
-            // is drawn in squares, so only those in view are, and casts shadows.
-            var ground = TerrainGeometry.Refine(classicTerrain, field);
+            // is drawn in squares, so only those in view are, and casts shadows. The remake's own planets come already
+            // shaped from their heights (ClassicAssets.OwnTerrain) and are taken as they are.
+            var ground = classicTerrain.HasMeta(ClassicAssets.OwnGroundMeta)
+                ? TerrainGeometry.AsBuilt(classicTerrain)
+                : TerrainGeometry.Refine(classicTerrain, field);
             var painted = TerrainMaterials.Apply(classicTerrain, ground, planet.Name, field.Width, field.Depth);
             var detail = TerrainDetail.Apply(classicTerrain);
             if (GraphicsSettings.Scenery && GroundScatter.Create(ground, detail, painted, planet.Name, (int)(field.Width * 7919 + field.Depth)) is { } scatter)

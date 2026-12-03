@@ -97,6 +97,15 @@ public sealed record StoryReadout
 
     public required float? ObjectiveDistance { get; init; }
 
+    /// <summary>The goals an objective of several points at (<see cref="StoryMarks.Goals"/>: act 1's open middle), each its name (English) and where it lies.</summary>
+    public IReadOnlyList<(string Name, Vector2 At)> Goals { get; init; } = [];
+
+    /// <summary>
+    /// Where the machines are that the survivors' radio gives away, whatever the distance: act 1's roamers once the radio mast
+    /// is hacked (<see cref="Act1.MastDone"/>), which talk on the net they listen in on.
+    /// </summary>
+    public IReadOnlyList<Vector2> Radio { get; init; } = [];
+
     /// <summary>The waypoints through the deck to the objective, the next first (<see cref="DeckRoute"/>); empty when it lies in sight or there is no way.</summary>
     public required IReadOnlyList<Vector2> Waypoints { get; init; }
 
@@ -160,7 +169,10 @@ public sealed record StoryReadout
         var hero = world.HeroOf(player);
         var seat = run.Seats.IndexOf(player);
         var objective = StoryMarks.Objective(run);
-        var place = StoryMarks.Locate(world.Deck, objective?.Place);
+        // On the crash planet (acts 1 and 2) nothing marks where to go: the trio searches the open ground by its own eyes,
+        // the objective's words alone say what for.
+        var marked = !StoryOptions.OnCrashPlanet(run.Options.Chapter);
+        var place = marked ? StoryMarks.Locate(world.Deck, objective?.Place) : null;
         var waypoints = hero is not null && place is { } goal && route is not null ? route.Chain(hero.Position, goal) : [];
         var countdown = run.Timers.TryGetValue(StoryMarks.Countdown, out var ends) ? MathF.Max(0, ends - world.Time) : (float?)null;
         var from = run.Timers.TryGetValue(StoryMarks.CountdownFrom, out var began) ? began : (float?)null;
@@ -176,11 +188,15 @@ public sealed record StoryReadout
             Objective = objective?.Text,
             ObjectivePlace = place,
             ObjectiveDistance = hero is not null && place is { } at ? Vector2.Distance(hero.Position, at) : null,
+            Goals = !marked ? [] : StoryMarks.Goals(run).Select(g => (g.Name, StoryMarks.Locate(world.Deck, g.Place))).Where(g => g.Item2 is not null)
+                .Select(g => (g.Name, g.Item2!.Value)).ToList(),
             Waypoints = waypoints,
             WayLength = hero is not null && waypoints.Count > 0 ? route!.Steps(hero.Position) : null,
             Signature = hero is null ? 0 : SignatureOf(world, player, hero),
             Spotted = run.Flags.Contains(StoryMarks.Spotted),
             Contacts = hero is null ? [] : ContactsOf(world, run, hero),
+            Radio = !run.Flags.Contains(Act1.MastDone) ? []
+                : Act1.Roamers.SelectMany(r => run.Director.Of(world, r.Role)).Where(m => !m.IsDead).Select(m => m.Position).ToList(),
             Alarm = run.Flags.Contains(StoryMarks.Alarm),
             CountdownLeft = countdown,
             CountdownShare = countdown is { } left && from is { } start && ends > start ? Math.Clamp(left / (ends - start), 0, 1) : null,

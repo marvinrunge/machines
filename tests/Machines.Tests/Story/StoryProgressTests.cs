@@ -36,10 +36,11 @@ public class StoryProgressTests
         var progress = new StoryProgress();
         progress.Reached(StoryOptions.Prologue, 6);
         progress.Finished(StoryOptions.Prologue);
-        Assert.False(progress.CanContinue);
         Assert.True(progress.Ended);
         Assert.Equal([StoryOptions.Prologue], progress.Done);
-        Assert.Equal((StoryOptions.Prologue, 0), progress.Next);
+        // After the prologue, Continue goes on with act 1 from its start.
+        Assert.True(progress.CanContinue);
+        Assert.Equal((StoryOptions.Act1, 0), progress.Next);
 
         // Played again: under way until it ends again, still done once.
         progress.Reached(StoryOptions.Prologue, 2);
@@ -47,6 +48,49 @@ public class StoryProgressTests
         Assert.Equal((StoryOptions.Prologue, 2), progress.Next);
         progress.Finished(StoryOptions.Prologue);
         Assert.Single(progress.Done);
+    }
+
+    [Fact]
+    public void Act_1_played_to_its_end_is_done_with_its_card_and_leads_on_into_act_2()
+    {
+        var progress = new StoryProgress();
+        progress.Finished(StoryOptions.Prologue);
+        progress.Reached(StoryOptions.Act1, 4);
+        progress.Finished(StoryOptions.Act1);
+        Assert.Equal([StoryOptions.Prologue, StoryOptions.Act1], progress.Done);
+        Assert.True(progress.Ended);
+        // Continue goes on with act 2 from its start, as the prologue's led into act 1.
+        Assert.True(progress.CanContinue);
+        Assert.Equal((StoryOptions.Act2, 0), progress.Next);
+        Assert.Equal(StoryOptions.Act2, StoryProgress.After(StoryOptions.Act1));
+        // Its card: "Act 1 complete", and act 2 follows; the prologue's as before. Each in German too.
+        Assert.Equal(("Act 1 complete", "Act 2 follows: Continue on the Story page."), StoryProgress.Completion(StoryOptions.Act1));
+        Assert.Equal(("Prologue complete", "Act 1 follows: Continue on the Story page."), StoryProgress.Completion(StoryOptions.Prologue));
+        // Whatever line ends the checkout gave the file (git's autocrlf writes CRLF on Windows).
+        var po = File.ReadAllText(Path.Combine(RepoPaths.OriginalDataFolder(), "..", "..", "game", "lang", "de.po")).Replace("\r\n", "\n");
+        foreach (var (english, german) in new[] { ("Act 1 complete", "Akt 1 abgeschlossen"), ("Act 2 follows: Continue on the Story page.", "Weiter mit Akt 2: auf der Story-Seite „Weiter“."),
+                     ("Stranded", "Gestrandet"), ("The Wreck", "Das Wrack"), ("Act 2: to be continued", "Akt 2 – Fortsetzung folgt") })
+            Assert.Contains($"msgid \"{english}\"\nmsgstr \"{german}\"", po);
+    }
+
+    [Fact]
+    public void Act_2_so_far_stops_at_the_pod_with_its_card_and_goes_on_from_there_not_done()
+    {
+        var progress = new StoryProgress();
+        progress.Finished(StoryOptions.Prologue);
+        progress.Finished(StoryOptions.Act1);
+        progress.Reached(StoryOptions.Act2, 0);
+        progress.Reached(StoryOptions.Act2, 2);
+        // The stage's end (Game.FollowStoryEnd): a chapter to be continued is not noted done; it goes on from its checkpoint.
+        Assert.True(StoryProgress.ToBeContinued(StoryOptions.Act2));
+        Assert.False(StoryProgress.ToBeContinued(StoryOptions.Act1));
+        Assert.Equal((StoryOptions.Act2, 2), progress.Next);
+        Assert.DoesNotContain(StoryOptions.Act2, progress.Done);
+        Assert.Equal(("Act 2: to be continued", "The bridgehead at the pod is coming."), StoryProgress.Completion(StoryOptions.Act2));
+        // A recruit destroyed is no longer kept.
+        Assert.True(progress.AddSalvaged("recruit:grunt1@hull_clamp_a"));
+        Assert.True(progress.RemoveSalvaged("recruit:grunt1@hull_clamp_a"));
+        Assert.Empty(progress.Salvaged);
     }
 
     [Fact]
@@ -73,7 +117,7 @@ public class StoryProgressTests
         var back = JsonSerializer.Deserialize<StoryProgress>(text)!;
         Assert.True(back.Ended);
         Assert.Equal([StoryOptions.Prologue], back.Done);
-        Assert.False(back.CanContinue);
+        Assert.Equal((StoryOptions.Act1, 0), back.Next);
     }
 
     [Fact]

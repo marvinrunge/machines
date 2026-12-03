@@ -129,7 +129,7 @@ public sealed partial class GameWorld
     /// <summary>Sets a new hero on the map, with its own stats and its own copies of its weapons; it is <paramref name="owner"/>'s, else the race's first player's.</summary>
     private Machine AddHero(Race race, Vector2 position, HeroBuild build, PlayerId? owner = null)
     {
-        var hero = new Machine(_nextId++, race, position, build.Spec, build.Stats, build.WeaponCombo);
+        var hero = new Machine(_nextId++, race, position, build.Spec, StoryTurret(build, owner), build.WeaponCombo);
         if (owner is { } player)
             hero.GiveTo(player);
         hero.Alert.NextLook = Time + hero.Id % 10 * Dt;
@@ -243,6 +243,9 @@ public sealed partial class GameWorld
             hash = hash * 31 + BitConverter.SingleToInt32Bits(wreck.Position.Y);
         }
         hash = hash * 31 + BitConverter.SingleToInt32Bits(ForcedDarkness ?? -1);
+        // Only once held, so every match that never holds it keeps its checksum.
+        if (HeldHour is { } held)
+            hash = hash * 31 + BitConverter.SingleToInt32Bits(held);
         return hash;
     }
 
@@ -639,11 +642,12 @@ public sealed partial class GameWorld
         if (HeroOf(state) is not { } hero)
             return;
         var build = HeroBuild.Resolve(Data, loadout);
+        var stats = StoryTurret(build, state.Player);
         // The weapons as made, not as a special has tuned them for now, or a tuned hero would be refitted every time.
-        if (build.Spec == hero.Spec && build.Stats == hero.Stats && build.WeaponCombo == hero.WeaponCombo
+        if (build.Spec == hero.Spec && stats == hero.Stats && build.WeaponCombo == hero.WeaponCombo
             && build.Weapons.Select(w => w.Spec).SequenceEqual(hero.Weapons.Select(w => w.Base)))
             return;
-        hero.Refit(build.Spec, build.Stats, build.WeaponCombo, Mounts(build));
+        hero.Refit(build.Spec, stats, build.WeaponCombo, Mounts(build));
         StartAfresh(hero);
         if (otherChassis)
             RefillMines(state);

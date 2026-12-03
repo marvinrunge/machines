@@ -15,14 +15,17 @@ public class GreyboxDeckTests
 {
     private static readonly Lazy<GameData> DataLoader = new(() => GameData.Load(RepoPaths.OriginalDataFolder()));
 
-    /// <summary>Every deck of the remake's own planets but the prologue's.</summary>
+    /// <summary>
+    /// Every deck of the remake's own planets that has no script yet: not the prologue's, and not one a chapter plays on
+    /// (the tomb of act 1, grabkammer), which keeps its doors as its script sets them and the light its own view gives it.
+    /// </summary>
     public static TheoryData<string> Chapters()
     {
         var chapters = new TheoryData<string>();
         foreach (var folder in Directory.GetDirectories(DataLoader.Value.PlanetsFolder).Order())
         {
             var name = Path.GetFileName(folder);
-            if (name != StoryOptions.Prologue && File.Exists(Path.Combine(folder, name + ".deck")))
+            if (StoryScripts.Of(name).Count == 0 && File.Exists(Path.Combine(folder, name + ".deck")))
                 chapters.Add(name);
         }
         return chapters;
