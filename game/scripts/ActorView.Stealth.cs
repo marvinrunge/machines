@@ -55,6 +55,13 @@ public partial class ActorView
             legs.HeavyGait = true;
             legs.FootDown = plant => { if (Visible) Planted(legs, plant); };
         }
+        // The story's other Reapers (the original's assassins) walk by the light gait made in code, without the cycle's hop.
+        else if (StoryGaits && !_gaitAsked && _rigView is { } reaper && ModelId.StartsWith("AGGRESSOR_", StringComparison.Ordinal)
+            && ModelId.Contains("_ASSASSIN", StringComparison.Ordinal))
+        {
+            _gaitAsked = true;
+            reaper.LightGait = true;
+        }
         var now = Stalker is { } look && look.Id == actor.Id;
         if (!now && _rigView is not null)
             _rigView.SlowestWalk = StoryGaits ? StorySlowest : Slowest;

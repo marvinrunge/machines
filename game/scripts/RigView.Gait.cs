@@ -31,6 +31,25 @@ public partial class RigView
         }
     }
 
+    /// <summary>
+    /// Whether the legs walk by the gait made in code, lighter and quicker (the story's Reapers): the same four beats with
+    /// three feet always down, so the original's walk with its hop is gone (user 2026-12-03: "diese laufanimation mit dem
+    /// sprung sieht einfach falsch aus"), but lower steps, little sag, and beats quick enough for a Reaper's run. Set once.
+    /// </summary>
+    public bool LightGait
+    {
+        get => _gait is { Light: true };
+        set
+        {
+            if (value == LightGait || HeavyGait && !value)
+                return;
+            _gait = value ? Gait.Of(this, light: true) : null;
+            if (_gait is null)
+                foreach (var node in Enumerable.Range(0, Math.Min(_rig.Nodes.Length, _nodes.Length)))
+                    _nodes[node].Transform = _rig.Nodes[node].Rest;
+        }
+    }
+
     /// <summary>A foot of the heavy gait came down: the part, and whether it is a front foot.</summary>
     public Action<RigPlant>? FootDown { get; set; }
 
@@ -39,11 +58,14 @@ public partial class RigView
         // The share of the cycle a foot is in the air (under a quarter: one foot up at a time, the next lifts only after it
         // landed); how high a foot goes slow and at the quickest beat (shares of the hip's height); how long the cycle may
         // take (seconds); the stride, as a share of the hip's height, and the longest; how far a foot may stand off its place.
-        private const float Swing = 0.22f, Lift = 0.38f, QuickLift = 0.2f;
-        private const float Slowest = 4.2f, Fastest = 0.8f, Stride = 1.3f, LongestStride = 1.6f, Stray = 0.9f;
+        private const float Swing = 0.22f, Stride = 1.3f;
+        private readonly float Lift = 0.38f, QuickLift = 0.2f, Slowest = 4.2f, Fastest = 0.8f, LongestStride = 1.6f, Stray = 0.9f;
 
         /// <summary>A landing sags the hips this far (shares of the hip's height) and rolls them this much to its side (degrees).</summary>
-        private const float Sag = 0.03f, SagRoll = 1.5f;
+        private readonly float Sag = 0.03f, SagRoll = 1.5f;
+
+        /// <summary>The light gait's (a Reaper's), not the Thresher's heavy one.</summary>
+        public bool Light { get; }
 
         private sealed class Leg
         {
@@ -68,8 +90,13 @@ public partial class RigView
         private Vector3 _velocity, _lean;
         private float _turn;
 
-        private Gait(RigView view, Leg[] legs, int hip, float height, Vector3 hinge)
+        private Gait(RigView view, Leg[] legs, int hip, float height, Vector3 hinge, bool light)
         {
+            if (light)
+            {
+                // Lower, quicker steps and hardly any weight: a cycle down to a third of a second, longer strides.
+                (Light, Lift, QuickLift, Slowest, Fastest, LongestStride, Stray, Sag, SagRoll) = (true, 0.22f, 0.12f, 2.4f, 0.32f, 2.4f, 1.3f, 0.01f, 0.5f);
+            }
             _view = view;
             _legs = legs;
             _hip = hip;
@@ -80,7 +107,7 @@ public partial class RigView
         private Rig Rig => _view._rig;
 
         /// <summary>The gait for a rig with four two-part legs under one hip moved by its walk cycle, or null.</summary>
-        public static Gait? Of(RigView view)
+        public static Gait? Of(RigView view, bool light = false)
         {
             var rig = view._rig;
             if (!rig.Animations.TryGetValue("walk", out var walk))
@@ -149,7 +176,7 @@ public partial class RigView
                 leg.Phase = (leg.Front, leg.Left) switch { (false, true) => 0, (true, true) => 0.25f, (false, false) => 0.5f, _ => 0.75f };
             }
             var height = Rest(hip).Origin.Y - legs.Average(l => l.Home.Y);
-            return height > 0.1f ? new Gait(view, [.. legs], hip, height, hinge) : null;
+            return height > 0.1f ? new Gait(view, [.. legs], hip, height, hinge, light) : null;
         }
 
         // The foot in the thigh's axes with the knee bent so far.
