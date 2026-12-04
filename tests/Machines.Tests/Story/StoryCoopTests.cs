@@ -27,7 +27,8 @@ public class StoryCoopTests
     private static readonly PlayerId Locator = P(0), Ike = P(4), Bob = P(5);
 
     // From the first checkpoint, where Ike and Bob are awake (the director keeps them asleep in their clamps before it).
-    private static readonly StoryOptions Named = new() { IkeName = "Rust", BobName = "Bolt", Checkpoint = 1 };
+    // Checkpoint 1 past the pass through the first corridor: the Grunts follow the Locator.
+    private static readonly StoryOptions Named = new() { IkeName = "Rust", BobName = "Bolt", Checkpoint = 1, Entry = Machines.Sim.Story.Prologue.PastThePass };
 
     /// <summary>The prologue with the Locator a person's and Ike and Bob as <paramref name="ike"/> and <paramref name="bob"/> say, the ship the computer's.</summary>
     private static GameWorld Prologue(PlayerKind ike = PlayerKind.Bot, PlayerKind bob = PlayerKind.Bot, int seed = 5) =>

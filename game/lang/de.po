@@ -6215,6 +6215,9 @@ msgstr "Er steht. Jetzt muss er weg von der Tür."
 msgid "The door is coupled to his guard post. It can only be hacked once he stands there."
 msgstr "Die Tür ist an seinen Wachposten gekoppelt. Erst wenn er dort steht, lässt sie sich hacken."
 
+msgid "He's coming in here. Lamp off. Don't move."
+msgstr "Er kommt hier rein. Licht aus. Nicht bewegen."
+
 msgid "A fuse. Back to the switch room."
 msgstr "Eine Sicherung. Zurück in den Schaltraum."
 

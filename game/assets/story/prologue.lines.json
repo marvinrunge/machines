@@ -1052,6 +1052,12 @@
    "en": "Count the jets, then run."
   },
   {
+   "id": "P_L7_HE_COMES",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "He's coming in here. Lamp off. Don't move."
+  },
+  {
    "id": "P_L7_NO_FUSE",
    "speaker": "l7",
    "channel": "thought",

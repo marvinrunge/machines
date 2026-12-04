@@ -14,8 +14,9 @@ namespace Machines.Tests.Story;
 /// runs it from checkpoint 1 twice and writes where the Thresher, the trio and the Locator's target went every half second,
 /// with where his head and beam point (GameWorld.GunHeading, what his eye looks along: GameWorld.InBeam), his hull's facing,
 /// whether his lamp burns, his suspicion and what he does: once with the Locator driving straight to each objective's waypoint as the
-/// HUD shows it (hacking and using where it asks, waiting in the hiding place before door H while its panel is locked or he
-/// stands by it), once with the trio standing still, so his rounds show undisturbed. Without the variable it does nothing.
+/// HUD shows it (hiding in the niche with its lamp off through his pass, hacking and using where it asks, waiting in the hiding
+/// place before door H while its panel is locked or he stands by it), once past the pass with the trio standing still, so his
+/// rounds show undisturbed. Without the variable it does nothing.
 /// </summary>
 public class ThresherTrace
 {
@@ -31,19 +32,22 @@ public class ThresherTrace
         json.Append("\"deck\":{\"width\":").Append(world.Deck!.Width).Append(",\"depth\":").Append(world.Deck.Depth).Append("},");
         json.Append("\"markers\":[");
         string[] places = ["hack_s", "hack_h", "wait_c", "guard_h", "valve_w", "valve_o"];
-        json.Append(string.Join(",", world.Deck.Markers.Where(m => m.Tags.Contains("patrol") || places.Contains(m.Name) || m.Name.StartsWith("spawn_"))
+        json.Append(string.Join(",", world.Deck.Markers.Where(m => m.Tags.Contains("patrol") || places.Contains(m.Name) || m.Name.StartsWith("spawn_") || m.Name.StartsWith("pass_") || m.Name.StartsWith("niche_"))
             .Select(m => $"{{\"name\":\"{m.Name}\",\"x\":{F(m.Position.X)},\"y\":{F(m.Position.Y)}}}")));
+        json.Append("],\"rooms\":[");
+        json.Append(string.Join(",", world.Deck.Zones.Where(z => z.Tags.Contains("room"))
+            .Select(z => $"{{\"name\":\"{z.Name}\",\"x0\":{F(z.Min.X)},\"y0\":{F(z.Min.Y)},\"x1\":{F(z.Max.X)},\"y1\":{F(z.Max.Y)}}}")));
         json.Append("],\"runs\":{");
         json.Append("\"direct\":").Append(Run(world, drive: true, minutes: 10)).Append(',');
-        json.Append("\"still\":").Append(Run(Start(data), drive: false, minutes: 8));
+        json.Append("\"still\":").Append(Run(Start(data, Prologue.PastThePass), drive: false, minutes: 8));
         json.Append("}}");
         File.WriteAllText(file, json.ToString());
     }
 
-    private static GameWorld Start(GameData data) =>
+    private static GameWorld Start(GameData data, string? entry = null) =>
         MatchSetup.Create(data, StoryOptions.ScenarioOf(StoryOptions.Prologue), StoryOptions.PlanetOf(StoryOptions.Prologue),
             new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = Controller.Ai }, 5,
-            new MatchOptions { Story = new StoryOptions { Chapter = StoryOptions.Prologue, Checkpoint = 1 }, FogOfWar = false });
+            new MatchOptions { Story = new StoryOptions { Chapter = StoryOptions.Prologue, Checkpoint = 1, Entry = entry }, FogOfWar = false });
 
     private static string F(float v) => v.ToString("0.0", CultureInfo.InvariantCulture);
 
@@ -84,9 +88,16 @@ public class ThresherTrace
                     && (run.Hacks.Locked.Contains(hack) || thresher0 is not null && Vector2.Distance(thresher0.Position, goal) < 16);
                 if (waiting && world.Deck!.Markers.FirstOrDefault(m => m.Name == "wait_c") is { } hide && hack == "hack_h")
                     goal = hide.Position;
-                var reach = hack is not null && !waiting ? GameWorld.HackReach - 0.5f : spot is not null ? 1.5f : 3;
+                // Told to hide in the niche (the pass): there, lamp off, standing still until he is gone.
+                var hiding = place == "niche_l7";
+                if (hiding && world.StoryLampOn(locator.Id))
+                    world.Issue(new StoryLampCommand(Race.Red, false));
+                var reach = hack is not null && !waiting ? GameWorld.HackReach - 0.5f : spot is not null ? 1.5f : hiding ? 2.5f : 3;
                 if (Vector2.Distance(locator.Position, goal) <= reach)
                 {
+                    // There: the drive let go of, standing still.
+                    if (path.Count > 0 || hiding)
+                        world.Issue(new DriveCommand(Race.Red, locator.Id, Driving: true, Forward: 0, Turn: 0));
                     if (hack is not null && !waiting)
                         HackStep(world, hack);
                     else if (spot is not null)

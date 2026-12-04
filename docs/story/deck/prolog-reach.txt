@@ -47,9 +47,9 @@ Note: with every door open the Reapers reach the decks through R8 (12 m doors); 
 and the barricades keep them in R9, R10, P1, P2 and R12.
 
 ## Sight (the Thresher: 40 m, cone of sweep + 15 degrees; doors as they start)
-PASS niche_l7 (90,84): nearest of his cells 36.5 m
-PASS niche_bob (97,84): nearest of his cells 29.5 m
-PASS niche_ike (94,81): nearest of his cells 32.5 m
+PASS niche_l7 (89,95): nearest of his cells 37.5 m
+PASS niche_bob (98,96): nearest of his cells 28.5 m
+PASS niche_ike (95,91): nearest of his cells 31.5 m
 PASS hide_e (219,88): nearest of his cells 33.8 m
 PASS wait_w (158,202): nearest of his cells 23.5 m (his beam reaches it only while he walks, from 144,164)
 PASS wait_c (207,199): nearest of his cells 20.7 m (his beam reaches it only while he walks, from 205,174)

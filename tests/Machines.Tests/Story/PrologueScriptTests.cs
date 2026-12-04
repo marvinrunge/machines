@@ -102,9 +102,8 @@ public class PrologueScriptTests
             Assert.Equal(left, run.Timers[StoryMarks.Countdown] - world.Time, 2);
         else
             Assert.DoesNotContain(StoryMarks.Countdown, run.Timers.Keys);
-        // The beats of the stretches before the checkpoint count as fired; none after.
-        // (A checkpoint 1 start has section 2's window played: it plays once a save.)
-        Assert.All(Prologue.Script.Where(b => !b.Repeat), b => Assert.Equal(b.Span < cp || cp == 1 && Prologue.Window.Contains(b.Name), director.Has(b.Name)));
+        // The beats of the stretches before the checkpoint count as fired; none after (a checkpoint 1 start plays the pass again).
+        Assert.All(Prologue.Script.Where(b => !b.Repeat), b => Assert.Equal(b.Span < cp, director.Has(b.Name)));
         Assert.Equal(checkpoint > 0, StoryMarks.Objective(run) is not null);
 
         // It plays on from there (at the start the Locator boots in its clamp, with no objective until its end).
@@ -237,44 +236,80 @@ public class PrologueScriptTests
         Assert.All(run.Seats, seat => Assert.NotNull(world.HeroOf(seat)));
     }
 
-    [Fact]
-    public void At_the_window_the_Thresher_comes_into_the_first_corridor_lights_the_niche_and_misses_the_trio_hidden_in_it()
+    /// <summary>Where the trio stands through the pass: in the niche, deep in the Leitstand, or at the corridor's west end.</summary>
+    private static readonly Dictionary<string, string[]> PassPlaces = new()
     {
-        var world = Chapter();
+        ["niche"] = ["niche_l7", "niche_ike", "niche_bob"],
+        ["leitstand"] = ["109,44", "108,50", "108,56"],
+        ["west end"] = ["12,77", "14,71", "18,77"],
+    };
+
+    [Theory]
+    [InlineData("niche", false, false, false)]
+    [InlineData("leitstand", false, false, false)]
+    [InlineData("niche", true, false, true)]
+    [InlineData("niche", false, true, true)]
+    [InlineData("west end", false, false, true)]
+    public void The_thresher_walks_the_first_corridor_and_only_a_still_dark_hero_in_a_shadow_is_missed(string hide, bool lamp, bool moving, bool found)
+    {
+        // From checkpoint 1 (the trio in the corridor below the niche), the pass plays: Bob calls the niche, C and D shut, he
+        // comes through D, lights the Leitstand and the niche, walks to the corridor's west end, looks back and lights the niche again.
+        var world = Chapter(1);
         var run = world.Story!;
-        var rider = new Rider(world);
-        rider.Step();
-        world.Issue(new StoryUseCommand(Race.Red, StoryMarks.SkipBoot));
-        rider.Step();
-        foreach (var target in new[] { "clamp_l7", "terminal_ike", "terminal_bob" })
-            rider.Hack(target);
-        // The trio in the niche, still, lamps off.
-        var places = new[] { "niche_l7", "niche_ike", "niche_bob" };
-        var inCorridor = false;
-        for (var i = 0; i < 120 * GameWorld.TicksPerSecond && !run.Director.Has("window_off"); i++)
+        var places = PassPlaces[hide].Select(p => StoryMarks.Locate(world.Deck, p)!.Value).ToArray();
+        var (suspicion, west) = (0f, float.MaxValue);
+        for (var i = 0; i < 300 * GameWorld.TicksPerSecond && !run.Director.Has("window_off") && suspicion < 1; i++)
         {
             for (var seat = 0; seat < run.Seats.Count; seat++)
             {
-                if (world.HeroOf(run.Seats[seat]) is { } hero)
-                {
-                    hero.Position = world.Deck!.Marker(places[seat]).Position;
-                    hero.Path.Clear();
-                    world.Issue(new StoryLampCommand(Race.Red, false) { Issuer = run.Seats[seat] });
-                }
+                if (world.HeroOf(run.Seats[seat]) is not { } hero)
+                    continue;
+                // Moving: the Locator paces up and down at a walk.
+                var sway = moving && seat == 0 ? new Vector2(0, 2 * MathF.Sin(world.Time * 0.8f)) : Vector2.Zero;
+                hero.Position = places[seat] + sway;
+                hero.Path.Clear();
+                if (world.StoryLampOn(hero.Id) != (lamp && seat == 0))
+                    world.Issue(new StoryLampCommand(Race.Red, lamp && seat == 0) { Issuer = run.Seats[seat] });
             }
             world.Step();
-            if (run.Director.Of(world, Prologue.ThresherRole).FirstOrDefault() is { } thresher && thresher.Position.X < 116 && thresher.Position.Y is > 68 and < 80)
-                inCorridor = true;
+            suspicion = MathF.Max(suspicion, run.Sight.Seekers.Values.Where(e => e.Searchlight).Select(e => e.Suspicion).DefaultIfEmpty().Max());
+            if (run.Director.Of(world, Prologue.ThresherRole).FirstOrDefault() is { } thresher && thresher.Position.Y is > 68 and < 80)
+                west = MathF.Min(west, thresher.Position.X);
         }
-        Assert.True(run.Director.Has("window"), "the window never came");
-        Assert.True(inCorridor, "he never came into the first corridor");
-        Assert.True(run.Director.Has("window_off"));
+        Assert.True(run.Director.Has("first_look"), "he never came");
+        Assert.True(world.DoorClosed('C'), "C stayed open behind the trio");
+        if (found)
+        {
+            Assert.True(suspicion >= 1, $"he missed the trio ({hide}, lamp {lamp}, moving {moving}): suspicion {suspicion:0.00}");
+            return;
+        }
+        Assert.True(run.Director.Has("window_off"), "the pass never ended");
+        Assert.True(suspicion < 1, $"he found the trio ({hide}): suspicion {suspicion:0.00}");
+        Assert.True(west < 50, $"he turned at x {west:0} before the corridor's west end");
         Assert.False(run.Over);
-        Assert.All(run.Sight.Seekers.Values.Where(e => e.Searchlight), e => Assert.True(e.Suspicion < 1, $"suspicion {e.Suspicion}"));
-        // Back out through D on his round, his own size again.
-        for (var i = 0; i < 60 * GameWorld.TicksPerSecond && !run.Director.Has("out_of_corridor"); i++)
+        // Back out through D on his round, his own size again; D shut behind him, then open to the trio again.
+        for (var i = 0; i < 60 * GameWorld.TicksPerSecond && !run.Director.Has("d_again"); i++)
             world.Step();
         Assert.Null(Assert.Single(run.Director.Of(world, Prologue.ThresherRole)).NavSize);
+        Assert.Contains('D', run.Director.AutoDoors);
+    }
+
+    [Fact]
+    public void Door_d_stays_shut_to_the_trio_until_the_thresher_has_passed()
+    {
+        var world = Chapter(1);
+        var run = world.Story!;
+        var locator = world.HeroOf(run.Locator)!;
+        // At D the whole time: it does not open to the Locator, only for him (and then he is in the corridor with it).
+        for (var i = 0; i < 20 * GameWorld.TicksPerSecond; i++)
+        {
+            locator.Position = new Vector2(112, 76);
+            locator.Path.Clear();
+            world.Step();
+        }
+        Assert.True(run.Director.Has("niche"));
+        Assert.False(run.Director.Has("first_look"));
+        Assert.True(world.DoorClosed('D'));
     }
 
     [Fact]
