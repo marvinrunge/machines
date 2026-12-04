@@ -7,9 +7,10 @@ them in the remake look (ClassicAssets). Silhouettes, rigs, animations, sprites 
 Each rig node becomes one object in its rest pose, all of them at once, so the occlusion sees the whole machine.
 Per node:
 - Triangles are turned to face the way the original's vertex normals point, then welded.
-- Edges where the original shaded flat (its normals differ across the edge) and that fold by more than
+- Edges where the original shaded flat (its normals differ across the edge) and that fold outwards by more than
   SHARP_ANGLE get a small bevel; its normals are hardened, so the faces stay flat and the bevel catches the light.
-  Edges the original shaded smoothly stay smooth.
+  The bevel is narrower where the faces beside it are (BEVEL_ROOM), so thin strips keep their shape. Edges that fold
+  inwards (into grooves and sunken panels) stay sharp, and edges the original shaded smoothly stay smooth.
 - Ambient occlusion goes into the vertices (`ao`, one value per vertex, 1 is open), measured with rays from just
   above each corner (see occlusion).
 The eye box (the rig's faceplate) is left as the original's, flat antennas and all, and so are other antennas.
@@ -34,6 +35,15 @@ SHARP_ANGLE = math.radians(28)
 BEVEL_SHARE = 0.012
 BEVEL_MIN, BEVEL_MAX = 0.015, 0.25
 BEVEL_SEGMENTS = 2
+# No part's bevel is wider than this share of the part's own size (its node's bounding box diagonal): a weapon of two
+# metres on a Knight of eleven took the Knight's 13 cm and came out soft as a pillow.
+BEVEL_PART_SHARE = 0.02
+# A bevel takes at most this share of the flat face on either side of its edge, measured across the face from the
+# edge: the thin chamfered strips of the Knights' plasma cannons (15 cm against a bevel of 13 cm) were rounded away
+# into soft grooves (user 2026-12-04: "die Ecken … bei den Laser Knights sehen ein bisschen blöd aus").
+BEVEL_ROOM = 0.3
+# Faces meeting at less than this are one flat face for the room above.
+FLAT_ANGLE = math.radians(1)
 # Tyres: plain turned bodies of TYRE_SEGMENTS sides whose tread is a texture (tools/blender/tyre_texture.py), its tile
 # TREAD_LUGS times round; the rubber's colour and roughness (the maps bring their own, these stay for the look's rest).
 TYRE_SEGMENTS = 32
@@ -274,6 +284,7 @@ def build_node(name, parts, world):
     uv = bm.loops.layers.uv.new("uv")
     smooth_normal = bm.loops.layers.float_vector.new("orig_normal")
     weight = bm.edges.layers.float.new("bevel_weight_edge")
+    room = bm.edges.layers.float.new("bevel_room")
     # Two-sided plates (wheels, fins) are two triangles back to back, often with a different look on each side
     # (a wheel's hub outside, black inside). Welding would drop the second one, so the second side goes to an
     # object of its own; its occlusion is measured from its own side.
@@ -342,12 +353,16 @@ def build_node(name, parts, world):
         if flat:
             edge.smooth = False
             # Tread blocks keep hard edges: bevelling hundreds of them would multiply the tyre many times over.
-            if not any(v in tips for v in edge.verts) and not any(f.material_index in unbevelled for f in edge.link_faces):
+            # Inner edges keep them too: rounded, a groove or a sunken panel turns into a soft channel.
+            if (edge.is_convex and not any(v in tips for v in edge.verts)
+                    and not any(f.material_index in unbevelled for f in edge.link_faces)):
                 sharp.append(edge)
     for face in bm.faces:
         face.smooth = True
+    regions = flat_regions(bm)
     for edge in sharp:
         edge[weight] = 1.0
+        edge[room] = min(depth(edge, face, regions[face]) for face in edge.link_faces)
 
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
@@ -358,7 +373,44 @@ def build_node(name, parts, world):
     return ob, twin_ob, len(sharp)
 
 
+def flat_regions(bm):
+    """Each face's flat face: the points of the faces that lie in one plane with it and touch it across an edge."""
+    region_of = {}
+    for start in bm.faces:
+        if start in region_of:
+            continue
+        faces, todo = {start}, [start]
+        while todo:
+            face = todo.pop()
+            for edge in face.edges:
+                for other in edge.link_faces:
+                    if other not in faces and other.normal.angle(start.normal, math.pi) < FLAT_ANGLE:
+                        faces.add(other)
+                        todo.append(other)
+        points = [v.co.copy() for v in {v for f in faces for v in f.verts}]
+        for face in faces:
+            region_of[face] = points
+    return region_of
+
+
+def depth(edge, face, points):
+    """How far the flat face reaches from the edge, across it: the room a bevel of the edge has on that side."""
+    a, b = (v.co for v in edge.verts)
+    across = face.normal.cross(b - a).normalized()
+    if across.dot(face.calc_center_median() - a) < 0:
+        across = -across
+    return max((p - a).dot(across) for p in points)
+
+
 def bevel(ob, width):
+    # Each edge's bevel is as wide as the faces beside it allow (the modifier takes the weight as a share of its width).
+    if "bevel_room" in ob.data.attributes:
+        rooms = ob.data.attributes["bevel_room"].data
+        weights = ob.data.attributes["bevel_weight_edge"].data
+        for w, r in zip(weights, rooms):
+            if w.value > 0:
+                w.value = max(0.05, min(1.0, r.value * BEVEL_ROOM / width))
+        ob.data.attributes.remove(ob.data.attributes["bevel_room"])
     mod = ob.modifiers.new("bevel", "BEVEL")
     mod.width = width
     mod.segments = BEVEL_SEGMENTS
@@ -541,7 +593,7 @@ def upgrade(source, target):
 
     bottoms = {ob: bottom(ob) for ob in present}
     for ob in present:
-        bevel(ob, width)
+        bevel(ob, min(width, max(BEVEL_MIN, BEVEL_PART_SHARE * Vector(ob.dimensions).length)))
     lifted, lifted_part = max((bottom(ob) - z, ob.name) for ob, z in bottoms.items())
     occlusion(present + list(twins.values()), size * AO_SHARE, size * AO_LIFT_SHARE)
 

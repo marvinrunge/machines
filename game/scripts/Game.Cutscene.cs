@@ -100,7 +100,7 @@ public partial class Game
     {
         var id = name == "pod" ? "POD_1_T_ION_ORBITAL_CANNON" : name;
         var race = Look(Player);
-        if (name == "pod" && (_podAssets ??= new ClassicAssets(Paths.Root, ModelLook.Hd)).RigFor(id, race) is { } pod)
+        if (name == "pod" && (_podAssets ??= new ClassicAssets(Paths.Root, ModelLook.Hd) { MeshyRemakes = true }).RigFor(id, race) is { } pod)
             return RigView.Create(pod);
         if (_assets.RigFor(id, race) is { } rig)
             return RigView.Create(rig);

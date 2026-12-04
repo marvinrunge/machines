@@ -395,7 +395,7 @@ alone has (`WiredCatalogue.StoryChassis`: `FindChassis` finds it, no list of Wir
 with `HitPointShare` 1.5 and `SpeedShare` 0.75 (two knobs of `WiredChassis` that are 1 for every other chassis), and the Machines demo's two-eyed Grunt on tracks as
 model (`AGGRESSOR_1_GRUNT_PROTO`, tools/blender/recipes/grunt_proto.py; the Grunt 1 where it has not been built).
 The relics on the plain are scenario artefacts (`wrackoede.py`'s `graveyard_field`): `pod_drop@old`, a story prop that
-`Props.Lean` tilts as every `@old` prop, and `relic@<kind>` (grunt, grunt_quad, grunt_wheels, walker, dozer, behemoth,
+`Props.Lean` tilts as every `@old` prop, and `relic@<kind>` (grunt, grunt_quad, walker, dozer, behemoth,
 locator), old machines that the view shows by their models, unarmed (`Game.Relic`, `OldMachine`): the demo's prototypes
 (the old Grunt, the four-eyed ones on tracks and on wheels, the tall walker knelt down at 0.6 of its size; see
 tools/blender/README.md) and the original's Dozer, Behemoth and Locator; both are weathered (`Weathered`: faded, no glow,

@@ -621,7 +621,7 @@ def debris_field(h, seed=11):
 # the pale plain. Story props at a size of their own: name@old is a story prop (pod_drop, as big as the trio's pod) that the view leans as
 # it lies (game/scripts/Props.cs, Lean); relic@<kind> is an old machine, which act 1's view shows by its model
 # (game/scripts/Game.StoryAct1.Day.cs, OldMachine): the demo's prototypes (the two-eyed and the four-eyed Grunt on tracks,
-# the four-eyed one on wheels, the tall walker knelt down; tools/blender/recipes/grunt_proto.py and walker_proto.py) and
+# the tall walker knelt down; tools/blender/recipes/grunt_proto.py and walker_proto.py) and
 # the original's Dozer, Behemoth and Locator. Their footprint (across, deep) and height in metres, how deep they are sunk,
 # and how many. Each kind is placed in turn from the same draws, so the prototypes split what were 6 old Grunts and 3
 # Grunt 2s at the same spots: the walker's footprint is the Grunt 2's it took over, though it kneels wider.
@@ -629,7 +629,8 @@ RELICS = [
     ("pod_drop@old", 22, 22, 34, 10.0, 6),
     ("relic@grunt", 3.2, 3.2, 2.6, 0.7, 4),
     ("relic@grunt_quad", 3.2, 3.2, 2.6, 0.7, 2),
-    ("relic@grunt_wheels", 3.6, 3.6, 3.0, 0.9, 2),
+    # Where the four-eyed one on wheels lay (dropped, user 2026-12-04), two more four-eyed ones on tracks, from the same draws.
+    ("relic@grunt_quad", 3.6, 3.6, 3.0, 0.9, 2),
     ("relic@walker", 3.6, 3.6, 3.0, 0.9, 1),
     ("relic@dozer", 6, 4.5, 3.5, 1.0, 2),
     ("relic@behemoth", 10, 8, 6, 1.8, 1),

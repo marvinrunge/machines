@@ -25,6 +25,8 @@ classic/*
 # ...except the remade HD machines (classic/built, tools/tripo-hd) and the HD textures they use, kept in Git LFS
 # (.gitattributes); a texture folder a new built model uses is added to this list. The .dds caches stay local.
 !classic/built/
+# Remade models put aside, not used by the game (the HD Gorilla, user 2026-12-04: "vorerst nicht").
+!classic/shelved/
 !classic/meshy/
 classic/meshy/*
 !classic/meshy/textures/

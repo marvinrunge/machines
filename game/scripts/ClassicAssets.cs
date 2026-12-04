@@ -233,15 +233,17 @@ public sealed partial class ClassicAssets
         var colour = race.ToString().ToLowerInvariant();
         if ((Wired(colour, id) ?? FindModel(Path.Combine(_modelFolder, colour), id)) is not { } path)
             return null;
-        // The HD look shows the machines rebuilt in Blender from the overhauled parts where they have been built
-        // (renders/hd-plan/probe/tools/export_game.py writes classic/built; tools/blender/HD-MODELS.md keeps the list),
-        // otherwise the Meshy remakes fitted into the original rigs (tools/blender/meshy_rig.py) where they have been made.
-        // A story shows them in every look (the prologue's Grunts, tools/tripo-hd; user 2026-11-29).
+        // The HD look shows the machines rebuilt by hand where they have been (classic/built: Grunt 1 and 2 with the bolter
+        // and the electric charge, the Locator; renders/hd-plan/probe/tools/export_game.py, tools/tripo-hd), and the
+        // overhauled ones everywhere else (user 2026-12-04: "alle HD-Modelle erstmal auf das Overhaul-Modell setzen, außer
+        // die, wo ich in naher Vergangenheit Anpassungen gemacht habe"). A story shows the built ones in every look (the
+        // prologue's Grunts; user 2026-11-29). The story's old Grunts are Wired's own models (classic/wired).
         var built = Path.Combine(_modelFolder, "..", "built", "models", colour, Path.GetFileName(path));
-        if ((MeshySet || StoryBuilt) && File.Exists(built))
+        if ((Models == ModelLook.Hd || MeshySet || StoryBuilt) && File.Exists(built))
             return built;
+        // The Meshy remakes fitted into the original rigs (tools/blender/meshy_rig.py) only where asked for.
         var meshy = Path.Combine(_modelFolder, "..", "meshy", "models", colour, Path.GetFileName(path));
-        if ((MeshySet || StoryGrunt(id)) && File.Exists(meshy))
+        if (MeshySet && File.Exists(meshy))
             return meshy;
         // The remake look uses the upgraded model (rounded edges, baked occlusion; tools/blender/upgrade_classic.py)
         // where it has been made.
@@ -255,17 +257,14 @@ public sealed partial class ClassicAssets
     private ModelLook Models => _models ?? GraphicsSettings.Models;
 
     /// <summary>
-    /// In a story the Grunts (Ike, Bob, the foes and the chassis lying about) that have no build in classic/built
-    /// (<see cref="StoryBuilt"/>, which comes first: Grunt 1 and 2 with the bolter and the electric charge) are the Meshy
-    /// remakes, in the remake's looks whichever is chosen, as the story's pod is (user 2026-11-30: "verwende die grunt hd
-    /// modelle"); the Original look keeps the original's there.
+    /// The Meshy remakes (classic/meshy) in place of the overhauled models: for these assets alone (<see cref="MeshyRemakes"/>,
+    /// the story's pod) or with MACHINES_MODEL_SET=meshy, to compare. Since 2026-12-04 no look shows them by itself.
     /// </summary>
-    private bool StoryGrunt(string id) =>
-        StoryHd && GraphicsSettings.Story && Models != ModelLook.Original && id.Contains("_GRUNT_", StringComparison.Ordinal);
+    private bool MeshySet => Models != ModelLook.Original
+        && (MeshyRemakes || System.Environment.GetEnvironmentVariable("MACHINES_MODEL_SET") == "meshy");
 
-    /// <summary>The HD models, or MACHINES_MODEL_SET=meshy with the overhauled ones (to compare from the command line).</summary>
-    private bool MeshySet => Models == ModelLook.Hd
-        || (Models != ModelLook.Original && System.Environment.GetEnvironmentVariable("MACHINES_MODEL_SET") == "meshy");
+    /// <summary>Whether these assets show the Meshy remakes where they have been made (see <see cref="MeshySet"/>).</summary>
+    public bool MeshyRemakes { get; init; }
 
     /// <summary>
     /// Whether the machines rebuilt in Blender or from Tripo (classic/built) show whatever look is chosen: in a story, as
@@ -274,7 +273,7 @@ public sealed partial class ClassicAssets
     /// </summary>
     private bool StoryBuilt => StoryHd && _models is null && GraphicsSettings.Story;
 
-    /// <summary>MACHINES_STORY_HD=0 leaves the story's HD machines out (<see cref="StoryBuilt"/>, <see cref="StoryGrunt"/>), to compare.</summary>
+    /// <summary>MACHINES_STORY_HD=0 leaves the story's HD machines out (<see cref="StoryBuilt"/>), to compare.</summary>
     private static bool StoryHd => System.Environment.GetEnvironmentVariable("MACHINES_STORY_HD") != "0";
 
     /// <summary>

@@ -5,8 +5,14 @@ The HD look takes each model from the first of these that has it (`ClassicAssets
 1. `classic/built/models/<colour>/`: rebuilt in Blender from the overhauled parts (harness, style and blueprints in
    `renders/hd-plan/probe`: `STYLE.md`, `tools/mach.py`, `bake.py`, `assemble.py`, `export_game.py`), or from Tripo
    (the prologue's Grunts, `tools/tripo-hd`). A story shows these in every look the player picks.
-2. `classic/meshy/models/<colour>/`: the Meshy remakes fitted into the original rigs (`tools/blender/meshy_rig.py`).
-3. The overhauled model, then the original.
+2. The overhauled model, then the original.
+
+Since 2026-12-04 the HD look leaves the Meshy remakes (`classic/meshy/models/<colour>/`, fitted into the original rigs by
+`tools/blender/meshy_rig.py`) out and shows the overhauled models in their place (user: "alle HD-Modelle erstmal auf das
+Overhaul-Modell setzen, außer die, wo ich in naher Vergangenheit Anpassungen gemacht habe"): only Grunt 1 and 2, the Locator
+and the story's old Grunts (Wired's own, `classic/wired`) stay HD. `MACHINES_MODEL_SET=meshy` still shows the remakes, to
+compare; the story's pod in its cutscenes is the player's Meshy pod (`Game.Cutscene.cs`). The built Gorilla is put aside
+in `classic/shelved/built/models/<colour>/`, unused ("das HD-Modell vom Gorilla brauchen wir vorerst nicht").
 
 The model page (main menu, Models) says which one the HD look shows. Both folders are local only, like the rest of
 `classic/`. `ls classic/built/models/red` lists what is built; tick a line here when a machine lands there.
@@ -18,7 +24,7 @@ done when every file on it is built.
 
 | Done | Model | Original files | Weapons | Notes |
 |---|---|---|---|---|
-| [x] | Gorilla 5 | `AGGRESSOR_5_NINJA_…` | multi-launcher 7 ×2, punch | built 2026-11-07; reviewed 2026-11-09 twice (subtle joints, ribbed spine, dirtier, plain blue) and 2026-11-12 an HD eye box of its own (eyebox.py: lenses, visor, antennas as solid blades, own maps) instead of painted lenses; 6,809 triangles (the eye box 942); open choices in `STYLE.md` (elbow as the original's, hands, wrist, pods silver) |
+| [ ] | Gorilla 5 | `AGGRESSOR_5_NINJA_…` | multi-launcher 7 ×2, punch | shelved 2026-12-04 (`classic/shelved`, not used); built 2026-11-07; reviewed 2026-11-09 twice (subtle joints, ribbed spine, dirtier, plain blue) and 2026-11-12 an HD eye box of its own (eyebox.py: lenses, visor, antennas as solid blades, own maps) instead of painted lenses; 6,809 triangles (the eye box 942); open choices in `STYLE.md` (elbow as the original's, hands, wrist, pods silver) |
 | [x] | Grunt 1 | `AGGRESSOR_1_GRUNT_…` (2) | bolter, electric charge | Tripo 2026-11-27/29 (`tools/tripo-hd`): hull and bolter made by Tripo from Gemini sheets, fitted by meshy_rig.py, widened and centred, emblem as a decal; the electric charge is Grunt 2's new Tripo weapon (fit_weapon.py) |
 | [ ] | Grunt 2 | `AGGRESSOR_2_GRUNT_…` (3) | bolter, electric charge, flame thrower 2 | bolter and electric charge built 2026-11-29 (`tools/tripo-hd`): the overhauled hull and skirts repainted by Tripo, HD belts on the old rounded outline, Grunt 1's eye box and bolter, a new electric charge (Gemini sheet, Tripo shape); flame thrower 2 left |
 | [ ] | Grunt 3 | `AGGRESSOR_3_GRUNT_…` | heavy bolter 1 ×2 | |

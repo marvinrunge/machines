@@ -493,7 +493,6 @@ Ecken, eigene Texturen), für alle vier Rassen:
   Wracks zum Ausschlachten auf dem Friedhof sind er, tot und verwittert.
 - **Der Vieräugige auf Ketten**: flacher, eine Reihe aus vier Augen in einem dunklen Band, zwei dünne Finnen hinten, eine
   kleine Kanone rechts. Liegt als Relikt auf dem Friedhof.
-- **Der Vieräugige auf Rädern**: derselbe hoch auf vier großen Reifen mit Kotflügeln, die Finnen höher. Relikt.
 - **Der lange Läufer**: schlank und groß, auf dem Rig des Gorilla (er läuft, dreht und schlägt mit dessen Bewegungen),
   ein kleiner Kopf mit zwei Lampen, lange Arme, auf der rechten Schulter ein Kasten mit sechs weißen Raketenköpfen (seine
   Waffe am rechten Halter). Auf dem Friedhof kniet er als großes Relikt vornübergesunken im Sand, auf 0,6 seiner Größe
@@ -504,7 +503,7 @@ Ecken, eigene Texturen), für alle vier Rassen:
 Rümpfe aus Meshy (vom Spieler gemacht) mit den Ketten des HD-Grunt-3 in kleiner daneben und den Augenkästen des
 Originals (die zwei Augen des Overseers, die vier des Knights); Waffe, Ketten und Augen hat der Spieler in Blender selbst
 gesetzt, und auch der Vieräugige fährt nun mit laufenden Ketten (`tools/blender/recipes/grunt_proto_meshy.py`). Alle
-Maschinen tragen wieder die Augenkästen des Originals statt der Meshy-Kästen (`tools/blender/faceplate_originals.py`). Der Vieräugige auf Rädern und der Läufer bleiben aus Grundkörpern.
+Maschinen tragen wieder die Augenkästen des Originals statt der Meshy-Kästen (`tools/blender/faceplate_originals.py`). Der Läufer bleibt aus Grundkörpern; den Vieräugigen auf Rädern gibt es nicht mehr (2026-12-04), wo er lag, liegen zwei weitere Vieräugige auf Ketten.
 
 Relikte und Wracks sind verwittert: der Lack verblasst, Staub darauf, kein Licht mehr in den Augen. Am Chassis eines Grunts
 lebt der alte Grunt: die Augen leuchten, der Lack ist alt, aber nicht vom Sand gebleicht. Die Rezepte sind
@@ -517,7 +516,7 @@ alles Erzeugte in `classic/` und nicht im Repository.
 |---|---|---|---|
 | **Ausschlachten** | Den toten alten Grunts ihre Kerne ausbauen, am alten Rechner die Baupläne der ersten Generation herunterladen. | Friedhof, Canyon | Die Kerne für die Werkstatt, Baupläne für später |
 | **Wiederherstellen** | Einen alten Grunt mit Kern, BMU und einem Hack wieder in Gang setzen. Er folgt als Rekrut im Trupp. | Werkstatt im Tagebau | Der erste Trupp, für den Sturm aufs Heckfeld (Akt 1) |
-| **Wiederbesiedeln** | Die Prototypen, die nicht kämpfen (der Vieräugige auf Rädern), werden mit dem Dozer die ersten Arbeiter am Stützpunkt. | Pod, Friedhof | Akt 2: Der Stützpunkt wächst, aus dem Friedhof wird wieder eine Kolonie |
+| **Wiederbesiedeln** | Die Prototypen, die nicht kämpfen, werden mit dem Dozer die ersten Arbeiter am Stützpunkt. | Pod, Friedhof | Akt 2: Der Stützpunkt wächst, aus dem Friedhof wird wieder eine Kolonie |
 
 Offen: welche weiteren Prototypen (Vorschlag: einer als Boss in der Grabkammer im Canyon), ob die Vieräugigen Chassis
 werden (der alte Grunt ist schon eins, der Läufer wird eins) und ob ein Prototyp in Wired auftaucht.

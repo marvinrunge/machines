@@ -1,5 +1,6 @@
 """The old Grunts of the Machines demo (1998), built from primitives for act 1's graveyard (docs/STORY.md, "Die
-Prototypen"). Three of them, after the demo's pictures:
+Prototypen"). Two of them, after the demo's pictures (the third, the four-eyed one on wheels, was dropped: user
+2026-12-04, "den mit diesen komischen Rädern kannst du verwerfen"):
 
 - "two": the old Grunt the trio can wear (chassis grunt_proto): tracks with heavy grey plates, a red body narrowing
   upward, a sloped front plate with a round emblem and a small square decal, a head widening upward with three red
@@ -8,13 +9,13 @@ Prototypen"). Three of them, after the demo's pictures:
   l_trx/l_trs): the treads scroll as the machine drives and turns, the gun on r_gun stands as the Grunt 1's does
   (HeroDonors.AtHome), and first person looks out of the eye box. AGGRESSOR_1_GRUNT_PROTO.
 - "quad": the low tracked one with a row of four eyes and two thin fins at its back. AGGRESSOR_1_GRUNT_PROTO_QUAD.
-- "wheels": the same on four big tyres, its fins taller. AGGRESSOR_1_GRUNT_PROTO_WHEELS.
-The last two are relics: a single rigid part, lying dead in the graveyard.
+It lies dead in the graveyard as a relic. Both now wear the player's Meshy hulls (recipes/grunt_proto_meshy.py), which
+starts from the models built here.
 
-    blender -b --factory-startup -P tools/blender/recipes/grunt_proto.py -- <classic folder> [two quad wheels] [--preview <folder>]
+    blender -b --factory-startup -P tools/blender/recipes/grunt_proto.py -- <classic folder> [two quad] [--preview <folder>]
 
 Writes classic/wired/models/<race>/<id>.json and the maps under classic/meshy/textures/grunt-proto*/ (all git-ignored);
-then tools/race-recolour.ps1 -Only grunt-proto,grunt-proto-quad,grunt-proto-wheels paints the other races' albedos.
+then tools/race-recolour.ps1 -Only grunt-proto,grunt-proto-quad paints the other races' albedos.
 """
 import math
 import os
@@ -26,8 +27,8 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import proto_kit as K  # noqa: E402
 
-IDS = {"two": "AGGRESSOR_1_GRUNT_PROTO", "quad": "AGGRESSOR_1_GRUNT_PROTO_QUAD", "wheels": "AGGRESSOR_1_GRUNT_PROTO_WHEELS"}
-FOLDERS = {"two": "grunt-proto", "quad": "grunt-proto-quad", "wheels": "grunt-proto-wheels"}
+IDS = {"two": "AGGRESSOR_1_GRUNT_PROTO", "quad": "AGGRESSOR_1_GRUNT_PROTO_QUAD"}
+FOLDERS = {"two": "grunt-proto", "quad": "grunt-proto-quad"}
 TREAD = "grunt-proto-tread"
 
 # The tracks: each side's centre across the machine, the tread's width and thickness, a plate's length, and the
@@ -182,49 +183,11 @@ def quad(parts):
     parts["hip"].extend(parts.pop(("trs", 1)) + parts.pop(("trs", -1)) + parts.pop(("trx", 1)) + parts.pop(("trx", -1)))
 
 
-def tyre(hull, x, y, z, r=0.56, width=0.48):
-    side = 1 if y > 0 else -1
-    hull.append(K.bevelled(K.place(K.along_y(K.cylinder("tyre", r, width, "rubber", 36)), (x, y, z)), 0.06, 3))
-    for k in range(16):
-        a = k * 2 * math.pi / 16
-        lug = K.box("lug", (-0.07, -width / 2 - 0.01, -0.04), (0.07, width / 2 + 0.01, 0.04), "rubber")
-        K.place(lug, (0, 0, 0), [("Y", 30 if k % 2 else -30)])
-        hull.append(K.place(lug, (x + math.cos(a) * r, y, z + math.sin(a) * r), [("Y", -math.degrees(a) + 90)]))
-    hull.append(K.place(K.along_y(K.cylinder("rim", r * 0.5, width + 0.02, "metal", 24)), (x, y, z)))
-    hull.append(K.place(K.along_y(K.cylinder("hubcap", r * 0.22, width + 0.08, "dark", 16)), (x, y, z)))
-    for k in range(6):
-        a = k * math.pi / 3
-        nut = K.along_y(K.cylinder("nut", 0.03, width + 0.1, "steel", 8))
-        hull.append(K.place(nut, (x + math.cos(a) * r * 0.33, y, z + math.sin(a) * r * 0.33)))
-    return side
-
-
-def wheels(parts):
-    """The four-eyed one on four big tyres."""
-    hull = parts.setdefault("hip", [])
-    hull.append(K.bevelled(K.body("body", [(0.5, 0.92, -0.95, 0.58), (0.78, 1.04, -0.98, 0.6), (1.2, 0.98, -0.92, 0.58),
-                                           (1.42, 0.66, -0.82, 0.5)], "paint", chamfer=0.1), 0.03))
-    four_eyes(parts, 0.92, 1.0, half=0.46, r=0.095)
-    angle, normal = slope_turn((0.98, 1.2), (0.66, 1.42))
-    for r, d, look in ((0.1, 0.04, "paint_dark"), (0.065, 0.06, "decal")):
-        hull.append(K.place(K.cylinder("emblem", r, d, look, 24), (0.83, 0.0, 1.31), [("Y", angle)]))
-    hull.append(K.bevelled(K.body("deck", [(1.4, 0.4, -0.72, 0.4), (1.52, 0.3, -0.66, 0.34)], "paint_dark"), 0.02))
-    for x in (0.86, -0.86):
-        hull.append(K.bevelled(K.box("axle", (x - 0.12, -0.75, 0.48), (x + 0.12, 0.75, 0.62), "metal"), 0.02))
-        for side in (1, -1):
-            # The tyres stand bare beside the body, as the demo's.
-            tyre(hull, x, side * 0.98, 0.56)
-    for side in (1, -1):
-        thin_fin(hull, -0.6, side * 0.4, 1.4, 1.15, -side * 20, sweep=side * 8)
-        thin_fin(hull, 0.3, side * 0.45, 1.38, 0.42, -side * 26)
-    side_gun(hull, -0.7, 1.25)
-
-
 def build(which):
     K.clear()
     K.make_materials()
     parts = {}
-    per = {"two": two, "quad": quad, "wheels": wheels}[which](parts)
+    per = {"two": two, "quad": quad}[which](parts)
     return parts, per
 
 
@@ -315,7 +278,7 @@ def main():
         preview, K.SHEET = argv[i + 1], True
         del argv[i:i + 2]
     classic = os.path.abspath(argv[0]) if argv else os.path.join(os.path.dirname(__file__), "..", "..", "..", "classic")
-    which = argv[1:] or ["two", "quad", "wheels"]
+    which = argv[1:] or ["two", "quad"]
     for w in which:
         parts, per = build(w)
         shots = export(w, parts, per, classic, preview)

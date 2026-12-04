@@ -21,7 +21,7 @@ public partial class Game
     // ---- the graveyard --------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// An old machine lying dead where the map sets <c>relic@&lt;kind&gt;</c> (grunt, grunt_quad, grunt_wheels, walker,
+    /// An old machine lying dead where the map sets <c>relic@&lt;kind&gt;</c> (grunt, grunt_quad, walker,
     /// dozer, behemoth, locator; see <see cref="OldMachine"/>): its model, unarmed, sunk as deep as the scenario has it,
     /// leaning and dusted. Null for any other artefact.
     /// </summary>
@@ -39,7 +39,7 @@ public partial class Game
     /// <summary>
     /// An old machine's model, dead and weathered. The demo's prototypes (tools/blender/recipes/grunt_proto.py and
     /// walker_proto.py, in classic/wired): the old Grunt with two eyes on tracks (grunt, the chassis the trio strip, without
-    /// its gun), the four-eyed one on tracks (grunt_quad) and on wheels (grunt_wheels), the tall walker knelt down and
+    /// its gun), the four-eyed one on tracks (grunt_quad), the tall walker knelt down and
     /// slumped (walker, at <see cref="WalkerRelicScale"/>); and the original's Grunt 2, Dozer, Behemoth and Geo Locator.
     /// </summary>
     private Node3D? OldMachine(string kind)
@@ -49,7 +49,6 @@ public partial class Game
         {
             "grunt" => HeroRig.Compose(_assets, race, Act1.OldChassis, [null, null, null]),
             "grunt_quad" => _assets.RigFor("AGGRESSOR_1_GRUNT_PROTO_QUAD", race),
-            "grunt_wheels" => _assets.RigFor("AGGRESSOR_1_GRUNT_PROTO_WHEELS", race),
             "walker" => _assets.RigFor("AGGRESSOR_5_NINJA_PROTO_FALLEN", race),
             "grunt2" => HeroRig.Compose(_assets, race, "grunt2", [null, null, null]),
             "dozer" => _assets.RigFor("CONSTRUCTOR_1_DOZER", race),

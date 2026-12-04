@@ -8,7 +8,9 @@ rest of `classic/`:
 
     blender -b --factory-startup -P tools/blender/upgrade_classic.py -- classic
 
-- It rounds the edges where the original shaded flat, and leaves spike tips sharp so legs keep touching the ground.
+- It rounds the outer edges where the original shaded flat, and leaves spike tips sharp so legs keep touching the
+  ground. Each bevel is at most 2 % of its part's size and 30 % of the faces beside it, so thin strips and small
+  weapons keep their corners; inner edges (grooves, sunken panels) stay sharp.
 - It bakes ambient occlusion into the vertices.
 - It turns the original's spinners into solids of revolution. These are flat outlines that turn to face the
   camera: tyres, gatling barrels, the Gorilla's fingers. Tyres get a tread of staggered blocks and matt dark rubber.
@@ -129,9 +131,9 @@ grime in the hollows, by bevel and occlusion nodes) baked by Cycles into one atl
 in it, normal, ORM, emission for the lamps), the tread tile the tracks scroll (made from a height field) and the export.
 
 ```
-blender -b --factory-startup -P tools/blender/recipes/grunt_proto.py -- classic [two quad wheels] [--preview <folder>]
+blender -b --factory-startup -P tools/blender/recipes/grunt_proto.py -- classic [two quad] [--preview <folder>]
 blender -b --factory-startup -P tools/blender/recipes/walker_proto.py -- classic [--preview <folder>]
-powershell -File tools/race-recolour.ps1 -Only grunt-proto,grunt-proto-quad,grunt-proto-wheels,walker-proto -Force
+powershell -File tools/race-recolour.ps1 -Only grunt-proto,grunt-proto-quad,walker-proto -Force
 ```
 
 - They are machines of the remake's own, so they are written where the game finds a model by its exact id in every look:
