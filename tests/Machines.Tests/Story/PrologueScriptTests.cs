@@ -238,6 +238,46 @@ public class PrologueScriptTests
     }
 
     [Fact]
+    public void At_the_window_the_Thresher_comes_into_the_first_corridor_lights_the_niche_and_misses_the_trio_hidden_in_it()
+    {
+        var world = Chapter();
+        var run = world.Story!;
+        var rider = new Rider(world);
+        rider.Step();
+        world.Issue(new StoryUseCommand(Race.Red, StoryMarks.SkipBoot));
+        rider.Step();
+        foreach (var target in new[] { "clamp_l7", "terminal_ike", "terminal_bob" })
+            rider.Hack(target);
+        // The trio in the niche, still, lamps off.
+        var places = new[] { "niche_l7", "niche_ike", "niche_bob" };
+        var inCorridor = false;
+        for (var i = 0; i < 120 * GameWorld.TicksPerSecond && !run.Director.Has("window_off"); i++)
+        {
+            for (var seat = 0; seat < run.Seats.Count; seat++)
+            {
+                if (world.HeroOf(run.Seats[seat]) is { } hero)
+                {
+                    hero.Position = world.Deck!.Marker(places[seat]).Position;
+                    hero.Path.Clear();
+                    world.Issue(new StoryLampCommand(Race.Red, false) { Issuer = run.Seats[seat] });
+                }
+            }
+            world.Step();
+            if (run.Director.Of(world, Prologue.ThresherRole).FirstOrDefault() is { } thresher && thresher.Position.X < 116 && thresher.Position.Y is > 68 and < 80)
+                inCorridor = true;
+        }
+        Assert.True(run.Director.Has("window"), "the window never came");
+        Assert.True(inCorridor, "he never came into the first corridor");
+        Assert.True(run.Director.Has("window_off"));
+        Assert.False(run.Over);
+        Assert.All(run.Sight.Seekers.Values.Where(e => e.Searchlight), e => Assert.True(e.Suspicion < 1, $"suspicion {e.Suspicion}"));
+        // Back out through D on his round, his own size again.
+        for (var i = 0; i < 60 * GameWorld.TicksPerSecond && !run.Director.Has("out_of_corridor"); i++)
+            world.Step();
+        Assert.Null(Assert.Single(run.Director.Of(world, Prologue.ThresherRole)).NavSize);
+    }
+
+    [Fact]
     public void The_same_inputs_give_the_same_run_and_checksum()
     {
         (ulong Checksum, int Tick, string Sections) Play()

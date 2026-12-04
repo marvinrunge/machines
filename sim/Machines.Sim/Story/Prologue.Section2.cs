@@ -14,8 +14,18 @@ public static partial class Prologue
     /// <summary>How near the niche the Locator must come in R0 for Bob to call it, metres (R0 east of x 60).</summary>
     public const float NicheCall = 32;
 
-    /// <summary>Where the Thresher's beam rests at the window: on the niche's mouth, Ike's tail (degrees from first_look).</summary>
-    public const float NicheLook = 145;
+    /// <summary>Where the Thresher's beam rests at the window: on the niche's mouth, Ike's tail (degrees from where he stands, <see cref="InCorridor"/>).</summary>
+    public const float NicheLook = 160;
+
+    /// <summary>
+    /// Where he stands at the window: in the first corridor itself (R0), through door D, some 15 m from the niche (user
+    /// 2026-12-04: "der Thresher soll auch in den ersten Gang kommen, da wo man sich in der Bucht versteckt"), beyond his eye's
+    /// 9 m but with his beam on the niche; first he looks along the corridor towards the bays.
+    /// </summary>
+    public const string InCorridor = "108,74";
+
+    /// <summary>His first look at the window, along the corridor and into the niche's mouth (degrees).</summary>
+    public const float CorridorLook = 150;
 
     /// <summary>The hold on deck A's lane he walks to after the trio wakes, and where he is set down first.</summary>
     public const string ThresherHold = "160,52", ThresherSetDown = "232,52";
@@ -40,10 +50,17 @@ public static partial class Prologue
         new("niche", 1, new AnyOf(new Near("niche_l7", NicheCall), new Since("grunts_awake", 45)), [new Say(Lines.BobNiche, Bark, 2),
             new Objective("Hide in the alcove", "niche_l7"), new SneakTo(1, "niche_ike"), new SneakTo(2, "niche_bob")], After: ["grunts_awake"]),
         new("lamp_off", 1, new AllOf(new Since("niche", 0), new LampLit()), [new Cue("hint lamp_off")], After: ["niche"]),
-        new("first_look", 1, new AnyOf(new InZone("A2"), new Since("niche", 20)), [new MoveTo(ThresherRole, "first_look")], After: ["niche"]),
-        new("window", 1, new CastAt(ThresherRole, "first_look", 3), [new Look(ThresherRole, 127, 5), new Cue("window", "first_look")], After: ["first_look"]),
+        // He comes through door D into the first corridor, stands before the niche and lights it, then turns back.
+        new("first_look", 1, new AnyOf(new InZone("A2"), new Since("niche", 20)), [new OpenDoors("D"),
+            // Door D is a Grunt's, 8 m: for this once he finds his way as a Grunt does (Machine.NavSize), and squeezes through.
+            new Run("he squeezes through D", (world, _, director) => { foreach (var t in director.Of(world, ThresherRole)) t.NavSize = 1; }),
+            new MoveTo(ThresherRole, InCorridor)], After: ["niche"]),
+        new("window", 1, new CastAt(ThresherRole, InCorridor, 3), [new Look(ThresherRole, CorridorLook, 5), new Cue("window", InCorridor)], After: ["first_look"]),
         new("window_rest", 1, new Since("window", 5), [new Look(ThresherRole, NicheLook, 4)]),
         new("window_off", 1, new Since("window_rest", 4), [new Round(ThresherRole, "a", 1, Now: true), new SneakTo(1, null), new SneakTo(2, null)]),
+        // Out through D again, back on deck A: his own size again.
+        new("out_of_corridor", 1, new Check("he is back on deck A", (world, run) => run.Director.Of(world, ThresherRole).All(t => t.Position.X > 124)),
+            [new Run("his size again", (world, _, director) => { foreach (var t in director.Of(world, ThresherRole)) t.NavSize = null; })], After: ["window_off"]),
         new("quiet", 1, new Since("window_off", 3), [new Say(Lines.IkeQuiet, Bark, 1), new Say(Lines.BobQuiet, Bark, 2),
             new Objective("Cross deck A", "enter_deckA"), new Cue("hint lane")]),
 
