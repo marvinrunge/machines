@@ -15,7 +15,8 @@ namespace Machines.Game;
 /// look; T: turn them all slowly round; F: the eyes' close up (the faceplate) of the look in front; Esc: quit.
 /// MACHINES_SHOWROOM=&lt;text&gt; keeps only the machines whose name or id contains it (e.g. GRUNT).
 /// For checks: MACHINES_SCREENSHOT=&lt;png&gt; saves a picture once all are in and quits, with
-/// MACHINES_SHOWROOM_AT=&lt;row&gt;[,1|2|3|f1|f2|f3] the view (a row from 1, then a look's close up or its eyes').
+/// MACHINES_SHOWROOM_AT=&lt;row&gt;[,1|2|3|f1|f2|f3[,&lt;degrees&gt;]] the view (a row from 1, then a look's close up or its eyes',
+/// then the machines turned by so many degrees).
 /// </summary>
 public partial class Showroom : Node3D
 {
@@ -165,6 +166,10 @@ public partial class Showroom : Node3D
         Jump(int.Parse(at[0]) - 1);
         if (at.Length > 1 && at[1].Length > 0)
             CloseUp(int.Parse(at[1].TrimStart('f', 'F')) - 1, at[1].StartsWith('f') || at[1].StartsWith('F'));
+        // A third value turns the machines by so many degrees from their pose, to look at a side.
+        if (at.Length > 2 && float.TryParse(at[2], System.Globalization.CultureInfo.InvariantCulture, out var degrees))
+            foreach (var view in _rows.SelectMany(r => r.Views).OfType<RigView>())
+                view.Rotation = new Vector3(0, Facing + Mathf.DegToRad(degrees), 0);
     }
 
     /// <summary>The machines face the aisle's start (+z), turned a little to show their left side.</summary>

@@ -148,6 +148,74 @@ def node_by(model, name):
     return next(n for n in model["rig"]["nodes"] if n["name"] == name)
 
 
+def load_grunt3(classic, race):
+    """The HD Grunt 3, whose tracks the old Grunts take, with its side plates in the original Grunt 3's paint: Meshy's
+    plates point into its patchwork atlas and came out as smeared zigzags and a stretched emblem (user 2026-12-04: "die
+    außentextur bei den proto grunt ketten abdeckung ist noch blöd"). The original's picture (trks1_b: a grille and a
+    round emblem) lies on its plate as a flat projection from the side; it is laid on Meshy's plate, whose outline is a
+    little smaller, so that the whole picture fits it."""
+    grunt3 = json.load(open(os.path.join(classic, "meshy", "models", race, GRUNT3 + ".json")))
+    original = json.load(open(os.path.join(classic, "models", race, GRUNT3 + ".json")))
+    for side in ("r_trs", "l_trs"):
+        source = node_by(original, side)["parts"][0]
+        pos, nor, uv = source["positions"], source["normals"], source["uvs"]
+        corners = [Vector(pos[i:i + 3]) for i in range(0, len(pos), 3)]
+        lo_o, hi_o = bounds(corners)
+        # Per face of the plate (outside, inside): its UVs as an affine map of x and z, read off three of its corners.
+        projections = {}
+        for t in range(0, len(corners) - 2, 3):
+            a, b, c = corners[t:t + 3]
+            normal = (b - a).cross(c - a)
+            if normal.dot(Vector(nor[t * 3:t * 3 + 3]) + Vector(nor[t * 3 + 3:t * 3 + 6]) + Vector(nor[t * 3 + 6:t * 3 + 9])) < 0:
+                normal = -normal
+            if abs(normal.normalized().y) < 0.9 or (normal.y > 0) in projections:
+                continue
+            m = Matrix(((a.x, a.z, 1), (b.x, b.z, 1), (c.x, c.z, 1)))
+            if abs(m.determinant()) < 1e-9:
+                continue
+            inverse = m.inverted()
+            us = inverse @ Vector([uv[(t + k) * 2] for k in range(3)])
+            vs = inverse @ Vector([uv[(t + k) * 2 + 1] for k in range(3)])
+            projections[normal.y > 0] = (us, vs)
+        node = node_by(grunt3, side)
+        lo_m, hi_m = bounds(points_of(node["parts"]))
+        painted = []
+        for part in node["parts"]:
+            ppos, pnor = part["positions"], part["normals"]
+            uvs = []
+            for i in range(0, len(ppos), 3):
+                # The Meshy plate's outline onto the original's, then the original's projection for the side it faces.
+                x = lo_o.x + (ppos[i] - lo_m.x) / (hi_m.x - lo_m.x) * (hi_o.x - lo_o.x)
+                z = lo_o.z + (ppos[i + 2] - lo_m.z) / (hi_m.z - lo_m.z) * (hi_o.z - lo_o.z)
+                us, vs = projections.get(pnor[i + 1] > 0) or next(iter(projections.values()))
+                point = Vector((x, z, 1))
+                uvs += [round(us.dot(point), 5), round(vs.dot(point), 5)]
+            q = {k: v for k, v in part.items() if k != "maps"}
+            q.update(texture=source["texture"], diffuse=source.get("diffuse", [1, 1, 1, 1]),
+                     ambient=source.get("ambient", [1, 1, 1]), emissive=source.get("emissive", [0, 0, 0]), uvs=uvs)
+            painted.append(q)
+        node["parts"] = painted
+    return grunt3
+
+
+def repaint_plates(classic, which):
+    """The side plates of the models as they stand painted again (load_grunt3), their layout kept."""
+    for race in RACES:
+        path = os.path.join(classic, "wired", "models", race, IDS[which] + ".json")
+        model = json.load(open(path))
+        nodes = model["rig"]["nodes"]
+        grunt3 = load_grunt3(classic, race)
+        scale = model.get("upgrade", {}).get("trackScale", TRACK_SCALE)
+        for side in ("r", "l"):
+            s = scale.get(side, TRACK_SCALE) if isinstance(scale, dict) else scale
+            source = node_by(grunt3, side + "_trs")["parts"]
+            node_by(model, side + "_trs")["parts"] = (
+                [turned(p, Matrix(s)) for p in source] if isinstance(s, list) else [moved(p, s, (0, 0, 0)) for p in source])
+        model["parts"] = flat(nodes)
+        with open(path, "w") as f:
+            json.dump(model, f, separators=(",", ":"))
+
+
 def faceplate(classic, race, which):
     """The existing eye box for this Grunt (FACEPLATE: the original model that carries it), as that model has it: its
     parts (one corner per index), eye flares and turning antennas in its node's space, front along +x, and its eye."""
@@ -272,7 +340,7 @@ def build(which, fbx, classic):
             kept = os.path.join(classic, "wired", "proto-blender", race)
             os.makedirs(kept, exist_ok=True)
             json.dump(old, open(os.path.join(kept, IDS[which] + ".json"), "w"), separators=(",", ":"))
-        grunt3 = json.load(open(os.path.join(classic, "meshy", "models", race, GRUNT3 + ".json")))
+        grunt3 = load_grunt3(classic, race)
         albedo = "albedo.jpg" if race == "red" else f"albedo-{race}.jpg"
         hull_maps = {"albedo": f"{rel}/{albedo}", "normal": f"{rel}/normal.png", "orm": f"{rel}/orm.png"}
         fplat = Vector((front, 0, eye_z))  # set_faceplate places the eye box
@@ -441,7 +509,7 @@ def write_blend(classic, which):
         bolter.hide_select = True
 
     scale = model.get("upgrade", {}).get("trackScale", TRACK_SCALE)
-    grunt3 = json.load(open(os.path.join(classic, "meshy", "models", "red", GRUNT3 + ".json")))
+    grunt3 = load_grunt3(classic, "red")
     for side in ("r", "l"):
         parts = node_by(grunt3, side + "_trs")["parts"] + node_by(grunt3, side + "_trx")["parts"]
         track = mesh_object(LAYOUT[side], parts, classic, materials)
@@ -527,7 +595,7 @@ def relayout(classic, which, layout):
             # No eye box: the node stays where it was, for first person to look out of, with nothing on it.
             nodes[index["fplat"]].update(parts=[], sprites=[], spinners=[])
             model["upgrade"]["faceplate"] = None
-        grunt3 = json.load(open(os.path.join(classic, "meshy", "models", race, GRUNT3 + ".json")))
+        grunt3 = load_grunt3(classic, race)
         shares, backwards, kept = {}, {}, {}
         for side in ("r", "l"):
             where, m = layout[side]
@@ -609,6 +677,12 @@ def main():
     # --blend: only the layout .blends, from the models as they stand.
     if argv[1:] == ["--blend"]:
         for which in IDS:
+            write_blend(classic, which)
+        return
+    # --plates: only the tracks' side plates painted again (load_grunt3), the layout kept; then the .blends.
+    if argv[1:] == ["--plates"]:
+        for which in IDS:
+            repaint_plates(classic, which)
             write_blend(classic, which)
         return
     for which, fbx in zip(("two", "quad"), argv[1:3]):
