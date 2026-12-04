@@ -12,13 +12,12 @@ namespace Machines.Tests.Story;
 /// <summary>
 /// A trace of the prologue's sneaking section for a 2D playback (tools/thresher-trace): MACHINES_THRESHER_TRACE=&lt;file.json&gt;
 /// runs it from checkpoint 1 twice and writes where the Thresher, the trio and the Locator's target went every half second,
-/// with the Thresher's suspicion and what he does: once with the Locator driving straight along the objective's waypoints
-/// (hacking where they ask it), once with the trio standing still, so his rounds show undisturbed. Without the variable it
-/// does nothing.
+/// with the Thresher's suspicion and what he does: once with the Locator driving straight to each objective's waypoint as the
+/// HUD shows it (hacking and using where it asks, waiting in the hiding place before door H while its panel is locked or he
+/// stands by it), once with the trio standing still, so his rounds show undisturbed. Without the variable it does nothing.
 /// </summary>
 public class ThresherTrace
 {
-    private static readonly string[] Waypoints = ["enter_deckA", "hack_s", "hack_h", "R8"];
 
     [Fact]
     public void Trace_the_Thresher_for_a_2D_playback()
@@ -30,7 +29,8 @@ public class ThresherTrace
         var world = Start(data);
         json.Append("\"deck\":{\"width\":").Append(world.Deck!.Width).Append(",\"depth\":").Append(world.Deck.Depth).Append("},");
         json.Append("\"markers\":[");
-        json.Append(string.Join(",", world.Deck.Markers.Where(m => m.Tags.Contains("patrol") || Waypoints.Contains(m.Name) || m.Name.StartsWith("spawn_"))
+        string[] places = ["hack_s", "hack_h", "wait_c", "guard_h", "valve_w", "valve_o"];
+        json.Append(string.Join(",", world.Deck.Markers.Where(m => m.Tags.Contains("patrol") || places.Contains(m.Name) || m.Name.StartsWith("spawn_"))
             .Select(m => $"{{\"name\":\"{m.Name}\",\"x\":{F(m.Position.X)},\"y\":{F(m.Position.Y)}}}")));
         json.Append("],\"runs\":{");
         json.Append("\"direct\":").Append(Run(world, drive: true, minutes: 10)).Append(',');
@@ -53,7 +53,7 @@ public class ThresherTrace
         var crawl = GameWorld.MobilityOf(locator);
         var frames = new List<string>();
         var events = new List<string>();
-        var stage = 0;
+        string? lastObjective = null;
         List<Vector2> path = [];
         var pathIndex = 0;
         var lastProgress = (At: locator.Position, Tick: 0);
@@ -61,23 +61,36 @@ public class ThresherTrace
         var endAt = int.MaxValue;
         for (var tick = 0; tick < minutes * 60 * GameWorld.TicksPerSecond && tick < endAt && !run.Over; tick++)
         {
-            // Driven: a quarter of a minute past the last waypoint is enough.
-            if (drive && stage >= Waypoints.Length && endAt == int.MaxValue)
-                endAt = tick + 15 * GameWorld.TicksPerSecond;
-            if (drive && stage < Waypoints.Length)
+            // Driven: a quarter of a minute into the main computer's section is enough.
+            if (drive && run.Checkpoint >= 6 && endAt == int.MaxValue)
             {
-                var goal = StoryMarks.Locate(world.Deck, Waypoints[stage]) ?? locator.Position;
-                var hack = Waypoints[stage].StartsWith("hack_", StringComparison.Ordinal) ? Waypoints[stage] : null;
-                if (Vector2.Distance(locator.Position, goal) <= (hack is null ? 3 : GameWorld.HackReach - 0.5f))
+                events.Add($"{{\"t\":{F(tick * GameWorld.Dt)},\"text\":\"L-7 in the antechamber\"}}");
+                endAt = tick + 15 * GameWorld.TicksPerSecond;
+            }
+            if (drive && run.Checkpoint < 6 && StoryMarks.Objective(run) is { Place: { } place } objective)
+            {
+                if (objective.Text != lastObjective)
                 {
-                    if (hack is not null && !run.Hacks.Done.Contains(hack))
+                    lastObjective = objective.Text;
+                    events.Add($"{{\"t\":{F(tick * GameWorld.Dt)},\"text\":\"Goal: {objective.Text}\"}}");
+                }
+                var goal = StoryMarks.Locate(world.Deck, place) ?? locator.Position;
+                var hack = place.StartsWith("hack_", StringComparison.Ordinal) && !run.Hacks.Done.Contains(place) ? place : null;
+                var spot = run.Field.Spots.FirstOrDefault(sp => Vector2.Distance(sp.Value.At, goal) < 1).Key;
+                var thresher0 = run.Director.Of(world, Prologue.ThresherRole).FirstOrDefault();
+                // At a locked panel, or with him right by it: wait in the hiding place before it (the game's wait_c), as a player would.
+                var waiting = hack is not null && Vector2.Distance(locator.Position, goal) < 25
+                    && (run.Hacks.Locked.Contains(hack) || thresher0 is not null && Vector2.Distance(thresher0.Position, goal) < 16);
+                if (waiting && world.Deck!.Markers.FirstOrDefault(m => m.Name == "wait_c") is { } hide && hack == "hack_h")
+                    goal = hide.Position;
+                var reach = hack is not null && !waiting ? GameWorld.HackReach - 0.5f : spot is not null ? 1.5f : 3;
+                if (Vector2.Distance(locator.Position, goal) <= reach)
+                {
+                    if (hack is not null && !waiting)
                         HackStep(world, hack);
-                    else
-                    {
-                        events.Add($"{{\"t\":{F(tick * GameWorld.Dt)},\"text\":\"L-7 at {Waypoints[stage]}\"}}");
-                        stage++;
-                        path = [];
-                    }
+                    else if (spot is not null)
+                        world.Issue(new StoryUseCommand(Race.Red, StoryField.Target + spot));
+                    path = [];
                 }
                 else
                 {

@@ -6197,6 +6197,30 @@ msgstr "Alten Grunt ausschlachten ({0})"
 msgid "Read the old Locator ({0})"
 msgstr "Alten Locator auslesen ({0})"
 
+msgid "Put the fuse into the switch room's panel"
+msgstr "Die Sicherung ins Pult des Schaltraums setzen"
+
+msgid "Fetch a fuse from the store"
+msgstr "Eine Sicherung aus dem Lager holen"
+
+msgid "Put the fuse in ({0})"
+msgstr "Die Sicherung einsetzen ({0})"
+
+msgid "Take the fuse ({0})"
+msgstr "Die Sicherung nehmen ({0})"
+
+msgid "He's at his post. Now he has to get away from the door."
+msgstr "Er steht. Jetzt muss er weg von der Tür."
+
+msgid "The door is coupled to his guard post. It can only be hacked once he stands there."
+msgstr "Die Tür ist an seinen Wachposten gekoppelt. Erst wenn er dort steht, lässt sie sich hacken."
+
+msgid "A fuse. Back to the switch room."
+msgstr "Eine Sicherung. Zurück in den Schaltraum."
+
+msgid "The panel is dead, its fuse burnt out. And the relay in the store just banged. He heard it. The spares are right there."
+msgstr "Das Pult ist tot, die Sicherung durchgebrannt. Und das Relais im Lager hat geknallt. Er hat es gehört. Ersatz liegt genau dort."
+
 msgid "Leave the tomb"
 msgstr "Die Grabkammer verlassen"
 

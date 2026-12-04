@@ -208,7 +208,7 @@ public class PrologueScriptTests
 
     [Theory]
     [InlineData(0, "boot")]
-    [InlineData(2, "switch_room")]
+    [InlineData(2, "fuse_ready")]
     [InlineData(3, "ring_b")]
     [InlineData(6, "core_open")]
     [InlineData(7, "at_i")]
@@ -423,6 +423,24 @@ public class PrologueScriptTests
             Step();
         }
 
+        /// <summary>To a spot on the floor (StoryField), Use held there until it is done.</summary>
+        private void UseSpot(string spot)
+        {
+            // Not offered yet (the section's first tick): a tick on.
+            if (!Run.Field.Spots.TryGetValue(spot, out var offered))
+            {
+                Step();
+                return;
+            }
+            var at = offered.At;
+            Go(at + new Vector2(1.2f, 0));
+            Do(new StoryUseCommand(Race.Red, StoryField.Target + spot));
+            for (var i = 0; i < 4 * GameWorld.TicksPerSecond && !Run.Flags.Contains(StoryMarks.Done(spot)); i++)
+                Step();
+            Do(new StoryUseCommand(Race.Red, StoryField.Target + spot, Held: false));
+            Step();
+        }
+
         /// <summary>To a weapon's rack, used (the use key's command).</summary>
         public void TakeUp(string rack)
         {
@@ -498,12 +516,18 @@ public class PrologueScriptTests
                     Go(Zone("R4"));
                 else if (!director.Has("schacht"))
                     Go(Zone("V1am"));
+                // The switch room's panel lives once the store's fuse is in (Prologue.Section2Fuse.cs).
+                else if (!Done("hack_s") && !Run.Flags.Contains(Prologue.FuseIn))
+                    UseSpot(Run.Flags.Contains(Prologue.FuseCarried) ? Prologue.FuseSlot : Prologue.FuseSpot);
                 else if (!Done("hack_s"))
                     Hack("hack_s");
                 else if (!director.Has("deck_b"))
                     Go(Zone("R6"));
                 else if (!director.Has("guard"))
                     All("nordgang");
+                // Door H's panel is free once he stands at his post before it.
+                else if (!Done("hack_h") && Run.Hacks.Locked.Contains("hack_h"))
+                    Until(() => !Run.Hacks.Locked.Contains("hack_h"), 120);
                 else if (!Done("hack_h"))
                     Hack("hack_h");
                 else if (!director.Has("antechamber"))

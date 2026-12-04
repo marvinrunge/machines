@@ -82,6 +82,8 @@ public partial class StoryHud
             Tomb.RecordSpot => Lang.T("Read the record ({0})", key),
             Tomb.UpgradeSpot => Lang.T("Take the scanner booster ({0})", key),
             Tomb.ExitSpot => Lang.T("Leave the tomb ({0})", key),
+            Prologue.FuseSpot => Lang.T("Take the fuse ({0})", key),
+            Prologue.FuseSlot => Lang.T("Put the fuse in ({0})", key),
             _ when Act1.WreckOf(name) is not null => Lang.T("Take the old Grunt's core ({0})", key),
             Act1.BlueprintSpot => Lang.T("Download the Dozer's blueprint ({0})", key),
             _ when Act1.StandOf(name) is not null => Lang.T("Mend the old Grunt ({0}) · {1} BMU", key, Act1.ProtoMendBmu.ToString("0")),

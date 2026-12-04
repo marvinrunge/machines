@@ -1052,6 +1052,30 @@
    "en": "Count the jets, then run."
   },
   {
+   "id": "P_L7_NO_FUSE",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The panel is dead, its fuse burnt out. And the relay in the store just banged. He heard it. The spares are right there."
+  },
+  {
+   "id": "P_L7_FUSE",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "A fuse. Back to the switch room."
+  },
+  {
+   "id": "P_L7_H_COUPLED",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The door is coupled to his guard post. It can only be hacked once he stands there."
+  },
+  {
+   "id": "P_L7_H_POSTED",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "He's at his post. Now he has to get away from the door."
+  },
+  {
    "id": "A1_L7_DAWN",
    "speaker": "l7",
    "channel": "thought",

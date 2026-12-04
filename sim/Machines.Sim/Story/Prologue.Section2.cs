@@ -67,7 +67,8 @@ public static partial class Prologue
         new("dust", 2, new InZone("dust_fall"), [new Cue("scare dust", "dust_fall")]),
         new("false_alarm", 2, new AllOf(new InZone("R5"), new CastNear(ThresherRole, "false_alarm_stack", FalseAlarmReach)),
             [new HarmProp(StackTag1), new HarmProp(StackTag2), new Cue("scare crates", "false_alarm_stack")]),
-        new("switch_room", 2, new InZone("R7"), [new Objective("Open the service passage for the Grunts", "hack_s")]),
+        // With the fuse in (Prologue.Section2Fuse.cs); without it L-7 finds the panel dead and goes to the store for one.
+        new("switch_room", 2, new AllOf(new InZone("R7"), new Flagged(FuseIn)), [new Objective("Open the service passage for the Grunts", "hack_s")]),
         new("passage", 2, new HackDone("hack_s"), [new OpenDoors("E"), new Objective("Meet on deck B and open the blast door", "hack_h"),
             new SneakTo(1, "cp1b_ike"), new SneakTo(2, "cp1b_bob")]),
         new("schaltraum", 2, new AllOf(new HackDone("hack_s"), new AllUp()), [new Checkpoint(3)]),
@@ -107,6 +108,9 @@ public static partial class Prologue
         new("h_shut", 5, new AllOf(new Since("antechamber", 0), new DoorShut('H')), [new Flag(StoryMarks.Stealth, false), new Cue("door h slam", "190,210"),
             new Unseen(0, false), new Unseen(1, false), new Unseen(2, false)]),
         new("knock", 5, new Since("h_shut", 2), [new Say(Lines.IkeKnock, Bark, 1)]),
+
+        // The fuse from the store and door H coupled to his post: his way crossed twice.
+        .. FuseBeats,
 
         // A Grunt down in the dark: the Locator learns to put it back together (the workshop still teaches it, C10).
         new("assemble", 1, new AllOf(new InSection(2), new AnyDown()), [new Cue("hint assemble")]),
