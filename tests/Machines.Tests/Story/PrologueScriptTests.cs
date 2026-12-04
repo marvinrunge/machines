@@ -123,7 +123,7 @@ public class PrologueScriptTests
         var rider = new Rider(world);
         rider.Step();
 
-        // The boot: held, the clamp's hack shut, no objective, until its end.
+        // The boot: held, the clamp's hack shut, no objective, until the clamp's time (Prologue.ClampAt) a while before its end.
         Assert.True(world.HeldByStory(locator.Id));
         Assert.Contains(StoryMarks.Boot, run.Flags);
         Assert.Contains("clamp_l7", run.Hacks.Locked);

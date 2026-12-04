@@ -8,9 +8,9 @@ using Machines.Sim.World;
 namespace Machines.Tests.Story;
 
 /// <summary>
-/// The prologue's opening (Erwachen): the Locator boots in its clamp for about a hundred seconds, system after system with
-/// its thoughts between, on the world's ticks; the clamp's hack opens only at its end; the Locator's player may skip it by a
-/// Use command (every peer the same tick), a Grunt's not; the thoughts are for the Locator's screen and anyone looking on,
+/// The prologue's opening (Erwachen): the Locator boots in its clamp for about 75 seconds, system after system with its
+/// thoughts between, on the world's ticks; the clamp's hack opens a while before its end (Prologue.ClampAt); the Locator's
+/// player may skip it by a Use command (every peer the same tick), a Grunt's not; the thoughts are for the Locator's screen and anyone looking on,
 /// never a Grunt's player's; every checkpoint after the start has no boot; with the manifest's voices no thought runs into
 /// the next; and no line of the prologue names the builders (the book's canon: "Mensch" is never said in the prologue).
 /// </summary>
@@ -72,7 +72,7 @@ public class PrologueBootTests
     private const float Tick = 1f / GameWorld.TicksPerSecond;
 
     [Fact]
-    public void The_boot_brings_its_steps_and_thoughts_in_order_at_their_times_and_only_then_the_clamp()
+    public void The_boot_brings_its_steps_and_thoughts_in_order_at_their_times_and_the_clamp_before_its_end()
     {
         var world = Chapter();
         var run = world.Story!;
@@ -80,9 +80,21 @@ public class PrologueBootTests
         log.Step();
         Assert.Contains(StoryMarks.Boot, run.Flags);
         var ticks = (int)((Prologue.BootLength + 1) * GameWorld.TicksPerSecond);
+        // The clamp's hack shut and no objective until ClampAt; then both, the boot still running.
         for (var i = 0; i < ticks && !run.Director.Has("boot_done"); i++)
         {
-            Assert.Contains("clamp_l7", run.Hacks.Locked);
+            var since = world.Time - run.Director.Fired["boot"];
+            if (since < Prologue.ClampAt)
+            {
+                Assert.Contains("clamp_l7", run.Hacks.Locked);
+                Assert.Null(StoryMarks.Objective(run));
+            }
+            else if (since >= Prologue.ClampAt + 2 * Tick)
+            {
+                Assert.DoesNotContain("clamp_l7", run.Hacks.Locked);
+                Assert.Equal("clamp_l7", StoryMarks.Objective(run)!.Value.Place);
+                Assert.Contains(StoryMarks.Boot, run.Flags);
+            }
             log.Step();
         }
         Assert.True(run.Director.Has("boot_done"));
@@ -104,7 +116,7 @@ public class PrologueBootTests
             Assert.InRange(thoughts[i].At, Prologue.BootThoughts[i].At, Prologue.BootThoughts[i].At + Tick + 0.001f);
         Assert.InRange(log.Lines.Single(l => l.Line == Prologue.Lines.Wake1).At, Prologue.WakeCallAt, Prologue.WakeCallAt + Tick + 0.001f);
         Assert.InRange(log.Lines.Single(l => l.Line == Prologue.Lines.HudDecrypt).At, Prologue.DecryptAt, Prologue.DecryptAt + Tick + 0.001f);
-        // The objective and the lamp's hint come with the end; the ship's round of announcements only well after it.
+        // The objective came before; the lamp's hint comes with the end; the ship's round of announcements only well after it.
         Assert.Equal("clamp_l7", StoryMarks.Objective(run)!.Value.Place);
         Assert.Contains(log.Cues, c => c.Cue == "hint lamp" && c.At >= Prologue.BootLength);
         Assert.DoesNotContain(log.Lines, l => Prologue.Announcements.Contains(l.Line));

@@ -4,12 +4,12 @@ using Machines.Sim.Story;
 namespace Machines.Game;
 
 /// <summary>
-/// The Locator booting in its clamp at the chapter's start (Erwachen, about a hundred seconds; Prologue.BootSteps): black,
+/// The Locator booting in its clamp at the chapter's start (Erwachen, about 75 seconds; Prologue.BootSteps): black,
 /// then a slow red pulse, the HUD's lines typing themselves out at the left one system after the other (the core, the
 /// memory, the optics, the legs against the clamp, the drive's limiter, the protected core's edge, the update refused, the
 /// radio, the lamp), the optics coming up through static and splinters, and the plates coming as their systems do: the
-/// hero's with the core, the tracker once the picture stands, the Grunts' with the radio, the objective and the way at the
-/// end. The clock is the world's (StoryReadout.BootSeconds), so co-op peers and replays show the same boot. A Grunt's
+/// hero's with the core, the tracker once the picture stands, the Grunts' with the radio, the objective and the way with
+/// the clamp's hack (Prologue.ClampAt), before the boot's end. The clock is the world's (StoryReadout.BootSeconds), so co-op peers and replays show the same boot. A Grunt's
 /// player sees its own short standby instead, dark until the radio wakes. Once the player has seen a boot to its end, Esc
 /// held skips it (the Locator's player only; StoryMarks.SkipBoot). With Soften scares the static is halved.
 /// </summary>
@@ -106,13 +106,14 @@ public partial class StoryHud
     /// </summary>
     public bool BootLinesUp => Booting || _bootEnded is { } ended && _time - ended <= BootLinger + BootFade;
 
-    /// <summary>When a plate comes, seconds into the boot: the hero's with the core, the tracker once the picture stands, the Grunts' with the radio, the objective and the way at the end.</summary>
+    /// <summary>When a plate comes, seconds into the boot: the hero's with the core, the tracker once the picture stands, the Grunts' with the radio, the objective and the way with the clamp's hack.</summary>
     private static float PartAt(BootPart part, bool locator) => part switch
     {
         BootPart.Hero => locator ? StepAt("core") : 0,
         BootPart.Tracker => StepAt("optics") + Prologue.OpticsClear,
         BootPart.Grunts => StepAt("radio"),
-        _ => Prologue.BootLength,
+        // The objective and the way with the clamp's hack, which opens before the boot ends.
+        _ => Prologue.ClampAt,
     };
 
     /// <summary>Whether a part is up: once its time has come, flickering for a moment as it does.</summary>

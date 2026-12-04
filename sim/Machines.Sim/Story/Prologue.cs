@@ -254,10 +254,18 @@ public static partial class Prologue
     // ---- the boot (Erwachen) ----------------------------------------------------------------------------
 
     /// <summary>
-    /// How long the Locator boots in its clamp at the chapter's start before it can hack itself free, seconds from the beat
-    /// <c>boot</c> (tick 0 at checkpoint 0). Every later checkpoint starts after it.
+    /// How long the Locator boots in its clamp at the chapter's start, seconds from the beat <c>boot</c> (tick 0 at checkpoint
+    /// 0). Every later checkpoint starts after it. Played back to back since the play test of 2026-12-04 (it was 105.5 s with
+    /// long silences between; the user: "ganz am Anfang, wo man eigentlich nur den Text abwarten muss … deutlich kürzen"):
+    /// every line is still said, and from <see cref="ClampAt"/> on the rest runs while the Locator hacks itself free.
     /// </summary>
-    public const float BootLength = 105.5f;
+    public const float BootLength = 75.5f;
+
+    /// <summary>
+    /// When the clamp's hack opens and the objective comes, seconds into the boot: right after the legs find the clamp locked
+    /// and the Locator's fear; the drive, the core, the update, the radio and the lamp come on while it hacks and walks.
+    /// </summary>
+    public const float ClampAt = 47;
 
     /// <summary>
     /// The boot's steps, seconds into it, one system after the other coming online: the reactor's hum, a relay in the clamp,
@@ -269,8 +277,8 @@ public static partial class Prologue
     /// </summary>
     public static readonly IReadOnlyList<(float At, string Step)> BootSteps =
     [
-        (1.5f, "hum"), (3, "relay"), (12.5f, "start"), (13.5f, "core"), (15, "memory"), (16.5f, "optics"), (47.5f, "legs"), (58.8f, "drive"),
-        (63.3f, "screen"), (71, "edge"), (80, "update"), (95.2f, "radio"), (101.3f, "lamp"), (104.5f, "lamp_off"),
+        (1, "hum"), (1.8f, "relay"), (10.2f, "start"), (10.8f, "core"), (11.6f, "memory"), (12.4f, "optics"), (40, "legs"), (47.6f, "drive"),
+        (51.6f, "screen"), (55.3f, "edge"), (57.3f, "update"), (67.2f, "radio"), (72.4f, "lamp"), (74.5f, "lamp_off"),
     ];
 
     /// <summary>How long after the optics' step the picture stands (static, three splinters, the sensors counting up), seconds.</summary>
@@ -279,12 +287,12 @@ public static partial class Prologue
     /// <summary>The Locator's thoughts while it boots, seconds into the boot (each waits for the one before to end).</summary>
     public static readonly IReadOnlyList<(float At, string Line)> BootThoughts =
     [
-        (3.5f, Lines.L7Hum), (21.5f, Lines.L7Eyes), (41.6f, Lines.L7Voice), (49, Lines.L7Fear), (59.2f, Lines.L7Drive), (63.8f, Lines.L7Core),
-        (71.4f, Lines.L7Word), (80.4f, Lines.L7No), (89.2f, Lines.L7Gap), (95.6f, Lines.L7Hang), (102.6f, Lines.L7Light),
+        (2.2f, Lines.L7Hum), (17.2f, Lines.L7Eyes), (34.8f, Lines.L7Voice), (40.6f, Lines.L7Fear), (47.9f, Lines.L7Drive), (52, Lines.L7Core),
+        (55.6f, Lines.L7Word), (57.6f, Lines.L7No), (61.9f, Lines.L7Gap), (67.5f, Lines.L7Hang), (72.9f, Lines.L7Light),
     ];
 
     /// <summary>When the ship calls the Locator to bay four (its gong first), and when the cracked wall screen shows the core's decryption, seconds into the boot.</summary>
-    public const float WakeCallAt = 32, DecryptAt = 63.3f;
+    public const float WakeCallAt = 25, DecryptAt = 51.6f;
 
     /// <summary>A boot's step or thought is due: so many seconds into the boot, which was not skipped.</summary>
     private static StoryTrigger Booting(float at) => new AllOf(new Since("boot", at), new Not(new Flagged(StoryMarks.BootSkip)));
@@ -380,18 +388,19 @@ public static partial class Prologue
     public static readonly IReadOnlyList<StoryBeat> Script =
     [
         // ---- 1 Erwachen: the Locator hangs in its clamp, its HUD boots; it hacks itself free, then Ike and Bob awake.
-        // The boot (Erwachen, about 105 s): black, the reactor's hum, then system after system coming online with the HUD's
+        // The boot (Erwachen, about 75 s): black, the reactor's hum, then system after system coming online with the HUD's
         // lines, the optics' static and splinters, the ship's call, the clamp holding the legs, the drive limited, the core's
-        // edge, the update refused, the radio blocked, the lamp tested; the Locator's thoughts between. The clamp's hack opens
-        // only at its end. The Locator's player may skip it (StoryMarks.SkipBoot, a Use command, so every peer and every replay
+        // edge, the update refused, the radio blocked, the lamp tested; the Locator's thoughts between, back to back. The
+        // clamp's hack opens after the legs (ClampAt), and the rest comes while the Locator hacks itself free. The Locator's player may skip it (StoryMarks.SkipBoot, a Use command, so every peer and every replay
         // skips in the same tick): the steps and thoughts still to come are dropped, the call, the decryption and the objective
         // come all the same.
         new("boot", 0, new Always(), [new Flag(StoryMarks.Boot), new Hold(true, 0), new Hackable(false, "clamp_l7"), new Cue("boot dark")]),
         .. BootSteps.Select(s => new StoryBeat("boot_" + s.Step, 0, Booting(s.At), [new Cue("boot " + s.Step)])),
         .. BootThoughts.Select(t => new StoryBeat("think_" + t.Line, 0, Booting(t.At), [new Say(t.Line, StoryAudience.Inner, 0)])),
         // Before the call and the decryption: a skip cuts the thought speaking (the view's), and they come after it.
-        new("boot_done", 0, BootOr(BootLength), [new Flag(StoryMarks.Boot, false), new Hackable(true, "clamp_l7"), new Cue("boot done"),
-            new Objective("Free yourself from the clamp", "clamp_l7"), new Cue("hint lamp")]),
+        // The clamp's hack opens while the boot still runs; the steps and thoughts after it come while the Locator hacks.
+        new("clamp_ready", 0, BootOr(ClampAt), [new Hackable(true, "clamp_l7"), new Objective("Free yourself from the clamp", "clamp_l7")]),
+        new("boot_done", 0, BootOr(BootLength), [new Flag(StoryMarks.Boot, false), new Cue("boot done"), new Cue("hint lamp")]),
         new("wake_call", 0, BootOr(WakeCallAt), [new Say(Lines.Wake1)]),
         new("decrypt", 0, BootOr(DecryptAt), [new Say(Lines.HudDecrypt)]),
         new("free", 0, new HackDone("clamp_l7"), [new Hold(false, 0), new OpenDoors("AB"), new Cue("clamp clamp_l7", "clamp_l7"),
