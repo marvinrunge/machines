@@ -22,8 +22,9 @@ namespace Machines.Sim.Story;
 /// <see cref="UpdateSeconds"/> turns its machine the ship's (lost as a recruit, and it fights). In the bay's fabrication
 /// console lies the factory's blueprint (<see cref="Blueprint"/>).</item>
 /// <item>With the blueprint taken and no clamp left holding its machine: back to the pod with the squad, checkpoint 2, the
-/// start of section 2 ("Brückenkopf", not built yet): for now the act stops there with its card, "to be continued"
-/// (<see cref="StageEnd"/>), and goes on from checkpoint 2.</item>
+/// start of section 2, "Brückenkopf" (Act2.Base.cs): the pod becomes a base, and holds against the camp's raid in the
+/// night. With the morning after it, checkpoint 4, the act stops for now with its card, "to be continued"
+/// (<see cref="StageEnd"/>), and goes on from there.</item>
 /// </list>
 /// Seats: 0 the Locator, 1 Ike, 2 Bob. Places are metres on the planet, as act 1's.
 /// </summary>
@@ -71,7 +72,7 @@ public static partial class Act2
     public const string RecruitFreed = "recruit_freed", BayDone = "bay_done";
 
     /// <summary>The act's lines (game/assets/story/prologue.lines.json; text only).</summary>
-    public static class Lines
+    public static partial class Lines
     {
         /// <summary>The morning: what L-7 heard in the survivors' radio of the hull section and its waiting machines.</summary>
         public const string Radio = "A2_L7_RADIO";
@@ -95,7 +96,7 @@ public static partial class Act2
         public const string Back = "A2_L7_BACK";
     }
 
-    /// <summary>How long after the squad is back at the pod the stage ends with its card, seconds (the act goes on from checkpoint 2).</summary>
+    /// <summary>How long after the morning that follows the raid the stage ends with its card, seconds (the act goes on from checkpoint 4).</summary>
     public const float StageEnd = 6;
 
     // ---- the script -------------------------------------------------------------------------------------------
@@ -145,8 +146,8 @@ public static partial class Act2
         ], ["break"]),
         new("pod_return", 1, new SquadHome(), [new Checkpoint(2), new Objective(null), new Cue("act2 pod")], ["bay_done"]),
 
-        // Section 2, "Brückenkopf", is not built yet: the stage ends here with its card, and the act goes on from checkpoint 2.
-        new("stage_end", 2, new Since("pod_return", StageEnd), [new End(StoryEnding.Escaped)], ["pod_return"]),
+        // Section 2, "Brückenkopf": the base at the pod and the night's raid (Act2.Base.cs).
+        .. BaseBeats,
     ]);
 
     /// <summary>Each clamp hacked frees its machine (<see cref="FreeClamp"/>).</summary>
@@ -166,6 +167,7 @@ public static partial class Act2
         Act1.Walls(world);
         Walls(world);
         world.HeldHour = Morning;
+        // By day, and in the night of the raid too: that is an open fight, not a night to sneak through (Act2.Nightfall).
         run.Flags.Add(StoryMarks.Daylight);
         run.Flags.Add(StoryMarks.SprintFree);
         foreach (var flag in new[] { Act1.Out, Act1.PodPower, Act1.HangarOn, Act1.Fitted, Act1.GraveyardDone, Act1.MastDone, Act1.WreckDone })
@@ -199,6 +201,8 @@ public static partial class Act2
             world.AddRecruit(clamp.Kept, UnitOf(clamp.Kind), behind, spawns[0].Angle, exact: false);
         // The old Grunts woken in act 1's workshop, behind the trio as its recruits are.
         Act1.KeptPrototypes(world, run);
+        // The base as far as it stands, and from checkpoint 3 its night.
+        SetUpBase(world, run, checkpoint, behind, spawns[0].Angle);
         run.Director.SkipTo(checkpoint);
     }
 

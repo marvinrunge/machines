@@ -100,6 +100,9 @@ public sealed class StoryRun(StoryOptions options)
     /// <summary>Act 2's squad: the clamps still holding their machines, the recruits freed from them (<see cref="StorySquad"/>).</summary>
     public StorySquad Squad { get; } = new();
 
+    /// <summary>Act 2's base at the pod: the Dozer, the fabricator, the sites, the searchlights, the night's raid (<see cref="StoryBase"/>).</summary>
+    public StoryBase Base { get; } = new();
+
     /// <summary>What the harm seam keeps (GameWorld.StoryHarm: the Thresher's counted shots).</summary>
     public StoryHarm Harm { get; } = new();
 
@@ -170,6 +173,8 @@ public sealed class StoryRun(StoryOptions options)
             hash.Mix(Field.Fingerprint());
         if (Squad.Any)
             hash.Mix(Squad.Fingerprint());
+        if (Base.Any)
+            hash.Mix(Base.Fingerprint());
         foreach (var (id, floor) in Spared)
         {
             hash.Mix(id);

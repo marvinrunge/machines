@@ -86,7 +86,7 @@ public class StoryProgressTests
         Assert.False(StoryProgress.ToBeContinued(StoryOptions.Act1));
         Assert.Equal((StoryOptions.Act2, 2), progress.Next);
         Assert.DoesNotContain(StoryOptions.Act2, progress.Done);
-        Assert.Equal(("Act 2: to be continued", "The bridgehead at the pod is coming."), StoryProgress.Completion(StoryOptions.Act2));
+        Assert.Equal(("Act 2: to be continued", "The rift into the wreck is coming."), StoryProgress.Completion(StoryOptions.Act2));
         // A recruit destroyed is no longer kept.
         Assert.True(progress.AddSalvaged("recruit:grunt1@hull_clamp_a"));
         Assert.True(progress.RemoveSalvaged("recruit:grunt1@hull_clamp_a"));

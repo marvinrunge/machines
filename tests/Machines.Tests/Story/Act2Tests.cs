@@ -12,7 +12,7 @@ namespace Machines.Tests.Story;
 /// the pod, the radio's word of the torn-off hull, the hull lying on the plain open only at its break (checkpoint 1), the
 /// clamps of its bay hacked free into recruits (StorySquad) that follow the Locator and take its orders, the survivors'
 /// team coming to update the rest, the factory's blueprint in the bay's console, and the way back to the pod with the squad
-/// (checkpoint 2), where the act stops for now with its card.
+/// (checkpoint 2), where section 2 begins (Act2BaseTests).
 /// </summary>
 public class Act2Tests
 {
@@ -426,7 +426,7 @@ public class Act2Tests
     }
 
     [Fact]
-    public void The_bay_done_sends_the_squad_back_to_the_pod_where_checkpoint_2_stops_the_act_for_now()
+    public void The_bay_done_sends_the_squad_back_to_the_pod_where_checkpoint_2_begins_the_base()
     {
         var world = Act(checkpoint: 1);
         Run(world, 1);
@@ -449,10 +449,10 @@ public class Act2Tests
         var (home, _) = Watch(world, 1);
         Assert.Equal(2, run.Checkpoint);
         Assert.Contains("act2 pod", home);
-        Assert.Null(StoryMarks.Objective(run));
-        // Section 2 is not built yet: the act stops here for now, as won, with its card.
+        // Section 2 begins there, with the Dozer to build (Act2BaseTests): the act goes on.
+        Assert.Equal("Build a Dozer at the pod's fabricator", StoryMarks.Objective(run)?.Text);
         Run(world, Act2.StageEnd + 0.5f);
-        Assert.Equal(StoryEnding.Escaped, run.Ending);
+        Assert.Null(run.Ending);
     }
 
     // ---- checkpoints --------------------------------------------------------------------------------------------
@@ -519,7 +519,7 @@ public class Act2Tests
         Assert.DoesNotContain("hull break", cues);
         Assert.StartsWith("Free the machines", StoryMarks.Objective(hull.Story)?.Text);
         Assert.Equal("grunt2", Chassis(hull, 1));
-        // 2: back at the pod with the squad and the bay done; the act stops after its moment there.
+        // 2: back at the pod with the squad and the bay done; the base begins (3 and 4: Act2BaseTests).
         string[] done = [.. FromAct1, Act2.Blueprint, .. Act2.Clamps.Take(2).Select(c => c.Kept), .. Act2.Clamps.Skip(2).Select(c => c.Lost)];
         var pod = Act(checkpoint: 2, salvage: done);
         Run(pod, 1);
@@ -527,9 +527,9 @@ public class Act2Tests
         Assert.True(Vector2.Distance(Hero(pod, 0).Position, Act2.PodSpawns[0].At) < 3);
         Assert.Equal(2, pod.Recruits().Count());
         Assert.Empty(pod.Story.Squad.Hanging);
-        Assert.Null(pod.Story.Ending);
         Run(pod, Act2.StageEnd);
-        Assert.Equal(StoryEnding.Escaped, pod.Story.Ending);
+        Assert.Null(pod.Story.Ending);
+        Assert.Contains(Act2.DozerSpot, pod.Story.Field.Spots.Keys);
     }
 
     [Fact]

@@ -6608,8 +6608,122 @@ msgstr "Weiter mit Akt 2: auf der Story-Seite „Weiter“."
 msgid "Act 2: to be continued"
 msgstr "Akt 2 – Fortsetzung folgt"
 
-msgid "The bridgehead at the pod is coming."
-msgstr "Als Nächstes: der Brückenkopf am Pod."
+msgid "The rift into the wreck is coming."
+msgstr "Als Nächstes: der Riss ins Wrack."
+
+msgid "The pod stays where it fell. So this is where we hold. Its fabricator has the Dozer's blueprint: I start with that."
+msgstr "Der Pod bleibt, wo er gefallen ist. Also halten wir hier. Seine Fertigung hat den Bauplan des Dozers: Damit fange ich an."
+
+msgid "A Dozer. It builds where I tell it to: walls of wreckage, and lights for the night."
+msgstr "Ein Dozer. Er baut, wo ich es ihm sage: Wälle aus Trümmern und Lichter für die Nacht."
+
+msgid "It doesn't shoot. I like it anyway."
+msgstr "Er schießt nicht. Ich mag ihn trotzdem."
+
+msgid "The factory's blueprint works. A new machine from old scrap, and nothing in it but what I put there."
+msgstr "Der Bauplan der Fabrik funktioniert. Eine neue Maschine aus altem Schrott, und nichts in ihr als das, was ich hineingelegt habe."
+
+msgid "Lights from the crater. They are coming. This is for the stern field."
+msgstr "Lichter vom Krater her. Sie kommen. Das ist für das Heckfeld."
+
+msgid "More of them! From the east this time!"
+msgstr "Noch mehr! Diesmal von Osten!"
+
+msgid "From the north. The heavy one is with them."
+msgstr "Von Norden. Der Schwere ist dabei."
+
+msgid "The pod has held. Now they know that we are staying."
+msgstr "Der Pod hat gehalten. Jetzt wissen sie, dass wir bleiben."
+
+msgid "Build a Dozer at the pod's fabricator"
+msgstr "Baue in der Fertigung des Pods einen Dozer"
+
+msgid "The fabricator is building the Dozer"
+msgstr "Die Fertigung baut den Dozer"
+
+msgid "Fortify the pod (0/6), then keep watch at its door"
+msgstr "Befestige den Pod (0/6), dann halte an seiner Tür Wache"
+
+msgid "Fortify the pod (1/6), then keep watch at its door"
+msgstr "Befestige den Pod (1/6), dann halte an seiner Tür Wache"
+
+msgid "Fortify the pod (2/6), then keep watch at its door"
+msgstr "Befestige den Pod (2/6), dann halte an seiner Tür Wache"
+
+msgid "Fortify the pod (3/6), then keep watch at its door"
+msgstr "Befestige den Pod (3/6), dann halte an seiner Tür Wache"
+
+msgid "Fortify the pod (4/6), then keep watch at its door"
+msgstr "Befestige den Pod (4/6), dann halte an seiner Tür Wache"
+
+msgid "Fortify the pod (5/6), then keep watch at its door"
+msgstr "Befestige den Pod (5/6), dann halte an seiner Tür Wache"
+
+msgid "Keep watch at the pod's door for the night"
+msgstr "Halte an der Tür des Pods Wache bis zur Nacht"
+
+msgid "Night is falling: hold the pod"
+msgstr "Die Nacht kommt: Halte den Pod"
+
+msgid "Hold the pod (wave 1/3)"
+msgstr "Halte den Pod (Welle 1/3)"
+
+msgid "Hold the pod (wave 2/3)"
+msgstr "Halte den Pod (Welle 2/3)"
+
+msgid "Hold the pod (wave 3/3)"
+msgstr "Halte den Pod (Welle 3/3)"
+
+msgid "Build the Dozer ({0})"
+msgstr "Dozer bauen ({0})"
+
+msgid "Build a Grunt ({0}) · {1} BMU"
+msgstr "Grunt bauen ({0}) · {1} BMU"
+
+msgid "Keep watch until night: the raid will come ({0})"
+msgstr "Wache halten bis zur Nacht: Der Überfall kommt ({0})"
+
+msgid "Have a searchlight built here ({0})"
+msgstr "Hier einen Scheinwerfer bauen lassen ({0})"
+
+msgid "Have a barricade built here ({0})"
+msgstr "Hier eine Barrikade bauen lassen ({0})"
+
+msgid "A Grunt takes {0} BMU: take the foes' wrecks"
+msgstr "Ein Grunt kostet {0} BMU: sammle die Wracks der Gegner ein"
+
+msgid "Hold [{0}] at a marked place: the Dozer builds there. Keep watch at the pod's door when the base is ready"
+msgstr "[{0}] an einem markierten Platz halten: Dort baut der Dozer. Halte an der Tür des Pods Wache, wenn der Stützpunkt bereit ist"
+
+msgid "The fabricator is at work"
+msgstr "Die Fertigung arbeitet"
+
+msgid "Built"
+msgstr "Gebaut"
+
+msgid "Dozer lost"
+msgstr "Dozer verloren"
+
+msgid "Searchlight built"
+msgstr "Scheinwerfer gebaut"
+
+msgid "Barricade built"
+msgstr "Barrikade gebaut"
+
+msgid "Nightfall"
+msgstr "Die Nacht kommt"
+
+msgid "The camp will come for the stern field"
+msgstr "Das Lager kommt wegen des Heckfelds"
+
+msgid "Raid"
+msgstr "Überfall"
+
+msgid "Wave {0} of {1}"
+msgstr "Welle {0} von {1}"
+
+msgid "The pod has held"
+msgstr "Der Pod hat gehalten"
 
 msgid "To the torn-off hull"
 msgstr "Zum abgerissenen Hüllenstück"

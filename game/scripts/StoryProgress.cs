@@ -97,7 +97,7 @@ public sealed partial class StoryProgress
         StoryOptions.Prologue => ("Prologue complete", "Act 1 follows: Continue on the Story page."),
         StoryOptions.Act1 => ("Act 1 complete", "Act 2 follows: Continue on the Story page."),
         // Act 2 so far only to the squad back at the pod: section 2 ("Brückenkopf") is to come (ToBeContinued).
-        StoryOptions.Act2 => ("Act 2: to be continued", "The bridgehead at the pod is coming."),
+        StoryOptions.Act2 => ("Act 2: to be continued", "The rift into the wreck is coming."),
         _ => ("Chapter complete", ""),
     };
 

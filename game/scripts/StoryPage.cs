@@ -40,7 +40,9 @@ public partial class StoryPage(MenuScreens screens) : MenuPage(screens.ShowSingl
             // What was used up or done on the way (act 1's cores put in, its old Grunts mended) is no find to show.
             || id.StartsWith(StoryUses.UsedKind, StringComparison.Ordinal) || id.StartsWith("mended:", StringComparison.Ordinal)
             // The tomb's marks of what was done there (Machines.Sim.Story.Tomb, Act1.Tomb.cs).
-            || id.StartsWith("tomb:", StringComparison.Ordinal);
+            || id.StartsWith("tomb:", StringComparison.Ordinal)
+            // What stands of the base at the pod (act 2's Dozer, barricades and searchlights).
+            || id.StartsWith(StoryBase.Kind, StringComparison.Ordinal);
         if (_progress.Salvaged.Where(id => !blueprint(id) && !squad(id)).ToList() is { Count: > 0 } kept)
             about.GetChild(0).AddChild(MenuTheme.Label(Lang.T("Kept: {0}", string.Join(", ", kept.Select(Salvage))), 20, MenuTheme.Dim));
         if (_progress.Salvaged.Where(id => id.StartsWith(StorySquad.RecruitKind, StringComparison.Ordinal)).ToList() is { Count: > 0 } recruits)

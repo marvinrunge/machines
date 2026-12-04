@@ -51,6 +51,8 @@ public partial class StoryHud
         ["gas"] = (null, "Shoot the gas main beside door Y: its fire holds the pack in the doorway"),
         // Act 2's squad, as the first recruit is freed.
         ["squad"] = (KeyMap.Act.SquadStrike, "[{0}] Squad: attack your target. Follow and wait order it too"),
+        // Act 2's base, as the Dozer rolls out.
+        ["sites"] = (KeyMap.Act.Use, "Hold [{0}] at a marked place: the Dozer builds there. Keep watch at the pod's door when the base is ready"),
     };
 
     private sealed record ConsoleLine(string Text, double Since, float Seconds, float? Bar)

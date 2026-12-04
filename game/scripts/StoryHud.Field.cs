@@ -63,6 +63,7 @@ public partial class StoryHud
                 : Lang.T("Mending it takes an old Grunt's core: strip the graveyard's wrecks");
         if (run.Field.Spots.GetValueOrDefault(name) is { Bmu: > 0 } costly && costly.Bmu > run.Scrap)
             return name == Tomb.GeneratorSpot ? Lang.T("The generator takes {0} BMU", costly.Bmu.ToString("0"))
+                : name == Act2.GruntSpot ? Lang.T("A Grunt takes {0} BMU: take the foes' wrecks", costly.Bmu.ToString("0"))
                 : Lang.T("Mending it takes {0} BMU: take the foes' wrecks", costly.Bmu.ToString("0"));
         return name switch
         {
@@ -86,6 +87,11 @@ public partial class StoryHud
             Act1.BlueprintSpot => Lang.T("Download the Dozer's blueprint ({0})", key),
             _ when Act1.StandOf(name) is not null => Lang.T("Mend the old Grunt ({0}) · {1} BMU", key, Act1.ProtoMendBmu.ToString("0")),
             Act2.BlueprintSpot => Lang.T("Take the factory's blueprint ({0})", key),
+            Act2.DozerSpot => Lang.T("Build the Dozer ({0})", key),
+            Act2.GruntSpot => Lang.T("Build a Grunt ({0}) · {1} BMU", key, Act2.GruntBmu.ToString("0")),
+            Act2.WatchSpot => Lang.T("Keep watch until night: the raid will come ({0})", key),
+            _ when name.StartsWith("site_", System.StringComparison.Ordinal) && Act2.SiteOf(name[5..]) is { } site =>
+                site.Light ? Lang.T("Have a searchlight built here ({0})", key) : Lang.T("Have a barricade built here ({0})", key),
             "stern_charge" => Lang.T("Take the electric charge ({0})", key),
             "stern_chassis" => Lang.T("Strip the Grunt 3 ({0})", key),
             _ => Lang.T("Take the power cell ({0})", key),

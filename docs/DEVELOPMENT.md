@@ -507,10 +507,19 @@ the hull and drives to the nearest clamp still holding its machine (`TeamThink`)
 lost as a recruit. The factory's blueprint is the spot `hull_blueprint` at the console (`MACHINES_SCREENSHOT_STORY_USE=hull_blueprint`
 takes it for pictures), kept as `blueprint:factory1` (cue `blueprint factory1`, "Blueprint found: Factory"). With it kept
 and no clamp holding its machine, the objective is "Back to the pod with the squad"; the Locator within 26 m of the pod's
-door with every recruit within 40 m of it is checkpoint 2, and `Act2.StageEnd` (6 s) later the act ends as won. Section 2 is
+door with every recruit within 40 m of it is checkpoint 2, where section 2, "Brückenkopf", begins (`Act2.Base.cs`,
+`StoryBase`, the view in `Game.StoryAct2.Base.cs`, `Act2BaseTests`). Its state is `run.Base` and what stands is kept as
+finds (`base:dozer`, `base:<site>`, the fabricator's Grunts as `recruit:grunt1@fab_<n>`). Spots: `fab_dozer` and
+`fab_grunt` at `Act2.Fabricator` in the pod, `site_<name>` at each of `Act2.Sites`' posts, `watch` at the pod's door;
+a beat every half second (`BaseThink`) offers them, drives the Dozer and runs the night's raid (role `raid`, cues
+`dozer out`, `site ordered|building|built <name>`, `act2 dusk`, `raid wave <n>`, `act2 held`). The watch kept is
+checkpoint 3 (the held hour runs to `Act2.Night`; `StoryMarks.Daylight` stays set, the fight is an open one), the
+morning after the raid checkpoint 4. For pictures: `MACHINES_STORY=akt2,2` or `,3` with
+`MACHINES_STORY_SALVAGE=blueprint:dozer1,blueprint:factory1,base:dozer,base:wall_n,base:light_ne,...` and
+`MACHINES_SCREENSHOT_STORY=x,y,angle,ahead`. `Act2.StageEnd` (6 s) after checkpoint 4 the act ends as won. Section 3 is
 not built yet: `StoryFilm.Of(akt2)` has no film, its card says "Act 2: to be continued", and `FollowStoryEnd` notes the
-chapter reached at checkpoint 2 instead of done (`StoryProgress.ToBeContinued`), so Continue goes on from there (and,
-until section 2 exists, ends again after those six seconds). Act 1's card leads on into act 2 (`StoryProgress.Chapters`
+chapter reached at checkpoint 4 instead of done (`StoryProgress.ToBeContinued`), so Continue goes on from there (and,
+until section 3 exists, ends again after those six seconds). Act 1's card leads on into act 2 (`StoryProgress.Chapters`
 has `akt2`; "Act 2 follows: Continue on the Story page."). A chapter lost goes on from its checkpoint with what the story
 kept since the match began (`Game.FromCheckpoint` passes the run's salvage, not the options' first), so a recruit freed or
 lost before the Locator fell counts. No `NetJson.Protocol` change: the story relay offers the prologue only.
