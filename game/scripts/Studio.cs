@@ -67,7 +67,7 @@ public partial class Studio : Node
         new("#aaffc3"), new("#808000"), new("#ffd8b1"), new("#000075"), new("#a9a9a9"), new("#ffe119"), new("#000000"),
     ];
 
-    private sealed record Export(string Id, string Kind, int Level, string? Loadout, bool Building = false);
+    internal sealed record Export(string Id, string Kind, int Level, string? Loadout, bool Building = false);
 
     /// <summary>A machine on the stage: its rig, its parts' meshes, and which parts are weapons or the faceplate.</summary>
     private sealed class Unit
@@ -107,6 +107,14 @@ public partial class Studio : Node
         _assets = new ClassicAssets(Paths.Root);
         BuildStage();
 
+        // MACHINES_STUDIO_LINEUP=original,overhauled,hd: every machine on one sheet per look (Studio.Lineup).
+        if (System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_LINEUP") is { Length: > 0 } looks)
+        {
+            await Lineup(output, looks);
+            GetTree().Quit();
+            return;
+        }
+
         // MACHINES_STUDIO_HITBOX=numbers: every machine measured in every look for its body; =1: pictured against its shapes (Studio.Hitbox).
         var hitbox = System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_HITBOX");
         if (hitbox is "1" or "numbers")
@@ -145,7 +153,7 @@ public partial class Studio : Node
     /// type level [subtype] [weapons]. Factories and labs are military or civilian, emplacements turrets, sentries,
     /// launchers or ICBMs.
     /// </summary>
-    private static IEnumerable<Export> ReadExports()
+    internal static IEnumerable<Export> ReadExports()
     {
         var path = Path.Combine(Paths.Classic, "models.txt");
         foreach (var line in File.ReadLines(path).Where(l => l.StartsWith("CONSTRUCTION ")))

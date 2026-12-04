@@ -288,6 +288,13 @@ from your game copy. Options' Menu size is the largest the menus are drawn: a pa
 size (a tall page, or a narrow 4:3 or 5:4 screen) is drawn smaller, so no button is ever cut off. When the relay
 refuses the game's protocol, the multiplayer page says so big: update the game, or wait for the relay.
 
+To look the machines over without loading a map, `powershell -File tools/showroom.ps1 [-Only GRUNT]` opens the
+showroom (`scenes/Showroom.tscn`, `Showroom.cs`): every machine of the original, Wired and the story in a row of its
+own, its original, overhauled and HD look side by side, idling, with a free camera (right mouse button: look; WASD,
+Space/Q: fly; N/P: next or previous machine; 1/2/3: close up to a look; F: its eyes; T: turn them all). It is full in
+about 15 seconds. `MACHINES_STUDIO=<folder> MACHINES_STUDIO_LINEUP=original,overhauled,hd` on `scenes/Studio.tscn`
+writes the same machines as one picture sheet per look (`Studio.Lineup.cs`).
+
 For automated checks, `MACHINES_MAP=<scenario>,<planet>` skips the menu, `MACHINES_SCREENSHOT=<file.png>`
 saves a screenshot and quits (without fog of war unless `MACHINES_FOG=1`),
 `MACHINES_LOOK=<look>[,terrain=original|sharpened|painted,models=original|overhauled|hd,lighting=on|off,effects=on|off,weather=on|off,scenery=on|off]`

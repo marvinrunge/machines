@@ -141,15 +141,53 @@ powershell -File tools/race-recolour.ps1 -Only grunt-proto,grunt-proto-quad,grun
   `fplat`) with its wheels turned to tracks as the Grunt 2 has them (`r_trx`/`r_trs`, `l_trx`/`l_trs`, the treads'
   `repeatsPerMeter` from their length); the gun bracket keeps within 0.85 m of the middle, so `HeroRig.Uncradled` leaves
   it whole when unarmed, and `r_gun` stands where the Bolter sits (a Grunt 1's weapon stands there as exported).
-- `AGGRESSOR_1_GRUNT_PROTO_QUAD` and `_WHEELS`, the four-eyed ones: one rigid part each, relics.
+- `AGGRESSOR_1_GRUNT_PROTO_QUAD` and `_WHEELS`, the four-eyed ones: one rigid part each, relics (the quad since rebuilt
+  on the Meshy hull, below).
 - `AGGRESSOR_5_NINJA_PROTO`, the walker: one part per node of the Gorilla's rig in its rest pose, its cycles taken over
   from the Gorilla built in Blender (classic/built, planted feet) or else its export; the eye box moved into the small
   head, the missile box the weapon on `r_gun`, the left launcher dropped. `AGGRESSOR_5_NINJA_PROTO_FALLEN` is the same
   posed on its knees and slumped (`pose_fallen`) as one rigid part, for the graveyard.
 - The axes: Blender's x forward and z up with the left on +y; the export mirrors y (the original's axes are left-handed).
+- The two old Grunts the workshop mends now wear Meshy hulls (user 2026-12-04): `recipes/grunt_proto_meshy.py`, run after
+  `grunt_proto.py`, puts the player's Meshy FBX of each (the two-eyed one, the four-eyed one) on that rig, scaled to the
+  old Grunt's width, with the HD Grunt 3's tracks (`l_trs`/`r_trs` and the scrolling `l_trx`/`r_trx` of
+  `classic/meshy/models/<race>/AGGRESSOR_3_GRUNT_LR_HEAVY_BOLTER1_X2.json`) at 0.7 of their size beside it; the eyes are
+  the original's eye boxes (the Overseer's two eyes for the two-eyed one, the Knight's four for the four-eyed one, flares
+  and antennas and all) in front of the hull, and `r_gun` stands just outside
+  its right side, outside the hull's widest point (an unarmed hull loses what reaches within 0.12 m of the mount across,
+  `HeroRig.Uncradled`; the game fits the weapon onto the hull itself). The four-eyed one is rigged like the two-eyed one
+  now, tracks and all. Both hulls face the export's -y (the four-eyed one faced backwards at first). The Blender-built
+  models it replaces are kept in `classic/wired/proto-blender/<race>/`, and it reads its base from there when run again. The Meshy FBX and its maps are kept in `classic/meshy/sources/<folder>/hull.*`.
+- By hand: each build also writes `classic/wired/proto-blender/<id>.blend` (Blender 5.2). Move "Waffe (r_gun)", "Kette
+  rechts", "Kette links" (also turned and scaled, 1.0 being the Grunt 3's size; a track turned round runs its belt the
+  other way) and "Augen (fplat)" (also turned and scaled; deleted, the Grunt has no eye box); the hull is fixed and the
+  Bolter on the mount is there to see by. Then, in the Scripting tab, run the text `ins_spiel.py` (Alt+P): it writes the
+  layout into all four races' models (`apply_scene`, `relayout`; the gun's turn is not taken over, the game points it)
+  and warns of a mount too close to the hull. Building again from the FBX resets the layout and the .blend; `-- classic --blend` writes the .blends alone, from
+  the models as they stand.
+
+```
+blender -b --factory-startup -P tools/blender/recipes/grunt_proto_meshy.py -- classic <two.fbx> <quad.fbx>
+powershell -File tools/race-recolour.ps1 -Only grunt-proto-meshy,grunt-proto-quad-meshy -Force
+```
 - `--preview` renders each machine from the front three-quarter and the side with its baked maps.
 - `--sheet <folder>` renders each from the front, the back, the right and the left instead, flat on white at one scale;
   `reference_sheets.py` puts them into the reference sheets for Tripo and Gemini (docs/story/prototypen-prompts.md).
+
+## The eye boxes
+
+The machines wear the original's eye boxes (user 2026-12-04: the Meshy boxes `faceplate-A` … `faceplate-G` were past
+saving). `faceplate_originals.py` puts the original's box back on every model in `classic/meshy/models` and
+`classic/built/models` that wears a Meshy one: the faceplate node's parts, its eye flares (sprites) and flat turning
+antennas (spinners), and the rig's eye, from `classic/models/<race>/<id>.json` (a `*_WIRED` build from its id without
+the suffix); each changed file is first copied to `classic/meshy/faceplate-backups/<time>/`. The overhauled look is that
+same box: the game sharpens its pictures and lights them by their normal and roughness maps (`HdTextures`), so the
+classic look shows the original and the HD look the overhauled one. `meshy_rig.py` puts it back itself when it builds a
+model again; the old Grunts take theirs from the Overseer's and the Knight's (`recipes/grunt_proto_meshy.py`).
+
+```
+python tools/blender/faceplate_originals.py classic
+```
 
 ## Projectiles
 

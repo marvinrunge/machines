@@ -1939,6 +1939,13 @@ def build(export_id, entry, classic, meshy):
     for turning, held in entry.get("axis", {}).items():
         recentre(out["rig"], turning, held, report)
     out["spinners"] = []
+    if entry.get("faceplate") and faceplate:
+        # The original's eye box goes back on (user 2026-12-04: "die augenboxen sind nicht zu retten, gib mir die
+        # originalen oder overhauled oder beides"): the Meshy box fitted above only cleared the hull for it.
+        import faceplate_originals
+        original = faceplate_originals.original_of(classic, "red", export_id + ".json")
+        why = "it has no original" if original is None else faceplate_originals.restore(out, original)
+        report.append(f"  the original's eye box" + (f" not put back: {why}" if why else " put back"))
     out["meshy"] = entry
     target = os.path.join(classic, "meshy", "models", "red", export_id + ".json")
     os.makedirs(os.path.dirname(target), exist_ok=True)

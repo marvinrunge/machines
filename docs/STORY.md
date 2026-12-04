@@ -500,6 +500,12 @@ Ecken, eigene Texturen), für alle vier Rassen:
   (gut 8 m stehend). Ein Chassis wird er später: mit seinem Bauplan vom alten Rechner und seinem Kern aus der verschütteten
   Kapsel (Akt 1, Geheimnis), gebaut, sobald die Geschichte eine Fabrik hat; tragen kann ihn dann Bob oder Ike.
 
+**Die Meshy-Rümpfe (2026-12-04):** Die beiden alten Grunts der Werkstatt, der Zweiäugige und der Vieräugige, tragen jetzt
+Rümpfe aus Meshy (vom Spieler gemacht) mit den Ketten des HD-Grunt-3 in kleiner daneben und den Augenkästen des
+Originals (die zwei Augen des Overseers, die vier des Knights); Waffe, Ketten und Augen hat der Spieler in Blender selbst
+gesetzt, und auch der Vieräugige fährt nun mit laufenden Ketten (`tools/blender/recipes/grunt_proto_meshy.py`). Alle
+Maschinen tragen wieder die Augenkästen des Originals statt der Meshy-Kästen (`tools/blender/faceplate_originals.py`). Der Vieräugige auf Rädern und der Läufer bleiben aus Grundkörpern.
+
 Relikte und Wracks sind verwittert: der Lack verblasst, Staub darauf, kein Licht mehr in den Augen. Am Chassis eines Grunts
 lebt der alte Grunt: die Augen leuchten, der Lack ist alt, aber nicht vom Sand gebleicht. Die Rezepte sind
 `tools/blender/recipes/grunt_proto.py` und `walker_proto.py` (siehe tools/blender/README.md); die Modelle selbst liegen wie

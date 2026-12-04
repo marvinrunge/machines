@@ -47,6 +47,28 @@ classic/meshy/textures/*
 !classic/meshy/textures/grunt-2-rumpf-hip/
 !classic/meshy/textures/tread/
 !classic/meshy/textures/wappen/
+!classic/meshy/textures/grunt-proto-meshy/
+!classic/meshy/textures/grunt-proto-quad-meshy/
+# The story's old Grunts (tools/blender/recipes/grunt_proto_meshy.py): the player's Meshy hulls to build them from, the
+# models every race wears, their layout .blends and the Blender-built models they started from.
+!classic/meshy/sources/
+classic/meshy/sources/*
+!classic/meshy/sources/grunt-proto-meshy/
+!classic/meshy/sources/grunt-proto-quad-meshy/
+!classic/wired/
+classic/wired/*
+!classic/wired/models/
+classic/wired/models/*
+!classic/wired/models/*/
+classic/wired/models/*/*
+!classic/wired/models/*/AGGRESSOR_1_GRUNT_PROTO.json
+!classic/wired/models/*/AGGRESSOR_1_GRUNT_PROTO_QUAD.json
+!classic/wired/proto-blender/
+classic/wired/proto-blender/*
+!classic/wired/proto-blender/*/
+classic/wired/proto-blender/backup-*/
+!classic/wired/proto-blender/AGGRESSOR_1_GRUNT_PROTO.blend
+!classic/wired/proto-blender/AGGRESSOR_1_GRUNT_PROTO_QUAD.blend
 classic/**/*.dds
 # A copy of the game unpacked from its CDs by the import (ClassicImport.DiscCopy)
 game-copy/
