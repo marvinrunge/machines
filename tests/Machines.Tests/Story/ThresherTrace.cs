@@ -12,7 +12,8 @@ namespace Machines.Tests.Story;
 /// <summary>
 /// A trace of the prologue's sneaking section for a 2D playback (tools/thresher-trace): MACHINES_THRESHER_TRACE=&lt;file.json&gt;
 /// runs it from checkpoint 1 twice and writes where the Thresher, the trio and the Locator's target went every half second,
-/// with the Thresher's suspicion and what he does: once with the Locator driving straight to each objective's waypoint as the
+/// with where his head and beam point (GameWorld.GunHeading, what his eye looks along: GameWorld.InBeam), his hull's facing,
+/// whether his lamp burns, his suspicion and what he does: once with the Locator driving straight to each objective's waypoint as the
 /// HUD shows it (hacking and using where it asks, waiting in the hiding place before door H while its panel is locked or he
 /// stands by it), once with the trio standing still, so his rounds show undisturbed. Without the variable it does nothing.
 /// </summary>
@@ -131,7 +132,7 @@ public class ThresherTrace
                 _ => run.Stealth.Rushing.Contains(thresher!.Id) ? "rush" : "round",
             };
             var t = thresher is null ? "null"
-                : $"{{\"x\":{F(thresher.Position.X)},\"y\":{F(thresher.Position.Y)},\"f\":{F(thresher.Facing * 180 / MathF.PI)},\"s\":{F(suspicion * 100)},\"o\":\"{order}\"}}";
+                : $"{{\"x\":{F(thresher.Position.X)},\"y\":{F(thresher.Position.Y)},\"f\":{F(world.GunHeading(thresher) * 180 / MathF.PI)},\"hull\":{F(thresher.Facing * 180 / MathF.PI)},\"lamp\":{(world.StoryLampOn(thresher.Id) ? 1 : 0)},\"s\":{F(suspicion * 100)},\"o\":\"{order}\"}}";
             frames.Add($"{{\"t\":{F(tick * GameWorld.Dt)},\"th\":{t},\"h\":[{string.Join(",", heroes)}],\"cp\":{run.Checkpoint}}}");
         }
         if (run.Over)
