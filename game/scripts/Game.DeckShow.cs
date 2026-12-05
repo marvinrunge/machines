@@ -210,8 +210,15 @@ public partial class Game
                     if (words is ["thrown", _, ..])
                         ThrowCrate(ActorView.World(e.Position), words.Length > 2 ? words[2] : null);
                     else if (words is ["cutscene", "abwurf"])
+                    {
                         foreach (var pod in _pods.Values.Where(p => p.GetMeta("marker").AsString() == "pod_3"))
                             pod.Visible = false;
+                        // The trio is aboard: out of the picture from the pod's release on, or it would stand in the bay
+                        // and watch its own pod drop away without it. The prologue ends black after it; the next
+                        // chapter's deck (Game.Deck) clears it again.
+                        var aboard = World.Story.Seats.Select(seat => World.HeroOf(seat)?.Id).OfType<int>().ToHashSet();
+                        ActorView.FilmedAway = id => aboard.Contains(id);
+                    }
                     break;
             }
         }

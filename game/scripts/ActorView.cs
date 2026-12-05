@@ -61,7 +61,7 @@ public partial class ActorView : Node3D
 
     /// <summary>
     /// A machine kept out of the picture while a story's cutscene plays (act 1: the trio during its films, the landing and
-    /// the crater's rim). Null in every other match.
+    /// the crater's rim; the prologue: the trio aboard pod 3 from its drop on). Null in every other match.
     /// </summary>
     public static Func<int, bool>? FilmedAway { get; set; }
 

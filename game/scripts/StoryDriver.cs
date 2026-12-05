@@ -19,7 +19,7 @@ namespace Machines.Game;
 /// again, and says whether the sim's lamp followed. After the pod is away it sits through the chapter's film outside (if any), takes
 /// a picture of it and of the chapter's card, goes on with Space and says whether the story page came.
 /// MACHINES_STORY_DRIVE_CRASH=1 lets the countdown run out once first, for the Crashed card. At checkpoint 0 it waits through
-/// the Locator's boot in its clamp (about 105 s) as a first player must; MACHINES_STORY_SKIP_BOOT=1 skips it at once.
+/// the Locator's boot in its clamp (about 47 s, until the clamp can be hacked) as a first player must; MACHINES_STORY_SKIP_BOOT=1 skips it at once.
 /// <para>
 /// Where its way fails for a long time (90 s on one leg, 150 s waiting for the Grunts) it sets the hero, or the Grunts, down
 /// at the leg's end and says so: the only time it touches the world, so the run goes on to the end; the checksums of such a
@@ -109,6 +109,7 @@ public partial class StoryDriver(string folder) : WiredDriver(folder, new Plan("
                     if (story.Ending == StoryEnding.Escaped)
                     {
                         Tell($"escaped: tick {game.World.Tick} checksum {game.World.Checksum():x16} falls {_falls} lamp {_lampChecked ?? "unchecked"} sprinted {_sprinted:0.0} s overheats {_overheats} limiter {(_limiterTried ? "tried" : "untried")}");
+                        await LateShots(game, story);
                         await Wait(2);
                         await Picture("end");
                         await Film(game);
@@ -244,6 +245,27 @@ public partial class StoryDriver(string folder) : WiredDriver(folder, new Plan("
             }
         }
         return null;
+    }
+
+    /// <summary>
+    /// The beats' pictures still due once the chapter is won, while its last cutscene plays on (the pod's drop in the bay
+    /// comes some 13 s after the launch, the chapter is over after 8): timed by the clock from where the world stood.
+    /// </summary>
+    private async Task LateShots(Game game, StoryRun story)
+    {
+        var now = game.World.Time;
+        var since = Time.GetTicksMsec() / 1000.0;
+        foreach (var shot in (_beatShots ?? []).Where(s => story.Director.Fired.ContainsKey(s.Beat))
+            .OrderBy(s => story.Director.Fired[s.Beat] + s.Seconds).ToList())
+        {
+            var due = story.Director.Fired[shot.Beat] + shot.Seconds - now - (Time.GetTicksMsec() / 1000.0 - since);
+            if (due > 0)
+                await Wait(due);
+            if (!game.InCutscene)
+                break;
+            _beatShots!.Remove(shot);
+            await Picture(FormattableString.Invariant($"{shot.Beat}+{shot.Seconds}"));
+        }
     }
 
     /// <summary>A beat's picture, from the camera it asked for (<see cref="ShotDue"/>) if any, the view's own camera again afterwards.</summary>
