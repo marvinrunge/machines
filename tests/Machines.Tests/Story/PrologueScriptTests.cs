@@ -80,7 +80,11 @@ public class PrologueScriptTests
         Assert.All(Prologue.DoorsAuto[checkpoint], letter => Assert.Contains(letter, director.AutoDoors));
         // The ship's machines that exist there.
         // Stage 7's rows leave the gaps the Grunts cross by empty (design-stealth §2.1, §2.3).
-        Assert.Equal(15, Count(world, Prologue.RowRole) + Count(world, Prologue.ScareRole));
+        Assert.Equal(14, Count(world, Prologue.RowRole) + Count(world, Prologue.ScareRole));
+        // The Löscher hangs switched off in a clamp of deck A (where a Reaper 2 hung), unarmed like the rows.
+        var eraser = Assert.Single(director.Of(world, Prologue.EraserRole));
+        Assert.Empty(eraser.Weapons);
+        Assert.True(Vector2.Distance(eraser.Position, StoryMarks.Locate(world.Deck, Prologue.EraserClamp)!.Value) < 3, $"the Löscher hangs at {eraser.Position}");
         Assert.All(director.Of(world, Prologue.RowRole), m => Assert.Empty(m.Weapons));
         Assert.Equal(checkpoint >= 1 ? 1 : 0, Count(world, Prologue.ThresherRole));
         Assert.Equal(cp is 7 or 8 ? 3 : 0, Count(world, Prologue.ReaperRole));
@@ -143,6 +147,41 @@ public class PrologueScriptTests
     }
 
     /// <summary>The world's reason for refusing a command given and stepped once; null when it took it.</summary>
+    [Fact]
+    public void The_Loescher_hangs_across_the_lane_from_the_gap_to_the_duct_and_the_hud_knows_him_there()
+    {
+        var world = Chapter(1);
+        var run = world.Story!;
+        var locator = world.HeroOf(run.Locator)!;
+        var clamp = StoryMarks.Locate(world.Deck, Prologue.EraserClamp)!.Value;
+        // The way to the duct leads past him: the scare Grunt's gap is right across the lane.
+        var gap = StoryMarks.Locate(world.Deck, "scare_grunt2")!.Value;
+        Assert.Equal(clamp.X, gap.X);
+        Assert.True(Vector2.Distance(clamp, (clamp + gap) / 2) < Prologue.EraserReach);
+        var lines = new List<string>();
+        void Stand(Vector2 at, float seconds)
+        {
+            for (var i = 0; i < seconds * GameWorld.TicksPerSecond; i++)
+            {
+                locator.Position = at;
+                locator.Path.Clear();
+                world.Step();
+                lines.AddRange(world.Events.Where(e => e.Kind == GameEventKind.StoryLine).Select(e => e.Detail!));
+            }
+        }
+        // On deck A, but far from him: nothing yet.
+        Stand(new Vector2(clamp.X - 2 * Prologue.EraserReach, (clamp.Y + gap.Y) / 2), 1);
+        Assert.True(run.Director.Has("deck_a"));
+        Assert.DoesNotContain(Prologue.Lines.HudEraser, lines);
+        Stand((clamp + gap) / 2, 1);
+        Assert.Contains(Prologue.Lines.HudEraser, lines);
+        Assert.Contains(Prologue.Lines.L7Eraser, lines);
+        // Once.
+        lines.Clear();
+        Stand((clamp + gap) / 2, 1);
+        Assert.DoesNotContain(Prologue.Lines.HudEraser, lines);
+    }
+
     private static string? Refused(GameWorld world, Command command)
     {
         world.Issue(command);

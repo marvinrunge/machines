@@ -529,6 +529,22 @@ gap since the last, front or rear, distance, the walls and grates between, gain,
 tells the Grunts to wait on deck A's lane once, so one goes down and is put together again, and `=die` walks L-7 into his
 light with its lamp on until it is lost, then says how far he is after the restart; without it the driver fails the run
 when he is sure of L-7 (see `StoryDriver.Stealth.cs`).
+The story's thread on what L-7 knows (docs/STORY.md, "Was der Locator weiß") is told by inner lines that are text only so
+far (subtitles, no voice: `tools/voice/lines.json` marks them "text only, not voiced yet"). Prologue: `why_grunts` at the
+boot's end, `names` at the first Grunt's terminal, `why` once both are awake, `key` on the core's third board and `burned`
+eight seconds into the flight (`Prologue.cs`); the ship calls the Löscher 15.5 s into the alarm (`Prologue.EraserCall`).
+He hangs switched off in `Prologue.EraserClamp` (clampA_s5, across the lane from the gap to the duct), a Widow under the
+role `Prologue.EraserRole`, painted dark by `Game.StoryEraser.cs` and with red eyes (`Game.StoryEyes.cs`); within
+`EraserReach` the HUD knows him (`eraser_seen`). He took a Reaper 2's clamp and its place in `Rows`' order on purpose: a
+machine more, or one spawned at another place in the order, shifts the ids of all that follow and with them the tick their
+senses look on, and the stealth's timed crossings (`CompanionStealthTests`) fail. A hack's panel can carry a note under its
+title (`HackNotes.Of` in `HackBoard.cs`): the core's goal, Ike's "Update pending: 0 %" and Bob's "Update broken off at 12 %"
+(`Prologue.BobUpdate`). The armoury's stash marks the electric charge alone (`StoryDirector.Armoury.cs`). Act 1: the first
+night's remarks and the morning's plan are beats in `Act1.cs` (`came_to`, `bob_up`, `why_cells`, `storm_remark`,
+`schlepper_heard`, `power`, `hangar`, `fitted`, `plan`); the mast's bar is followed by the line that the decryption stands
+halted (`StoryHud.Restore(percent, halted)`), and the finale shows the bar again at `Act1.CoreRestoreRim` for everyone,
+with `A1_L7_RIM` for who hacked the mast and `A1_L7_RIM_FIRST` for who did not; act 2's morning likewise says
+`A2_L7_RADIO` or `A2_L7_SEEN`.
 
 | Control | Does |
 | --- | --- |

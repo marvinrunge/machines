@@ -161,6 +161,7 @@ public partial class HackHost : Control
         _alarms = Session?.Alarms ?? 0;
         _knocked = Session?.KnockedTick ?? 0;
         _panel.Kind = kind;
+        _panel.Note(HackNotes.Of(target)?.Text, HackNotes.Of(target)?.Warning ?? false);
         _panel.Board.Cursor = -1;
         _panel.Trace.Value = 0;
         _panel.Trace.Snap();

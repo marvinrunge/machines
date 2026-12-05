@@ -142,7 +142,10 @@ public sealed class StoryWaves
         _ => 0.5f,
     };
 
-    /// <summary>The salvage ids the end strips set (StoryRun.Salvage, StoryProgress.Salvaged).</summary>
+    /// <summary>
+    /// The salvage ids (StoryRun.Salvage, StoryProgress.Salvaged): the electric charge the end strip sets; the Grunt 2 drive
+    /// is no longer marked (2026-12-05) and stays only so an older save's entry keeps its name.
+    /// </summary>
     public const string Grunt2Drive = "chassis:grunt2", ElectricCharge = "weapon:ELECTRIC_CHARGE";
 
     /// <summary>The weapon L-7 carries from a Bolter wreck to an unarmed Grunt.</summary>

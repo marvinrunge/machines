@@ -106,10 +106,18 @@ public partial class StoryHud
     public void Decrypt() => _console.Add(new ConsoleLine(Lang.T("Decrypting protected core: {0} %"), _time, 10, DecryptShare / 100f));
 
     /// <summary>
-    /// Act 1's radio mast: the survivors restoring the ship's core, on the same bar the prologue's decryption ran on, counting
-    /// up to <see cref="Machines.Sim.Story.Act1.CoreRestore"/> %.
+    /// Act 1's radio mast and stern console: the survivors restoring the ship's core, on the same bar the prologue's
+    /// decryption ran on, counting up to <paramref name="percent"/> %. At the mast (<paramref name="halted"/>) a second line
+    /// under it says what became of that other number: the decryption of L-7's core stands where the prologue's hack stopped
+    /// it (<see cref="DecryptShare"/> %), so the two bars are not taken for one (review 2026-12-05: three per cent figures
+    /// counted three things, and "37 → 4" read as one bar falling).
     /// </summary>
-    public void Restore() => _console.Add(new ConsoleLine(Lang.T("Core restore: {0} %"), _time, 14, Machines.Sim.Story.Act1.CoreRestore / 100f));
+    public void Restore(int percent, bool halted)
+    {
+        _console.Add(new ConsoleLine(Lang.T("Core restore: {0} %"), _time, 14, percent / 100f));
+        if (halted)
+            _console.Add(new ConsoleLine(Lang.T("Decryption of L-7's core: halted at {0} %", DecryptShare), _time, 14, null));
+    }
 
     private void DrawConsole()
     {

@@ -408,7 +408,13 @@ public partial class Game
         // Act 1's radio mast shows the same bar: the ship's core being restored.
         if (id == Machines.Sim.Story.Act1.Lines.Restore && _hud.Story is { } restoring)
         {
-            restoring.Restore();
+            restoring.Restore(Machines.Sim.Story.Act1.CoreRestore, halted: true);
+            return;
+        }
+        // The stern console's, once the blueprint is down: the restore further on, for every trio.
+        if (id == Machines.Sim.Story.Act1.Lines.RestoreRim && _hud.Story is { } further)
+        {
+            further.Restore(Machines.Sim.Story.Act1.CoreRestoreRim, halted: false);
             return;
         }
         if (StoryLines.Find(id) is not { } line || SubtitleQueue.Parse(line.Speaker) is not { } speaker)

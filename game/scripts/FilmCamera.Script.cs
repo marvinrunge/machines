@@ -746,6 +746,9 @@ public abstract partial class FilmCamera
         _world3DWas = null;
     }
 
+    /// <summary>A model in a livery of its own outside a film: every mesh's colours multiplied by a tint (the Löscher in his clamp).</summary>
+    internal static void PaintModel(Node node, Color tint) => SceneProp.Paint(node, tint);
+
     /// <summary>A model of the scene moving from one point to another: a ship burning through the air, a pod falling.</summary>
     private sealed class SceneProp
     {
@@ -867,7 +870,7 @@ public abstract partial class FilmCamera
         });
 
         /// <summary>Every mesh of a model with its colours multiplied by a tint, drawn over it (MaterialOverlay).</summary>
-        private static void Paint(Node node, Color tint)
+        internal static void Paint(Node node, Color tint)
         {
             var overlay = new ShaderMaterial { Shader = PaintShader.Value };
             overlay.SetShaderParameter("tint", tint);

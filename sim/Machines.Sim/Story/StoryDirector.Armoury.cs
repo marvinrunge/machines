@@ -360,9 +360,9 @@ internal static class StoryArmoury
     // ---- the end ------------------------------------------------------------------------------------
 
     /// <summary>
-    /// Marks the wrecks to strip for the stash: the last electric unit to die (the electric charge) and the last Grunt 2 (its
-    /// drive), a Grunt 1 electric before a Grunt 2 one and a Grunt 2 with a Bolter before one with a charge, so both marks
-    /// fall on two wrecks where the batches left them.
+    /// Marks the wreck to strip: the last electric unit to die, for its electric charge (a Grunt 1 electric before a Grunt 2
+    /// one). No Grunt 2 drive any more (docs/STORY.md, "Prolog ohne Chassis-Fund", 2026-11-27: the prologue yields no
+    /// chassis; the Grunt 2 chassis of act 1 are the pod's own stock).
     /// </summary>
     internal static void MarkWrecks(StoryWaves waves)
     {
@@ -377,8 +377,6 @@ internal static class StoryArmoury
         }
         if (Last(StoryWaveKind.Zap, StoryWaveKind.TankZap) is { } zap)
             zap.Marked = StoryWaves.ElectricCharge;
-        if (Last(StoryWaveKind.Tank, StoryWaveKind.TankZap) is { } tank)
-            tank.Marked = StoryWaves.Grunt2Drive;
     }
 }
 
@@ -442,10 +440,9 @@ public static partial class When
         internal override bool Holds(GameWorld world, StoryRun run, StoryDirector director) => StoryArmoury.CrewReady(world, run, Share);
     }
 
-    /// <summary>Both end strips are done (the salvage set has both parts).</summary>
+    /// <summary>The marked wreck is stripped (the salvage set has the electric charge).</summary>
     public sealed record Salvaged : StoryTrigger
     {
-        internal override bool Holds(GameWorld world, StoryRun run, StoryDirector director) =>
-            run.Salvage.Contains(StoryWaves.Grunt2Drive) && run.Salvage.Contains(StoryWaves.ElectricCharge);
+        internal override bool Holds(GameWorld world, StoryRun run, StoryDirector director) => run.Salvage.Contains(StoryWaves.ElectricCharge);
     }
 }

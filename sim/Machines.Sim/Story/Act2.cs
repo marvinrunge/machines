@@ -76,6 +76,9 @@ public static partial class Act2
         /// <summary>The morning: what L-7 heard in the survivors' radio of the hull section and its waiting machines.</summary>
         public const string Radio = "A2_L7_RADIO";
 
+        /// <summary>The same morning when act 1's radio mast was never hacked: L-7 saw the hull section from the crater's rim.</summary>
+        public const string Seen = "A2_L7_SEEN";
+
         /// <summary>Ike before the break.</summary>
         public const string IkeHull = "A2_IKE_HULL";
 
@@ -109,7 +112,9 @@ public static partial class Act2
         new("start", 0, new Always(), [new Objective("To the torn-off hull", Act1.At(BreakOutside)), new Cue("act2 morning")]),
         Act1.PodMends(),
         Act1.RecallBeat(1),
-        new("radio", 0, new Since("start", 1.5f), [new Say(Lines.Radio, StoryAudience.Inner, 0)], ["start"]),
+        // From the survivors' radio if act 1's mast was hacked; else from what the crater's rim showed.
+        new("radio", 0, new Since("start", 1.5f), [new Run("where the hull is known from", (world, run, director) =>
+            new Say(run.Salvage.Contains(Act1.MastKept) ? Lines.Radio : Lines.Seen, StoryAudience.Inner, 0).Do(world, run, director))], ["start"]),
         // Before the break: checkpoint 1.
         new("break", 0, new Near(Act1.At(BreakOutside), BreakReach), [new Checkpoint(1), new Cue("hull break")], ["start"]),
         new("hull_remark", 0, new Since("break", 1.5f), [new Say(Lines.IkeHull, StoryAudience.Companion, 1)], ["break"]),

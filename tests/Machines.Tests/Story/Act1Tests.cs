@@ -1392,6 +1392,32 @@ public class Act1Tests
     // ---- the finale -----------------------------------------------------------------------------------------------
 
     [Fact]
+    public void At_the_finale_the_restore_shows_for_everyone_and_L7_speaks_of_it_as_he_knows_it()
+    {
+        // With the mast's log he has seen the 4 % and says it runs faster; without it the console's bar is the first he sees of it.
+        var table = File.ReadAllText(Path.Combine(RepoPaths.OriginalDataFolder(), "..", "..", "game", "assets", "story", "prologue.lines.json"));
+        foreach (var (salvage, said, unsaid) in new[]
+                 {
+                     (AllGoals, Act1.Lines.Rim, Act1.Lines.RimFirst),
+                     (AllGoals.Where(k => k != Act1.MastKept).ToArray(), Act1.Lines.RimFirst, Act1.Lines.Rim),
+                 })
+        {
+            var world = Act(checkpoint: 4, salvage: salvage);
+            var lines = new List<string>();
+            for (var i = 0; i < GameWorld.TicksPerSecond; i++)
+            {
+                world.Step();
+                lines.AddRange(world.Events.Where(e => e.Kind == GameEventKind.StoryLine).Select(e => e.Detail!));
+            }
+            Assert.Contains(Act1.Lines.RestoreRim, lines);
+            Assert.Contains(said, lines);
+            Assert.DoesNotContain(unsaid, lines);
+            Assert.Contains('"' + said + '"', table);
+        }
+        Assert.True(Act1.CoreRestoreRim > Act1.CoreRestore);
+    }
+
+    [Fact]
     public void The_finale_sends_the_trio_to_the_rim_where_the_film_plays_and_the_act_ends()
     {
         var world = Act(checkpoint: 4, salvage: AllGoals);

@@ -459,7 +459,7 @@ public partial class HackBoard : Control
 /// </summary>
 public partial class HackPanel : ChipPanel
 {
-    private readonly Label _title, _stage, _hint;
+    private readonly Label _title, _stage, _hint, _note;
 
     public HackPanel(HackKind kind, float boardSide)
     {
@@ -476,6 +476,9 @@ public partial class HackPanel : ChipPanel
         head.AddChild(_title);
         head.AddChild(_stage);
         column.AddChild(head);
+        _note = MenuTheme.Label("", 20, MenuTheme.Dim);
+        _note.Visible = false;
+        column.AddChild(_note);
         Board = new HackBoard { Kind = kind, CustomMinimumSize = new Vector2(boardSide, boardSide) };
         column.AddChild(Board);
         Trace = new LedBar(boardSide, 22) { Heat = true, Leds = 20, Caption = () => Lang.T("Trace-back") };
@@ -483,6 +486,18 @@ public partial class HackPanel : ChipPanel
         _hint = MenuTheme.Label("", 18, MenuTheme.Dim, HorizontalAlignment.Center);
         column.AddChild(_hint);
         AddChild(column);
+    }
+
+    /// <summary>
+    /// A line under the title for the targets that have something to say (<see cref="HackNotes"/>): what the main computer's
+    /// hack is for, how far a Grunt's update got. None (null or empty) takes the line away.
+    /// </summary>
+    public void Note(string? text, bool warning = false)
+    {
+        _note.Text = text ?? "";
+        _note.Visible = !string.IsNullOrEmpty(text);
+        // Its own colour, not a tint of the dim one: red on the dark board reads only at full strength.
+        _note.AddThemeColorOverride("font_color", warning ? HackBoard.Danger : MenuTheme.Text);
     }
 
     /// <summary>What the hack is aimed at: the chip's title and the board's targets (the host's chip serves every hack).</summary>
@@ -531,4 +546,21 @@ public partial class HackPanel : ChipPanel
             ? Lang.T("A: turn   X: turn back   B: pull out")
             : Lang.T("Click: turn   Right click: turn back   Esc: pull out");
     }
+}
+
+/// <summary>
+/// What a hack's chip says under its title, by its target (review 2026-12-05): the main computer's hack names its goal, which
+/// nothing on the screen did; a Grunt's terminal shows how far its update got, so the Locator's player sees Bob's 12 % too
+/// (before, only Bob's own player did, on his standby screen).
+/// </summary>
+public static class HackNotes
+{
+    /// <summary>The note for a target and whether it warns; null for a target with none.</summary>
+    public static (string Text, bool Warning)? Of(string target) => target switch
+    {
+        "hack_core" => (Lang.T("Goal: delete the copy of your core"), false),
+        "terminal_ike" => (Lang.T("Update pending: {0} %", 0), false),
+        "terminal_bob" => (Lang.T("Update broken off at {0} %", Machines.Sim.Story.Prologue.BobUpdate), true),
+        _ => null,
+    };
 }

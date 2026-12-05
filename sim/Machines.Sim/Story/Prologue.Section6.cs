@@ -83,7 +83,7 @@ public static partial class Prologue
         new("cleared", 10, new Since("unseal", 0), [new AutoDoors("TU"), new Objective("Reach the repair station", "repair_station"),
             LocatorHint("salvage")], After: ["unseal"]),
         new("glitch_2", 10, new Since("cleared", 8), [new SayToSeat(Lines.BobGlitch2, 2)]),
-        new("stash", 10, new Salvaged(), [new Say(Lines.HudSalvage), new Say(Lines.L7Stash, StoryAudience.Inner, 0)], After: ["cleared"]),
+        new("stash", 10, new Salvaged(), [new Say(Lines.HudSalvage), new Say(Lines.L7Charge, StoryAudience.Inner, 0)], After: ["cleared"]),
         new("repaired", 10, new InZone("repair"), [new Checkpoint(11), new Objective("Get to the escape pods", "R15")], After: ["cleared"]),
     ];
 

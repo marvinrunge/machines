@@ -348,6 +348,18 @@ public static partial class Act1
         /// </summary>
         public const string Dawn = "A1_L7_DAWN";
 
+        /// <summary>
+        /// The first night, which said nothing before (review 2026-12-05): the Locator coming to after the crash and Ike on
+        /// the broken Grunt; that Grunt put together, stumbling over its update (its 12 %); why the cells; Ike in the storm;
+        /// the Schlepper heard, and what Ike makes of him; the pod's power back; the hangar; the Grunts fitted out.
+        /// </summary>
+        public const string Crash = "A1_L7_CRASH", IkeDown = "A1_IKE_DOWN", BobUp = "A1_BOB_UP", Cells = "A1_L7_CELLS", IkeStorm = "A1_IKE_STORM",
+            Schlepper = "A1_L7_SCHLEPPER", IkeSchlepper = "A1_IKE_SCHLEPPER", IkePower = "A1_IKE_POWER", Hangar = "A1_L7_HANGAR",
+            BobFitted = "A1_BOB_FITTED";
+
+        /// <summary>The morning: why the stern field is the goal (the blueprints, a ship), and Ike on why they prepare first.</summary>
+        public const string Plan = "A1_L7_PLAN", IkePlan = "A1_IKE_PLAN";
+
         public const string MastNet = "A1_HUD_MAST_NET", Restore = "A1_HUD_RESTORE", Backup = "A1_L7_BACKUP", BobMast = "A1_BOB_MAST";
 
         /// <summary>The mast hacked, L-7 on what the net gives away: the roamers on its tracker from now on.</summary>
@@ -361,6 +373,12 @@ public static partial class Act1
 
         /// <summary>All three goals done: L-7 feels the restore speeding up and wants to see the camp from the rim.</summary>
         public const string Rim = "A1_L7_RIM";
+
+        /// <summary>
+        /// The same moment for a trio that never hacked the radio mast: the stern console's bar is the first it sees of the
+        /// restore (<see cref="RestoreRim"/>, the HUD's bar, shown either way), and L-7 says what it is.
+        /// </summary>
+        public const string RestoreRim = "A1_HUD_RESTORE_RIM", RimFirst = "A1_L7_RIM_FIRST";
 
         /// <summary>The finale's film: the HUD knows the machine on the bow ("ID: ERASER. Status: active.").</summary>
         public const string Eraser = "A1_HUD_ERASER";
@@ -411,6 +429,16 @@ public static partial class Act1
     /// </summary>
     private const int Open = 4;
 
+    /// <summary>How far the Locator must have moved from where it came to for its first line (the landing's film over), metres.</summary>
+    public const float CameToStep = 1.5f;
+
+    /// <summary>How near the Schlepper must come to the Locator to be heard through the storm for the first time, metres.</summary>
+    public const float SchlepperHeardAt = 70;
+
+    /// <summary>Whether the Schlepper is near enough to the Locator to be heard (<see cref="SchlepperHeardAt"/>).</summary>
+    private static bool SchlepperHeard(GameWorld world, StoryRun run) => world.HeroOf(run.Locator) is { } locator
+        && run.Director.Of(world, SchlepperRole).Any(m => Vector2.Distance(m.Position, locator.Position) <= SchlepperHeardAt);
+
     /// <summary>The act's beats, in order (made once, when first asked for: the mast's and the wreck's are in files of their own).</summary>
     public static IReadOnlyList<StoryBeat> Script => ScriptOnce.Value;
 
@@ -422,7 +450,12 @@ public static partial class Act1
         // trio comes to in the pod after it. Only from the act's start: a checkpoint skips it.
         new("landing", 0, new Always(), [new Cue("landing")], ["dark"]),
         new("start", 0, new Always(), [new Objective("Put Bob back together", At(Spawns[2].At))], ["dark"]),
-        new("bob_up", 0, new AllUp(), [new Objective("Get out of the pod", At(DoorOutside))], ["start"]),
+        // The Locator's first step: the landing's film is over and the player has it (the film plays while the sim runs).
+        new("came_to", 0, new Not(new Near(At(Spawns[0].At), CameToStep)), [new Say(Lines.Crash, StoryAudience.Inner, 0),
+            new Say(Lines.IkeDown, StoryAudience.Companion, 1)], ["start"]),
+        // Whole again, he stumbles over his update for a word (his 12 %; his own player's alone while a person plays him).
+        new("bob_up", 0, new AllUp(), [new SayToSeat(Lines.BobUp, 2), new Objective("Get out of the pod", At(DoorOutside))], ["start"]),
+        new("why_cells", 0, new Since("bob_up", 3), [new Say(Lines.Cells, StoryAudience.Inner, 0)], ["bob_up"]),
         new("out", 0, new LocatorOut(), [new Flag(Out), new Checkpoint(1)], ["bob_up"]),
 
         // Scene 2, "Die erste Nacht".
@@ -438,26 +471,35 @@ public static partial class Act1
             new CellsObjective(),
             new Cue("schlepper"),
         ], ["dark"]),
+        new("storm_remark", 1, new Since("night", 2), [new Say(Lines.IkeStorm, StoryAudience.Companion, 1)], ["night"]),
+        // The Schlepper heard for the first time, while the pod is still dark: what he is, and that the cells give the trio away.
+        new("schlepper_heard", 1, new AllOf(new Not(new Flagged(PodPower)), new Check("the Schlepper is near", SchlepperHeard)),
+            [new Say(Lines.Schlepper, StoryAudience.Inner, 0)], ["night"]),
+        new("schlepper_remark", 1, new AllOf(new Since("schlepper_heard", 5), new Not(new Flagged(PodPower))),
+            [new Say(Lines.IkeSchlepper, StoryAudience.Companion, 1)], ["schlepper_heard"]),
         .. Enumerable.Range(1, Cells.Count - 1).Select(i => new StoryBeat($"cell_{i}", 1, new CellsTaken(i), [new CellsObjective()], [i == 1 ? "night" : $"cell_{i - 1}"])),
         new("cells", 1, new CellsTaken(Cells.Count), [
             new Objective("Put the cells into the pod", At(PowerBay)),
             new Spot(PowerSpot, PowerBay, 3),
         ], [$"cell_{Cells.Count - 1}"]),
-        new("power", 1, new Flagged(StoryMarks.Done(PowerSpot)), [new Flag(PodPower), new Cue("pod power"), new Checkpoint(2)], ["cells"]),
+        new("power", 1, new Flagged(StoryMarks.Done(PowerSpot)), [new Flag(PodPower), new Cue("pod power"), new Say(Lines.IkePower, StoryAudience.Companion, 1),
+            new Checkpoint(2)], ["cells"]),
 
         // Scene 3, "Strom": once the door has shut and opened again (or from its checkpoint at once), the hangar's console.
         new("console", 2, new AnyOf(new Since("power", PowerSeconds), new FromCheckpoint(2)), [
             new Objective("Open the pod's hangar", At(Console)),
             new Spot(HangarSpot, Console, ConsoleSeconds),
         ], ["power"]),
-        new("hangar", 2, new Flagged(StoryMarks.Done(HangarSpot)), [new Flag(HangarOn), new Objective("Fit out Bob and Ike")], ["console"]),
+        new("hangar", 2, new Flagged(StoryMarks.Done(HangarSpot)), [new Flag(HangarOn), new Objective("Fit out Bob and Ike"),
+            new Say(Lines.Hangar, StoryAudience.Inner, 0)], ["console"]),
         // Each use of the console opens the hangar on the Locator's screen (the view's cue), and the console stays.
         new("console_used", 2, new Flagged(StoryMarks.Done(HangarSpot)), [
             new Flag(StoryMarks.Done(HangarSpot), false),
             new Spot(HangarSpot, Console, ConsoleSeconds),
             new Cue("hangar"),
         ], ["hangar"], Repeat: true),
-        new("fitted", 2, new GruntsFitted(), [new Flag(Fitted), new Objective(null), new Cue("fitted")], ["hangar"]),
+        new("fitted", 2, new GruntsFitted(), [new Flag(Fitted), new Objective(null), new Cue("fitted"), new Say(Lines.BobFitted, StoryAudience.Companion, 2)],
+            ["hangar"]),
 
         // Scene 4, the morning, without a cut: the held hour runs on to the morning (the dawn), the storm dies down, the
         // Schlepper drags himself off blind; with the sun at the horizon it is day (L-7 says so): checkpoint 3.
@@ -465,6 +507,9 @@ public static partial class Act1
         new("dawning", 2, new Flagged(Dawning), [new Run("the dawn", (world, run, director) => Dawn(world, run, director))], ["dawn"], Repeat: true, Every: 0.25f),
         new("morning", 2, new Sunup(), [new Run("the morning", (world, run, _) => Daylight(world, run)), new Say(Lines.Dawn, StoryAudience.Inner, 0),
             new Cue("morning"), new Checkpoint(3)], ["dawn"]),
+        // Why the stern field, and why not at once: said in the morning it comes with (a start from checkpoint 3 has heard it).
+        new("plan", 2, new Since("morning", 4), [new Say(Lines.Plan, StoryAudience.Inner, 0)], ["morning"]),
+        new("plan_remark", 2, new Since("plan", 6), [new Say(Lines.IkePlan, StoryAudience.Companion, 1)], ["plan"]),
         PodMends(),
         RecallBeat(1),
         new("schlepper_off", 2, new Always(), [new Run("the Schlepper gone", (world, run, director) => SchlepperAway(world, run, director))], ["dawn"],

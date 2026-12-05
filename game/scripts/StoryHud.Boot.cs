@@ -364,7 +364,7 @@ public partial class StoryHud
     {
         var run = _game.World.Story;
         var seat = run?.Seats.IndexOf(Game.Me) ?? 1;
-        var share = seat == 2 ? 12 : 0;
+        var share = seat == 2 ? Machines.Sim.Story.Prologue.BobUpdate : 0;
         var text = Lang.T("{0} · STANDBY · UPDATE PENDING {1} %", now.HeroName.Caps(), share);
         var bright = clock >= StepAt("radio") ? 1f : 0.55f;
         _ink.Say(at, "> " + text, 21, new Color(MenuTheme.Glow, alpha * bright), outline: 1);

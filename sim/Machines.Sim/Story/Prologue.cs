@@ -60,6 +60,24 @@ public static partial class Prologue
     public static readonly StoryUnit Reaper2 = new("AGGRESSOR", "ASSASSIN", 2, "L_PLASMA_RIFLE");
     public static readonly StoryUnit Reaper3 = new("AGGRESSOR", "ASSASSIN", 3, "LR_PLASMA_RIFLE_X2");
     public static readonly StoryUnit Commander = new("ADMINISTRATOR", "COMMANDER", 5, "LR_PULSE_CANNON_X2");
+
+    /// <summary>
+    /// The Löscher (docs/STORY.md, Wiederkehrender Gegner): Wired's Widow, the top of the Reaper line. In the prologue he
+    /// only hangs switched off in a clamp of deck A (<see cref="EraserClamp"/>); act 1's last film shows him awake.
+    /// </summary>
+    public static readonly StoryUnit Eraser = new("AGGRESSOR", "ASSASSIN", 6, "LR_PLASMA_RIFLE_X2");
+
+    /// <summary>
+    /// The clamp the Löscher hangs in, and how near the Locator must come for its HUD to know him, metres. It is the lane's far
+    /// side from the gap the Locator leaves deck A by (n5, the scare Grunt and the duct's mouth), so the way to the duct
+    /// leads past him. He took a Reaper 2's clamp and its place in the order of <c>Rows</c>: one machine more, or one
+    /// spawned elsewhere in the order, shifts the ids of all that come after and with them the ticks their senses look
+    /// on (<c>Alert.NextLook</c>), which the stealth's timed paths (CompanionStealthTests) do not survive; and a Widow in
+    /// n1 stands in the Thresher's way to the west link.
+    /// </summary>
+    public const string EraserClamp = "clampA_s5";
+
+    public const float EraserReach = 20;
     public static readonly StoryUnit HostileGrunt = new("AGGRESSOR", "GRUNT", 1, "R_BOLTER");
     public static readonly StoryUnit Grunt2 = new("AGGRESSOR", "GRUNT", 2, "L_BOLTER");
     public static readonly StoryUnit Grunt3 = new("AGGRESSOR", "GRUNT", 3, "LR_HEAVY_BOLTER1_X2");
@@ -73,9 +91,15 @@ public static partial class Prologue
     public static readonly StoryUnit Builder = new("CONSTRUCTOR", "BUILDER", 3, null);
     public static readonly StoryUnit TechBoy = new("TECHNICIAN", "TECH_BOY", 3, null);
 
+    /// <summary>
+    /// How far Bob's update got before the Locator hacked him free, per cent (docs/STORY.md, "Die beiden Grunts": his 12 %):
+    /// on his own standby screen during the boot and on his terminal's hack chip.
+    /// </summary>
+    public const int BobUpdate = 12;
+
     /// <summary>The roles the director casts.</summary>
     public const string ThresherRole = "thresher", ReaperRole = "reaper", CommanderRole = "commander", HostileRole = "hostile",
-        RowRole = "row", ScareRole = "scare";
+        RowRole = "row", ScareRole = "scare", EraserRole = "eraser";
 
     /// <summary>
     /// How ready the Thresher, the Reapers and the Commander stand. The story's sight decides when they see the trio (they pick a
@@ -219,6 +243,24 @@ public static partial class Prologue
             L7Drive = "P_L7_BOOT_DRIVE", L7Core = "P_L7_BOOT_CORE", L7Word = "P_L7_BOOT_WORD", L7No = "P_L7_BOOT_NO", L7Gap = "P_L7_BOOT_GAP",
             L7Hang = "P_L7_BOOT_HANG", L7Light = "P_L7_BOOT_LIGHT", L7Legs = "P_L7_BOOT_LEGS";
 
+        /// <summary>
+        /// What the Locator is after and what it finds (review 2026-12-05: nothing said why it goes to the main computer
+        /// rather than flee, nor why it wakes the Grunts): why it needs the Grunts, where their names come from, why the main
+        /// computer (the ship decrypts a copy of its core; it means to delete it), the key it finds there on the core's third
+        /// board (only the main computer can read what it carries), and in the vent what burned with the core. Thoughts
+        /// (<see cref="StoryAudience.Inner"/>), text only until they are voiced.
+        /// </summary>
+        public const string L7Grunts = "P_L7_GRUNTS", L7Names = "P_L7_NAMES", L7Why = "P_L7_WHY", L7Key = "P_L7_KEY", L7Burned = "P_L7_BURNED";
+
+        /// <summary>
+        /// The Löscher before act 1 shows him on the wreck's bow: switched off in a clamp of deck A (the HUD knows him, "ID:
+        /// ERASER. Status: standby."; what L-7 makes of it), and the ship waking him as the alarm goes.
+        /// </summary>
+        public const string HudEraser = "P_HUD_ERASER", L7Eraser = "P_L7_ERASER", AnnEraser = "P_ANN_ERASER";
+
+        /// <summary>The armoury's marked wreck stripped: the electric charge goes along (in place of <see cref="L7Stash"/>).</summary>
+        public const string L7Charge = "P_L7_CHARGE";
+
         // ---- stage 7 (plan stufe7 §6; package V voices them, the section packages say them) ----
 
         /// <summary>Section 2, Schleichen (package S).</summary>
@@ -329,6 +371,9 @@ public static partial class Prologue
     /// </summary>
     public const float HammerJ = 6, HammerI = 2.5f, ShootMin = 8, ShootMax = 20;
 
+    /// <summary>When the ship calls its Löscher awake, seconds after the alarm: after "faulty units are to be deleted" (11 s) is through.</summary>
+    public const float EraserCall = 15.5f;
+
     /// <summary>
     /// After the break-in: the Reapers' rounds crack the core (three hits), it blows, the power fails, the ship's control is
     /// lost; seconds after the break-in, the last two after the core blew.
@@ -408,12 +453,18 @@ public static partial class Prologue
         new("decrypt", 0, BootOr(DecryptAt), [new Say(Lines.HudDecrypt)]),
         new("free", 0, new HackDone("clamp_l7"), [new Hold(false, 0), new OpenDoors("AB"), new Cue("clamp clamp_l7", "clamp_l7"),
             new Say(Lines.L7Legs, StoryAudience.Inner, 0), new Objective("Wake the Grunts in the bays beside yours", "terminal_ike")]),
+        // Why the Grunts (once the boot's last thought is through), and where their names come from, at the first terminal.
+        new("why_grunts", 0, new AllOf(new Since("free", 3), new Since("boot_done", 1)), [new Say(Lines.L7Grunts, StoryAudience.Inner, 0)]),
+        new("names", 0, new AnyOf(new HackOpen("terminal_ike"), new HackOpen("terminal_bob")), [new Say(Lines.L7Names, StoryAudience.Inner, 0)],
+            After: ["free"]),
         new("ike_awake", 0, new HackDone("terminal_ike"), [new Wake(1), new Cue("clamp clamp_ike", "clamp_ike")]),
         new("bob_awake", 0, new HackDone("terminal_bob"), [new Wake(2), new Cue("clamp clamp_bob", "clamp_bob")]),
         new("next_bob", 0, new AllOf(new HackDone("terminal_ike"), new Not(new HackDone("terminal_bob"))), [new Objective("Wake the other Grunt", "terminal_bob")]),
         new("next_ike", 0, new AllOf(new HackDone("terminal_bob"), new Not(new HackDone("terminal_ike"))), [new Objective("Wake the other Grunt", "terminal_ike")]),
         new("grunts_awake", 0, new Always(), [new Checkpoint(1), new Section(2), new OpenDoors("C"), new AutoDoors("D"),
             new Objective("Find a way to the main computer", "enter_deckA"), .. ThresherOnPatrol], After: ["ike_awake", "bob_awake"]),
+        // Why the main computer: the ship is decrypting a copy of the Locator's core, and it means to delete it.
+        new("why", 0, new Since("grunts_awake", 4), [new Say(Lines.L7Why, StoryAudience.Inner, 0)]),
 
         // The ship's announcements come round while the decks are dark (sections 1 and 2).
         new("announce", 0, new AllOf(new Since("boot_done", 40), new AnyOf(new InSection(1), new InSection(2))), [new SayNext("announce", Announcements)],
@@ -448,6 +499,8 @@ public static partial class Prologue
             new Say(Lines.C2)]),
         new("ann_c3", 6, new AllOf(new Since("alarm", 6.5f), new Not(new Flagged(Burst))), [new Say(Lines.C3)]),
         new("ann_c4", 6, new AllOf(new Since("alarm", 11), new Not(new Flagged(Burst))), [new Say(Lines.C4)]),
+        // "Faulty units are to be deleted": the ship wakes the one who does it, whom act 1 shows on the wreck's bow.
+        new("ann_eraser", 6, new AllOf(new Since("alarm", EraserCall), new Not(new Flagged(Burst))), [new Say(Lines.AnnEraser)]),
         // A full barricade at J: they hammer at it, then go round the long way, by door W, the service rooms and the antechamber,
         // to door I. No barricade (or too few crates): they are through at once.
         new("burst_j", 6, new AllOf(new Since("at_j", 1.5f), new Not(new Barricaded("J")), new Not(new Since("hammer_j", 0)), new Not(new Flagged(Burst))),
@@ -460,6 +513,9 @@ public static partial class Prologue
             new Route(ReaperRole, "squad_i_3", "squad_w_1", "squad_w_2"), new Route(CommanderRole, "commander_i", "squad_w_1", "squad_w_2"),
             new Say(Lines.BobRound, Bark, 2)]),
         new("held", 6, new AllOf(new HackHeld("hack_core"), new Not(new HackDone("hack_core")), new Not(new Flagged(Burst))), [new Say(Lines.HudHold)]),
+        // On the third board the Locator is deep enough to see it: the key to its core lies here, and nowhere else.
+        new("key", 6, new AllOf(new HackBoard("hack_core", 2), new Not(new HackDone("hack_core")), new Not(new Flagged(Burst))),
+            [new Say(Lines.L7Key, StoryAudience.Inner, 0)], After: ["core_open"]),
 
         // ---- 4 Erwischt (played): door I barricaded too, they open fire on its crates until they fly; then they are in.
         new("at_i", 7, new AllOf(new CastNear(ReaperRole, "squad_i_3", AtDoor), new Not(new Flagged(Burst))),
@@ -509,6 +565,8 @@ public static partial class Prologue
         // works behind the duct's wall) and Bob waits by D5; gate G, whose switches are all on the crossing's side, is
         // pushed only once D5 is open and the Grunts can get to it.
         new("pursuit_call", 7, new Since("fled", 3), [new Say(Lines.Auto2)]),
+        // In the vent, the first quiet moment: the copy burned with the main computer, and the key with it.
+        new("burned", 7, new Since("fled", 8), [new Say(Lines.L7Burned, StoryAudience.Inner, 0)]),
         new("gates", 7, new Not(new Flagged(Sealed)), [new ForceGates(ReaperRole, GateForce, "O:switch_g2|switch_g2k")], After: ["fled"],
             Repeat: true),
         new("gate_g", 7, new Not(new Flagged(Sealed)), [new ForceGates(ReaperRole, GateForce, "G:switch_g1")], After: ["d5"], Repeat: true),

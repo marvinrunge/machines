@@ -18,6 +18,13 @@ public static partial class Act1
     /// <summary>How far the survivors have restored the ship's core (the prologue's bar stopped at 37 %; act 2's climbs from here).</summary>
     public const int CoreRestore = 4;
 
+    /// <summary>
+    /// How far the restore is once the Dozer's blueprint is downloaded: the stern console shows it to every trio, the one
+    /// that never hacked the mast too (so the finale's "restore" is never news nobody was told), and it has more than doubled:
+    /// "the restore is speeding up".
+    /// </summary>
+    public const int CoreRestoreRim = 9;
+
     /// <summary>The mast's beats: its hack offered unless the story kept it; hacked, what the net says; kept, the goal done.</summary>
     private static StoryBeat[] MastBeats =>
     [

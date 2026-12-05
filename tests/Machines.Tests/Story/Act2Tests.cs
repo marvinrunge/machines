@@ -151,6 +151,18 @@ public class Act2Tests
         Assert.Contains("msgid \"To the torn-off hull\"", po);
     }
 
+    [Fact]
+    public void Without_the_masts_log_L7_speaks_of_what_he_saw_at_the_rim_and_not_of_the_radio()
+    {
+        var world = Act(salvage: [.. FromAct1.Where(k => k != Act1.MastKept)]);
+        var (_, lines) = Watch(world, 3);
+        Assert.Contains(Act2.Lines.Seen, lines);
+        Assert.DoesNotContain(Act2.Lines.Radio, lines);
+        Assert.Equal("To the torn-off hull", StoryMarks.Objective(world.Story!)?.Text);
+        var table = File.ReadAllText(Path.Combine(RepoPaths.OriginalDataFolder(), "..", "..", "game", "assets", "story", "prologue.lines.json"));
+        Assert.Contains('"' + Act2.Lines.Seen + '"', table);
+    }
+
     // ---- the hull -----------------------------------------------------------------------------------------------
 
     [Fact]

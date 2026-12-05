@@ -48,7 +48,10 @@ public static partial class Act1
     [
         new("finale", Open, new Flagged(WreckDone), [
             new Objective("To the crater's rim", At(RimView)),
-            new Say(Lines.Rim, StoryAudience.Inner, 0),
+            // The stern console's bar for every trio; what L-7 says depends on whether the mast told it of the restore before.
+            new Say(Lines.RestoreRim),
+            new Run("what L-7 makes of the bar", (world, run, director) =>
+                new Say(run.Salvage.Contains(MastKept) ? Lines.Rim : Lines.RimFirst, StoryAudience.Inner, 0).Do(world, run, director)),
             new Cue("finale"),
         ], ["explore"]),
         new("crater_rim", Open, new Near(At(RimView), RimViewReach), [

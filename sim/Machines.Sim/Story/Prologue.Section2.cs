@@ -91,6 +91,9 @@ public static partial class Prologue
         new("deck_a", 1, new InZone("R4", StoryWho.AnyHero), [new Say(Lines.Deck1),
             new Objective("Crawl through the ducts to the switch room", "hack_s"), new Cue("hint pulse")]),
         new("leitstand", 1, new InZone("A1"), [new Cue("hint shadow")]),
+        // Across the lane from the Locator's gap hangs the Löscher: the HUD knows him, and L-7 sees he is not here for maintenance.
+        new("eraser_seen", 1, new Near(EraserClamp, EraserReach), [new Say(Lines.HudEraser), new Say(Lines.L7Eraser, StoryAudience.Inner, 0)],
+            After: ["deck_a"]),
         new("grate", 1, new AllOf(new InZone("A1"), new CastNear(ThresherRole, "patrol_a_1", 10)), [new Say(Lines.L7Grate, StoryAudience.Inner, 0)]),
         new("round_a", 1, new AnyOf(new RoundDone(ThresherRole, "a"), new Since("deck_a", 100)), [new Say(Lines.BobRoundA, Bark, 2)], After: ["window_off"]),
         new("still", 1, new AllOf(new InSection(2), new ThreatWithin(30), new Quiet(StorySight.ShadowStill)), [new Say(Lines.L7Still, StoryAudience.Inner, 0),
@@ -172,7 +175,10 @@ public static partial class Prologue
         // the Tech Boy moved from B7 to B3 (in B6 it narrowed the way from the crawl way to wait_c so the Locator stuck there).
         new Spawn(RowRole, Grunt2, ["clampA_s1", "clampA_s4", "clampA_s6", "clampA_n6"], Inert: true),
         new Spawn(RowRole, Grunt3, ["clampA_s2", "clampA_n7", "clampB_2", "clampB_8"], Inert: true),
-        new Spawn(RowRole, Reaper2, ["clampA_s5", "clampA_n1"], Inert: true),
+        // The Löscher hangs on standby where a Reaper 2 hung (EraserClamp), in its place in the order: every machine that
+        // comes after keeps the id it had, and with it the tick its senses look on.
+        new Spawn(EraserRole, Eraser, [EraserClamp], Inert: true),
+        new Spawn(RowRole, Reaper2, ["clampA_n1"], Inert: true),
         new Spawn(RowRole, Builder, ["clampA_s8"], Inert: true),
         // The cast's rows (docs/STORY.md, Besetzung): Grunts, Reapers, Builders and Engineers (the Tech Boy), nothing else.
         new Spawn(RowRole, TechBoy, ["clampA_s7", "clampA_n8", "clampB_3"], Inert: true),

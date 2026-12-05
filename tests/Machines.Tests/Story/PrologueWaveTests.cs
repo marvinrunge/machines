@@ -180,7 +180,8 @@ public sealed class PrologueWaveTests(ITestOutputHelper output)
         var play = new ArmouryPlay(10) { Fire = 2000 };
         Assert.True(play.Until(() => play.Run.Director.Has("unseal"), 200), $"batch {play.Waves.Wave} cleared {play.Waves.Cleared}");
         var marked = play.Waves.Wrecks.Values.Where(w => w.Marked is not null).Select(w => w.Marked!).OrderBy(m => m, StringComparer.Ordinal).ToList();
-        Assert.Equal(new[] { StoryWaves.Grunt2Drive, StoryWaves.ElectricCharge }.OrderBy(m => m, StringComparer.Ordinal), marked);
+        // Only the electric charge: the prologue yields no chassis (docs/STORY.md, "Prolog ohne Chassis-Fund").
+        Assert.Equal([StoryWaves.ElectricCharge], marked);
         Assert.True(play.Until(() => play.Run.Director.Has("stash"), 60));
         Assert.Equal(new SortedSet<string>(marked, StringComparer.Ordinal), play.Run.Salvage);
         // The room is open again, gate N burst for good.

@@ -23,6 +23,10 @@ public partial class Game
         var director = story.Director;
         if (director.Cast.TryGetValue(Prologue.RowRole, out var rows) && rows.Contains(id))
             return EyeLook.Off;
+        // The Löscher in his clamp is on standby, not switched off: among the dead rows his eyes alone glow red (his lamp stays
+        // dark, as every clamp's machine's does: GameWorld.StoryLampOn).
+        if (director.Cast.TryGetValue(Prologue.EraserRole, out var eraser) && eraser.Contains(id))
+            return EyeLook.Hostile;
         // The one on deck A that wakes for a moment: its eyes come on red with its lamp, and go out with it.
         if (director.Cast.TryGetValue(Prologue.ScareRole, out var scare) && scare.Contains(id))
             return World.StoryLampOn(id) ? EyeLook.Hostile : EyeLook.Off;
