@@ -473,7 +473,7 @@
    "id": "P_HUD_HOLD",
    "speaker": "hud",
    "channel": "thought",
-   "en": "MEMORY LAYER LOCKED: THE CORE IS FIGHTING BACK. KEEP THE PROBE IN."
+   "en": "THE CORE IS FIGHTING BACK: IT TURNS YOUR TILES. TURN THEM BACK, KEEP THE PROBE IN."
   },
   {
    "id": "P_HUD_LINK_LOST",

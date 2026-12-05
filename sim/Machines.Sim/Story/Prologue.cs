@@ -322,8 +322,10 @@ public static partial class Prologue
     /// <summary>
     /// How long the Reapers hammer at a full barricade before door J before the Commander sends them round by door W; how
     /// long at door I before they open fire on its crates; and how long they shoot before the crates fly: at least
-    /// <see cref="ShootMin"/>, until the core has locked the hack's last board (or the Locator left it), at most <see cref="ShootMax"/>.
-    /// Tuned so the break-in comes as the Locator's last board stands at 90 % (PrologueCoreTests.Timeline prints the timings).
+    /// <see cref="ShootMin"/>, until the core holds the hack's last board (or the Locator left it), at most <see cref="ShootMax"/>.
+    /// The break-in comes at the same time however fast the Locator hacks: a quick hand reaches the last board's hold early and
+    /// keeps the core's knocks mended until then, pulling more past it (HackSession.Pulled; PrologueCoreTests.Timeline prints
+    /// the timings).
     /// </summary>
     public const float HammerJ = 6, HammerI = 2.5f, ShootMin = 8, ShootMax = 20;
 
@@ -361,9 +363,10 @@ public static partial class Prologue
     /// How long after the break-in the Reapers' first volleys go only at the core, past the Locator at its foot; then they
     /// storm into the chamber, and <see cref="StormSight"/> seconds later, through the door, they hunt the trio by their
     /// sight (the Locator is spared until then), while the core cracks on under the rounds: the Locator must be in cover or
-    /// running.
+    /// running. The Locator may sprint from the break-in on (the beat limiter): six seconds take it the 42 m to
+    /// <see cref="Cover"/>.
     /// </summary>
-    public const float StormIn = 3, StormSight = 2;
+    public const float StormIn = 3, StormSight = 3;
 
     /// <summary>Where the Reapers spread into the core chamber when they storm it, either side of door I and before it.</summary>
     public static readonly string[] StormPlaces = ["174,242", "210,242", "192,238"];
@@ -481,9 +484,9 @@ public static partial class Prologue
         // half their harm, the Commander never fires); the Locator, spared no longer, takes cover or runs.
         new("storm_in", 7, new Since("break_in", StormIn), [new MoveTo(ReaperRole, StormPlaces)]),
         new("storm_sight", 7, new Since("storm_in", StormSight), [new Sight(ReaperRole, true), new Sight(CommanderRole, true)]),
-        // The first rounds into the core beside it: walking will not get the Locator out of here. Its drive's maintenance limiter
-        // is overridden (StoryDrive): from now on the trio can sprint, and the HUD says how, once.
-        new("limiter", 7, new Since("break_in", CoreHit1), [new Flag(StoryMarks.SprintFree), new Cue("sprint free"), new Say(Lines.IkeLimiter, Bark, 1)]),
+        // The Reapers' rounds about to go into the core beside it: walking will not get the Locator out of here. Its drive's
+        // maintenance limiter is overridden (StoryDrive): from the break-in on the trio can sprint, and the HUD says how, once.
+        new("limiter", 7, new Since("break_in", 0), [new Flag(StoryMarks.SprintFree), new Cue("sprint free"), new Say(Lines.IkeLimiter, Bark, 1)]),
         new("core_hit_2", 7, new Since("break_in", CoreHit2), [new WearProp(CoreTag, 0.45f), new Cue("core hit 2", "core")]),
         new("core_hit_3", 7, new Since("break_in", CoreHit3), [new WearProp(CoreTag, 0.2f), new Cue("core hit 3", "core")]),
         // The core blows: the PA breaks off, the chamber burns in red light; the Reapers turn to the trio (by the fair rules:

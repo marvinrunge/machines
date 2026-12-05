@@ -45,6 +45,12 @@ public partial class HackBoard : Control
     /// <summary>The story broke the hack off: the traces stand amber and take no turn.</summary>
     public bool Broken { get; set; }
 
+    /// <summary>
+    /// The tile the hack's target last turned out of place on a held board (HackSession.Knocked) and how many seconds ago,
+    /// or -1: it flashes red as it is knocked, and its frame beats red until it is turned back.
+    /// </summary>
+    public Func<(int Cell, float Age)> Knock { get; set; } = () => (-1, 0);
+
     /// <summary>The cell the gamepad's or keyboard's cursor is on, -1 for none.</summary>
     public int Cursor { get; set; } = -1;
 
@@ -226,6 +232,16 @@ public partial class HackBoard : Control
             DrawCircle(at, size * 0.2f * beat, new Color(Danger, 0.22f));
             DrawCircle(at, size * 0.1f, new Color(Danger, 0.9f));
             DrawCircle(at, size * 0.045f, new Color(1, 0.85f, 0.7f));
+        }
+
+        // A tile the core knocked out of place: a red flash, then a red frame until it lies right again.
+        if (Knock() is (>= 0 and var knocked, var age) && knocked < puzzle.Cells && !Broken)
+        {
+            var rect = CellRect(knocked).Grow(-size * 0.03f);
+            if (age < 0.6f)
+                DrawRect(rect, new Color(Danger, 0.45f * (1 - age / 0.6f)));
+            if (!puzzle.Solved(knocked))
+                DrawRect(rect, new Color(Danger, 0.6f + 0.35f * Mathf.Sin(_time * 9)), false, 3);
         }
 
         DrawStamp(board, depth.Max());
@@ -499,15 +515,15 @@ public partial class HackPanel : ChipPanel
     };
 
     /// <summary>
-    /// Shows where the hack stands: its board of how many, broken off or not, locked by its target (the core's last board at
-    /// 90 %) or not, and the hint for the pad or the mouse; none while a <paramref name="won"/> board is held a moment, as
-    /// it takes no more turns.
+    /// Shows where the hack stands: its board of how many, broken off or not, held by its target (the core's last board
+    /// from 90 % on, fighting back: with how far the whole hack has come) or not, and the hint for the pad or the mouse; none
+    /// while a <paramref name="won"/> board is held a moment, as it takes no more turns.
     /// </summary>
-    public void Show(int stage, int stages, bool broken, bool pad, bool held = false, bool won = false)
+    public void Show(int stage, int stages, bool broken, bool pad, bool held = false, bool won = false, float progress = 0)
     {
         _title.Text = Lang.T("Hack: {0}", Lang.T(Called(Kind))).ToUpperInvariant();
         _stage.Text = broken ? Lang.T("Link cut").ToUpperInvariant()
-            : held ? Lang.T("Core locked").ToUpperInvariant()
+            : held ? Lang.T("Core fights back · {0} %", Mathf.FloorToInt(progress * 1000) / 10f).ToUpperInvariant()
             : stages > 1 ? Lang.T("Board {0}/{1}", stage + 1, stages).ToUpperInvariant() : "";
         _stage.Modulate = broken || held ? HackBoard.Danger : Colors.White;
         Board.Broken = broken;

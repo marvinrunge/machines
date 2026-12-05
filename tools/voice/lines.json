@@ -88,7 +88,7 @@
     {"id": "P_HUD_BOOT", "speaker": "hud", "de": "L-7 SYSTEMSTART … SENSOREN 61 % … SCHEINWERFER OK", "en": "L-7 BOOT … SENSORS 61 % … LAMP OK", "when": "wake-up screen"},
     {"id": "P_HUD_DECRYPT", "speaker": "hud", "de": "Entschlüsselung geschützter Kern: {0} %", "en": "Decrypting protected core: {0} %", "when": "wake-up: the bay's cracked wall screen and the HUD (37 %), boot 59 s"},
     {"id": "P_HUD_SIGNATURE", "speaker": "hud", "de": "SIGNATUR ERKANNT", "en": "SIGNATURE DETECTED", "when": "HUD, detected"},
-    {"id": "P_HUD_HOLD", "speaker": "hud", "de": "SPEICHEREBENE GESPERRT: DER KERN WEHRT SICH. SONDE STECKEN LASSEN.", "en": "MEMORY LAYER LOCKED: THE CORE IS FIGHTING BACK. KEEP THE PROBE IN.", "when": "the core's last board held at 90 %"},
+    {"id": "P_HUD_HOLD", "speaker": "hud", "de": "DER KERN WEHRT SICH UND VERDREHT FELDER. DREH SIE ZURÜCK, SONDE STECKEN LASSEN.", "en": "THE CORE IS FIGHTING BACK: IT TURNS YOUR TILES. TURN THEM BACK, KEEP THE PROBE IN.", "when": "the core's last board at 90 %: it holds the board and turns tiles out of place"},
     {"id": "P_HUD_LINK_LOST", "speaker": "hud", "de": "VERBINDUNG UNTERBROCHEN", "en": "LINK LOST", "when": "HUD, companion link"},
     {"id": "P_BOB_NICHE", "speaker": "bob", "de": "Nische. Jetzt.", "en": "Alcove. Now.", "when": "stage 7, section 2 (Schleichen): the window: L-7 in R0"},
     {"id": "P_IKE_QUIET", "speaker": "ike", "de": "Ich hab nicht geredet. Habt ihr das gemerkt? Ich hab nicht geredet.", "en": "I didn't talk. Did you notice? I didn't talk.", "when": "stage 7, section 2 (Schleichen): after the window (the book)"},

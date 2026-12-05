@@ -1,5 +1,6 @@
 using Godot;
 using Machines.Sim.Story;
+using Machines.Sim.World;
 
 namespace Machines.Game;
 
@@ -73,6 +74,9 @@ public partial class HackHost : Control
     private HackPuzzle? _seen;
     private int _seenStage, _seenClaimed, _alarms;
     private bool _warned, _pulsing, _pad;
+
+    // The world's tick of the core's last knock heard (HackSession.KnockedTick).
+    private int _knocked;
     private double _stickWait;
     private Tween? _going;
 
@@ -138,6 +142,8 @@ public partial class HackHost : Control
         Resized += Fit;
         Fit();
         _panel.Board.Source = () => _held ?? Session?.Puzzle;
+        _panel.Board.Knock = () => _held is null && Session is { Held: true, Knocked: >= 0 and var cell } session
+            ? (cell, (_game.World.Tick - session.KnockedTick) / (float)GameWorld.TicksPerSecond) : (-1, 0);
         _panel.Board.Turned += Turn;
         PutAway();
     }
@@ -153,6 +159,7 @@ public partial class HackHost : Control
         _panel.Board.Stamp = null;
         (_seen, _seenStage, _seenClaimed, _warned, _pulsing, _pad, _stickWait) = (null, 0, 0, false, false, false, 0);
         _alarms = Session?.Alarms ?? 0;
+        _knocked = Session?.KnockedTick ?? 0;
         _panel.Kind = kind;
         _panel.Board.Cursor = -1;
         _panel.Trace.Value = 0;
@@ -163,7 +170,7 @@ public partial class HackHost : Control
         Modulate = Colors.White;
         Visible = true;
         if (Session is { } session)
-            _panel.Show(session.Stage, session.Boards.Count, session.Broken, _pad, session.Held);
+            _panel.Show(session.Stage, session.Boards.Count, session.Broken, _pad, session.Held, progress: session.Progress);
         _panel.SwitchOn(0);
         HackSounds.Play(this, HackSounds.Click);
     }
@@ -265,7 +272,8 @@ public partial class HackHost : Control
         }
         if (Closing || Session is not { } session)
             return;
-        _panel.Show(_held is null ? session.Stage : _heldStage, session.Boards.Count, session.Broken, _pad, session.Held, won: _held is not null);
+        _panel.Show(_held is null ? session.Stage : _heldStage, session.Boards.Count, session.Broken, _pad, session.Held, won: _held is not null,
+            progress: session.Progress);
         Feed(delta);
         _panel.Board.Cursor = _held is not null ? -1 : _pad ? Math.Max(0, _panel.Board.Cursor) : _panel.Board.Cursor;
         Listen(session, delta);
@@ -331,6 +339,12 @@ public partial class HackHost : Control
         if (pulsing && !_pulsing)
             HackSounds.Play(this, HackSounds.Firewall);
         _pulsing = pulsing;
+        // The core knocks a tile out of place on its held board: the firewall's sound, as it is the same kind of strike.
+        if (session.Held && session.Knocked >= 0 && session.KnockedTick != _knocked)
+        {
+            HackSounds.Play(this, HackSounds.Firewall);
+            _knocked = session.KnockedTick;
+        }
         _panel.Trace.Value = puzzle.TraceShare;
     }
 

@@ -54,10 +54,10 @@ public class StoryHackTests
         var (puzzle, stage) = (session.Puzzle!, session.Stage);
         foreach (var (cell, clockwise) in puzzle.SolutionTurns().ToList())
         {
-            // The core's last board locks short of the win (HackSpec.HoldAt).
+            // The core holds its last board short of the win (HackSpec.HoldAt).
             if (Do(world, new StoryHackTurnCommand(Race.Red, target, cell, clockwise)) is { } refused)
             {
-                Assert.Equal("the board is locked", refused);
+                Assert.Equal("the core holds the board", refused);
                 Assert.True(session.Held);
                 return;
             }
@@ -197,13 +197,21 @@ public class StoryHackTests
         Assert.Equal((5, 2), (session.Puzzle!.Size, session.Stage));
         SolveBoard(world, "hack_core");
 
-        // Locked at 90 %: plugged in still, no turn goes in, none wins it; leaving it costs nothing and it can be taken up again.
+        // Held from 90 %: plugged in still, no turn wins it; leaving it costs nothing and it can be taken up again.
         Assert.True(session.Held);
         Assert.False(session.Broken);
         Assert.True(session.Open);
         Assert.True(session.Progress >= 2.9f / 3);
         Assert.DoesNotContain("hack_core", world.Story.Hacks.Done);
-        Assert.Equal("the board is locked", Do(world, new StoryHackTurnCommand(Race.Red, "hack_core", 0)));
+        // Mended as far as it goes (a held board's turns cost no trace-back), only the winning turn is left, and it is refused.
+        var before = session.Puzzle!.Trace;
+        while (session.NextTurn() is var (cell, clockwise))
+            Assert.Null(Do(world, new StoryHackTurnCommand(Race.Red, "hack_core", cell, clockwise)));
+        Assert.Equal(before, session.Puzzle.Trace);
+        Assert.True(session.AtHold);
+        var winning = session.Puzzle.SolutionTurns().First();
+        Assert.Equal("the core holds the board", Do(world, new StoryHackTurnCommand(Race.Red, "hack_core", winning.Cell, winning.Clockwise)));
+        Assert.Null(session.NextTurn());
         var trace = session.Puzzle!.Trace;
         Assert.Null(Do(world, new StoryHackAbortCommand(Race.Red)));
         Assert.Equal(trace, session.Puzzle.Trace);

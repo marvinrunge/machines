@@ -689,13 +689,14 @@ public partial class Game
         StoryAudio.Play("hull_breach", at);
         CameraRig.Shake(at, 12, 2);
         Burn(at + Godot.Vector3.Up * 2, 3, 4.5f);
-        // The blast is seen first; the second, higher up, breaks the Locator's view up for a moment.
+        // The blast is seen first; the second, higher up, breaks the Locator's view up for a moment: short and not whole, so
+        // the chamber stays in sight through it (review 2026-12-05: a full second of snow hid the blast).
         GetTree().CreateTimer(0.7).Timeout += () =>
         {
             if (!IsInstanceValid(this) || !IsInstanceValid(_effects))
                 return;
             _effects.Explosion(at + Godot.Vector3.Up * 16, 12);
-            _screen.Interference(GameOptions.SoftScares ? 0.4f : 0.75f, 1.4f);
+            _screen.Interference(GameOptions.SoftScares ? 0.3f : 0.5f, 0.6f);
         };
         StoryAudio.SetLayer("amb_fire", true, -16);
     }

@@ -765,7 +765,7 @@ public partial class StoryDriver(string folder) : WiredDriver(folder, new Plan("
         var world = game.World;
         if (story.Hacks.Find(target, world.Deck) is not { } found)
             throw new InvalidOperationException($"no hack target {target}");
-        // Plugged in, the leg's clock waits: the core's last board holds for as long as the squad takes to get in.
+        // Plugged in, the leg's clock waits: the core holds its last board for as long as the squad takes to get in.
         if (_leg == "hack " + target && story.Hacks.Session(target) is { Open: true })
             _legSince = Time.GetTicksMsec() / 1000.0;
         // A board already up is played where the Locator stands: plugged in a step further off than the way's end (pushed
@@ -793,13 +793,11 @@ public partial class StoryDriver(string folder) : WiredDriver(folder, new Plan("
             (_board, _boardOpened, _clickAt) = (host, host.Opened, now + 0.8);
             return;
         }
-        // A board its target locked (the core's last, at 90 %) is not clicked: the Locator waits at it.
-        if (now < _clickAt || story.Hacks.Session(target) is not { Open: true, Broken: false, Held: false, Puzzle: { } puzzle })
+        // A board its target holds (the core's last, from 90 % on) is clicked only to mend what it knocks out of place, never
+        // to win it.
+        if (now < _clickAt || story.Hacks.Session(target) is not { Open: true, Broken: false, Puzzle: { } puzzle } session
+            || session.NextTurn() is not var (cell, clockwise))
             return;
-        var turns = puzzle.SolutionTurns().Take(1).ToList();
-        if (turns.Count == 0)
-            return;
-        var (cell, clockwise) = turns[0];
         var at = host.Board.GetGlobalTransformWithCanvas() * host.Board.CellRect(cell).GetCenter();
         var button = clockwise ? MouseButton.Left : MouseButton.Right;
         GetViewport().PushInput(new InputEventMouseMotion { Position = at, GlobalPosition = at });

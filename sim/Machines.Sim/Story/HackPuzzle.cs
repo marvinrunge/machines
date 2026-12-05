@@ -18,16 +18,16 @@ public enum HackKind
     /// <summary>A pod: a firewall chip sends red pulses over the traces toward the probe.</summary>
     Pod,
 
-    /// <summary>The ship's main computer: three boards in a row, the last held at 90 % until the story breaks it off.</summary>
+    /// <summary>The ship's main computer: three boards in a row, the last held from 90 % on, fighting back, until the story breaks it off.</summary>
     Core,
 }
 
 /// <summary>
 /// One board of a hack: its size, how many target chips (more than one are reached in order), warden chips, whether a
 /// firewall sends pulses, how many turns its solution lies away at most and at least, and how many turns the trace-back
-/// takes before it raises the alarm. A board with <see cref="HoldAt"/> holds once it is solved that far: the target locks it
-/// (<see cref="HackSession.Held"/>), and no turn goes in that would win it (the core's last board, held until the story
-/// breaks the hack off).
+/// takes before it raises the alarm. A board with <see cref="HoldAt"/> holds once it is solved that far: the target holds it
+/// (<see cref="HackSession.Held"/>), no turn goes in that would win it, and it fights back, turning a tile out of place now
+/// and then, which the hacker turns back (the core's last board, held until the story breaks the hack off).
 /// </summary>
 public sealed record HackSpec(int Size, int Targets, int Wardens, bool Firewall, int MostTurns, int LeastTurns, int Trace, float HoldAt = 0)
 {
@@ -349,6 +349,24 @@ public sealed class HackPuzzle
             Trace = Math.Max(Trace, Spec.Trace);
         return new HackTurnResult(true, claimed, warden, wrong, Complete, !Complete && Trace >= Spec.Trace);
     }
+
+    /// <summary>
+    /// The target strikes back at a held board (<see cref="HackSession.Held"/>): one of the path's tiles that lies right is
+    /// turned a quarter out of place, picked by <paramref name="roll"/> (the world's random draw). The cell, or -1 when no
+    /// tile lies right that a quarter turn would change.
+    /// </summary>
+    internal int Knock(int roll)
+    {
+        var right = Enumerable.Range(0, Cells).Where(c => _path[c] && IsTile(c) && c != PulseCell && Solved(c) && Rotate(_base[c], 1) != _base[c]).ToList();
+        if (right.Count == 0)
+            return -1;
+        var cell = right[(int)((uint)roll % right.Count)];
+        _turns[cell] = (byte)((_turns[cell] + ((uint)roll / (uint)right.Count % 2 == 0 ? 1 : 3)) & 3);
+        return cell;
+    }
+
+    /// <summary>Sets the trace-back back to what it was (the turns that mend a held board cost none).</summary>
+    internal void Forgive(int trace) => Trace = trace;
 
     /// <summary>Adds trace-back (walking away from the board); true when it is full.</summary>
     public bool AddTrace(int turns)

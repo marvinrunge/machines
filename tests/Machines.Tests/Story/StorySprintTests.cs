@@ -11,7 +11,7 @@ namespace Machines.Tests.Story;
 
 /// <summary>
 /// The trio's walk and sprint (Story/StoryDrive): slower than their top speed, a sprint that gives them their whole top speed
-/// back while Shift is held, locked by the maintenance limiter until the Reapers' first rounds hit the core, and limited by
+/// back while Shift is held, locked by the maintenance limiter until the Reapers break into the core chamber, and limited by
 /// the drive's heat after. Nothing of it touches a machine outside the trio or any other match.
 /// </summary>
 public class StorySprintTests(ITestOutputHelper output)
@@ -166,25 +166,25 @@ public class StorySprintTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void The_sprint_is_freed_as_the_reapers_first_rounds_hit_the_core()
+    public void The_sprint_is_freed_as_the_reapers_break_in()
     {
         var world = Chapter(6);
         var run = world.Story!;
         Assert.False(world.StorySprintFree);
-        // The squad bursts in (as the barricade at door I gives way): the break-in, then the first hit on the core.
+        // The squad bursts in (as the barricade at door I gives way): the break-in, and with it the sprint.
         run.Flags.Add(Prologue.Burst);
         var cues = new List<string>();
         for (var tick = 0; tick < 4 * GameWorld.TicksPerSecond && !run.Director.Has("limiter"); tick++)
         {
             world.Step();
             cues.AddRange(world.Events.Where(e => e.Kind == GameEventKind.StoryCue).Select(e => e.Detail!));
-            if (!run.Director.Has("core_hit_1"))
+            if (!run.Director.Has("break_in"))
                 Assert.False(world.StorySprintFree);
         }
         Assert.True(run.Director.Has("break_in"));
         Assert.True(run.Director.Has("limiter"));
-        Assert.Equal(run.Director.Fired["break_in"] + Prologue.CoreHit1, run.Director.Fired["limiter"], 2);
-        Assert.Equal(run.Director.Fired["core_hit_1"], run.Director.Fired["limiter"]);
+        Assert.Equal(run.Director.Fired["break_in"], run.Director.Fired["limiter"], 2);
+        Assert.False(run.Director.Has("core_hit_1"));
         world.Step();
         Assert.True(world.StorySprintFree);
         Assert.Contains("sprint free", cues);

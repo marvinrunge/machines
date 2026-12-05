@@ -5413,14 +5413,14 @@ msgstr "Die lassen ab … die gehen außen rum. Zur Südtür."
 msgid "They're shooting through the crates!"
 msgstr "Die schießen sich durch die Kisten!"
 
-msgid "MEMORY LAYER LOCKED: THE CORE IS FIGHTING BACK. KEEP THE PROBE IN."
-msgstr "SPEICHEREBENE GESPERRT: DER KERN WEHRT SICH. SONDE STECKEN LASSEN."
+msgid "THE CORE IS FIGHTING BACK: IT TURNS YOUR TILES. TURN THEM BACK, KEEP THE PROBE IN."
+msgstr "DER KERN WEHRT SICH UND VERDREHT FELDER. DREH SIE ZURÜCK, SONDE STECKEN LASSEN."
 
 msgid "Take cover from the Reapers"
 msgstr "Geh vor den Reapern in Deckung"
 
-msgid "Core locked"
-msgstr "Kern gesperrt"
+msgid "Core fights back · {0} %"
+msgstr "Kern wehrt sich · {0} %"
 
 msgid "Drive into a crate to push it; at a door's barricade it locks into place. Back up to set it down"
 msgstr "Fahr gegen eine Kiste, um sie zu schieben; an der Barrikade einer Tür rastet sie ein. Zurücksetzen stellt sie ab"

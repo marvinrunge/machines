@@ -482,14 +482,13 @@ public class PrologueScriptTests
             var session = Run.Hacks.Session(target)!;
             for (var turns = 0; turns < 3000 && session.Open && !session.Broken; turns++)
             {
-                var next = session.Puzzle!.SolutionTurns().Take(1).ToList();
-                // The core locked its last board: the Locator waits at it until the Reapers are in.
-                if (next.Count == 0 || session.Held)
+                // The core holds its last board: the Locator mends what it knocks out of place until the Reapers are in.
+                if (session.NextTurn() is not var (cell, clockwise))
                 {
                     Step();
                     continue;
                 }
-                Do(new StoryHackTurnCommand(Race.Red, target, next[0].Cell, next[0].Clockwise));
+                Do(new StoryHackTurnCommand(Race.Red, target, cell, clockwise));
                 // Traced (the firewall ran full): plugged in again.
                 if (!session.Open && !Run.Hacks.Done.Contains(target))
                     Assert.Null(Do(new StoryHackOpenCommand(Race.Red, target)));

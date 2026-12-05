@@ -23,7 +23,7 @@ public static class StoryMarks
 
     /// <summary>
     /// Set once the trio's drives may sprint (<see cref="StoryDrive"/>): the maintenance limiter overridden. In the prologue as the
-    /// Reapers' first rounds hit the core, and from the break-in's checkpoint on.
+    /// Reapers break into the core chamber, and from the break-in's checkpoint on.
     /// </summary>
     public const string SprintFree = "sprint";
 

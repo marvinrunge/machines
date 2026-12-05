@@ -37,18 +37,55 @@ public sealed class HackSession(string target, HackKind kind)
     public bool Broken { get; internal set; }
 
     /// <summary>
-    /// The target locked its board (<see cref="HackSpec.HoldAt"/>: the core's last at 90 %): the board stands and takes no
-    /// more turns, though the Locator stays plugged in, until the story breaks the hack off.
+    /// The target holds its board (<see cref="HackSpec.HoldAt"/>: the core's last from 90 % on): no turn goes in that would
+    /// win it, and it fights back, turning a tile out of place every <see cref="GameWorld.KnockTicks"/> the board lies at its
+    /// hold; the hacker's turns mend it at no trace-back, and while it lies at its hold the probe pulls data
+    /// (<see cref="Pulled"/>), until the story breaks the hack off.
     /// </summary>
     public bool Held { get; internal set; }
+
+    /// <summary>How much of what lies past the hold the probe has pulled while the board lay at it: 0 to 1, never quite there.</summary>
+    public float Pulled { get; internal set; }
+
+    /// <summary>The world's tick of the held board's next knock.</summary>
+    public int NextKnock { get; internal set; }
+
+    /// <summary>The tile the target last turned out of place, -1 before any, and the world's tick it did.</summary>
+    public int Knocked { get; internal set; } = -1;
+
+    public int KnockedTick { get; internal set; }
 
     /// <summary>How many times its trace-back ran full.</summary>
     public int Alarms { get; internal set; }
 
     public bool Open => Hacker is not null;
 
-    /// <summary>How far the whole hack has come, its boards counted: 0 to 1; a board locked counts as far as its hold.</summary>
-    public float Progress => Math.Clamp((Stage + Math.Max(Puzzle?.Progress ?? 0, Held ? Boards[Stage].HoldAt : 0)) / Boards.Count, 0, 1);
+    /// <summary>
+    /// How far the whole hack has come, its boards counted: 0 to 1; a held board counts as far as its hold and what was
+    /// pulled past it.
+    /// </summary>
+    public float Progress => Math.Clamp((Stage + (Held ? Boards[Stage].HoldAt + (1 - Boards[Stage].HoldAt) * Pulled : Puzzle?.Progress ?? 0)) / Boards.Count, 0, 1);
+
+    /// <summary>
+    /// Whether the board lies as far as its hold: solved as far as <see cref="HackSpec.HoldAt"/>, and once held, with nothing
+    /// left to turn but what would win it (a held board at its hold pulls, and is knocked).
+    /// </summary>
+    public bool AtHold => Puzzle is { } puzzle && Boards[Stage].HoldAt is > 0 and var hold
+        && (Held ? NextTurn() is null : puzzle.Progress >= hold);
+
+    /// <summary>
+    /// The next turn of the board's own solution that the world takes: on a held board not the one that would win it. Null
+    /// when there is none (a held board lying at its hold, waiting for the next knock).
+    /// </summary>
+    public (int Cell, bool Clockwise)? NextTurn()
+    {
+        if (Puzzle is not { } puzzle)
+            return null;
+        foreach (var turn in puzzle.SolutionTurns())
+            if (!Held || puzzle.Copy().Turn(turn.Cell, turn.Clockwise) is not { Complete: true })
+                return turn;
+        return null;
+    }
 
     internal long Fingerprint()
     {
@@ -61,6 +98,10 @@ public sealed class HackSession(string target, HackKind kind)
         hash.Mix(Hero);
         hash.Mix(NextPulse);
         hash.Mix((Broken ? 1 : 0) | (Held ? 2 : 0));
+        hash.Mix(BitConverter.SingleToInt32Bits(Pulled));
+        hash.Mix(NextKnock);
+        hash.Mix(Knocked);
+        hash.Mix(KnockedTick);
         hash.Mix(Alarms);
         return hash.Value;
     }

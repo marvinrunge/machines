@@ -32,7 +32,8 @@ public class PrologueCoreTests(ITestOutputHelper output)
 
     /// <summary>
     /// The core hack played as a person plays it: through door I to the console, plugged in, the board's own solution a turn
-    /// every <paramref name="every"/> seconds; while the board is locked the Locator waits at it. It keeps the beats as they
+    /// every <paramref name="every"/> seconds; while the core holds the last board the Locator mends what it knocks out of
+    /// place, at the same pace, never winning it. It keeps the beats as they
     /// fire (game time), the cues and the shots.
     /// </summary>
     private sealed class Hacker(GameWorld world, float every)
@@ -69,7 +70,7 @@ public class PrologueCoreTests(ITestOutputHelper output)
             StoryHackTurnCommand? turn = null;
             if (Session is { Open: true, Broken: false, Puzzle: { } puzzle } && world.Tick >= _next)
             {
-                if (puzzle.SolutionTurns().Take(1).ToList() is [var (cell, clockwise)])
+                if (Session.NextTurn() is var (cell, clockwise))
                     world.Issue(turn = new StoryHackTurnCommand(Race.Red, "hack_core", cell, clockwise));
                 _next = world.Tick + (int)(every * GameWorld.TicksPerSecond);
             }
@@ -81,7 +82,7 @@ public class PrologueCoreTests(ITestOutputHelper output)
             foreach (var beat in Run.Director.Fired.Keys.Where(_seen.Add))
             {
                 At[beat] = world.Time;
-                Timeline.Add(FormattableString.Invariant($"{world.Time,6:0.0} s  {beat,-12} board {Session?.Stage + 1}, hack {Session?.Progress * 100:0} %"));
+                Timeline.Add(FormattableString.Invariant($"{world.Time,6:0.0} s  {beat,-12} board {Session?.Stage + 1}, hack {Session?.Progress * 100:0.0} %"));
             }
         }
 
@@ -172,17 +173,21 @@ public class PrologueCoreTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void The_last_board_holds_at_90_percent_until_the_break_in_cuts_the_hack_off()
+    public void The_last_board_holds_from_90_percent_and_fights_back_until_the_break_in_cuts_the_hack_off()
     {
         var (world, hacker) = Fight(until: "break_in");
         var run = world.Story!;
         var session = hacker.Session!;
 
-        // The core locked its last board short of the win, the Locator plugged in and waiting; the HUD said why.
+        // The core held its last board short of the win, the Locator plugged in and mending what it knocked out of place
+        // (at no trace-back); the HUD said why. What the probe pulled meanwhile shows past the hold.
         Assert.True(hacker.At["held"] < hacker.At["break_in"], "the board never held");
-        Assert.Contains("the board is locked", hacker.Refused);
+        Assert.DoesNotContain("the board is locked", hacker.Refused);
         Assert.Equal(2, session.Stage);
-        Assert.True(session.Progress >= (2 + 0.9f) / 3 - 0.01f, $"held at {session.Progress:0.00}");
+        Assert.True(session.Knocked >= 0, "the core never knocked a tile");
+        Assert.Equal(0, session.Alarms);
+        Assert.InRange(session.Pulled, 0.3f, 0.99f);
+        Assert.True(session.Progress > (2 + 0.9f) / 3 + 0.01f, $"held at {session.Progress:0.000}");
         Assert.DoesNotContain("hack_core", run.Hacks.Done);
         // The break-in: the hack cut off, the probe out, the Locator free to move at once.
         Assert.True(session.Broken);
@@ -440,6 +445,19 @@ public class PrologueCoreTests(ITestOutputHelper output)
     }
 
     /// <summary>The core fight's timeline as a person playing a turn every 1.5 s and every 3 s meets it (it prints; the checks are above).</summary>
+    [Fact]
+    public void A_quicker_hand_pulls_more_past_the_hold_while_the_break_in_comes_at_the_same_time()
+    {
+        var (_, quick) = Fight(1.5f, until: "break_in");
+        var (_, slow) = Fight(3f, until: "break_in");
+
+        Assert.Equal(quick.At["break_in"], slow.At["break_in"], 1);
+        Assert.True(quick.Session!.Progress > slow.Session!.Progress + 0.005f, $"{quick.Session.Progress:0.000} against {slow.Session.Progress:0.000}");
+        // The quick hand never stood idle long at the held board: the core's knocks came all the while.
+        Assert.True(quick.At["break_in"] - quick.At["held"] > 20);
+        Assert.True(quick.Session.KnockedTick > (quick.At["break_in"] - 5) * GameWorld.TicksPerSecond, "no knock in the last seconds");
+    }
+
     [Fact]
     public void Timeline_of_the_core_fight()
     {

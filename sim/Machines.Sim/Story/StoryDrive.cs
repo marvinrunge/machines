@@ -11,7 +11,7 @@ namespace Machines.Sim.Story;
 /// speed, the speed they had before; it heats the drive (<see cref="Heat"/> fills in <see cref="FillSeconds"/>, cools in
 /// <see cref="CoolSeconds"/>), and a full drive stutters (<see cref="StutterSeconds"/>) and will not sprint again until it has
 /// cooled to <see cref="Resume"/>. The sprint is locked by the maintenance limiter until the story frees it
-/// (<see cref="StoryMarks.SprintFree"/>, in the prologue as the Reapers' first rounds hit the core). Only the trio's heroes
+/// (<see cref="StoryMarks.SprintFree"/>, in the prologue as the Reapers break into the core chamber). Only the trio's heroes
 /// have a drive; while the sprint is locked the ship's seeing hunters walk at <see cref="Walk"/> too (GameWorld.StoryPace),
 /// so the dark decks keep their measure; every other machine of a story, and every machine of any other match, goes as ever.
 /// </summary>
