@@ -253,6 +253,24 @@
     "hash": "c1f764165b84"
    }
   },
+  "P_ANN_ERASER": {
+   "de": {
+    "file": "de/P_ANN_ERASER.ogg",
+    "seconds": 7.45,
+    "placeholder": true,
+    "preset": "ship",
+    "source": "sapi",
+    "hash": "f10d74d5518a"
+   },
+   "en": {
+    "file": "en/P_ANN_ERASER.ogg",
+    "seconds": 6.61,
+    "placeholder": true,
+    "preset": "ship",
+    "source": "sapi",
+    "hash": "e12259824edc"
+   }
+  },
   "P_ANN_FOUND": {
    "de": {
     "file": "de/P_ANN_FOUND.ogg",

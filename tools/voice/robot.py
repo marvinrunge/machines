@@ -56,7 +56,8 @@ RATE = 48000
 def find_ffmpeg():
     cands = [os.environ.get("FFMPEG"),
              os.path.join(REPO, "tools", "film-upscale", "bin", "ffmpeg", "ffmpeg.exe"),
-             "C:/Projekte/machines/tools/film-upscale/bin/ffmpeg/ffmpeg.exe",
+             # The main checkout's, from a worktree under its .claude folder (the tools' bin is not committed).
+             os.path.join(REPO.split(os.sep + ".claude" + os.sep)[0], "tools", "film-upscale", "bin", "ffmpeg", "ffmpeg.exe"),
              shutil.which("ffmpeg")]
     for c in cands:
         if c and os.path.isfile(c):
