@@ -824,7 +824,7 @@ public partial class Game : Node3D
             : setting == "noon" ? PlanetLook.Noon(World.Planet.Environment) : 0;
         var planet = MatchRequest.Current.Planet;
         _planetLook = PlanetLook.Create(World.Planet.Environment, planet, () => World.SkyTime + clock, () => _driven is not null ? 0 : _rig?.Distance ?? 160,
-            satellite => _assets.PlanetSky(planet, satellite), _assets.PlanetSkyDome(planet), _assets.PlanetSkyline(planet));
+            satellite => _assets.PlanetSky(planet, satellite), _assets.PlanetSkyDome(planet), _assets.PlanetSkyline(planet), () => World.Time + clock);
         AddChild(_planetLook);
     }
 

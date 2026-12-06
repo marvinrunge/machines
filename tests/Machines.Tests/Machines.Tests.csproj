@@ -71,6 +71,8 @@
     <Compile Include="..\..\game\scripts\CutsceneScript.cs" Link="Story\CutsceneScript.cs" />
     <!-- The story's progress as plain data and rules (its file and menus stay in StoryProgress.Files.cs). -->
     <Compile Include="..\..\game\scripts\StoryProgress.cs" Link="Story\StoryProgress.cs" />
+    <!-- What stands in an alien planet's sky (the story's crash planet): where, and when a piece of wreckage burns up. -->
+    <Compile Include="..\..\game\scripts\AlienSky.cs" Link="Story\AlienSky.cs" />
   </ItemGroup>
 
 </Project>

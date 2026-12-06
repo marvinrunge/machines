@@ -107,9 +107,10 @@ public partial class PlanetLook : Node
     }
 
     public static PlanetLook Create(PlanetEnvironment env, string planet, Func<float> gameTime, Func<float> viewDistance,
-        Func<string, ClassicAssets.SkySprite?> skySprite, (Mesh Mesh, Texture2D Texture, float Radius)? dome = null, (Mesh Mesh, float Radius)? skyline = null)
+        Func<string, ClassicAssets.SkySprite?> skySprite, (Mesh Mesh, Texture2D Texture, float Radius)? dome = null, (Mesh Mesh, float Radius)? skyline = null,
+        Func<float>? worldTime = null)
     {
-        var look = new PlanetLook { Name = "PlanetLook", _env = env, _planet = planet, _gameTime = gameTime, _viewDistance = viewDistance };
+        var look = new PlanetLook { Name = "PlanetLook", _env = env, _planet = planet, _gameTime = gameTime, _viewDistance = viewDistance, _worldTime = worldTime ?? gameTime };
         look._sunSatellite = env.Satellites.FirstOrDefault(s => s.Name == "sun") ?? env.Satellites.FirstOrDefault();
         look._sunOrbit = look._sunSatellite is { } sat && env.Orbits.TryGetValue(sat.Orbit, out var orbit) ? orbit : null;
 
@@ -150,7 +151,7 @@ public partial class PlanetLook : Node
         // The remake shows a photographed sky where the original's is a day sky (PhotoSky), in place of its dome; it
         // also lights the scene a little: reflections, and part of the ambient light.
         if (GraphicsSettings.Lighting && look._sunOrbit is { } sunOrbit
-            && PhotoSky.For(planet, Mathf.Min(sunOrbit.MinElevation, sunOrbit.MaxElevation), Mathf.Max(sunOrbit.MinElevation, sunOrbit.MaxElevation), dome?.Texture) is { } photo)
+            && PhotoSky.For(planet, Mathf.Min(sunOrbit.MinElevation, sunOrbit.MaxElevation), Mathf.Max(sunOrbit.MinElevation, sunOrbit.MaxElevation), dome?.Texture, AlienSky.For(planet)) is { } photo)
         {
             look._photo = photo;
             look._environment.Sky = new Sky { SkyMaterial = photo.Material, ProcessMode = Sky.ProcessModeEnum.Incremental };
@@ -162,7 +163,8 @@ public partial class PlanetLook : Node
         // The satellites' own pictures (the sun, moons and planets), as the original drew them in its sky.
         foreach (var satellite in env.Satellites.Where(s => env.Orbits.ContainsKey(s.Orbit)))
         {
-            if (skySprite(satellite.Name) is not { } sprite)
+            // An alien sky draws moons of its own (AlienSky); the planet's keep their light.
+            if (look._photo?.Alien is not null && satellite != look._sunSatellite || skySprite(satellite.Name) is not { } sprite)
                 continue;
             var material = new StandardMaterial3D
             {
@@ -389,7 +391,7 @@ public partial class PlanetLook : Node
         _sky.SkyCover = NightSky(_planet) ?? Stars.Value;
         _sky.SkyCoverModulate = new Color(1, 1, 1, 0);
         _photo?.SetStars(_sky.SkyCover);
-        foreach (var satellite in _env.Satellites.Where(s => s != _sunSatellite && _env.Orbits.ContainsKey(s.Orbit) && _sprites.All(p => p.Satellite != s)))
+        foreach (var satellite in _env.Satellites.Where(s => s != _sunSatellite && _photo?.Alien is null && _env.Orbits.ContainsKey(s.Orbit) && _sprites.All(p => p.Satellite != s)))
         {
             var disc = new DirectionalLight3D { SkyMode = DirectionalLight3D.SkyModeEnum.SkyOnly, LightAngularDistance = 1.6f, Name = satellite.Name };
             AddChild(disc);
@@ -478,6 +480,9 @@ public partial class PlanetLook : Node
 
     private readonly List<(Satellite Satellite, DirectionalLight3D Disc)> _discs = [];
     private PhotoSky? _photo;
+
+    /// <summary>The world's own clock, which goes on while the sky's hour is held (an alien sky's moons and wreckage follow it).</summary>
+    private Func<float> _worldTime = () => 0;
 
     // The dynamic sky's colour tables by the dome height they apply from (EnvDynamicSky::findVertexColour).
     private List<(float Elevation, string Table)> _bands = [];
@@ -905,7 +910,7 @@ public partial class PlanetLook : Node
             // lowest band often lies under it, black) and overhead.
             var horizonBand = Forced(_bands.Count > 0 ? BandAt(5, elevation, horizon) : horizon, NightHorizon);
             var topBand = Forced(_bands.Count > 0 ? BandAt(60, elevation, top) : top, NightTop);
-            _photo.Update(elevation, horizonBand, topBand, towardsSun, direct, _sun.SkyMode != DirectionalLight3D.SkyModeEnum.LightOnly, Night, _gameTime());
+            _photo.Update(elevation, horizonBand, topBand, towardsSun, direct, _sun.SkyMode != DirectionalLight3D.SkyModeEnum.LightOnly, Night, _gameTime(), _worldTime());
             _photo.SetGround(fogColour);
         }
         foreach (var (satellite, disc) in _discs)
@@ -938,7 +943,8 @@ public partial class PlanetLook : Node
             _environment.FogDepthEnd = Mathf.Lerp(view + visibility * 1.5f, view + 140, Weather.Haze);
             _environment.FogDensity = Mathf.Lerp(1, 0.95f, Weather.Haze);
             // The storm hides the sky too, so the clear sky does not show above the hills.
-            _environment.FogSkyAffect = Mathf.Lerp(0.6f, 1, Weather.Haze);
+            // An alien sky lays its own dust over itself, thick only along the horizon (PhotoSky's shader).
+            _environment.FogSkyAffect = Mathf.Lerp(_photo?.Alien is null ? 0.6f : 0, 1, Weather.Haze);
             if (_environment.VolumetricFogEnabled)
             {
                 // A low sun shines through more air: the haze thickens a little as it sinks, and shafts stand out. It is

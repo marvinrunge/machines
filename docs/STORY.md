@@ -591,6 +591,18 @@ groß wie `ice`), die auch Akt 2 trägt (Basis am Pod, Hüllenstück, Wrack im K
   blasses, verwaschenes Blau, das Sonnenlicht warm, und der Schatten wird vom Staub warm aufgehellt statt blau. Die Sicht
   reicht 1000 m (das Original: 400 m). Dazu hat der Planet eine eigene Farbkorrektur (`ColourGrade`): warme Schatten,
   goldenes Licht, etwas blassere Farben. Dämmerung und Nacht behalten die Farben des Originals.
+- **Ein fremder Himmel** (`AlienSky`, nur im Remake-Look): Der Staub liegt nur noch am Horizont; darüber ist die Luft dünn,
+  der Himmel wird zum Zenit hin dunkel, fast indigo, und die hellsten Sterne scheinen auch bei Tag durch. Wracköde ist der
+  Mond eines **Gasriesen mit Ring**: Er steht fest am Himmel, vom Pod aus über dem Krater und der Rauchsäule des Wracks
+  (17° im Durchmesser, 27° hoch), blass bei Tag, beherrschend bei Nacht, und zeigt die Phase, die ihm die Sonne gibt; sein
+  Schatten fällt auf den Ring, der Schatten des Rings auf ihn. Dazu **drei Monde** mit eigenen Bahnen und Phasen (ein
+  großer blasser, ein kleiner rostroter, der in einer Viertelstunde einmal herumläuft und den man wandern sieht, ein
+  winziger aus Eis); das Bild des alten Mondes ist weg, sein blaues Nachtlicht bleibt. Neben der Sonne steht eine kleine,
+  weißblaue **Begleitsonne** (nur ein heller Punkt, kein zweites Licht, keine zweiten Schatten). Und das Mutterschiff hat
+  seine **Trümmer im Orbit** gelassen: Sie ziehen als glitzerndes Band über den Himmel, auf der Bahn, auf der das Schiff
+  herunterkam, und enden am Horizont über dem Krater; etwa alle halbe Minute verglüht ein Stück als Feuerkugel, die in
+  dieselbe Richtung fällt. Monde und Trümmer laufen mit der Spielzeit weiter, auch wenn der Akt die Tageszeit festhält.
+  Im Sturm ist von alldem nichts zu sehen.
 - Das Spiel lädt eigene Planeten aus `data/planets/<name>` und malt ihren Boden mit den Bildern der Wüste. Zum Ansehen:
   `MACHINES_MAP=akt1,wrackoede`, oder im Gefecht-Menü **Akt 1: Wracköde (Test)**. Die Höhen mit allen Orten zeigt
   [akt1-hoehen.png](story/akt1-hoehen.png).

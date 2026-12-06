@@ -117,6 +117,22 @@ Design doc: [Machines Remake — Game Design Document](https://claude.ai/artifac
   (moons, Gracko, the dark forts, ice) keep their painted pictures. The same `fetch.sh` downloads them (about
   55 MB). The air's haze now thins with the planet's view distance, so planets that fade to black far off no
   longer look like night by day.
+- **An alien sky (remake look):** a planet named in `AlienSky.Planets` (the story's crash planet, `wrackoede`) has
+  more in its photographed sky, all of it drawn by `PhotoSky`'s sky shader from what `AlienSky` (Godot-free, tested in
+  `AlienSkyTests`) says stands where: thin air (the open sky between the clouds goes dark towards the zenith by
+  `ZenithTint`, the brightest stars show by day, and the dust's veil lies thick along the horizon and thin overhead,
+  `Haze`, in place of the fog's even 60 %: `FogSkyAffect` is 0 there unless a storm blows), a gas giant with a ring
+  that stands still (`Giant`, `GiantAxis`, `Ring`: banded round its axis, lit by the sun's true direction so that it
+  shows a phase, the ring before and behind it, the giant's shadow on the ring and the ring's on the giant), up to
+  three moons on leaning circles of their own (`Moons`, `MoonAt`; the planet's own moon keeps its light but loses its
+  picture), a small second sun beside the sun (`CompanionAt`: a disc and a glow, no light), and wreckage in orbit
+  (`Debris`: glints tumbling along a great circle that comes down where the ship did, and `MeteorAt`: a piece burning
+  up for a second or two in some stretches of `MeteorEvery` seconds, the same at the same time always). The moons, the
+  wreckage and the giant's turning follow the world's clock (`PlanetLook.Create`'s `worldTime`), not the sky's hour,
+  which the story may hold still. Behind clouds (grey in the picture, where the open sky has a colour) none of it
+  shows by day. Pictures: `MACHINES_STORY=akt1,3` with `MACHINES_SCREENSHOT_STORY=700,2400,322` and
+  `MACHINES_SCREENSHOT_LOOK=18` looks at the giant from near the pod; `MACHINES_CLOCK` counts from the hour the act
+  holds (the morning: 852 is noon, 2052 the night).
 - **Weather (remake look, only for the eye):** sand blowing off the desert's ridges and cliff edges, and sandstorms; snowfall,
   snow drifts and blizzards on the ice; rain showers on the green planets, hills and forts that darken and wet
   the ground, and mist in the hollows when the sun is low; ash and embers over Gracko and the red moons; shooting
