@@ -264,8 +264,11 @@ public partial class Weather : Node3D
             clouds.InitialVelocityMin = Wind.Length() * 0.6f;
             clouds.InitialVelocityMax = Wind.Length() * 1.0f;
             // As bright as the day, dark at night.
-            if (_clouds.DrawPass1 is QuadMesh { Material: StandardMaterial3D cloudLook })
-                cloudLook.AlbedoColor = _cloudColour * Mathf.Lerp(1, 0.18f, PlanetLook.Night);
+            if (_clouds.DrawPass1 is QuadMesh { Material: ShaderMaterial cloudLook })
+            {
+                var lit = _cloudColour * Mathf.Lerp(1, 0.18f, PlanetLook.Night);
+                cloudLook.SetShaderParameter("tint", new Vector3(lit.R, lit.G, lit.B));
+            }
         }
 
         if (_cloudShadows is not null)
@@ -427,39 +430,91 @@ public partial class Weather : Node3D
     };
 
     /// <summary>
-    /// A storm's billows: big clouds of sand, snow or ash (Kenney's smoke pictures, turned every way) rolling low over
-    /// the ground with the wind, lit by the sun.
+    /// A storm's billows: big clouds of sand, snow or ash rolling low over the ground with the wind. Each plays the
+    /// cloud flipbook (rendered in Blender) once over its long life, swelling, rolling and thinning, with the frames
+    /// blended into one another (StormCloudShader) so it moves as one soft mass instead of stepping from picture to
+    /// picture; it barely turns, and fades where it meets the ground.
     /// </summary>
     private static GpuParticles3D Clouds(Color colour)
     {
-        // Each billow plays the cloud flipbook once over its life: it swells, rolls and thins (rendered in Blender).
-        var material = new StandardMaterial3D
-        {
-            AlbedoTexture = Effects.Particle("flipbooks/billow"), AlbedoColor = colour, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-            BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles, BillboardKeepScale = true, VertexColorUseAsAlbedo = true,
-            ParticlesAnimHFrames = 4, ParticlesAnimVFrames = 4, ParticlesAnimLoop = false,
-            DepthDrawMode = BaseMaterial3D.DepthDrawModeEnum.Disabled, DisableReceiveShadows = true,
-            // Lit by the day as a whole, not by the sun from one side: a billow is mostly the light scattered in it.
-            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-            // Fade where they cut into the ground, rather than showing a hard edge.
-            ProximityFadeEnabled = true, ProximityFadeDistance = 6,
-        };
+        var material = new ShaderMaterial { Shader = StormCloudShader.Value };
+        material.SetShaderParameter("frames", Effects.Particle("flipbooks/billow"));
+        material.SetShaderParameter("noise", TerrainMaterials.NoiseTexture);
+        material.SetShaderParameter("tint", new Vector3(colour.R, colour.G, colour.B));
         return new GpuParticles3D
         {
-            Name = "StormClouds", Amount = 90, Lifetime = 14, Preprocess = 14, LocalCoords = false,
+            Name = "StormClouds", Amount = 110, Lifetime = 16, Preprocess = 16, LocalCoords = false,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, VisibilityAabb = new Aabb(-Vector3.One * 400, Vector3.One * 800),
-            DrawPass1 = new QuadMesh { Size = Vector2.One, Material = material },
+            // Wide and low, so the billows overlap into a bank of dust rolling along the ground, not a heap of balls.
+            DrawPass1 = new QuadMesh { Size = new Vector2(2.2f, 1), Material = material },
             ProcessMaterial = new ParticleProcessMaterial
             {
-                EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Box, EmissionBoxExtents = new Vector3(150, 4, 150),
+                EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Box, EmissionBoxExtents = new Vector3(150, 3, 150),
                 Direction = Vector3.Right, Spread = 15, InitialVelocityMin = 4, InitialVelocityMax = 8, Gravity = Vector3.Zero,
-                ScaleMin = 18, ScaleMax = 40, ScaleCurve = Effects.Grow(0.6f),
-                AngleMin = -180, AngleMax = 180, AngularVelocityMin = -6, AngularVelocityMax = 6,
+                ScaleMin = 18, ScaleMax = 36, ScaleCurve = Effects.Grow(0.6f),
+                AngleMin = -10, AngleMax = 10, AngularVelocityMin = -1, AngularVelocityMax = 1,
                 AnimSpeedMin = 1, AnimSpeedMax = 1,
-                ColorRamp = Effects.Ramp(Colors.White with { A = 0 }, Colors.White with { A = 0.85f }, Colors.White with { A = 0 }),
+                // Coming and going slowly over the first and last third of its life.
+                ColorRamp = Effects.Ramp(Colors.White with { A = 0 }, Colors.White with { A = 0.42f }, Colors.White with { A = 0 }),
             },
         };
     }
+
+    /// <summary>
+    /// The billows' look: facing the view as particles do, the flipbook's frame for the particle's age blended with the
+    /// next (a 4 by 4 sheet over its life), its inside stirred a little by a slow noise, tinted (unshaded: a billow is
+    /// mostly the light scattered in it) and faded out where it cuts into the ground or comes near the camera.
+    /// </summary>
+    private static readonly Lazy<Shader> StormCloudShader = new(() => new Shader
+    {
+        Code = """
+            shader_type spatial;
+            render_mode unshaded, depth_draw_never, cull_disabled, shadows_disabled;
+            uniform sampler2D frames : source_color, filter_linear_mipmap;
+            uniform sampler2D noise : repeat_enable, filter_linear;
+            uniform sampler2D depth_texture : hint_depth_texture, filter_linear;
+            uniform vec3 tint = vec3(1.0);
+            uniform float ground_fade = 8.0;
+            varying float age;
+            varying float seed;
+
+            void vertex() {
+                // Faces the view, turned by the particle's angle, keeping its size (as BillboardMode.Particles does).
+                mat4 placed = mat4(normalize(INV_VIEW_MATRIX[0]), normalize(INV_VIEW_MATRIX[1]), normalize(INV_VIEW_MATRIX[2]), MODEL_MATRIX[3]);
+                float turn = INSTANCE_CUSTOM.x;
+                placed = placed * mat4(vec4(cos(turn), -sin(turn), 0.0, 0.0), vec4(sin(turn), cos(turn), 0.0, 0.0), vec4(0.0, 0.0, 1.0, 0.0), vec4(0.0, 0.0, 0.0, 1.0));
+                MODELVIEW_MATRIX = VIEW_MATRIX * placed * mat4(vec4(length(MODEL_MATRIX[0].xyz), 0.0, 0.0, 0.0),
+                    vec4(0.0, length(MODEL_MATRIX[1].xyz), 0.0, 0.0), vec4(0.0, 0.0, length(MODEL_MATRIX[2].xyz), 0.0), vec4(0.0, 0.0, 0.0, 1.0));
+                MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+                // How far through the flipbook it is (0 to 1 over its life), and something of its own for the stirring.
+                age = clamp(INSTANCE_CUSTOM.z, 0.0, 1.0);
+                seed = fract(MODEL_MATRIX[3].x * 0.013 + MODEL_MATRIX[3].z * 0.017);
+            }
+
+            vec4 frame(int index, vec2 uv) {
+                vec2 cell = vec2(float(index % 4), float(index / 4));
+                return texture(frames, (clamp(uv, 0.002, 0.998) + cell) / 4.0);
+            }
+
+            void fragment() {
+                // Its inside stirs slowly, so no billow is ever still.
+                vec2 stir = texture(noise, UV * 0.6 + vec2(seed, TIME * 0.015)).rg - 0.5;
+                vec2 uv = UV + stir * 0.05;
+                float at = age * 15.0;
+                int first = int(floor(at));
+                vec4 picture = mix(frame(first, uv), frame(min(first + 1, 15), uv), fract(at));
+                // The flipbook's shading kept a little, lifted towards the dust's own colour so it does not go grey.
+                ALBEDO = tint * mix(picture.rgb, vec3(1.0), 0.4) * COLOR.rgb;
+                ALPHA = picture.a * COLOR.a;
+                // Fades where it cuts into the ground, and away right before the camera.
+                float depth = texture(depth_texture, SCREEN_UV).r;
+                vec4 behind = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, depth, 1.0);
+                behind.xyz /= behind.w;
+                ALPHA *= clamp((VERTEX.z - behind.z) / ground_fade, 0.0, 1.0);
+                ALPHA *= smoothstep(4.0, 20.0, -VERTEX.z);
+            }
+            """,
+    });
 
     /// <summary>Embers rising over Gracko and the red moons, glowing as they go.</summary>
     private static GpuParticles3D Embers() => new()
