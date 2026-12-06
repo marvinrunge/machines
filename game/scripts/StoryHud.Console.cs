@@ -139,6 +139,10 @@ public partial class StoryHud
             }
             var typed = text[..Mathf.Clamp(Mathf.CeilToInt(age / 0.025f), 0, text.Length)];
             var cursor = typed.Length < text.Length || (int)(_time * 3) % 2 == 0 ? "_" : " ";
+            // A dark plate behind the line (and its bar): the glow reads on the dark decks by itself, but not before act 1's
+            // bright sky, where the mast's two lines were all but lost. As wide as the whole line, so it does not grow as it types.
+            var wide = MathF.Max(_ink.Width("> " + text + "_", 20), line.Bar is null ? 0 : 318 * _u);
+            DrawRect(new Rect2(at + new Vector2(-8, -19) * _u, new Vector2(wide + 16 * _u, (line.Bar is null ? 26 : 42) * _u)), new Color(HudInk.Plating, HudInk.Plating.A * 0.6f * alpha));
             _ink.Say(at, "> " + typed + cursor, 20, new Color(line.Colour ?? MenuTheme.Glow, alpha), outline: 1);
             at.Y += 26 * _u;
             if (line.Bar is not null)

@@ -171,18 +171,36 @@ public static partial class Prologue
     /// <summary>The dark rows: switched-off machines in the clamps of both decks, and the one on deck A that wakes for a moment.</summary>
     private static StoryAction[] Rows =>
     [
-        // Gaps the Grunts need (design-stealth §2.1, §2.3): n2, n3 and n5's Builder (the scare Grunt hangs there), B4 and B5 are empty;
-        // the Tech Boy moved from B7 to B3 (in B6 it narrowed the way from the crawl way to wait_c so the Locator stuck there).
-        new Spawn(RowRole, Grunt2, ["clampA_s1", "clampA_s4", "clampA_s6", "clampA_n6"], Inert: true),
-        new Spawn(RowRole, Grunt3, ["clampA_s2", "clampA_n7", "clampB_2", "clampB_8"], Inert: true),
-        // The Löscher hangs on standby where a Reaper 2 hung (EraserClamp), in its place in the order: every machine that
-        // comes after keeps the id it had, and with it the tick its senses look on.
+        // The bays the trio crosses deck A by are empty (design-stealth §2.1, §2.3): n2 and n4 (the Bahnsprung, from the
+        // west Graben over the lane into the east one), n6 and n7 (the Grunts' way on from the duct's mouth to the E-Nische:
+        // the Graben is shut between them, so up n6, along the lane and down n7); n3 is no bay (solid stacks). On deck B, B4,
+        // B5 and B6 are empty (B6 is the way from the crawl way to wait_c). A machine in a clamp leaves 3 m beside it at most,
+        // less than a Grunt is wide: a Grunt 2 hung in n6 and a Grunt 3 in n7 until 2026-12-06, and the Grunts squeezed by.
+        new Spawn(RowRole, Grunt2, ["clampA_s1", "clampA_s5", "clampA_s6", "clampA_s3"], Inert: true),
+        new Spawn(RowRole, Grunt3, ["clampA_s2", "clampB_7", "clampB_2", "clampB_8"], Inert: true),
+        // The Löscher hangs on standby in a clamp of the south row (EraserClamp).
         new Spawn(EraserRole, Eraser, [EraserClamp], Inert: true),
         new Spawn(RowRole, Reaper2, ["clampA_n1"], Inert: true),
         new Spawn(RowRole, Builder, ["clampA_s8"], Inert: true),
         // The cast's rows (docs/STORY.md, Besetzung): Grunts, Reapers, Builders and Engineers (the Tech Boy), nothing else.
         new Spawn(RowRole, TechBoy, ["clampA_s7", "clampA_n8", "clampB_3"], Inert: true),
         new Spawn(ScareRole, Grunt2, ["scare_grunt2"], Inert: true),
+        // They hang fast in their clamps (the director holds them): none makes way for a Grunt squeezing through its bay.
+        // Asked to (a resting machine of the mover's side steps aside), the Grunt 3 of n7 slid out into the Graben behind Bob
+        // and, with other ticks of the senses (one machine more aboard), stood in Ike's way there for good. And the grid
+        // knows where they hang, as it knows a building: a way is planned round an occupied bay, not through it.
+        new Run("the rows hang fast", (world, run, _) =>
+        {
+            foreach (var role in (ReadOnlySpan<string>)[RowRole, ScareRole, EraserRole])
+            {
+                foreach (var machine in run.Director.Of(world, role))
+                {
+                    run.Director.Held.Add(machine.Id);
+                    var (at, r) = (machine.Position, machine.Radius);
+                    world.Nav.SetArea([at + new Vector2(-r, -r), at + new Vector2(r, -r), at + new Vector2(r, r), at + new Vector2(-r, r)], present: true);
+                }
+            }
+        }),
     ];
 
     /// <summary>

@@ -529,15 +529,22 @@ gap since the last, front or rear, distance, the walls and grates between, gain,
 tells the Grunts to wait on deck A's lane once, so one goes down and is put together again, and `=die` walks L-7 into his
 light with its lamp on until it is lost, then says how far he is after the restart; without it the driver fails the run
 when he is sure of L-7 (see `StoryDriver.Stealth.cs`).
+The driver's clocks (a leg's allowance, "no headway") count real seconds, the world game seconds, so the driver draws
+without waiting for the screen, at sixty frames a second: with the screen off or the window covered, a window that waits
+for it draws two or three frames a second, the world runs at half pace and slower, and legs look stuck that are not.
+While it waits it says every half minute who stands where (`story drive: waiting for <what> at <s> s: ...`).
 The story's thread on what L-7 knows (docs/STORY.md, "Was der Locator weiß") is told by inner lines that are text only so
 far (subtitles, no voice: `tools/voice/lines.json` marks them "text only, not voiced yet"). Prologue: `why_grunts` at the
 boot's end, `names` at the first Grunt's terminal, `why` once both are awake, `key` on the core's third board and `burned`
 eight seconds into the flight (`Prologue.cs`); the ship calls the Löscher 15.5 s into the alarm (`Prologue.EraserCall`).
-He hangs switched off in `Prologue.EraserClamp` (clampA_s5, across the lane from the gap to the duct), a Widow under the
-role `Prologue.EraserRole`, painted dark by `Game.StoryEraser.cs` and with red eyes (`Game.StoryEyes.cs`); within
-`EraserReach` the HUD knows him (`eraser_seen`). He took a Reaper 2's clamp and its place in `Rows`' order on purpose: a
-machine more, or one spawned at another place in the order, shifts the ids of all that follow and with them the tick their
-senses look on, and the stealth's timed crossings (`CompanionStealthTests`) fail. A hack's panel can carry a note under its
+He hangs switched off in `Prologue.EraserClamp` (clampA_s4, across the lane from the empty bay n4 the Locator leaves the
+lane by), a Widow under the role `Prologue.EraserRole`, painted dark by `Game.StoryEraser.cs` and with red eyes
+(`Game.StoryEyes.cs`); within `EraserReach` the HUD knows him (`eraser_seen`). The rows' machines hang fast (`Rows` in
+`Prologue.Section2.cs`): the director holds them, so none makes way for a Grunt, and the grid has their footprints, so a
+way is planned round an occupied bay. The bays the trio crosses by are empty: n2, n4, n6 and n7 on deck A, B4 to B6 on deck
+B. Before, the Grunts squeezed through n6 and n7 past the machines hanging there and shoved them out of their clamps; one
+machine more aboard shifted the ticks the senses look on (`Alert.NextLook` goes by the id) and Ike stuck behind the Grunt 3
+shoved into the Graben (`CompanionStealthTests`). A hack's panel can carry a note under its
 title (`HackNotes.Of` in `HackBoard.cs`): the core's goal, Ike's "Update pending: 0 %" and Bob's "Update broken off at 12 %"
 (`Prologue.BobUpdate`). The armoury's stash marks the electric charge alone (`StoryDirector.Armoury.cs`). Act 1: the first
 night's remarks and the morning's plan are beats in `Act1.cs` (`came_to`, `bob_up`, `why_cells`, `storm_remark`,

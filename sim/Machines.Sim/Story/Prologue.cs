@@ -69,15 +69,13 @@ public static partial class Prologue
 
     /// <summary>
     /// The clamp the Löscher hangs in, and how near the Locator must come for its HUD to know him, metres. It is the lane's far
-    /// side from the gap the Locator leaves deck A by (n5, the scare Grunt and the duct's mouth), so the way to the duct
-    /// leads past him. He took a Reaper 2's clamp and its place in the order of <c>Rows</c>: one machine more, or one
-    /// spawned elsewhere in the order, shifts the ids of all that come after and with them the ticks their senses look
-    /// on (<c>Alert.NextLook</c>), which the stealth's timed paths (CompanionStealthTests) do not survive; and a Widow in
-    /// n1 stands in the Thresher's way to the west link.
+    /// side from the empty bay the Locator leaves the lane by (n4, the Bahnsprung's far end, on the way to the duct), so the
+    /// way leads past him. Not n1: a Widow there stands in the Thresher's way to the west link. The reach covers the whole
+    /// width of the lane before him: a Locator keeping to its north side, by the bays, is 22 m from his clamp.
     /// </summary>
-    public const string EraserClamp = "clampA_s5";
+    public const string EraserClamp = "clampA_s4";
 
-    public const float EraserReach = 20;
+    public const float EraserReach = 26;
     public static readonly StoryUnit HostileGrunt = new("AGGRESSOR", "GRUNT", 1, "R_BOLTER");
     public static readonly StoryUnit Grunt2 = new("AGGRESSOR", "GRUNT", 2, "L_BOLTER");
     public static readonly StoryUnit Grunt3 = new("AGGRESSOR", "GRUNT", 3, "LR_HEAVY_BOLTER1_X2");

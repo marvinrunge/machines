@@ -50,11 +50,15 @@ public partial class StoryDriver(string folder) : WiredDriver(folder, new Plan("
 
     // The leg under way and since when; the way along the grid; the last key presses.
     private string _leg = "";
+    private string _waitFor = "";
     private double _legSince, _wayAt, _lastUse, _lastFollow, _clickAt, _reverseUntil, _progressAt;
     private NVector2 _wayTo, _progressFrom;
     private List<NVector2> _route = [];
     // The times its way failed and it set someone down (the goal is none), and the stalls logged on this leg.
     private int _section, _falls, _clicks, _fallbacks, _stalls, _stuckOnline;
+    // How far the leg under way began from its place, metres (its time allowance).
+    private float _legFar;
+    private double _waitTold = -1e9;
     private double? _pictureAt;
     private HackHost? _board;
     private int _boardOpened;
@@ -62,6 +66,11 @@ public partial class StoryDriver(string folder) : WiredDriver(folder, new Plan("
     public override async void _Ready()
     {
         ProcessMode = ProcessModeEnum.Always;
+        // Its clocks count real seconds, the world game seconds. A window that waits for the screen draws two or three frames
+        // a second while the screen is off or the window covered: the world then runs at half pace and slower, and legs
+        // look stuck that are not. So it draws without waiting for the screen, at sixty frames a second.
+        DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
+        Engine.MaxFps = 60;
         System.IO.Directory.CreateDirectory(Folder);
         Tell($"plays the prologue on rails, pictures to {Folder}");
         try
@@ -382,8 +391,15 @@ public partial class StoryDriver(string folder) : WiredDriver(folder, new Plan("
             await Hack(game, story, hero, "terminal_ike");
         else if (!Done("terminal_bob"))
             await Hack(game, story, hero, "terminal_bob");
+        // The switch room's panel is dead until its fuse is in: once L-7 has found that out (the fuse_missing beat, in R7),
+        // to the store for the spare and back with it.
+        else if (!Done("hack_s") && desk.Locked.Contains("hack_s") && director.Has("fuse_missing"))
+            Fuse(game, story, hero);
         else if (!Done("hack_s"))
+        {
+            Fused();
             await Hack(game, story, hero, "hack_s");
+        }
         else if (!Done("hack_h"))
             await Hack(game, story, hero, "hack_h");
         else if (!director.Has("antechamber"))
@@ -725,7 +741,7 @@ public partial class StoryDriver(string folder) : WiredDriver(folder, new Plan("
         var now = Time.GetTicksMsec() / 1000.0;
         if (_leg != leg)
         {
-            (_leg, _legSince, _route, _clicks, _stalls) = (leg, now, [], 0, 0);
+            (_leg, _legSince, _route, _clicks, _stalls, _waitFor) = (leg, now, [], 0, 0, "");
             Tell($"leg: {leg}");
         }
         return now - _legSince > seconds;
@@ -733,15 +749,36 @@ public partial class StoryDriver(string folder) : WiredDriver(folder, new Plan("
 
     private void Wait(Game game, Machine hero, string what)
     {
-        Overdue("waiting for " + what, double.MaxValue);
+        // The leg stays the one that led here, its clock waiting with the hero: the leg's place is asked for again each frame
+        // of the wait, and a leg of the wait's own had the two take turns, two lines of the log a frame.
+        var now = Time.GetTicksMsec() / 1000.0;
+        (_legSince, _progressAt) = (now, now);
+        if (_waitFor != what)
+        {
+            _waitFor = what;
+            Tell($"leg: waiting for {what}");
+        }
+        // Every half minute of waiting: who is where, for the log, should the wait never end.
+        if (now - _waitTold > 30 && game.World.Story is { } story)
+        {
+            _waitTold = now;
+            var world = game.World;
+            var him = story.Director.Of(world, Prologue.ThresherRole).FirstOrDefault();
+            Tell(FormattableString.Invariant($"waiting for {what} at {world.Time:0} s: L-7 at {hero.Position.X:0},{hero.Position.Y:0}, the Grunts at {string.Join(" and ", story.Seats.Skip(1).Select(seat => world.HeroOf(seat) is { } grunt ? FormattableString.Invariant($"{grunt.Position.X:0},{grunt.Position.Y:0} ({(world.CompanionDown(seat) ? "down" : grunt.Order.GetType().Name)})") : "nowhere"))}{(him is null ? "" : FormattableString.Invariant($", he at {him.Position.X:0},{him.Position.Y:0} ({him.Order.GetType().Name})"))}"));
+        }
         Stop(hero);
         Look(game, game.AimYaw, -0.05f);
     }
 
-    /// <summary>To a place along the grid; after 90 s on the leg the hero is set down there.</summary>
+    /// <summary>
+    /// To a place along the grid; after 90 s on the leg, and a second and a half more for each metre it began from (the
+    /// ducts' long legs are crept: from checkpoint 2 to the switch room took the 90 s alone), the hero is set down there.
+    /// </summary>
     private bool Go(Game game, Machine hero, string leg, NVector2 place, float near)
     {
-        if (Overdue(leg, 90))
+        if (_leg != leg)
+            _legFar = NVector2.Distance(hero.Position, place);
+        if (Overdue(leg, 90 + _legFar * 1.5))
         {
             _legSince = Time.GetTicksMsec() / 1000.0;
             // Online the world is every instance's: one set down here alone would part this world from the others'.

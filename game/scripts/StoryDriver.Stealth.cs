@@ -201,6 +201,12 @@ public partial class StoryDriver
                     && deck.Zones.FirstOrDefault(z => z.Name == "S") is { } s && s.Contains(grunt.Position));
                 if (!SafeOnDeckB(him) || !gruntsInS && world.Time - _deckBSince < DeckBWait)
                 {
+                    // Where everyone is, every half minute of the wait: for the log, should it never end.
+                    if (world.Time - _deckBTold >= 30)
+                    {
+                        _deckBTold = world.Time;
+                        Tell(FormattableString.Invariant($"stealth: waiting in R7 {world.Time - _deckBSince:0} s: he at {him.Position.X:0},{him.Position.Y:0} ({him.Order.GetType().Name}), the Grunts at {string.Join(" and ", story.Seats.Skip(1).Select(seat => world.HeroOf(seat) is { } grunt ? FormattableString.Invariant($"{grunt.Position.X:0},{grunt.Position.Y:0} ({(world.CompanionDown(seat) ? "down" : grunt.Order.GetType().Name)})") : "nowhere"))}"));
+                    }
                     if (Go(game, hero, "R7 (cp1b_l7)", Marker("cp1b_l7"), 1.5f))
                         Wait(game, hero, "him at b1 or westbound beyond b2, the Grunts in S");
                     return true;
@@ -254,7 +260,7 @@ public partial class StoryDriver
     /// <summary>The longest the Locator waits in R7 for both Grunts to be in S before it goes out on deck B, seconds.</summary>
     private const float DeckBWait = 150;
 
-    private double _deckBSince = -1;
+    private double _deckBSince = -1, _deckBTold = -1e9;
     private GameWorld? _deckBWorld;
 
     // Whether both Grunts are up, within 12 m of the Locator and off deck A's lane (y 44–60), as at V1a's mouth in the Graben.
@@ -452,6 +458,47 @@ public partial class StoryDriver
         }
         throw new InvalidOperationException(FormattableString.Invariant(
             $"stealth: L-7 spotted ({how}) at {hero.Position.X:0.0},{hero.Position.Y:0.0}, he at {NVector2.Distance(hero.Position, world.Find<Machine>(StoryStalker.Of(world)?.Id ?? 0)?.Position ?? hero.Position):0} m, window '{_window}', checkpoint {story.Checkpoint}"));
+    }
+
+    private bool _fusing;
+    private string? _fuseTold;
+
+    /// <summary>
+    /// The switch room's fuse (Prologue.Section2Fuse.cs): to the spare in the store and the use key held until it is taken,
+    /// then to the panel's slot in the switch room and the use key held until it is in. His beam is the section's own
+    /// business (it hides before this is asked).
+    /// </summary>
+    private void Fuse(Game game, StoryRun story, Machine hero)
+    {
+        var carried = story.Flags.Contains(Prologue.FuseCarried);
+        var spot = carried ? Prologue.FuseSlot : Prologue.FuseSpot;
+        if (!story.Field.Spots.TryGetValue(spot, out var place))
+        {
+            // Between the fuse taken and its slot offered (a tick): nothing to hold yet.
+            Fused();
+            Wait(game, hero, "the fuse's spot " + spot);
+            return;
+        }
+        if (!Go(game, hero, carried ? "the fuse to the switch room's panel" : "the spare fuse in the store", place.At, GameWorld.UseReach - 1.5f))
+        {
+            Fused();
+            return;
+        }
+        if (_fuseTold != spot)
+        {
+            _fuseTold = spot;
+            Tell(FormattableString.Invariant($"stealth: at the {(carried ? "panel's slot" : "spare fuse")} {game.World.Time - _stealthFrom:0.0} s into the section"));
+        }
+        Stop(hero);
+        _fusing = true;
+        Hold(KeyMap.Act.Use, true);
+    }
+
+    // The use key let go once the fuse's leg is left.
+    private void Fused()
+    {
+        if (_fusing)
+            Hold(KeyMap.Act.Use, _fusing = false);
     }
 
     // The section is over (H shut behind the trio), or left: its line, once.

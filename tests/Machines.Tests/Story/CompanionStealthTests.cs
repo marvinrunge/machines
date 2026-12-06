@@ -122,6 +122,35 @@ public class CompanionStealthTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void The_rows_hang_fast_while_the_grunts_sneak_by_and_the_bays_they_cross_by_are_empty()
+    {
+        // The Grunts' way from the duct's mouth to the E-Nische leads up one bay, along deck A's lane and down another: no
+        // machine hangs in those, and none of the rows gives way (the Grunt 3 of n7 once slid into the Graben, into Ike's way).
+        var world = Chapter(2);
+        var run = world.Story!;
+        var hung = run.Director.Of(world, Prologue.RowRole).Concat(run.Director.Of(world, Prologue.ScareRole)).Concat(run.Director.Of(world, Prologue.EraserRole))
+            .ToDictionary(m => m.Id, m => m.Position);
+        Assert.Equal(15, hung.Count);
+        foreach (var bay in new[] { "clampA_n2", "clampA_n4", "clampA_n6", "clampA_n7", "clampB_4", "clampB_5", "clampB_6" })
+        {
+            var at = StoryMarks.Locate(world.Deck, bay)!.Value;
+            Assert.DoesNotContain(hung.Values, p => Vector2.Distance(p, at) < 5);
+            Assert.True(world.Nav.IsFree(at, GameWorld.MobilityOf(world.HeroOf(run.Seats[1])!)), $"{bay} has no room for a Grunt");
+        }
+        // Where one hangs, the grid has no way for a Grunt: it plans round the bay.
+        Assert.All(hung.Values, p => Assert.False(world.Nav.IsFree(p, GameWorld.MobilityOf(world.HeroOf(run.Seats[1])!)), $"a way leads through the machine at {p}"));
+        var goals = new[] { "hide_e", "ENi" };
+        for (var i = 0; i < 2; i++)
+            run.Stealth.Bot(run.Seats[i + 1].Value).Goal = goals[i];
+        bool There(int i) => world.Deck!.Zones.First(z => z.Name == "ENi").Contains(world.HeroOf(run.Seats[i + 1])!.Position);
+        Blind(world, 120, () => There(0) && There(1));
+        output.WriteLine($"both in the E-Nische at {world.Time:0.0} s");
+        Assert.True(There(0) && There(1), "the Grunts did not both reach the E-Nische in two minutes");
+        Assert.All(hung, pair => Assert.True(Vector2.Distance(world.Find<Machine>(pair.Key)!.Position, pair.Value) < 0.01f,
+            $"the machine {pair.Key} left its clamp at {pair.Value} for {world.Find<Machine>(pair.Key)!.Position}"));
+    }
+
+    [Fact]
     public void A_grunt_put_back_together_in_the_dark_says_the_dark_line()
     {
         var world = Chapter(1);

@@ -186,7 +186,12 @@ public class StoryRoomTests
             // The host's scripted Locator drives at whatever is near and may be gone by now (it failed the 0.8.0 tag's first CI
             // run); while it stands, Ike follows it.
             if (client.World.HeroOf(P(0)) is { } locator)
-                Assert.Equal(new FollowOrder(locator.Id), client.World.HeroOf(P(4))!.Order);
+            {
+                // Or, as Bob at this checkpoint (the Wache): it is at its wait place by the valve, or on its sneaking way there.
+                var ike = client.World.HeroOf(P(4))!;
+                var sneaks = client.World.Story.Stealth.Bots.TryGetValue(4, out var sneak) && sneak.Goal is not null && ike.Order is StandGroundOrder or MoveOrder;
+                Assert.True(sneaks || ike.Order == new FollowOrder(locator.Id), $"Ike's order {ike.Order}");
+            }
             Assert.Equal("Rust", client.World.StorySeatName(P(4)));
         }
 

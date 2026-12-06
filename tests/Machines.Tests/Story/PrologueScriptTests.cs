@@ -81,7 +81,7 @@ public class PrologueScriptTests
         // The ship's machines that exist there.
         // Stage 7's rows leave the gaps the Grunts cross by empty (design-stealth §2.1, §2.3).
         Assert.Equal(14, Count(world, Prologue.RowRole) + Count(world, Prologue.ScareRole));
-        // The Löscher hangs switched off in a clamp of deck A (where a Reaper 2 hung), unarmed like the rows.
+        // The Löscher hangs switched off in a clamp of deck A, unarmed like the rows.
         var eraser = Assert.Single(director.Of(world, Prologue.EraserRole));
         Assert.Empty(eraser.Weapons);
         Assert.True(Vector2.Distance(eraser.Position, StoryMarks.Locate(world.Deck, Prologue.EraserClamp)!.Value) < 3, $"the Löscher hangs at {eraser.Position}");
@@ -154,8 +154,10 @@ public class PrologueScriptTests
         var run = world.Story!;
         var locator = world.HeroOf(run.Locator)!;
         var clamp = StoryMarks.Locate(world.Deck, Prologue.EraserClamp)!.Value;
-        // The way to the duct leads past him: the scare Grunt's gap is right across the lane.
-        var gap = StoryMarks.Locate(world.Deck, "scare_grunt2")!.Value;
+        // The way to the duct leads past him: the empty bay the Locator leaves the lane by (n4, the Bahnsprung's far end) is
+        // right across the lane.
+        var gap = StoryMarks.Locate(world.Deck, "clampA_n4")!.Value;
+        Assert.DoesNotContain(world.Machines, m => Vector2.Distance(m.Position, gap) < 4);
         Assert.Equal(clamp.X, gap.X);
         Assert.True(Vector2.Distance(clamp, (clamp + gap) / 2) < Prologue.EraserReach);
         var lines = new List<string>();
