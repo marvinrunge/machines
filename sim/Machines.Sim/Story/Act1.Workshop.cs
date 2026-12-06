@@ -135,10 +135,35 @@ public static partial class Act1
             return;
         var behind = locator.Position - 10 * new Vector2(MathF.Cos(locator.Facing), MathF.Sin(locator.Facing));
         foreach (var stand in Stands.Where(s => run.Salvage.Contains(s.Kept) && !run.Salvage.Contains(s.Lost)))
-            world.AddRecruit(stand.Kept, ProtoUnit, behind, locator.Facing * 180 / MathF.PI, exact: false).ModelAs = stand.Model;
+            Harden(world, world.AddRecruit(stand.Kept, ProtoUnit, behind, locator.Facing * 180 / MathF.PI, exact: false)).ModelAs = stand.Model;
         // The tomb's guardian, hacked into the squad (Tomb.cs).
         if (run.Salvage.Contains(Tomb.GuardianKept) && !run.Salvage.Contains(Tomb.GuardianLost))
             world.AddRecruit(Tomb.GuardianKept, Tomb.Guardian, behind, locator.Facing * 180 / MathF.PI, exact: false);
+    }
+
+    /// <summary>The share of its hit points an old Grunt of the squad mends by itself each second while nobody hurts it (whole again in under a minute).</summary>
+    public const float ProtoSelfMend = 0.02f;
+
+    /// <summary>
+    /// An old Grunt of the squad is as sturdy as one of the trio's Grunts on that old chassis would be, and its plating
+    /// heavier still: a plain Grunt 1's hit points and armour three times over as every hero's are (WiredBalance), and both
+    /// half again for the heavier plating the catalogue's old Grunt has (WiredCatalogue.StoryChassis): 54 and 45 for the
+    /// plain machine's 12 and 10. And it mends itself between fights (<see cref="ProtoSelfMend"/>), as nothing else gives a
+    /// recruit its hit points back: Use mends the trio's Grunts only. Plain, all the woken were lost in their first fight
+    /// with a pair of roamers, twice; with the hit points alone one in sixteen still was, and most of the others came out
+    /// of it with a handful left for the next (user 2026-12-06: "die alten Grunts sollen robuster werden").
+    /// </summary>
+    private static Machine Harden(GameWorld world, Machine recruit)
+    {
+        var old = Survival.WiredCatalogue.StoryChassis[0];
+        recruit.Refit(recruit.Spec, recruit.Stats with
+        {
+            HitPoints = (int)MathF.Round(recruit.Stats.HitPoints * Survival.WiredBalance.HeroHitPoints * old.HitPointShare),
+            Armour = (int)MathF.Round(recruit.Stats.Armour * Survival.WiredBalance.HeroArmour * old.HitPointShare),
+        }, recruit.WeaponCombo, recruit.Weapons.ToList());
+        if (world.RecruitOf(recruit.Id) is { } one)
+            (one.SelfMend, one.Whole) = (ProtoSelfMend, recruit.HitPoints + recruit.Armour);
+        return recruit;
     }
 
     /// <summary>Mended: its eyes light again, and its core is a Grunt's board to hack.</summary>
@@ -159,7 +184,7 @@ public static partial class Act1
         }
         director.Cast.Remove(stand.Name);
         run.Hacks.Registered.Remove(stand.Name);
-        var woken = world.AddRecruit(stand.Kept, ProtoUnit, stand.At, WorkshopFacing, exact: true);
+        var woken = Harden(world, world.AddRecruit(stand.Kept, ProtoUnit, stand.At, WorkshopFacing, exact: true));
         woken.ModelAs = stand.Model;
         run.Flags.Add(Woken);
         new Keep(stand.Kept, stand.At).Do(world, run, director);

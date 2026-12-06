@@ -21,6 +21,17 @@ public sealed partial class GameWorld
     /// <summary>How near the place it was told to hold a recruit stands its ground, metres.</summary>
     private const float HoldSlack = 3;
 
+    /// <summary>
+    /// A following recruit sprints once it is this far beyond its place behind the one before it, and until it is this near
+    /// it again, metres (user 2026-12-06: "die Grunts als Begleiter sollen nicht zurückfallen, sondern auch sprinten können").
+    /// It sprints as the computer's Grunts do behind a sprinting Locator (<see cref="StoryDrive.KeepUpMargin"/>), and as
+    /// theirs its drive does not heat.
+    /// </summary>
+    public const float SquadCatchUpFrom = 8, SquadCatchUpTo = 2;
+
+    /// <summary>How long nobody must have hurt a recruit that mends itself (<see cref="Recruit.SelfMend"/>) before it does, seconds.</summary>
+    public const float SquadMendAfter = 8;
+
     /// <summary>The squad's recruits that stand, in id order.</summary>
     public IEnumerable<Machine> Recruits() =>
         Story is { } run ? run.Squad.Recruits.Keys.Select(Find<Machine>).OfType<Machine>().Where(m => !m.IsDead).ToList() : [];
@@ -85,12 +96,24 @@ public sealed partial class GameWorld
     /// <summary>
     /// The recruits at their orders, in id order: one fallen is lost for good; one attacking goes on at its target (and
     /// follows again once that has fallen); one holding goes back to its place and stands its ground there; one following
-    /// keeps behind the one before it (the first behind the Locator), but while it fights near the Locator it fights on.
+    /// keeps behind the one before it (the first behind the last of the trio's Grunts that follow the Locator, or behind
+    /// the Locator itself), sprinting where it has fallen behind, but while it fights near the Locator it fights on.
     /// </summary>
     private void ThinkSquad(StoryRun run)
     {
         var locator = HeroOf(run.Locator);
+        // The line begins behind the trio's Grunts that follow the Locator too and are with it (the one of them furthest
+        // from it, as they queue by how near they are: StoryFollow): after the Locator itself the first recruit wanted the
+        // very spot behind it that the nearer Grunt keeps to, and the two shoved each other off it by turns. A Grunt left
+        // far behind is not waited for: the line begins before it.
         var ahead = locator;
+        if (locator is not null)
+        {
+            ahead = run.Seats.Where(seat => seat != run.Locator && !CompanionDown(seat)).Select(HeroOf).OfType<Machine>()
+                .Where(grunt => grunt.Inside is null && grunt.Order is FollowOrder { Target: var after } && after == locator.Id
+                    && Vector2.Distance(grunt.Position, locator.Position) <= SquadLeash)
+                .OrderByDescending(grunt => Vector2.DistanceSquared(grunt.Position, locator.Position)).ThenBy(grunt => grunt.Id).FirstOrDefault() ?? locator;
+        }
         foreach (var (id, recruit) in run.Squad.Recruits.ToList())
         {
             if (Find<Machine>(id) is not { IsDead: false } machine)
@@ -98,6 +121,17 @@ public sealed partial class GameWorld
                 LoseRecruit(run, id, recruit);
                 continue;
             }
+            // One that mends itself does while nobody has hurt it for a while (its armour grows back by itself as any
+            // machine's does, its hit points otherwise never).
+            var whole = machine.HitPoints + machine.Armour;
+            if (whole < recruit.Whole)
+                recruit.HurtAt = Time;
+            else if (recruit.SelfMend > 0 && machine.HitPoints < machine.MaxHitPoints && Time - recruit.HurtAt >= SquadMendAfter)
+                AddHitPoints(machine, machine.MaxHitPoints * recruit.SelfMend * SquadThinkTicks * Dt);
+            recruit.Whole = machine.HitPoints + machine.Armour;
+            // Only one that follows sprints: whatever else it does it goes at its own pace.
+            var wasCatchingUp = recruit.CatchingUp;
+            (recruit.CatchingUp, recruit.KeepUp) = (false, 1);
             if (recruit.Order == CompanionOrder.Attack)
             {
                 if (FindTarget(recruit.Target) is { IsDead: false } target && !StoryInert(target))
@@ -136,6 +170,13 @@ public sealed partial class GameWorld
                 && !(FindTarget(own.Target) is { } foe && Act2.WallBetween(this, machine, foe));
             if (!fighting && (machine.Order is not FollowOrder follow || follow.Target != ahead.Id))
                 SendForStory(machine, new FollowOrder(ahead.Id), ahead.Position);
+            if (!fighting && locator is not null && machine.Stats.Speed > 0)
+            {
+                var beyond = Vector2.Distance(machine.Position, ahead.Position) - 2 * (machine.Stats.HighClearance + ahead.Stats.HighClearance);
+                recruit.CatchingUp = beyond > SquadCatchUpFrom || wasCatchingUp && beyond > SquadCatchUpTo;
+                if (recruit.CatchingUp)
+                    recruit.KeepUp = MathF.Max(1, locator.Stats.Speed * StoryDrive.KeepUpMargin / machine.Stats.Speed);
+            }
             ahead = machine;
         }
     }

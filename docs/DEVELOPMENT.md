@@ -500,8 +500,22 @@ is a hack target registered at its terminal (`HackDesk.Registered`, a Grunt's bo
 (hanging inert of the ship's race: `StoryInert` covers `StorySquad.Hanging`, nothing fires at it or hurts it) is withdrawn
 and a recruit of the trio's race set down in its place (`GameWorld.AddRecruit`), kept as `recruit:<kind>@<clamp>`. The
 squad (`StorySquad`, in the checksum once it holds anything; `GameWorld.StorySquad.cs`) thinks every half second: a
-recruit follows in a line (each the one before it, the first the Locator) at DefCon Low and fights what it meets within 45 m
-of the Locator; told to wait it holds where it stood; told to attack it goes for the target and follows again once it has
+recruit follows in a line (each the one before it; the first behind the one of the trio's Grunts that follows the Locator
+and is furthest from it within 45 m, else behind the Locator itself, so it does not want the spot the nearer Grunt keeps
+to) at DefCon Low and fights what it meets within 45 m of the Locator. Following, a recruit flows along as the Grunts do
+(`StoryFollow`, its way planned again every quarter second while it rolls) and sprints once it is 8 m beyond its place in
+the line until it is within 2 m of it (`Recruit.KeepUp`, 1.3 times the Locator's top speed as a share of its own, through
+`GameWorld.StoryPace`). After the prologue the computer's Grunt following the Locator sprints without heating its drive
+and turns at twice its rate while it catches up (`StoryDrive.CatchUpTurn`), and one still turning on the spot to a way its
+place has left by 12 m takes the way to where that is now, once a second at most. A rolling follower keeps the way it is
+on where the new one begins more than a sharp corner off its heading (it turns at its way's end if it still must): on the
+planet's 4 m grid a way begins at the middle of the follower's cell wherever the straight line on is not free, and on the
+ridge before the radio mast that middle lay behind a Grunt at speed, which stopped, turned right round for it, was given
+the straight way again, turned back and stopped at the same place, for good. The prologue keeps its drives and follow as
+they were. Act 1's old Grunts are set down sturdier than the plain Grunt 1 (`Act1.Harden`: 54 hit points and
+45 armour) and mend themselves, 2 % of their hit points a second once nothing has hurt them for 8 s
+(`Recruit.SelfMend`, `GameWorld.SquadMendAfter`); act 2's recruits from the clamps are plain machines as before.
+Told to wait it holds where it stood; told to attack it goes for the target and follows again once it has
 fallen; a fight through the hull's wall goes round by the break (`Act2.WallBetween`). The orders are the Grunts'
 `StoryOrderCommand` (Z follow and V wait reach the recruits too, a distraction stays the Grunts') and the new
 `CompanionOrder.Attack` with its `Target`, on the story's key T (`KeyMap.Act.SquadStrike`, "Squad: attack my target", only

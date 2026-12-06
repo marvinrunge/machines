@@ -74,6 +74,26 @@ public sealed class Recruit(string kept)
     /// <summary>What it attacks, told to (an actor id; 0 for none).</summary>
     public int Target { get; set; }
 
+    /// <summary>Following, it has fallen behind the one before it and sprints until it is close again (GameWorld.ThinkSquad).</summary>
+    public bool CatchingUp { get; set; }
+
+    /// <summary>
+    /// The share of its top speed it goes at (GameWorld.StoryPace): 1 as any machine, more while it catches up, so that it
+    /// closes up with a Locator that sprints faster than its chassis goes.
+    /// </summary>
+    public float KeepUp { get; set; } = 1;
+
+    /// <summary>
+    /// The share of its hit points it mends by itself each second while nobody has hurt it for
+    /// <see cref="World.GameWorld.SquadMendAfter"/> seconds; 0 for a recruit that does not (act 1's old Grunts do).
+    /// </summary>
+    public float SelfMend { get; set; }
+
+    /// <summary>Its hit points and armour as the squad last looked, and when they last fell (GameWorld.ThinkSquad).</summary>
+    public int Whole { get; set; }
+
+    public float HurtAt { get; set; } = float.NegativeInfinity;
+
     internal void MixInto(WiredHash hash)
     {
         hash.Mix(Kept);
@@ -81,5 +101,10 @@ public sealed class Recruit(string kept)
         hash.Mix(BitConverter.SingleToInt32Bits(Point.X));
         hash.Mix(BitConverter.SingleToInt32Bits(Point.Y));
         hash.Mix(Target);
+        hash.Mix(CatchingUp ? 1 : 0);
+        hash.Mix(BitConverter.SingleToInt32Bits(KeepUp));
+        hash.Mix(BitConverter.SingleToInt32Bits(SelfMend));
+        hash.Mix(Whole);
+        hash.Mix(BitConverter.SingleToInt32Bits(HurtAt));
     }
 }

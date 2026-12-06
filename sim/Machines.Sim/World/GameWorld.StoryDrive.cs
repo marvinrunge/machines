@@ -25,6 +25,9 @@ public sealed partial class GameWorld
             return 1;
         if (run.Drives.Of.TryGetValue(machine.Id, out var drive))
             return drive.Pace(Tick);
+        // A recruit of the squad sprints while it catches up (ThinkSquad).
+        if (run.Squad.Recruits.TryGetValue(machine.Id, out var recruit))
+            return recruit.KeepUp;
         // Section 2's Thresher goes at a pace by what he does, out of the walk's coupling (design-stealth §3.1).
         if (StalkerPace(run, machine) is { } stalking)
             return stalking;
@@ -39,9 +42,19 @@ public sealed partial class GameWorld
             : 1;
     }
 
-    /// <summary>The share of its turn rate a machine turns at: <see cref="StoryDrive.Turn"/> for the trio's heroes in a story, else 1.</summary>
-    public float StoryTurnPace(Machine machine) =>
-        Story is not { } run ? 1 : run.Drives.Of.ContainsKey(machine.Id) ? StoryDrive.Turn : StalkerTurn(run, machine) ?? 1;
+    /// <summary>
+    /// The share of its turn rate a machine turns at: <see cref="StoryDrive.Turn"/> for the trio's heroes in a story, and
+    /// <see cref="StoryDrive.CatchUpTurn"/> for the computer's Grunt while it catches up with the Locator after the
+    /// prologue; else 1.
+    /// </summary>
+    public float StoryTurnPace(Machine machine)
+    {
+        if (Story is not { } run)
+            return 1;
+        if (!run.Drives.Of.TryGetValue(machine.Id, out var drive))
+            return StalkerTurn(run, machine) ?? 1;
+        return drive.CatchingUp && !machine.DrivenByPlayer && run.Options.Chapter != StoryOptions.Prologue ? StoryDrive.CatchUpTurn : StoryDrive.Turn;
+    }
 
     /// <summary>
     /// The acceleration of one of the trio's heroes in a story, at a pace of 1: its own, but never more than takes it from a
@@ -83,7 +96,13 @@ public sealed partial class GameWorld
             var drive = run.Drives.For(hero.Id);
             var moved = drive.Last != hero.Position;
             drive.Last = hero.Position;
-            drive.Heat = Math.Clamp(drive.Heat + (drive.Sprinting && moved ? Dt / StoryDrive.FillSeconds : -Dt / StoryDrive.CoolSeconds), 0, 1);
+            // After the prologue (whose escape is tuned to the Grunts' drives as they are) the computer's Grunt following the
+            // Locator sprints without heating its drive: heating, it overheated every seven seconds of a long way, crawled for
+            // three at the walk and fell fifty metres and more behind a Locator whose driver spares its drive (user
+            // 2026-12-06: "die Grunts als Begleiter sollen nicht zurückfallen").
+            var tireless = !hero.DrivenByPlayer && run.Options.Chapter != StoryOptions.Prologue && locator is not null && locator.Id != hero.Id
+                && run.Crew.Of(seat) is { Task: CompanionTask.None, Order: CompanionOrder.Follow };
+            drive.Heat = Math.Clamp(drive.Heat + (drive.Sprinting && moved && !tireless ? Dt / StoryDrive.FillSeconds : -Dt / StoryDrive.CoolSeconds), 0, 1);
             if (!drive.Blocked && drive.Heat >= 1)
             {
                 drive.Blocked = true;

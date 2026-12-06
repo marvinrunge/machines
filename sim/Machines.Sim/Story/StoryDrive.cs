@@ -94,6 +94,13 @@ public sealed class StoryDrive
     public const float KeepUpMargin = 1.3f;
 
     /// <summary>
+    /// The share of its turn rate a computer's Grunt turns at while it catches up with the Locator, after the prologue: a
+    /// Grunt 2 on its tracks turns 45 degrees a second, 34 at <see cref="Turn"/>, and one that stood facing the other way
+    /// took over five seconds to come round while the Locator sprinted eighty metres on.
+    /// </summary>
+    public const float CatchUpTurn = 2;
+
+    /// <summary>
     /// The share of its top speed it goes at on <paramref name="tick"/>: the whole of it sprinting, <see cref="Walk"/> walking,
     /// and on the stutter's off beats less still.
     /// </summary>

@@ -800,6 +800,45 @@ public class Act1Tests
         }
     }
 
+    [Fact]
+    public void Both_Grunts_come_along_the_ridge_to_the_radio_mast_behind_the_Locator()
+    {
+        var world = Act(checkpoint: 3);
+        Run(world, 1);
+        var start = new Vector2(2151, 1410);
+        Put(world, 0, start);
+        Put(world, 1, start + new Vector2(-8, 4));
+        Put(world, 2, start + new Vector2(-16, 8));
+        foreach (var foe in world.Machines.Where(m => m.Race != Race.Red).ToList())
+            foe.Position = new Vector2(400, 400);
+        // The Locator goes the planet's own way up the ridge and down to the mast at 12 m/s (set along it: the way is
+        // what counts here, not who drives). Where the way bends back at the ridge's top the second Grunt, at speed, was
+        // given a way that began at the middle of its cell, behind it; it stopped, turned right round for it, crept back,
+        // was given the straight way, turned round again, and so for good, 350 m behind when the Locator reached the mast.
+        var way = world.Nav.FindPath(start, new Vector2(2602, 1623), Machines.Sim.Navigation.Mobility.Land);
+        Assert.True(way.Count >= 3, "the way to the mast no longer bends at the ridge's top");
+        var (leg, at, furthest) = (0, start, 0f);
+        for (var tick = 0; tick < 120 * GameWorld.TicksPerSecond && leg < way.Count; tick++)
+        {
+            for (var left = 12f / GameWorld.TicksPerSecond; left > 0 && leg < way.Count;)
+            {
+                var far = Vector2.Distance(at, way[leg]);
+                if (far <= left)
+                    (at, left, leg) = (way[leg], left - far, leg + 1);
+                else
+                    (at, left) = (at + (way[leg] - at) / far * left, 0);
+            }
+            Hero(world, 0).Position = at;
+            world.Step();
+            if (tick >= 10 * GameWorld.TicksPerSecond)
+                furthest = MathF.Max(furthest, MathF.Max(Vector2.Distance(Hero(world, 1).Position, at), Vector2.Distance(Hero(world, 2).Position, at)));
+        }
+        Assert.Equal(way.Count, leg);
+        Assert.True(furthest <= 70, $"a Grunt fell {furthest:0} m behind on the ridge");
+        foreach (var seat in new[] { 1, 2 })
+            Assert.True(Vector2.Distance(Hero(world, seat).Position, at) <= 30, $"seat {seat} is {Vector2.Distance(Hero(world, seat).Position, at):0} m behind at the mast");
+    }
+
     // ---- the buried capsule -------------------------------------------------------------------------------------
 
     /// <summary>The Locator at a place sends out its scanner's pulse; the events of the next second.</summary>
@@ -976,6 +1015,8 @@ public class Act1Tests
         Assert.Equal(stand.Model, woken.ModelAs);
         Assert.Equal("BOLTER", Assert.Single(woken.Weapons).Spec.TypeName);
         Assert.Equal(stand.Kept, world.RecruitOf(woken.Id)!.Kept);
+        // Sturdier than the plain Grunt 1 it is: a hero's hit points and armour, and half again for its plating.
+        Assert.Equal((54, 45, 54, 45), (woken.MaxHitPoints, woken.MaxArmour, woken.HitPoints, woken.Armour));
         // It follows the Locator.
         Put(world, 0, stand.Panel + new Vector2(-60, 0));
         Run(world, 15);
@@ -993,6 +1034,7 @@ public class Act1Tests
         var woken = Assert.Single(world.Recruits());
         Assert.Equal(a.Model, woken.ModelAs);
         Assert.True(Vector2.Distance(woken.Position, Hero(world, 0).Position) < 20);
+        Assert.Equal((54, 45), (woken.MaxHitPoints, woken.MaxArmour));
         Assert.Empty(run.Director.Of(world, a.Name));
         Assert.DoesNotContain(a.Spot, run.Field.Spots.Keys);
         // The mended one stands in its stand, its board to hack.
@@ -1003,7 +1045,85 @@ public class Act1Tests
         // In act 2 the woken one is in the squad too, and one lost stays lost.
         var act2 = Act(checkpoint: 1, salvage: [a.Kept, Act1.Stands[2].Lost], chapter: StoryOptions.Act2);
         Run(act2, 1);
-        Assert.Equal(a.Model, Assert.Single(act2.Recruits()).ModelAs);
+        var later = Assert.Single(act2.Recruits());
+        Assert.Equal(a.Model, later.ModelAs);
+        Assert.Equal((54, 45), (later.MaxHitPoints, later.MaxArmour));
+    }
+
+    [Fact]
+    public void An_old_Grunt_of_the_squad_mends_itself_once_nobody_has_hurt_it_for_a_while()
+    {
+        var world = Act(checkpoint: 3, salvage: [Act1.Stands[0].Kept]);
+        Run(world, 1);
+        foreach (var foe in world.Machines.Where(m => m.Race != Race.Red).ToList())
+            foe.Position = new Vector2(2700, 2700);
+        var old = Assert.Single(world.Recruits());
+        Assert.Equal(Act1.ProtoSelfMend, world.RecruitOf(old.Id)!.SelfMend);
+        // Hurt, it stays as it is for the first seconds, then its hit points come back, and stop at their most.
+        old.HitPoints = 20;
+        Run(world, GameWorld.SquadMendAfter - 1);
+        Assert.Equal(20, old.HitPoints);
+        Run(world, 11);
+        Assert.InRange(old.HitPoints, 28, 34);
+        // Hurt again, it waits again.
+        old.HitPoints = 10;
+        Run(world, GameWorld.SquadMendAfter - 1);
+        Assert.Equal(10, old.HitPoints);
+        Run(world, 60);
+        Assert.Equal(old.MaxHitPoints, old.HitPoints);
+        // A recruit of any other kind does not (act 2's, freed from the hull's clamps).
+        Assert.Equal(0, new Recruit("recruit:grunt1@hull_clamp_a").SelfMend);
+    }
+
+    [Fact]
+    public void The_Grunts_and_the_old_Grunts_keep_up_with_a_Locator_that_sprints_a_long_way()
+    {
+        var world = Act(checkpoint: 3, salvage: [.. Act1.Stands.Select(stand => stand.Kept)]);
+        Run(world, 1);
+        var run = world.Story!;
+        var start = new Vector2(1300, 1700);
+        Put(world, 0, start);
+        Put(world, 1, start + new Vector2(-5, 4));
+        Put(world, 2, start + new Vector2(-5, -4));
+        var recruits = world.Recruits().ToList();
+        Assert.Equal(4, recruits.Count);
+        for (var i = 0; i < recruits.Count; i++)
+        {
+            recruits[i].Position = start + new Vector2(-10 - 4 * i, 0);
+            recruits[i].Path.Clear();
+        }
+        foreach (var foe in world.Machines.Where(m => m.Race != Race.Red).ToList())
+            foe.Position = new Vector2(2900, 2900);
+        var locator = Hero(world, 0);
+        locator.Facing = 0;
+        var drive = world.StoryDriveOf(locator.Id)!;
+        // A minute over the plain eastward, weaving a little, the sprint held as a driver holds it who spares the drive
+        // (let go at nine tenths of its heat, held again at three). From the twenty-fifth second on, by when all have set
+        // off and fallen in, the Grunts stay within thirty metres and the line's last old Grunt within ninety, and no
+        // Grunt's drive heats: heating, they overheated every seven seconds and crawled, and the line drew out over two
+        // hundred metres.
+        var (hold, furthestGrunt, furthestOld) = (true, 0f, 0f);
+        for (var tick = 0; tick < 60 * GameWorld.TicksPerSecond; tick++)
+        {
+            hold = drive.Heat <= 0.9f && (hold || drive.Heat < 0.3f);
+            world.Issue(new DriveCommand(Race.Red, locator.Id, Driving: true, Forward: 1, Turn: tick / (8 * GameWorld.TicksPerSecond) % 2 == 0 ? 0.08f : -0.08f, Sprint: hold));
+            world.Step();
+            foreach (var seat in new[] { 1, 2 })
+            {
+                Assert.False(world.StoryDriveOf(Hero(world, seat).Id)!.Blocked, $"seat {seat}'s drive overheated at {tick / GameWorld.TicksPerSecond} s");
+                if (tick >= 25 * GameWorld.TicksPerSecond)
+                    furthestGrunt = MathF.Max(furthestGrunt, Vector2.Distance(Hero(world, seat).Position, locator.Position));
+            }
+            if (tick >= 25 * GameWorld.TicksPerSecond)
+                furthestOld = MathF.Max(furthestOld, world.Recruits().Max(old => Vector2.Distance(old.Position, locator.Position)));
+        }
+        Assert.True(Vector2.Distance(locator.Position, start) > 500, $"the Locator went {Vector2.Distance(locator.Position, start):0} m");
+        Assert.Equal(4, world.Recruits().Count());
+        Assert.True(furthestGrunt <= 30, $"a Grunt fell {furthestGrunt:0} m behind");
+        Assert.True(furthestOld <= 90, $"an old Grunt fell {furthestOld:0} m behind");
+        // The line begins behind the trio's Grunts, not at the spot behind the Locator the nearer of them keeps to.
+        var first = Assert.IsType<FollowOrder>(recruits[0].Order);
+        Assert.Contains(first.Target, new[] { Hero(world, 1).Id, Hero(world, 2).Id });
     }
 
     [Fact]
