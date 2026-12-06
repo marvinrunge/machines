@@ -8,7 +8,7 @@ using NVector2 = System.Numerics.Vector2;
 namespace Machines.Game;
 
 /// <summary>
-/// For automated checks of the prologue in the real game, through the real input: MACHINES_STORY_DRIVE=&lt;folder&gt; with
+/// For automated checks of the story's chapters in the real game, through the real input: MACHINES_STORY_DRIVE=&lt;folder&gt; with
 /// MACHINES_STORY=prolog[,&lt;checkpoint&gt;] (and MACHINES_MAP=prolog) plays the chapter on rails. It drives the Locator in
 /// first person with held keys and the mouse along its own way over the deck's grid (the Locator's room and ducts), plugs
 /// into each hack with the hack's key and plays the board's own solution with clicks, as MACHINES_HACK_SCRIPT does, tells
@@ -31,6 +31,12 @@ namespace Machines.Game;
 /// Grunt after the Locator and, once the pod's hatch is open, aboard. Online it never sets anyone down (that would be its own
 /// world's alone): a way that fails long only says so ("stuck online"). A chapter lost online goes back to the room by the
 /// card's way, and the run goes on once the host has started the room again.
+/// </para>
+/// <para>
+/// Act 1 (MACHINES_STORY=akt1[,&lt;checkpoint&gt;] with MACHINES_MAP=akt1) it plays as well, on the crash planet's open
+/// ground (StoryDriver.Act1.cs): the night round the pod, the pod's hangar, the day's goals, the stern field and the rim.
+/// There its way is the sim's own grid of the planet, searched whole, and what it does next it reads from the act's flags,
+/// spots and beats.
 /// </para>
 /// </summary>
 public partial class StoryDriver(string folder) : WiredDriver(folder, new Plan("Driver", int.MaxValue, null, 0, new HashSet<string>(), "menu", "squad"))
@@ -72,7 +78,7 @@ public partial class StoryDriver(string folder) : WiredDriver(folder, new Plan("
         DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         Engine.MaxFps = 60;
         System.IO.Directory.CreateDirectory(Folder);
-        Tell($"plays the prologue on rails, pictures to {Folder}");
+        Tell($"plays a chapter of the story on rails, pictures to {Folder}");
         try
         {
             await Drive();
@@ -100,7 +106,11 @@ public partial class StoryDriver(string folder) : WiredDriver(folder, new Plan("
                 if (!IsInstanceValid(game))
                     break;
                 Sections(game, story);
-                Beats(game, story);
+                var act1 = story.Options.Chapter == StoryOptions.Act1;
+                if (act1)
+                    Act1Beats(game, story);
+                else
+                    Beats(game, story);
                 HitchLog.Phase = $"section {_section}{(game.InCutscene ? " cutscene" : game.HackShown ? " hack" : "")}";
                 if (_pictureAt is { } when && Time.GetTicksMsec() / 1000.0 >= when)
                 {
@@ -141,6 +151,12 @@ public partial class StoryDriver(string folder) : WiredDriver(folder, new Plan("
                     LetGo();
                     continue;
                 }
+                // Act 1's hangar in the pod, up on the screen: the Grunts fitted out with its cards (StoryDriver.Act1).
+                if (game.StoryHangarOpen && game.HangarShown is { } hangar)
+                {
+                    await FitOut(game, story, hangar);
+                    continue;
+                }
                 if (game.Driven is null)
                 {
                     await GetIn(game);
@@ -151,6 +167,13 @@ public partial class StoryDriver(string folder) : WiredDriver(folder, new Plan("
                 // The Notabschaltung: the Locator shut down waits for its Grunt's cable (MACHINES_STORY_DRIVE_SHUTDOWN=1|2 waits for some, StoryDriver.Escape).
                 if (await ShutDown(game, story, hero))
                     continue;
+                // Act 1 drives by its own legs, on open ground (StoryDriver.Act1).
+                if (act1)
+                {
+                    await Act1Leg(game, story, hero);
+                    await DriveWatched(game, hero);
+                    continue;
+                }
                 // Stage 7's sections drive by their own legs once their packages build them (StoryDriver.Stealth, .Armoury, .Escape).
                 if (DriveStealth(game) || DriveArmoury(game) || DriveEscape(game))
                     continue;
@@ -908,10 +931,31 @@ public partial class StoryDriver(string folder) : WiredDriver(folder, new Plan("
             return false;
         }
         Hold(KeyMap.Act.Back, false);
-        if (_route.Count == 0 || NVector2.Distance(_wayTo, place) > 1 || now - _wayAt > 2.5)
+        // On open ground a way to a place far off is found anew less often: the search may cover the whole planet.
+        var distant = !game.World.Nav.Fine && NVector2.Distance(hero.Position, place) > 150;
+        if (_route.Count == 0 || NVector2.Distance(_wayTo, place) > 1 || now - _wayAt > (distant ? 8 : 2.5))
         {
             var mobility = GameWorld.MobilityOf(hero);
-            _route = FindWay(game.World.Nav, mobility, hero.Position, place, Openable(game.World, mobility), Standing(game.World, hero));
+            var standing = Standing(game.World, hero);
+            // What the leg keeps clear of beside that (act 1's Schlepper by night): its cells too, but those round the hero no
+            // nearer to it, so it can get away.
+            if (_shun is { } shun)
+            {
+                var nav = game.World.Nav;
+                var (from, to) = (nav.Cell(shun.At - NVector2.One * shun.Reach), nav.Cell(shun.At + NVector2.One * shun.Reach));
+                var apart = NVector2.Distance(hero.Position, shun.At);
+                for (var y = from.Y; y <= to.Y; y++)
+                {
+                    for (var x = from.X; x <= to.X; x++)
+                    {
+                        var middle = nav.Centre(x, y);
+                        var far = NVector2.Distance(middle, shun.At);
+                        if (far <= shun.Reach && !(NVector2.Distance(middle, hero.Position) < nav.CellSize * 2 && far >= apart))
+                            standing.Add(y * nav.Width + x);
+                    }
+                }
+            }
+            _route = FindWay(game.World.Nav, mobility, hero.Position, place, Openable(game.World, mobility), standing);
             (_wayTo, _wayAt) = (place, now);
         }
         while (_route.Count > 1 && NVector2.Distance(_route[0], hero.Position) < 1.2f)
@@ -923,8 +967,9 @@ public partial class StoryDriver(string folder) : WiredDriver(folder, new Plan("
         var off = MathF.Abs(Mathf.Wrap(heading - hero.Facing, -Mathf.Pi, Mathf.Pi));
         Hold(KeyMap.Act.Forward, off < 0.6f);
         Sprint(game, hero, off < 0.3f && NVector2.Distance(hero.Position, place) > near + 3);
-        // No headway for three seconds: a moment backwards, then the way again.
-        if (NVector2.Distance(hero.Position, _progressFrom) > 0.6f)
+        // No headway for three seconds: a moment backwards, then the way again. Turning on the spot towards the way is none
+        // lost: the clock waits while the hull is still more than the half radian off at which it drives on.
+        if (NVector2.Distance(hero.Position, _progressFrom) > 0.6f || off >= 0.6f)
             (_progressFrom, _progressAt) = (hero.Position, now);
         else if (now - _progressAt > 3)
         {
@@ -1028,6 +1073,10 @@ public partial class StoryDriver(string folder) : WiredDriver(folder, new Plan("
     /// A way over the free cells of the deck's grid for the hero's room (and ducts, where it crawls), straightened: the
     /// driver's own reading of the map. The world's own search is not asked, as it keeps searches shared within a tick.
     /// </summary>
+    private static float[] WayCost = [];
+    private static int[] WayCame = [], WayStamp = [];
+    private static int _wayRun;
+
     private static List<NVector2> FindWay(NavGrid nav, Mobility mobility, NVector2 from, NVector2 to, IReadOnlySet<int> doors, IReadOnlySet<int> standing)
     {
         var width = nav.Width;
@@ -1035,12 +1084,19 @@ public partial class StoryDriver(string folder) : WiredDriver(folder, new Plan("
         bool Free(int x, int y) => x >= 0 && y >= 0 && x < width && y < nav.Depth && (nav.IsFree(x, y, mobility) || doors.Contains(y * width + x)) && !standing.Contains(y * width + x);
         var (start, goal) = (Index(nav.Cell(from)), Index(nav.Cell(to)));
         float Guess(int cell) => NVector2.Distance(new NVector2(cell % width, cell / width), new NVector2(goal % width, goal / width));
-        var cost = new Dictionary<int, float> { [start] = 0 };
-        var came = new Dictionary<int, int>();
+        // The search's notes lie in arrays kept from one search to the next (a run's stamp says which are this search's): a
+        // planet's coarse grid is searched whole if need be (act 1's ways lead round a crater, a mesa and a mine, a
+        // kilometre and more), a deck's fine one as far as ever.
+        var count = width * nav.Depth;
+        if (WayCost.Length < count)
+            (WayCost, WayCame, WayStamp) = (new float[count], new int[count], new int[count]);
+        var (cost, came, stamp, run) = (WayCost, WayCame, WayStamp, ++_wayRun);
+        (cost[start], stamp[start]) = (0, run);
         var open = new PriorityQueue<int, float>();
         open.Enqueue(start, Guess(start));
         var (best, nearest) = (start, Guess(start));
-        for (var expanded = 0; expanded < 120_000 && open.TryDequeue(out var cell, out _); expanded++)
+        var limit = nav.Fine ? 120_000 : count;
+        for (var expanded = 0; expanded < limit && open.TryDequeue(out var cell, out _); expanded++)
         {
             if (cell == goal)
             {
@@ -1056,15 +1112,14 @@ public partial class StoryDriver(string folder) : WiredDriver(folder, new Plan("
                 {
                     var (nx, ny) = (x + dx, y + dy);
                     var next = ny * width + nx;
-                    if (dx == 0 && dy == 0 || !Free(nx, ny) && next != goal)
+                    if (dx == 0 && dy == 0 || nx < 0 || ny < 0 || nx >= width || ny >= nav.Depth || !Free(nx, ny) && next != goal)
                         continue;
                     if (dx != 0 && dy != 0 && (!Free(x + dx, y) || !Free(x, y + dy)))
                         continue;
                     var through = cost[cell] + (dx != 0 && dy != 0 ? 1.4142f : 1);
-                    if (cost.TryGetValue(next, out var known) && known <= through)
+                    if (stamp[next] == run && cost[next] <= through)
                         continue;
-                    cost[next] = through;
-                    came[next] = cell;
+                    (cost[next], came[next], stamp[next]) = (through, cell, run);
                     open.Enqueue(next, through + Guess(next));
                 }
             }

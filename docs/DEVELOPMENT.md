@@ -533,6 +533,25 @@ The driver's clocks (a leg's allowance, "no headway") count real seconds, the wo
 without waiting for the screen, at sixty frames a second: with the screen off or the window covered, a window that waits
 for it draws two or three frames a second, the world runs at half pace and slower, and legs look stuck that are not.
 While it waits it says every half minute who stands where (`story drive: waiting for <what> at <s> s: ...`).
+The driver plays act 1 too: `MACHINES_MAP=akt1 MACHINES_STORY=akt1[,<checkpoint>] MACHINES_STORY_DRIVE=<folder>`
+(`StoryDriver.Act1.cs`; the whole act takes half an hour, from checkpoint 3, the morning, some 25 minutes, from 4 five). By night it puts Bob
+together, takes the six cells from the debris while it keeps off the Schlepper (it plans its way round him and waits where
+he stands by a cell), puts them in at the pod's back, calls both Grunts into the pod and opens the hangar at the console;
+in the hangar it clicks each Grunt onto the Grunt 2 chassis through the page's own cards (`hangar: Ike on grunt2`) and
+waits for the morning. By day it takes the graveyard's cores, fragment and computer, hacks the radio mast, mends and wakes
+the workshop's old Grunts while the BMUs last (with too few for the first it hunts a roamer), goes down the way into the crater, takes the
+blueprint, holds by the console through the download, takes the field's other finds and drives up to the rim's view; then
+the card and the story page as after the prologue. It reads each next step from the act's flags, field spots, hacks and
+beats, so it starts from any checkpoint (from 4, the rim, it goes down the way at once). Its way is the planet's own grid (760 by 760 cells, searched whole, replanned
+every eight seconds on a long leg). The Locator is no fighter (36 hit points, nothing mends it but the pod): in a fight
+it keeps some metres behind the one of its squad nearest the foe and shoots from there, waits for a squad that fell more
+than 45 m behind, takes a guard that has not seen the trio for a foe only within its own guns' reach, drives over wrecks for their BMUs, and under half its hit points holds the key of the way back and
+stands in the powered pod until it is whole. Its lines: `beat <name> at <s> s (BMU n, recruits m)` once for each beat,
+`on '<leg>' at <s> s: L-7 at x,y with hp/max, N m to go` every half minute of a long way, `fight at`, `fighting at`
+(every twenty seconds) and `fight over at` with the squad's distances and who is left, `hurt (...): back to the pod` and
+`mended in the pod to ...`, `at <spot> (d m) Use takes <other> first` where Use offers something else than the spot it
+stands at, and `down the way at ... recruits m` at the crater. The run writes the checkout's own `saves/story.json` as a
+played act does (salvage, recruits woken and lost): put a copy back afterwards if the save matters.
 The story's thread on what L-7 knows (docs/STORY.md, "Was der Locator weiß") is told by inner lines that are text only so
 far (subtitles, no voice: `tools/voice/lines.json` marks them "text only, not voiced yet"). Prologue: `why_grunts` at the
 boot's end, `names` at the first Grunt's terminal, `why` once both are awake, `key` on the core's third board and `burned`

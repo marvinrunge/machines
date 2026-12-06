@@ -548,8 +548,11 @@ public sealed partial class GameWorld
         StoryUseTargetsArmoury(run, seat, hero, near);
         StoryUseTargetsEscape(run, seat, hero, near);
         StoryUseTargetsField(run, seat, hero, near);
-        // The nearest of the highest kind (C9), by name on a tie.
-        return near.OrderBy(n => n.Kind).ThenBy(n => n.Distance).ThenBy(n => n.Target, StringComparer.Ordinal).Select(n => n.Target).FirstOrDefault();
+        // The nearest of the highest kind (C9), by name on a tie. A mend the trio cannot pay comes after everything else: a
+        // hurt Grunt standing by must not keep the Locator from what else is in reach (act 1's first night: Bob at half after
+        // the crash, no BMU yet, and the pod's console could not be used while he stood beside it).
+        return near.OrderBy(n => n.Kind == StoryUseKind.Mend && WhyNotArmouryHold(run, hero, n.Target) is not null ? 1 : 0)
+            .ThenBy(n => n.Kind).ThenBy(n => n.Distance).ThenBy(n => n.Target, StringComparer.Ordinal).Select(n => n.Target).FirstOrDefault();
     }
 
     /// <summary>Something Use could act on: its target, its kind (the priority, C9) and how far off it is.</summary>

@@ -311,6 +311,31 @@ public class Act1Tests
     }
 
     [Fact]
+    public void A_hurt_Grunt_the_trio_cannot_pay_for_does_not_keep_the_Locator_from_the_pods_console()
+    {
+        // The first night as it is played: Bob put together stands at half, the trio has no BMU yet, and he stands beside
+        // the Locator at the hangar's console.
+        var world = Act(checkpoint: 2);
+        Run(world, 1);
+        var run = world.Story!;
+        var bob = Hero(world, 2);
+        Put(world, 0, Act1.Console + new Vector2(2, 0));
+        Put(world, 2, Act1.Console + new Vector2(5, 0));
+        bob.HitPoints = bob.MaxHitPoints / 2;
+        var mend = GameWorld.MendTarget + run.Seats[2].Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(0, run.Scrap);
+        Assert.Equal(StoryField.Target + Act1.HangarSpot, world.StoryUseTarget(run.Seats[0]));
+        // With BMUs to pay for him he is mended first, as ever.
+        run.Scrap = 100;
+        Assert.Equal(mend, world.StoryUseTarget(run.Seats[0]));
+        // And with nothing else in reach the mend is still what Use names, so the HUD can say why not.
+        run.Scrap = 0;
+        Put(world, 0, Act1.Pod + new Vector2(6, -6));
+        Put(world, 2, Act1.Pod + new Vector2(9, -6));
+        Assert.Equal(mend, world.StoryUseTarget(run.Seats[0]));
+    }
+
+    [Fact]
     public void After_the_prologue_the_Locator_turns_its_head_as_a_turret_and_its_Grunts_do_not_change()
     {
         var world = Act(checkpoint: 3);
