@@ -94,6 +94,12 @@ public sealed class Recruit(string kept)
 
     public float HurtAt { get; set; } = float.NegativeInfinity;
 
+    /// <summary>
+    /// Badly hurt, it gives way behind the trio's Grunts and only shoots what comes to it, until it has mended enough
+    /// (GameWorld.ThinkSquad; only one that mends itself does).
+    /// </summary>
+    public bool FallingBack { get; set; }
+
     internal void MixInto(WiredHash hash)
     {
         hash.Mix(Kept);
@@ -106,5 +112,6 @@ public sealed class Recruit(string kept)
         hash.Mix(BitConverter.SingleToInt32Bits(SelfMend));
         hash.Mix(Whole);
         hash.Mix(BitConverter.SingleToInt32Bits(HurtAt));
+        hash.Mix(FallingBack ? 1 : 0);
     }
 }

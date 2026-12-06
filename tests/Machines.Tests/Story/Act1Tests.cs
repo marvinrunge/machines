@@ -1076,6 +1076,80 @@ public class Act1Tests
     }
 
     [Fact]
+    public void A_badly_hurt_old_Grunt_gives_way_and_fights_again_once_it_has_mended()
+    {
+        var world = Act(checkpoint: 3, salvage: [Act1.Stands[0].Kept]);
+        Run(world, 1);
+        foreach (var foe in world.Machines.Where(m => m.Race != Race.Red).ToList())
+            foe.Position = new Vector2(2700, 2700);
+        var old = Assert.Single(world.Recruits());
+        var recruit = world.RecruitOf(old.Id)!;
+        var full = old.MaxHitPoints + old.Stats.Armour;
+        Assert.False(recruit.FallingBack);
+        Assert.Equal(DefCon.Low, old.DefCon);
+        // Hurt, but not badly: it fights on as it did.
+        (old.HitPoints, old.Armour) = (old.MaxHitPoints, (int)(full * GameWorld.SquadFallBackBelow) - old.MaxHitPoints + 2);
+        Run(world, 1);
+        Assert.False(recruit.FallingBack);
+        // Badly hurt, it gives way: it no longer goes at what it sees.
+        (old.HitPoints, old.Armour) = (30, 0);
+        Run(world, 1);
+        Assert.True(recruit.FallingBack);
+        Assert.Equal(DefCon.High, old.DefCon);
+        // Nothing hurts it any more: its armour grows back, it mends itself, and with most of itself back it fights again.
+        var seconds = 0;
+        for (; recruit.FallingBack && seconds < 120; seconds++)
+            Run(world, 1);
+        Assert.False(recruit.FallingBack, "mended, it fights again");
+        Assert.True(old.HitPoints + old.Armour >= full * GameWorld.SquadFightAgainFrom);
+        Assert.Equal(DefCon.Low, old.DefCon);
+        // A recruit that does not mend itself never gives way: it would never come back.
+        var world2 = Act(checkpoint: 3, salvage: [Act1.Stands[0].Kept]);
+        Run(world2, 1);
+        var other = Assert.Single(world2.Recruits());
+        world2.RecruitOf(other.Id)!.SelfMend = 0;
+        (other.HitPoints, other.Armour) = (5, 0);
+        Run(world2, 1);
+        Assert.False(world2.RecruitOf(other.Id)!.FallingBack);
+    }
+
+    [Fact]
+    public void A_lone_old_Grunt_comes_through_a_fight_with_two_roamers_by_giving_way_behind_the_Grunts()
+    {
+        // The trio and one old Grunt a hundred metres from the plain's two roamers, the Locator well behind (nobody drives
+        // it here: it takes no part). Before it gave way the old Grunt went at both and was lost where they both picked it.
+        var (came, gaveWay) = (0, 0);
+        for (var seed = 1; seed <= 8; seed++)
+        {
+            var world = Act(checkpoint: 3, seed: seed, salvage: [Act1.Stands[0].Kept]);
+            Run(world, 2);
+            var run = world.Story!;
+            var roamers = run.Director.Of(world, "roam_plain").ToList();
+            Assert.Equal(2, roamers.Count);
+            var at = roamers[0].Position + new Vector2(-100, 0);
+            Put(world, 0, at + new Vector2(-30, 0));
+            Put(world, 1, at + new Vector2(-6, 6));
+            Put(world, 2, at + new Vector2(-6, -6));
+            var old = Assert.Single(world.Recruits());
+            old.Position = at + new Vector2(-22, 4);
+            old.Path.Clear();
+            var locator = Hero(world, 0);
+            var fell = false;
+            for (var tick = 0; tick < 120 * GameWorld.TicksPerSecond && !roamers.All(r => r.IsDead) && !locator.IsDead; tick++)
+            {
+                world.Step();
+                fell |= world.RecruitOf(old.Id)?.FallingBack ?? false;
+            }
+            if (world.Recruits().Any())
+                came++;
+            if (fell)
+                gaveWay++;
+        }
+        Assert.True(came >= 7, $"the old Grunt came through {came} of 8 fights");
+        Assert.True(gaveWay >= 1, "in none of the fights was it hurt badly enough to give way");
+    }
+
+    [Fact]
     public void The_Grunts_and_the_old_Grunts_keep_up_with_a_Locator_that_sprints_a_long_way()
     {
         var world = Act(checkpoint: 3, salvage: [.. Act1.Stands.Select(stand => stand.Kept)]);

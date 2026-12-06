@@ -24,7 +24,7 @@ cutscene abwurf
 bars 0.12
 blend 0.5
 
-part brand space planet=0,200000,-200000 radius=200000 sun=225,30
+part brand space planet=0,200000,-200000 radius=200000 sun=225,30 giant=21,-3,4.5
 // Cut 1: the mothership burns over the planet, blasts running along its hull, fire and smoke trailing from the wounds; the
 // camera slides along its flank towards the bow.
 take brand 13 chase ship offset=-950,-1700,300 to=-1300,200,260 look=ship@-900,0,-80 fov=40 blur=0 rate=2

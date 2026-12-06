@@ -330,6 +330,104 @@ public sealed class PhotoSky
     }
 
     /// <summary>
+    /// The shader code of a ringed gas giant seen from far away, for a sky shader (this one, and the space stage's, where
+    /// the story's films show the same giant from orbit): its uniforms, and <c>giant_seen</c>.
+    /// </summary>
+    internal const string GiantCode = """
+        uniform vec4 giant = vec4(0.0, 1.0, 0.0, 0.0);
+        uniform vec3 giant_axis = vec3(0.0, 1.0, 0.0);
+        uniform vec2 giant_ring = vec2(1.3, 2.3);
+        uniform vec3 giant_light = vec3(1.0);
+        uniform vec3 giant_dark = vec3(0.5);
+        uniform vec3 giant_poles = vec3(0.5);
+        uniform vec3 ring_colour = vec3(1.0);
+        uniform float giant_spin = 0.0;
+
+        float hash(vec2 p) {
+            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+        }
+
+        float noise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+        }
+
+        // A ball far away (its direction, and its radius in radians): the normal of its face towards the viewer,
+        // and how much of the pixel it covers; nothing beside it.
+        vec4 ball(vec3 d, vec4 body) {
+            float c = dot(d, body.xyz);
+            float s = sin(body.w);
+            vec3 off = (d - body.xyz * c) / s;
+            float r2 = dot(off, off);
+            if (c <= 0.0 || r2 >= 1.0)
+                return vec4(0.0);
+            return vec4(off - body.xyz * sqrt(1.0 - r2), smoothstep(1.0, 1.0 - min(0.001 / s, 0.5), sqrt(r2)));
+        }
+
+        // How much the giant's ring holds back at a distance from its middle (in the giant's radii): lanes and a gap.
+        float ring_at(float r) {
+            float span = (r - giant_ring.x) / (giant_ring.y - giant_ring.x);
+            float a = smoothstep(0.0, 0.05, span) * smoothstep(1.0, 0.96, span);
+            a *= 0.55 + 0.3 * sin(span * 31.0) * sin(span * 7.0 + 1.0) + 0.15 * sin(span * 83.0);
+            a *= 1.0 - 0.9 * smoothstep(0.035, 0.01, abs(span - 0.63));
+            return clamp(a, 0.0, 1.0);
+        }
+
+        // The giant and its ring in a direction, lit from the sun's: bands round its axis, in the shadow of its ring, the
+        // ring before it or beside it and dark in the giant's shadow. What it shows (rgb), and how much of what lies behind
+        // it it hides (a).
+        vec4 giant_seen(vec3 d, vec3 sun) {
+            if (giant.w <= 0.0 || dot(d, giant.xyz) <= 0.5)
+                return vec4(0.0);
+            vec3 space = vec3(0.0);
+            float hidden = 0.0;
+            float c = dot(d, giant.xyz);
+            vec3 p = (d - giant.xyz * c) / sin(giant.w);
+            vec4 face = ball(d, giant);
+            if (face.w > 0.0) {
+                vec3 n = face.xyz;
+                float lat = dot(n, giant_axis);
+                vec3 e1 = normalize(cross(giant_axis, vec3(0.31, 0.17, 0.93)));
+                vec3 e2 = cross(giant_axis, e1);
+                vec2 round = vec2(dot(n, e1) * cos(giant_spin) - dot(n, e2) * sin(giant_spin), dot(n, e1) * sin(giant_spin) + dot(n, e2) * cos(giant_spin));
+                float swirl = noise(vec2(round.x * 5.0 + lat * 2.0, lat * 18.0)) + 0.5 * noise(vec2(round.y * 11.0, lat * 41.0)) - 0.75;
+                float v = lat * 8.0 + swirl * 0.7;
+                vec3 face_colour = mix(giant_dark, giant_light, 0.5 + 0.5 * sin(v * PI));
+                face_colour = mix(face_colour, giant_light, 0.25 * (0.5 + 0.5 * sin(v * 7.3 + 1.7)));
+                face_colour = mix(face_colour, giant_poles, smoothstep(0.45, 0.95, abs(lat)));
+                float lit = pow(max(dot(n, sun), 0.0), 0.7);
+                float towards = dot(sun, giant_axis);
+                if (abs(towards) > 0.001) {
+                    float reach = -lat / towards;
+                    if (reach > 0.0)
+                        lit *= 1.0 - 0.75 * ring_at(length(n + sun * reach));
+                }
+                // Its own air: the rim is dimmer.
+                lit *= 0.55 + 0.45 * max(-dot(n, giant.xyz), 0.0);
+                space = face_colour * lit * face.w;
+                hidden = face.w;
+            }
+            // The ring, in the plane across the axis: before the giant, or beside it; in the giant's shadow dark.
+            float across = dot(giant.xyz, giant_axis);
+            if (abs(across) > 0.02) {
+                float depth = -dot(p, giant_axis) / across;
+                vec3 q = p + giant.xyz * depth;
+                float ring = ring_at(length(q));
+                if (depth > 0.0)
+                    ring *= 1.0 - face.w;
+                float along = dot(q, sun);
+                float shade = along < 0.0 ? smoothstep(1.03, 0.94, length(q - sun * along)) : 0.0;
+                space = mix(space, ring_colour * (0.85 - 0.8 * shade), ring);
+                hidden = max(hidden, ring * 0.8);
+            }
+            return vec4(space, hidden);
+        }
+
+        """;
+
+    /// <summary>
     /// The two pictures blended and tinted (towards the overhead tint as the view rises), turned by the drift; a glow
     /// round the sun, its disc when it has no picture of its own, stars at night, and the ground's colour below the
     /// horizon. The pictures' directions match <see cref="Direction"/>.
@@ -357,14 +455,6 @@ public sealed class PhotoSky
             uniform vec3 zenith_tint = vec3(1.0);
             uniform float day_stars = 0.0;
             uniform vec2 haze_span = vec2(0.6, 0.6);
-            uniform vec4 giant = vec4(0.0, 1.0, 0.0, 0.0);
-            uniform vec3 giant_axis = vec3(0.0, 1.0, 0.0);
-            uniform vec2 giant_ring = vec2(1.3, 2.3);
-            uniform vec3 giant_light = vec3(1.0);
-            uniform vec3 giant_dark = vec3(0.5);
-            uniform vec3 giant_poles = vec3(0.5);
-            uniform vec3 ring_colour = vec3(1.0);
-            uniform float giant_spin = 0.0;
             uniform vec4 moons[3];
             uniform vec3 moon_colours[3];
             uniform vec4 companion = vec4(0.0, 1.0, 0.0, 0.0);
@@ -378,38 +468,7 @@ public sealed class PhotoSky
             uniform vec3 meteor_tail = vec3(0.0, 1.0, 0.0);
             uniform float meteor = 0.0;
 
-            float hash(vec2 p) {
-                return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-            }
-
-            float noise(vec2 p) {
-                vec2 i = floor(p);
-                vec2 f = fract(p);
-                f = f * f * (3.0 - 2.0 * f);
-                return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
-            }
-
-            // A ball far away (its direction, and its radius in radians): the normal of its face towards the viewer,
-            // and how much of the pixel it covers; nothing beside it.
-            vec4 ball(vec3 d, vec4 body) {
-                float c = dot(d, body.xyz);
-                float s = sin(body.w);
-                vec3 off = (d - body.xyz * c) / s;
-                float r2 = dot(off, off);
-                if (c <= 0.0 || r2 >= 1.0)
-                    return vec4(0.0);
-                return vec4(off - body.xyz * sqrt(1.0 - r2), smoothstep(1.0, 1.0 - min(0.001 / s, 0.5), sqrt(r2)));
-            }
-
-            // How much the giant's ring holds back at a distance from its middle (in the giant's radii): lanes and a gap.
-            float ring_at(float r) {
-                float span = (r - giant_ring.x) / (giant_ring.y - giant_ring.x);
-                float a = smoothstep(0.0, 0.05, span) * smoothstep(1.0, 0.96, span);
-                a *= 0.55 + 0.3 * sin(span * 31.0) * sin(span * 7.0 + 1.0) + 0.15 * sin(span * 83.0);
-                a *= 1.0 - 0.9 * smoothstep(0.035, 0.01, abs(span - 0.63));
-                return clamp(a, 0.0, 1.0);
-            }
-
+            """ + GiantCode + """
             void sky() {
                 vec3 d = EYEDIR;
                 float polar = acos(clamp(d.y, -1.0, 1.0)) / PI;
@@ -438,49 +497,10 @@ public sealed class PhotoSky
                     colour *= mix(vec3(1.0), zenith_tint, high * clear * day);
                     brightest = day * day_stars * smoothstep(0.1, 0.55, d.y);
 
-                    vec3 space = vec3(0.0);
-                    // The giant: bands round its axis, lit by the sun, in the shadow of its ring.
-                    if (giant.w > 0.0 && dot(d, giant.xyz) > 0.5) {
-                        float c = dot(d, giant.xyz);
-                        vec3 p = (d - giant.xyz * c) / sin(giant.w);
-                        vec4 face = ball(d, giant);
-                        if (face.w > 0.0) {
-                            vec3 n = face.xyz;
-                            float lat = dot(n, giant_axis);
-                            vec3 e1 = normalize(cross(giant_axis, vec3(0.31, 0.17, 0.93)));
-                            vec3 e2 = cross(giant_axis, e1);
-                            vec2 round = vec2(dot(n, e1) * cos(giant_spin) - dot(n, e2) * sin(giant_spin), dot(n, e1) * sin(giant_spin) + dot(n, e2) * cos(giant_spin));
-                            float swirl = noise(vec2(round.x * 5.0 + lat * 2.0, lat * 18.0)) + 0.5 * noise(vec2(round.y * 11.0, lat * 41.0)) - 0.75;
-                            float v = lat * 8.0 + swirl * 0.7;
-                            vec3 face_colour = mix(giant_dark, giant_light, 0.5 + 0.5 * sin(v * PI));
-                            face_colour = mix(face_colour, giant_light, 0.25 * (0.5 + 0.5 * sin(v * 7.3 + 1.7)));
-                            face_colour = mix(face_colour, giant_poles, smoothstep(0.45, 0.95, abs(lat)));
-                            float lit = pow(max(dot(n, sun), 0.0), 0.7);
-                            float towards = dot(sun, giant_axis);
-                            if (abs(towards) > 0.001) {
-                                float reach = -lat / towards;
-                                if (reach > 0.0)
-                                    lit *= 1.0 - 0.75 * ring_at(length(n + sun * reach));
-                            }
-                            // Its own air: the rim is dimmer.
-                            lit *= 0.55 + 0.45 * max(-dot(n, giant.xyz), 0.0);
-                            space = face_colour * lit * face.w;
-                            hidden = face.w;
-                        }
-                        // The ring, in the plane across the axis: before the giant, or beside it; in the giant's shadow dark.
-                        float across = dot(giant.xyz, giant_axis);
-                        if (abs(across) > 0.02) {
-                            float depth = -dot(p, giant_axis) / across;
-                            vec3 q = p + giant.xyz * depth;
-                            float ring = ring_at(length(q));
-                            if (depth > 0.0)
-                                ring *= 1.0 - face.w;
-                            float along = dot(q, sun);
-                            float shade = along < 0.0 ? smoothstep(1.03, 0.94, length(q - sun * along)) : 0.0;
-                            space = mix(space, ring_colour * (0.85 - 0.8 * shade), ring);
-                            hidden = max(hidden, ring * 0.8);
-                        }
-                    }
+                    // The giant and its ring (giant_seen).
+                    vec4 seen = giant_seen(d, sun);
+                    vec3 space = seen.rgb;
+                    hidden = seen.a;
                     // The moons: dusty balls with a few dark seas, lit by the sun.
                     for (int i = 0; i < 3; i++) {
                         if (moons[i].w <= 0.0)

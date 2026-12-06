@@ -132,7 +132,10 @@ Design doc: [Machines Remake — Game Design Document](https://claude.ai/artifac
   which the story may hold still. Behind clouds (grey in the picture, where the open sky has a colour) none of it
   shows by day. Pictures: `MACHINES_STORY=akt1,3` with `MACHINES_SCREENSHOT_STORY=700,2400,322` and
   `MACHINES_SCREENSHOT_LOOK=18` looks at the giant from near the pod; `MACHINES_CLOCK` counts from the hour the act
-  holds (the morning: 852 is noon, 2052 the night).
+  holds (the morning: 852 is noon, 2052 the night); `MACHINES_SCREENSHOT_FRAMES=<n>,<seconds>` keeps n pictures that
+  far apart, to see a moon move or a piece burn up. The giant's shader code is shared (`PhotoSky.GiantCode`): a space
+  part of a cutscene shows the same giant in the space stage's sky with `giant=<yaw>,<pitch>,<degrees>` among its
+  options (`SpaceStage.ShowGiant`, lit by the part's sun), as the prologue's `abwurf.cut` does.
 - **Weather (remake look, only for the eye):** sand blowing off the desert's ridges and cliff edges, and sandstorms; snowfall,
   snow drifts and blizzards on the ice; rain showers on the green planets, hills and forts that darken and wet
   the ground, and mist in the hollows when the sun is low; ash and embers over Gracko and the red moons; shooting
@@ -531,6 +534,11 @@ the straight way again, turned back and stopped at the same place, for good. The
 they were. Act 1's old Grunts are set down sturdier than the plain Grunt 1 (`Act1.Harden`: 54 hit points and
 45 armour) and mend themselves, 2 % of their hit points a second once nothing has hurt them for 8 s
 (`Recruit.SelfMend`, `GameWorld.SquadMendAfter`); act 2's recruits from the clamps are plain machines as before.
+One that mends itself also gives way when badly hurt (`Recruit.FallingBack`): below 55 % of its hit points and armour
+together (`SquadFallBackBelow`) it sprints 12 m behind the nearest of the trio's Grunts within the leash, on the side
+away from the nearest enemy (`SquadFallBackBehind`; behind the Locator when no Grunt is near), stands its ground there
+at DefCon High, which only shoots what it can from where it stands, and charges again from 80 % (`SquadFightAgainFrom`).
+Alone against two roamers it comes through in 8 of 8 seeds that way (7 of 8 before), four of them in 32 of 32.
 Told to wait it holds where it stood; told to attack it goes for the target and follows again once it has
 fallen; a fight through the hull's wall goes round by the break (`Act2.WallBetween`). The orders are the Grunts'
 `StoryOrderCommand` (Z follow and V wait reach the recruits too, a distraction stays the Grunts') and the new

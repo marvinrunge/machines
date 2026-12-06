@@ -32,6 +32,12 @@ public sealed partial class GameWorld
     /// <summary>How long nobody must have hurt a recruit that mends itself (<see cref="Recruit.SelfMend"/>) before it does, seconds.</summary>
     public const float SquadMendAfter = 8;
 
+    /// <summary>
+    /// A recruit that mends itself gives way with less than this share of its hit points and armour left, and fights
+    /// again with this share; meanwhile it stands this far behind the nearest of the trio's Grunts, away from the nearest enemy.
+    /// </summary>
+    public const float SquadFallBackBelow = 0.55f, SquadFightAgainFrom = 0.8f, SquadFallBackBehind = 12;
+
     /// <summary>The squad's recruits that stand, in id order.</summary>
     public IEnumerable<Machine> Recruits() =>
         Story is { } run ? run.Squad.Recruits.Keys.Select(Find<Machine>).OfType<Machine>().Where(m => !m.IsDead).ToList() : [];
@@ -129,6 +135,14 @@ public sealed partial class GameWorld
             else if (recruit.SelfMend > 0 && machine.HitPoints < machine.MaxHitPoints && Time - recruit.HurtAt >= SquadMendAfter)
                 AddHitPoints(machine, machine.MaxHitPoints * recruit.SelfMend * SquadThinkTicks * Dt);
             recruit.Whole = machine.HitPoints + machine.Armour;
+            // Badly hurt, one that mends itself gives way until it is whole enough again: it no longer goes at what it
+            // sees (a high DefCon shoots only what it can from where it stands), see below.
+            if (recruit.SelfMend > 0)
+            {
+                var left = recruit.Whole / (float)Math.Max(1, machine.MaxHitPoints + machine.Stats.Armour);
+                recruit.FallingBack = left < (recruit.FallingBack ? SquadFightAgainFrom : SquadFallBackBelow);
+                machine.DefCon = recruit.FallingBack ? DefCon.High : DefCon.Low;
+            }
             // Only one that follows sprints: whatever else it does it goes at its own pace.
             var wasCatchingUp = recruit.CatchingUp;
             (recruit.CatchingUp, recruit.KeepUp) = (false, 1);
@@ -162,6 +176,27 @@ public sealed partial class GameWorld
             if (ahead is null)
             {
                 if (machine.Order is not StandGroundOrder)
+                    SendForStory(machine, new StandGroundOrder(), null);
+                continue;
+            }
+            // Giving way: behind the nearest of the trio's Grunts from the nearest enemy (behind the Locator when neither
+            // stands near: it should not draw what hurt it onto the Locator), at a sprint, and there it stands its ground.
+            // With no enemy about it keeps its place in the line.
+            if (recruit.FallingBack && locator is not null && NearestEnemy(machine, MaximumEngagementDistance) is { } threat)
+            {
+                var cover = run.Seats.Where(seat => seat != run.Locator && !CompanionDown(seat)).Select(HeroOf).OfType<Machine>()
+                    .Where(grunt => grunt.Inside is null && Vector2.Distance(grunt.Position, machine.Position) <= SquadLeash)
+                    .OrderBy(grunt => Vector2.DistanceSquared(grunt.Position, machine.Position)).ThenBy(grunt => grunt.Id).FirstOrDefault() ?? locator;
+                var away = cover.Position - threat.Position;
+                var spot = cover.Position + (away.LengthSquared() > 1 ? Vector2.Normalize(away) : Vector2.UnitX) * SquadFallBackBehind;
+                if (Vector2.Distance(machine.Position, spot) > HoldSlack)
+                {
+                    if (machine.Order is not MoveOrder back || Vector2.DistanceSquared(back.Target, spot) > 16)
+                        SendForStory(machine, new MoveOrder(spot), spot);
+                    if (machine.Stats.Speed > 0)
+                        recruit.KeepUp = MathF.Max(1, locator.Stats.Speed * StoryDrive.KeepUpMargin / machine.Stats.Speed);
+                }
+                else if (machine.Order is not StandGroundOrder)
                     SendForStory(machine, new StandGroundOrder(), null);
                 continue;
             }

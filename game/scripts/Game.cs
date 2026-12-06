@@ -1549,9 +1549,14 @@ public partial class Game : Node3D
             System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var s) ? s : 4;
         if (_runTime < after)
             return;
-        // MACHINES_SCREENSHOT_FRAMES=<n> keeps n frames in a row (path-0.png ...), to see what flickers.
-        if (int.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_FRAMES"), out var frames) && frames > 1)
+        // MACHINES_SCREENSHOT_FRAMES=<n> keeps n frames in a row (path-0.png ...), to see what flickers; "<n>,<seconds>"
+        // keeps them that far apart, to see what moves (a moon, a piece burning up in the sky).
+        var sequence = System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_FRAMES")?.Split(',') ?? [];
+        if (sequence.Length > 0 && int.TryParse(sequence[0], out var frames) && frames > 1)
         {
+            var apart = sequence.Length > 1 && double.TryParse(sequence[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var gap) ? gap : 0;
+            if (_runTime < after + _framesKept * apart)
+                return;
             GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.ChangeExtension(path, null) + $"-{_framesKept}.png");
             if (++_framesKept < frames)
                 return;

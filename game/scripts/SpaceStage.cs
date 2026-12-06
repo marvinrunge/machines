@@ -76,11 +76,16 @@ public partial class SpaceStage : CanvasLayer
         _box.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(_box);
         _box.AddChild(_viewport);
-        _viewport.AddChild(new WorldEnvironment { Environment = Backdrop(), Name = "Environment" });
+        var (yaw, pitch) = Angles(_options.GetValueOrDefault("sun")) ?? (-35f, 18f);
+        var backdrop = Backdrop();
+        // "giant=yaw,pitch,degrees": the gas giant the planet goes round (the crash planet's, AlienSky) stands that way in
+        // the stage's sky, that large, lit by the stage's sun.
+        if (Vector(_options.GetValueOrDefault("giant")) is { } giant && AlienSky.For("wrackoede") is { } alien)
+            ShowGiant((ShaderMaterial)backdrop.Sky.SkyMaterial, alien, Along(giant.X, giant.Y), giant.Z, Along(yaw, pitch));
+        _viewport.AddChild(new WorldEnvironment { Environment = backdrop, Name = "Environment" });
         _viewport.AddChild(Root);
         Root.AddChild(Camera);
         Root.AddChild(Effects);
-        var (yaw, pitch) = Angles(_options.GetValueOrDefault("sun")) ?? (-35f, 18f);
         // The light comes from there: it shines along the opposite way.
         _sun.LightColor = new Color(1, 0.95f, 0.88f);
         _sun.LightEnergy = 1.35f;
@@ -235,8 +240,31 @@ public partial class SpaceStage : CanvasLayer
     }
 
     /// <summary>
+    /// The giant in a sky of the stage's: where it stands and how large (degrees), its ring as open as it is seen from
+    /// the planet's ground, its colours the planet's (<see cref="AlienSky"/>), and where the sun stands that lights it.
+    /// </summary>
+    private static void ShowGiant(ShaderMaterial sky, AlienSky alien, Vector3 towards, float degrees, Vector3 sun)
+    {
+        static Vector3 V(System.Numerics.Vector3 v) => new(v.X, v.Y, v.Z);
+        towards = towards.Normalized();
+        // As open as from the ground: the axis leans that much towards the viewer, and to one side.
+        var open = Mathf.Abs(V(alien.Giant).Normalized().Dot(V(alien.GiantAxis).Normalized()));
+        var side = towards.Cross(Mathf.Abs(towards.Y) > 0.95f ? Vector3.Right : Vector3.Up).Normalized();
+        var across = (side.Cross(towards) * 0.9f + side * 0.44f).Normalized();
+        sky.SetShaderParameter("giant", new Vector4(towards.X, towards.Y, towards.Z, Mathf.DegToRad(degrees)));
+        sky.SetShaderParameter("giant_axis", (towards * open + across * Mathf.Sqrt(1 - open * open)).Normalized());
+        sky.SetShaderParameter("giant_ring", new Vector2(alien.Ring.Inner, alien.Ring.Outer));
+        sky.SetShaderParameter("giant_light", V(alien.GiantLight));
+        sky.SetShaderParameter("giant_dark", V(alien.GiantDark));
+        sky.SetShaderParameter("giant_poles", V(alien.GiantPoles));
+        sky.SetShaderParameter("ring_colour", V(alien.RingColour));
+        sky.SetShaderParameter("sun_direction", sun.Normalized());
+    }
+
+    /// <summary>
     /// The space picture round the sky: half the circle wide, mirrored for the other half so it has no seam, and as high as
-    /// its shape gives; above and below it fades into a field of small stars.
+    /// its shape gives; above and below it fades into a field of small stars. Before it the giant, if the stage has one
+    /// (<see cref="ShowGiant"/>).
     /// </summary>
     private const string SkyCode = """
         shader_type sky;
@@ -244,6 +272,8 @@ public partial class SpaceStage : CanvasLayer
         uniform sampler2D picture : source_color, filter_linear_mipmap, repeat_disable;
         uniform bool has_picture = false;
         uniform float aspect = 2.0;
+        uniform vec3 sun_direction = vec3(0.0, 1.0, 0.0);
+        """ + PhotoSky.GiantCode + """
 
         float hash(vec3 p) {
             p = fract(p * vec3(443.897, 441.423, 437.195));
@@ -276,7 +306,8 @@ public partial class SpaceStage : CanvasLayer
                 vec3 painted = texture(picture, vec2(u, clamp(v, 0.0, 1.0))).rgb;
                 colour = mix(colour, painted, inside);
             }
-            COLOR = colour;
+            vec4 seen = giant_seen(d, normalize(sun_direction));
+            COLOR = colour * (1.0 - seen.a) + seen.rgb * 0.78;
         }
         """;
 
