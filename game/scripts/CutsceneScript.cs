@@ -52,7 +52,7 @@ public sealed class CutsceneScript
     public static readonly IReadOnlyDictionary<string, (int Least, int Most)> Cues = new Dictionary<string, (int, int)>
     {
         ["line"] = (1, 1),        // a voice line by its id (game/assets/story/voice)
-        ["sound"] = (1, 1),       // a sound (game/assets/story/sfx/<name>.ogg); at=point, db=, for= seconds, pitch= (0.5 an octave lower, and slower), from= seconds into the file, hall=1 ringing on in a wide hall
+        ["sound"] = (1, 1),       // a sound (game/assets/story/sfx/<name>.ogg); at=point, db=, for= seconds, pitch= (0.5 an octave lower, and slower), from= seconds into the file
         ["shake"] = (3, 3),       // point degrees seconds (CameraRig.Shake)
         ["rumble"] = (1, 1),      // degrees (CameraRig.Rumble); ease=seconds
         ["tilt"] = (2, 2),        // roll pitch degrees (Game.Tilt); sway=degrees, ease=seconds

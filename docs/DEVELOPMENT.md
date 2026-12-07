@@ -412,16 +412,15 @@ hummed on the planet, a steady rush under the film and the play. Bob, who lies b
 down without his bark (`KnockDownForStory(quiet: true)`): it spoke into the film. The strike's glare stands before the pod
 and outshines it (the `flash` cue's `before=14`: the flash is drawn so many metres nearer the camera at the size it
 has from there, the shader's `nearer`; it goes off in the pod's middle, and the hull cut a dark shape out of it). The
-strike is heard in a wide hall with the same sound an octave down under it, 4 dB quieter (a `sound` cue's `hall=1`
-and `pitch=0.5`). The hall is a bus of its own beside the film's (`StoryAudio.FilmHallBus`, into the mix): a reverb
-that takes some four seconds to die away (RoomSize 0.9; at 1 it hardly dies at all, a low sound piles up in it into a
-drone as loud as the strike, and the limiter pulls the music down under it), kept out of the lowest octaves, behind a
-steep cut below 16 Hz, since half of what the lower layer carries lies below hearing (the strike's own weight is at
-20-30 Hz) and only made the mix's compressor push the strike's crunch down. Measured against the recording before: in
-the strike's first second the levels are as they were within 1 to 2 dB (the output's limiter holds the strike and the
-music's drum together at its ceiling, and more level on the layers changes nothing there), from the second on the
-body is 2 to 6 dB stronger from 50 to 250 Hz and the hall carries on to four seconds after the strike, where the
-strike alone was gone after two; the drum stays on the strike (11 ms). A click no longer skips a cutscene while a
+strike's sound is the user's own mix of it (`pod_impact_hall`, made in REAPER from `pod_impact`, 13 s: its hall and
+its lower layer are in the file, so it plays once and as it is; `pod_impact` stays for the prologue's film and the
+wreckage). A hall in the game was tried first (a bus with a reverb, and the same sound at `pitch=0.5` under it) and
+is gone again; what it taught: Godot's reverb at RoomSize 1 hardly dies at all and piles a low sound up into a drone,
+half of what a layer an octave down carries lies below hearing (the strike's own weight is at 20-30 Hz), and in the
+strike's first second the output's limiter holds the strike and the music's drum at its ceiling together, so more
+level changes nothing there. The film's sounds for mixing outside the game (raw WAVs, the picture without sound, a
+list of each cue's time, level and pitch) are made by hand with ffmpeg from `game/assets/story/sfx` and the script.
+A click no longer skips a cutscene while a
 movie is written (`OS.HasFeature("movie")`): the recording's window stands on the desktop, and a click meant for
 something else ended two recordings halfway. The cameras of the strike stand where none of the wreckage round the
 pad lies before them (the ring of crates and hull panels 35 to 55 m off the pod is open to the north-west). A prop that lands (`land=`) throws the ground up (`Effects.SandFountain`), and when it is as large as a

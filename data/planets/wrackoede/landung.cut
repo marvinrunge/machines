@@ -72,11 +72,10 @@ at 9.6 bowshock pod 0.35 ease=0.05
 // The strike lights the whole plain for a moment, and its glare stands before the pod and outshines it (before=: it
 // goes off in the pod's middle, and the hull cut a dark shape out of it; user 2026-12-07).
 at 10.3 flash 608,2508,8 70 light=500 for=0.6 colour=1,0.75,0.5 before=14
-// The strike is heard in a wide hall, and under it the same sound an octave down and a little quieter, which makes it
-// fat (user 2026-12-07: "viel Hall und drunter gelegt eine Oktave tiefer und etwas leiser"). The lower one is twice
-// as long and rolls on under the sand coming down.
-at 10.3 sound pod_impact db=3 hall=1
-at 10.3 sound pod_impact pitch=0.5 db=-1 hall=1
+// The strike's sound is the user's own mix of it (2026-12-07, made in REAPER from pod_impact: its hall and its
+// lower layer are in the file, 13 s long), so it plays as it is. The file is 1 dB under the mix, hence db=4 for the
+// level the strike had.
+at 10.3 sound pod_impact_hall db=4
 at 10.3 event crater
 at 10.3 rumble 1.1 ease=0.05
 at 10.3 bowshock pod 0 ease=0.4

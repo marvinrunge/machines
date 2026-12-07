@@ -390,7 +390,7 @@ public abstract partial class FilmCamera
             case "sound":
                 // In space every sound is heard flat: there is no listener on the stage.
                 Play($"res://assets/story/sfx/{cue.Args[0]}.ogg", !_inSpace && cue.Text("at") is { } place ? Point(place) : null, cue.Number("db", 0), cue.Number("for", 0),
-                    cue.Number("pitch", 1), cue.Number("from", 0), cue.Number("hall", 0) > 0);
+                    cue.Number("pitch", 1), cue.Number("from", 0));
                 break;
             case "shake" when Point(cue.Args[0]) is { } at:
                 CameraRig.Shake(at, cue.Number(1), cue.Number(2));
@@ -484,18 +484,15 @@ public abstract partial class FilmCamera
         GetParent()?.GetChildren().OfType<PlanetLook>().FirstOrDefault()
         ?? GetTree().Root.FindChildren("*", "", true, false).OfType<PlanetLook>().FirstOrDefault();
 
-    // A sound of the scene, heard everywhere or from a point; after a silence it alone is heard. In the hall it rings on
-    // long after it is over (the story's FilmHall bus; without the story's buses it plays as any other).
-    private void Play(string path, Vector3? at, float db, float seconds = 0, float pitch = 1, float from = 0, bool hall = false)
+    // A sound of the scene, heard everywhere or from a point; after a silence it alone is heard.
+    private void Play(string path, Vector3? at, float db, float seconds = 0, float pitch = 1, float from = 0)
     {
         if (!ResourceLoader.Exists(path) || GD.Load<AudioStream>(path) is not { } stream || GetParent() is not { } parent)
         {
             GD.Print($"cutscene: no sound {path}");
             return;
         }
-        var bus = _silenced ? (StringName)"Master"
-            : hall && AudioServer.GetBusIndex(StoryAudio.FilmHallBus) >= 0 ? (StringName)StoryAudio.FilmHallBus
-            : OwnSounds && AudioServer.GetBusIndex(StoryAudio.FilmBus) >= 0 ? StoryAudio.FilmBus : GameAudio.EffectsBus;
+        var bus = _silenced ? (StringName)"Master" : OwnSounds && AudioServer.GetBusIndex(StoryAudio.FilmBus) >= 0 ? StoryAudio.FilmBus : GameAudio.EffectsBus;
         Node player;
         if (at is { } where)
         {

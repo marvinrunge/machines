@@ -325,15 +325,14 @@ public class CutsceneScriptTests
         Assert.True(off.Number("fade", 0) >= 8, "the music does not go slowly");
         Assert.True(script.World <= -60, "the match is heard under the film");
         Assert.DoesNotContain(outside.Cues, c => c.Kind == "silence" || (c.Kind == "sound" && c.Args[0] == "amb_fire"));
-        // The strike's glare stands before the pod and outshines it (user 2026-12-07: not inside or behind it), and
-        // the strike is heard in a wide hall with the same sound an octave down under it, a little quieter.
+        // The strike's glare stands before the pod and outshines it (user 2026-12-07: not inside or behind it). Its
+        // sound is the user's own mix, hall and lower layer in the file: it plays once, as it is.
         var glare = outside.Cues.Single(c => c.Kind == "flash" && Math.Abs(c.At - strike) < 0.01);
         Assert.InRange(glare.Number("before", 0), 8, 30);
-        var blows = outside.Cues.Where(c => c.Kind == "sound" && c.Args[0] == "pod_impact" && Math.Abs(c.At - strike) < 0.01).ToList();
-        Assert.Equal(2, blows.Count);
-        Assert.All(blows, blow => Assert.True(blow.Number("hall", 0) > 0, "the strike is heard dry"));
-        var (blow, under) = (blows.Single(b => b.Number("pitch", 1) == 1), blows.Single(b => b.Number("pitch", 1) == 0.5f));
-        Assert.InRange(blow.Number("db", 0) - under.Number("db", 0), 2, 6);
+        var blow = outside.Cues.Single(c => c.Kind == "sound" && Math.Abs(c.At - strike) < 0.01);
+        Assert.Equal("pod_impact_hall", blow.Args[0]);
+        Assert.Equal(1, blow.Number("pitch", 1));
+        Assert.True(File.Exists(Path.Combine(Repo, "game", "assets", "story", "sfx", "pod_impact_hall.ogg")), "the strike's sound is missing");
         // It comes down as act 1's pod will stand (upright, leaning as its pad does), so the pod the film leaves is the
         // one the trio wakes in, and along that axis (stand=1 takes its start's distance alone: its trail stands straight
         // behind it, as far off its base leads along its way, nose=-y, not tipped by a guess). It drives into the ground
@@ -350,7 +349,7 @@ public class CutsceneScriptTests
         var watching = outside.Takes.First(t => (seconds += t.Seconds) > strike);
         Assert.Equal("fixed", watching.Kind);
         Assert.True(seconds - strike >= 4.5f, "the take of the strike is cut before the sand has come down");
-        Assert.Contains(outside.Cues, c => c.Kind == "sound" && c.Args[0] == "pod_impact" && MathF.Abs(c.At - strike) < 0.1f);
+        Assert.Contains(outside.Cues, c => c.Kind == "sound" && c.Args[0] == "pod_impact_hall" && MathF.Abs(c.At - strike) < 0.1f);
         Assert.Equal("pod_drop", pod.Args[1]);
         var (from, to) = (CutscenePoint.Parse(legs[0].Args[2])[0], CutscenePoint.Parse(pod.Args[3])[0]);
         Assert.Equal(Machines.Sim.Story.Act1.Pod.X, to.X, 0.5f);

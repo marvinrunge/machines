@@ -25,7 +25,7 @@ namespace Machines.Game;
 public partial class StoryAudio : Node
 {
     public const string MusicBus = "Music", WorldBus = "World", VoiceBus = "Voice", AnnouncerBus = "Announcer", RadioBus = "Radio",
-        ThresherBus = "Thresher", WarningBus = "Warning", FilmBus = "Film", FilmHallBus = "FilmHall";
+        ThresherBus = "Thresher", WarningBus = "Warning", FilmBus = "Film";
 
     /// <summary>
     /// The trio's own speech, L-7's thoughts and Ike's and Bob's radio, into Voice: the only sound that ducks the music and the world
@@ -49,7 +49,7 @@ public partial class StoryAudio : Node
 
     // Left to right after Master; each sends to one on its left, and the ducking's sidechain (Voice) is mixed before the
     // buses it ducks (Godot mixes the buses from the last to the first).
-    private static readonly string[] Buses = [OutBus, MixBus, MusicBus, WorldBus, VoiceBus, TrioBus, AnnouncerBus, RadioBus, ThresherBus, WarningBus, FilmBus, FilmHallBus];
+    private static readonly string[] Buses = [OutBus, MixBus, MusicBus, WorldBus, VoiceBus, TrioBus, AnnouncerBus, RadioBus, ThresherBus, WarningBus, FilmBus];
 
     public const string SfxFolder = "res://assets/story/sfx", VoiceFolder = "res://assets/story/voice", MusicFolder = "res://assets/story/music";
 
@@ -310,19 +310,6 @@ public partial class StoryAudio : Node
         var film = Index(FilmBus);
         AudioServer.SetBusSend(film, MixBus);
         AudioServer.SetBusVolumeDb(film, Mathf.LinearToDb(Mathf.Max(0.001f, GameAudio.SoundVolume)));
-        // A cutscene's sounds that ring on in a wide hall (a sound cue's hall=1: the pod's strike on the plain, user
-        // 2026-12-07 "viel Hall"): a large room that takes some four seconds to die away, nearly as much hall as sound.
-        // Not the largest room: at RoomSize 1 the hall hardly dies at all (ten seconds), a low sound piles up in it into
-        // a drone as loud as the strike, and the limiter pulls the music down under it. The hall is kept out of the
-        // lowest octaves (Hipass, about 120 Hz) for the same reason; a layer an octave down is fat by itself.
-        var hall = Index(FilmHallBus);
-        AudioServer.SetBusSend(hall, MixBus);
-        AudioServer.SetBusVolumeDb(hall, Mathf.LinearToDb(Mathf.Max(0.001f, GameAudio.SoundVolume)));
-        // What lies far below hearing is cut off first (from 16 Hz down, steeply): half of what a sound an octave down
-        // carries is there (the strike's own weight is at 20-30 Hz, so at 10-15 Hz an octave down), and it made the
-        // mix's compressor push the strike's crunch down by 5 to 7 dB for nothing. The strike's own 20-30 Hz stay.
-        AudioServer.AddBusEffect(hall, new AudioEffectHighPassFilter { CutoffHz = 16, Resonance = 0.707f, Db = AudioEffectFilter.FilterDB.Filter24Db });
-        AudioServer.AddBusEffect(hall, new AudioEffectReverb { RoomSize = 0.9f, Damping = 0.4f, Wet = 0.5f, Dry = 1, PredelayMsec = 45, PredelayFeedback = 0.2f, Spread = 1, Hipass = 0.02f });
     }
 
     // The story's buses go when the chapter ends: the game's effects send to Master again, as in every other match.
