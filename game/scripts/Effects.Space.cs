@@ -385,9 +385,10 @@ public partial class Effects
     /// <summary>
     /// Dust thrown up where something heavy strikes the ground at <paramref name="at"/>: a ring of filmed cloud (Unity Labs'
     /// Cloud02) rolling out low over the ground <paramref name="size"/> metres, and a taller burst over the strike, in the
-    /// ground's sandy colour, settling slowly.
+    /// ground's sandy colour, settling slowly. <paramref name="around"/>: the radius of what struck, when it is as large
+    /// as a hull: the dust starts round it, not inside it.
     /// </summary>
-    public void DustBurst(Vector3 at, float size, Color sand)
+    public void DustBurst(Vector3 at, float size, Color sand, float around = 0)
     {
         if (!GraphicsSettings.Effects)
             return;
@@ -395,8 +396,8 @@ public partial class Effects
         {
             EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring,
             EmissionRingAxis = Vector3.Up,
-            EmissionRingRadius = size * 0.15f,
-            EmissionRingInnerRadius = size * 0.05f,
+            EmissionRingRadius = around + size * 0.15f,
+            EmissionRingInnerRadius = around + size * 0.05f,
             EmissionRingHeight = size * 0.05f,
             Direction = new Vector3(1, 0.12f, 0),
             Spread = 180,
@@ -415,7 +416,7 @@ public partial class Effects
             AnimSpeedMax = 0.8f,
             ColorRamp = Ramp(sand with { A = 0.7f }, sand with { A = 0.6f }, sand with { A = 0 }, hold: 0.3f),
         }, explosiveness: 0.95f), size * 3);
-        Large(Burst(at, 16, 9f, Book("cloud", 8, 8, fade: size * 0.12f), new ParticleProcessMaterial
+        Large(Burst(at, 16, 9f, Book("cloud", 8, 8, fade: size * 0.12f), Ringed(new ParticleProcessMaterial
         {
             EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere,
             EmissionSphereRadius = size * 0.08f,
@@ -434,7 +435,27 @@ public partial class Effects
             AnimSpeedMin = 0.4f,
             AnimSpeedMax = 0.6f,
             ColorRamp = Ramp(sand with { A = 0.7f }, (sand * 0.85f) with { A = 0.6f }, (sand * 0.8f) with { A = 0 }, hold: 0.3f),
-        }, explosiveness: 0.8f), size * 3);
+        }, around, size * 0.1f, size * 0.03f), explosiveness: 0.8f), size * 3);
+    }
+
+    /// <summary>
+    /// <paramref name="process"/>'s particles start in a ring round what struck, <paramref name="around"/> metres from
+    /// its middle and up to <paramref name="width"/> further, and drift away from it at up to <paramref name="away"/>
+    /// metres a second, rather than out of its middle: thrown up from inside a hull as wide as a house, sand and fire
+    /// came out through its walls. Unchanged when nothing that large struck (<paramref name="around"/> 0).
+    /// </summary>
+    private static ParticleProcessMaterial Ringed(ParticleProcessMaterial process, float around, float width, float away)
+    {
+        if (around <= 0)
+            return process;
+        process.EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring;
+        process.EmissionRingAxis = Vector3.Up;
+        process.EmissionRingInnerRadius = around;
+        process.EmissionRingRadius = around + width;
+        process.EmissionRingHeight = Mathf.Max(process.EmissionRingHeight, 0.2f);
+        process.RadialVelocityMin = away * 0.4f;
+        process.RadialVelocityMax = away;
+        return process;
     }
 
     /// <summary>
@@ -486,9 +507,10 @@ public partial class Effects
     /// about <paramref name="height"/> metres with a crown of sheets flung out round it, grains and clods on their own
     /// arcs, all of it slowing, turning over and coming down again; then, for some seconds more, what was thrown highest
     /// trickles down as a rain of grains and thin falling veils. Lit by the strike's fire while it lasts, else as dark
-    /// as the hour (<see cref="PlanetLook.Night"/>).
+    /// as the hour (<see cref="PlanetLook.Night"/>). <paramref name="around"/>: the radius of what struck, when it is as
+    /// large as a hull: the sand goes up in a ring round it (<see cref="Ringed"/>), as a curtain, not out of its middle.
     /// </summary>
-    public void SandFountain(Vector3 at, float height, Color sand)
+    public void SandFountain(Vector3 at, float height, Color sand, float around = 0)
     {
         if (!GraphicsSettings.Effects)
             return;
@@ -505,7 +527,7 @@ public partial class Effects
         // The column: clouds of sand shot straight up, swelling as they climb, thinning as they fall back. They fade over
         // a depth as large as a cloud where they meet the ground (a seventh of the height; over a twenty-fifth the clouds
         // that came down again were cut off along the ground in a hard line).
-        Large(Burst(at, 130, 5.2f, Book("cloud", 8, 8, fade: height * 0.14f), new ParticleProcessMaterial
+        Large(Burst(at, 130, 5.2f, Book("cloud", 8, 8, fade: height * 0.14f), Ringed(new ParticleProcessMaterial
         {
             EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere,
             EmissionSphereRadius = height * 0.04f,
@@ -522,9 +544,9 @@ public partial class Effects
             AnimSpeedMin = 0.5f,
             AnimSpeedMax = 0.8f,
             ColorRamp = Ramp(lit with { A = 0.95f }, dust with { A = 0.9f }, shade with { A = 0 }, hold: 0.22f),
-        }, explosiveness: 0.8f), height * 3);
+        }, around + height * 0.05f, height * 0.06f, height * 0.03f), explosiveness: 0.8f), height * 3);
         // The crown: sheets flung out and up round it, lower and wider.
-        Large(Burst(at, 90, 4.2f, Book("cloud", 8, 8, fade: height * 0.14f), new ParticleProcessMaterial
+        Large(Burst(at, 90, 4.2f, Book("cloud", 8, 8, fade: height * 0.14f), Ringed(new ParticleProcessMaterial
         {
             EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring,
             EmissionRingAxis = Vector3.Up,
@@ -544,9 +566,9 @@ public partial class Effects
             AnimSpeedMin = 0.5f,
             AnimSpeedMax = 0.9f,
             ColorRamp = Ramp(lit with { A = 0.8f }, dust with { A = 0.6f }, shade with { A = 0 }, hold: 0.2f),
-        }, explosiveness: 0.92f), height * 3);
+        }, around + height * 0.05f, height * 0.08f, height * 0.06f), explosiveness: 0.92f), height * 3);
         // Grains, each on its own arc, the fastest out of the column's top; they land and lie.
-        Large(Burst(at + Vector3.Up * 0.5f, 3200, 6.4f, FxShaders.GrainQuad.Value, Bouncing(new ParticleProcessMaterial
+        Large(Burst(at + Vector3.Up * 0.5f, 3200, 6.4f, FxShaders.GrainQuad.Value, Bouncing(Ringed(new ParticleProcessMaterial
         {
             ParticleFlagAlignY = true,
             EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere,
@@ -560,9 +582,9 @@ public partial class Effects
             ScaleMax = 1.5f,
             ColorInitialRamp = shades,
             ColorRamp = Ramp(lit, dust with { A = 0.95f }, shade with { A = 0 }, hold: 0.1f),
-        }, bounce: 0.05f), explosiveness: 0.9f), height * 3);
+        }, around, height * 0.07f, height * 0.05f), bounce: 0.05f), explosiveness: 0.9f), height * 3);
         // Clods and stones thrown wide, tumbling, bouncing where they land.
-        Large(Burst(at + Vector3.Up, 60, 5.2f, FxShaders.GrainQuad.Value, Bouncing(new ParticleProcessMaterial
+        Large(Burst(at + Vector3.Up, 60, 5.2f, FxShaders.GrainQuad.Value, Bouncing(Ringed(new ParticleProcessMaterial
         {
             ParticleFlagAlignY = true,
             Direction = Vector3.Up,
@@ -575,7 +597,7 @@ public partial class Effects
             Color = (shade * 0.55f) with { A = 1 },
             // They sink away over the last third of their time rather than being gone at once where they lie.
             ColorRamp = Ramp(Colors.White, Colors.White, Colors.White with { A = 0 }, hold: 0.66f),
-        }, bounce: 0.25f), explosiveness: 0.95f), height * 3);
+        }, around, height * 0.05f, height * 0.06f), bounce: 0.25f), explosiveness: 0.95f), height * 3);
 
         // What comes down after: grains out of the air over the strike, gone where they meet the ground, and thin veils
         // of the finest dust sinking through them.

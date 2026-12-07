@@ -385,7 +385,12 @@ gather way again); then it strikes before a low camera 40 m off, which stays for
 above. Close by it falls at 270 m/s. Under the ride the roar of re-entry is heard (`amb_reentry`, as beside the
 mothership in the prologue's film), not the wind of a pod let go. Bob, who lies broken as the act begins, is knocked
 down without his bark (`KnockDownForStory(quiet: true)`): it spoke into the film. The cameras of the strike stand where none of the wreckage round the
-pad lies before them (the ring of crates and hull panels 35 to 55 m off the pod is open to the north-west). A prop that lands (`land=`) throws the ground up (`Effects.SandFountain`): a column of sand about
+pad lies before them (the ring of crates and hull panels 35 to 55 m off the pod is open to the north-west). A prop that lands (`land=`) throws the ground up (`Effects.SandFountain`), and when it is as large as a
+hull (3 m or more from its middle to its wall, measured from its model) it does so in a ring round itself, not out of
+its middle, where sand, dust and sparks came out through its walls: the fountain and the dust (`DustBurst`) take the
+hull's radius (`around`, `Effects.Ringed`: the particles start in a ring outside it and drift away from it), and in
+place of `Explosion` it sets off `RimBlast`, the blast's light, shock ring and sparks along the wall, without its
+balls of fire. The fountain is a column of sand about
 `land` times 14 m high with a crown round it (its clouds fade over a seventh of that height where they meet the
 ground, so those that come down again are not cut off along it; the clods fade out where they lie), grains (`FxShaders.Grain`, streaks along their flight) and clods on their
 own arcs under a gravity of 14 m/s², all of it turning over and coming down, then for some seconds a rain of grains and

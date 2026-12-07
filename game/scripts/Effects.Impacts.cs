@@ -140,6 +140,31 @@ public partial class Effects
     }
 
     /// <summary>
+    /// The blast where something as large as a hull (<paramref name="around"/> metres from its middle to its wall) drives
+    /// into the ground at <paramref name="at"/>: <see cref="Explosion"/>'s light, shock ring and shimmer, and its sparks
+    /// thrown up and outwards from points along its wall. Set off in its middle the blast came out through its walls;
+    /// its balls of fire are left out (along a wall they stood in a row like firecrackers, and a hull driving into sand
+    /// sets nothing alight).
+    /// </summary>
+    public void RimBlast(Vector3 at, float size, float around)
+    {
+        var scale = Mathf.Clamp(size / 3, 1f, 4f);
+        Light(at + Vector3.Up * 2 * scale, new Color(1, 0.6f, 0.25f), 7, around + 20 * scale, 0.7f);
+        ShockRing(at + Vector3.Up * 0.4f, around + 7 * scale, new Color(1, 0.65f, 0.3f), 0.35f);
+        var points = Mathf.Max(5, Mathf.RoundToInt(Mathf.Tau * around / (5 * scale)));
+        for (var i = 0; i < points; i++)
+        {
+            // Unevenly spaced and unevenly far out, the same on every run.
+            var angle = Mathf.Tau * (i + 0.35f * Mathf.Sin(i * 2.4f)) / points;
+            var out_ = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
+            var rim = at + out_ * (around + scale * (1.2f + 0.8f * Mathf.Sin(i * 1.7f))) + Vector3.Up * scale * 0.8f;
+            Sparks(rim, new Color(1, 0.55f, 0.2f), (int)(12 * scale), (out_ + Vector3.Up * 1.3f).Normalized(), spread: 50, speed: 12 * Mathf.Sqrt(scale),
+                lifetime: 1.4f, size: 0.7f);
+        }
+        Shimmer(at + Vector3.Up * scale, around + 8 * scale, 1.4f, 1);
+    }
+
+    /// <summary>
     /// The blast's fire around <paramref name="centre"/>, about <paramref name="scale"/> times 6 m across: as the mothership's
     /// blasts in the cutscene, filmed fireballs rolling into their own smoke (Unity Labs' Explosion02HD), a few
     /// overlapping, and smaller ones bursting round them (Explosion01), each from white-hot to dark smoke over its life,

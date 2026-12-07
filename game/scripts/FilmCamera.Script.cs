@@ -1145,13 +1145,23 @@ public abstract partial class FilmCamera
             _landed = time;
             if (GraphicsSettings.Effects && _effects is not null)
             {
-                _effects.Explosion(at, _land);
+                // A hull as wide as a house throws nothing up out of its middle (user 2026-12-07: the sand started inside
+                // the pod and came out through its walls): fire, sand and dust go up in a ring round it.
+                var (box, _) = Bounds();
+                var around = Mathf.Max(box.Size.X, box.Size.Z) * 0.5f * Node.Scale.X;
+                if (around < 3)
+                    around = 0;
+                GD.Print($"cutscene: a prop lands, {around:0.0} m from its middle to its wall");
+                if (around > 0)
+                    _effects.RimBlast(at, _land, around);
+                else
+                    _effects.Explosion(at, _land);
                 _effects.KickUp(at, new Vector2(_land * 3, _land * 3));
                 // The ground's sand: shot up over the strike and coming down again, and a cloud of it rolling out low
                 // all round, as dark as the night is.
                 var sand = new Color(0.62f, 0.47f, 0.32f);
-                _effects.SandFountain(at, _land * 14, sand);
-                _effects.DustBurst(at, _land * 12, (sand * Mathf.Lerp(1, 0.45f, PlanetLook.Night)) with { A = 1 });
+                _effects.SandFountain(at, _land * 14, sand, around);
+                _effects.DustBurst(at, _land * 12, (sand * Mathf.Lerp(1, 0.45f, PlanetLook.Night)) with { A = 1 }, around);
             }
             _effects?.Scorch(at, _land * 2);
             // What the heat left: embers drifting about the glowing bow, for as long as the film shows it.
