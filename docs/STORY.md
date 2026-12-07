@@ -282,7 +282,7 @@ ihn. Sein Geräusch ist eine eigene Mischung (viel Hall, darunter dasselbe Gerä
 schießt nach oben, Brocken und Körner fliegen auf eigenen Bögen, die Staubwalze rollt über die Kamera, und was hochging,
 rieselt sekundenlang wieder herunter. Nur der Bug des Pods glüht, im Fall weißgelb, danach dunkelrot nachglühend, und
 Glutfunken treiben in der heißen Luft um ihn. Die letzte Einstellung sieht von oben auf den Pod in seinem Sandwall.
-Stille, ein Ticken abkühlenden Metalls, Schwarz, und aus dem Schwarz wacht die Truppe im Pod auf. Die Konsole und der
+Ein Ticken abkühlenden Metalls, Schwarz, und aus dem Schwarz wacht die Truppe im Pod auf. Die Musik des Films (Deep Sands, Deep Drums, ihr großer Trommelschlag liegt auf dem Einschlag) wird nicht ausgeblendet: Sie läuft ins Spiel weiter bis zu ihrem Ende, erst danach kommt die Musik der Nacht. Die Konsole und der
 Boden des Pods sind im Film nicht zu sehen. Um den Pod des Spiels liegt danach derselbe Wall, weiter und flacher, vor
 der Tür offen (ein kleiner Krater; der Boden selbst ist nicht ausgehoben). Mitternacht mit Mondlicht steht still (`GameWorld.HeldHour`), dazu Sandsturm. Bob liegt
 zerbrochen im Pod, der Locator setzt ihn zusammen. Der Pod ist der Spiel-Pod aus der Bucht des Prologs, nicht die

@@ -390,17 +390,22 @@ white through orange to red and going out, half of them within half a second and
 dense at the head, widens and thins within the hundred metres a long lens shows, and ends in single sparks. They are
 kept in the script's own list and drawn as one MultiMesh; far off a mote is drawn two pixels across and as much
 dimmer, so the trail does not flicker out when seen from kilometres away. Before the strike the roar of re-entry is heard (`amb_reentry`, as beside the
-mothership in the prologue's film), not the wind of a pod let go. The film has its own music, Glass Ruin
-(`story/music/glass_ruin_v1`), placed so that its first bass drum, 16.26 s into it, falls on the strike: a `music` cue's
+mothership in the prologue's film), not the wind of a pod let go. The film has its own music, Deep Sands, Deep Drums
+(`story/music/deep_sands_deep_drums`; Glass Ruin before it), placed so that its great drum, which comes in 12.48 s into it, falls on the strike: a `music` cue's
 `beat=` and `on=` name a second of the track and the second of the part it is to be heard at, the track starts as far
 into itself as the part is short of that, and until the beat has come `FilmCamera.KeepBeat` holds it to the picture
 (more than 25 ms apart it plays faster or slower, by 2 to 6 % as the time to the beat asks, and where that cannot
 bring it right, or half a second apart, it is set right at once; a frame that takes long stops the picture's clock
-and not the music's). In a recording the drum is 4 ms off the strike's own sound and in
-the flash's frame, in play 7 to 13 ms. From the strike the music goes slowly (`music off fade=12`: what is heard falls
-with the square of the time left; a `silence` after it would let it go on, taken off its bus and played straight out
-at the level it had); `back=1` brings the night's own music back when the film ends, as a cutscene's music otherwise
-silences the story's for the rest of the chapter. Nothing of the match is heard under the film (its script's
+and not the music's). In a recording the track is where it is planned to the sample, in
+the flash's frame, in play 7 to 16 ms off. The music is not faded out: a `music` cue's `after=` (dB) lets the track
+play on when the cutscene is over, into the play and to its end, eased to that level over five seconds, and with
+`back=1` the story's own music, which a cutscene's music silences, comes back when the track is over (without
+`after=`, when the cutscene ends). The landing's plays on as loud as in the film (4 dB, the file being 6 dB louder
+than the night's music): at the night's level it sank under the storm as the film ended. The next cutscene's music
+takes its place (`FilmCamera._playingOn`). While it plays, four and a half minutes, the night's and a fight's own
+music stay silent. `music off fade=` still lets a track go slowly (what is heard falls with the square of the time
+left; a `silence` after it would let it go on, taken off its bus and played straight out at the level it had).
+Nothing of the match is heard under the film (its script's
 `world -80`): a script that takes the world out, at -60 dB or lower, has its own sounds played beside the world's bus
 (`StoryAudio.FilmBus`, `FilmCamera.OwnSounds`), so the storm's wind, the trio's engines and Bob's fire in the pod on
 its pad are silent while the film shows that pod falling, and come back over 2.5 s after it. The film plays no bed of

@@ -463,6 +463,8 @@ public abstract partial class FilmCamera
                 // back=1: the story's own music comes back when the cutscene ends (a cutscene's music silences it for
                 // the rest of the chapter, which is right for a chapter's last cutscene and wrong for its first).
                 _musicBack = cue.Number("back", 0) > 0;
+                // after=: the track plays on when the cutscene is over, into the play, at that level (dB), to its end.
+                _musicAfter = cue.Text("after") is null ? null : cue.Number("after", 0);
                 break;
             case "dusk" when !_inSpace && PlanetLookNode() is { } planet:
                 _duskWas ??= planet.ForcedNight;
@@ -543,6 +545,10 @@ public abstract partial class FilmCamera
             return;
         }
         StoryAudio.MusicOut(Mathf.Max(fade, 0.3f));
+        // A track an earlier cutscene left playing on makes way too.
+        if (_playingOn is not null && IsInstanceValid(_playingOn))
+            Hush(_playingOn, Mathf.Max(fade, 0.3f));
+        _playingOn = null;
         string bus = AudioServer.GetBusIndex(StoryAudio.MusicBus) >= 0 ? StoryAudio.MusicBus : "Master";
         var music = new AudioStreamPlayer { Stream = stream, Bus = bus, VolumeDb = -80, Name = "CutsceneMusic" };
         parent.AddChild(music);
@@ -561,10 +567,15 @@ public abstract partial class FilmCamera
     /// </summary>
     protected bool OwnSounds { get; set; }
 
+    private const float PlayOnEase = 5;
     private AudioStreamPlayer? _music;
     private Tween? _musicTween;
     private float _musicSince, _musicTrim, _beat, _beatOn = float.NaN;
     private bool _musicLeaving, _musicBack;
+    private float? _musicAfter;
+    // The track a cutscene left playing on into the play (a music cue's after=), until it is over or the next
+    // cutscene's music comes.
+    private static AudioStreamPlayer? _playingOn;
 
     // `music off`: the cutscene's music goes slowly, over so many seconds, and a silence after this leaves it to go at
     // its own pace. What is heard falls with the square of the time left: a straight line in decibels is as good as
@@ -847,12 +858,29 @@ public abstract partial class FilmCamera
         _hushed.Clear();
         _silenced = false;
         _musicTween?.Kill();
-        if (_music is not null && IsInstanceValid(_music))
-            Hush(_music, 2f);
-        (_music, _musicTween, _beatOn, _musicLeaving) = (null, null, float.NaN, false);
-        if (_musicBack)
-            StoryAudio.Cue(null);
-        _musicBack = false;
+        if (_music is not null && IsInstanceValid(_music) && _music.Playing && _musicAfter is { } after && !_musicLeaving)
+        {
+            // It plays on into the play (after=), easing to the level it has there, evenly in what is heard; the story's
+            // own music, which it keeps silent, comes back when it is over (back=1).
+            var on = _music;
+            on.PitchScale = 1;
+            _sounds.Remove(on);
+            var (from, to) = (Mathf.DbToLinear(on.VolumeDb), Mathf.DbToLinear(after));
+            on.CreateTween().TweenMethod(Callable.From<float>(share =>
+                on.VolumeDb = Mathf.LinearToDb(Mathf.Max(Mathf.Lerp(from, to, share), 1e-4f))), 0f, 1f, PlayOnEase);
+            if (_musicBack)
+                on.Finished += () => StoryAudio.Cue(null);
+            _playingOn = on;
+            GD.Print($"cutscene: the music plays on at {after:0.#} dB, {on.Stream.GetLength() - on.GetPlaybackPosition():0} s of it left");
+        }
+        else
+        {
+            if (_music is not null && IsInstanceValid(_music))
+                Hush(_music, 2f);
+            if (_musicBack)
+                StoryAudio.Cue(null);
+        }
+        (_music, _musicTween, _beatOn, _musicLeaving, _musicBack, _musicAfter) = (null, null, float.NaN, false, false, null);
         foreach (var sound in _sounds.Where(s => IsInstanceValid(s) && s is AudioStreamPlayer { Stream: AudioStreamOggVorbis { Loop: true } }
             or AudioStreamPlayer3D { Stream: AudioStreamOggVorbis { Loop: true } }))
             Hush(sound, 0.8f);
