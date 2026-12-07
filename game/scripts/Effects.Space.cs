@@ -467,16 +467,15 @@ public partial class Effects
     {
         var embers = new GpuParticles3D
         {
-            Amount = 420,
+            Amount = 800,
             Lifetime = 4.6f,
             LocalCoords = false,
             Randomness = 0.6f,
-            DrawPass1 = FxShaders.SparkQuad.Value,
+            DrawPass1 = FxShaders.SparkDot.Value,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             Name = "HeatEmbers",
             ProcessMaterial = new ParticleProcessMaterial
             {
-                ParticleFlagAlignY = true,
                 EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring,
                 EmissionRingAxis = Vector3.Up,
                 EmissionRingRadius = radius * 1.05f,
@@ -493,8 +492,8 @@ public partial class Effects
                 TurbulenceNoiseScale = 2.2f,
                 TurbulenceInfluenceMin = 0.25f,
                 TurbulenceInfluenceMax = 0.6f,
-                ScaleMin = 0.4f,
-                ScaleMax = 1.25f,
+                ScaleMin = 0.05f,
+                ScaleMax = 0.14f,
                 ColorRamp = Ramp(new Color(4.2f, 2.6f, 1.0f, 1), new Color(2.2f, 0.7f, 0.15f, 0.9f), new Color(0.7f, 0.12f, 0.03f, 0), hold: 0.25f),
             },
         };
@@ -567,10 +566,17 @@ public partial class Effects
             AnimSpeedMax = 0.9f,
             ColorRamp = Ramp(lit with { A = 0.8f }, dust with { A = 0.6f }, shade with { A = 0 }, hold: 0.2f),
         }, around + height * 0.05f, height * 0.08f, height * 0.06f), explosiveness: 0.92f), height * 3);
-        // Grains, each on its own arc, the fastest out of the column's top; they land and lie.
-        Large(Burst(at + Vector3.Up * 0.5f, 3200, 6.4f, FxShaders.GrainQuad.Value, Bouncing(Ringed(new ParticleProcessMaterial
+        // Grains, each on its own arc, the fastest out of the column's top, gone where they land (lying there as dots
+        // they made a carpet of lights). Dots, small and many, the air tugging at them a little (they were streaks, which
+        // read as scratches).
+        Large(Burst(at + Vector3.Up * 0.5f, 7000, 6.4f, FxShaders.GrainDot.Value, Ringed(new ParticleProcessMaterial
         {
-            ParticleFlagAlignY = true,
+            CollisionMode = ParticleProcessMaterial.CollisionModeEnum.HideOnContact,
+            TurbulenceEnabled = true,
+            TurbulenceNoiseStrength = 1.6f,
+            TurbulenceNoiseScale = 3,
+            TurbulenceInfluenceMin = 0.04f,
+            TurbulenceInfluenceMax = 0.16f,
             EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere,
             EmissionSphereRadius = height * 0.05f,
             Direction = Vector3.Up,
@@ -578,11 +584,11 @@ public partial class Effects
             InitialVelocityMin = speed * 0.25f,
             InitialVelocityMax = speed * 1.2f,
             Gravity = gravity,
-            ScaleMin = 0.35f,
-            ScaleMax = 1.5f,
+            ScaleMin = 0.06f,
+            ScaleMax = 0.19f,
             ColorInitialRamp = shades,
             ColorRamp = Ramp(lit, dust with { A = 0.95f }, shade with { A = 0 }, hold: 0.1f),
-        }, around, height * 0.07f, height * 0.05f), bounce: 0.05f), explosiveness: 0.9f), height * 3);
+        }, around, height * 0.07f, height * 0.05f), explosiveness: 0.9f), height * 3);
         // Clods and stones thrown wide, tumbling, bouncing where they land.
         Large(Burst(at + Vector3.Up, 60, 5.2f, FxShaders.GrainQuad.Value, Bouncing(Ringed(new ParticleProcessMaterial
         {
@@ -604,7 +610,11 @@ public partial class Effects
         var over = at + Vector3.Up * height * 0.6f;
         var rain = new ParticleProcessMaterial
         {
-            ParticleFlagAlignY = true,
+            TurbulenceEnabled = true,
+            TurbulenceNoiseStrength = 1.2f,
+            TurbulenceNoiseScale = 3,
+            TurbulenceInfluenceMin = 0.03f,
+            TurbulenceInfluenceMax = 0.12f,
             EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Box,
             EmissionBoxExtents = new Vector3(height * 0.6f, height * 0.25f, height * 0.6f),
             Direction = Vector3.Down,
@@ -614,8 +624,8 @@ public partial class Effects
             Gravity = gravity * 0.6f,
             DampingMin = 0.4f,
             DampingMax = 1.2f,
-            ScaleMin = 0.3f,
-            ScaleMax = 1.1f,
+            ScaleMin = 0.05f,
+            ScaleMax = 0.16f,
             ColorInitialRamp = shades,
             ColorRamp = Ramp(dust with { A = 0 }, dust with { A = 0.9f }, dust with { A = 0.8f }, hold: 0.12f),
             CollisionMode = ParticleProcessMaterial.CollisionModeEnum.HideOnContact,
@@ -642,7 +652,7 @@ public partial class Effects
         {
             if (!IsInstanceValid(this))
                 return;
-            Large(Burst(over, 2600, 3.4f, FxShaders.GrainQuad.Value, rain, explosiveness: 0), height * 3);
+            Large(Burst(over, 4200, 3.4f, FxShaders.GrainDot.Value, rain, explosiveness: 0), height * 3);
             Large(Burst(over, 30, 5.5f, Book("cloud", 8, 8, fade: height * 0.14f), veils, explosiveness: 0.3f), height * 3);
         };
     }

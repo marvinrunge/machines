@@ -392,7 +392,7 @@ hull's radius (`around`, `Effects.Ringed`: the particles start in a ring outside
 place of `Explosion` it sets off `RimBlast`, the blast's light, shock ring and sparks along the wall, without its
 balls of fire. The fountain is a column of sand about
 `land` times 14 m high with a crown round it (its clouds fade over a seventh of that height where they meet the
-ground, so those that come down again are not cut off along it; the clods fade out where they lie), grains (`FxShaders.Grain`, streaks along their flight) and clods on their
+ground, so those that come down again are not cut off along it; the clods fade out where they lie), grains (`FxShaders.GrainDot`: small round dots, thousands of them, the air tugging at them, gone where they land; as streaks they read as scratches, and so did the sparks and embers, now `SparkDot`) and clods on their
 own arcs under a gravity of 14 m/s², all of it turning over and coming down, then for some seconds a rain of grains and
 thin veils out of the air over the strike; lit by the strike's fire at first, else as dark as `PlanetLook.Night`
 makes it. The low ring of dust (`DustBurst`) rolls out under it. The pod's way has two legs, changed on a cut (a second
@@ -401,10 +401,15 @@ makes it. The low ring of dust (`DustBurst`) rolls out under it. The pod's way h
 (`FilmCamera.GroundLean`, the same lean act 1's pod gets) and lets it fall along that axis from as far off as the
 cue's start is, so its trail stands straight behind it on both legs and the pod the film leaves stands as the pod the
 trio wakes in. It drives 8.5 m into the ground (`sink=`, up to where the capsule is widest) and throws up a wall of
-sand: the cue `event crater` at the strike tells the game (`Game.StoryAct1.Crater.cs`), which shows a ring of loose,
-burnt sand heaped against the capsule's hull (a mesh over the planet's heights, its depth drawn first so the glowing
-hull does not shine through it) and keeps a wider one round act 1's pod from then on, open before its door, with a
-burn on the ground inside it; the ground itself is not dug (it is the sim's). While a film plays the pod's console is
+sand: the cue `event crater` at the strike tells the game (`Game.StoryAct1.Crater.cs`), which shows a rim of loose,
+burnt sand round the capsule, its crest a metre and a half off the hull and about 4.6 m high, and keeps a wider,
+lower one round act 1's pod from then on, open before its door, with a burn on the ground inside it; the ground itself
+is not dug (it is the sim's). The rim is a mesh over the planet's heights, uneven all round in its height, its crest
+and the reach of its tongues, floating a third of a metre over the ground (lying on it, it met the ground's triangles
+in a chequer of patches, and dipping under it, it ended in a hard line). It is drawn solid, so the glowing hull does
+not shine through it, and towards its feet the shader leaves more and more of it out in tongues and specks, as thrown
+sand thins out; its pattern and bumps come from a simplex noise texture (a hash per square metre showed as a
+chequerboard). While a film plays the pod's console is
 hidden with the pod. `heat=` makes a prop's bow glow and nothing
 else of it (`HeatShader`, a material overlay over the lower third of the hull): white-hot in flight, cooling within
 seconds of the landing to a dull red that stays, with a light on the ground about it (above what `sink=` buries, and

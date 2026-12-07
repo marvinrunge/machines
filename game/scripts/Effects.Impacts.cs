@@ -158,8 +158,23 @@ public partial class Effects
             var angle = Mathf.Tau * (i + 0.35f * Mathf.Sin(i * 2.4f)) / points;
             var out_ = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
             var rim = at + out_ * (around + scale * (1.2f + 0.8f * Mathf.Sin(i * 1.7f))) + Vector3.Up * scale * 0.8f;
-            Sparks(rim, new Color(1, 0.55f, 0.2f), (int)(12 * scale), (out_ + Vector3.Up * 1.3f).Normalized(), spread: 50, speed: 12 * Mathf.Sqrt(scale),
-                lifetime: 1.4f, size: 0.7f);
+            // Sparks as points, small and many, whirling in the hot air (as streaks they read as scratches).
+            Burst(rim, (int)(70 * scale), 2.2f, FxShaders.SparkDot.Value, Bouncing(new ParticleProcessMaterial
+            {
+                Direction = (out_ + Vector3.Up * 1.3f).Normalized(),
+                Spread = 50,
+                InitialVelocityMin = 4 * Mathf.Sqrt(scale),
+                InitialVelocityMax = 15 * Mathf.Sqrt(scale),
+                Gravity = new Vector3(0, -7, 0),
+                TurbulenceEnabled = true,
+                TurbulenceNoiseStrength = 2.4f,
+                TurbulenceNoiseScale = 2.5f,
+                TurbulenceInfluenceMin = 0.15f,
+                TurbulenceInfluenceMax = 0.45f,
+                ScaleMin = 0.05f,
+                ScaleMax = 0.15f,
+                ColorRamp = Ramp(new Color(4.5f, 3f, 1.4f, 1), new Color(3f, 1.2f, 0.3f, 1), new Color(1f, 0.2f, 0.04f, 0), hold: 0.3f),
+            }, bounce: 0.3f));
         }
         Shimmer(at + Vector3.Up * scale, around + 8 * scale, 1.4f, 1);
     }

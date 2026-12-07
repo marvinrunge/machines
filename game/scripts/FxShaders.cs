@@ -460,6 +460,44 @@ public static class FxShaders
         },
     });
 
+    /// <summary>
+    /// A point: a small round dot turned to the camera, as wide as the particle's scale, in the particle's colour, with a
+    /// crisp rim, gone within a few metres of the camera (where the film's lens blurred it to a pale disc). <c>GrainDot</c> is matter (a grain of sand, blended over what is behind it), <c>SparkDot</c> light (a
+    /// spark, an ember, added to it). The streaks of <see cref="Grain"/> and <see cref="Spark"/> read as scratches on the
+    /// picture where thousands flew at once; dots that whirl a little read as sparks and sand (user 2026-12-07).
+    /// </summary>
+    private static ShaderMaterial Dot(bool light) => new()
+    {
+        Shader = new Shader
+        {
+            Code = $$"""
+                shader_type spatial;
+                render_mode unshaded, {{(light ? "blend_add" : "blend_mix")}}, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+                varying float near;
+
+                void vertex() {
+                    float size = max(length(MODEL_MATRIX[1].xyz), 0.0001);
+                    vec3 origin = MODEL_MATRIX[3].xyz;
+                    near = smoothstep(4.0, 10.0, distance(origin, CAMERA_POSITION_WORLD));
+                    vec3 world = origin + (INV_VIEW_MATRIX[0].xyz * VERTEX.x + INV_VIEW_MATRIX[1].xyz * VERTEX.y) * size;
+                    POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(world, 1.0);
+                }
+
+                void fragment() {
+                    float d = length(UV * 2.0 - 1.0);
+                    float disc = smoothstep(1.0, 0.6, d) * near;
+                    {{(light ? "ALBEDO = COLOR.rgb * disc * COLOR.a;" : "ALBEDO = COLOR.rgb; ALPHA = COLOR.a * disc;")}}
+                }
+                """,
+        },
+    };
+
+    /// <summary>The quad that draws grains as dots (<see cref="Dot"/>).</summary>
+    public static readonly Lazy<QuadMesh> GrainDot = new(() => new QuadMesh { Size = Vector2.One, Material = Dot(light: false) });
+
+    /// <summary>The quad that draws sparks and embers as dots (<see cref="Dot"/>).</summary>
+    public static readonly Lazy<QuadMesh> SparkDot = new(() => new QuadMesh { Size = Vector2.One, Material = Dot(light: true) });
+
     /// <summary>The quad that draws <see cref="Grain"/> particles.</summary>
     public static readonly Lazy<QuadMesh> GrainQuad = new(() => new QuadMesh { Size = Vector2.One, Material = Grain.Value });
 
