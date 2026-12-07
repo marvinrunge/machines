@@ -149,7 +149,15 @@ public abstract partial class FilmCamera
                 {
                     effects.Explosion(at, land);
                     effects.KickUp(at, new Vector2(land * 3, land * 3));
-                    effects.DustBurst(at, land * 18, new Color(0.62f, 0.47f, 0.32f));
+                    effects.SandFountain(at, land * 14, new Color(0.62f, 0.47f, 0.32f));
+                    if (cue.Number("heat", 0) > 0)
+                    {
+                        var embers = Effects.HeatEmbers(10);
+                        effects.AddChild(embers);
+                        embers.Position = at;
+                        embers.Emitting = true;
+                    }
+                    effects.DustBurst(at, land * 12, new Color(0.62f, 0.47f, 0.32f));
                     effects.Scorch(at, land * 2);
                 }
             }

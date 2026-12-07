@@ -284,11 +284,34 @@ public class CutsceneScriptTests
         var script = Script("landung");
         Assert.Null(script.Part(onDeck: true));
         var outside = Assert.IsType<CutscenePart>(script.Part(onDeck: false));
-        Assert.All(outside.Takes, t => Assert.Equal("fixed", t.Kind));
-        // The drop pod comes down where act 1's pod stands, from high up out of the wreck's way, and lands hard.
-        var pod = Assert.Single(outside.Cues, c => c.Kind == "prop");
+        // Seen from the ground, and for a moment riding beside the pod.
+        Assert.All(outside.Takes, t => Assert.True(t.Kind == "fixed" || (t.Kind == "chase" && t.Subject == "pod"), $"take {t.Name}"));
+        // The drop pod comes down where act 1's pod stands, from high up out of the wreck's way, and lands hard. Its way
+        // has two legs (far off, then close by), changed on a cut.
+        var legs = outside.Cues.Where(c => c.Kind == "prop").ToList();
+        Assert.Equal(2, legs.Count);
+        Assert.All(legs, leg => Assert.Equal("pod", leg.Args[0]));
+        var pod = legs[^1];
+        var cutAt = 0f;
+        Assert.Contains(outside.Takes, t => MathF.Abs((cutAt += t.Seconds) - pod.At) < 0.01f);
+        // It is seen falling from the first second on, for a good while (it was a far streak for four seconds after four
+        // of waiting), and the camera stays on the strike long enough for the sand to go up and come down again.
+        Assert.True(legs[0].At < 1, "the pod is in the sky from the start");
+        var strike = pod.At + pod.Number(4);
+        Assert.True(strike - legs[0].At >= 8, "the pod falls for eight seconds or more");
+        // It comes down as act 1's pod will stand (upright, leaning as its pad does, hardly sunk), so the pod the film
+        // leaves is the one the trio wakes in; and its bow goes on glowing.
+        Assert.True(pod.Number("stand", 0) > 0, "the pod does not stand as act 1's pod does");
+        Assert.Equal(0, pod.Number("lean", 0));
+        Assert.True(pod.Number("sink", 0) <= 3, "the pod is buried, and act 1's pod is not");
+        Assert.True(pod.Number("heat", 0) > 0, "the pod's bow does not glow");
+        var seconds = 0f;
+        var watching = outside.Takes.First(t => (seconds += t.Seconds) > strike);
+        Assert.Equal("fixed", watching.Kind);
+        Assert.True(seconds - strike >= 4.5f, "the take of the strike is cut before the sand has come down");
+        Assert.Contains(outside.Cues, c => c.Kind == "sound" && c.Args[0] == "pod_impact" && MathF.Abs(c.At - strike) < 0.1f);
         Assert.Equal("pod_drop", pod.Args[1]);
-        var (from, to) = (CutscenePoint.Parse(pod.Args[2])[0], CutscenePoint.Parse(pod.Args[3])[0]);
+        var (from, to) = (CutscenePoint.Parse(legs[0].Args[2])[0], CutscenePoint.Parse(pod.Args[3])[0]);
         Assert.Equal(Machines.Sim.Story.Act1.Pod.X, to.X, 0.5f);
         Assert.Equal(Machines.Sim.Story.Act1.Pod.Y, to.Y, 0.5f);
         Assert.True(from.Up > 500, "the pod comes from high up");

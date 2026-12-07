@@ -749,12 +749,36 @@ public abstract partial class FilmCamera
     /// <summary>A model in a livery of its own outside a film: every mesh's colours multiplied by a tint (the Löscher in his clamp).</summary>
     internal static void PaintModel(Node node, Color tint) => SceneProp.Paint(node, tint);
 
+    /// <summary>
+    /// How something standing on the ground at a place leans with it (the planet's heights 10 m either side): act 1's pod
+    /// on its pad, and the film's pod that comes down there (a prop's <c>stand=1</c>). Level where there is no planet.
+    /// </summary>
+    internal static Basis GroundLean(Vector3 at)
+    {
+        if (HeightField.Current is not { } ground)
+            return Basis.Identity;
+        var (slopeX, slopeZ) = ((ground.At(at.X + 10, at.Z) - ground.At(at.X - 10, at.Z)) / 20, (ground.At(at.X, at.Z + 10) - ground.At(at.X, at.Z - 10)) / 20);
+        return new Basis(new Quaternion(Vector3.Up, new Vector3(-slopeX, 1, -slopeZ).Normalized()));
+    }
+
     /// <summary>A model of the scene moving from one point to another: a ship burning through the air, a pod falling.</summary>
     private sealed class SceneProp
     {
         public Node3D Node { get; }
         private readonly Vector3 _from, _to;
         private readonly float _start, _seconds, _until, _yaw, _land, _lean, _sink;
+
+        // stand=1: it stands as the ground lies under its goal, all the way down (it falls as it will lie).
+        private readonly Basis? _stand;
+
+        // heat=: its bow (its base, which meets the air) glows, white-hot in flight and cooling to a dull red once it has
+        // landed, the rest of the hull dark; the overlay that draws it, the base's middle in the model's frame, the light
+        // it throws on the ground and the embers that drift about it after the landing.
+        private readonly float _heat;
+        private readonly ShaderMaterial? _heatSkin;
+        private readonly Vector3 _bow;
+        private OmniLight3D? _heatLight;
+        private GpuParticles3D? _heatEmbers;
         private readonly string _ease;
         private readonly string? _nose;
         private readonly Effects? _effects;
@@ -768,6 +792,8 @@ public abstract partial class FilmCamera
         private readonly float? _turn;
         private readonly bool _walk;
         private float _movedAt = float.NaN;
+
+        private readonly float _heatRadius;
 
         // The glowing shells and their light, which cool once it has landed.
         private readonly List<MeshInstance3D> _shells = [];
@@ -794,6 +820,7 @@ public abstract partial class FilmCamera
             _land = cue.Number("land", 0);
             _lean = Mathf.DegToRad(cue.Number("lean", 0));
             _sink = cue.Number("sink", 0);
+            _stand = cue.Number("stand", 0) > 0 ? GroundLean(to) : null;
             _ease = cue.Text("ease") ?? "linear";
             _nose = cue.Text("nose");
             _effects = effects;
@@ -810,6 +837,25 @@ public abstract partial class FilmCamera
             {
                 _glow = glow;
                 _light = Glow(node, glow, _nose == "+x" ? 1 : -1, _shells);
+            }
+            if (cue.Number("heat", 0) is > 0 and var heat)
+            {
+                _heat = heat;
+                var (box, _) = Bounds();
+                _bow = new Vector3(box.GetCenter().X, box.Position.Y, box.GetCenter().Z);
+                _heatSkin = new ShaderMaterial { Shader = HeatShader.Value };
+                // The glow reaches up over the lower third of the hull.
+                _heatSkin.SetShaderParameter("reach", box.Size.Y * 0.34f);
+                foreach (var mesh in node.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
+                    if (mesh.Mesh is not null && mesh.MaterialOverride is null)
+                        mesh.MaterialOverlay = _heatSkin;
+                _heatLight = new OmniLight3D
+                {
+                    LightColor = new Color(1, 0.42f, 0.14f), LightEnergy = 0, OmniRange = Mathf.Max(box.Size.X, box.Size.Z) * 1.6f, OmniAttenuation = 1.4f,
+                    ShadowEnabled = false, Position = _bow + Vector3.Up * box.Size.Y * 0.08f, Name = "HeatLight",
+                };
+                node.AddChild(_heatLight);
+                _heatRadius = Mathf.Max(box.Size.X, box.Size.Z) * 0.5f;
             }
             if (cue.Number("trail", 0) is > 0 and var width)
             {
@@ -922,10 +968,12 @@ public abstract partial class FilmCamera
             else
             {
                 var basis = new Basis(Vector3.Up, _turn is { } turn ? Mathf.LerpAngle(_yaw, turn, e) : _yaw);
+                if (_stand is { } stand)
+                    basis = stand * basis;
                 // lean=: upright, but its base tipped that many degrees into the way it falls (at most as far as the way
                 // itself), and it strikes the ground so, slanting along its path.
                 var axis = Vector3.Down.Cross(way);
-                if (_lean > 0 && axis.LengthSquared() > 1e-6f)
+                if (_stand is null && _lean > 0 && axis.LengthSquared() > 1e-6f)
                 {
                     var angle = Mathf.Min(_lean, Vector3.Down.AngleTo(way));
                     basis = new Basis(axis.Normalized(), angle) * basis;
@@ -954,6 +1002,18 @@ public abstract partial class FilmCamera
                 _movedAt = time;
             }
             Node.GlobalPosition = at;
+            if (_heatSkin is not null)
+            {
+                // White-hot while it falls; landed, it cools quickly at first and then keeps a dull glow at the bow.
+                var hot = _heat * (_landed is { } since ? Mathf.Max(0.3f, Mathf.Exp(-(time - since) / 3f)) : 1);
+                _heatSkin.SetShaderParameter("bow", Node.GlobalTransform * _bow);
+                _heatSkin.SetShaderParameter("axis", Node.GlobalBasis.Y.Normalized());
+                _heatSkin.SetShaderParameter("heat", hot);
+                if (_heatLight is not null)
+                    _heatLight.LightEnergy = hot * 5 * (0.9f + 0.1f * Mathf.Sin(time * 13));
+                if (_heatEmbers is not null)
+                    _heatEmbers.AmountRatio = Mathf.Clamp(hot * 1.4f, 0.25f, 1);
+            }
             if (_trail is not null)
                 Trail(at, time);
             if (_shocked)
@@ -1058,10 +1118,21 @@ public abstract partial class FilmCamera
             {
                 _effects.Explosion(at, _land);
                 _effects.KickUp(at, new Vector2(_land * 3, _land * 3));
-                // And a cloud of the ground's sand rolling out low all round and rising over the strike.
-                _effects.DustBurst(at, _land * 18, new Color(0.62f, 0.47f, 0.32f));
+                // The ground's sand: shot up over the strike and coming down again, and a cloud of it rolling out low
+                // all round, as dark as the night is.
+                var sand = new Color(0.62f, 0.47f, 0.32f);
+                _effects.SandFountain(at, _land * 14, sand);
+                _effects.DustBurst(at, _land * 12, (sand * Mathf.Lerp(1, 0.45f, PlanetLook.Night)) with { A = 1 });
             }
             _effects?.Scorch(at, _land * 2);
+            // What the heat left: embers drifting about the glowing bow, for as long as the film shows it.
+            if (_heatSkin is not null && GraphicsSettings.Effects && _effects is not null)
+            {
+                _heatEmbers = Effects.HeatEmbers(_heatRadius);
+                _effects.AddChild(_heatEmbers);
+                _heatEmbers.GlobalPosition = at + Vector3.Up * 0.5f;
+                _heatEmbers.Emitting = true;
+            }
             CameraRig.Shake(at, 4 + _land, 0.9f);
         }
 
@@ -1119,6 +1190,55 @@ public abstract partial class FilmCamera
             return light;
         }
     }
+
+    /// <summary>
+    /// A hull hot from the air it fell through (a prop's <c>heat=</c>), drawn over its own colours: only towards its bow,
+    /// from white-hot at the very base through orange to a dull red where it ends, <c>reach</c> metres up the hull; its
+    /// plates cool unevenly, and it flickers a little. <c>heat</c> 1 in flight, less as it cools.
+    /// </summary>
+    private static readonly Lazy<Shader> HeatShader = new(() => new Shader
+    {
+        Code = """
+            shader_type spatial;
+            render_mode unshaded, blend_add, cull_back, depth_draw_never, shadows_disabled, fog_disabled;
+
+            uniform vec3 bow = vec3(0.0);
+            uniform vec3 axis = vec3(0.0, 1.0, 0.0);
+            uniform float reach = 10.0;
+            uniform float heat = 1.0;
+            varying vec3 from_bow;
+
+            float hash(vec3 p) {
+                p = fract(p * vec3(0.1031, 0.1030, 0.0973));
+                p += dot(p, p.yxz + 33.33);
+                return fract((p.x + p.y) * p.z);
+            }
+
+            float noise(vec3 p) {
+                vec3 i = floor(p);
+                vec3 f = fract(p);
+                f = f * f * (3.0 - 2.0 * f);
+                return mix(mix(mix(hash(i), hash(i + vec3(1.0, 0.0, 0.0)), f.x), mix(hash(i + vec3(0.0, 1.0, 0.0)), hash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+                    mix(mix(hash(i + vec3(0.0, 0.0, 1.0)), hash(i + vec3(1.0, 0.0, 1.0)), f.x), mix(hash(i + vec3(0.0, 1.0, 1.0)), hash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);
+            }
+
+            void vertex() {
+                from_bow = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - bow;
+            }
+
+            void fragment() {
+                float up = dot(from_bow, normalize(axis)) / max(reach, 0.01);
+                float low = clamp(1.0 - up, 0.0, 1.0);
+                // Plates and seams hold the heat unevenly.
+                float mottle = 0.7 + 0.6 * noise(from_bow * 0.55) * (0.6 + 0.4 * noise(from_bow * 2.3));
+                float t = clamp(low * low * mottle * heat, 0.0, 1.0);
+                float flicker = 0.93 + 0.07 * sin(TIME * 9.0 + from_bow.x * 1.9 + from_bow.z * 1.3);
+                vec3 glow = mix(vec3(0.7, 0.06, 0.01), vec3(1.0, 0.36, 0.06), smoothstep(0.12, 0.5, t));
+                glow = mix(glow, vec3(1.0, 0.84, 0.55), smoothstep(0.6, 1.0, t));
+                ALBEDO = glow * smoothstep(0.015, 0.2, t) * (0.25 + 2.9 * t * t) * flicker;
+            }
+            """,
+    });
 
     /// <summary>
     /// Re-entry: the hull's skin glowing orange-white, brightest at its edges as seen and on the side that meets the air

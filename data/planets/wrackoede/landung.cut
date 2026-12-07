@@ -1,7 +1,9 @@
 // "Landung", act 1's opening (docs/STORY.md, Akt 1, scene "Aufprall"): the prologue's pod comes down on Wracköde at
-// night. Behind the dunes in the south-east the mothership's wreck burns in its crater, its smoke standing over it; the
-// pod streaks in out of the wreck's way, down towards the camera, and lands hard on the pad where act 1's pod stands
-// (Act1.Pod, 608,2508). Silence, a tick of cooling metal, black: the trio comes to inside it (Game.StoryAct1).
+// night. Behind the dunes in the south-east the mothership's wreck burns in its crater, its smoke standing over it, the
+// giant over that; the pod lights up before the giant's face and falls for nine seconds, seen all the way (from the
+// ground, through a long lens from its side, riding beside it), and drives into the sand on the pad where act 1's pod
+// stands (Act1.Pod, 608,2508), seen from close by and low: the ground shoots up and rains down again
+// (Effects.SandFountain). Silence, a tick of cooling metal, black: the trio comes to inside it (Game.StoryAct1).
 // The prologue's "Abwurf" (data/planets/prolog/abwurf.cut) ends black in the sky; this is its part "aussen" moved onto
 // the crash planet, as the player chose (2026-11-25: the load between them belongs between the acts).
 // Read by game/scripts/CutsceneScript.cs; points are metres on the map (x east, y north, height over the ground below).
@@ -14,25 +16,49 @@ bars 0.12
 blend 0.5
 
 part aussen outside
-// Cut 1: from the ground beside the pad at night; over the dunes the wreck's fire glows and its smoke stands. The pod
-// streaks in out of the south-east, down towards the camera.
-take horizont 7.8 fixed 517,2601,1.8 look=1790,1295,120 rate=0.9 fov=56 blur=0.3
-// The pod lands hard, close by: framed whole.
-take landung 5.2 fixed 519,2598,1.6 look=pod@12|608,2508,12 rate=3 fov=58 blur=1
-// Silence. A tick of cooling metal. Black.
-take stille 4.42 fixed 519,2598,1.6 look=pod@12|608,2508,12 rate=1 fov=56 blur=1.2
+// The pod falls for nine seconds and is seen all the way, from four places; it strikes at 9.4. Its way has two legs,
+// changed on a cut: far off it comes slanting out of the giant's face, base first; close by it falls steeply and stands
+// as act 1's pod will stand on its pad (stand=1: upright, leaning only as the ground does), so that the pod the film
+// leaves is the pod the trio wakes in. Only its bow glows (heat=), and goes on glowing dully once it is down.
+// Cut 1: from the ground beside the pad at night. Over the dunes the wreck's fire glows, its smoke stands, and over it
+// hangs the giant; before the giant's face a fire is coming down, straight at us.
+take himmel 2.8 fixed 517,2601,1.8 look=1790,1295,420 lookto=pod rate=0.9 fov=50 fovto=34 blur=0.3
+// Cut 2: from far off to its side, through a long lens: the pod burning, its trail behind it, the sky sliding past.
+take verfolgung 3.4 fixed 274,2207,2 look=pod rate=9 fov=11 blur=0
+// Cut 3: riding beside it, a little below: its glowing bow, the wreck's fire on the horizon behind it, the land coming up.
+take sturz 2.4 chase pod offset=-58,62,-8 look=pod rate=6 fov=58 blur=0
+// Cut 4: low on the ground, close by. It comes in over us and drives into the sand: the ground shoots up out of the
+// picture, the dust rolls over the camera, and what went up comes down again.
+take einschlag 6.2 fixed 565,2570,1.1 look=608,2508,22 rate=3 fov=68 blur=0.6
+// Cut 5: closer. Sand still trickling on the hull, the bow glowing, embers adrift. Silence. A tick of cooling metal. Black.
+take stille 5 fixed 574,2546,1.3 look=pod@9|608,2508,9 rate=1 fov=50 blur=1.2
 
 at 0 smoke 2310,760,0 420 rise=30 early=17
 at 0 sound amb_fire db=-14
-at 0 rumble 0.15 ease=0.65
-at 3.9 prop pod pod_drop 2600,450,900 608,2508,0 3.9 ease=in lean=35 trail=14 land=5 sink=7
-at 4.94 sound pod_drop_wind db=4
-at 6.24 sound hull_breach db=2
-at 6.37 shake camera 4 1.5
-at 6.37 rumble 0.8 ease=0.13
-at 7.8 sound pod_impact db=3
-at 8.06 rumble 0 ease=2.6
-at 8.32 smoke pod 3 rise=9
-at 13 silence 0.2
-at 13.78 sound cooling_tick
-at 14.82 fade 1 2.6
+at 0 rumble 0.1 ease=0.65
+at 0.4 prop pod pod_drop 2347,576,1501 608,2508,0 9 lean=35 trail=14 heat=1
+// It lights up before the giant as it meets the air.
+at 0.45 flash pod 260 light=0 for=0.9
+at 0.45 bowshock pod 0.4 ease=1.5
+// The burn swells as it comes (the loop's quietest moment is 3.4 s in), the wind with it.
+at 0.4 sound pod_entry_burn from=3.4 for=9 db=-2
+at 2.8 rumble 0.35 ease=1
+at 5.8 rumble 0.9 ease=0.4
+// The second leg, on the cut to the ride beside it: 600 m steeply down (72 degrees) out of the south-east.
+at 6.2 prop pod pod_drop 732,2370,571 608,2508,0 3.2 stand=1 trail=14 heat=1 land=5 sink=2.2
+at 6.2 bowshock pod 0.35 ease=0.05
+at 6.4 sound pod_drop_wind db=4
+at 7.8 sound hull_breach db=2
+at 8.4 rumble 0.5 ease=0.2
+// The strike lights the whole plain for a moment.
+at 9.4 flash 608,2508,8 70 light=500 for=0.6 colour=1,0.75,0.5
+at 9.4 sound pod_impact db=3
+at 9.4 rumble 1.1 ease=0.05
+at 9.4 bowshock pod 0 ease=0.4
+at 9.6 rumble 0 ease=3
+at 10 smoke pod 3 rise=9
+// The sand comes down: the strike's own rain of dirt once more, lower and softer.
+at 11.3 sound pod_impact from=1.6 pitch=0.75 db=-7
+at 15.2 silence 0.2
+at 16.2 sound cooling_tick
+at 17 fade 1 2.5

@@ -119,10 +119,9 @@ public partial class Game
         pod.DoorsAt(open: true);
         pod.OpenInteriorEntrance();
         var at = ActorView.World(Act1.Pod);
-        float H(float dx, float dy) => HeightField.Current?.At(Act1.Pod.X + dx, Act1.Pod.Y + dy) ?? at.Y;
-        var (slopeX, slopeZ) = ((H(10, 0) - H(-10, 0)) / 20, (H(0, 10) - H(0, -10)) / 20);
-        var up = new Vector3(-slopeX, 1, -slopeZ).Normalized();
-        var lean = new Basis(new Quaternion(Vector3.Up, up));
+        // Leaning as its pad lies, as the landing's film sets its pod down (a prop's stand=1).
+        var lean = FilmCamera.GroundLean(at);
+        var up = lean.Y;
         pod.Transform = new Transform3D(lean * new Basis(Vector3.Up, -Mathf.DegToRad(Act1.PodFacing)), at);
         AddChild(pod);
         if (PodFloor() is { } floor)

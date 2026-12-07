@@ -377,7 +377,19 @@ away below its ceiling and draws the door leaves from inside too, so the world s
 pod's power its interior's lamps stay dark (`RigView.InteriorDark`).
 The act opens with the pod's landing (`data/planets/wrackoede/landung.cut`, the beat `landing` at checkpoint 0): the view
 plays it once the match shows, with the pod and the trio hidden, and lifts the black over the pod after it; a picture that
-sets the trio down (`MACHINES_SCREENSHOT_STORY`) goes without it. The prologue has no film outside any more
+sets the trio down (`MACHINES_SCREENSHOT_STORY`) goes without it. The pod falls for nine seconds and is in the picture
+all the way (a wide take from the ground, a long lens from its side, a `chase` take beside it), then strikes before a
+low camera 55 m off. A prop that lands (`land=`) throws the ground up (`Effects.SandFountain`): a column of sand about
+`land` times 14 m high with a crown round it, grains (`FxShaders.Grain`, streaks along their flight) and clods on their
+own arcs under a gravity of 14 m/s², all of it turning over and coming down, then for some seconds a rain of grains and
+thin veils out of the air over the strike; lit by the strike's fire at first, else as dark as `PlanetLook.Night`
+makes it. The low ring of dust (`DustBurst`) rolls out under it. The pod's way has two legs, changed on a cut (a second
+`prop` cue of the same name replaces the first): far off it slants in base first, close by it falls steeply with
+`stand=1`, which holds a prop as the ground lies under its goal (`FilmCamera.GroundLean`, the same lean act 1's pod
+gets), so the pod the film leaves stands as the pod the trio wakes in. `heat=` makes a prop's bow glow and nothing
+else of it (`HeatShader`, a material overlay over the lower third of the hull): white-hot in flight, cooling within
+seconds of the landing to a dull red that stays, with a light on the ground about it and embers adrift in the hot air
+(`Effects.HeatEmbers`). The prologue has no film outside any more
 (`StoryFilm.Outside`): its card follows the black of "Abwurf" in the story's own match.
 Scene 3 (checkpoint 2, the power back) has the pod's hangar: its console (`Act1.Console`, a `StoryField` spot) opens the
 story's hangar over the match (`StoryDesk`/`StoryHangarHost` on the hangar's page; the Hangar key opens it again in the

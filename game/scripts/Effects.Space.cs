@@ -437,6 +437,190 @@ public partial class Effects
         }, explosiveness: 0.8f), size * 3);
     }
 
+    /// <summary>
+    /// What the heat left about a hull that has just come down: embers rising from round its base (a ring
+    /// <paramref name="radius"/> metres wide), drifting and swirling in the hot air and going out, for as long as it is
+    /// left emitting. To be set down at the hull's foot; the embers are the world's, not the hull's.
+    /// </summary>
+    public static GpuParticles3D HeatEmbers(float radius)
+    {
+        var embers = new GpuParticles3D
+        {
+            Amount = 420,
+            Lifetime = 4.6f,
+            LocalCoords = false,
+            Randomness = 0.6f,
+            DrawPass1 = FxShaders.SparkQuad.Value,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            Name = "HeatEmbers",
+            ProcessMaterial = new ParticleProcessMaterial
+            {
+                ParticleFlagAlignY = true,
+                EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring,
+                EmissionRingAxis = Vector3.Up,
+                EmissionRingRadius = radius * 1.05f,
+                EmissionRingInnerRadius = radius * 0.55f,
+                EmissionRingHeight = radius * 0.25f,
+                Direction = Vector3.Up,
+                Spread = 55,
+                InitialVelocityMin = 0.8f,
+                InitialVelocityMax = 6.5f,
+                // Hot air carries them up, and it is not still.
+                Gravity = new Vector3(0, 0.9f, 0),
+                TurbulenceEnabled = true,
+                TurbulenceNoiseStrength = 2.6f,
+                TurbulenceNoiseScale = 2.2f,
+                TurbulenceInfluenceMin = 0.25f,
+                TurbulenceInfluenceMax = 0.6f,
+                ScaleMin = 0.4f,
+                ScaleMax = 1.25f,
+                ColorRamp = Ramp(new Color(4.2f, 2.6f, 1.0f, 1), new Color(2.2f, 0.7f, 0.15f, 0.9f), new Color(0.7f, 0.12f, 0.03f, 0), hold: 0.25f),
+            },
+        };
+        Large(embers, radius * 8);
+        return embers;
+    }
+
+    /// <summary>
+    /// The ground thrown up where something heavy drives into sand at <paramref name="at"/>: a column of it shooting up
+    /// about <paramref name="height"/> metres with a crown of sheets flung out round it, grains and clods on their own
+    /// arcs, all of it slowing, turning over and coming down again; then, for some seconds more, what was thrown highest
+    /// trickles down as a rain of grains and thin falling veils. Lit by the strike's fire while it lasts, else as dark
+    /// as the hour (<see cref="PlanetLook.Night"/>).
+    /// </summary>
+    public void SandFountain(Vector3 at, float height, Color sand)
+    {
+        if (!GraphicsSettings.Effects)
+            return;
+        // Heavier than it is, so that it reads at this size: up in two and a half seconds, down in as long.
+        const float Pull = 14;
+        var gravity = new Vector3(0, -Pull, 0);
+        var speed = Mathf.Sqrt(2 * Pull * height);
+        var dark = Mathf.Lerp(1, 0.6f, PlanetLook.Night);
+        var (lit, dust, shade) = ((sand * 1.5f + new Color(0.5f, 0.2f, 0)) with { A = 1 }, (sand * dark) with { A = 1 }, (sand * dark * 0.6f) with { A = 1 });
+        // Each grain a shade of its own between the two.
+        var shades = new GradientTexture1D { Gradient = new Gradient { Offsets = [0, 1], Colors = [new Color(0.45f, 0.45f, 0.45f), Colors.White] } };
+        Light(at + Vector3.Up * height * 0.12f, new Color(1, 0.62f, 0.3f), 10, height * 1.8f, 2.4f);
+
+        // The column: clouds of sand shot straight up, swelling as they climb, thinning as they fall back.
+        Large(Burst(at, 130, 5.2f, Book("cloud", 8, 8, fade: height * 0.04f), new ParticleProcessMaterial
+        {
+            EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere,
+            EmissionSphereRadius = height * 0.04f,
+            Direction = Vector3.Up,
+            Spread = 11,
+            InitialVelocityMin = speed * 0.35f,
+            InitialVelocityMax = speed,
+            Gravity = gravity,
+            ScaleMin = height * 0.13f,
+            ScaleMax = height * 0.26f,
+            ScaleCurve = Grow(0.5f),
+            AngleMin = -180,
+            AngleMax = 180,
+            AnimSpeedMin = 0.5f,
+            AnimSpeedMax = 0.8f,
+            ColorRamp = Ramp(lit with { A = 0.95f }, dust with { A = 0.9f }, shade with { A = 0 }, hold: 0.22f),
+        }, explosiveness: 0.8f), height * 3);
+        // The crown: sheets flung out and up round it, lower and wider.
+        Large(Burst(at, 90, 4.2f, Book("cloud", 8, 8, fade: height * 0.04f), new ParticleProcessMaterial
+        {
+            EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring,
+            EmissionRingAxis = Vector3.Up,
+            EmissionRingRadius = height * 0.1f,
+            EmissionRingInnerRadius = height * 0.04f,
+            EmissionRingHeight = height * 0.02f,
+            Direction = Vector3.Up,
+            Spread = 36,
+            InitialVelocityMin = speed * 0.3f,
+            InitialVelocityMax = speed * 0.7f,
+            Gravity = gravity,
+            ScaleMin = height * 0.1f,
+            ScaleMax = height * 0.2f,
+            ScaleCurve = Grow(0.5f),
+            AngleMin = -180,
+            AngleMax = 180,
+            AnimSpeedMin = 0.5f,
+            AnimSpeedMax = 0.9f,
+            ColorRamp = Ramp(lit with { A = 0.8f }, dust with { A = 0.6f }, shade with { A = 0 }, hold: 0.2f),
+        }, explosiveness: 0.92f), height * 3);
+        // Grains, each on its own arc, the fastest out of the column's top; they land and lie.
+        Large(Burst(at + Vector3.Up * 0.5f, 3200, 6.4f, FxShaders.GrainQuad.Value, Bouncing(new ParticleProcessMaterial
+        {
+            ParticleFlagAlignY = true,
+            EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere,
+            EmissionSphereRadius = height * 0.05f,
+            Direction = Vector3.Up,
+            Spread = 30,
+            InitialVelocityMin = speed * 0.25f,
+            InitialVelocityMax = speed * 1.2f,
+            Gravity = gravity,
+            ScaleMin = 0.35f,
+            ScaleMax = 1.5f,
+            ColorInitialRamp = shades,
+            ColorRamp = Ramp(lit, dust with { A = 0.95f }, shade with { A = 0 }, hold: 0.1f),
+        }, bounce: 0.05f), explosiveness: 0.9f), height * 3);
+        // Clods and stones thrown wide, tumbling, bouncing where they land.
+        Large(Burst(at + Vector3.Up, 60, 5.2f, FxShaders.GrainQuad.Value, Bouncing(new ParticleProcessMaterial
+        {
+            ParticleFlagAlignY = true,
+            Direction = Vector3.Up,
+            Spread = 55,
+            InitialVelocityMin = speed * 0.3f,
+            InitialVelocityMax = speed * 0.85f,
+            Gravity = gravity,
+            ScaleMin = 1.6f,
+            ScaleMax = 3.6f,
+            Color = (shade * 0.55f) with { A = 1 },
+        }, bounce: 0.25f), explosiveness: 0.95f), height * 3);
+
+        // What comes down after: grains out of the air over the strike, gone where they meet the ground, and thin veils
+        // of the finest dust sinking through them.
+        var over = at + Vector3.Up * height * 0.6f;
+        var rain = new ParticleProcessMaterial
+        {
+            ParticleFlagAlignY = true,
+            EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Box,
+            EmissionBoxExtents = new Vector3(height * 0.6f, height * 0.25f, height * 0.6f),
+            Direction = Vector3.Down,
+            Spread = 8,
+            InitialVelocityMin = 3,
+            InitialVelocityMax = 9,
+            Gravity = gravity * 0.6f,
+            DampingMin = 0.4f,
+            DampingMax = 1.2f,
+            ScaleMin = 0.3f,
+            ScaleMax = 1.1f,
+            ColorInitialRamp = shades,
+            ColorRamp = Ramp(dust with { A = 0 }, dust with { A = 0.9f }, dust with { A = 0.8f }, hold: 0.12f),
+            CollisionMode = ParticleProcessMaterial.CollisionModeEnum.HideOnContact,
+        };
+        var veils = new ParticleProcessMaterial
+        {
+            EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Box,
+            EmissionBoxExtents = new Vector3(height * 0.45f, height * 0.2f, height * 0.45f),
+            Direction = Vector3.Down,
+            Spread = 15,
+            InitialVelocityMin = 2,
+            InitialVelocityMax = 5,
+            Gravity = gravity * 0.12f,
+            ScaleMin = height * 0.12f,
+            ScaleMax = height * 0.22f,
+            ScaleCurve = Grow(0.6f),
+            AngleMin = -180,
+            AngleMax = 180,
+            AnimSpeedMin = 0.3f,
+            AnimSpeedMax = 0.5f,
+            ColorRamp = Ramp(dust with { A = 0 }, dust with { A = 0.22f }, dust with { A = 0 }, hold: 0.3f),
+        };
+        GetTree().CreateTimer(1.7).Timeout += () =>
+        {
+            if (!IsInstanceValid(this))
+                return;
+            Large(Burst(over, 2600, 3.4f, FxShaders.GrainQuad.Value, rain, explosiveness: 0), height * 3);
+            Large(Burst(over, 30, 5.5f, Book("cloud", 8, 8, fade: height * 0.06f), veils, explosiveness: 0.3f), height * 3);
+        };
+    }
+
     // A sheet of filmed frames (game/assets/particles/flipbooks/unity, Unity Labs' CC0 flipbooks), h by v frames, played once
     // over a particle's life or looped, fading out over <paramref name="fade"/> metres before whatever stands behind it.
     private static QuadMesh Book(string name, int h, int v, bool additive = false, bool loop = false, float fade = 6)

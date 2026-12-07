@@ -270,9 +270,16 @@ Erkundung, am Ende ein Ausblick auf Akt 2.
 
 **Spielbar (erste Fassung, `sim/Machines.Sim/Story/Act1.cs`):** Der ganze Akt, Szene 1 bis 7, läuft auf Wracköde, ohne Deck. Der
 Prolog endet nach dem Abwurf in Schwarz mit seiner Karte und führt mit „Weiter“ in Akt 1. Der beginnt mit der **Landung**
-(`data/planets/wrackoede/landung.cut`): Nacht, über den Dünen im Südosten brennt das Wrack im Krater, der Pod zieht aus
-seiner Richtung heran und schlägt auf dem Platz ein, wo er danach steht; Stille, ein Ticken abkühlenden Metalls, Schwarz,
-und aus dem Schwarz wacht die Truppe im Pod auf. Mitternacht mit Mondlicht steht still (`GameWorld.HeldHour`), dazu Sandsturm. Bob liegt
+(`data/planets/wrackoede/landung.cut`): Nacht, über den Dünen im Südosten brennt das Wrack im Krater, darüber hängt der
+Gasriese. Vor dessen Scheibe leuchtet der Pod auf und fällt neun Sekunden lang, die ganze Zeit im Bild: erst vom Boden
+aus gerade auf uns zu, dann von der Seite durch ein langes Objektiv als brennender Streif, dann im Mitflug neben der
+Hülle. Der Einschlag ist von nah und tief unten gesehen, der Pod kommt vor dem Riesen herein und bohrt sich in den Sand
+des Platzes, wo er danach steht, und zwar so, wie er danach steht: aufrecht, nur mit dem Boden geneigt, kaum
+eingegraben (auf dem letzten Stück fällt er dafür steil). Der Aufschlag blitzt über die ganze Ebene. Eine Sandsäule
+schießt nach oben, Brocken und Körner fliegen auf eigenen Bögen, die Staubwalze rollt über die Kamera, und was hochging,
+rieselt sekundenlang wieder herunter. Nur der Bug des Pods glüht, im Fall weißgelb, danach dunkelrot nachglühend, und
+Glutfunken treiben in der heißen Luft um ihn. Stille, ein Ticken abkühlenden Metalls, Schwarz, und aus dem Schwarz
+wacht die Truppe im Pod auf. Mitternacht mit Mondlicht steht still (`GameWorld.HeldHour`), dazu Sandsturm. Bob liegt
 zerbrochen im Pod, der Locator setzt ihn zusammen. Der Pod ist der Spiel-Pod aus der Bucht des Prologs, nicht die
 geschlossene Abwurfkapsel: Er liegt leicht schief auf einem geneigten Stück Boden (4° zur Seite, 1,5° zur Tür), ohne Strom
 ist er dunkel, und seine Tür steht offen. Die Truppe startet drinnen; draußen vor der Tür ist Checkpoint 1. Sechs

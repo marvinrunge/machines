@@ -428,6 +428,41 @@ public static class FxShaders
         },
     });
 
+    /// <summary>
+    /// A grain of sand or a clod in flight, a short soft streak along its way (the particle's y axis, as <see cref="Spark"/>),
+    /// in the particle's colour: not light but matter, so blended over what is behind it.
+    /// </summary>
+    public static readonly Lazy<ShaderMaterial> Grain = new(() => new ShaderMaterial
+    {
+        Shader = new Shader
+        {
+            Code = """
+                shader_type spatial;
+                render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+
+                void vertex() {
+                    vec3 axis = MODEL_MATRIX[1].xyz;
+                    float size = max(length(axis), 0.0001);
+                    vec3 along = axis / size;
+                    vec3 origin = MODEL_MATRIX[3].xyz;
+                    vec3 side = cross(along, normalize(CAMERA_POSITION_WORLD - origin));
+                    side = length(side) > 0.001 ? normalize(side) : vec3(1.0, 0.0, 0.0);
+                    vec3 world = origin + along * VERTEX.y * size + side * VERTEX.x * size * 0.16;
+                    POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(world, 1.0);
+                }
+
+                void fragment() {
+                    vec2 p = UV * 2.0 - 1.0;
+                    ALBEDO = COLOR.rgb;
+                    ALPHA = COLOR.a * exp(-p.x * p.x * 3.0) * (1.0 - p.x * p.x) * (1.0 - p.y * p.y);
+                }
+                """,
+        },
+    });
+
+    /// <summary>The quad that draws <see cref="Grain"/> particles.</summary>
+    public static readonly Lazy<QuadMesh> GrainQuad = new(() => new QuadMesh { Size = Vector2.One, Material = Grain.Value });
+
     /// <summary>The quad that draws <see cref="Spark"/> particles.</summary>
     public static readonly Lazy<QuadMesh> SparkQuad = new(() => new QuadMesh { Size = Vector2.One, Material = Spark.Value });
 
