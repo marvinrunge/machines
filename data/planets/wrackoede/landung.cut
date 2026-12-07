@@ -69,9 +69,14 @@ at 9.3 rumble 0.5 ease=0.2
 // distance from the cue's start and the direction from the ground), at 270 m/s (at 190 it came down too slowly).
 at 9.6 prop pod pod_drop 608,2508,189 608,2508,0 0.7 stand=1 trail=14 motes=1 heat=1 land=5 sink=8.5
 at 9.6 bowshock pod 0.35 ease=0.05
-// The strike lights the whole plain for a moment.
-at 10.3 flash 608,2508,8 70 light=500 for=0.6 colour=1,0.75,0.5
-at 10.3 sound pod_impact db=3
+// The strike lights the whole plain for a moment, and its glare stands before the pod and outshines it (before=: it
+// goes off in the pod's middle, and the hull cut a dark shape out of it; user 2026-12-07).
+at 10.3 flash 608,2508,8 70 light=500 for=0.6 colour=1,0.75,0.5 before=14
+// The strike is heard in a wide hall, and under it the same sound an octave down and a little quieter, which makes it
+// fat (user 2026-12-07: "viel Hall und drunter gelegt eine Oktave tiefer und etwas leiser"). The lower one is twice
+// as long and rolls on under the sand coming down.
+at 10.3 sound pod_impact db=3 hall=1
+at 10.3 sound pod_impact pitch=0.5 db=-1 hall=1
 at 10.3 event crater
 at 10.3 rumble 1.1 ease=0.05
 at 10.3 bowshock pod 0 ease=0.4

@@ -277,7 +277,8 @@ davonläuft und aus dem Bild fällt (ein Mitflug neben der Hülle danach ist wie
 entlang der Achse, in der er danach steht (aufrecht, nur mit dem Boden geneigt). Der Einschlag ist von nah und tief unten
 gesehen, auf dem leeren Platz vor dem Riesen, ohne Wrackteile im Vordergrund: Der Pod kommt von oben ins Bild und bohrt
 sich achteinhalb Meter tief in den Sand, bis zu seiner breitesten Stelle, und wirft einen Wall aus dunklem, verbranntem
-Sand um sich auf. Der Aufschlag blitzt über die ganze Ebene. Eine Sandsäule
+Sand um sich auf. Der Aufschlag blitzt über die ganze Ebene, und sein Leuchten steht vor dem Pod und überstrahlt
+ihn. Er ist mit viel Hall zu hören, darunter liegt dasselbe Geräusch eine Oktave tiefer und etwas leiser. Eine Sandsäule
 schießt nach oben, Brocken und Körner fliegen auf eigenen Bögen, die Staubwalze rollt über die Kamera, und was hochging,
 rieselt sekundenlang wieder herunter. Nur der Bug des Pods glüht, im Fall weißgelb, danach dunkelrot nachglühend, und
 Glutfunken treiben in der heißen Luft um ihn. Die letzte Einstellung sieht von oben auf den Pod in seinem Sandwall.

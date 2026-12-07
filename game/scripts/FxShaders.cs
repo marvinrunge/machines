@@ -140,13 +140,20 @@ public static class FxShaders
                 instance uniform float spikes = 4.0;
                 instance uniform float turn = 0.0;
                 instance uniform float fade = 1.0;
+                // Metres it is drawn nearer the camera than it stands, as large in the picture as where it stands: a
+                // flash inside something (a pod striking) is then seen before it and outshines it, not cut out by it.
+                instance uniform float nearer = 0.0;
 
                 void vertex() {
                     MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+                    float away = length(MODELVIEW_MATRIX[3].xyz);
+                    float brought = clamp(nearer, 0.0, away * 0.8);
+                    float share = (away - brought) / max(away, 0.001);
+                    MODELVIEW_MATRIX[3].xyz *= share;
                     MODELVIEW_MATRIX = MODELVIEW_MATRIX * mat4(
-                        vec4(length(MODEL_MATRIX[0].xyz), 0.0, 0.0, 0.0),
-                        vec4(0.0, length(MODEL_MATRIX[1].xyz), 0.0, 0.0),
-                        vec4(0.0, 0.0, length(MODEL_MATRIX[2].xyz), 0.0),
+                        vec4(length(MODEL_MATRIX[0].xyz) * share, 0.0, 0.0, 0.0),
+                        vec4(0.0, length(MODEL_MATRIX[1].xyz) * share, 0.0, 0.0),
+                        vec4(0.0, 0.0, length(MODEL_MATRIX[2].xyz) * share, 0.0),
                         vec4(0.0, 0.0, 0.0, 1.0));
                 }
 

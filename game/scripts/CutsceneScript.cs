@@ -52,7 +52,7 @@ public sealed class CutsceneScript
     public static readonly IReadOnlyDictionary<string, (int Least, int Most)> Cues = new Dictionary<string, (int, int)>
     {
         ["line"] = (1, 1),        // a voice line by its id (game/assets/story/voice)
-        ["sound"] = (1, 1),       // a sound (game/assets/story/sfx/<name>.ogg); at=point, db=, for= seconds, pitch= (0.5 an octave lower, and slower), from= seconds into the file
+        ["sound"] = (1, 1),       // a sound (game/assets/story/sfx/<name>.ogg); at=point, db=, for= seconds, pitch= (0.5 an octave lower, and slower), from= seconds into the file, hall=1 ringing on in a wide hall
         ["shake"] = (3, 3),       // point degrees seconds (CameraRig.Shake)
         ["rumble"] = (1, 1),      // degrees (CameraRig.Rumble); ease=seconds
         ["tilt"] = (2, 2),        // roll pitch degrees (Game.Tilt); sway=degrees, ease=seconds
@@ -65,7 +65,7 @@ public sealed class CutsceneScript
         ["smoke"] = (2, 2),       // point size: a column of smoke left rising (on a prop's point: streaming from it as it moves); rise=, early= seconds already risen
         ["bowshock"] = (2, 2),    // prop strength: the glowing shock before its nose as it meets the air, easing to the strength (0 gone); ease=, size=
         ["impact"] = (2, 2),      // point size: something huge striking the ground (in space: the planet's face there): flash, ring, rising dust
-        ["flash"] = (2, 2),       // point size: a blinding flash and its light; light=range, colour=r,g,b
+        ["flash"] = (2, 2),       // point size: a blinding flash and its light; light=range, colour=r,g,b, before= metres it is drawn nearer the camera (before the hull it goes off in, outshining it)
         ["light"] = (2, 2),       // point range: a lamp (no shadows) shining down on the point from above= metres over it, for the rest of the cutscene; energy=, angle=, colour=r,g,b
         ["prop"] = (5, 5),        // name model from to seconds: a model of the scene moved; ease=, glow=, trail=, motes=1 the trail as glowing motes that scatter and go out, scale=, yaw=, turn= the yaw it turns to over its seconds, walk=1 a machine's legs walking while it moves, paint=r,g,b its colours multiplied, eyes=r,g,b glowing at its front, nose=, engines= strength of its drives (Effects.Engines), lean= degrees tipped into its way, land=, sink= metres driven into the ground, until=
         ["opening"] = (2, 2),     // point radius: a round hole in the deck's floor there, the stars below showing through it and what falls through it seen falling on; above= metres over the floor (a cradle's base)

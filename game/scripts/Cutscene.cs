@@ -151,7 +151,9 @@ public partial class Cutscene : FilmCamera
                     _escapeSince = null;
                 GetViewport().SetInputAsHandled();
                 return;
-            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right } when _time > 0.3:
+            // Not while a movie is being written: its window stands on the desktop for minutes, and a click meant for
+            // something else ended two recordings of the landing halfway.
+            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right } when _time > 0.3 && !OS.HasFeature("movie"):
                 Skip();
                 GetViewport().SetInputAsHandled();
                 return;

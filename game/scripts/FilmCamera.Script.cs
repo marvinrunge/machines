@@ -390,7 +390,7 @@ public abstract partial class FilmCamera
             case "sound":
                 // In space every sound is heard flat: there is no listener on the stage.
                 Play($"res://assets/story/sfx/{cue.Args[0]}.ogg", !_inSpace && cue.Text("at") is { } place ? Point(place) : null, cue.Number("db", 0), cue.Number("for", 0),
-                    cue.Number("pitch", 1), cue.Number("from", 0));
+                    cue.Number("pitch", 1), cue.Number("from", 0), cue.Number("hall", 0) > 0);
                 break;
             case "shake" when Point(cue.Args[0]) is { } at:
                 CameraRig.Shake(at, cue.Number(1), cue.Number(2));
@@ -435,7 +435,7 @@ public abstract partial class FilmCamera
                 break;
             case "flash" when Point(cue.Args[0]) is { } at:
                 Flash(at, cue.Number(1), cue.Number("light", cue.Number(1) * 2), cue.Number("for", 1.2f),
-                    cue.Text("colour") is { } colour ? CutscenePoint.Parse(colour)[0] : null);
+                    cue.Text("colour") is { } colour ? CutscenePoint.Parse(colour)[0] : null, cue.Number("before", 0));
                 break;
             case "light" when Point(cue.Args[0]) is { } at:
                 Light(at, cue.Number(1), cue.Number("above", 10), cue.Number("energy", 6), cue.Number("angle", 35),
@@ -484,15 +484,18 @@ public abstract partial class FilmCamera
         GetParent()?.GetChildren().OfType<PlanetLook>().FirstOrDefault()
         ?? GetTree().Root.FindChildren("*", "", true, false).OfType<PlanetLook>().FirstOrDefault();
 
-    // A sound of the scene, heard everywhere or from a point; after a silence it alone is heard.
-    private void Play(string path, Vector3? at, float db, float seconds = 0, float pitch = 1, float from = 0)
+    // A sound of the scene, heard everywhere or from a point; after a silence it alone is heard. In the hall it rings on
+    // long after it is over (the story's FilmHall bus; without the story's buses it plays as any other).
+    private void Play(string path, Vector3? at, float db, float seconds = 0, float pitch = 1, float from = 0, bool hall = false)
     {
         if (!ResourceLoader.Exists(path) || GD.Load<AudioStream>(path) is not { } stream || GetParent() is not { } parent)
         {
             GD.Print($"cutscene: no sound {path}");
             return;
         }
-        var bus = _silenced ? (StringName)"Master" : OwnSounds && AudioServer.GetBusIndex(StoryAudio.FilmBus) >= 0 ? StoryAudio.FilmBus : GameAudio.EffectsBus;
+        var bus = _silenced ? (StringName)"Master"
+            : hall && AudioServer.GetBusIndex(StoryAudio.FilmHallBus) >= 0 ? (StringName)StoryAudio.FilmHallBus
+            : OwnSounds && AudioServer.GetBusIndex(StoryAudio.FilmBus) >= 0 ? StoryAudio.FilmBus : GameAudio.EffectsBus;
         Node player;
         if (at is { } where)
         {
@@ -750,11 +753,13 @@ public abstract partial class FilmCamera
     private Node StageNode => _inSpace && _space is not null ? _space.Root : this;
 
     // A blinding flash, swelling and fading, and the light it throws.
-    private void Flash(Vector3 at, float size, float range, float seconds, CutscenePoint? rgb)
+    private void Flash(Vector3 at, float size, float range, float seconds, CutscenePoint? rgb, float before = 0)
     {
         var colour = rgb is { } c ? new Color(c.X, c.Y, c.Up) : new Color(1, 0.85f, 0.6f);
         var flash = FxShaders.NewFlash(colour, 6, size, 6);
         flash.SetInstanceShaderParameter("energy", 6f);
+        // before=: drawn so many metres nearer the camera, before what it goes off in.
+        flash.SetInstanceShaderParameter("nearer", before);
         StageNode.AddChild(flash);
         flash.GlobalPosition = at;
         var light = new OmniLight3D { LightColor = colour, LightEnergy = 12, OmniRange = range, OmniAttenuation = 0.6f, ShadowEnabled = false };
