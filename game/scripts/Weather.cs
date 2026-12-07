@@ -680,7 +680,8 @@ public partial class Weather : Node3D
 
     private AudioStreamPlayer Loop(AudioStream stream, string name)
     {
-        var player = new AudioStreamPlayer { Stream = stream, Name = name, VolumeDb = -60, Autoplay = true };
+        // On the effects' bus like the match's other sounds: played straight out, the wind blew on through a cutscene's silence.
+        var player = new AudioStreamPlayer { Stream = stream, Name = name, VolumeDb = -60, Autoplay = true, Bus = GameAudio.EffectsBus };
         AddChild(player);
         return player;
     }

@@ -70,7 +70,7 @@ public sealed class CutsceneScript
         ["prop"] = (5, 5),        // name model from to seconds: a model of the scene moved; ease=, glow=, trail=, scale=, yaw=, turn= the yaw it turns to over its seconds, walk=1 a machine's legs walking while it moves, paint=r,g,b its colours multiplied, eyes=r,g,b glowing at its front, nose=, engines= strength of its drives (Effects.Engines), lean= degrees tipped into its way, land=, sink= metres driven into the ground, until=
         ["opening"] = (2, 2),     // point radius: a round hole in the deck's floor there, the stars below showing through it and what falls through it seen falling on; above= metres over the floor (a cradle's base)
         ["silence"] = (1, 1),     // seconds: every sound of the match fades to nothing
-        ["music"] = (1, 1),       // a track (game/assets/<name>.ogg: music/remake/deep_drift_v2), the story's music making way; from= seconds into it, fade= seconds coming in, db=
+        ["music"] = (1, 1),       // a track (game/assets/<name>.ogg: music/remake/deep_drift_v2), the story's music making way; from= seconds into it, fade= seconds coming in, db=; beat= on=: that second of the track is heard at that second of the part (in place of from=), held to the picture until then. `music off` lets it go slowly over fade= seconds, through a silence too; back=1: the story's music comes back when the cutscene ends (else it stays silent for the chapter)
         ["dusk"] = (1, 1),        // share 0 to 1: the day dims towards night (PlanetLook.ForcedNight); dim= darkens the picture besides (PlanetLook.Dim)
         ["event"] = (1, 8),       // words for the story (lights, doors ...), passed on
     };

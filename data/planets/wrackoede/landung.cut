@@ -43,6 +43,10 @@ take einschlag 7.9 fixed 589,2543,1.1 look=608,2508,12 rate=3 fov=62 blur=0.6
 // hollow, embers adrift. Silence. A tick of cooling metal. Black.
 take stille 5.6 fixed 589.3,2554.4,11 look=608,2508,6 rate=1 fov=46 blur=0.6
 
+// The film's music (user 2026-12-07): Glass Ruin, so far into itself that its first bass drum, 16.26 s in, falls on
+// the strike (beat= on=); it swells towards it over the pod's whole fall. From the strike it goes slowly, through the
+// silence too, and is gone as the picture goes black. The night's own music follows once the film is over (back=1).
+at 0 music story/music/glass_ruin_v1 beat=16.262 on=10.3 fade=2 db=2 back=1
 at 0 smoke 2310,760,0 420 rise=30 early=17
 at 0 sound amb_fire db=-14
 at 0 rumble 0.1 ease=0.65
@@ -71,6 +75,7 @@ at 10.3 rumble 1.1 ease=0.05
 at 10.3 bowshock pod 0 ease=0.4
 at 10.5 rumble 0 ease=3
 at 10.9 smoke pod 3 rise=9
+at 10.9 music off fade=11
 // The sand comes down: the strike's own rain of dirt once more, lower and softer.
 at 12.2 sound pod_impact from=1.6 pitch=0.75 db=-7
 at 17.9 silence 0.2

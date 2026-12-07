@@ -308,6 +308,19 @@ public class CutsceneScriptTests
         Assert.NotNull(ride.Text("to"));
         Assert.DoesNotContain(outside.Cues, c => c.Kind == "sound" && c.Args[0] == "pod_drop_wind");
         Assert.True(outside.Takes.Single(t => t.Name == "einschlag").Seconds - (strike - pod.At - ride.Seconds) >= 7, "the strike is left too soon");
+        // Its music's bass drum falls on the strike, and from there the music goes slowly, begun before the silence so
+        // that it is let go through it (user 2026-12-07).
+        var music = outside.Cues.Single(c => c.Kind == "music" && c.Args[0] != "off");
+        Assert.True(File.Exists(Path.Combine(Repo, "game", "assets", music.Args[0] + ".ogg")), "the film's music is not there");
+        Assert.InRange(music.Number("beat", -1), 16f, 17f);
+        Assert.Equal(strike, music.Number("on", -1), 2);
+        Assert.True(music.Number("beat", -1) - (strike - music.At) >= 0, "the track is not that long before its beat");
+        // The film opens the act: the night's own music comes back after it.
+        Assert.True(music.Number("back", 0) > 0, "act 1 stays without its music after the film");
+        var off = outside.Cues.Single(c => c.Kind == "music" && c.Args[0] == "off");
+        Assert.InRange(off.At, strike, strike + 2);
+        Assert.True(off.Number("fade", 0) >= 8, "the music does not go slowly");
+        Assert.Contains(outside.Cues, c => c.Kind == "silence" && c.At > off.At);
         // It comes down as act 1's pod will stand (upright, leaning as its pad does), so the pod the film leaves is the
         // one the trio wakes in, and along that axis (stand=1 takes its start's distance alone: its trail stands straight
         // behind it, as far off its base leads along its way, nose=-y, not tipped by a guess). It drives into the ground

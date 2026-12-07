@@ -116,6 +116,10 @@ peaks -2.3 to -6.7 dBFS).
 | `glitching_dark_v1.ogg` | Glitching_Dark_v1, 0.31–191.85 s | 191.54 s | -19 LUFS | the day 2 |
 | `sovereign_circuit_v1.ogg` | Sovereign_Circuit_v1, 0.30 s to its end | 192.41 s | -15 LUFS | a fight |
 
+The landing's film (data/planets/wrackoede/landung.cut) has a piece of its own, `glass_ruin_v1.ogg`: Glass_Ruin_v1 whole
+and at its own level (142.63 s, -15.5 LUFS, peak -1.2 dBFS; Ogg Vorbis q5, nothing trimmed, so that its seconds are the
+MP3's). Its first bass drum is 16.262 s in, which the film puts on the pod's strike.
+
 - **The night** (from the start until the sun is up): Dust Circuit first, then Desert Machine, round again (2 s overlap),
   drawing back -1.5 dB while a seeker is uneasy about the trio and -4 dB while it hunts it, as the prologue's lists do.
 - **The day** (the flag `daylight`, set at the morning): Glitching Dark v2, then v1, round again; the night's piece gives

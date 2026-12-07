@@ -333,6 +333,7 @@ public abstract partial class FilmCamera
         _effects ??= GetParent()?.GetNodeOrNull<Effects>("Effects");
         while (_cue < _part.Cues.Count && _part.Cues[_cue].At <= time)
             Fire(_part.Cues[_cue++]);
+        KeepBeat(time);
         foreach (var prop in _props.Values)
             prop.Update(this, time);
         ScriptFade = Mathf.Clamp(_fade.At(time), 0, 1);
@@ -449,8 +450,19 @@ public abstract partial class FilmCamera
             case "silence":
                 Silence(cue.Number(0));
                 break;
+            case "music" when cue.Args[0] == "off":
+                MusicOff(cue.Number("fade", 4));
+                break;
             case "music":
-                Music(cue.Args[0], cue.Number("from", 0), cue.Number("fade", 2), cue.Number("db", 0));
+                // beat= on=: that second of the track is heard at that second of the part, so it starts as far into
+                // itself as the part is short of it.
+                var beat = cue.Number("beat", -1);
+                var on = cue.Number("on", cue.At);
+                Music(cue.Args[0], beat >= 0 ? Mathf.Max(0, beat - (on - _sceneTime)) : cue.Number("from", 0), cue.Number("fade", 2), cue.Number("db", 0));
+                (_beat, _beatOn) = beat >= 0 ? (beat, on) : (0, float.NaN);
+                // back=1: the story's own music comes back when the cutscene ends (a cutscene's music silences it for
+                // the rest of the chapter, which is right for a chapter's last cutscene and wrong for its first).
+                _musicBack = cue.Number("back", 0) > 0;
                 break;
             case "dusk" when !_inSpace && PlanetLookNode() is { } planet:
                 _duskWas ??= planet.ForcedNight;
@@ -510,12 +522,14 @@ public abstract partial class FilmCamera
     }
 
     // A sound coming in from silence to its loudness over seconds, evenly in what is heard (not in decibels).
-    private static void FadeIn(Node player, float db, float seconds)
+    private static Tween FadeIn(Node player, float db, float seconds)
     {
         player.Set("volume_db", -80f);
         var target = Mathf.DbToLinear(db);
-        player.CreateTween().TweenMethod(Callable.From<float>(share => player.Set("volume_db", Mathf.LinearToDb(Mathf.Max(share * target, 1e-4f)))),
+        var tween = player.CreateTween();
+        tween.TweenMethod(Callable.From<float>(share => player.Set("volume_db", Mathf.LinearToDb(Mathf.Max(share * target, 1e-4f)))),
             0f, 1f, seconds);
+        return tween;
     }
 
     // The cutscene's own music (game/assets/<name>.ogg): the story's music makes way, the track starts that many seconds in
@@ -534,12 +548,68 @@ public abstract partial class FilmCamera
         parent.AddChild(music);
         music.Finished += music.QueueFree;
         music.Play(from);
-        FadeIn(music, db, fade);
+        _musicTween?.Kill();
+        _musicTween = FadeIn(music, db, fade);
         _sounds.Add(music);
         _music = music;
+        (_musicSince, _musicLeaving, _musicTrim) = (_sceneTime, false, 0);
     }
 
     private AudioStreamPlayer? _music;
+    private Tween? _musicTween;
+    private float _musicSince, _musicTrim, _beat, _beatOn = float.NaN;
+    private bool _musicLeaving, _musicBack;
+
+    // `music off`: the cutscene's music goes slowly, over so many seconds, and a silence after this leaves it to go at
+    // its own pace. What is heard falls with the square of the time left: a straight line in decibels is as good as
+    // gone after a third of its time, a straight line in what the speaker does holds and then drops.
+    private void MusicOff(float seconds)
+    {
+        if (_music is not { } music || !IsInstanceValid(music))
+            return;
+        _musicLeaving = true;
+        _beatOn = float.NaN;
+        music.PitchScale = 1;
+        _musicTween?.Kill();
+        var from = Mathf.DbToLinear(music.VolumeDb - _musicTrim);
+        _musicTween = music.CreateTween();
+        _musicTween.TweenMethod(Callable.From<float>(left =>
+            music.VolumeDb = Mathf.LinearToDb(Mathf.Max(from * left * left, 1e-4f)) + _musicTrim), 1f, 0f, Mathf.Max(seconds, 0.05f));
+        _musicTween.TweenCallback(Callable.From(music.QueueFree));
+    }
+
+    // The music held to the picture until its beat has come (beat= on=). Both run by the clock, but the picture's stops
+    // for a frame that takes long (a shader built, a piece loaded) and the music's does not: more than a fortieth of a
+    // second apart it is played up to 2 % faster or slower until they agree, half a second apart it is set right at once.
+    private void KeepBeat(float time)
+    {
+        if (float.IsNaN(_beatOn) || _music is not { } music || !IsInstanceValid(music) || !music.Playing || time < _musicSince + 0.5f)
+            return;
+        var heard = music.GetPlaybackPosition() + (float)AudioServer.GetTimeSinceLastMix();
+        var late = _beat - (_beatOn - time) - heard;
+        if (time >= _beatOn)
+        {
+            GD.Print($"cutscene: the music's second {_beat:0.00} at {time:0.00} s, {late * 1000:+0;-0} ms behind the picture");
+            music.PitchScale = 1;
+            _beatOn = float.NaN;
+        }
+        else if (Mathf.Abs(late) > 0.5f)
+            music.Seek(heard + late);
+        else
+            music.PitchScale = Mathf.Abs(late) > 0.025f ? 1 + Mathf.Clamp(late * 0.5f, -0.02f, 0.02f) : 1;
+    }
+
+    // The leaving music taken off the music's bus and played straight out, as loud as it was heard through its buses:
+    // a silence turns every bus down, and it is to go on.
+    private void Unbus(AudioStreamPlayer music)
+    {
+        var through = 0f;
+        for (var bus = AudioServer.GetBusIndex(music.Bus); bus > 0; bus = AudioServer.GetBusIndex(AudioServer.GetBusSend(bus)))
+            through += AudioServer.GetBusVolumeDb(bus);
+        _musicTrim += through;
+        music.VolumeDb += through;
+        music.Bus = "Master";
+    }
 
     // A sound of the scene fading out and gone.
     private void Hush(Node player, float seconds)
@@ -556,9 +626,13 @@ public abstract partial class FilmCamera
     {
         _silenced = true;
         // The scene's own sounds (its music too) die away over the same seconds; cut off at once, they clicked.
-        foreach (var sound in _sounds.Where(IsInstanceValid))
+        // Music that is already going (music off) goes on at its own pace.
+        var going = _musicLeaving && _music is not null && IsInstanceValid(_music) ? _music : null;
+        foreach (var sound in _sounds.Where(s => IsInstanceValid(s) && s != going))
             Hush(sound, Mathf.Max(seconds, 0.05f));
         _sounds.Clear();
+        if (going is not null && going.Bus != "Master")
+            Unbus(going);
         if (AudioServer.BusCount < 2)
             return;
         var tween = CreateTween().SetParallel();
@@ -754,9 +828,13 @@ public abstract partial class FilmCamera
                 AudioServer.SetBusVolumeDb(bus, db);
         _hushed.Clear();
         _silenced = false;
+        _musicTween?.Kill();
         if (_music is not null && IsInstanceValid(_music))
             Hush(_music, 2f);
-        _music = null;
+        (_music, _musicTween, _beatOn, _musicLeaving) = (null, null, float.NaN, false);
+        if (_musicBack)
+            StoryAudio.Cue(null);
+        _musicBack = false;
         foreach (var sound in _sounds.Where(s => IsInstanceValid(s) && s is AudioStreamPlayer { Stream: AudioStreamOggVorbis { Loop: true } }
             or AudioStreamPlayer3D { Stream: AudioStreamOggVorbis { Loop: true } }))
             Hush(sound, 0.8f);

@@ -383,7 +383,18 @@ all the way: a wide take from the ground; a long lens from its side, which lets 
 slower than the pod, so that it comes down past the camera (`to=` on the offset; riding level with it, it seemed to
 gather way again); then it strikes before a low camera 40 m off, which stays for seven seconds, and is last seen from
 above. Close by it falls at 270 m/s. Under the ride the roar of re-entry is heard (`amb_reentry`, as beside the
-mothership in the prologue's film), not the wind of a pod let go. Bob, who lies broken as the act begins, is knocked
+mothership in the prologue's film), not the wind of a pod let go. The film has its own music, Glass Ruin
+(`story/music/glass_ruin_v1`), placed so that its first bass drum, 16.26 s into it, falls on the strike: a `music` cue's
+`beat=` and `on=` name a second of the track and the second of the part it is to be heard at, the track starts as far
+into itself as the part is short of that, and until the beat has come `FilmCamera.KeepBeat` holds it to the picture
+(more than 25 ms apart it plays up to 2 % faster or slower, half a second apart it is set right; a frame that takes
+long stops the picture's clock and not the music's). In a recording the drum is 4 ms off the strike's own sound and in
+the flash's frame, in play 7 to 13 ms. From the strike the music goes slowly (`music off fade=11`: what is heard falls
+with the square of the time left) and is let go through the film's `silence`, for which it is taken off its bus and
+played straight out at the level it had; `back=1` brings the night's own music back when the film ends, as a
+cutscene's music otherwise silences the story's for the rest of the chapter. The weather's wind and rain play on the
+effects' bus (played straight out, the wind blew on through every cutscene's silence, the loudest thing in this
+film's last seconds). Bob, who lies broken as the act begins, is knocked
 down without his bark (`KnockDownForStory(quiet: true)`): it spoke into the film. The cameras of the strike stand where none of the wreckage round the
 pad lies before them (the ring of crates and hull panels 35 to 55 m off the pod is open to the north-west). A prop that lands (`land=`) throws the ground up (`Effects.SandFountain`), and when it is as large as a
 hull (3 m or more from its middle to its wall, measured from its model) it does so in a ring round itself, not out of
