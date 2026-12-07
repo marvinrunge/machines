@@ -5,7 +5,8 @@ handedness (the original's axes are left-handed: y mirrored) so the model is not
 UVs overlap (both sides of a hull share one strip of the texture), which would give mirrored halves the same new paint,
 so the mesh is unwrapped afresh (Smart UV) and the Overhauled texture (classic/hd) baked onto the new layout. One
 object per node, one shared material; the node names stay as object names.
-    blender -b --factory-startup -P export_overhauled.py -- <model.json> <hd folder> <out.glb> <skip regex> <node> [...]"""
+    blender -b --factory-startup -P export_overhauled.py -- <model.json> <hd folder> <out.glb> <skip regex> <node> [...]
+A node is named by its name or, where names repeat, by its index as #<i>."""
 import json, os, re, sys
 import bpy
 from mathutils import Matrix, Vector
@@ -46,7 +47,9 @@ textures = {}
 objects = []
 picks = {}  # per object: which texture each corner shows (index into textures)
 for name in names:
-    i = next(k for k, n in enumerate(nodes) if n["name"] == name)
+    # A node by its name (the first so named) or, where names repeat (the two guns' "recoil"), by its index as #<i>.
+    i = int(name[1:]) if name.startswith("#") else next(k for k, n in enumerate(nodes) if n["name"] == name)
+    name = nodes[i]["name"]
     verts, faces, uvs, normals, mats, tints, which = [], [], [], [], [], [], []
     for part in nodes[i]["parts"]:
         tex = part.get("maps", {}).get("albedo") or part["texture"]

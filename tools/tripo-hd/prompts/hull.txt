@@ -1,0 +1,11 @@
+The picture is a reference sheet of the bare hull of the {name}, a small combat robot from a 1999 real-time strategy game: top left the FRONT, top right one SIDE, bottom left the BACK, bottom right the OTHER SIDE, orthographic, at eye level, the same scale in every cell, on white. What it moves on (tracks, wheels, legs or hover pods), its weapons and its eye box have been taken off; they are remade as parts of their own and fitted later.
+
+Redraw this hull as a newer, better, high-detail version for a modern game, as the same 2x2 sheet:
+- Exactly the same four views in the same cells, the same scale and the same outline and proportions in each, so the four views still match each other and a 3D model can be built from them.
+- Keep its shape language and its colour scheme (the colours of the reference, in the same places).
+- Turn the painted-on details into real geometry: armour plates with bevelled edges and panel lines, bolts and rivets, recessed vents, hinges, small hatches; light wear and scratches on the edges, a little dust. Painted metal, not plastic.
+- Where the parts that were taken off attach, leave plain, closed sockets or mounting plates, no stumps of them.
+- No eyes, no eye box, no lenses, no lights, no visor, no face: dark painted openings become recessed vents or hatches.
+- No tracks, no wheels, no legs, no guns, no emblem, no text, no labels.
+- Still a stylised, readable game unit, not a realistic military vehicle.
+- Plain white background, soft even studio light, no shadows on the ground, no lines between the cells.{note}

@@ -8,9 +8,21 @@ outside git, like `classic/`.
 Python scripts run with Blender's Python (numpy; Pillow where pictures are cut), Blender scripts with
 `blender -b --factory-startup -P <script> -- ...`. Each script's docstring gives its arguments.
 
-## Three routes
+## Routes
 
-**A new shape (Grunt 1).** Overhauled views of the hull → a 2x2 sheet → `gemini.py` (Vertex, about $0.14 a sheet;
+**Any machine, piece by piece** (since 2026-12-06, the start for every machine remade in HD): `part_sheets.py <id>`
+takes the machine apart into the pieces its rig moves, so each can be redrawn and remodelled on its own and the new
+model still fits the old skeleton and its animations: the hull, each weapon with its arm or mount, each leg (thigh,
+shin, toe), track unit (plate and belt), wheel or hover pod, each arm with its claws or fingers, each wing with its fan.
+The eye box stays the original game's and is left out. Pieces of the same shape (left and right, front and back legs)
+share one sheet. Each piece is exported Overhauled (`export_overhauled.py`, one object per node, so the pivots stay)
+and made a 2x2 sheet (`sheet_glb.py`) in `renders/hd-parts/<id>/<piece>/`; `pieces.json` lists the nodes of each.
+`--gemini` hands every sheet to `gemini.py` with `prompts/hull.txt` or `prompts/part.txt` (same views and outline, real
+geometry for the painted details; the hull without eyes and with closed sockets, the parts with their joints where
+they were). `--list` shows the pieces of every machine; `--keep`/`--drop` overrule the rule by node name, `--only`
+makes just some pieces, `--note` adds a line to the prompt.
+
+**A new shape (Grunt 1).** Overhauled views of the hull (`part_sheets.py`) → a 2x2 sheet → `gemini.py` (Vertex, about $0.14 a sheet;
 project from `GOOGLE_CLOUD_PROJECT` or `renders/prologue/tripo/vertex-project.txt`) → the four cells into Tripo's
 multiview → `stretch_glb.py` where the shape came out too narrow → `tools/blender/meshy_rig.py` with a plan (`"still"`:
 the wheels) → copied to `classic/built` → `stretch_side.py`, `shift_upper.py` (or `mirror_half.py`) →

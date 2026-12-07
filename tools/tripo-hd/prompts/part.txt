@@ -1,0 +1,13 @@
+The picture is a reference sheet of {what} of the {name}, a small combat robot from a 1999 real-time strategy game{times}: top left the FRONT, top right one SIDE, bottom left the BACK, bottom right the OTHER SIDE, orthographic, at eye level, the same scale in every cell, on white. It has been taken off the machine; the hull and the other parts are remade on their own.
+
+It is made of {count} piece(s) that the game's old animation moves against each other ({pieces}). The new model is fitted onto the old skeleton and keeps that animation, so:
+- Keep each piece's size and outline, and keep the joints exactly where they are: where one piece turns against the next, and where the part is fixed to the machine.
+- Make the joints read as real joints (hinges, pins, ball joints, sleeves) that still allow the movement, with the pieces meeting there and not overlapping.
+
+Redraw it as a newer, better, high-detail version for a modern game, as the same 2x2 sheet:
+- Exactly the same four views in the same cells, the same scale and the same outline and proportions in each, so the four views still match each other and a 3D model can be built from them.
+- Keep its shape language and its colour scheme (the colours of the reference, in the same places).
+- Turn the painted-on details into real geometry: armour plates with bevelled edges and panel lines, bolts and rivets, pistons, cables, recessed vents; light wear and scratches on the edges, a little dust. Painted metal, not plastic.
+- Only this part: no hull, no other parts, no emblem, no text, no labels.
+- Still a stylised, readable game unit, not a realistic military vehicle.
+- Plain white background, soft even studio light, no shadows on the ground, no lines between the cells.{note}
