@@ -273,13 +273,17 @@ Prolog endet nach dem Abwurf in Schwarz mit seiner Karte und führt mit „Weite
 (`data/planets/wrackoede/landung.cut`): Nacht, über den Dünen im Südosten brennt das Wrack im Krater, darüber hängt der
 Gasriese. Vor dessen Scheibe leuchtet der Pod auf und fällt neun Sekunden lang, die ganze Zeit im Bild: erst vom Boden
 aus gerade auf uns zu, dann von der Seite durch ein langes Objektiv als brennender Streif, dann im Mitflug neben der
-Hülle. Der Einschlag ist von nah und tief unten gesehen, der Pod kommt vor dem Riesen herein und bohrt sich in den Sand
-des Platzes, wo er danach steht, und zwar so, wie er danach steht: aufrecht, nur mit dem Boden geneigt, kaum
-eingegraben (auf dem letzten Stück fällt er dafür steil). Der Aufschlag blitzt über die ganze Ebene. Eine Sandsäule
+Hülle. Seine Achse liegt dabei genau in der Leuchtspur: weit weg fliegt der Bug voraus, auf dem letzten Stück fällt er
+entlang der Achse, in der er danach steht (aufrecht, nur mit dem Boden geneigt). Der Einschlag ist von nah und tief unten
+gesehen, auf dem leeren Platz vor dem Riesen, ohne Wrackteile im Vordergrund: Der Pod kommt von oben ins Bild und bohrt
+sich achteinhalb Meter tief in den Sand, bis zu seiner breitesten Stelle, und wirft einen Wall aus dunklem, verbranntem
+Sand um sich auf. Der Aufschlag blitzt über die ganze Ebene. Eine Sandsäule
 schießt nach oben, Brocken und Körner fliegen auf eigenen Bögen, die Staubwalze rollt über die Kamera, und was hochging,
 rieselt sekundenlang wieder herunter. Nur der Bug des Pods glüht, im Fall weißgelb, danach dunkelrot nachglühend, und
-Glutfunken treiben in der heißen Luft um ihn. Stille, ein Ticken abkühlenden Metalls, Schwarz, und aus dem Schwarz
-wacht die Truppe im Pod auf. Mitternacht mit Mondlicht steht still (`GameWorld.HeldHour`), dazu Sandsturm. Bob liegt
+Glutfunken treiben in der heißen Luft um ihn. Die letzte Einstellung sieht von oben auf den Pod in seinem Sandwall.
+Stille, ein Ticken abkühlenden Metalls, Schwarz, und aus dem Schwarz wacht die Truppe im Pod auf. Die Konsole und der
+Boden des Pods sind im Film nicht zu sehen. Um den Pod des Spiels liegt danach derselbe Wall, weiter und flacher, vor
+der Tür offen (ein kleiner Krater; der Boden selbst ist nicht ausgehoben). Mitternacht mit Mondlicht steht still (`GameWorld.HeldHour`), dazu Sandsturm. Bob liegt
 zerbrochen im Pod, der Locator setzt ihn zusammen. Der Pod ist der Spiel-Pod aus der Bucht des Prologs, nicht die
 geschlossene Abwurfkapsel: Er liegt leicht schief auf einem geneigten Stück Boden (4° zur Seite, 1,5° zur Tür), ohne Strom
 ist er dunkel, und seine Tür steht offen. Die Truppe startet drinnen; draußen vor der Tür ist Checkpoint 1. Sechs
@@ -607,8 +611,17 @@ groß wie `ice`), die auch Akt 2 trägt (Basis am Pod, Hüllenstück, Wrack im K
   winziger aus Eis); das Bild des alten Mondes ist weg, sein blaues Nachtlicht bleibt. Neben der Sonne steht eine kleine,
   weißblaue **Begleitsonne** (nur ein heller Punkt, kein zweites Licht, keine zweiten Schatten). Und das Mutterschiff hat
   seine **Trümmer im Orbit** gelassen: Sie ziehen als glitzerndes Band über den Himmel, auf der Bahn, auf der das Schiff
-  herunterkam, und enden am Horizont über dem Krater; etwa alle halbe Minute verglüht ein Stück als Feuerkugel, die in
-  dieselbe Richtung fällt. Monde und Trümmer laufen mit der Spielzeit weiter, auch wenn der Akt die Tageszeit festhält.
+  herunterkam, und enden am Horizont über dem Krater; etwa alle zehn Sekunden verglüht ein Stück als Sternschnuppe, die in
+  dieselbe Richtung fällt. **Trümmerregen (gebaut für Akt 1, am Tag):** Manche Stücke sind zu groß zum Verglühen und
+  schlagen auf der Ebene ein, etwa eins pro Minute. Jedes kündigt sich fünf Sekunden vorher an: ein Heulen, ein
+  pulsierender Ring am Boden, so breit wie der Einschlag reicht, und die Zeile „Trümmer im Anflug“ an der Konsole. Wer
+  mit dem Locator über die Ebene fährt, auf den zielt gut jedes zweite Stück: Es fällt dorthin, wo er in fünf Sekunden
+  wäre, wenn er weiterfährt. Wer bremst oder abbiegt, bleibt heil; wer weiterfährt, verliert bis zu 30 % seiner
+  Trefferpunkte. Die übrigen Stücke fallen in Sichtweite, aber nie näher als 45 m an der Truppe, und keins fällt näher
+  als 150 m am Pod oder näher als 30 m an einem Fund oder einer Konsole der Geschichte. Solange die Truppe gejagt wird,
+  zielt keins auf sie. Sie treffen auch die Maschinen der Überlebenden, nur die nicht, die noch in einer Wartungsklammer hängen. Das Stück bleibt
+  eine Weile glühend im Sand stecken. Die Liste neuer, verkohlter Wrackteile für Meshy steht in
+  `docs/story/wrackteile-prompts.md`. Monde und Trümmer laufen mit der Spielzeit weiter, auch wenn der Akt die Tageszeit festhält.
   Im Sturm ist von alldem nichts zu sehen. Derselbe Riese steht im Prolog-Film „Abwurf“ im All (hinter dem Bug des
   Mutterschiffs, dann unter dem Schiff, wenn der Pod fällt; `giant=` in `abwurf.cut`), und im Landefilm von Akt 1 hängt er
   bei Nacht über der Rauchsäule des Wracks.

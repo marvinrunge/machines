@@ -17,26 +17,31 @@ blend 0.5
 
 part aussen outside
 // The pod falls for nine seconds and is seen all the way, from four places; it strikes at 9.4. Its way has two legs,
-// changed on a cut: far off it comes slanting out of the giant's face, base first; close by it falls steeply and stands
-// as act 1's pod will stand on its pad (stand=1: upright, leaning only as the ground does), so that the pod the film
-// leaves is the pod the trio wakes in. Only its bow glows (heat=), and goes on glowing dully once it is down.
+// changed on a cut: far off it comes slanting out of the giant's face, its base leading exactly along its way (nose=-y);
+// close by it stands as act 1's pod will stand on its pad (stand=1: upright, leaning only as the ground does) and falls
+// along that axis, so that its trail stands straight behind it on both legs and the pod the film leaves is the pod the
+// trio wakes in. It drives eight and a half metres into the ground (sink=), up to where it is widest, and throws up a wall of sand round itself
+// (event crater: Game.StoryAct1.Crater, which lies round act 1's pod from then on). Only its bow glows (heat=), and
+// goes on glowing dully once it is down. The cameras of the strike stand where none of the wreckage round the pad lies
+// before them (data/maps/akt1.scn: the ring of crates and hull panels 35 to 55 m off the pod is open to the north-west).
 // Cut 1: from the ground beside the pad at night. Over the dunes the wreck's fire glows, its smoke stands, and over it
 // hangs the giant; before the giant's face a fire is coming down, straight at us.
 take himmel 2.8 fixed 517,2601,1.8 look=1790,1295,420 lookto=pod rate=0.9 fov=50 fovto=34 blur=0.3
 // Cut 2: from far off to its side, through a long lens: the pod burning, its trail behind it, the sky sliding past.
 take verfolgung 3.4 fixed 274,2207,2 look=pod rate=9 fov=11 blur=0
-// Cut 3: riding beside it, a little below: its glowing bow, the wreck's fire on the horizon behind it, the land coming up.
-take sturz 2.4 chase pod offset=-58,62,-8 look=pod rate=6 fov=58 blur=0
-// Cut 4: low on the ground, close by. It comes in over us and drives into the sand: the ground shoots up out of the
-// picture, the dust rolls over the camera, and what went up comes down again.
-take einschlag 6.2 fixed 565,2570,1.1 look=608,2508,22 rate=3 fov=68 blur=0.6
-// Cut 5: closer. Sand still trickling on the hull, the bow glowing, embers adrift. Silence. A tick of cooling metal. Black.
-take stille 5 fixed 574,2546,1.3 look=pod@9|608,2508,9 rate=1 fov=50 blur=1.2
+// Cut 3: riding beside it, a little below: its glowing bow, its trail standing straight over it, the land coming up.
+take sturz 2.4 chase pod offset=-70,74,-6 look=pod@34 rate=6 fov=58 blur=0
+// Cut 4: low on the ground, close by, the empty pad before the giant. It comes down out of the top of the picture and
+// drives into the sand: the ground shoots up, the dust rolls over the camera, and what went up comes down again.
+take einschlag 6.2 fixed 589,2543,1.1 look=608,2508,12 rate=3 fov=62 blur=0.6
+// Cut 5: from above, over the wall of sand it threw up. Sand still trickling on the hull, the bow glowing in its
+// hollow, embers adrift. Silence. A tick of cooling metal. Black.
+take stille 5 fixed 589.3,2554.4,11 look=608,2508,6 rate=1 fov=46 blur=0.6
 
 at 0 smoke 2310,760,0 420 rise=30 early=17
 at 0 sound amb_fire db=-14
 at 0 rumble 0.1 ease=0.65
-at 0.4 prop pod pod_drop 2347,576,1501 608,2508,0 9 lean=35 trail=14 heat=1
+at 0.4 prop pod pod_drop 2347,576,1501 608,2508,0 9 nose=-y trail=14 heat=1
 // It lights up before the giant as it meets the air.
 at 0.45 flash pod 260 light=0 for=0.9
 at 0.45 bowshock pod 0.4 ease=1.5
@@ -44,8 +49,9 @@ at 0.45 bowshock pod 0.4 ease=1.5
 at 0.4 sound pod_entry_burn from=3.4 for=9 db=-2
 at 2.8 rumble 0.35 ease=1
 at 5.8 rumble 0.9 ease=0.4
-// The second leg, on the cut to the ride beside it: 600 m steeply down (72 degrees) out of the south-east.
-at 6.2 prop pod pod_drop 732,2370,571 608,2508,0 3.2 stand=1 trail=14 heat=1 land=5 sink=2.2
+// The second leg, on the cut to the ride beside it: 600 m down along the axis it will stand on (stand=1 takes the
+// distance from the cue's start and the direction from the ground).
+at 6.2 prop pod pod_drop 608,2508,600 608,2508,0 3.2 stand=1 trail=14 heat=1 land=5 sink=8.5
 at 6.2 bowshock pod 0.35 ease=0.05
 at 6.4 sound pod_drop_wind db=4
 at 7.8 sound hull_breach db=2
@@ -53,6 +59,7 @@ at 8.4 rumble 0.5 ease=0.2
 // The strike lights the whole plain for a moment.
 at 9.4 flash 608,2508,8 70 light=500 for=0.6 colour=1,0.75,0.5
 at 9.4 sound pod_impact db=3
+at 9.4 event crater
 at 9.4 rumble 1.1 ease=0.05
 at 9.4 bowshock pod 0 ease=0.4
 at 9.6 rumble 0 ease=3

@@ -6796,3 +6796,6 @@ msgstr "Aktualisierung ausstehend: {0} %"
 
 msgid "Update broken off at {0} %"
 msgstr "Aktualisierung abgebrochen bei {0} %"
+
+msgid "Wreckage coming down: {0} m"
+msgstr "Trümmer im Anflug: {0} m"

@@ -299,11 +299,17 @@ public class CutsceneScriptTests
         Assert.True(legs[0].At < 1, "the pod is in the sky from the start");
         var strike = pod.At + pod.Number(4);
         Assert.True(strike - legs[0].At >= 8, "the pod falls for eight seconds or more");
-        // It comes down as act 1's pod will stand (upright, leaning as its pad does, hardly sunk), so the pod the film
-        // leaves is the one the trio wakes in; and its bow goes on glowing.
+        // It comes down as act 1's pod will stand (upright, leaning as its pad does), so the pod the film leaves is the
+        // one the trio wakes in, and along that axis (stand=1 takes its start's distance alone: its trail stands straight
+        // behind it, as far off its base leads along its way, nose=-y, not tipped by a guess). It drives into the ground
+        // (it hardly touched it, and seemed to hover) and throws up a wall of sand, which the game is told of at the
+        // strike; and its bow goes on glowing.
         Assert.True(pod.Number("stand", 0) > 0, "the pod does not stand as act 1's pod does");
         Assert.Equal(0, pod.Number("lean", 0));
-        Assert.True(pod.Number("sink", 0) <= 3, "the pod is buried, and act 1's pod is not");
+        Assert.Equal("-y", legs[0].Text("nose"));
+        Assert.Equal(0, legs[0].Number("lean", 0));
+        Assert.InRange(pod.Number("sink", 0), 5, 12);
+        Assert.Contains(outside.Cues, c => c.Kind == "event" && c.Args[0] == "crater" && MathF.Abs(c.At - (pod.At + pod.Number(4))) < 0.1f);
         Assert.True(pod.Number("heat", 0) > 0, "the pod's bow does not glow");
         var seconds = 0f;
         var watching = outside.Takes.First(t => (seconds += t.Seconds) > strike);

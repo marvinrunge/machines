@@ -768,7 +768,8 @@ public abstract partial class FilmCamera
         private readonly Vector3 _from, _to;
         private readonly float _start, _seconds, _until, _yaw, _land, _lean, _sink;
 
-        // stand=1: it stands as the ground lies under its goal, all the way down (it falls as it will lie).
+        // stand=1: it stands as the ground lies under its goal, all the way down, and falls along its own axis from as far
+        // off as the cue's start is (it falls as it will lie, its trail straight behind it).
         private readonly Basis? _stand;
 
         // heat=: its bow (its base, which meets the air) glows, white-hot in flight and cooling to a dull red once it has
@@ -821,6 +822,8 @@ public abstract partial class FilmCamera
             _lean = Mathf.DegToRad(cue.Number("lean", 0));
             _sink = cue.Number("sink", 0);
             _stand = cue.Number("stand", 0) > 0 ? GroundLean(to) : null;
+            if (_stand is { } standing)
+                _from = to + standing.Y.Normalized() * from.DistanceTo(to);
             _ease = cue.Text("ease") ?? "linear";
             _nose = cue.Text("nose");
             _effects = effects;
@@ -844,15 +847,17 @@ public abstract partial class FilmCamera
                 var (box, _) = Bounds();
                 _bow = new Vector3(box.GetCenter().X, box.Position.Y, box.GetCenter().Z);
                 _heatSkin = new ShaderMaterial { Shader = HeatShader.Value };
-                // The glow reaches up over the lower third of the hull.
-                _heatSkin.SetShaderParameter("reach", box.Size.Y * 0.34f);
+                // The glow reaches up over the lower third of the hull, and as much higher as half of what the ground swallows.
+                _heatSkin.SetShaderParameter("reach", box.Size.Y * 0.34f + _sink * 0.5f);
                 foreach (var mesh in node.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
                     if (mesh.Mesh is not null && mesh.MaterialOverride is null)
                         mesh.MaterialOverlay = _heatSkin;
                 _heatLight = new OmniLight3D
                 {
                     LightColor = new Color(1, 0.42f, 0.14f), LightEnergy = 0, OmniRange = Mathf.Max(box.Size.X, box.Size.Z) * 1.6f, OmniAttenuation = 1.4f,
-                    ShadowEnabled = false, Position = _bow + Vector3.Up * box.Size.Y * 0.08f, Name = "HeatLight",
+                    // Above what the ground swallows of it (sink=), or it would shine under the ground once it is down, and
+                    // high enough to light the ground round it and not only graze it.
+                    ShadowEnabled = false, Position = _bow + Vector3.Up * (box.Size.Y * 0.2f + _sink), Name = "HeatLight",
                 };
                 node.AddChild(_heatLight);
                 _heatRadius = Mathf.Max(box.Size.X, box.Size.Z) * 0.5f;
@@ -1010,7 +1015,8 @@ public abstract partial class FilmCamera
                 _heatSkin.SetShaderParameter("axis", Node.GlobalBasis.Y.Normalized());
                 _heatSkin.SetShaderParameter("heat", hot);
                 if (_heatLight is not null)
-                    _heatLight.LightEnergy = hot * 5 * (0.9f + 0.1f * Mathf.Sin(time * 13));
+                    // Down, it lights the sand it threw up for as long as the film looks (its skin cools further than its light).
+                    _heatLight.LightEnergy = (_landed is null ? hot * 5 : Mathf.Max(hot, 0.55f) * 14) * (0.9f + 0.1f * Mathf.Sin(time * 13));
                 if (_heatEmbers is not null)
                     _heatEmbers.AmountRatio = Mathf.Clamp(hot * 1.4f, 0.25f, 1);
             }
@@ -1196,7 +1202,7 @@ public abstract partial class FilmCamera
     /// from white-hot at the very base through orange to a dull red where it ends, <c>reach</c> metres up the hull; its
     /// plates cool unevenly, and it flickers a little. <c>heat</c> 1 in flight, less as it cools.
     /// </summary>
-    private static readonly Lazy<Shader> HeatShader = new(() => new Shader
+    internal static readonly Lazy<Shader> HeatShader = new(() => new Shader
     {
         Code = """
             shader_type spatial;
@@ -1328,7 +1334,7 @@ public abstract partial class FilmCamera
     /// at the head, cooling through orange to grey smoke and widening as it goes, broken into soft billows with ragged edges,
     /// fading at its end.
     /// </summary>
-    private static readonly Lazy<ShaderMaterial> TrailMaterial = new(() => WithNoise(new ShaderMaterial
+    internal static readonly Lazy<ShaderMaterial> TrailMaterial = new(() => WithNoise(new ShaderMaterial
     {
         Shader = new Shader
         {

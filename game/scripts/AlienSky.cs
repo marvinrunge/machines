@@ -96,6 +96,10 @@ public sealed record AlienSky
         CompanionBearing = 35,
         CompanionColour = new(0.75f, 0.86f, 1f),
         Debris = (Towards(CraterHeading, 0), Towards(CraterHeading + 90, 56)),
+        // A shooting star every ten seconds or so: the ship broke up only days ago, and what is left of it keeps coming down
+        // (the pieces big enough to reach the ground are the sim's, StorySkyfall).
+        MeteorEvery = 5,
+        MeteorChance = 0.5f,
     };
 
     /// <summary>The heading from the pod to the crater the mothership lies in (the map's x and y are Godot's x and z).</summary>

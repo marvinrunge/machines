@@ -92,8 +92,8 @@ public class AlienSkyTests
             Assert.InRange(piece.Head.Length(), 0.999f, 1.001f);
             (seen.TryGetValue((int)(time / sky.MeteorEvery), out var frames) ? frames : seen[(int)(time / sky.MeteorEvery)] = []).Add(piece);
         }
-        // One in some thirty seconds, each a second or two long and falling towards where the ship came down.
-        Assert.InRange(seen.Count, 80, 160);
+        // One in some ten seconds (the ship broke up days ago), each a second or two long and falling towards where the ship came down.
+        Assert.InRange(seen.Count, 280, 420);
         foreach (var frames in seen.Values)
         {
             Assert.InRange(frames.Count, 18, 52);

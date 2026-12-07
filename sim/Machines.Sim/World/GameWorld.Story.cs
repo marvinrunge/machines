@@ -67,6 +67,7 @@ public sealed partial class GameWorld
         // What the sight and the companions told this tick, for the director (Hear).
         TellDirector(run);
         Timed("  story director", () => run.Director.Update(this, run));
+        UpdateSkyfall(run);
         // Last, so the sprint the director freed this tick and the heat of this tick's moves count from the next.
         Timed("  story drives", UpdateDrives);
     }

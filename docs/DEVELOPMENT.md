@@ -379,18 +379,48 @@ The act opens with the pod's landing (`data/planets/wrackoede/landung.cut`, the 
 plays it once the match shows, with the pod and the trio hidden, and lifts the black over the pod after it; a picture that
 sets the trio down (`MACHINES_SCREENSHOT_STORY`) goes without it. The pod falls for nine seconds and is in the picture
 all the way (a wide take from the ground, a long lens from its side, a `chase` take beside it), then strikes before a
-low camera 55 m off. A prop that lands (`land=`) throws the ground up (`Effects.SandFountain`): a column of sand about
+low camera 40 m off, and is last seen from above. The cameras of the strike stand where none of the wreckage round the
+pad lies before them (the ring of crates and hull panels 35 to 55 m off the pod is open to the north-west). A prop that lands (`land=`) throws the ground up (`Effects.SandFountain`): a column of sand about
 `land` times 14 m high with a crown round it, grains (`FxShaders.Grain`, streaks along their flight) and clods on their
 own arcs under a gravity of 14 m/s², all of it turning over and coming down, then for some seconds a rain of grains and
 thin veils out of the air over the strike; lit by the strike's fire at first, else as dark as `PlanetLook.Night`
 makes it. The low ring of dust (`DustBurst`) rolls out under it. The pod's way has two legs, changed on a cut (a second
-`prop` cue of the same name replaces the first): far off it slants in base first, close by it falls steeply with
-`stand=1`, which holds a prop as the ground lies under its goal (`FilmCamera.GroundLean`, the same lean act 1's pod
-gets), so the pod the film leaves stands as the pod the trio wakes in. `heat=` makes a prop's bow glow and nothing
+`prop` cue of the same name replaces the first): far off it slants in with its base leading exactly along its way
+(`nose=-y`), close by it falls with `stand=1`, which holds a prop as the ground lies under its goal
+(`FilmCamera.GroundLean`, the same lean act 1's pod gets) and lets it fall along that axis from as far off as the
+cue's start is, so its trail stands straight behind it on both legs and the pod the film leaves stands as the pod the
+trio wakes in. It drives 8.5 m into the ground (`sink=`, up to where the capsule is widest) and throws up a wall of
+sand: the cue `event crater` at the strike tells the game (`Game.StoryAct1.Crater.cs`), which shows a ring of loose,
+burnt sand heaped against the capsule's hull (a mesh over the planet's heights, its depth drawn first so the glowing
+hull does not shine through it) and keeps a wider one round act 1's pod from then on, open before its door, with a
+burn on the ground inside it; the ground itself is not dug (it is the sim's). While a film plays the pod's console is
+hidden with the pod. `heat=` makes a prop's bow glow and nothing
 else of it (`HeatShader`, a material overlay over the lower third of the hull): white-hot in flight, cooling within
-seconds of the landing to a dull red that stays, with a light on the ground about it and embers adrift in the hot air
-(`Effects.HeatEmbers`). The prologue has no film outside any more
+seconds of the landing to a dull red that stays, with a light on the ground about it (above what `sink=` buries, and
+kept bright enough to show the sand round the hull) and embers adrift in the hot air (`Effects.HeatEmbers`). The prologue has no film outside any more
 (`StoryFilm.Outside`): its card follows the black of "Abwurf" in the story's own match.
+By day wreckage comes down on act 1's plain (`StorySkyfall`, `GameWorld.StorySkyfall.cs`; not at night, not in act 2):
+from 45 s after the morning a piece is announced every 35 to 75 s, 5 s before it strikes (the cue
+`skyfall <number> <ticks> <reach> aimed|stray` at the place, then `skystrike <number>`). While the Locator travels
+(2.5 m/s or more over the last second), nobody of the ship hunts the trio and the piece's chance says so (0.6), it is
+aimed at where the Locator will be if it keeps going, up to 8 m off; else it is a stray 70 to 260 m from the Locator
+and no nearer than 45 m to any of the trio. None falls within 150 m of the pod or 30 m of a spot of the story (a
+find, a console; a place that fits neither is left out and the piece falls as a stray, or not at all after six tries).
+A strike takes 30 % of a machine's hit
+points within 6 m, falling to 6 % at its reach of 15 m, armour ignored (`HazardHit`), from the ship's machines as
+from the trio; the computer's Grunts and the squad's recruits lose 0.35 of that, and a machine that hangs in a
+maintenance clamp is spared. Its numbers come from a hash of the
+piece's number and the tick the morning came, not from the world's random stream, so nothing else in a run changes;
+its state goes into the checksum once the first piece is on the clock. The view shows each piece (`SkyPiece`): a
+glowing lump of the hull with the film's trail, falling at 230 m/s 36 degrees under the horizon the way the wreckage
+goes in the sky (from the north-west towards the crater, so it passes over a trio bound for the crater from behind),
+a ring on the ground as wide as the strike reaches that beats faster as it nears, the console's line "Wreckage coming
+down: n m" when it falls within 60 m of this screen's hero, the strike (`Explosion`, `SandFountain`, `DustBurst`,
+`Scorch`) and the lump left half buried for two and a half minutes. Its sounds are the landing film's
+(`pod_drop_wind`, `pod_impact`, pitched up). `MACHINES_SCREENSHOT_SKYFALL=<seconds>,<metres>` shows one coming down
+that far before the hero, the view's alone. The act 1 driver stands or backs off when one is announced near its way
+(`StoryDriver.Act1.cs`, `Travel`). In the sky a piece burns up every ten seconds or so on the crash planet
+(`AlienSky.MeteorEvery` 5, `MeteorChance` 0.5; it was one in thirty).
 Scene 3 (checkpoint 2, the power back) has the pod's hangar: its console (`Act1.Console`, a `StoryField` spot) opens the
 story's hangar over the match (`StoryDesk`/`StoryHangarHost` on the hangar's page; the Hangar key opens it again in the
 pod). It fits a hero of the trio out by `StoryRefitCommand` (chassis and a weapon per mounting) from the parts the trio
