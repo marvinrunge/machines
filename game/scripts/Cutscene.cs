@@ -108,6 +108,8 @@ public partial class Cutscene : FilmCamera
         GameAudio.Film = true;
         if (_script.World != 0)
             StoryAudio.FilmLevel(_script.World, 0.5f);
+        // With the world out altogether the cutscene's own sounds play beside it.
+        OwnSounds = _script.World <= -60;
         _stage.Rig.Active = false;
         _stage.ShowPanel(false);
         if (_stage.Look is { } look && !GameOptions.FilmLook)

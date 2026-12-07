@@ -3,7 +3,7 @@
 // giant over that; the pod lights up before the giant's face and falls for ten seconds, seen all the way (from the
 // ground, through a long lens from its side until it outruns the camera, riding beside it), and drives into the sand on the pad where act 1's pod
 // stands (Act1.Pod, 608,2508), seen from close by and low: the ground shoots up and rains down again
-// (Effects.SandFountain). Silence, a tick of cooling metal, black: the trio comes to inside it (Game.StoryAct1).
+// (Effects.SandFountain). The music going, a tick of cooling metal, black: the trio comes to inside it (Game.StoryAct1).
 // The prologue's "Abwurf" (data/planets/prolog/abwurf.cut) ends black in the sky; this is its part "aussen" moved onto
 // the crash planet, as the player chose (2026-11-25: the load between them belongs between the acts).
 // Read by game/scripts/CutsceneScript.cs; points are metres on the map (x east, y north, height over the ground below).
@@ -14,6 +14,10 @@
 cutscene landung
 bars 0.12
 blend 0.5
+// Nothing of the match is heard under the film (user 2026-12-07: a constant rush of wind, not wanted): the storm's
+// wind, and the engines of the trio and Bob's fire, who stand in the pod on its pad while the film shows it falling.
+// The film's own sounds play beside the world's.
+world -80
 
 part aussen outside
 // The pod falls for ten seconds and is seen all the way, from four places; it strikes at 10.3. Its way has two legs,
@@ -40,22 +44,23 @@ take sturz 2.2 chase pod offset=-70,74,-30 to=-70,74,36 look=pod@20 rate=6 fov=5
 // seven seconds.
 take einschlag 7.9 fixed 589,2543,1.1 look=608,2508,12 rate=3 fov=62 blur=0.6
 // Cut 5: from above, over the wall of sand it threw up. Sand still trickling on the hull, the bow glowing in its
-// hollow, embers adrift. Silence. A tick of cooling metal. Black.
+// hollow, embers adrift. The music going. A tick of cooling metal. Black.
 take stille 5.6 fixed 589.3,2554.4,11 look=608,2508,6 rate=1 fov=46 blur=0.6
 
 // The film's music (user 2026-12-07): Glass Ruin, so far into itself that its first bass drum, 16.26 s in, falls on
-// the strike (beat= on=); it swells towards it over the pod's whole fall. From the strike it goes slowly, through the
-// silence too, and is gone as the picture goes black. The night's own music follows once the film is over (back=1).
-at 0 music story/music/glass_ruin_v1 beat=16.262 on=10.3 fade=2 db=2 back=1
+// the strike (beat= on=); it swells towards it over the pod's whole fall. From the strike it goes slowly and is gone
+// as the picture goes black. The night's own music follows once the film is over (back=1).
+at 0 music story/music/glass_ruin_v1 beat=16.262 on=10.3 fade=2 db=6 back=1
+// The far fire's crackle is not played: under the music no bed of noise.
 at 0 smoke 2310,760,0 420 rise=30 early=17
-at 0 sound amb_fire db=-14
 at 0 rumble 0.1 ease=0.65
 at 0.4 prop pod pod_drop 2347,576,1501 608,2508,0 9 nose=-y trail=14 heat=1
 // It lights up before the giant as it meets the air.
 at 0.45 flash pod 260 light=0 for=0.9
 at 0.45 bowshock pod 0.4 ease=1.5
-// The burn swells as it comes (the loop's quietest moment is 3.4 s in), the wind with it.
-at 0.4 sound pod_entry_burn from=3.4 for=9.9 db=-2
+// The burn swells as it comes (the loop's quietest moment is 3.4 s in), the wind with it; under the music, not over it
+// (at -2 dB it lay 7 to 15 dB over the music all the way down).
+at 0.4 sound pod_entry_burn from=3.4 for=9.9 db=-9
 at 2.8 rumble 0.35 ease=1
 at 7 rumble 0.9 ease=0.4
 // The second leg, on the cut to the ride beside it: 780 m down along the axis it will stand on (stand=1 takes the
@@ -64,7 +69,7 @@ at 7.4 prop pod pod_drop 608,2508,780 608,2508,0 2.9 stand=1 trail=14 heat=1 lan
 at 7.4 bowshock pod 0.35 ease=0.05
 // The roar of the air it tears through, as beside the mothership in the prologue's film (the wind of a pod let go,
 // pod_drop_wind, sounded as if it only began to fall here).
-at 7.4 sound amb_reentry from=14 for=2.7 db=2
+at 7.4 sound amb_reentry from=14 for=2.7 db=-3
 at 8.8 sound hull_breach db=2
 at 9.3 rumble 0.5 ease=0.2
 // The strike lights the whole plain for a moment.
@@ -75,9 +80,12 @@ at 10.3 rumble 1.1 ease=0.05
 at 10.3 bowshock pod 0 ease=0.4
 at 10.5 rumble 0 ease=3
 at 10.9 smoke pod 3 rise=9
-at 10.9 music off fade=11
+at 10.9 music off fade=12
 // The sand comes down: the strike's own rain of dirt once more, lower and softer.
 at 12.2 sound pod_impact from=1.6 pitch=0.75 db=-7
-at 17.9 silence 0.2
-at 19.2 sound cooling_tick
+// No silence is cut into the end (with one, the sound fell into a hole a fifth of a second long, and the match's
+// sounds burst back in on the film's last frame): the strike's sounds are over, the music goes on going. The tick of
+// cooling metal is heard over the last of it while the pod is still seen (the recording's tick is 2.26 s into it),
+// quietly: alone and at its full level it was a clack in the dark.
+at 19 sound cooling_tick from=2 db=-9
 at 20.3 fade 1 2.5

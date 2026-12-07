@@ -389,12 +389,18 @@ mothership in the prologue's film), not the wind of a pod let go. The film has i
 into itself as the part is short of that, and until the beat has come `FilmCamera.KeepBeat` holds it to the picture
 (more than 25 ms apart it plays up to 2 % faster or slower, half a second apart it is set right; a frame that takes
 long stops the picture's clock and not the music's). In a recording the drum is 4 ms off the strike's own sound and in
-the flash's frame, in play 7 to 13 ms. From the strike the music goes slowly (`music off fade=11`: what is heard falls
-with the square of the time left) and is let go through the film's `silence`, for which it is taken off its bus and
-played straight out at the level it had; `back=1` brings the night's own music back when the film ends, as a
-cutscene's music otherwise silences the story's for the rest of the chapter. The weather's wind and rain play on the
-effects' bus (played straight out, the wind blew on through every cutscene's silence, the loudest thing in this
-film's last seconds). Bob, who lies broken as the act begins, is knocked
+the flash's frame, in play 7 to 13 ms. From the strike the music goes slowly (`music off fade=12`: what is heard falls
+with the square of the time left; a `silence` after it would let it go on, taken off its bus and played straight out
+at the level it had); `back=1` brings the night's own music back when the film ends, as a cutscene's music otherwise
+silences the story's for the rest of the chapter. Nothing of the match is heard under the film (its script's
+`world -80`): a script that takes the world out, at -60 dB or lower, has its own sounds played beside the world's bus
+(`StoryAudio.FilmBus`, `FilmCamera.OwnSounds`), so the storm's wind, the trio's engines and Bob's fire in the pod on
+its pad are silent while the film shows that pod falling, and come back over 2.5 s after it. The film plays no bed of
+noise of its own (the far fire's crackle is gone, the pod's burn lies under the music), and no `silence` is cut into
+its end: with one, the sound fell into a hole, and the match's sounds burst back in on the last frame. The weather's
+wind and rain play on the effects' bus (played straight out, the wind blew on through every cutscene's silence). Act 1
+has none of the deck's ambience (`StorySounds.Look`): by its section number the dark bay's hall and ventilation
+hummed on the planet, a steady rush under the film and the play. Bob, who lies broken as the act begins, is knocked
 down without his bark (`KnockDownForStory(quiet: true)`): it spoke into the film. The cameras of the strike stand where none of the wreckage round the
 pad lies before them (the ring of crates and hull panels 35 to 55 m off the pod is open to the north-west). A prop that lands (`land=`) throws the ground up (`Effects.SandFountain`), and when it is as large as a
 hull (3 m or more from its middle to its wall, measured from its model) it does so in a ring round itself, not out of

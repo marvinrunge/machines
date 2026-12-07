@@ -492,7 +492,7 @@ public abstract partial class FilmCamera
             GD.Print($"cutscene: no sound {path}");
             return;
         }
-        var bus = _silenced ? (StringName)"Master" : GameAudio.EffectsBus;
+        var bus = _silenced ? (StringName)"Master" : OwnSounds && AudioServer.GetBusIndex(StoryAudio.FilmBus) >= 0 ? StoryAudio.FilmBus : GameAudio.EffectsBus;
         Node player;
         if (at is { } where)
         {
@@ -554,6 +554,12 @@ public abstract partial class FilmCamera
         _music = music;
         (_musicSince, _musicLeaving, _musicTrim) = (_sceneTime, false, 0);
     }
+
+    /// <summary>
+    /// The cutscene's own sounds play beside the world's (StoryAudio.FilmBus), not among them: its script has taken the
+    /// world out (its <c>world</c> line), and they are to be heard all the same.
+    /// </summary>
+    protected bool OwnSounds { get; set; }
 
     private AudioStreamPlayer? _music;
     private Tween? _musicTween;
