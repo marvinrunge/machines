@@ -586,7 +586,9 @@ public abstract partial class FilmCamera
 
     // The music held to the picture until its beat has come (beat= on=). Both run by the clock, but the picture's stops
     // for a frame that takes long (a shader built, a piece loaded) and the music's does not: more than a fortieth of a
-    // second apart it is played up to 2 % faster or slower until they agree, half a second apart it is set right at once.
+    // second apart it is played faster or slower until they agree, by as much as brings it right by the beat and by 6 %
+    // at the most (2 % while there is time); where that is not enough for more than a twelfth of a second, or they
+    // are half a second apart, it is set right at once.
     private void KeepBeat(float time)
     {
         if (float.IsNaN(_beatOn) || _music is not { } music || !IsInstanceValid(music) || !music.Playing || time < _musicSince + 0.5f)
@@ -599,10 +601,18 @@ public abstract partial class FilmCamera
             music.PitchScale = 1;
             _beatOn = float.NaN;
         }
-        else if (Mathf.Abs(late) > 0.5f)
+        else if (Mathf.Abs(late) > 0.5f || (Mathf.Abs(late) > 0.08f && Mathf.Abs(late) > 0.06f * (_beatOn - time)))
+        {
             music.Seek(heard + late);
+            music.PitchScale = 1;
+        }
+        else if (Mathf.Abs(late) > 0.025f)
+        {
+            var needed = Mathf.Abs(late) / Mathf.Max(_beatOn - time, 0.05f);
+            music.PitchScale = 1 + Mathf.Sign(late) * Mathf.Clamp(needed, 0.02f, 0.06f);
+        }
         else
-            music.PitchScale = Mathf.Abs(late) > 0.025f ? 1 + Mathf.Clamp(late * 0.5f, -0.02f, 0.02f) : 1;
+            music.PitchScale = 1;
     }
 
     // The leaving music taken off the music's bus and played straight out, as loud as it was heard through its buses:

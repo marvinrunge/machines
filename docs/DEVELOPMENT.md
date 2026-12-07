@@ -378,17 +378,19 @@ pod's power its interior's lamps stay dark (`RigView.InteriorDark`).
 The act opens with the pod's landing (`data/planets/wrackoede/landung.cut`, the beat `landing` at checkpoint 0): the view
 plays it once the match shows, with the pod and the trio hidden, and lifts the black over the pod after it; a picture that
 sets the trio down (`MACHINES_SCREENSHOT_STORY`) goes without it. The pod falls for ten seconds and is in the picture
-all the way: a wide take from the ground; a long lens from its side, which lets it go over its last three seconds
-(`letgo=` on a take: the pan slows to a halt and what it followed runs out of the picture); a `chase` take that is
-slower than the pod, so that it comes down past the camera (`to=` on the offset; riding level with it, it seemed to
-gather way again); then it strikes before a low camera 40 m off, which stays for seven seconds, and is last seen from
-above. Close by it falls at 270 m/s. Under the ride the roar of re-entry is heard (`amb_reentry`, as beside the
+all the way: a wide take from the ground; a long lens from its side for seven seconds, which lets it go over its last
+two (`letgo=` on a take: the pan slows to a halt and what it followed runs out of the picture, here half a second
+before the cut); then it strikes before a low camera 40 m off, which stays for seven seconds, and is last seen from
+above. A ride beside the pod between the long lens and the strike is out again (user 2026-12-07; a `chase` take's
+`to=` on its offset, which let the pod come down past the camera, stays in the scripts' language). Close by it falls
+at 270 m/s. Before the strike the roar of re-entry is heard (`amb_reentry`, as beside the
 mothership in the prologue's film), not the wind of a pod let go. The film has its own music, Glass Ruin
 (`story/music/glass_ruin_v1`), placed so that its first bass drum, 16.26 s into it, falls on the strike: a `music` cue's
 `beat=` and `on=` name a second of the track and the second of the part it is to be heard at, the track starts as far
 into itself as the part is short of that, and until the beat has come `FilmCamera.KeepBeat` holds it to the picture
-(more than 25 ms apart it plays up to 2 % faster or slower, half a second apart it is set right; a frame that takes
-long stops the picture's clock and not the music's). In a recording the drum is 4 ms off the strike's own sound and in
+(more than 25 ms apart it plays faster or slower, by 2 to 6 % as the time to the beat asks, and where that cannot
+bring it right, or half a second apart, it is set right at once; a frame that takes long stops the picture's clock
+and not the music's). In a recording the drum is 4 ms off the strike's own sound and in
 the flash's frame, in play 7 to 13 ms. From the strike the music goes slowly (`music off fade=12`: what is heard falls
 with the square of the time left; a `silence` after it would let it go on, taken off its bus and played straight out
 at the level it had); `back=1` brings the night's own music back when the film ends, as a cutscene's music otherwise

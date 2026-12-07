@@ -272,8 +272,8 @@ Erkundung, am Ende ein Ausblick auf Akt 2.
 Prolog endet nach dem Abwurf in Schwarz mit seiner Karte und führt mit „Weiter“ in Akt 1. Der beginnt mit der **Landung**
 (`data/planets/wrackoede/landung.cut`): Nacht, über den Dünen im Südosten brennt das Wrack im Krater, darüber hängt der
 Gasriese. Vor dessen Scheibe leuchtet der Pod auf und fällt neun Sekunden lang, die ganze Zeit im Bild: erst vom Boden
-aus gerade auf uns zu, dann von der Seite durch ein langes Objektiv als brennender Streif, dann im Mitflug neben der
-Hülle. Seine Achse liegt dabei genau in der Leuchtspur: weit weg fliegt der Bug voraus, auf dem letzten Stück fällt er
+aus gerade auf uns zu, dann von der Seite durch ein langes Objektiv als brennender Streif, bis er der Kamera
+davonläuft und aus dem Bild fällt (ein Mitflug neben der Hülle danach ist wieder gestrichen). Seine Achse liegt dabei genau in der Leuchtspur: weit weg fliegt der Bug voraus, auf dem letzten Stück fällt er
 entlang der Achse, in der er danach steht (aufrecht, nur mit dem Boden geneigt). Der Einschlag ist von nah und tief unten
 gesehen, auf dem leeren Platz vor dem Riesen, ohne Wrackteile im Vordergrund: Der Pod kommt von oben ins Bild und bohrt
 sich achteinhalb Meter tief in den Sand, bis zu seiner breitesten Stelle, und wirft einen Wall aus dunklem, verbranntem

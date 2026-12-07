@@ -1,7 +1,7 @@
 // "Landung", act 1's opening (docs/STORY.md, Akt 1, scene "Aufprall"): the prologue's pod comes down on Wracköde at
 // night. Behind the dunes in the south-east the mothership's wreck burns in its crater, its smoke standing over it, the
 // giant over that; the pod lights up before the giant's face and falls for ten seconds, seen all the way (from the
-// ground, through a long lens from its side until it outruns the camera, riding beside it), and drives into the sand on the pad where act 1's pod
+// ground, then through a long lens from its side until it outruns the camera), and drives into the sand on the pad where act 1's pod
 // stands (Act1.Pod, 608,2508), seen from close by and low: the ground shoots up and rains down again
 // (Effects.SandFountain). The music going, a tick of cooling metal, black: the trio comes to inside it (Game.StoryAct1).
 // The prologue's "Abwurf" (data/planets/prolog/abwurf.cut) ends black in the sky; this is its part "aussen" moved onto
@@ -20,7 +20,7 @@ blend 0.5
 world -80
 
 part aussen outside
-// The pod falls for ten seconds and is seen all the way, from four places; it strikes at 10.3. Its way has two legs,
+// The pod falls for ten seconds and is seen all the way, from three places; it strikes at 10.3. Its way has two legs,
 // changed on a cut: far off it comes slanting out of the giant's face, its base leading exactly along its way (nose=-y);
 // close by it stands as act 1's pod will stand on its pad (stand=1: upright, leaning only as the ground does) and falls
 // along that axis, so that its trail stands straight behind it on both legs and the pod the film leaves is the pod the
@@ -32,18 +32,16 @@ part aussen outside
 // hangs the giant; before the giant's face a fire is coming down, straight at us.
 take himmel 2.8 fixed 517,2601,1.8 look=1790,1295,420 lookto=pod rate=0.9 fov=50 fovto=34 blur=0.3
 // Cut 2: from far off to its side, through a long lens: the pod burning, its trail behind it, the sky sliding past.
-// Over its last three seconds the camera cannot keep up any more (letgo=): the pod runs out of the picture, its
-// trail after it.
-take verfolgung 4.6 fixed 274,2207,2 look=pod rate=9 fov=11 blur=0 letgo=3.2
-// Cut 3: riding beside it, but slower than it falls (user 2026-12-07: riding level with it, it seemed to gather way
-// again): it comes down past the camera, first its glowing bow from below, then its trail standing straight over it
-// and the land coming up under it.
-take sturz 2.2 chase pod offset=-70,74,-30 to=-70,74,36 look=pod@20 rate=6 fov=58 blur=0
-// Cut 4: low on the ground, close by, the empty pad before the giant. It comes down out of the top of the picture and
+// Over its last two seconds the camera cannot keep up any more (letgo=): the pod runs out of the picture half a second
+// before the cut, its trail after it (it sweeps past faster the nearer it comes; let go for 3.2 s it was gone 1.3 s
+// before the cut). It lasts up to the strike's own cut (user 2026-12-07: the ride beside the pod that came between
+// them, two seconds of it, was no good; out with it, and this one longer).
+take verfolgung 6.8 fixed 274,2207,2 look=pod rate=9 fov=11 blur=0 letgo=1.8
+// Cut 3: low on the ground, close by, the empty pad before the giant. It comes down out of the top of the picture and
 // drives into the sand: the ground shoots up, the dust rolls over the camera, and what went up comes down again, for
 // seven seconds.
 take einschlag 7.9 fixed 589,2543,1.1 look=608,2508,12 rate=3 fov=62 blur=0.6
-// Cut 5: from above, over the wall of sand it threw up. Sand still trickling on the hull, the bow glowing in its
+// Cut 4: from above, over the wall of sand it threw up. Sand still trickling on the hull, the bow glowing in its
 // hollow, embers adrift. The music going. A tick of cooling metal. Black.
 take stille 5.6 fixed 589.3,2554.4,11 look=608,2508,6 rate=1 fov=46 blur=0.6
 
@@ -54,7 +52,7 @@ at 0 music story/music/glass_ruin_v1 beat=16.262 on=10.3 fade=2 db=6 back=1
 // The far fire's crackle is not played: under the music no bed of noise.
 at 0 smoke 2310,760,0 420 rise=30 early=17
 at 0 rumble 0.1 ease=0.65
-at 0.4 prop pod pod_drop 2347,576,1501 608,2508,0 9 nose=-y trail=14 heat=1
+at 0.4 prop pod pod_drop 2347,576,1501 608,2508,0 9.6 nose=-y trail=14 heat=1
 // It lights up before the giant as it meets the air.
 at 0.45 flash pod 260 light=0 for=0.9
 at 0.45 bowshock pod 0.4 ease=1.5
@@ -62,16 +60,15 @@ at 0.45 bowshock pod 0.4 ease=1.5
 // (at -2 dB it lay 7 to 15 dB over the music all the way down).
 at 0.4 sound pod_entry_burn from=3.4 for=9.9 db=-9
 at 2.8 rumble 0.35 ease=1
-at 7 rumble 0.9 ease=0.4
-// The second leg, on the cut to the ride beside it: 780 m down along the axis it will stand on (stand=1 takes the
-// distance from the cue's start and the direction from the ground), at 270 m/s (at 190 it came down too slowly).
-at 7.4 prop pod pod_drop 608,2508,780 608,2508,0 2.9 stand=1 trail=14 heat=1 land=5 sink=8.5
-at 7.4 bowshock pod 0.35 ease=0.05
 // The roar of the air it tears through, as beside the mothership in the prologue's film (the wind of a pod let go,
 // pod_drop_wind, sounded as if it only began to fall here).
 at 7.4 sound amb_reentry from=14 for=2.7 db=-3
 at 8.8 sound hull_breach db=2
 at 9.3 rumble 0.5 ease=0.2
+// The second leg, on the cut to the strike: the last 189 m down along the axis it will stand on (stand=1 takes the
+// distance from the cue's start and the direction from the ground), at 270 m/s (at 190 it came down too slowly).
+at 9.6 prop pod pod_drop 608,2508,189 608,2508,0 0.7 stand=1 trail=14 heat=1 land=5 sink=8.5
+at 9.6 bowshock pod 0.35 ease=0.05
 // The strike lights the whole plain for a moment.
 at 10.3 flash 608,2508,8 70 light=500 for=0.6 colour=1,0.75,0.5
 at 10.3 sound pod_impact db=3

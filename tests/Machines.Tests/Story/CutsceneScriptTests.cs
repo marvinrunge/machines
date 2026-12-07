@@ -284,8 +284,8 @@ public class CutsceneScriptTests
         var script = Script("landung");
         Assert.Null(script.Part(onDeck: true));
         var outside = Assert.IsType<CutscenePart>(script.Part(onDeck: false));
-        // Seen from the ground, and for a moment riding beside the pod.
-        Assert.All(outside.Takes, t => Assert.True(t.Kind == "fixed" || (t.Kind == "chase" && t.Subject == "pod"), $"take {t.Name}"));
+        // Seen from the ground alone (the ride beside the pod is out: user 2026-12-07, no good).
+        Assert.All(outside.Takes, t => Assert.True(t.Kind == "fixed", $"take {t.Name}"));
         // The drop pod comes down where act 1's pod stands, from high up out of the wreck's way, and lands hard. Its way
         // has two legs (far off, then close by), changed on a cut.
         var legs = outside.Cues.Where(c => c.Kind == "prop").ToList();
@@ -299,15 +299,15 @@ public class CutsceneScriptTests
         Assert.True(legs[0].At < 1, "the pod is in the sky from the start");
         var strike = pod.At + pod.Number(4);
         Assert.True(strike - legs[0].At >= 8, "the pod falls for eight seconds or more");
-        // The long lens lets it run out of its picture at the end, the ride beside it is slower than the pod, which
-        // comes down past it (level with it, it seemed to gather way again), and the wind of a pod let go is not heard
-        // (user 2026-12-07); the camera stays on the strike for seven seconds.
+        // The long lens lets it run out of its picture at the end and lasts up to the strike's own cut, less than a
+        // second before the strike; the wind of a pod let go is not heard (user 2026-12-07); the camera stays on the
+        // strike for seven seconds.
         var far = outside.Takes.Single(t => t.Name == "verfolgung");
         Assert.InRange(far.Number("letgo", 0), 0.5f, far.Seconds - 0.5f);
-        var ride = outside.Takes.Single(t => t.Kind == "chase");
-        Assert.NotNull(ride.Text("to"));
+        Assert.True(far.Seconds >= 6, "the long lens is cut short");
+        Assert.InRange(strike - pod.At, 0.3f, 1f);
         Assert.DoesNotContain(outside.Cues, c => c.Kind == "sound" && c.Args[0] == "pod_drop_wind");
-        Assert.True(outside.Takes.Single(t => t.Name == "einschlag").Seconds - (strike - pod.At - ride.Seconds) >= 7, "the strike is left too soon");
+        Assert.True(outside.Takes.Single(t => t.Name == "einschlag").Seconds - (strike - pod.At) >= 7, "the strike is left too soon");
         // Its music's bass drum falls on the strike, and from there the music goes slowly; nothing of the match is heard
         // under the film (a constant rush of wind), no bed of noise is played, and no silence is cut into its end, which
         // fell into a hole (user 2026-12-07).
