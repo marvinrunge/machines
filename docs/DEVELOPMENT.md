@@ -383,7 +383,13 @@ two (`letgo=` on a take: the pan slows to a halt and what it followed runs out o
 before the cut); then it strikes before a low camera 40 m off, which stays for seven seconds, and is last seen from
 above. A ride beside the pod between the long lens and the strike is out again (user 2026-12-07; a `chase` take's
 `to=` on its offset, which let the pod come down past the camera, stays in the scripts' language). Close by it falls
-at 270 m/s. Before the strike the roar of re-entry is heard (`amb_reentry`, as beside the
+at 270 m/s. Its trail is a cloud of glowing motes (`motes=1` beside a prop's `trail=`, `FilmCamera.MoteTrail`), where
+a band (`TrailMaterial`, which the prologue's film and the falling wreckage keep) read as one straight stroke: 3600 a
+second are shed along its way, evenly between one frame and the next, each drifting outward and slowing, cooling from
+white through orange to red and going out, half of them within half a second and a few after five, so the trail is
+dense at the head, widens and thins within the hundred metres a long lens shows, and ends in single sparks. They are
+kept in the script's own list and drawn as one MultiMesh; far off a mote is drawn two pixels across and as much
+dimmer, so the trail does not flicker out when seen from kilometres away. Before the strike the roar of re-entry is heard (`amb_reentry`, as beside the
 mothership in the prologue's film), not the wind of a pod let go. The film has its own music, Glass Ruin
 (`story/music/glass_ruin_v1`), placed so that its first bass drum, 16.26 s into it, falls on the strike: a `music` cue's
 `beat=` and `on=` name a second of the track and the second of the part it is to be heard at, the track starts as far

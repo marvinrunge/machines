@@ -52,7 +52,7 @@ at 0 music story/music/glass_ruin_v1 beat=16.262 on=10.3 fade=2 db=6 back=1
 // The far fire's crackle is not played: under the music no bed of noise.
 at 0 smoke 2310,760,0 420 rise=30 early=17
 at 0 rumble 0.1 ease=0.65
-at 0.4 prop pod pod_drop 2347,576,1501 608,2508,0 9.6 nose=-y trail=14 heat=1
+at 0.4 prop pod pod_drop 2347,576,1501 608,2508,0 9.6 nose=-y trail=14 motes=1 heat=1
 // It lights up before the giant as it meets the air.
 at 0.45 flash pod 260 light=0 for=0.9
 at 0.45 bowshock pod 0.4 ease=1.5
@@ -67,7 +67,7 @@ at 8.8 sound hull_breach db=2
 at 9.3 rumble 0.5 ease=0.2
 // The second leg, on the cut to the strike: the last 189 m down along the axis it will stand on (stand=1 takes the
 // distance from the cue's start and the direction from the ground), at 270 m/s (at 190 it came down too slowly).
-at 9.6 prop pod pod_drop 608,2508,189 608,2508,0 0.7 stand=1 trail=14 heat=1 land=5 sink=8.5
+at 9.6 prop pod pod_drop 608,2508,189 608,2508,0 0.7 stand=1 trail=14 motes=1 heat=1 land=5 sink=8.5
 at 9.6 bowshock pod 0.35 ease=0.05
 // The strike lights the whole plain for a moment.
 at 10.3 flash 608,2508,8 70 light=500 for=0.6 colour=1,0.75,0.5

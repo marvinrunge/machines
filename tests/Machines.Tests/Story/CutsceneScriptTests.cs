@@ -291,6 +291,8 @@ public class CutsceneScriptTests
         var legs = outside.Cues.Where(c => c.Kind == "prop").ToList();
         Assert.Equal(2, legs.Count);
         Assert.All(legs, leg => Assert.Equal("pod", leg.Args[0]));
+        // Its trail is a cloud of motes that scatter and go out, not a band (user 2026-12-07).
+        Assert.All(legs, leg => Assert.True(leg.Number("trail", 0) > 0 && leg.Number("motes", 0) > 0, "the pod's trail is a band"));
         var pod = legs[^1];
         var cutAt = 0f;
         Assert.Contains(outside.Takes, t => MathF.Abs((cutAt += t.Seconds) - pod.At) < 0.01f);

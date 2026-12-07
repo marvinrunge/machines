@@ -902,6 +902,7 @@ public abstract partial class FilmCamera
         private readonly Effects? _effects;
         private readonly MeshInstance3D? _trail;
         private readonly float _trailWidth;
+        private readonly MoteTrail? _motes;
         private readonly List<Vector3> _past = [];
         private float _sampled = float.MinValue;
         private float? _landed;
@@ -979,7 +980,13 @@ public abstract partial class FilmCamera
                 node.AddChild(_heatLight);
                 _heatRadius = Mathf.Max(box.Size.X, box.Size.Z) * 0.5f;
             }
-            if (cue.Number("trail", 0) is > 0 and var width)
+            if (cue.Number("trail", 0) is > 0 and var across && cue.Number("motes", 0) > 0)
+            {
+                // motes=1: the trail is a cloud of glowing motes in place of the band.
+                _motes = new MoteTrail(across);
+                node.AddChild(_motes.Node);
+            }
+            else if (cue.Number("trail", 0) is > 0 and var width)
             {
                 _trailWidth = width;
                 _trail = new MeshInstance3D { MaterialOverride = TrailMaterial.Value, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
@@ -1139,6 +1146,7 @@ public abstract partial class FilmCamera
             }
             if (_trail is not null)
                 Trail(at, time);
+            _motes?.Update(at, time, _landed is not null);
             if (_shocked)
             {
                 var share = _shockEase <= 0 ? 1 : Mathf.Clamp((time - _shockStart) / _shockEase, 0, 1);
@@ -1453,6 +1461,179 @@ public abstract partial class FilmCamera
                     ALBEDO = hot * glow * body * energy * flicker;
                 }
                 """,
+        },
+    });
+
+    /// <summary>
+    /// A trail of glowing motes (a prop's <c>trail=</c> with <c>motes=1</c>; user 2026-12-07: the trail as many particles
+    /// that dissolve more and more, where the band read as one straight stroke). They are shed along the head's way,
+    /// evenly between one frame and the next, as wide as the hull; each drifts outward and slows, cools from white
+    /// through orange to a dull red, swells a little and goes out: half of them within half a second, a fifth after
+    /// two and a few after five, so the trail is dense and bright at the head, thins and widens within the first
+    /// hundred metres (all a long lens shows of it) and trails off in single sparks. They are kept here and
+    /// drawn as one MultiMesh (their ways are a formula of their age, nothing is simulated), at most
+    /// <see cref="Most"/> of them. Once the head is down no more are shed and those in the air go out three times as fast.
+    /// </summary>
+    private sealed class MoteTrail
+    {
+        private const int Most = 9000;
+        private const float PerSecond = 3600, Drag = 1.6f;
+
+        private struct Mote
+        {
+            public Vector3 At, Way;
+            public float Born, Life, Size, Bright;
+        }
+
+        public MultiMeshInstance3D Node { get; }
+
+        private readonly Mote[] _motes = new Mote[Most];
+        private readonly float[] _buffer = new float[Most * 16];
+        private readonly MultiMesh _mesh;
+        private readonly Random _random = new(11);
+        private readonly float _scale;
+        private int _next, _held;
+        private Vector3? _was;
+        private float _wasTime, _owed;
+
+        public MoteTrail(float width)
+        {
+            _scale = width / 14f;
+            _mesh = new MultiMesh
+            {
+                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = MoteQuad.Value,
+                InstanceCount = Most, VisibleInstanceCount = 0,
+            };
+            // Its motes are the world's: the trail is not moved with the model.
+            Node = new MultiMeshInstance3D
+            {
+                Multimesh = _mesh, TopLevel = true, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Name = "Motes",
+            };
+        }
+
+        public void Update(Vector3 at, float time, bool down)
+        {
+            if (_was is not { } was)
+            {
+                (_was, _wasTime) = (at, time);
+                return;
+            }
+            var dt = time - _wasTime;
+            if (dt <= 0)
+                return;
+            var way = (at - was) / dt;
+            if (!down && way.LengthSquared() > 1)
+                Shed(was, at, _wasTime, time, way);
+            else if (down)
+                // Down: what is in the air goes out three times as fast (it stood on over the hull as a pillar of light).
+                for (var i = 0; i < _held; i++)
+                    _motes[i].Born -= dt * 2;
+            (_was, _wasTime) = (at, time);
+            Draw(time);
+        }
+
+        // New motes between where the head was and where it is, each at its own moment of the frame.
+        private void Shed(Vector3 from, Vector3 to, float since, float now, Vector3 way)
+        {
+            var along = way.Normalized();
+            var side = along.Cross(Mathf.Abs(along.Y) < 0.9f ? Vector3.Up : Vector3.Right).Normalized();
+            var up = along.Cross(side);
+            _owed += PerSecond * (now - since);
+            var count = (int)_owed;
+            _owed -= count;
+            for (var i = 0; i < count; i++)
+            {
+                var share = (i + (float)_random.NextDouble()) / count;
+                var angle = (float)_random.NextDouble() * Mathf.Tau;
+                var out_ = side * Mathf.Cos(angle) + up * Mathf.Sin(angle);
+                var far = Mathf.Sqrt((float)_random.NextDouble());
+                var small = (float)_random.NextDouble();
+                var long_ = (float)_random.NextDouble();
+                _motes[_next] = new Mote
+                {
+                    At = from.Lerp(to, share) + out_ * (far * 5 * _scale),
+                    // A little of the head's way, which the air takes from them, and outward, the outer ones faster.
+                    Way = way * (0.02f + 0.05f * (float)_random.NextDouble())
+                        + out_ * ((4 + 20 * (float)_random.NextDouble()) * (0.4f + far) * _scale)
+                        + new Vector3((float)_random.NextDouble() - 0.5f, (float)_random.NextDouble() - 0.5f, (float)_random.NextDouble() - 0.5f) * (6 * _scale),
+                    Born = Mathf.Lerp(since, now, share),
+                    Life = 0.15f + 5f * long_ * long_ * long_ * long_,
+                    Size = (0.18f + 1.0f * small * small * small) * _scale,
+                    Bright = 0.45f + 0.55f * (float)_random.NextDouble(),
+                };
+                _next = (_next + 1) % Most;
+                _held = Mathf.Min(_held + 1, Most);
+            }
+        }
+
+        // Every mote still alight, where its age has taken it, into the MultiMesh's buffer.
+        private void Draw(float time)
+        {
+            var shown = 0;
+            var (low, high) = (new Vector3(float.MaxValue, float.MaxValue, float.MaxValue), new Vector3(float.MinValue, float.MinValue, float.MinValue));
+            for (var i = 0; i < _held; i++)
+            {
+                ref var mote = ref _motes[i];
+                var age = time - mote.Born;
+                if (age < 0 || age >= mote.Life)
+                    continue;
+                var h = age / mote.Life;
+                var at = mote.At + mote.Way * ((1 - Mathf.Exp(-Drag * age)) / Drag);
+                var size = mote.Size * (0.8f + 1.3f * h);
+                // White-hot for a moment, orange, a dull red, out.
+                var colour = h < 0.07f
+                    ? new Vector3(3.2f, 2.5f, 1.6f).Lerp(new Vector3(2.3f, 0.95f, 0.26f), h / 0.07f)
+                    : new Vector3(2.3f, 0.95f, 0.26f).Lerp(new Vector3(0.8f, 0.14f, 0.03f), Mathf.Min((h - 0.07f) / 0.55f, 1));
+                colour *= mote.Bright * Mathf.Pow(1 - h, 1.4f);
+                var o = shown++ * 16;
+                (_buffer[o], _buffer[o + 1], _buffer[o + 2], _buffer[o + 3]) = (size, 0, 0, at.X);
+                (_buffer[o + 4], _buffer[o + 5], _buffer[o + 6], _buffer[o + 7]) = (0, size, 0, at.Y);
+                (_buffer[o + 8], _buffer[o + 9], _buffer[o + 10], _buffer[o + 11]) = (0, 0, size, at.Z);
+                (_buffer[o + 12], _buffer[o + 13], _buffer[o + 14], _buffer[o + 15]) = (colour.X, colour.Y, colour.Z, 1);
+                low = low.Min(at);
+                high = high.Max(at);
+            }
+            _mesh.VisibleInstanceCount = shown;
+            Node.Visible = shown > 0;
+            if (shown == 0)
+                return;
+            _mesh.Buffer = _buffer;
+            Node.CustomAabb = new Aabb(low, high - low).Grow(8 * _scale);
+        }
+    }
+
+    // The quad a mote of a trail is drawn with: a round dot turned to the camera, its light added. Far off, where it
+    // would be less than two pixels across and flicker or vanish, it is drawn two pixels across and as much dimmer, so
+    // the trail seen from kilometres away is a fine line of the same light.
+    private static readonly Lazy<QuadMesh> MoteQuad = new(() => new QuadMesh
+    {
+        Size = Vector2.One,
+        Material = new ShaderMaterial
+        {
+            Shader = new Shader
+            {
+                Code = """
+                    shader_type spatial;
+                    render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+                    varying float dim;
+
+                    void vertex() {
+                        float size = max(length(MODEL_MATRIX[1].xyz), 0.0001);
+                        vec3 origin = MODEL_MATRIX[3].xyz;
+                        float far = distance(origin, CAMERA_POSITION_WORLD);
+                        float pixel = 2.0 * far / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
+                        float drawn = max(size, 2.0 * pixel);
+                        dim = (size * size) / (drawn * drawn) * smoothstep(4.0, 10.0, far);
+                        vec3 world = origin + (INV_VIEW_MATRIX[0].xyz * VERTEX.x + INV_VIEW_MATRIX[1].xyz * VERTEX.y) * drawn;
+                        POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(world, 1.0);
+                    }
+
+                    void fragment() {
+                        float d = length(UV * 2.0 - 1.0);
+                        ALBEDO = COLOR.rgb * smoothstep(1.0, 0.55, d) * dim;
+                    }
+                    """,
+            },
         },
     });
 
