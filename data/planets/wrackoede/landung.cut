@@ -48,10 +48,10 @@ take stille 5.6 fixed 589.3,2554.4,11 look=608,2508,6 rate=1 fov=46 blur=0.6
 // The film's music (user 2026-12-07: "nimm doch lieber diesen song der impact wäre zwischen 12 und 13s und dann
 // einfach den song laufen lassen während des spielens"): Deep Sands, Deep Drums, so far into itself that its great
 // drum, which comes in at 12.48 s, falls on the strike (beat= on=). It is not faded out: it plays on into the play
-// to its end, four and a half minutes, as loud as in the film (after= the film's db: at the level of the night's own
-// music, 10 dB lower, it sank under the storm as the film ended, which is a fade-out after all), and the night's
-// music follows when it is over (back=1).
-at 0 music story/music/deep_sands_deep_drums beat=12.48 on=10.3 fade=1.5 db=4 back=1 after=4
+// to its end, four and a half minutes, there at the level the options' music volume gives it and nothing on top
+// (after=0; user 2026-12-08: "im spiel wie in einstellungen"), where the film lifts it by 4 dB. The night's music
+// follows when it is over (back=1).
+at 0 music story/music/deep_sands_deep_drums beat=12.48 on=10.3 fade=1.5 db=4 back=1 after=0
 // The far fire's crackle is not played: under the music no bed of noise.
 at 0 smoke 2310,760,0 420 rise=30 early=17
 at 0 rumble 0.1 ease=0.65

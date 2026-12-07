@@ -400,8 +400,8 @@ and not the music's). In a recording the track is where it is planned to the sam
 the flash's frame, in play 7 to 16 ms off. The music is not faded out: a `music` cue's `after=` (dB) lets the track
 play on when the cutscene is over, into the play and to its end, eased to that level over five seconds, and with
 `back=1` the story's own music, which a cutscene's music silences, comes back when the track is over (without
-`after=`, when the cutscene ends). The landing's plays on as loud as in the film (4 dB, the file being 6 dB louder
-than the night's music): at the night's level it sank under the storm as the film ended. The next cutscene's music
+`after=`, when the cutscene ends). The landing's plays on at the level the options' music volume gives it and nothing on top
+(`after=0`, the user's choice; the film lifts it by 4 dB, and the file is 6 dB louder than the night's music). The next cutscene's music
 takes its place (`FilmCamera._playingOn`). While it plays, four and a half minutes, the night's and a fight's own
 music stay silent. `music off fade=` still lets a track go slowly (what is heard falls with the square of the time
 left; a `silence` after it would let it go on, taken off its bus and played straight out at the level it had).

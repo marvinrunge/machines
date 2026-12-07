@@ -311,8 +311,8 @@ public class CutsceneScriptTests
         Assert.DoesNotContain(outside.Cues, c => c.Kind == "sound" && c.Args[0] == "pod_drop_wind");
         Assert.True(outside.Takes.Single(t => t.Name == "einschlag").Seconds - (strike - pod.At) >= 7, "the strike is left too soon");
         // Its music's great drum falls on the strike (user 2026-12-07: between the track's seconds 12 and 13), and the
-        // music is not faded out: it plays on into the play as loud as it was, and the night's own music comes back
-        // when it is over. Nothing of the match is heard under the film (a constant rush of wind), no bed of noise is
+        // music is not faded out: it plays on into the play, there at the level the options give the music and nothing
+        // on top (user 2026-12-08), and the night's own music comes back when it is over. Nothing of the match is heard under the film (a constant rush of wind), no bed of noise is
         // played, and no silence is cut into its end, which fell into a hole.
         var music = outside.Cues.Single(c => c.Kind == "music");
         Assert.True(File.Exists(Path.Combine(Repo, "game", "assets", music.Args[0] + ".ogg")), "the film's music is not there");
@@ -320,7 +320,7 @@ public class CutsceneScriptTests
         Assert.Equal(strike, music.Number("on", -1), 2);
         Assert.True(music.Number("beat", -1) - (strike - music.At) >= 0, "the track is not that long before its beat");
         Assert.NotNull(music.Text("after"));
-        Assert.Equal(music.Number("db", 0), music.Number("after", -99), 1);
+        Assert.Equal(0, music.Number("after", -99), 1);
         Assert.True(music.Number("back", 0) > 0, "act 1 stays without its music once the film's is over");
         Assert.True(script.World <= -60, "the match is heard under the film");
         Assert.DoesNotContain(outside.Cues, c => c.Kind == "silence" || (c.Kind == "sound" && c.Args[0] == "amb_fire"));
