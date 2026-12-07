@@ -113,12 +113,18 @@ public abstract partial class FilmCamera
         Vector3? look = was is { Kind: "cockpit" } && now.Kind == "cockpit" && was.Subject == now.Subject && _followed.TryGetValue("look", out var l) ? l : null;
         _take = index;
         Cut();
+        (_letGoSeen, _letGoFrom, _letGoWay) = (null, null, Vector3.Zero);
         ShowSpace(now.Space);
         if (look is { } kept)
             _followed["look"] = kept;
     }
 
     // ---- the takes' cameras ------------------------------------------------------------------------
+
+    // letgo=: where what the take looks at was last seen while the camera kept up, how fast it went, and where it was
+    // when the camera let it go.
+    private Vector3? _letGoSeen, _letGoFrom;
+    private Vector3 _letGoWay;
 
     private Frame TakeFrame(CutsceneTake take, float u)
     {
@@ -190,6 +196,23 @@ public abstract partial class FilmCamera
         Vector3? looked = take.Text("look") is { } look && Point(look) is { } target ? target : null;
         if (looked is { } from && take.Text("lookto") is { } later && Point(later) is { } to)
             looked = from.Lerp(to, Ease(u));
+        // letgo=: over the take's last seconds the camera no longer keeps up with what it follows: its pan slows to a
+        // halt, and what it followed goes on out of the picture.
+        if (looked is { } seen && take.Number("letgo", 0) is var letGo and > 0)
+        {
+            var into = letGo - (1 - u) * take.Seconds;
+            if (into <= 0)
+            {
+                if (_letGoSeen is { } before && _step > 0)
+                    _letGoWay = (seen - before) / _step;
+                (_letGoSeen, _letGoFrom) = (seen, null);
+            }
+            else
+            {
+                _letGoFrom ??= _letGoSeen ?? seen;
+                looked = _letGoFrom.Value + _letGoWay * (into - into * into / (2 * letGo));
+            }
+        }
         var wanted = looked is { } aim && aim.DistanceSquaredTo(eye) > 0.01f
             ? (aim - eye).Normalized()
             : ahead;

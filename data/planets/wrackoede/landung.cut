@@ -1,7 +1,7 @@
 // "Landung", act 1's opening (docs/STORY.md, Akt 1, scene "Aufprall"): the prologue's pod comes down on Wracköde at
 // night. Behind the dunes in the south-east the mothership's wreck burns in its crater, its smoke standing over it, the
-// giant over that; the pod lights up before the giant's face and falls for nine seconds, seen all the way (from the
-// ground, through a long lens from its side, riding beside it), and drives into the sand on the pad where act 1's pod
+// giant over that; the pod lights up before the giant's face and falls for ten seconds, seen all the way (from the
+// ground, through a long lens from its side until it outruns the camera, riding beside it), and drives into the sand on the pad where act 1's pod
 // stands (Act1.Pod, 608,2508), seen from close by and low: the ground shoots up and rains down again
 // (Effects.SandFountain). Silence, a tick of cooling metal, black: the trio comes to inside it (Game.StoryAct1).
 // The prologue's "Abwurf" (data/planets/prolog/abwurf.cut) ends black in the sky; this is its part "aussen" moved onto
@@ -16,7 +16,7 @@ bars 0.12
 blend 0.5
 
 part aussen outside
-// The pod falls for nine seconds and is seen all the way, from four places; it strikes at 9.4. Its way has two legs,
+// The pod falls for ten seconds and is seen all the way, from four places; it strikes at 10.3. Its way has two legs,
 // changed on a cut: far off it comes slanting out of the giant's face, its base leading exactly along its way (nose=-y);
 // close by it stands as act 1's pod will stand on its pad (stand=1: upright, leaning only as the ground does) and falls
 // along that axis, so that its trail stands straight behind it on both legs and the pod the film leaves is the pod the
@@ -28,15 +28,20 @@ part aussen outside
 // hangs the giant; before the giant's face a fire is coming down, straight at us.
 take himmel 2.8 fixed 517,2601,1.8 look=1790,1295,420 lookto=pod rate=0.9 fov=50 fovto=34 blur=0.3
 // Cut 2: from far off to its side, through a long lens: the pod burning, its trail behind it, the sky sliding past.
-take verfolgung 3.4 fixed 274,2207,2 look=pod rate=9 fov=11 blur=0
-// Cut 3: riding beside it, a little below: its glowing bow, its trail standing straight over it, the land coming up.
-take sturz 2.4 chase pod offset=-70,74,-6 look=pod@34 rate=6 fov=58 blur=0
+// Over its last three seconds the camera cannot keep up any more (letgo=): the pod runs out of the picture, its
+// trail after it.
+take verfolgung 4.6 fixed 274,2207,2 look=pod rate=9 fov=11 blur=0 letgo=3.2
+// Cut 3: riding beside it, but slower than it falls (user 2026-12-07: riding level with it, it seemed to gather way
+// again): it comes down past the camera, first its glowing bow from below, then its trail standing straight over it
+// and the land coming up under it.
+take sturz 2.2 chase pod offset=-70,74,-30 to=-70,74,36 look=pod@20 rate=6 fov=58 blur=0
 // Cut 4: low on the ground, close by, the empty pad before the giant. It comes down out of the top of the picture and
-// drives into the sand: the ground shoots up, the dust rolls over the camera, and what went up comes down again.
-take einschlag 6.2 fixed 589,2543,1.1 look=608,2508,12 rate=3 fov=62 blur=0.6
+// drives into the sand: the ground shoots up, the dust rolls over the camera, and what went up comes down again, for
+// seven seconds.
+take einschlag 7.9 fixed 589,2543,1.1 look=608,2508,12 rate=3 fov=62 blur=0.6
 // Cut 5: from above, over the wall of sand it threw up. Sand still trickling on the hull, the bow glowing in its
 // hollow, embers adrift. Silence. A tick of cooling metal. Black.
-take stille 5 fixed 589.3,2554.4,11 look=608,2508,6 rate=1 fov=46 blur=0.6
+take stille 5.6 fixed 589.3,2554.4,11 look=608,2508,6 rate=1 fov=46 blur=0.6
 
 at 0 smoke 2310,760,0 420 rise=30 early=17
 at 0 sound amb_fire db=-14
@@ -46,26 +51,28 @@ at 0.4 prop pod pod_drop 2347,576,1501 608,2508,0 9 nose=-y trail=14 heat=1
 at 0.45 flash pod 260 light=0 for=0.9
 at 0.45 bowshock pod 0.4 ease=1.5
 // The burn swells as it comes (the loop's quietest moment is 3.4 s in), the wind with it.
-at 0.4 sound pod_entry_burn from=3.4 for=9 db=-2
+at 0.4 sound pod_entry_burn from=3.4 for=9.9 db=-2
 at 2.8 rumble 0.35 ease=1
-at 5.8 rumble 0.9 ease=0.4
-// The second leg, on the cut to the ride beside it: 600 m down along the axis it will stand on (stand=1 takes the
-// distance from the cue's start and the direction from the ground).
-at 6.2 prop pod pod_drop 608,2508,600 608,2508,0 3.2 stand=1 trail=14 heat=1 land=5 sink=8.5
-at 6.2 bowshock pod 0.35 ease=0.05
-at 6.4 sound pod_drop_wind db=4
-at 7.8 sound hull_breach db=2
-at 8.4 rumble 0.5 ease=0.2
+at 7 rumble 0.9 ease=0.4
+// The second leg, on the cut to the ride beside it: 780 m down along the axis it will stand on (stand=1 takes the
+// distance from the cue's start and the direction from the ground), at 270 m/s (at 190 it came down too slowly).
+at 7.4 prop pod pod_drop 608,2508,780 608,2508,0 2.9 stand=1 trail=14 heat=1 land=5 sink=8.5
+at 7.4 bowshock pod 0.35 ease=0.05
+// The roar of the air it tears through, as beside the mothership in the prologue's film (the wind of a pod let go,
+// pod_drop_wind, sounded as if it only began to fall here).
+at 7.4 sound amb_reentry from=14 for=2.7 db=2
+at 8.8 sound hull_breach db=2
+at 9.3 rumble 0.5 ease=0.2
 // The strike lights the whole plain for a moment.
-at 9.4 flash 608,2508,8 70 light=500 for=0.6 colour=1,0.75,0.5
-at 9.4 sound pod_impact db=3
-at 9.4 event crater
-at 9.4 rumble 1.1 ease=0.05
-at 9.4 bowshock pod 0 ease=0.4
-at 9.6 rumble 0 ease=3
-at 10 smoke pod 3 rise=9
+at 10.3 flash 608,2508,8 70 light=500 for=0.6 colour=1,0.75,0.5
+at 10.3 sound pod_impact db=3
+at 10.3 event crater
+at 10.3 rumble 1.1 ease=0.05
+at 10.3 bowshock pod 0 ease=0.4
+at 10.5 rumble 0 ease=3
+at 10.9 smoke pod 3 rise=9
 // The sand comes down: the strike's own rain of dirt once more, lower and softer.
-at 11.3 sound pod_impact from=1.6 pitch=0.75 db=-7
-at 15.2 silence 0.2
-at 16.2 sound cooling_tick
-at 17 fade 1 2.5
+at 12.2 sound pod_impact from=1.6 pitch=0.75 db=-7
+at 17.9 silence 0.2
+at 19.2 sound cooling_tick
+at 20.3 fade 1 2.5

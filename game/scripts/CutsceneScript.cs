@@ -41,7 +41,8 @@ public sealed class CutsceneScript
         // Along a deck rail (subject: its name), looking along it or at look=.
         ["rail"] = "rail",
         // Standing at a point (subject), looking at look=; to= glides it to another point over the take, lookto= pans what
-        // it looks at to another, fovto= closes (or opens) the lens to that fov.
+        // it looks at to another, fovto= closes (or opens) the lens to that fov, letgo= seconds before the take's end
+        // from which the pan slows to a halt and what it followed leaves the picture.
         ["fixed"] = "point",
         // Riding beside a prop (subject) at offset=x,y,z metres, looking at it.
         ["chase"] = "prop",

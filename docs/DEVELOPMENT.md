@@ -377,11 +377,17 @@ away below its ceiling and draws the door leaves from inside too, so the world s
 pod's power its interior's lamps stay dark (`RigView.InteriorDark`).
 The act opens with the pod's landing (`data/planets/wrackoede/landung.cut`, the beat `landing` at checkpoint 0): the view
 plays it once the match shows, with the pod and the trio hidden, and lifts the black over the pod after it; a picture that
-sets the trio down (`MACHINES_SCREENSHOT_STORY`) goes without it. The pod falls for nine seconds and is in the picture
-all the way (a wide take from the ground, a long lens from its side, a `chase` take beside it), then strikes before a
-low camera 40 m off, and is last seen from above. The cameras of the strike stand where none of the wreckage round the
+sets the trio down (`MACHINES_SCREENSHOT_STORY`) goes without it. The pod falls for ten seconds and is in the picture
+all the way: a wide take from the ground; a long lens from its side, which lets it go over its last three seconds
+(`letgo=` on a take: the pan slows to a halt and what it followed runs out of the picture); a `chase` take that is
+slower than the pod, so that it comes down past the camera (`to=` on the offset; riding level with it, it seemed to
+gather way again); then it strikes before a low camera 40 m off, which stays for seven seconds, and is last seen from
+above. Close by it falls at 270 m/s. Under the ride the roar of re-entry is heard (`amb_reentry`, as beside the
+mothership in the prologue's film), not the wind of a pod let go. Bob, who lies broken as the act begins, is knocked
+down without his bark (`KnockDownForStory(quiet: true)`): it spoke into the film. The cameras of the strike stand where none of the wreckage round the
 pad lies before them (the ring of crates and hull panels 35 to 55 m off the pod is open to the north-west). A prop that lands (`land=`) throws the ground up (`Effects.SandFountain`): a column of sand about
-`land` times 14 m high with a crown round it, grains (`FxShaders.Grain`, streaks along their flight) and clods on their
+`land` times 14 m high with a crown round it (its clouds fade over a seventh of that height where they meet the
+ground, so those that come down again are not cut off along it; the clods fade out where they lie), grains (`FxShaders.Grain`, streaks along their flight) and clods on their
 own arcs under a gravity of 14 m/s², all of it turning over and coming down, then for some seconds a rain of grains and
 thin veils out of the air over the strike; lit by the strike's fire at first, else as dark as `PlanetLook.Night`
 makes it. The low ring of dust (`DustBurst`) rolls out under it. The pod's way has two legs, changed on a cut (a second
@@ -414,7 +420,8 @@ piece's number and the tick the morning came, not from the world's random stream
 its state goes into the checksum once the first piece is on the clock. The view shows each piece (`SkyPiece`): a
 glowing lump of the hull with the film's trail, falling at 230 m/s 36 degrees under the horizon the way the wreckage
 goes in the sky (from the north-west towards the crater, so it passes over a trio bound for the crater from behind),
-a ring on the ground as wide as the strike reaches that beats faster as it nears, the console's line "Wreckage coming
+a soft ring of light on the ground, its band where the strike's reach ends, that beats faster as it nears (no sharp
+line in it: seen from a machine's height a hard rim read as a flat bar), the console's line "Wreckage coming
 down: n m" when it falls within 60 m of this screen's hero, the strike (`Explosion`, `SandFountain`, `DustBurst`,
 `Scorch`) and the lump left half buried for two and a half minutes. Its sounds are the landing film's
 (`pod_drop_wind`, `pod_impact`, pitched up). `MACHINES_SCREENSHOT_SKYFALL=<seconds>,<metres>` shows one coming down

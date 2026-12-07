@@ -299,6 +299,15 @@ public class CutsceneScriptTests
         Assert.True(legs[0].At < 1, "the pod is in the sky from the start");
         var strike = pod.At + pod.Number(4);
         Assert.True(strike - legs[0].At >= 8, "the pod falls for eight seconds or more");
+        // The long lens lets it run out of its picture at the end, the ride beside it is slower than the pod, which
+        // comes down past it (level with it, it seemed to gather way again), and the wind of a pod let go is not heard
+        // (user 2026-12-07); the camera stays on the strike for seven seconds.
+        var far = outside.Takes.Single(t => t.Name == "verfolgung");
+        Assert.InRange(far.Number("letgo", 0), 0.5f, far.Seconds - 0.5f);
+        var ride = outside.Takes.Single(t => t.Kind == "chase");
+        Assert.NotNull(ride.Text("to"));
+        Assert.DoesNotContain(outside.Cues, c => c.Kind == "sound" && c.Args[0] == "pod_drop_wind");
+        Assert.True(outside.Takes.Single(t => t.Name == "einschlag").Seconds - (strike - pod.At - ride.Seconds) >= 7, "the strike is left too soon");
         // It comes down as act 1's pod will stand (upright, leaning as its pad does), so the pod the film leaves is the
         // one the trio wakes in, and along that axis (stand=1 takes its start's distance alone: its trail stands straight
         // behind it, as far off its base leads along its way, nose=-y, not tipped by a guess). It drives into the ground

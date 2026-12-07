@@ -85,13 +85,13 @@ public sealed partial class SkyPiece : Node3D
         _trail = new MeshInstance3D { Name = "Trail", MaterialOverride = FilmCamera.TrailMaterial.Value, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, TopLevel = true };
         _trail.SetInstanceShaderParameter("width", _size * 2.4f);
         AddChild(_trail);
-        // Where it will strike: a ring on the ground as wide as the strike reaches, and its glow.
+        // Where it will strike: a soft ring of light on the ground, its band where the strike's reach ends, and its glow.
         _mark = new Decal
         {
             Name = "Mark",
             TextureAlbedo = Ring.Value,
             TextureEmission = Ring.Value,
-            Size = new Vector3(_reach * 2, 14, _reach * 2),
+            Size = new Vector3(_reach * 2.3f, 14, _reach * 2.3f),
             Modulate = new Color(1, 0.32f, 0.1f, 0.9f),
             EmissionEnergy = 1.5f,
             UpperFade = 0.2f,
@@ -161,7 +161,7 @@ public sealed partial class SkyPiece : Node3D
         var near = _seconds <= 0 ? 1 : Mathf.Clamp((float)_age / _seconds, 0, 1);
         var beat = 0.55f + 0.45f * Mathf.Sin((float)_age * (5 + 22 * near * near));
         if (_mark is not null)
-            _mark.EmissionEnergy = (1.2f + 5 * near) * beat;
+            _mark.EmissionEnergy = (1.6f + 4.4f * near) * beat;
         if (_markLight is not null)
             _markLight.LightEnergy = near * near * 5 * beat;
     }
@@ -217,7 +217,10 @@ public sealed partial class SkyPiece : Node3D
         },
     });
 
-    // The mark's ring: bright at its rim, faint inside, with four ticks towards the middle.
+    // The mark's ring: a soft band of light at 0.86 of its half width (where the strike's reach ends, the decal being
+    // 2.3 times the reach across), a faint glow inside it, and nothing at its edge; no line in it is sharp (its rim and
+    // its ticks were, and from a machine's height the ring read as a flat bar with hard ends). Its colour carries the
+    // shape too, since the decal's glow goes by the colour.
     private static readonly Lazy<ImageTexture> Ring = new(() =>
     {
         const int Size = 256;
@@ -227,11 +230,10 @@ public sealed partial class SkyPiece : Node3D
             {
                 var (u, v) = ((x + 0.5f) / Size * 2 - 1, (y + 0.5f) / Size * 2 - 1);
                 var d = Mathf.Sqrt(u * u + v * v);
-                var rim = Mathf.SmoothStep(0.84f, 0.92f, d) * (1 - Mathf.SmoothStep(0.95f, 0.99f, d));
-                var inside = d < 0.9f ? 0.1f + 0.1f * d : 0;
-                var tick = d is > 0.55f and < 0.9f && Mathf.Min(Mathf.Abs(u), Mathf.Abs(v)) < 0.02f ? 0.6f : 0;
-                var a = Mathf.Clamp(Mathf.Max(rim, Mathf.Max(inside, tick)), 0, 1);
-                image.SetPixel(x, y, new Color(1, 1, 1, a));
+                var rim = Mathf.Exp(-Mathf.Pow((d - 0.86f) / 0.09f, 2));
+                var inside = 0.2f * (1 - Mathf.SmoothStep(0.4f, 0.9f, d)) + 0.12f;
+                var a = Mathf.Clamp(0.85f * rim + inside, 0, 1) * (1 - Mathf.SmoothStep(0.9f, 1, d));
+                image.SetPixel(x, y, new Color(a, a, a, a));
             }
         image.GenerateMipmaps();
         return ImageTexture.CreateFromImage(image);

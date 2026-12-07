@@ -502,8 +502,10 @@ public partial class Effects
         var shades = new GradientTexture1D { Gradient = new Gradient { Offsets = [0, 1], Colors = [new Color(0.45f, 0.45f, 0.45f), Colors.White] } };
         Light(at + Vector3.Up * height * 0.12f, new Color(1, 0.62f, 0.3f), 10, height * 1.8f, 2.4f);
 
-        // The column: clouds of sand shot straight up, swelling as they climb, thinning as they fall back.
-        Large(Burst(at, 130, 5.2f, Book("cloud", 8, 8, fade: height * 0.04f), new ParticleProcessMaterial
+        // The column: clouds of sand shot straight up, swelling as they climb, thinning as they fall back. They fade over
+        // a depth as large as a cloud where they meet the ground (a seventh of the height; over a twenty-fifth the clouds
+        // that came down again were cut off along the ground in a hard line).
+        Large(Burst(at, 130, 5.2f, Book("cloud", 8, 8, fade: height * 0.14f), new ParticleProcessMaterial
         {
             EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere,
             EmissionSphereRadius = height * 0.04f,
@@ -522,7 +524,7 @@ public partial class Effects
             ColorRamp = Ramp(lit with { A = 0.95f }, dust with { A = 0.9f }, shade with { A = 0 }, hold: 0.22f),
         }, explosiveness: 0.8f), height * 3);
         // The crown: sheets flung out and up round it, lower and wider.
-        Large(Burst(at, 90, 4.2f, Book("cloud", 8, 8, fade: height * 0.04f), new ParticleProcessMaterial
+        Large(Burst(at, 90, 4.2f, Book("cloud", 8, 8, fade: height * 0.14f), new ParticleProcessMaterial
         {
             EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring,
             EmissionRingAxis = Vector3.Up,
@@ -571,6 +573,8 @@ public partial class Effects
             ScaleMin = 1.6f,
             ScaleMax = 3.6f,
             Color = (shade * 0.55f) with { A = 1 },
+            // They sink away over the last third of their time rather than being gone at once where they lie.
+            ColorRamp = Ramp(Colors.White, Colors.White, Colors.White with { A = 0 }, hold: 0.66f),
         }, bounce: 0.25f), explosiveness: 0.95f), height * 3);
 
         // What comes down after: grains out of the air over the strike, gone where they meet the ground, and thin veils
@@ -617,7 +621,7 @@ public partial class Effects
             if (!IsInstanceValid(this))
                 return;
             Large(Burst(over, 2600, 3.4f, FxShaders.GrainQuad.Value, rain, explosiveness: 0), height * 3);
-            Large(Burst(over, 30, 5.5f, Book("cloud", 8, 8, fade: height * 0.06f), veils, explosiveness: 0.3f), height * 3);
+            Large(Burst(over, 30, 5.5f, Book("cloud", 8, 8, fade: height * 0.14f), veils, explosiveness: 0.3f), height * 3);
         };
     }
 
