@@ -109,9 +109,7 @@ at 18.33 impact 0,70476,-47619 12000
 // Seen from 60 km: a dull boom, no tearing.
 at 18.59 sound space_blast_far db=4
 at 18.85 rumble 0 ease=1.95
-// Its trail the landing's glowing motes (user 2026-12-08); seen from beside it at 3 km/s they keep most of its way at
-// first and fall back from it in sight.
-at 24.7 prop pod pod_drop 43600,36300,-18200 41600,60400,-44900 11 nose=-y trail=25 motes=1 keep=0.93
+at 24.7 prop pod pod_drop 43600,36300,-18200 41600,60400,-44900 11 nose=-y trail=25
 // The pod burning in (the player's own loop, spaceship_loud_burni): from its quietest moment (3.4 s in) it swells to its
 // loudest some five seconds later, as the shock flares, and goes into the black with the silence.
 at 24.7 sound pod_entry_burn from=3.4 db=5
@@ -135,7 +133,7 @@ at 0 smoke 1400,4200,0 420 rise=30 early=17
 at 0 fire 1400,4200,40 700 320
 at 0 sound amb_fire db=-14
 at 0 rumble 0.15 ease=0.65
-at 3.9 prop pod pod_drop 1700,4200,1400 1060,905,0 3.9 ease=in lean=35 trail=14 motes=1 land=5 sink=7
+at 3.9 prop pod pod_drop 1700,4200,1400 1060,905,0 3.9 ease=in lean=35 trail=14 land=5 sink=7
 at 4.94 sound pod_drop_wind db=4
 at 6.24 sound hull_breach db=2
 at 6.37 shake camera 4 1.5

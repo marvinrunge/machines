@@ -1037,9 +1037,8 @@ public abstract partial class FilmCamera
             }
             if (cue.Number("trail", 0) is > 0 and var across && cue.Number("motes", 0) > 0)
             {
-                // motes=1: the trail is a cloud of glowing motes in place of the band; keep= the share of the head's way
-                // they keep at first (a pod seen from beside it at kilometres a second: they fall back from it in sight).
-                _motes = new MoteTrail(across, cue.Number("keep", 0.02f));
+                // motes=1: the trail is a cloud of glowing motes in place of the band.
+                _motes = new MoteTrail(across);
                 node.AddChild(_motes.Node);
             }
             else if (cue.Number("trail", 0) is > 0 and var width)
@@ -1549,14 +1548,14 @@ public abstract partial class FilmCamera
         private readonly float[] _buffer = new float[Most * 16];
         private readonly MultiMesh _mesh;
         private readonly Random _random = new(11);
-        private readonly float _scale, _keep;
+        private readonly float _scale;
         private int _held;
         private Vector3? _was;
         private float _wasTime, _owed;
 
-        public MoteTrail(float width, float keep)
+        public MoteTrail(float width)
         {
-            (_scale, _keep) = (width / 14f, keep);
+            _scale = width / 14f;
             _mesh = new MultiMesh
             {
                 TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = MoteQuad.Value,
@@ -1612,8 +1611,8 @@ public abstract partial class FilmCamera
                 var mote = new Mote
                 {
                     At = from.Lerp(to, share) + out_ * (far * 5 * _scale),
-                    // A little of the head's way (or what keep= says), which the air takes from them, and outward, the outer ones faster.
-                    Way = way * (_keep + 0.05f * (float)_random.NextDouble())
+                    // A little of the head's way, which the air takes from them, and outward, the outer ones faster.
+                    Way = way * (0.02f + 0.05f * (float)_random.NextDouble())
                         + out_ * ((4 + 20 * (float)_random.NextDouble()) * (0.4f + far) * _scale)
                         + new Vector3((float)_random.NextDouble() - 0.5f, (float)_random.NextDouble() - 0.5f, (float)_random.NextDouble() - 0.5f) * (6 * _scale),
                     Born = Mathf.Lerp(since, now, share),
