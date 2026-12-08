@@ -332,10 +332,19 @@ public abstract partial class FilmCamera
         _sceneTime = time;
         _effects ??= GetParent()?.GetNodeOrNull<Effects>("Effects");
         while (_cue < _part.Cues.Count && _part.Cues[_cue].At <= time)
-            Fire(_part.Cues[_cue++]);
+        {
+            // A slow frame tells the cues that came in it, and what each took (MACHINES_HITCH).
+            var cue = _part.Cues[_cue++];
+            var since = HitchLog.Start;
+            Fire(cue);
+            HitchLog.Mark($"cue {cue.Kind} line {cue.Line}{HitchLog.Took(since)}");
+        }
         KeepBeat(time);
+        var moving = HitchLog.Start;
         foreach (var prop in _props.Values)
             prop.Update(this, time);
+        if (HitchLog.Took(moving) is { Length: > 0 } took)
+            HitchLog.Mark($"props{took}");
         ScriptFade = Mathf.Clamp(_fade.At(time), 0, 1);
         if (Look is { } look)
             look.Glitch = Mathf.Clamp(_glitch.At(time), 0, 1);
@@ -377,8 +386,6 @@ public abstract partial class FilmCamera
 
     private void Fire(CutsceneCue cue)
     {
-        // A slow frame tells the cues that came in it (MACHINES_HITCH).
-        HitchLog.Mark($"cue {cue.Kind} line {cue.Line}");
         _inSpace = cue.Space && _space is not null;
         var stage = _inSpace ? _space!.Effects : _effects;
         var effects = GraphicsSettings.Effects ? stage : null;
@@ -1308,7 +1315,8 @@ public abstract partial class FilmCamera
                 var around = Mathf.Max(box.Size.X, box.Size.Z) * 0.5f * Node.Scale.X;
                 if (around < 3)
                     around = 0;
-                GD.Print($"cutscene: a prop lands, {around:0.0} m from its middle to its wall");
+                if (camera is not null)
+                    GD.Print($"cutscene: a prop lands, {around:0.0} m from its middle to its wall");
                 if (around > 0)
                     _effects.RimBlast(at, _land, around);
                 else
@@ -1329,7 +1337,9 @@ public abstract partial class FilmCamera
                 _heatEmbers.GlobalPosition = at + Vector3.Up * 0.5f;
                 _heatEmbers.Emitting = true;
             }
-            CameraRig.Shake(at, 4 + _land, 0.9f);
+            // Not in the warm-up's rehearsal (FilmCamera.Rehearsal.cs), which has no camera and nothing to shake.
+            if (camera is not null)
+                CameraRig.Shake(at, 4 + _land, 0.9f);
         }
 
         // The trail: where the model has been, newest first, as a band that widens and cools to smoke.
