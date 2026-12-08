@@ -857,6 +857,8 @@ public abstract partial class FilmCamera
                 AudioServer.SetBusVolumeDb(bus, db);
         _hushed.Clear();
         _silenced = false;
+        foreach (var prop in _props.Values)
+            prop.Leave();
         _musicTween?.Kill();
         if (_music is not null && IsInstanceValid(_music) && _music.Playing && _musicAfter is { } after && !_musicLeaving)
         {
@@ -927,6 +929,18 @@ public abstract partial class FilmCamera
         private readonly Vector3 _bow;
         private OmniLight3D? _heatLight;
         private GpuParticles3D? _heatEmbers;
+
+        /// <summary>
+        /// The cutscene is over: what the prop left in the match's own world goes with it. The embers about a hull that
+        /// came down are the world's, not the prop's, and went on rising where it had stood: after the landing's film
+        /// they drifted through the inside of the pod the trio wakes in (user 2026-12-08).
+        /// </summary>
+        public void Leave()
+        {
+            if (_heatEmbers is not null && IsInstanceValid(_heatEmbers))
+                _heatEmbers.QueueFree();
+            _heatEmbers = null;
+        }
         private readonly string _ease;
         private readonly string? _nose;
         private readonly Effects? _effects;
