@@ -425,9 +425,11 @@ half of what a layer an octave down carries lies below hearing (the strike's own
 strike's first second the output's limiter holds the strike and the music's drum at its ceiling together, so more
 level changes nothing there. The film's sounds for mixing outside the game (raw WAVs, the picture without sound, a
 list of each cue's time, level and pitch) are made by hand with ffmpeg from `game/assets/story/sfx` and the script.
-The embers that drift about the pod once it is down (`Effects.HeatEmbers`) are the world's, not the prop's, and
-went on rising where it had stood when the film was over, through the inside of the pod the trio wakes in: a
-cutscene's end now takes away what its props left in the match's world (`SceneProp.Leave`). A click no longer skips a cutscene while a
+The embers that drift about the pod once it is down (`Effects.HeatEmbers`) and the smoke rising from it (the
+script's `smoke pod`) are the world's, not the prop's, and went on where it had stood when the film was over, through
+the inside of the pod the trio wakes in: a cutscene's end now takes away what its props left in the match's world
+(`SceneProp.Leave`; a `smoke` cue at a prop's name is that prop's). Smoke at a place of the map stays, as the wreck's
+column far off does. A click no longer skips a cutscene while a
 movie is written (`OS.HasFeature("movie")`): the recording's window stands on the desktop, and a click meant for
 something else ended two recordings halfway. The cameras of the strike stand where none of the wreckage round the
 pad lies before them (the ring of crates and hull panels 35 to 55 m off the pod is open to the north-west). A prop that lands (`land=`) throws the ground up (`Effects.SandFountain`), and when it is as large as a

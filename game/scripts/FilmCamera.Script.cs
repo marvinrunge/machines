@@ -431,7 +431,11 @@ public abstract partial class FilmCamera
                 Burn(stage, at, Carrier(cue.Args[0]), cue.Number(1), cue.Number(2), cue.Number("for", 0));
                 break;
             case "smoke" when Point(cue.Args[0]) is { } at:
-                Smoke(stage, at, Carrier(cue.Args[0]), cue.Number(1), cue.Number("rise", 14), cue.Number("early", 0), _inSpace);
+                var plume = Smoke(stage, at, Carrier(cue.Args[0]), cue.Number(1), cue.Number("rise", 14), cue.Number("early", 0), _inSpace);
+                // Smoke rising where a prop is (the pod once it is down) is that prop's and goes with it; smoke at a
+                // place of the map stays (the wreck burning far off).
+                if (plume is not null && _props.TryGetValue(cue.Args[0], out var smoking))
+                    smoking.Left(plume);
                 break;
             case "flash" when Point(cue.Args[0]) is { } at:
                 Flash(at, cue.Number(1), cue.Number("light", cue.Number(1) * 2), cue.Number("for", 1.2f),
@@ -742,10 +746,10 @@ public abstract partial class FilmCamera
     }
 
     // A column of smoke left rising.
-    private static void Smoke(Effects? effects, Vector3 at, (Node3D, Vector3)? carrier, float size, float rise, float early = 0, bool space = false)
+    private static Node3D? Smoke(Effects? effects, Vector3 at, (Node3D, Vector3)? carrier, float size, float rise, float early = 0, bool space = false)
     {
         if (effects is null || !GraphicsSettings.Effects)
-            return;
+            return null;
         // In space, filmed wisps drifting out (nothing rises there); on a map, the rising column.
         var plume = space ? Effects.SpaceSmoke(size, rise) : Effects.Plume(8, rise, size * 6, size, new Color(0.16f, 0.15f, 0.14f, 0.85f));
         // Streaming from a moving ship it spreads far behind it: drawn while any of it is in view.
@@ -755,6 +759,7 @@ public abstract partial class FilmCamera
         // A column already burning when the take begins (early= seconds of it risen).
         plume.Preprocess = early;
         plume.Emitting = true;
+        return plume;
     }
 
     // Where a flash, a lamp or a model of the scene goes: on the space stage for a space cue, else beside the camera.
@@ -930,15 +935,21 @@ public abstract partial class FilmCamera
         private OmniLight3D? _heatLight;
         private GpuParticles3D? _heatEmbers;
 
+        // What a cue put into the match's own world at this prop's place (the smoke rising from it).
+        private readonly List<Node> _left = [];
+
+        public void Left(Node node) => _left.Add(node);
+
         /// <summary>
         /// The cutscene is over: what the prop left in the match's own world goes with it. The embers about a hull that
-        /// came down are the world's, not the prop's, and went on rising where it had stood: after the landing's film
-        /// they drifted through the inside of the pod the trio wakes in (user 2026-12-08).
+        /// came down and the smoke rising from it are the world's, not the prop's, and went on where it had stood:
+        /// after the landing's film they drifted and stood in the pod the trio wakes in (user 2026-12-08).
         /// </summary>
         public void Leave()
         {
-            if (_heatEmbers is not null && IsInstanceValid(_heatEmbers))
-                _heatEmbers.QueueFree();
+            foreach (var node in _left.Append(_heatEmbers).Where(n => n is not null && IsInstanceValid(n)))
+                node!.QueueFree();
+            _left.Clear();
             _heatEmbers = null;
         }
         private readonly string _ease;
