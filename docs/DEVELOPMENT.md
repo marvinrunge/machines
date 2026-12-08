@@ -398,11 +398,15 @@ before the cut); then it strikes before a low camera 40 m off, which stays for s
 above. A ride beside the pod between the long lens and the strike is out again (user 2026-12-07; a `chase` take's
 `to=` on its offset, which let the pod come down past the camera, stays in the scripts' language). Close by it falls
 at 270 m/s. Its trail is a cloud of glowing motes (`motes=1` beside a prop's `trail=`, `FilmCamera.MoteTrail`), where
-a band (`TrailMaterial`, which the prologue's film and the falling wreckage keep) read as one straight stroke: 3600 a
-second are shed along its way, evenly between one frame and the next, each drifting outward and slowing, cooling from
-white through orange to red and going out, half of them within half a second and a few after five, so the trail is
-dense at the head, widens and thins within the hundred metres a long lens shows, and ends in single sparks. They are
-kept in the script's own list and drawn as one MultiMesh; far off a mote is drawn two pixels across and as much
+a band (`TrailMaterial`, which the mothership and the falling wreckage keep) read as one straight stroke: 3600 a second are shed along
+its way, evenly between one frame and the next, each drifting outward and slowing, cooling from white through orange
+to red and going out, half of them within about half a second, a quarter after five and one in ten after ten seconds,
+the long-lived cooling and fading more slowly (user 2026-12-08: longer, fewer and fewer towards its end but not all
+gone, and smaller motes), so the trail is dense at the head, widens and thins within the hundred metres a long lens
+shows, and runs on far behind in ever fewer single sparks. The prologue's pod has the same trail in its entry and in
+the trailer's landing outside; in the entry, seen from beside it at 3 km/s, its motes keep 93% of its way at first
+(`keep=0.93`, else 2%) and fall back from it in sight instead of leaving the picture within a frame. Only the motes
+still alight are kept, in the script's own list, and drawn as one MultiMesh; far off a mote is drawn two pixels across and as much
 dimmer, so the trail does not flicker out when seen from kilometres away. Before the strike the roar of re-entry is heard (`amb_reentry`, as beside the
 mothership in the prologue's film), not the wind of a pod let go. The film has its own music, Deep Sands, Deep Drums
 (`story/music/deep_sands_deep_drums`; Glass Ruin before it), placed so that its great drum, which comes in 12.48 s into it, falls on the strike: a `music` cue's

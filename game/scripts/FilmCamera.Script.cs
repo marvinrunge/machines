@@ -1037,8 +1037,9 @@ public abstract partial class FilmCamera
             }
             if (cue.Number("trail", 0) is > 0 and var across && cue.Number("motes", 0) > 0)
             {
-                // motes=1: the trail is a cloud of glowing motes in place of the band.
-                _motes = new MoteTrail(across);
+                // motes=1: the trail is a cloud of glowing motes in place of the band; keep= the share of the head's way
+                // they keep at first (a pod seen from beside it at kilometres a second: they fall back from it in sight).
+                _motes = new MoteTrail(across, cue.Number("keep", 0.02f));
                 node.AddChild(_motes.Node);
             }
             else if (cue.Number("trail", 0) is > 0 and var width)
@@ -1523,15 +1524,17 @@ public abstract partial class FilmCamera
     /// A trail of glowing motes (a prop's <c>trail=</c> with <c>motes=1</c>; user 2026-12-07: the trail as many particles
     /// that dissolve more and more, where the band read as one straight stroke). They are shed along the head's way,
     /// evenly between one frame and the next, as wide as the hull; each drifts outward and slows, cools from white
-    /// through orange to a dull red, swells a little and goes out: half of them within half a second, a fifth after
-    /// two and a few after five, so the trail is dense and bright at the head, thins and widens within the first
-    /// hundred metres (all a long lens shows of it) and trails off in single sparks. They are kept here and
-    /// drawn as one MultiMesh (their ways are a formula of their age, nothing is simulated), at most
+    /// through orange to a dull red, swells a little and goes out: half of them within about half a second, two in five
+    /// after two, a quarter after five and one in ten after ten, those slower to cool and fade (user 2026-12-08: longer,
+    /// fewer and fewer towards its end but not all gone), so the trail is dense and bright at the head, thins and widens within the first hundred metres (all a
+    /// long lens shows of it) and runs on far behind in ever fewer single sparks. They are kept here, those alight
+    /// only, and drawn as one MultiMesh (their ways are a formula of their age, nothing is simulated), at most
     /// <see cref="Most"/> of them. Once the head is down no more are shed and those in the air go out three times as fast.
     /// </summary>
     private sealed class MoteTrail
     {
-        private const int Most = 9000;
+        // Some 9000 are alight at once as the head flies; room for twice that.
+        private const int Most = 20000;
         private const float PerSecond = 3600, Drag = 1.6f;
 
         private struct Mote
@@ -1546,14 +1549,14 @@ public abstract partial class FilmCamera
         private readonly float[] _buffer = new float[Most * 16];
         private readonly MultiMesh _mesh;
         private readonly Random _random = new(11);
-        private readonly float _scale;
-        private int _next, _held;
+        private readonly float _scale, _keep;
+        private int _held;
         private Vector3? _was;
         private float _wasTime, _owed;
 
-        public MoteTrail(float width)
+        public MoteTrail(float width, float keep)
         {
-            _scale = width / 14f;
+            (_scale, _keep) = (width / 14f, keep);
             _mesh = new MultiMesh
             {
                 TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = MoteQuad.Value,
@@ -1604,20 +1607,22 @@ public abstract partial class FilmCamera
                 var far = Mathf.Sqrt((float)_random.NextDouble());
                 var small = (float)_random.NextDouble();
                 var long_ = (float)_random.NextDouble();
-                _motes[_next] = new Mote
+                if (_held == Most)
+                    break;
+                var mote = new Mote
                 {
                     At = from.Lerp(to, share) + out_ * (far * 5 * _scale),
-                    // A little of the head's way, which the air takes from them, and outward, the outer ones faster.
-                    Way = way * (0.02f + 0.05f * (float)_random.NextDouble())
+                    // A little of the head's way (or what keep= says), which the air takes from them, and outward, the outer ones faster.
+                    Way = way * (_keep + 0.05f * (float)_random.NextDouble())
                         + out_ * ((4 + 20 * (float)_random.NextDouble()) * (0.4f + far) * _scale)
                         + new Vector3((float)_random.NextDouble() - 0.5f, (float)_random.NextDouble() - 0.5f, (float)_random.NextDouble() - 0.5f) * (6 * _scale),
                     Born = Mathf.Lerp(since, now, share),
-                    Life = 0.15f + 5f * long_ * long_ * long_ * long_,
-                    Size = (0.18f + 1.0f * small * small * small) * _scale,
+                    Life = 0.15f + 16f * long_ * long_ * long_ * long_,
+                    Size = (0.1f + 0.5f * small * small * small) * _scale,   // user 2026-12-08: "kleinere partikel"
                     Bright = 0.45f + 0.55f * (float)_random.NextDouble(),
                 };
-                _next = (_next + 1) % Most;
-                _held = Mathf.Min(_held + 1, Most);
+                _motes[_held] = mote;
+                _held++;
             }
         }
 
@@ -1630,16 +1635,27 @@ public abstract partial class FilmCamera
             {
                 ref var mote = ref _motes[i];
                 var age = time - mote.Born;
-                if (age < 0 || age >= mote.Life)
+                // One gone out leaves its place to the last.
+                while (age >= mote.Life && i < _held)
+                {
+                    _motes[i] = _motes[--_held];
+                    age = time - mote.Born;
+                }
+                if (i >= _held)
+                    break;
+                if (age < 0)
                     continue;
                 var h = age / mote.Life;
+                // The long-lived, which make the far trail, cool more slowly and glimmer on until near their end.
+                var lasting = Mathf.Clamp((mote.Life - 0.5f) / 4, 0, 1);
+                var cooled = h * Mathf.Lerp(1, 0.55f, lasting);
                 var at = mote.At + mote.Way * ((1 - Mathf.Exp(-Drag * age)) / Drag);
-                var size = mote.Size * (0.8f + 1.3f * h);
+                var size = mote.Size * (0.8f + 0.8f * h);
                 // White-hot for a moment, orange, a dull red, out.
-                var colour = h < 0.07f
-                    ? new Vector3(3.2f, 2.5f, 1.6f).Lerp(new Vector3(2.3f, 0.95f, 0.26f), h / 0.07f)
-                    : new Vector3(2.3f, 0.95f, 0.26f).Lerp(new Vector3(0.8f, 0.14f, 0.03f), Mathf.Min((h - 0.07f) / 0.55f, 1));
-                colour *= mote.Bright * Mathf.Pow(1 - h, 1.4f);
+                var colour = cooled < 0.07f
+                    ? new Vector3(3.2f, 2.5f, 1.6f).Lerp(new Vector3(2.3f, 0.95f, 0.26f), cooled / 0.07f)
+                    : new Vector3(2.3f, 0.95f, 0.26f).Lerp(new Vector3(0.8f, 0.14f, 0.03f), Mathf.Min((cooled - 0.07f) / 0.55f, 1));
+                colour *= mote.Bright * Mathf.Pow(1 - h, Mathf.Lerp(1.4f, 0.45f, lasting));
                 var o = shown++ * 16;
                 (_buffer[o], _buffer[o + 1], _buffer[o + 2], _buffer[o + 3]) = (size, 0, 0, at.X);
                 (_buffer[o + 4], _buffer[o + 5], _buffer[o + 6], _buffer[o + 7]) = (0, size, 0, at.Y);
