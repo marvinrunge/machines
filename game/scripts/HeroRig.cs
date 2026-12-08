@@ -70,11 +70,20 @@ public static class HeroRig
         // What goes on each slot of the chassis; a fixed weapon such as the Gorilla's punch stays as it is.
         var donors = new Dictionary<Mounting, (Rig Rig, HeroDonor Donor)>();
         var slots = new Dictionary<Mounting, RigGraft.Source?>();
+        var bodyParts = Parts(body);
         foreach (var slot in entry.Slots.Where(s => s.Fixed is null))
         {
             slots[slot.Mounting] = null;
             if ((int)slot.Mounting >= weapons.Count || weapons[(int)slot.Mounting] is not { } weapon)
                 continue;
+            // A chassis whose mounts tools/wired-models adds (Wired's own, the constructors, spies and locators) has none
+            // where classic/wired was not built: the slot stays bare and the machine shows, instead of failing whole.
+            if (RigGraft.MountOf(bodyParts, slot.Mounting) < 0
+                && RigGraft.MountOf(bodyParts, slot.Mounting == Mounting.Left ? Mounting.Right : Mounting.Left) < 0)
+            {
+                GD.PrintErr($"hero: {chassis} has no {slot.Mounting} mount in this look (classic/wired not built?), the slot stays bare");
+                continue;
+            }
             if (HeroDonors.For(weapon, slot.Mounting) is not { } donor || assets.RigFor(donor.Model, race) is not { } rig)
             {
                 GD.PrintErr($"hero: no model for {weapon}, the {slot.Mounting} slot of {chassis} stays bare");

@@ -564,6 +564,9 @@ public sealed partial class GameWorld
             // A downed Grunt of the story lies flat: it stands in nobody's way (GameWorld.Companions).
             if (Story is not null && StoryLies(other))
                 continue;
+            // What flies passes over what drives, and the other way round: only machines on the same level meet.
+            if (Flies(other) != Flies(machine))
+                continue;
             var already = Vector2.DistanceSquared(from, other.Position);
             if (restingOnly && !IsResting(other))
                 continue;
@@ -599,6 +602,9 @@ public sealed partial class GameWorld
     }
 
     private Machine? RestingBlocker(Machine machine, Vector2 from, Vector2 to) => Blocker(machine, from, to, restingOnly: true);
+
+    /// <summary>Whether a machine flies (the gliders: the Boss line and the geo locator's glider) rather than drives.</summary>
+    private static bool Flies(Machine machine) => machine.Stats.Locomotion == Locomotion.Glider;
 
     /// <summary>
     /// What a machine does when its step runs into another (MachLogMachineMotionSequencer::initiateMove): it stops

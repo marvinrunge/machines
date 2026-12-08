@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using Machines.Import.Model;
 
 namespace Machines.Sim.Navigation;
@@ -130,6 +131,7 @@ public sealed class NavGrid
     /// <summary>Marks (or unmarks) a building footprint as blocked.</summary>
     public void SetBuilding((Vector2 Min, Vector2 Max) footprint, bool present)
     {
+        StopAhead(wait: true);
         var (x0, y0) = Cell(footprint.Min);
         var (x1, y1) = Cell(footprint.Max);
         for (var y = y0; y <= y1; y++)
@@ -144,6 +146,7 @@ public sealed class NavGrid
     /// </summary>
     public void SetArea(IReadOnlyList<Vector2> polygon, bool present)
     {
+        StopAhead(wait: true);
         var (x0, y0, x1, y1) = Cover(polygon, present ? 1 : -1);
         Changed(x0, y0, x1, y1);
     }
@@ -389,7 +392,25 @@ public sealed class NavGrid
     private void ForgetRegions()
     {
         Array.Clear(_regions);
+        Array.Clear(_walkable);
         _nearestIn.Clear();
+    }
+
+    // For each way of moving (by KeyOf), whether each cell is free (IsFree), for the searches; worked out again after the
+    // grid changes. A search made ahead on another thread reads only this, never the grid itself.
+    private readonly bool[]?[] _walkable = new bool[]?[16];
+
+    private bool[] Walkable(Mobility mobility)
+    {
+        var key = KeyOf(mobility);
+        if (_walkable[key] is { } known)
+            return known;
+        // As IsFree has it, cell by cell.
+        var walk = new bool[Width * Depth];
+        for (var y = 0; y < Depth; y++)
+            for (var x = 0; x < Width; x++)
+                walk[y * Width + x] = IsFree(x, y, mobility);
+        return _walkable[key] = walk;
     }
 
     // The answers of NearestIn until the regions change: machines sent at something out of reach (across a gap
@@ -529,21 +550,51 @@ public sealed class NavGrid
     /// <summary>A* from one cell towards another: the cells walked (without the start), ending as near as it got.</summary>
     private List<int> SearchPath((int X, int Y) from, (int X, int Y) to, Mobility mobility, int maxExpanded)
     {
+        Searches++;
+        // A search made ahead for this very trip (SearchAhead) found what this one would: the same cells, as many expanded.
+        if (TakeAhead((Index(from), Index(to), KeyOf(mobility), maxExpanded)) is { } found)
+        {
+            TakenAhead++;
+            ExpandedAhead += found.Expanded;
+            Expanded += found.Expanded;
+            if (found.Expanded >= maxExpanded) GaveUp++;
+            return [.. found.Cells];
+        }
+        var (cells, expanded) = Search(_space, from, to, Walkable(mobility), maxExpanded, null)!.Value;
+        Expanded += expanded;
+        if (expanded >= maxExpanded) GaveUp++;
+        return cells;
+    }
+
+    /// <summary>
+    /// The A* itself, in <paramref name="space"/>'s bookkeeping, over <paramref name="walk"/> (<see cref="Walkable"/>): the
+    /// cells walked and how many were expanded; null when <paramref name="stop"/> said to stop (a search made ahead that is
+    /// no longer wanted). Reads nothing of the grid but its size, so it may run on another thread.
+    /// </summary>
+    private (List<int> Cells, int Expanded)? Search(SearchSpace space, (int X, int Y) from, (int X, int Y) to, bool[] walk, int maxExpanded, StrongBox<bool>? stop)
+    {
+        var (width, depth) = (Width, Depth);
+        Span<bool> around = stackalloc bool[9];
         // The search's bookkeeping lives in arrays reused from search to search; a cell's entries count only
         // when it was touched in this search.
-        _search++;
-        var open = _open;
+        space.Stamp++;
+        var open = space.Open;
         open.Clear();
-        SetCost(Index(from), 0);
-        open.Enqueue(Index(from), Heuristic(from, to));
-        var goalIndex = Index(to);
+        space.Fit(width * depth);
+        var (cost, cameFrom, touched, stamp) = (space.Cost, space.CameFrom, space.Touched, space.Stamp);
+        var start = from.Y * width + from.X;
+        cost[start] = 0;
+        touched[start] = stamp;
+        open.Enqueue(start, Heuristic(from, to));
+        var goalIndex = to.Y * width + to.X;
         var expanded = 0;
-        var best = Index(from);
+        var best = start;
         var bestH = Heuristic(from, to);
 
-        Searches++;
         while (open.Count > 0 && expanded++ < maxExpanded)
         {
+            if (stop is not null && (expanded & 1023) == 0 && Volatile.Read(ref stop.Value))
+                return null;
             var current = open.Dequeue();
             if (current == goalIndex)
             {
@@ -551,8 +602,8 @@ public sealed class NavGrid
                 break;
             }
 
-            var (cx, cy) = (current % Width, current / Width);
-            var currentCost = _cost[current];
+            var (cx, cy) = (current % width, current / width);
+            var currentCost = cost[current];
             var h = Heuristic((cx, cy), to);
             if (h < bestH)
             {
@@ -560,6 +611,15 @@ public sealed class NavGrid
                 best = current;
             }
 
+            // The cell's neighbourhood, free or not, looked up once.
+            for (var dy = -1; dy <= 1; dy++)
+            {
+                for (var dx = -1; dx <= 1; dx++)
+                {
+                    var (x, y) = (cx + dx, cy + dy);
+                    around[(dy + 1) * 3 + dx + 1] = (uint)x < (uint)width && (uint)y < (uint)depth && walk[y * width + x];
+                }
+            }
             for (var dy = -1; dy <= 1; dy++)
             {
                 for (var dx = -1; dx <= 1; dx++)
@@ -567,31 +627,191 @@ public sealed class NavGrid
                     if (dx == 0 && dy == 0)
                         continue;
                     var (nx, ny) = (cx + dx, cy + dy);
-                    if (!IsFree(nx, ny, mobility))
+                    if (!around[(dy + 1) * 3 + dx + 1])
                         continue;
                     // No cutting corners past blocked cells.
-                    if (dx != 0 && dy != 0 && (!IsFree(cx + dx, cy, mobility) || !IsFree(cx, cy + dy, mobility)))
+                    if (dx != 0 && dy != 0 && (!around[4 + dx] || !around[(dy + 1) * 3 + 1]))
                         continue;
 
-                    var next = ny * Width + nx;
+                    var next = ny * width + nx;
                     var nextCost = currentCost + (dx != 0 && dy != 0 ? 1.4142f : 1f);
-                    if (_touched[next] == _search && _cost[next] <= nextCost)
+                    if (touched[next] == stamp && cost[next] <= nextCost)
                         continue;
-                    SetCost(next, nextCost);
-                    _cameFrom[next] = current;
+                    cost[next] = nextCost;
+                    touched[next] = stamp;
+                    cameFrom[next] = current;
                     open.Enqueue(next, nextCost + Heuristic((nx, ny), to));
                 }
             }
         }
 
-        Expanded += expanded;
-        if (expanded >= maxExpanded) GaveUp++;
         var cells = new List<int>();
-        for (var c = best; c != Index(from); c = _cameFrom[c])
+        for (var c = best; c != start; c = cameFrom[c])
             cells.Add(c);
         cells.Reverse();
-        return cells;
+        return (cells, expanded);
     }
+
+    // ---- searches made ahead --------------------------------------------------------------------
+
+    /// <summary>
+    /// Whether <see cref="SearchAhead"/> may search on other threads (the game sets it): commands given in one tick are
+    /// carried out at the start of the next, so their searches can run in between, while the frames are drawn, instead
+    /// of all in that tick's frame. Off, nothing is searched ahead.
+    /// </summary>
+    public bool Ahead { get; set; }
+
+    // The searches made ahead, by the trip they are for (start cell, goal cell, way of moving, most cells); each finds
+    // exactly what the search in the tick would (the same A*, in a bookkeeping of its own, over the same free cells), and
+    // none outlives a change of the grid, which stops them first. Told to stop together, by the box they share.
+    private readonly Dictionary<(int From, int To, int Mobility, int Most), Task<(List<int> Cells, int Expanded)?>> _ahead = [];
+    private StrongBox<bool> _stopAhead = new(false);
+
+    /// <summary>
+    /// Starts the searches the trips will need, each on a thread of its own, as far as they can be told now: a trip whose
+    /// path the tick would find without a search (in the open, out of reach, or from a blocked cell) is left out, and
+    /// what the tick asks for after all is searched there as ever. Searches made ahead and not taken are let go.
+    /// </summary>
+    public void SearchAhead(IEnumerable<(Vector2 Start, Vector2 Goal, Mobility Mobility)> trips)
+    {
+        if (!Ahead)
+            return;
+        StopAhead(wait: false);
+        var goals = new Dictionary<(int Goal, int Mobility), int>();
+        foreach (var (start, goal, mobility) in trips)
+        {
+            var from = Cell(start);
+            if (!IsFree(from.X, from.Y, mobility))
+                continue;
+            // As FindPath goes about it, on this thread: the regions and the nearest cell are worked out here.
+            var reachable = Region(from.X, from.Y, mobility);
+            var goalCell = Cell(goal);
+            var goalReachable = Region(goalCell.X, goalCell.Y, mobility) == reachable;
+            if (NearestIn(goalCell, reachable, mobility) is not { } to || from == to || goalReachable && LineOfSight(start, goal, mobility))
+                continue;
+            var stop = _stopAhead;
+            var way = KeyOf(mobility);
+            var free = Walkable(mobility);
+            // Two or more sent to one cell share a search there (FieldPath): it is spread ahead, the whole of it.
+            if ((goals[(Index(to), way)] = goals.GetValueOrDefault((Index(to), way)) + 1) == 2)
+            {
+                var (goalIndex, cells) = (Index(to), Width * Depth);
+                _fieldsAhead[(goalIndex, way)] = Task.Run(() =>
+                {
+                    var field = new SharedField(System.Buffers.ArrayPool<float>.Shared.Rent(cells), System.Buffers.ArrayPool<bool>.Shared.Rent(cells));
+                    Array.Fill(field.Cost, float.PositiveInfinity, 0, cells);
+                    Array.Clear(field.Settled, 0, cells);
+                    field.Cost[goalIndex] = 0;
+                    field.Open.Enqueue(goalIndex, 0);
+                    return Spread(field, -1, free, stop) ? field : null;
+                });
+            }
+            // The first of them searches on its own, the others walk the shared search.
+            var key = (Index(from), Index(to), way, 60_000);
+            if (_ahead.ContainsKey(key) || goals[(Index(to), way)] > 1)
+                continue;
+            StartedAhead++;
+            _ahead[key] = Task.Run(() => Search(_worker ??= new SearchSpace(), from, to, free, key.Item4, stop));
+        }
+    }
+
+    // The shared searches spread ahead, by their goal cell and way of moving.
+    private readonly Dictionary<(int Goal, int Mobility), Task<SharedField?>> _fieldsAhead = [];
+
+    /// <summary>The shared search spread ahead for a goal, waited for if it is still spreading; null if there is none.</summary>
+    private SharedField? TakeFieldAhead((int, int) key)
+    {
+        if (_fieldsAhead.Count == 0 || !_fieldsAhead.Remove(key, out var task))
+            return null;
+        try
+        {
+            return task.Result;
+        }
+        catch (AggregateException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Whether a search made ahead is still going: the next tick would wait for it.</summary>
+    public bool AheadRunning
+    {
+        get
+        {
+            foreach (var task in _ahead.Values)
+                if (!task.IsCompleted)
+                    return true;
+            foreach (var task in _fieldsAhead.Values)
+                if (!task.IsCompleted)
+                    return true;
+            return false;
+        }
+    }
+
+    /// <summary>The search made ahead for a trip, waited for if it is still going; null if there is none.</summary>
+    private (List<int> Cells, int Expanded)? TakeAhead((int, int, int, int) key)
+    {
+        if (_ahead.Count == 0 || !_ahead.Remove(key, out var task))
+            return null;
+        try
+        {
+            return task.Result;
+        }
+        catch (AggregateException)
+        {
+            return null;
+        }
+    }
+
+    // Searches told to stop that may still be running.
+    private readonly List<Task> _stopping = [];
+
+    /// <summary>Tells every search made ahead to stop and forgets them; before the grid changes, waits until they have.</summary>
+    private void StopAhead(bool wait)
+    {
+        if (_ahead.Count > 0 || _fieldsAhead.Count > 0)
+        {
+            Volatile.Write(ref _stopAhead.Value, true);
+            _stopping.AddRange(_ahead.Values);
+            _stopping.AddRange(_fieldsAhead.Values);
+            _ahead.Clear();
+            _fieldsAhead.Clear();
+            _stopAhead = new StrongBox<bool>(false);
+        }
+        _stopping.RemoveAll(task => task.IsCompleted);
+        if (!wait || _stopping.Count == 0)
+            return;
+        try
+        {
+            Task.WaitAll([.. _stopping]);
+        }
+        catch (AggregateException)
+        {
+        }
+        _stopping.Clear();
+    }
+
+    /// <summary>A search's bookkeeping, reused from search to search: a cell's entries count only when its stamp is the search's.</summary>
+    private sealed class SearchSpace
+    {
+        public float[] Cost = [];
+        public int[] CameFrom = [];
+        public int[] Touched = [];
+        public int Stamp;
+        public readonly PriorityQueue<int, float> Open = new();
+
+        public void Fit(int cells)
+        {
+            if (Cost.Length == cells)
+                return;
+            (Cost, CameFrom, Touched) = (new float[cells], new int[cells], new int[cells]);
+        }
+    }
+
+    private readonly SearchSpace _space = new();
+
+    [ThreadStatic]
+    private static SearchSpace? _worker;
 
     // ---- shared searches ------------------------------------------------------------------------
 
@@ -632,7 +852,14 @@ public sealed class NavGrid
         _asked[key] = _asked.GetValueOrDefault(key) + 1;
         if (_asked[key] < 2)
             return null;
-        if (!_fields.TryGetValue(key, out var field))
+        if (!_fields.TryGetValue(key, out var field) && TakeFieldAhead(key) is { } spread)
+        {
+            // Spread all the way ahead of the tick: every cell settled with the cost it would have had, so the walk
+            // down below goes as it would on a field spread just far enough.
+            _fields[key] = field = spread;
+            Searches++;
+        }
+        if (field is null)
         {
             field = new SharedField(System.Buffers.ArrayPool<float>.Shared.Rent(Width * Depth), System.Buffers.ArrayPool<bool>.Shared.Rent(Width * Depth));
             Array.Fill(field.Cost, float.PositiveInfinity, 0, Width * Depth);
@@ -642,7 +869,7 @@ public sealed class NavGrid
             _fields[key] = field;
             Searches++;
         }
-        Spread(field, Index(from), mobility);
+        Spread(field, Index(from), Walkable(mobility));
         var cost = field.Cost;
         if (!field.Settled[Index(from)])
             return null;
@@ -679,27 +906,37 @@ public sealed class NavGrid
         return cells;
     }
 
-    /// <summary>Carries a shared search on (Dijkstra from its goal) until a cell's cost is final.</summary>
-    private void Spread(SharedField field, int until, Mobility mobility)
+    /// <summary>
+    /// Carries a shared search on (Dijkstra from its goal) until a cell's cost is final; with <paramref name="until"/> -1
+    /// over everything it reaches, unless <paramref name="stop"/> says to stop (false then).
+    /// </summary>
+    private bool Spread(SharedField field, int until, bool[] walk, StrongBox<bool>? stop = null)
     {
         var (cost, settled, open) = (field.Cost, field.Settled, field.Open);
-        while (!settled[until] && open.TryDequeue(out var current, out var known))
+        var (width, depth) = (Width, Depth);
+        bool Free(int x, int y) => (uint)x < (uint)width && (uint)y < (uint)depth && walk[y * width + x];
+        var spread = 0;
+        while ((until < 0 || !settled[until]) && open.TryDequeue(out var current, out var known))
         {
+            if (stop is not null && (++spread & 1023) == 0 && Volatile.Read(ref stop.Value))
+                return false;
             if (settled[current] || known > cost[current])
                 continue;
             settled[current] = true;
-            Expanded++;
-            var (cx, cy) = (current % Width, current / Width);
+            // Counted only on the world's own thread: one spread ahead counts as nothing.
+            if (stop is null)
+                Expanded++;
+            var (cx, cy) = (current % width, current / width);
             for (var dy = -1; dy <= 1; dy++)
             {
                 for (var dx = -1; dx <= 1; dx++)
                 {
                     var (nx, ny) = (cx + dx, cy + dy);
-                    if ((dx == 0 && dy == 0) || !IsFree(nx, ny, mobility))
+                    if ((dx == 0 && dy == 0) || !Free(nx, ny))
                         continue;
-                    if (dx != 0 && dy != 0 && (!IsFree(cx + dx, cy, mobility) || !IsFree(cx, cy + dy, mobility)))
+                    if (dx != 0 && dy != 0 && (!Free(cx + dx, cy) || !Free(cx, cy + dy)))
                         continue;
-                    var next = ny * Width + nx;
+                    var next = ny * width + nx;
                     var nextCost = known + (dx != 0 && dy != 0 ? 1.4142f : 1f);
                     if (nextCost >= cost[next])
                         continue;
@@ -708,6 +945,7 @@ public sealed class NavGrid
                 }
             }
         }
+        return true;
     }
 
 
@@ -792,23 +1030,8 @@ public sealed class NavGrid
     /// <summary>For profiling (tools/sim-bench): searches run, cells expanded, searches that hit the limit.</summary>
     public long Searches, Expanded, GaveUp, Calls, SightSteps;
 
-    private readonly PriorityQueue<int, float> _open = new();
-    private float[] _cost = [];
-    private int[] _cameFrom = [];
-    private int[] _touched = [];
-    private int _search;
-
-    private void SetCost(int cell, float cost)
-    {
-        if (_cost.Length != Width * Depth)
-        {
-            _cost = new float[Width * Depth];
-            _cameFrom = new int[Width * Depth];
-            _touched = new int[Width * Depth];
-        }
-        _cost[cell] = cost;
-        _touched[cell] = _search;
-    }
+    /// <summary>For measuring: the searches taken from those made ahead (<see cref="SearchAhead"/>), those started, and the cells they expanded.</summary>
+    public long TakenAhead, StartedAhead, ExpandedAhead;
 
     private static float Heuristic((int X, int Y) a, (int X, int Y) b)
     {

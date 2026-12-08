@@ -352,7 +352,7 @@ public partial class PlanetLook : Node
         // Metres: the machines stand a few metres tall, the buildings ten and more. Seen from the strategy camera a
         // small radius barely shows, and occlusion that only darkens the ambient light is lost in the sun: it reaches
         // further, and takes a share of the direct light too.
-        _environment.SsaoEnabled = true;
+        _environment.SsaoEnabled = QualityTiers.Occlusion;
         _environment.SsaoRadius = 6f;
         _environment.SsaoIntensity = 2.6f;
         _environment.SsaoPower = 1.6f;
@@ -365,18 +365,18 @@ public partial class PlanetLook : Node
         _softShadows = true;
 
         // Smooth surfaces (the water) mirror what is around them; on planets without water nothing would.
-        _environment.SsrEnabled = !TerrainMaterials.Dry(_planet);
-        _environment.SsrMaxSteps = 48;
+        _environment.SsrEnabled = !TerrainMaterials.Dry(_planet) && QualityTiers.Reflections;
+        _environment.SsrMaxSteps = QualityTiers.ReflectionSteps;
 
         // Light bounces between nearby surfaces: sunlit sand warms the shade beside it, a red hull tints the ground.
-        _environment.SsilEnabled = true;
+        _environment.SsilEnabled = QualityTiers.BouncedLight;
         _environment.SsilRadius = 6;
         _environment.SsilIntensity = 1.3f;
         _environment.SsilSharpness = 0.9f;
 
         // Air the light shines through, in the planet's fog colour: shafts where cliffs and buildings shade the
         // sun, haloes round lamps and fire at night (see Update). Airless planets have none.
-        if (_env.Fog is not null)
+        if (_env.Fog is not null && QualityTiers.Haze)
         {
             _environment.VolumetricFogEnabled = true;
             _environment.VolumetricFogAnisotropy = 0.6f;
@@ -706,7 +706,11 @@ public partial class PlanetLook : Node
     {
         // A film draws itself larger and multisampled (Cinematic.Quality).
         if (Cinematic.Asked is null)
+        {
+            // The graphics quality's shadow maps and screen effects (a film sets its own).
+            QualityTiers.Apply(GetViewport());
             Smooth(GetViewport(), _softShadows);
+        }
     }
 
     /// <summary>
@@ -719,7 +723,8 @@ public partial class PlanetLook : Node
     {
         temporal &= System.Environment.GetEnvironmentVariable("MACHINES_TAA") != "0";
         viewport.Scaling3DMode = temporal ? Viewport.Scaling3DModeEnum.Fsr2 : Viewport.Scaling3DModeEnum.Bilinear;
-        viewport.Scaling3DScale = 1;
+        // Lower qualities draw the 3D picture smaller and let FSR 2 bring it up to the window's size.
+        viewport.Scaling3DScale = temporal ? QualityTiers.RenderScale : 1;
         viewport.ScreenSpaceAA = temporal ? Viewport.ScreenSpaceAAEnum.Disabled : Viewport.ScreenSpaceAAEnum.Smaa;
     }
 
@@ -1016,7 +1021,7 @@ public partial class PlanetLook : Node
         // each time and the shadows jumped while zooming.
         if (!_softShadows)
             return;
-        var wanted = Mathf.Clamp(_viewDistance() * 3f, 120, 700);
+        var wanted = Mathf.Clamp(_viewDistance() * 3f, 120, 700) * QualityTiers.ShadowReach;
         var reach = _sun.DirectionalShadowMaxDistance;
         if (wanted > reach * 1.25f || wanted < reach / 1.25f)
             _sun.DirectionalShadowMaxDistance = wanted;

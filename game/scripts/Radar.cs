@@ -318,9 +318,8 @@ public partial class Radar : Control
     /// </summary>
     private void DrawBlip(string path, Vector2 at, float scale)
     {
-        if (ClassicGui.Bitmap(path)?.GetImage() is not { } image)
+        if (Plate(path) is not var (width, height, light, dark, mid))
             return;
-        var (width, height) = (image.GetWidth(), image.GetHeight());
         Vector2 P(float x, float y) => at + new Vector2(x, y) * scale;
         var line = Mathf.Max(1, scale * 0.75f);
         var name = Path.GetFileNameWithoutExtension(path);
@@ -340,22 +339,7 @@ public partial class Radar : Control
                 DrawTexture(bitmap, at);
             return;
         }
-        // The plate's lightest, darkest and middle colours, leaving out the rim, the letter and the see-through corners.
-        var rim = Color.Color8(90, 49, 24);
-        var (light, dark, sum, count) = (Colors.Black, Colors.White, new Color(0, 0, 0, 0), 0);
-        for (var y = 0; y < height; y++)
-            for (var x = 0; x < width; x++)
-            {
-                var c = image.GetPixel(x, y);
-                if (c.A < 0.5f || c.R8 == c.G8 && c.G8 == c.B8 || c.R8 == rim.R8 && c.G8 == rim.G8 && c.B8 == rim.B8)
-                    continue;
-                if (c.Luminance > light.Luminance)
-                    light = c;
-                if (c.Luminance < dark.Luminance)
-                    dark = c;
-                (sum, count) = (sum + c, count + 1);
-            }
-        var mid = count == 0 ? light : sum / count;
+        var rim = Rim;
         // Lit at the top left corner, in the plate's own colour across the middle, shaded at the bottom right.
         Color Lit(float t) => t < 0.5f ? light.Lerp(mid, t * 2) : mid.Lerp(dark, t * 2 - 1);
         var kind = name[1..];
@@ -370,6 +354,38 @@ public partial class Radar : Control
         var across = font.GetStringSize(letter, HorizontalAlignment.Left, -1, size).X;
         var middle = box.GetCenter();
         DrawString(font, new Vector2(middle.X - across / 2, middle.Y + size * 0.36f), letter, HorizontalAlignment.Left, -1, size, Color.Color8(36, 36, 36));
+    }
+
+    private static readonly Color Rim = Color.Color8(90, 49, 24);
+
+    // Each blip bitmap's size and its plate's colours, read once: reading the picture back costs milliseconds a frame.
+    private static readonly Dictionary<string, (int Width, int Height, Color Light, Color Dark, Color Mid)?> Plates = [];
+
+    /// <summary>
+    /// A blip bitmap's size and its plate's lightest, darkest and middle colours, leaving out the rim, the letter and the
+    /// see-through corners; null without the bitmap.
+    /// </summary>
+    private static (int Width, int Height, Color Light, Color Dark, Color Mid)? Plate(string path)
+    {
+        if (Plates.TryGetValue(path, out var known))
+            return known;
+        if (ClassicGui.Bitmap(path)?.GetImage() is not { } image)
+            return null;
+        var (width, height) = (image.GetWidth(), image.GetHeight());
+        var (light, dark, sum, count) = (Colors.Black, Colors.White, new Color(0, 0, 0, 0), 0);
+        for (var y = 0; y < height; y++)
+            for (var x = 0; x < width; x++)
+            {
+                var c = image.GetPixel(x, y);
+                if (c.A < 0.5f || c.R8 == c.G8 && c.G8 == c.B8 || c.R8 == Rim.R8 && c.G8 == Rim.G8 && c.B8 == Rim.B8)
+                    continue;
+                if (c.Luminance > light.Luminance)
+                    light = c;
+                if (c.Luminance < dark.Luminance)
+                    dark = c;
+                (sum, count) = (sum + c, count + 1);
+            }
+        return Plates[path] = (width, height, light, dark, count == 0 ? light : sum / count);
     }
 
     /// <summary>The corners of a box with rounded corners, clockwise from the top left.</summary>

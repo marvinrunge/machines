@@ -157,7 +157,11 @@ public sealed partial class GameWorld
         while (_pending.TryDequeue(out var command))
         {
             _commandId = ++_commands;
-            var reason = Apply(command);
+            string? reason = null;
+            if (Profile is null)
+                reason = Apply(command);
+            else
+                Timed("command " + command.GetType().Name, () => reason = Apply(command));
             _commandId = 0;
             if (reason is not null)
                 _rejected.Add(new CommandRejected(command, reason));
@@ -213,6 +217,7 @@ public sealed partial class GameWorld
         Timed("victory", CheckVictory);
 
         Tick++;
+        Timed("search ahead", SearchAhead);
     }
 
     /// <summary>For profiling (tools/sim-bench): milliseconds spent in each part of the tick, summed, when set.</summary>

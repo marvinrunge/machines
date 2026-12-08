@@ -208,7 +208,8 @@ Design doc: [Machines Remake — Game Design Document](https://claude.ai/artifac
   `import/Machines.Import/Video`): the loading and intro films before the main menu the first time, and the
   campaign's films in its menus and between its missions. `tools/film-upscale` makes HD versions of them from
   your copy (`classic/films`, never committed), which every look but the classic one plays. A trailer of the
-  remake's own, `films/trailer.ogv` beside the game (Ogg Theora), plays after the intro film when it is there.
+  remake's own, `films/trailer.ogv` beside the game (Ogg Theora), is all the start shows when it is there, in
+  place of the loading and intro films; the main menu left alone still brings the logos and the intro film.
 - **Models in motion:** the machines' glowing eyes and turn-to-face sprites, glowing parts such as the
   plasma weapons' green, rotors and turbines that spin, hips that bob and the bee bomber's energy ball, all
   as the original moved them. Hover machines keep their bodies level and swing their jets back as they speed
@@ -317,7 +318,8 @@ writes the same machines as one picture sheet per look (`Studio.Lineup.cs`).
 For automated checks, `MACHINES_MAP=<scenario>,<planet>` skips the menu, `MACHINES_SCREENSHOT=<file.png>`
 saves a screenshot and quits (without fog of war unless `MACHINES_FOG=1`),
 `MACHINES_LOOK=<look>[,terrain=original|sharpened|painted,models=original|overhauled|hd,lighting=on|off,effects=on|off,weather=on|off,scenery=on|off]`
-picks the look for one run without saving it, and `MACHINES_SCREENSHOT_PLAY=punchA,3` plays an animation 3 s in (see `Game.cs` and
+picks the look for one run without saving it, `MACHINES_QUALITY=low|medium|high|ultra` the graphics quality (see
+`GraphicsQuality.cs`), and `MACHINES_SCREENSHOT_PLAY=punchA,3` plays an animation 3 s in (see `Game.cs` and
 `MenuScreens.cs` for the other `MACHINES_*` switches; `MACHINES_MENU_SCREENSHOT=<file.png>,<page>,<W>x<H>` saves a
 menu page at any window size, and on the `models` page `MACHINES_MODEL=<id>[,hd,blue,forward,work,fire,punchA,...]`
 picks a model and sets it going, see `ModelsPage.cs`). `MACHINES_CAMPAIGN=<mission>` plays a campaign mission
@@ -336,7 +338,19 @@ story props named by a scenario's artefacts on them.
 `MACHINES_OPTIONS=gamma=1.8,reverse_keys=on,reverse_mouse=on,selection_2d=on,sound_3d=off,dof=strong,film=on` sets
 the options (see `GameOptions.cs`) for one run without saving them, `MACHINES_LANG=de` or `en` the language,
 and `MACHINES_AI=easy`, `normal` or `hard` how well the AIs of a `MACHINES_MAP` run play. `MACHINES_PERF=<seconds>`
-logs what each second's frames cost for that long, then sums it up and ends the game (see `PerfLog.cs`).
+logs what each second's frames cost for that long, then sums it up and ends the game (see `PerfLog.cs`); each
+second it also says what the slowest frame spent its time on (the tick, the collector's pause, path searches),
+`MACHINES_PERF_SIM=1` adds the parts of the tick, and `using var _ = PerfLog.Timed("...")` in a node times it too.
+A 10-against-10 battle of bots on High (`MACHINES_BATTLE=m_desert,team=10`) ran at 144 fps on average at
+1920×1080 (RTX 2070 Super) with no frame over 33 ms once the fight was on, where it had stopped for up to 350 ms:
+the path searches a tick's commands need run between the ticks on other threads (`NavGrid.SearchAhead`, exactly
+as the tick would, so no recording or golden sum moves), the radar no longer reads its blips' pictures back every
+frame, and the first generation of the garbage collector is gathered every 4 MiB (`GarbagePacer`).
+In a match a round meets an artefact (a wreck lying askew, a long rock) where its own outline stands, not in the square
+round its farthest corner (`GameWorld.EntryIntoPrism`); a story's fights keep the squares' cover they were weighed with
+(the prologue's escape needs it). What flies and what drives pass over and under each other (`GameWorld.Flies`), and a
+round of Wired's spread that went past everything is drawn flying on into the ground or out of sight instead of bursting
+in the air (`Game.ShotOn`).
 `MACHINES_STORY_ARMOURY_TEST=1` with `MACHINES_MAP=prolog` and `MACHINES_STORY=prolog,9` (or `,10`) runs through the
 armoury's view and sound once section 6 shows, by the view alone: the lockdown's klaxon, bolts and lamps dipping, a batch's
 doors, gate N, the workbench's strip, mount and mend held, a wreck with its gun stripped bare in sparks, Old Iron's motor,

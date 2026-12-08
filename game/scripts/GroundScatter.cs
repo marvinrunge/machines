@@ -153,10 +153,12 @@ public partial class GroundScatter : Node3D
         grassMaterial.SetShaderParameter("blades", Blades.Value);
         // Each tuft shrinks away by itself in the distance (the shader's fade_from to fade_to, give or take its own
         // GrassFadeJitter), as whole 64 m pieces popped in at once; a piece is dropped only when none of it shows.
-        grassMaterial.SetShaderParameter("fade_from", GrassFadeFrom);
-        grassMaterial.SetShaderParameter("fade_to", GrassFadeTo);
+        // The graphics quality sets how far out it grows (QualityTiers.GrassReach).
+        var (fadeFrom, fadeTo) = (GrassFadeFrom * QualityTiers.GrassReach, GrassFadeTo * QualityTiers.GrassReach);
+        grassMaterial.SetShaderParameter("fade_from", fadeFrom);
+        grassMaterial.SetShaderParameter("fade_to", fadeTo);
         grassMaterial.SetShaderParameter("fade_jitter", GrassFadeJitter);
-        var grassReach = GrassFadeTo + GrassFadeJitter / 2 + ChunkSize * 0.75f;
+        var grassReach = fadeTo + GrassFadeJitter / 2 + ChunkSize * 0.75f;
         foreach (var (chunk, items) in grass)
             scatter.AddPiece(tuft, grassMaterial, items, grassReach, shadows: false, fade: false);
         if (scans.Length > 0)

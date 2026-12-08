@@ -278,6 +278,60 @@ public sealed partial class GameWorld
             : (new Vector3(actor.Position - reach, ground), new Vector3(actor.Position + reach, 2 * top - ground));
     }
 
+    /// <summary>
+    /// Where a straight line first enters the upright prism over a convex <paramref name="ground"/> outline, from
+    /// <paramref name="low"/> to <paramref name="high"/>, as a share of its way along the line; null if it misses. The
+    /// line is clipped against each side of the outline (Cyrus-Beck), the sides facing out from its middle.
+    /// </summary>
+    private static float? EntryIntoPrism(Vector3 from, Vector3 to, IReadOnlyList<Vector2> ground, float low, float high)
+    {
+        var (near, far) = (0f, 1f);
+        var wayZ = to.Z - from.Z;
+        if (MathF.Abs(wayZ) < 1e-6f)
+        {
+            if (from.Z < low || from.Z > high)
+                return null;
+        }
+        else
+        {
+            var (a, b) = ((low - from.Z) / wayZ, (high - from.Z) / wayZ);
+            near = MathF.Max(near, MathF.Min(a, b));
+            far = MathF.Min(far, MathF.Max(a, b));
+            if (near > far)
+                return null;
+        }
+        var middle = Vector2.Zero;
+        foreach (var corner in ground)
+            middle += corner;
+        middle /= ground.Count;
+        var (start, way) = (new Vector2(from.X, from.Y), new Vector2(to.X - from.X, to.Y - from.Y));
+        for (var i = 0; i < ground.Count; i++)
+        {
+            var (p, q) = (ground[i], ground[(i + 1) % ground.Count]);
+            var side = q - p;
+            var outward = new Vector2(side.Y, -side.X);
+            if (Vector2.Dot(outward, middle - p) > 0)
+                outward = -outward;
+            // Inside where the outward side's distance is below zero.
+            var distance = Vector2.Dot(outward, start - p);
+            var rate = Vector2.Dot(outward, way);
+            if (MathF.Abs(rate) < 1e-9f)
+            {
+                if (distance > 0)
+                    return null;
+                continue;
+            }
+            var t = -distance / rate;
+            if (rate < 0)
+                near = MathF.Max(near, t);
+            else
+                far = MathF.Min(far, t);
+            if (near > far)
+                return null;
+        }
+        return near;
+    }
+
     /// <summary>Where a straight line first enters a box, as a share of its way along the line; null if it misses.</summary>
     private static float? EntryInto(Vector3 from, Vector3 to, Vector3 min, Vector3 max)
     {
@@ -394,7 +448,12 @@ public sealed partial class GameWorld
             if (!EntryIntoBody(actor, from, to, out entry))
             {
                 var (min, max) = BoxOf(actor);
-                entry = EntryInto(from, to, min, max);
+                // An artefact meets a line where its own ground is (a wreck lying askew, a long rock): its box is a square
+                // round its farthest corner, and caught rounds metres off it. Not in a story: its fights were weighed with
+                // the boxes' cover (the prologue's escape gets past in six seeds of ten with it, and in four without).
+                entry = Story is null && actor is Artefact { Boundary.Count: >= 3 } artefact
+                    ? EntryIntoPrism(from, to, artefact.Boundary, min.Z, max.Z)
+                    : EntryInto(from, to, min, max);
             }
             if (entry is not { } along)
                 return;

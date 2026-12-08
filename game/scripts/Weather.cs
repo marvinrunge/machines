@@ -184,6 +184,10 @@ public partial class Weather : Node3D
         foreach (var node in new Node?[] { _fall, _fallNear, _splash, _embers, _drift, _clouds, _cloudShadows })
             if (node is not null)
                 AddChild(node);
+        // Fewer particles at the lower graphics qualities.
+        foreach (var particles in new[] { _fall, _fallNear, _splash, _embers, _drift, _clouds })
+            if (particles is not null)
+                particles.Amount = Math.Max(1, (int)(particles.Amount * QualityTiers.WeatherShare));
         if (_fall is not null)
         {
             // The ground under the view stops what falls (splashing rain): a height field of what is drawn, following

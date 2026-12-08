@@ -517,6 +517,21 @@ msgstr "Die Modelle und Texturen des Originals."
 msgid "The original's models with rounded edges, baked shading, sharper textures and a little sheen."
 msgstr "Die Modelle des Originals mit gerundeten Kanten, eingebrannter Schattierung, schärferen Texturen und etwas Glanz."
 
+msgid "Quality"
+msgstr "Qualität"
+
+msgid "For older graphics cards: drawn smaller and sharpened up, simple shadows, no ambient occlusion, bounced light, reflections or haze, half the grass and weather."
+msgstr "Für ältere Grafikkarten: kleiner gezeichnet und nachgeschärft, einfache Schatten, ohne Umgebungsverdeckung, indirektes Licht, Spiegelungen und Dunst, halb so viel Gras und Wetter."
+
+msgid "Drawn a little smaller and sharpened up, with ambient occlusion, reflections and haze, but no bounced light; less grass and weather."
+msgstr "Etwas kleiner gezeichnet und nachgeschärft, mit Umgebungsverdeckung, Spiegelungen und Dunst, aber ohne indirektes Licht; weniger Gras und Wetter."
+
+msgid "The remake as it was made: everything at full size, with ambient occlusion, bounced light, reflections, haze and soft shadows."
+msgstr "Das Remake, wie es gedacht ist: alles in voller Größe, mit Umgebungsverdeckung, indirektem Licht, Spiegelungen, Dunst und weichen Schatten."
+
+msgid "For strong graphics cards: finer ambient occlusion and bounced light, larger and softer shadows, finer haze, grass further out and more detail far off."
+msgstr "Für starke Grafikkarten: feinere Umgebungsverdeckung und feineres indirektes Licht, größere und weichere Schatten, feinerer Dunst, Gras bis weiter hinaus und mehr Details in der Ferne."
+
 msgid "The original's models, ground, lighting and effects."
 msgstr "Modelle, Boden, Licht und Effekte des Originals."
 

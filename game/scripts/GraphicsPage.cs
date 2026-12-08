@@ -3,8 +3,8 @@ using Godot;
 namespace Machines.Game;
 
 /// <summary>
-/// The look part by part (<see cref="GraphicsParts"/>), opened from the options: a whole look at the top, then the
-/// ground, the machines and buildings, the lighting and sky, the effects, the weather and the trees and rocks, each
+/// The look part by part (<see cref="GraphicsParts"/>), opened from the options: a whole look at the top and the
+/// graphics quality (<see cref="GraphicsQuality"/>), then the ground, the machines and buildings, the lighting and sky, the effects, the weather and the trees and rocks, each
 /// with a line on what its choice shows. Changing a part makes the look custom, unless the parts then make one of
 /// the others; choosing a look sets every part. It is the same before a match and over one, where the new look shows
 /// from the next match.
@@ -23,6 +23,15 @@ public partial class GraphicsPage(Action back, bool inGame) : MenuPage(back)
     private Label _bloomNote = null!;
     private string[] _bloomNotes = [];
     private ChipChoice _dirt = null!;
+
+    /// <summary>What each graphics quality does, in its order.</summary>
+    private static readonly string[] QualityNotes =
+    [
+        "For older graphics cards: drawn smaller and sharpened up, simple shadows, no ambient occlusion, bounced light, reflections or haze, half the grass and weather.",
+        "Drawn a little smaller and sharpened up, with ambient occlusion, reflections and haze, but no bounced light; less grass and weather.",
+        "The remake as it was made: everything at full size, with ambient occlusion, bounced light, reflections, haze and soft shadows.",
+        "For strong graphics cards: finer ambient occlusion and bounced light, larger and softer shadows, finer haze, grass further out and more detail far off.",
+    ];
 
     protected override void Build()
     {
@@ -43,6 +52,16 @@ public partial class GraphicsPage(Action back, bool inGame) : MenuPage(back)
         };
         _lookNote = Note();
         rows.AddChild(Row("Look", _look, _lookNote));
+        // How much the remake's look may cost, apart from the look itself.
+        var quality = new ChipChoice(["Low", "Medium", "High", "Ultra"], (int)GraphicsSettings.Quality);
+        var qualityNote = Note();
+        qualityNote.Text = QualityNotes[(int)GraphicsSettings.Quality];
+        quality.ItemSelected += i =>
+        {
+            GraphicsSettings.Quality = (GraphicsQuality)i;
+            qualityNote.Text = QualityNotes[i];
+        };
+        rows.AddChild(Row("Quality", quality, qualityNote));
         rows.AddChild(new HSeparator());
 
         var sharp = HdTextures.Made ? "" : " Import the original again in the options to make them.";

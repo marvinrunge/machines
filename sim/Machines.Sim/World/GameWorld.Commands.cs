@@ -547,6 +547,27 @@ public sealed partial class GameWorld
         ? Navigation.Mobility.Of(machine.Stats, machine.Radius) with { Size = size }
         : Navigation.Mobility.Of(machine.Stats, machine.Radius);
 
+    /// <summary>
+    /// The searches the next tick's commands will need, started now (<see cref="NavGrid.SearchAhead"/>): a machine sent
+    /// alone to a place, as the battle's bots send their heroes, searches from where it stands to there when the place is
+    /// free and in the target's area (<see cref="GroupMove.Destinations"/>, <see cref="Send"/>). The rest is searched in the
+    /// tick, as ever; what is searched ahead only spares the tick the work, never changes what it finds.
+    /// </summary>
+    private void SearchAhead()
+    {
+        if (!Nav.Ahead || _pending.Count == 0)
+            return;
+        var trips = new List<(Vector2, Vector2, Navigation.Mobility)>();
+        foreach (var command in _pending)
+        {
+            if (command is not MoveCommand { Machines.Count: 1, Via: null or { Count: 0 } } move
+                || Own<Machine>(move, move.Machines).FirstOrDefault() is not { Inside: null } machine)
+                continue;
+            trips.Add((machine.Position, move.Target, MobilityOf(machine)));
+        }
+        Nav.SearchAhead(trips);
+    }
+
     // ---- constructions --------------------------------------------------------------------------
 
     /// <summary>
