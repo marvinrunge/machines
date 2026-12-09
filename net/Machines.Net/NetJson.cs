@@ -32,9 +32,11 @@ public static class NetJson
     /// of a wall, so a client of 19 would play another deck. 21: the crawl ducts 3 m wide instead of 4 (only L-7 fits, a Grunt
     /// standing at a mouth plainly does not), so a client of 20 would play another deck. 22: the escape's obstacles (0.8.1:
     /// the Kühlschlange's crate walls, door P jammed by the breach and hacked open, Ike calling and shooting the gas main, the
-    /// escape only after the armoury's waves), so a client of 21 would play another escape.
+    /// escape only after the armoury's waves), so a client of 21 would play another escape. 23: the original AI (the options'
+    /// OriginalAi: a computer's factory builds on an empty bank as the 1999 game's did), so a client of 22 would play the
+    /// computers without it.
     /// </summary>
-    public const int Protocol = 22;
+    public const int Protocol = 23;
 
     public static readonly JsonSerializerOptions Options = Create();
 

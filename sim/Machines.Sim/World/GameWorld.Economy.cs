@@ -84,8 +84,11 @@ public sealed partial class GameWorld
             return;
 
         var key = factory.ProductionQueue[0];
-        // A computer saving for a mine builds only what brings money in, and nothing while a mine is being built (MatchOptions.TunedAi).
-        if (AiHolds(factory.Race) && !Ai.AiController.BuildsWhileSaving(Races[factory.Race], key))
+        // A computer saving for a mine builds only what brings money in, and nothing while a mine is being built (MatchOptions.TunedAi);
+        // an original AI's factory goes on without drawing on the bank, at the free rate alone (MatchOptions.OriginalAi).
+        var helped = OriginalAiPlays(factory.Race);
+        var saving = AiHolds(factory.Race) && !Ai.AiController.BuildsWhileSaving(Races[factory.Race], key);
+        if (saving && !helped)
             return;
         var item = Data.ResearchTree.Find(key);
         if (item is null)
@@ -94,10 +97,14 @@ public sealed partial class GameWorld
             return;
         }
 
-        // BUILD_RATES BMUs per minute, paid as the machine is built; the price is the research tree's factory price.
+        // BUILD_RATES BMUs per minute, paid as the machine is built; the price is the research tree's factory price. An
+        // original AI's factory that the bank gives less than the free rate makes up the rest for nothing (MachLogFactory::update).
         var price = ResearchTree.FactoryPrice(item, Data.Parm);
         var wanted = MathF.Min((factory.Stats.BuildRate ?? 75) / 60f * Dt, price - factory.ProductionSpent);
-        factory.ProductionSpent += SpendBmu(factory.Race, wanted);
+        var paid = saving ? 0 : SpendBmu(factory.Race, wanted);
+        if (helped)
+            paid = MathF.Max(paid, MathF.Min(wanted, MatchOptions.FreeBuildRate * Dt));
+        factory.ProductionSpent += paid;
         if (factory.ProductionSpent < price || MaxUnitsExist(factory.Race) || PadBlocked(factory))
             return;
 
@@ -235,6 +242,9 @@ public sealed partial class GameWorld
 
     /// <summary>Whether the race's computer holds its factories and labs to save for a mine (<see cref="RaceState.Hold"/>).</summary>
     private bool AiHolds(Race race) => Options.TunedAi && Races[race].Hold && AiPlays(race);
+
+    /// <summary>Whether the race's own computer plays it with the 1999 game's help (<see cref="MatchOptions.OriginalAi"/>).</summary>
+    private bool OriginalAiPlays(Race race) => Options.OriginalAi && AiPlays(race);
 
     private void RegrowArmour()
     {

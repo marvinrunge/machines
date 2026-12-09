@@ -18,10 +18,10 @@ public class SkirmishAiTests
 
     private static GameData Data => DataLoader.Value;
 
-    private static GameWorld NewMatch(string scenario, bool tuned, AiLevel level = AiLevel.Normal) =>
+    private static GameWorld NewMatch(string scenario, bool tuned, AiLevel level = AiLevel.Normal, bool original = false) =>
         MatchSetup.Create(Data, scenario, scenario,
             new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = Controller.Ai }, seed: 7,
-            new MatchOptions { SkirmishAi = tuned, AiLevel = level });
+            new MatchOptions { SkirmishAi = tuned, AiLevel = level, OriginalAi = original });
 
     private static void Run(GameWorld world, float seconds, Func<bool>? until = null)
     {
@@ -119,6 +119,83 @@ public class SkirmishAiTests
         Run(world, 3);
         Assert.Equal(spent, factory.ProductionSpent);
         Assert.Equal(had, factory.ProductionQueue.Count(k => k.Type == "CONSTRUCTOR"));
+    }
+
+    /// <summary>The dearest fighter a level-1 military factory builds, so that none is finished within a test.</summary>
+    private static ResearchKey DearFighter() => Data.FactoryOffer("MILITARY", 1).Where(k => k.Type == "AGGRESSOR")
+        .MaxBy(k => ResearchTree.FactoryPrice(Data.ResearchTree.Get(k), Data.Parm))!;
+
+    /// <summary>A new level-1 military factory of the race beside its pod, building <paramref name="key"/>.</summary>
+    private static Construction FactoryBuilding(GameWorld world, Race race, ResearchKey key)
+    {
+        var pod = world.Constructions.First(c => c.Race == race && c.IsType("POD"));
+        var factory = world.AddConstruction(race, pod.Position + new Vector2(60, 60), "FACTORY", "MILITARY", 1, 0, complete: true);
+        world.Races[race].Researched.Add(key);
+        world.Issue(new BuildMachineCommand(race, factory.Id, key));
+        return factory;
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void An_original_ai_factory_builds_on_an_empty_bank_and_a_remake_ais_or_a_players_does_not(bool original)
+    {
+        // Without the skirmish rules nobody saves for a mine: the factory's rule alone (MachLogFactory::update).
+        var world = NewMatch("m_desert", tuned: false, original: original);
+        var fighter = DearFighter();
+        var blue = FactoryBuilding(world, Race.Blue, fighter);
+        var red = FactoryBuilding(world, Race.Red, fighter);
+        world.Step();
+        var (blueBefore, redBefore) = (blue.ProductionSpent, red.ProductionSpent);
+
+        // 30 s with both banks empty: only the pod's trickle (6 BMUs a minute, 3 in the time) comes in.
+        for (var i = 0; i < 30 * GameWorld.TicksPerSecond; i++)
+        {
+            world.Races[Race.Blue].Bmu = world.Races[Race.Red].Bmu = 0;
+            world.Step();
+        }
+
+        Assert.Equal(fighter, blue.ProductionQueue[0]);
+        var blueBuilt = blue.ProductionSpent - blueBefore;
+        if (original)
+            Assert.InRange(blueBuilt, 30 * MatchOptions.FreeBuildRate - 0.5f, 30 * MatchOptions.FreeBuildRate + 0.5f);
+        else
+            Assert.InRange(blueBuilt, 0, 3.5f);
+        Assert.InRange(red.ProductionSpent - redBefore, 0, 3.5f);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void An_original_ai_saving_for_a_mine_leaves_its_bank_alone_and_builds_its_fighters_on_for_nothing(bool original)
+    {
+        var world = NewMatch("m_desert", tuned: true, original: original);
+        Run(world, 1);
+        var state = world.Races[Race.Blue];
+        state.Bmu = 150;
+        Run(world, 2);
+        Assert.True(state.Hold);
+
+        var fighter = DearFighter();
+        var factory = FactoryBuilding(world, Race.Blue, fighter);
+        for (var i = 0; i < 30 * GameWorld.TicksPerSecond; i++)
+        {
+            state.Bmu = 150;
+            world.Step();
+        }
+
+        if (original)
+        {
+            // It keeps the fighter and builds it at the free rate, not at its 75 BMUs a minute from the bank.
+            Assert.Equal(fighter, factory.ProductionQueue[0]);
+            Assert.InRange(factory.ProductionSpent, 30 * MatchOptions.FreeBuildRate - 1, 30 * MatchOptions.FreeBuildRate + 1);
+        }
+        else
+        {
+            // The remake's takes it off and builds nothing while it saves.
+            Assert.DoesNotContain(fighter, factory.ProductionQueue);
+            Assert.Equal(0, factory.ProductionSpent);
+        }
     }
 
     [Fact]

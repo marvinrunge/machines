@@ -259,7 +259,10 @@ Design doc: [Machines Remake — Game Design Document](https://claude.ai/artifac
   `user://settings.cfg`).
 - **How well the AI plays:** skirmishes and rooms choose easy, normal or hard. Easy AIs think every other
   second, earn two thirds and set out later; hard ones earn half as much again and set out sooner; normal ones
-  play as before and as every older recording.
+  play as before and as every older recording. The opponent is the **Remake AI**, which pays for everything as the
+  players do, or the **Original AI**, which has the one help the 1999 game gave its computers: a factory goes on
+  building when the bank is empty, 1 BMU each 2.5 s (24 a minute), for nothing (MachLogFactory::update,
+  `MatchOptions.OriginalAi`). The level applies to both.
 - **German:** the options and the first start choose English or Deutsch (at first the system's). The German
   is in `game/lang/de.po`, keyed by the English; the original's own texts come from your game copy, in its
   language.
@@ -337,7 +340,8 @@ The remake's own planets with heights of their own (`data/planets/<name>` with `
 story props named by a scenario's artefacts on them.
 `MACHINES_OPTIONS=gamma=1.8,reverse_keys=on,reverse_mouse=on,selection_2d=on,sound_3d=off,dof=strong,film=on` sets
 the options (see `GameOptions.cs`) for one run without saving them, `MACHINES_LANG=de` or `en` the language,
-and `MACHINES_AI=easy`, `normal` or `hard` how well the AIs of a `MACHINES_MAP` run play. `MACHINES_PERF=<seconds>`
+and `MACHINES_AI=easy`, `normal` or `hard` how well the AIs of a `MACHINES_MAP` run play, `MACHINES_ORIGINAL_AI=1`
+that they play as the original AI. `MACHINES_PERF=<seconds>`
 logs what each second's frames cost for that long, then sums it up and ends the game (see `PerfLog.cs`); each
 second it also says what the slowest frame spent its time on (the tick, the collector's pause, path searches),
 `MACHINES_PERF_SIM=1` adds the parts of the tick, and `using var _ = PerfLog.Timed("...")` in a node times it too.

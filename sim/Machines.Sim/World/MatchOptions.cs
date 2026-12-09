@@ -159,6 +159,20 @@ public sealed record MatchOptions
     [JsonIgnore]
     public bool TunedAi => SkirmishAi && Victory != VictoryCondition.Scripted;
 
+    /// <summary>
+    /// Whether the computers get the one help the 1999 game gave them (the menu's "Original AI"): a factory of a race its
+    /// computer plays goes on building when the bank gives it nothing, 1 BMU of the machine each update of 2.5 s
+    /// (<see cref="FreeBuildRate"/>), which the original's source calls a "cheat for the AI (since it is so stupid)"
+    /// (MachLogFactory::update). It is the only one: constructors and labs pay as everyone does. A computer saving for a
+    /// mine (<see cref="TunedAi"/>) leaves its bank to the mine and lets its factories go on at that rate alone. Off, the
+    /// remake's AI, the computers pay for everything as the players do. Not for a stand-in playing a player who left.
+    /// Recordings and saved games made before say nothing and play without it.
+    /// </summary>
+    public bool OriginalAi { get; init; }
+
+    /// <summary>What an original AI's factory builds a second on an empty bank (<see cref="OriginalAi"/>): 1 BMU an update of 2.5 s.</summary>
+    public const float FreeBuildRate = 1 / 2.5f;
+
     /// <summary>For a campaign mission: what it takes over from the missions the player won before.</summary>
     public CampaignCarry? Campaign { get; init; }
 

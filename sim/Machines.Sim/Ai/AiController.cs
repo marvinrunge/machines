@@ -65,6 +65,7 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
 
         var mine = world.Machines.Where(m => m.Race == Race && !m.IsDead).ToList();
         _tuned = world.Options.TunedAi;
+        _free = world.Options.OriginalAi && !StandsIn;
         if (_tuned)
             SaveForMine(world, mine);
         _upgrades = _tuned && world.Options.AiLevel == AiLevel.Hard && !StandsIn;
@@ -150,13 +151,20 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
     /// <summary>Whether the match plays by <see cref="MatchOptions.TunedAi"/>; set each think.</summary>
     private bool _tuned;
 
+    /// <summary>
+    /// Whether its factories build on for nothing when the bank gives them nothing (<see cref="MatchOptions.OriginalAi"/>),
+    /// so that saving for a mine holds none of them; set each think.
+    /// </summary>
+    private bool _free;
+
     private static bool Fighter(ResearchKey key) => key.Type is "AGGRESSOR" or "ADMINISTRATOR";
 
     /// <summary>
     /// What a hard computer builds for a fighter's place (<see cref="MatchOptions.TunedAi"/>): the highest level of the
     /// same machine its race has researched and a factory of its can build, with the place's weapons where that level
     /// has them, else the first that level has in the research tree. The scripts ask for the levels the original
-    /// could afford with its free BMUs; without them the squads asked for early stay at level 1 and 2 all game.
+    /// could afford with factories that built on at an empty bank (<see cref="MatchOptions.OriginalAi"/>); without that
+    /// the squads asked for early stay at level 1 and 2 all game.
     /// </summary>
     private ResearchKey Upgrade(GameWorld world, RaceState state, List<Construction> factories, ResearchKey place)
     {
@@ -182,14 +190,15 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
     public static bool BuildsWhileSaving(RaceState state, ResearchKey key) => !state.Hold || !state.HoldEarners && Earns(key);
 
     /// <summary>
-    /// The 1999 AI could not run dry (its factories had free BMUs), so it never had to save; the remake's does
+    /// The 1999 AI's factories built on at an empty bank (<see cref="MatchOptions.OriginalAi"/>), so it never had to save; the remake's does
     /// (<see cref="MatchOptions.TunedAi"/>). Without a mine working and with under 200 BMUs, or nearly broke with a mine
     /// to place or finish, its factories hold (<see cref="RaceState.Hold"/>) and what is queued and not yet started is
     /// taken off, but for the machines that bring money in; while a mine waits for its BMUs its labs hold too
     /// (<see cref="RaceState.HoldResearch"/>), and while one is being built the machines that bring money in as well,
     /// but for a constructor where the race has none (<see cref="RaceState.HoldEarners"/>). Else they take the pod's
     /// trickle as it comes and the bank never holds the price of a mine. A stand-in for a player who left does not
-    /// save: it leaves the player's queues as they were.
+    /// save: it leaves the player's queues as they were. The original AI (<see cref="MatchOptions.OriginalAi"/>) saves
+    /// too, but its factories keep their queues and go on at the free rate without touching the bank.
     /// </summary>
     private void SaveForMine(GameWorld world, List<Machine> machines)
     {
@@ -206,7 +215,8 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
         state.Hold = !working && state.Bmu < SavingFloor || state.Bmu < GameWorld.MinimumBmuToPlace * 2 && mineWaits;
         state.HoldResearch = state.Hold && mineWaits;
         state.HoldEarners = state.Hold && building && machines.Any(m => m.Spec.Type == "CONSTRUCTOR");
-        if (!state.Hold)
+        // The original AI's factories go on at the free rate while it saves, so nothing is taken off their queues.
+        if (!state.Hold || _free)
             return;
         foreach (var factory in world.Constructions.Where(c => c.Race == Race && c.Complete && c.IsType("FACTORY")))
         {
@@ -286,11 +296,12 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
 
         foreach (var key in wants.Distinct())
         {
-            if (!state.Researched.Contains(key) || _tuned && !BuildsWhileSaving(state, key))
+            var held = _tuned && !_free;
+            if (!state.Researched.Contains(key) || held && !BuildsWhileSaving(state, key))
                 continue;
 
             var factory = factories
-                .Where(f => f.ProductionQueue.Count < 2 && world.Data.FactoryOffer(f.Spec.SubType!, f.Stats.HardwareLevel).Contains(key) && !(_tuned && HeldHalfBuilt(state, f)))
+                .Where(f => f.ProductionQueue.Count < 2 && world.Data.FactoryOffer(f.Spec.SubType!, f.Stats.HardwareLevel).Contains(key) && !(held && HeldHalfBuilt(state, f)))
                 .MinBy(f => f.ProductionQueue.Count);
             if (factory is not null)
             {
@@ -453,9 +464,9 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
     {
         var state = world.Races[Race];
 
-        // The 1999 AI could not run dry: it had free BMUs (a cheat the remake leaves out). So an AI with an empty
-        // bank takes its constructors off buildings it cannot pay for whenever a mine is waiting to be built,
-        // because only mines bring money in.
+        // The 1999 AI's factories built on at an empty bank (MatchOptions.OriginalAi, which the remake's own AI goes
+        // without), but its constructors paid as everyone's. So an AI with an empty bank takes its constructors off
+        // buildings it cannot pay for whenever a mine is waiting to be built, because only mines bring money in.
         var broke = state.Bmu < 1;
         var mineWaiting = Plans(world).Any(p => p.Type == "MINE");
         var idle = members.Where(m => m.Spec.Type == "CONSTRUCTOR" && (m.Order is IdleOrder

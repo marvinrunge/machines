@@ -832,6 +832,18 @@ msgstr "Normal"
 msgid "Hard"
 msgstr "Schwer"
 
+msgid "Opponent"
+msgstr "Gegner"
+
+msgid "Remake AI"
+msgstr "Remake-KI"
+
+msgid "Original AI"
+msgstr "Original-KI"
+
+msgid "Remake AI: the computers pay for everything, as you do. Original AI: as in 1999, their factories go on building slowly when they have no BMUs left."
+msgstr "Remake-KI: Die Computer bezahlen alles, wie du. Original-KI: wie 1999, ihre Fabriken bauen langsam weiter, wenn ihnen die BMU ausgehen."
+
 msgid "Free slots"
 msgstr "Freie Plätze"
 

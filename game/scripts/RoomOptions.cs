@@ -81,6 +81,7 @@ public static class RoomOptions
         Victory = chosen.Victory,
         TimeLimit = chosen.TimeLimit,
         AiLevel = chosen.AiLevel,
+        OriginalAi = chosen.OriginalAi,
         FogOfWar = chosen.FogOfWar,
         BroadcastAlliances = chosen.BroadcastAlliances,
         DisableFirstPerson = chosen.DisableFirstPerson,

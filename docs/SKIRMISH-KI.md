@@ -1,6 +1,7 @@
 # Skirmish-KI – Review und Plan (Vorschlag)
 
-> Status: Entwurf, noch nichts gebaut. Anlass ist das Review eines Testers (gespielt auf 0.7.6 oder kurz danach). Geprüft
+> Status: Entwurf. Umgesetzt ist bisher nur die Wahl **Remake-KI / Original-KI** (siehe „Umgesetzt: Original-KI“).
+> Anlass ist das Review eines Testers (gespielt auf 0.7.6 oder kurz danach). Geprüft
 > wurde am 2026-12-09 der Stand nach 0.8.1 (`d2a5029`), also **mit** den Skirmish-Verbesserungen aus 0.7.7. Die Zahlen
 > unten stammen aus Simulationsläufen ohne Grafik (siehe „Messung“).
 
@@ -55,9 +56,9 @@ Transportproblem macht also viel aus. Die übrigen Bremsen unten kommen noch daz
    Transporter stehen danach 50 Minuten daneben, während die zweite Mine voll ist (120 Erz bereit, 1880 in der
    Fundstelle). Auch der Spieler muss hier selbst umsetzen. Im Szenario steht dazu ein Kommentar der Originalentwickler:
    „artificially high because transporters don't move on to next mine“.
-2. **Zu wenige Transporter.** Die Skripte verlangen 2–3 Transporter der Stufe 1, und einer fasst nur 40 Erz. Das
-   Original brauchte nicht mehr, weil seine Fabriken der KI Gratis-BMU gaben (`AiController.cs:456`). Diesen Cheat lässt
-   das Remake bewusst weg.
+2. **Zu wenige Transporter.** Die Skripte verlangen 2–3 Transporter der Stufe 1, und einer fasst nur 40 Erz. Im
+   Original fiel das weniger auf, weil eine KI-Fabrik mit leerer Bank umsonst weiterbaute (siehe „Umgesetzt:
+   Original-KI“). Das Remake ließ diesen Cheat bisher weg.
 3. **Kein Schmelzer, wenn die Bank voll ist.** Die KI baut nur, was das Szenario plant, dazu Minen. m_moon, Normal: Blau
    hat in Minute 40–50 zehn Minen, aber nur den Pod als Lager, steht bei 500/500 BMU, und die Einnahmen verfallen.
 4. **Eröffnung ohne Mine.** Minen werden hinter die Pläne des Szenarios gestellt, solange die Bank mindestens halb voll ist
@@ -89,8 +90,8 @@ Transportproblem macht also viel aus. Die übrigen Bremsen unten kommen noch daz
 ### C. Schwierigkeitsgrade
 
 11. Leicht, Normal und Schwer sind nur Faktoren auf dieselbe Logik: Einnahmen ⅔/1/1,5, Verzögerung 1,5/1/0,6, auf Schwer
-    Forschung ×1,5 und Upgrades (`MatchOptions.cs:186–201`). Normal spielt das Originalskript, aber ohne die Gratis-BMU des
-    Originals. Normal ist also schwächer als die Original-KI auf ihrem einzigen Grad.
+    Forschung ×1,5 und Upgrades (`MatchOptions.cs:186–201`). Normal spielt das Originalskript, aber ohne die Gratis-Bauleistung
+    der Original-Fabriken. Die Remake-KI auf Normal ist also schwächer als die Original-KI auf ihrem einzigen Grad.
 
 ### D. „Unendlich Baumaterial“ beim Spieler
 
@@ -106,6 +107,38 @@ Transportproblem macht also viel aus. Die übrigen Bremsen unten kommen noch daz
     (`game/scripts/ActorView.cs:1104`, MachPhysConstruction). Die Arbeitsbewegung, also die drehende Schüssel, läuft erst,
     wenn das Funkfeuer fertig ist (`GameWorld.Economy.cs:51`). Der Ionenkanonen-Aufsatz des Pods springt ohne Übergang um
     (`game/scripts/Game.cs:1710`). Was genau gefehlt hat oder seltsam aussah, ist offen.
+
+## Umgesetzt: Original-KI
+
+Im Skirmish-Menü und in Online-Räumen gibt es unter der KI-Stufe die neue Zeile **Gegner: Remake-KI / Original-KI**
+(`MatchOptions.OriginalAi`, Standard: Remake-KI). Die Stufe Leicht/Normal/Schwer gilt für beide.
+
+**Was die Original-KI genau darf.** Laut Quellcode des Originals (`src/libdev/machlog/factory.cpp`,
+`MachLogFactory::update`; NightDive-Studio/machines) bekam die KI keine Gratis-BMU auf die Bank. Ihr einziger Vorteil:
+Gibt die Bank einer KI-Fabrik nichts mehr, baut die Fabrik trotzdem weiter, mit 1 BMU je Update. Ein Update kommt alle
+2,5 s, das sind 24 BMU pro Minute und Fabrik, umsonst. Der Kommentar dort lautet „Cheat for the AI (since it is so
+stupid)“. Bauer (`opconstr.cpp`) und Labore (`hwlab.cpp`) zahlen wie bei allen. Dass Labore auch mit leerer Bank
+forschen, ist ein Fehler im Original und gilt für jeden. Das Remake gibt es der KI im Skirmish ohnehin.
+
+**Im Remake.** Eine Fabrik einer Rasse, die ihr eigener Computer spielt (kein Ersatz für einen Spieler, der gegangen
+ist), baut je Tick mindestens 0,4 BMU/s, höchstens so viel wie ihre Baurate. Spart die KI gerade für eine Mine, rührt die
+Fabrik die Bank nicht an und baut nur mit diesen 0,4 BMU/s weiter, statt still zu stehen. Spieler bekommen nichts.
+Aufnahmen und Spielstände ohne das Feld spielen mit der Remake-KI. Das Online-Protokoll steigt von 22 auf 23, das Relay
+muss also vor dem nächsten Release neu ausgerollt werden. `MACHINES_ORIGINAL_AI=1` schaltet es für Testläufe ohne Menü
+ein.
+
+**Gemessen** (wie oben, 4 KIs, 5 Karten, 60 min; Werte der lebenden KIs):
+
+| | Kampfeinheiten gebaut | davon leben | St. 3+ | St. 4+ | Förderung/min |
+|---|---|---|---|---|---|
+| Remake-KI, Normal | 38 | 13,5 | 6,4 | 0,1 | 70 |
+| Original-KI, Normal | 60 | 19,9 | 9,3 | 0,1 | 72 |
+| Remake-KI, Schwer | 41 | 15,4 | 11,4 | 0,3 | 84 |
+| Original-KI, Schwer | 64 | 18,6 | 14,1 | 0,9 | 91 |
+
+Die Original-KI baut gut 50 % mehr. Sie kommt auch aus dem Stillstand auf m_contrl heraus: Blau baut 156 statt 4
+Kampfeinheiten, Rot fördert 2835 statt 766 BMU. Am Lategame ändert sie wenig (Stufe 4+ bleibt selten), und die Bugs aus
+Abschnitt A stecken in beiden KIs. Phase 1 und 2 helfen also beiden.
 
 ## Plan
 
@@ -165,9 +198,9 @@ stagnieren.
 - Leicht: Phase 1 ganz, Phase 2 gebremst (lange Pausen, keine Wellenbündelung, Upgrades spät).
 - Normal: Phase 1 und 2 ohne Bonus. Normal soll einen geübten Spieler fordern, der nebenbei baut.
 - Schwer: dazu Einnahmen ×1,25–1,5, kürzere Pausen, frühere und größere Wellen.
-- Vorschlag **„Brutal“** oder **„Original“**: Die Fabriken der KI bekommen Gratis-BMU wie 1999. So spielt sich die KI,
-  für die die Skripte geschrieben wurden, und das hilft gegen „Schwer ist zu einfach“, ohne Normal zu verbiegen.
-- Danach eine Testrunde mit dem Tester (gleiche Karten, Normal und Schwer) und die Werte anpassen.
+- Die Original-KI (umgesetzt) bleibt als zweiter Gegner bestehen. Nach Phase 1 und 2 neu messen, wie weit beide
+  auseinanderliegen.
+- Danach eine Testrunde mit dem Tester (gleiche Karten, Normal und Schwer, beide Gegner) und die Werte anpassen.
 
 ### Phase 4 – Spieler-Wirtschaft (½ Tag)
 
@@ -196,6 +229,6 @@ Release. Die Optionsfrage aus Phase 4 erst danach.
    oder ist es ein Wunsch nach einer schöneren?
 2. **Bank-Limit:** Bleibt die Originalregel (nur bessere Anzeige), oder soll es eine Remake-Option für eine knappere
    Wirtschaft geben?
-3. **Cheats:** Darf die KI auf einer neuen Stufe „Brutal/Original“ Gratis-BMU bekommen wie 1999?
+3. ~~Cheats~~: entschieden. Es gibt die Wahl Remake-KI / Original-KI, und im Menü heißt sie „Original-KI“.
 4. **Welche Partien** hat der Tester gespielt (Karte, 1 gegen 1 oder 1 gegen 3, Startgeld)? Die Messbank sollte genau die
    nachspielen.
