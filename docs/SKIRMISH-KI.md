@@ -1,0 +1,201 @@
+# Skirmish-KI – Review und Plan (Vorschlag)
+
+> Status: Entwurf, noch nichts gebaut. Anlass ist das Review eines Testers (gespielt auf 0.7.6 oder kurz danach). Geprüft
+> wurde am 2026-12-09 der Stand nach 0.8.1 (`d2a5029`), also **mit** den Skirmish-Verbesserungen aus 0.7.7. Die Zahlen
+> unten stammen aus Simulationsläufen ohne Grafik (siehe „Messung“).
+
+## Das Feedback und was davon heute noch stimmt
+
+| Punkt aus dem Review | Befund heute | Kurz |
+|---|---|---|
+| KI ist zu einfach | **bestätigt** | Die KI fördert nur rund ein Fünftel dessen, was ihre Minen hergeben, und hat nach 60 Minuten im Schnitt 13–15 Kampfeinheiten. |
+| Auf Normal keine Ressourcen abgebaut | **noch reproduzierbar** | 0.7.7 hat viel behoben, aber auf m_contrl fördert Rot ab Minute 10 nichts mehr und Blau bekommt nie eine Mine. Dahinter stecken drei Bugs und eine Sperre, die sich festfährt. |
+| Schwer war auch zu einfach | **bestätigt** | Schwer multipliziert dieselbe schwache Wirtschaft (×1,5 Einnahmen, ×1,5 Forschung, frühere Angriffe). Das reicht nicht. |
+| Kommt nicht ins Lategame | **bestätigt** | Nach 60 Minuten hat eine KI im Schnitt 0,1 (Normal) bzw. 0,3 (Schwer) Einheiten der Stufe 4–5. Sobald die Wirtschaft läuft, greift zusätzlich die endliche Armee der Skripte (`DO`). |
+| Baumaterial unendlich, sobald Cap erreicht | **kein Rechenfehler, Originalregel** | Die Bank steht am Limit, weil wartende Transporter und volle Minen sofort nachfüllen. Ausgeben ist nur durch die Baurate begrenzt. Ein Tester meldete das schon am 2026-11-21, der Test `A_full_bank_still_pays_a_factory_its_rate…` hält die Regel fest. Es fühlt sich unendlich an, weil die KI keinen Druck macht. |
+| Baumanimation für die Satellitenschüssel | **unklar** | Gemeint ist vermutlich das Funkfeuer (`BEACON`), vielleicht auch der Ionenkanonen-Aufsatz des Pods. Das muss geklärt werden (siehe offene Fragen). |
+
+## Messung
+
+Ein kleines Mess-Programm, das noch nicht im Repo ist (siehe Phase 0), spielt Skirmishes ohne Grafik: 4 KIs auf m_green,
+m_desert, m_moon, m_contrl und m_dales, Seed 5, je 60 Spielminuten auf Normal und Schwer. Alle 5 Minuten schreibt es pro
+Rasse Bank, geförderte BMU, Minen, Transporter, Kampfeinheiten nach Stufe, Forschung und aufgegebene Squads mit. Ein
+Lauf über 60 Minuten dauert etwa 10–20 s.
+
+**Heute** (Durchschnitt der lebenden KIs; „Förderung“ zählt BMU, bei Schwer mit dem Bonus ×1,5):
+
+| | Förderung/min | Minen | Transporter | Kampfeinheiten | davon St. 3+ | davon St. 4+ | KIs tot |
+|---|---|---|---|---|---|---|---|
+| Normal, 20 min | 70 | 3,0 | 3,5 | 8,1 | 0,2 | 0 | 0/20 |
+| Normal, 60 min | 70 | 3,8 | 3,9 | 13,5 | 6,4 | 0,1 | 7/20 |
+| Schwer, 20 min | 101 | 3,1 | 3,8 | 6,5 | 2,5 | 0 | 0/20 |
+| Schwer, 60 min | 84 | 4,2 | 5,8 | 15,4 | 11,4 | 0,3 | 8/20 |
+
+Eine Mine der Stufe 1 fördert 100 Erz/min. Bei ~4 Minen bleiben also rund 80 % liegen. Die Bank der KI steht fast immer
+zwischen 0 und 150 BMU, und oft steht ihre Spar-Sperre (`Hold`) an.
+
+**Gegenprobe** (nur im Mess-Programm): Die KI kauft sich drei Transporter je Mine (30 BMU pro Stück), und Transporter an
+leeren Minen werden umgesetzt:
+
+| | Förderung/min | Transporter | Kampfeinheiten | St. 3+ | St. 4+ |
+|---|---|---|---|---|---|
+| Normal, 60 min | 89 (+27 %) | 11,0 | 16,5 | 8,0 | 0,0 |
+| Schwer, 60 min | 149 (+77 %) | 15,6 | 23,3 | 20,2 | 2,7 |
+
+Der beste Fall (m_green, Schwer, Grün) hat nach 60 Minuten 48 Kampfeinheiten, neun davon auf Stufe 5, statt 10. Allein das
+Transportproblem macht also viel aus. Die übrigen Bremsen unten kommen noch dazu.
+
+## Ursachen
+
+### A. Die Wirtschaft der KI (Bugs)
+
+1. **Transporter bleiben an leeren Minen hängen.** `AiController.Transport` (`sim/Machines.Sim/Ai/AiController.cs:636`)
+   weist nur Transporter mit `IdleOrder` zu. Läuft die Fundstelle einer Mine leer, behält der Transporter seinen
+   `TransportOrder` für immer und gilt nie als untätig. m_contrl, Normal: Rots erste Mine läuft kurz nach Minute 10 leer. Beide
+   Transporter stehen danach 50 Minuten daneben, während die zweite Mine voll ist (120 Erz bereit, 1880 in der
+   Fundstelle). Auch der Spieler muss hier selbst umsetzen. Im Szenario steht dazu ein Kommentar der Originalentwickler:
+   „artificially high because transporters don't move on to next mine“.
+2. **Zu wenige Transporter.** Die Skripte verlangen 2–3 Transporter der Stufe 1, und einer fasst nur 40 Erz. Das
+   Original brauchte nicht mehr, weil seine Fabriken der KI Gratis-BMU gaben (`AiController.cs:456`). Diesen Cheat lässt
+   das Remake bewusst weg.
+3. **Kein Schmelzer, wenn die Bank voll ist.** Die KI baut nur, was das Szenario plant, dazu Minen. m_moon, Normal: Blau
+   hat in Minute 40–50 zehn Minen, aber nur den Pod als Lager, steht bei 500/500 BMU, und die Einnahmen verfallen.
+4. **Eröffnung ohne Mine.** Minen werden hinter die Pläne des Szenarios gestellt, solange die Bank mindestens halb voll ist
+   (`AiController.cs:484`). Liegt das Startgeld über dem Limit (m_contrl: 800 Start-BMU, Limit 500), baut Blau zuerst vier
+   Militärfabriken und ist pleite, bevor die erste Mine steht.
+5. **Erkunder fahren in feindliche Basen.** `LocateNearest` nimmt die nächste unentdeckte Fundstelle im Umkreis von
+   `RANGE_POD` um den **Erkunder**, nicht um den Pod (`AiController.cs:437`). So wandert er ab. Auf m_contrl sucht Blaus
+   Erkunder Rots Fundstelle, und Rot baut eine Mine auf Blaus Fundstelle neben Blaus Pod. Die Mine wird zerstört, und
+   Blau kann sein Vorkommen nie bebauen.
+6. **Die Spar-Sperre fährt sich fest.** `state.Hold` (`AiController.cs:206`) hält alle Kampfeinheiten an, solange die Bank
+   unter 10 BMU steht und irgendeine Mine „wartet“. Wartet diese Mine auf eine Fundstelle, die nie bebaubar wird
+   (Feindbasis, besetzt), oder fördert nichts, weil Punkt 1 zuschlägt, bleibt die KI für den Rest des Spiels gesperrt.
+7. **Forschung und Fabrikstufen ohne Ziel.** Die KI erforscht alles, was offen ist, in Baumreihenfolge. Verlorene
+   Techniker ersetzt sie nicht gezielt, und ihre Fabriken hebt sie nur an, wenn das Szenario es plant. Was ein Squad will,
+   aber nicht erforscht ist oder keine ihrer Fabriken bauen kann, wird übersprungen. m_moon, Normal, Blau in Minute
+   40–50: volle Bank, aber nur 0–1 von 6 Fabriken arbeiten. In der Gegenprobe steht Grün in Minute 40 mit 2 Laboren bei 2
+   erforschten Dingen und vier leeren Militärfabriken.
+
+### B. Kein Lategame
+
+8. **Die Armee ist endlich.** Die meisten Angriffs-Squads der Skripte haben `DO 1–3`. Danach baut die KI sie nicht mehr
+   nach (`AiController.Attack.cs:56`). Heute bremst noch die Wirtschaft. Im besten Gegenprobe-Lauf sind nach 60 Minuten
+   aber schon 16 von 22 Squads aufgebraucht. Mit einer reparierten Wirtschaft geht der KI also zur Spielmitte das Skript
+   aus.
+9. **Kleine Wellen.** `MINIMUM 3` je Squad, und jeder Squad greift für sich an. Der Spieler schlägt die Wellen einzeln.
+10. **Höhere Stufen nur auf Schwer.** `Upgrade` (`AiController.cs:161`) baut nur auf Schwer die beste erforschte Stufe
+    (`_upgrades`, Zeile 70). Auf Normal bleibt die KI auf den Stufen, die das Skript nennt, und das sind am Anfang 1–2.
+
+### C. Schwierigkeitsgrade
+
+11. Leicht, Normal und Schwer sind nur Faktoren auf dieselbe Logik: Einnahmen ⅔/1/1,5, Verzögerung 1,5/1/0,6, auf Schwer
+    Forschung ×1,5 und Upgrades (`MatchOptions.cs:186–201`). Normal spielt das Originalskript, aber ohne die Gratis-BMU des
+    Originals. Normal ist also schwächer als die Original-KI auf ihrem einzigen Grad.
+
+### D. „Unendlich Baumaterial“ beim Spieler
+
+12. `AddBmu` füllt bis zum Limit (`GameWorld.cs:364`). Was nicht passt, bleibt im Transporter, und der wartet am
+    Schmelzer. Volle Minen halten bis zu 4000 Erz. Jede Ausgabe wird also sofort nachgefüllt, die Anzeige „500 / 500 BMU“
+    bewegt sich nicht, und dahinter liegt ein unsichtbarer Puffer. Ausgeben kann man nur so schnell, wie gebaut wird:
+    75–225 BMU/min je Fabrik und ~100 BMU/min je Bauer. Das ist die Regel des Originals (smartAddBMUs, MachLogFactory). Im
+    Original musste der Spieler gegen die KI aber dauernd Verluste ersetzen.
+
+### E. Satellitenschüssel
+
+13. Gebäude im Bau stehen heute als pulsierendes grünes Hologramm da, wie im Original
+    (`game/scripts/ActorView.cs:1104`, MachPhysConstruction). Die Arbeitsbewegung, also die drehende Schüssel, läuft erst,
+    wenn das Funkfeuer fertig ist (`GameWorld.Economy.cs:51`). Der Ionenkanonen-Aufsatz des Pods springt ohne Übergang um
+    (`game/scripts/Game.cs:1710`). Was genau gefehlt hat oder seltsam aussah, ist offen.
+
+## Plan
+
+Für jede Änderung an der Sim gilt, was sich bei 0.7.7 bewährt hat: Sie kommt hinter einen neuen Schalter in
+`MatchOptions` (Arbeitsname `SkirmishAi2`), an für neue Skirmishes, aus für Kampagne, alte Aufnahmen und Spielstände.
+`Replay.Load` bekommt die Nachbesserung, die Golden-Summen G1–G12 bleiben gleich, G13 und ein neuer Fall werden neu
+aufgenommen. Das Online-Protokoll steigt um eins, und das Relay muss neu ausgerollt werden.
+
+### Phase 0 – Messbank (½ Tag)
+
+- `tools/skirmish-bench`: das Mess-Programm von oben, sauber, über alle 32 Skirmish-Karten (Szenario → Planet richtig
+  auflösen), mit mehreren Seeds und parallel. Ausgabe als Tabelle und CSV pro Rasse und 5 Minuten.
+- Zusätzlich ein Lauf „KI gegen Referenzspieler“: ein einfacher, geskripteter Spieler (2 Minen, 6 Transporter,
+  1 Schmelzer, 2 Fabriken, Grunts in Gruppen von 6). Damit wird „zu einfach“ messbar: Wann fällt welche Seite?
+- Zielwerte in Tests (`SkirmishAiTests`, schnell; die vollen Läufe nur per Umgebungsvariable wie `MACHINES_MISSION_RUNS`):
+  - Keine KI ohne fördernde Mine nach 8 Minuten, auf keiner Karte, Normal und Schwer.
+  - Förderung ≥ 60 % dessen, was die arbeitenden Minen hergeben.
+  - Nie länger als 2 Minuten leere Fabriken bei mehr als 75 % Bank.
+
+### Phase 1 – Wirtschaft reparieren (1–2 Tage)
+
+1. Transporter an Minen ohne Erz und ohne Fundstelle (`!WorthVisiting`) oder an verlorenen Minen sofort auf die Mine
+   umsetzen, die sie am meisten braucht (Punkt 1).
+2. Transporter nach Bedarf statt nach Skript: Je arbeitender Mine so viele, wie Fahrzeit × Förderrate / Ladung ergibt
+   (mindestens 2, gedeckelt). Die beste erforschte Transporterstufe bauen. Zuweisen nach Bedarf statt reihum (Punkt 2).
+3. Schmelzer bauen, wenn die Bank ~1 Minute über 90 % steht oder eine Mine weiter als ~250 m vom nächsten Lager liegt.
+   Der Platz wird nahe der Mine gesucht, mit `WhyCannotPlace` (Punkt 3).
+4. Eröffnung: bis zwei Minen fördern, gehen Minen vor die Pläne des Szenarios, egal wie voll die Bank ist (Punkt 4).
+5. Erkunder messen von der eigenen Basis aus (Pod) und meiden Fundstellen nahe feindlicher Gebäude oder Türme. Minen nur
+   auf Fundstellen planen, die näher an der eigenen Basis liegen als an einer fremden (Punkt 5).
+6. Die Spar-Sperre bekommt einen Ausweg: Sie zählt nur Minen, die sich wirklich bauen lassen, löst sich nach spätestens
+   ~90 s, und eine Mine ohne Fundstelle zählt nicht als „arbeitend“ (Punkt 6).
+7. Forschung nach Bedarf: zuerst, was die Squads und die Wirtschaft verlangen (Transporter, Minen-/Schmelzer-Stufen, die
+   nächste Stufe der Kampfeinheiten), danach der Rest. Verlorene Techniker ersetzen (Punkt 7).
+
+Abnahme: die Zielwerte aus Phase 0. m_contrl und m_moon müssen ohne Ausreißer durchlaufen.
+
+### Phase 2 – Lategame (2–3 Tage)
+
+8. Nachschub ohne Ende: Ist ein Squad mit `DO` aufgebraucht, wird er nach einer Pause wieder aktiv (Schwer kürzer,
+   Leicht länger). Seine Plätze werden mit der besten erforschten Stufe besetzt. Das Skript bleibt der Bauplan, es geht
+   nur nicht mehr aus (Punkt 8).
+9. Größere Wellen: Squads, die innerhalb eines Zeitfensters bereit sind, sammeln sich am selben Sammelpunkt und greifen
+   gemeinsam an. Die Mindestgröße wächst mit der Spielzeit (Punkt 9).
+10. Upgrades auf allen Stufen: Normal zieht mit etwas Abstand nach (z. B. höchstens eine Stufe unter dem Erforschten),
+    Schwer baut sofort das Beste (Punkt 10).
+11. Ausbau: Wenn das Geld liegen bleibt, baut die KI eine weitere Fabrik oder hebt eine an (Stufe 3/5), statt nur die
+    Pläne des Szenarios abzuarbeiten.
+12. Prüfen, dass die KI Ionenkanone und Atomraketen wirklich erforscht und einsetzt (die Squads mit `USE ION_ORBITAL_CANNON
+    USE NUKE` stehen in den Skripten). Ist das nicht so, die Forschung danach ausrichten.
+
+Abnahme: Auf Schwer gibt es ab Minute 40 Stufe-4/5-Einheiten. Die Armee wächst bis Minute 60 weiter, statt zu
+stagnieren.
+
+### Phase 3 – Schwierigkeitsgrade neu einstellen (1 Tag, mit Spieltests)
+
+- Leicht: Phase 1 ganz, Phase 2 gebremst (lange Pausen, keine Wellenbündelung, Upgrades spät).
+- Normal: Phase 1 und 2 ohne Bonus. Normal soll einen geübten Spieler fordern, der nebenbei baut.
+- Schwer: dazu Einnahmen ×1,25–1,5, kürzere Pausen, frühere und größere Wellen.
+- Vorschlag **„Brutal“** oder **„Original“**: Die Fabriken der KI bekommen Gratis-BMU wie 1999. So spielt sich die KI,
+  für die die Skripte geschrieben wurden, und das hilft gegen „Schwer ist zu einfach“, ohne Normal zu verbiegen.
+- Danach eine Testrunde mit dem Tester (gleiche Karten, Normal und Schwer) und die Werte anpassen.
+
+### Phase 4 – Spieler-Wirtschaft (½ Tag)
+
+- Anzeige: Der Tooltip der BMU-Anzeige (`game/scripts/ClassicPanel.cs:234`, `:956`) zeigt Einnahmen und Ausgaben je
+  Minute und „wartet am Schmelzer: N“. Dann ist sichtbar, warum die Bank voll bleibt und dass mehr Fabriken schneller
+  ausgeben.
+- Erst nach Phase 1–3 neu bewerten. Fühlt es sich gegen eine KI, die Verluste erzwingt, immer noch unendlich an, kommt
+  eine Option im Skirmish-Menü in Frage (Original / knapper, z. B. Puffer am Schmelzer begrenzen). Das ist eine
+  Designfrage, siehe unten.
+
+### Phase 5 – Satellitenschüssel (½–1 Tag, nach Klärung)
+
+- Ist es das Funkfeuer: im Modellbetrachter (`Studio`) Stufe 1 und 3 im Bau ansehen, prüfen, ob das Hologramm alle Teile
+  erfasst, und, falls gewünscht, für den Überholt-Look eine Aufbauanimation (Teile fahren aus dem Boden, die Schüssel
+  klappt auf und beginnt sich zu drehen, sobald sie fertig ist). Im Classic-Look bleibt das Hologramm des Originals.
+- Ist es der Ionenkanonen-Aufsatz des Pods: statt des Sprungs eine kurze Aufbauanimation.
+
+## Reihenfolge und Aufwand
+
+Phase 0 → 1 → 2 → 3 ergibt ein Release für Skirmish (grob 5–7 Arbeitstage). Phase 4 (Anzeige) und 5 passen in dasselbe
+Release. Die Optionsfrage aus Phase 4 erst danach.
+
+## Offene Fragen
+
+1. **Satellitenschüssel:** Funkfeuer (Beacon) oder Ionenkanone auf dem Pod? Fehlte eine Animation, sah sie falsch aus,
+   oder ist es ein Wunsch nach einer schöneren?
+2. **Bank-Limit:** Bleibt die Originalregel (nur bessere Anzeige), oder soll es eine Remake-Option für eine knappere
+   Wirtschaft geben?
+3. **Cheats:** Darf die KI auf einer neuen Stufe „Brutal/Original“ Gratis-BMU bekommen wie 1999?
+4. **Welche Partien** hat der Tester gespielt (Karte, 1 gegen 1 oder 1 gegen 3, Startgeld)? Die Messbank sollte genau die
+   nachspielen.
