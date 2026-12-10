@@ -2,7 +2,21 @@ A **test build** of the Machines: Wired for War remake, for Windows 10/11 (64-bi
 
 **Download** the `setup.exe` below and run it, or the `windows.zip`, unzip it anywhere and run `Machines.exe`. `README.txt` lists the controls.
 
-**New in 0.8.1: a harder escape.**
+**New in 0.9.0: act 1, and skirmish computers that play on.**
+- **Story: act 1, "Stranded".** The story goes on after the prologue. A new film brings the pod down on the crash planet Wracköde. The trio wakes by night beside the leaning pod and gathers its power cells while a blind Behemoth hunts them by ear. With the power back, the hangar fits the Grunts out. By day the act opens up: storm the stern field at the mothership's wreck for the Dozer's blueprint, and prepare as you like at the graveyard of old machines, the radio mast on the mesa and the prototypes' workshop in the old open-pit mine, where an old Grunt waits to be woken. The scanner pulse (**J**) shows what lies about, a buried capsule hides a secret, and a tomb at the end of the canyon can be explored. The act has its own music, and the survivors' camp in the crater grows with each goal.
+- **Scrap pays for repairs.** After the prologue, a destroyed foe's wreck stays where it fell: drive over it to collect its BMUs. L-7 mends the Grunts anywhere and the powered pod mends L-7, both paid from that scrap. By day, hold **B** to be brought back to the pod.
+- **Act 2, "The Wreck", begins.** The morning after, the hull torn off in the crash holds machines to hack free, and they follow you as a squad. Then the pod becomes your base: the Dozer builds barricades and searchlights, and a raid comes in the night. The base is a first version.
+- **The prologue's sneaking is tenser.** The Thresher walks the first corridor right at the start, so hide in the niche, and the switch room needs a fuse from the store, which takes you across his way again. His steps sound new, without his hydraulic breath, and the mothership's core fights back at its last board instead of stalling.
+- **Skirmish: choose your opponent.** A new **Opponent** row: the **Remake AI** pays for everything, as you do; the **Original AI** plays as in 1999, its factories building on slowly when its bank is empty. The difficulty applies to both.
+- **The skirmish computers play much better.** They keep their carriers busy and build smelters, so they mine about three times as much and build about twice as many fighters. They rebuild lost squads, attack in waves that grow over the match, research and build better levels of their fighters, add factories and labs when their money piles up, and on **Hard** use the ion cannon and nukes much more often. One on one on Hard, after an hour a computer has around 40 fighters, about 9 of them level 4 or 5. The campaign is unchanged. Tell us how they fare against you.
+- **Every constructor shows its torches while it builds**, the Behemoth too.
+- **Graphics quality:** a new **Quality** row (Low, Medium, High, Ultra) on the graphics page.
+- **Fire and explosions** are the cutscenes' filmed fireballs now, and storm clouds drift as soft banks of dust, snow and ash.
+- **Shots, blasts and the other sound effects vary a little** in pitch each time they play.
+- **Smoother play:** paths are worked out ahead between the ticks, and cutscenes are rehearsed behind the loading screen, so they no longer stutter.
+- **Online: 0.9.0 plays only with 0.9.0.** The public relay now speaks the new version, so update before you play together.
+
+**From 0.8.1: a harder escape.**
 - **The escape stands in your way.** Two walls of crates block the coolant maze: shoot through them while the pack closes in, or it bursts them itself. The hull breach jams the door to the cargo hold, so hack its panel while Ike and Bob hold the pack. In the pod bay Ike calls out the gas main and marks it, so shoot it when the pack comes through door Y (if you don't, Ike does).
 - **The escape waits for the armoury.** Driving out of the armoury while its waves were still coming could start the countdown early. It now starts only once the armoury is cleared.
 - **You always hear where the Thresher is.** His steps carry across the deck, muffled by distance and walls instead of lost behind them.
