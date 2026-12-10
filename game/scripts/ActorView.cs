@@ -296,7 +296,11 @@ public partial class ActorView : Node3D
 
     // A constructor at work (MachPhysConstructor::startConstructing): per jet a torch beam reaching for the
     // building's centre, sparks, and a flickering light.
-    private readonly List<(string Jet, Node3D Torch, Node3D Sparks, OmniLight3D Light, MeshInstance3D? Patch)> _jets = [];
+    // Jet is the part's name in the model, or null for a jet in place of one (see JetAt); Left says whose flicker it keeps.
+    private readonly List<(string? Jet, bool Left, Node3D Torch, Node3D Sparks, OmniLight3D Light, MeshInstance3D? Patch)> _jets = [];
+
+    // The models whose constructors were found without jets, told of once each.
+    private static readonly HashSet<string> JetlessModels = [];
 
     /// <summary>How far a patch of light lies above the ground, "plus the z-buffer resolution" (MachPhysWeapon::lighting).</summary>
     public const float GroundLightHeight = 0.066f;
@@ -332,10 +336,8 @@ public partial class ActorView : Node3D
         if (_jets.Count > 0)
             return;
         _remadeJets = GraphicsSettings.Effects;
-        foreach (var jet in new[] { "l_jet", "r_jet" })
+        foreach (var (jet, left) in Jets())
         {
-            if (_rigView.PartTransform(jet) is null)
-                continue;
             if (_remadeJets)
             {
                 // Green, as the original's torch glows (its emissive 0, 1, 0).
@@ -346,7 +348,7 @@ public partial class ActorView : Node3D
                 AddChild(flowing);
                 AddChild(shower);
                 AddChild(glare);
-                _jets.Add((jet, flowing, shower, glare, null));
+                _jets.Add((jet, left, flowing, shower, glare, null));
                 continue;
             }
             var beam = new MeshInstance3D { Mesh = torch ?? new BoxMesh { Size = new Vector3(5, 0.15f, 0.15f) }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
@@ -360,8 +362,51 @@ public partial class ActorView : Node3D
             var patch = groundLight is null ? null : new MeshInstance3D { Mesh = groundLight, TopLevel = true, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
             if (patch is not null)
                 AddChild(patch);
-            _jets.Add((jet, beam, spray, light, patch));
+            _jets.Add((jet, left, beam, spray, light, patch));
         }
+    }
+
+    /// <summary>
+    /// The jets a constructor's torches burn from: the model's l_jet and r_jet (MachPhysConstructor), else parts named as
+    /// jets in some other way, else two in place of them at its flanks (see <see cref="JetAt"/>), so that every
+    /// constructor at work is seen to build. A Behemoth was seen building with none (review of 0.7.6); a model without
+    /// its jets is named in the log once.
+    /// </summary>
+    private List<(string? Jet, bool Left)> Jets()
+    {
+        var named = new List<(string? Jet, bool Left)>();
+        foreach (var jet in new[] { "l_jet", "r_jet" })
+            if (_rigView!.Find(jet) >= 0)
+                named.Add((jet, jet == "l_jet"));
+        if (named.Count > 0)
+            return named;
+        var parts = _rigView!.Rig.Nodes.Select(n => n.Name).ToArray();
+        foreach (var name in parts.Where(n => n.Contains("jet", StringComparison.OrdinalIgnoreCase)).Take(2))
+            named.Add((name, named.Count == 0));
+        if (JetlessModels.Add(ModelId))
+            GD.Print($"constructor {ModelId}: no l_jet or r_jet, the torches burn from "
+                + (named.Count > 0 ? string.Join(" and ", named.Select(j => j.Jet)) : "its flanks")
+                + $"; building cycle {(_rigView.Rig.Animations.ContainsKey("construct") ? "yes" : "none")}; parts: {string.Join(", ", parts)}");
+        return named.Count > 0 ? named : [(null, true), (null, false)];
+    }
+
+    /// <summary>
+    /// Where a jet stands now: its part, or for one in place of a part, high on the model's flank towards
+    /// <paramref name="target"/>, a little to the left or right of the line to it.
+    /// </summary>
+    private Vector3? JetAt(string? jet, bool left, Vector3 target)
+    {
+        if (jet is not null)
+            return _rigView?.PartTransform(jet)?.Origin;
+        var centre = GlobalTransform * _bounds.GetCenter();
+        var toward = new Vector3(target.X - centre.X, 0, target.Z - centre.Z);
+        var along = toward.LengthSquared() > 0.01f ? toward.Normalized() : GlobalBasis.X.Normalized();
+        var across = along.Cross(Vector3.Up);
+        // The box's half width and length as shown; the jets sit within them, so on the model's skin or just inside.
+        var half = Mathf.Min((GlobalBasis * new Vector3(_bounds.Size.X / 2, 0, 0)).Length(), (GlobalBasis * new Vector3(0, 0, _bounds.Size.Z / 2)).Length());
+        var high = (GlobalTransform * new Vector3(0, _bounds.Position.Y + _bounds.Size.Y * 0.7f, 0)).Y;
+        var at = centre + along * (half * 0.8f) + across * (left ? -half * 0.4f : half * 0.4f);
+        return new Vector3(at.X, high, at.Z);
     }
 
     private void UpdateJets(double delta)
@@ -373,11 +418,10 @@ public partial class ActorView : Node3D
         var t = _constructTime % 1.1;
         var leftLit = t < 0.3 || t is >= 0.5 and < 0.6 || t is >= 0.8 and < 0.9;
         var rightLit = t < 0.1 || t is >= 0.2 and < 0.5 || t is >= 0.8 and < 0.9;
-        foreach (var (jet, torch, sparks, light, patch) in _jets)
+        foreach (var (jet, left, torch, sparks, light, patch) in _jets)
         {
-            if (_rigView.PartTransform(jet) is not { } at)
+            if (JetAt(jet, left, target) is not { } from)
                 continue;
-            var from = at.Origin;
             // Level, as the original flattened the beam's direction, and stretched to reach: the torch is 5 m long.
             var reach = new Vector3(target.X - from.X, 0, target.Z - from.Z);
             var length = reach.Length();
@@ -404,7 +448,7 @@ public partial class ActorView : Node3D
                 sparks.GlobalTransform = new Transform3D(new Basis(Vector3.Up, (float)GD.RandRange(0, Mathf.Tau)), from);
                 sparks.Visible = GD.Randf() < 0.8f;
             }
-            var lit = _remadeJets || jet == "l_jet" ? leftLit : rightLit;
+            var lit = _remadeJets || left ? leftLit : rightLit;
             light.GlobalPosition = from;
             light.Visible = lit;
             if (patch is not null && HeightField.Current is { } ground)

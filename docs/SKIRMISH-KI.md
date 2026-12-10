@@ -16,7 +16,7 @@
 | Schwer war auch zu einfach | **bestätigt** | Schwer multipliziert dieselbe schwache Wirtschaft (×1,5 Einnahmen, ×1,5 Forschung, frühere Angriffe). Das reicht nicht. |
 | Kommt nicht ins Lategame | **bestätigt** | Nach 60 Minuten hat eine KI im Schnitt 0,1 (Normal) bzw. 0,3 (Schwer) Einheiten der Stufe 4–5. Sobald die Wirtschaft läuft, greift zusätzlich die endliche Armee der Skripte (`DO`). |
 | Baumaterial unendlich, sobald Cap erreicht | **kein Rechenfehler, Originalregel** | Die Bank steht am Limit, weil wartende Transporter und volle Minen sofort nachfüllen. Ausgeben ist nur durch die Baurate begrenzt. Ein Tester meldete das schon am 2026-11-21, der Test `A_full_bank_still_pays_a_factory_its_rate…` hält die Regel fest. Es fühlt sich unendlich an, weil die KI keinen Druck macht. |
-| Baumanimation für die Satellitenschüssel | **unklar** | Gemeint ist vermutlich das Funkfeuer (`BEACON`), vielleicht auch der Ionenkanonen-Aufsatz des Pods. Das muss geklärt werden (siehe offene Fragen). |
+| Baumanimation für die Satellitenschüssel | **geklärt, abgesichert** | Gemeint war nicht die Schüssel, sondern der Behemoth: Als der größte Konstrukteur sie baute, zeigte er keine Animation. Er bekommt jetzt immer Fackelstrahlen (siehe Phase 5). |
 
 ## Messung
 
@@ -108,7 +108,8 @@ Transportproblem macht also viel aus. Die übrigen Bremsen unten kommen noch daz
 13. Gebäude im Bau stehen heute als pulsierendes grünes Hologramm da, wie im Original
     (`game/scripts/ActorView.cs:1104`, MachPhysConstruction). Die Arbeitsbewegung, also die drehende Schüssel, läuft erst,
     wenn das Funkfeuer fertig ist (`GameWorld.Economy.cs:51`). Der Ionenkanonen-Aufsatz des Pods springt ohne Übergang um
-    (`game/scripts/Game.cs:1710`). Was genau gefehlt hat oder seltsam aussah, ist offen.
+    (`game/scripts/Game.cs:1710`). Nachtrag 2026-12-10: Gemeint war der Behemoth beim Bauen, nicht die Schüssel
+    (siehe Phase 5).
 
 ## Umgesetzt: Original-KI
 
@@ -327,12 +328,21 @@ stagnieren.
   eine Option im Skirmish-Menü in Frage (Original / knapper, z. B. Puffer am Schmelzer begrenzen). Das ist eine
   Designfrage, siehe unten.
 
-### Phase 5 – Satellitenschüssel (½–1 Tag, nach Klärung)
+### Phase 5 – Satellitenschüssel: der Behemoth baut ohne Animation
 
-- Ist es das Funkfeuer: im Modellbetrachter (`Studio`) Stufe 1 und 3 im Bau ansehen, prüfen, ob das Hologramm alle Teile
-  erfasst, und, falls gewünscht, für den Überholt-Look eine Aufbauanimation (Teile fahren aus dem Boden, die Schüssel
-  klappt auf und beginnt sich zu drehen, sobald sie fertig ist). Im Classic-Look bleibt das Hologramm des Originals.
-- Ist es der Ionenkanonen-Aufsatz des Pods: statt des Sprungs eine kurze Aufbauanimation.
+Geklärt (Nutzer, 2026-12-10): Gefehlt hat nicht die Animation der Schüssel, sondern die des größten Konstrukteurs, des
+Behemoth, während er sie baute.
+
+- So zeigt das Spiel einen Konstrukteur bei der Arbeit (`ActorView.Construct`): Die Arme spielen den Bauzyklus
+  `construct` aus dem Export (`cycleAnims` des Originals), und aus den Modellteilen `l_jet` und `r_jet` kommen
+  Fackelstrahl, Funken und Licht. Fehlt beides im Modell, sieht man nur das Hologramm und hört das Summen.
+- Die exportierten Modelle liegen nicht im Repo, daher ist hier nicht prüfbar, was dem Behemoth fehlt.
+- **Umgesetzt:** Hat ein Konstrukteur kein `l_jet`/`r_jet`, nimmt das Spiel andere Teile mit „jet“ im Namen. Gibt es
+  keine, brennen zwei Fackeln von seinen Flanken zum Gebäude hin. Einmal pro Modell steht im Log
+  `constructor <Modell>: no l_jet or r_jet …`, mit Angabe, ob es einen Bauzyklus hat, und mit allen Teilnamen.
+- **Offen:** Fehlt auch der Bauzyklus, bewegen sich die Arme nicht. Mit der Log-Zeile (oder dem Modellbetrachter: Die
+  Zeile „Building“ erscheint nur, wenn es den Zyklus gibt) lässt sich entscheiden, ob der Exporter Teile verliert
+  (`tools/classic-export/exportapp.cpp`, `writeRig`) oder ob das Original-Modell keinen Zyklus hat.
 
 ## Reihenfolge und Aufwand
 
@@ -341,8 +351,7 @@ Release. Die Optionsfrage aus Phase 4 erst danach.
 
 ## Offene Fragen
 
-1. **Satellitenschüssel:** Funkfeuer (Beacon) oder Ionenkanone auf dem Pod? Fehlte eine Animation, sah sie falsch aus,
-   oder ist es ein Wunsch nach einer schöneren?
+1. ~~Satellitenschüssel~~: geklärt. Es ging um den Behemoth, der beim Bau keine Animation zeigte (Phase 5).
 2. **Bank-Limit:** Bleibt die Originalregel (nur bessere Anzeige), oder soll es eine Remake-Option für eine knappere
    Wirtschaft geben?
 3. ~~Cheats~~: entschieden. Es gibt die Wahl Remake-KI / Original-KI, und im Menü heißt sie „Original-KI“.
