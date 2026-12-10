@@ -163,6 +163,35 @@ Online-Protokoll steigt von 23 auf 24, das Relay muss also neu ausgerollt werden
 Tests: `SkirmishAiTests` prüft jede Regel mit und ohne Schalter und eine alte Aufnahme. Die Golden-Summen G1–G13 bleiben
 gleich (G13 jetzt mit `SkirmishEconomy = false`), G14 ist G13 mit Schalter.
 
+**Gemessen** wie oben, aber mit drei Seeds (5, 6, 7): 4 KIs, 5 Karten, 60 min, also 60 KIs je Stufe. Werte nach 60
+Minuten für die lebenden KIs. „Anteil“ ist der Median dessen, was die fördernden Minen hergeben und tatsächlich ankommt,
+gezählt nur, solange die Bank nicht voll ist.
+
+| | Förderung/min | gebaut | leben | St. 3+ | St. 4+ | Anteil | erste Mine spätestens | KIs tot |
+|---|---|---|---|---|---|---|---|---|
+| Normal, vorher | 59 | 33 | 9,4 | 4,2 | 0,0 | 26 % | nie (3 KIs) | 17/60 |
+| Normal, Remake-KI | 182 | 64 | 18,1 | 11,0 | 1,8 | 88 % | 4,7 min | 26/60 |
+| Normal, Original-KI | 187 | 79 | 20,7 | 12,6 | 1,9 | 90 % | 4,7 min | 25/60 |
+| Schwer, vorher | 88 | 43 | 14,9 | 11,7 | 0,6 | 29 % | nie (3 KIs) | 24/60 |
+| Schwer, Remake-KI | 305 | 82 | 17,6 | 14,7 | 2,7 | 91 % | 4,7 min | 20/60 |
+| Schwer, Original-KI | 288 | 82 | 22,5 | 18,3 | 2,8 | 92 % | 4,7 min | 26/60 |
+
+Die KIs fördern also etwa dreimal so viel, bauen doppelt so viele Kampfeinheiten und kommen auf Stufe 4–5. Weil sie sich
+gegenseitig härter angreifen, sterben auf Normal mehr von ihnen. m_contrl und m_moon laufen ohne die alten Ausfälle: Blau
+auf m_contrl hat seine erste Mine nach 4,7 statt nach 10–40 Minuten oder nie. Die Rechenzeit der KI steigt um etwa
+0,4 ms je Sekunde für 4 KIs.
+
+Die Zielwerte aus Phase 0:
+
+- **Keine KI ohne fördernde Mine nach 8 Minuten:** erreicht.
+- **Anteil ≥ 60 %:** erreicht bei 53 von 58 KIs (Normal) und 57 von 59 (Schwer). Darunter bleiben KIs, die früh
+  überrannt werden (m_green Blau, m_moon Blau mit Seed 6), und Grün auf m_dales. Grün steht dort mit wenigen Fabriken
+  10–28 Minuten bei voller Bank und hat nichts, wofür es ausgeben könnte.
+- **Nie länger als 2 Minuten leere Fabriken bei mehr als 75 % Bank:** nicht erreicht. Das passiert bei 5 (Normal) und 7
+  (Schwer) von 60 KIs, im schlimmsten Fall 20 Minuten lang (m_moon Gelb). Vorher kam die Bank selten so weit (1 und 3
+  von 60). Die Ursache liegt bei Phase 2: Die Squads der Skripte sind aufgebraucht (Punkt 8), oder die Fabriken sind
+  verloren und werden nicht ersetzt (Punkt 11).
+
 ## Plan
 
 Für jede Änderung an der Sim gilt, was sich bei 0.7.7 bewährt hat: Sie kommt hinter einen neuen Schalter in
