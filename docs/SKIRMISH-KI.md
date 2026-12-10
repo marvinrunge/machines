@@ -215,19 +215,27 @@ dreizehn Türmen und hielt 30 Minuten lang die zivile Fabrik auf, die den Engine
 Tests: `SkirmishAiTests` prüft jede Regel mit und ohne Schalter und eine alte Aufnahme. Die Golden-Summen G1–G14 bleiben
 gleich (G14 jetzt mit `SkirmishLateGame = false`), G15 ist G14 mit Schalter.
 
-**Gemessen** (vorläufig, Seed 5; drei Seeds folgen): je Karte (m_green, m_desert, m_moon, m_contrl, m_dales) 60 Minuten,
-„alt“ ist Phase 1 ohne den Schalter. Werte nach 60 Minuten für die lebenden KIs.
+**Gemessen** auf m_green, m_desert, m_moon, m_contrl und m_dales, je 60 Minuten: Duell (2 KIs) mit den Seeds 5, 6 und 7,
+also 30 KIs je Stufe, und 4 KIs mit den Seeds 5 und 6, also 40 KIs je Stufe. „alt“ ist Phase 1 ohne den Schalter. Werte
+nach 60 Minuten für die lebenden KIs, „je 20 min“ ist, was alle KIs in den drei Abschnitten bauten (Tote zählen mit 0).
 
-| | leben | St. 4+ | gebaut | Forschung | St. 4+ bis Minute 40 | Ion / Atom | KIs tot |
-|---|---|---|---|---|---|---|---|
-| Duell Normal, alt | 25,7 | 2,3 | 61 | 21,3 | 0/10 | 0 / 0 | 3/10 |
-| Duell Normal, neu | 38,2 | 4,8 | 100 | 24,3 | 1/10 | 0 / 0 | 4/10 |
-| Duell Schwer, alt | 24,1 | 4,4 | 81 | 27,3 | 5/10 | 0 / 2 | 3/10 |
-| Duell Schwer, neu | 38,8 | 8,7 | 119 | 33,3 | 6/10 | 0 / 8 | 4/10 |
-| 4 KIs Normal, alt | 15,4 | 0,5 | 70 | 20,5 | 1/20 | 0 / 0 | 9/20 |
-| 4 KIs Normal, neu | 20,6 | 1,2 | 86 | 25,6 | 1/20 | 0 / 0 | 8/20 |
-| 4 KIs Schwer, alt | 19,7 | 3,5 | 77 | 28,2 | 8/20 | 6 / 6 | 7/20 |
-| 4 KIs Schwer, neu | 12,2 | 1,3 | 94 | 28,3 | 9/20 | 4 / 12 | 5/20 |
+| | leben | St. 4+ | gebaut | je 20 min | Forschung | St. 4+ bis Minute 40 | Ion / Atom | KIs tot |
+|---|---|---|---|---|---|---|---|---|
+| Duell Normal, alt | 24,2 | 2,2 | 67 | 28 / 22 / 7 | 21,6 | 1/30 | 0 / 0 | 10/30 |
+| Duell Normal, neu | 33,9 | 4,5 | 97 | 32 / 32 / 15 | 23,8 | 4/30 | 0 / 0 | 11/30 |
+| Duell Schwer, alt | 27,5 | 4,7 | 83 | 32 / 28 / 10 | 28,6 | 12/30 | 4 / 3 | 11/30 |
+| Duell Schwer, neu | 41,9 | 9,0 | 122 | 37 / 42 / 23 | 33,7 | 18/30 | 2 / 20 | 12/30 |
+| 4 KIs Normal, alt | 15,9 | 1,3 | 63 | 27 / 21 / 8 | 21,3 | 4/40 | 0 / 0 | 16/40 |
+| 4 KIs Normal, neu | 15,3 | 0,9 | 86 | 30 / 28 / 14 | 24,4 | 4/40 | 0 / 0 | 13/40 |
+| 4 KIs Schwer, alt | 15,3 | 1,8 | 79 | 31 / 24 / 11 | 27,5 | 15/40 | 14 / 17 | 12/40 |
+| 4 KIs Schwer, neu | 23,3 | 2,6 | 99 | 32 / 31 / 17 | 30,7 | 16/40 | 4 / 18 | 14/40 |
+
+Die KIs bauen also ein Drittel bis die Hälfte mehr, bauen auch in der zweiten Spielhälfte weiter und forschen mehr. Im
+Duell auf Schwer hat sie bei Minute 60 doppelt so viele Einheiten der Stufe 4–5, und es fallen 20 statt 3 Atomraketen.
+Eine volle Bank über 2 Minuten ohne Ausgaben gibt es kaum noch (1 statt 8 von 30 KIs im Duell auf Schwer). Normal feuert
+keine Ionenkanone und keine Atomrakete, weil der Squad der Skripte dafür erst nach 60 Minuten losziehen darf. Dass auf
+Schwer unter 4 KIs weniger Ionenkanonen feuern (4 statt 14), liegt an den Partien: Eine geladene Kanone feuert nicht,
+wenn nur noch Verbündete übrig sind (geprüft an m_green, Seed 6, Gelb).
 
 Unter vier KIs, die sich gegenseitig angreifen, sagt „leben“ wenig: Die größeren Wellen reiben sich auf. Deshalb dazu ein
 Lauf gegen einen Spieler, der jeden Angriff abwehrt (Blau allein, jede losziehende Einheit fällt sofort), Schwer, Seed 5:
