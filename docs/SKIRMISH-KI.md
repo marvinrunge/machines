@@ -1,6 +1,8 @@
 # Skirmish-KI – Review und Plan (Vorschlag)
 
-> Status: Entwurf. Umgesetzt ist bisher nur die Wahl **Remake-KI / Original-KI** (siehe „Umgesetzt: Original-KI“).
+> Status: Entwurf. Umgesetzt sind die Wahl **Remake-KI / Original-KI** (siehe „Umgesetzt: Original-KI“) und
+> **Phase 1, die Wirtschaft** (siehe „Umgesetzt: Phase 1“). Phase 0 nur zum Teil: Die Messbank lief, liegt aber noch
+> nicht im Repo.
 > Anlass ist das Review eines Testers (gespielt auf 0.7.6 oder kurz danach). Geprüft
 > wurde am 2026-12-09 der Stand nach 0.8.1 (`d2a5029`), also **mit** den Skirmish-Verbesserungen aus 0.7.7. Die Zahlen
 > unten stammen aus Simulationsläufen ohne Grafik (siehe „Messung“).
@@ -140,10 +142,31 @@ Die Original-KI baut gut 50 % mehr. Sie kommt auch aus dem Stillstand auf m_cont
 Kampfeinheiten, Rot fördert 2835 statt 766 BMU. Am Lategame ändert sie wenig (Stufe 4+ bleibt selten), und die Bugs aus
 Abschnitt A stecken in beiden KIs. Phase 1 und 2 helfen also beiden.
 
+## Umgesetzt: Phase 1
+
+Schalter `MatchOptions.SkirmishEconomy` (Standard an). Er gilt zusammen mit `TunedAi`, also in neuen Skirmishes, und für
+beide Gegner, Remake-KI und Original-KI. In der Kampagne, für den Ersatz eines Spielers, der gegangen ist, und in
+Aufnahmen und Spielständen ohne das Feld bleibt alles wie vorher. Die Regeln stehen in
+`sim/Machines.Sim/Ai/AiController.Economy.cs`, die Eingriffe in `AiController.cs` sind mit `_economy` markiert. Das
+Online-Protokoll steigt von 23 auf 24, das Relay muss also neu ausgerollt werden.
+
+| Punkt | Umsetzung |
+|---|---|
+| 1. Transporter an leeren Minen | Ein untätiger Transporter oder ein leerer, der zu einer Mine ohne Erz und Fundstelle fährt, geht zur Mine, der am meisten fehlt. Alle 15 s wechselt ein Transporter, den seine Mine entbehren kann, zur bedürftigsten Mine. |
+| 2. Transporter nach Bedarf | Was jeder fördernden Mine fehlt = Förderrate − was ihre Transporter bringen (Ladung je Runde; Weg zum nächsten Lager ×1,3, 2 s Halt an jedem Ende). Fehlt mehr, als freie und bestellte Transporter bringen, wird einer gebaut, und zwar die Stufe mit dem meisten Erz je BMU. Höchstens 4 je Mine plus 2, insgesamt 30. Eine volle Bank hält das nicht auf. |
+| 3. Schmelzer | Neben einer Mine, die weiter als 250 m vom nächsten Lager liegt (100 m von ihr zum Pod hin), oder am Pod, wenn die Bank eine Minute über 90 % steht (bis zu 3 Schmelzer). Kann kein Bauer der Rasse einen Schmelzer bauen (m_moon: nur Planierraupen), wird der billigste erforscht und gebaut, der es kann. |
+| 4. Eröffnung | Bis zwei Minen fördern oder im Bau sind, gehen Minen vor die Pläne des Szenarios, auch bei voller Bank. Bauer verlassen dafür andere Baustellen, außer der Fabrik für die ersten Transporter. Andere Gebäude lassen 100 BMU übrig, bis eine Mine fördert. |
+| 5. Erkunder | Sie suchen im Umkreis `RANGE_POD` um den Pod und meiden Fundstellen, die näher an einem fremden Pod oder bis 150 m an einer fremden Raketenstellung liegen. Dort plant die KI auch keine Mine. |
+| 6. Spar-Sperre | Sie zählt nur Minen, die fördern oder sich jetzt bauen lassen (`WhyCannotPlace` ohne Geldprüfung). Für die ersten zwei Minen hält sie zurück, was diese noch brauchen. Geht 90 s lang keine Mine voran, löst sie sich für eine Minute. |
+| 7. Forschung | Jedes Labor mit Technikern hat höchstens 2 Aufträge. Reihenfolge: der nächste Schritt zu dem, was die Squads wollen, dann der Bauer für einen Schmelzer, dann Transporter und Techniker, dann der Rest des Baums. |
+
+Tests: `SkirmishAiTests` prüft jede Regel mit und ohne Schalter und eine alte Aufnahme. Die Golden-Summen G1–G13 bleiben
+gleich (G13 jetzt mit `SkirmishEconomy = false`), G14 ist G13 mit Schalter.
+
 ## Plan
 
 Für jede Änderung an der Sim gilt, was sich bei 0.7.7 bewährt hat: Sie kommt hinter einen neuen Schalter in
-`MatchOptions` (Arbeitsname `SkirmishAi2`), an für neue Skirmishes, aus für Kampagne, alte Aufnahmen und Spielstände.
+`MatchOptions` (Phase 1: `SkirmishEconomy`), an für neue Skirmishes, aus für Kampagne, alte Aufnahmen und Spielstände.
 `Replay.Load` bekommt die Nachbesserung, die Golden-Summen G1–G12 bleiben gleich, G13 und ein neuer Fall werden neu
 aufgenommen. Das Online-Protokoll steigt um eins, und das Relay muss neu ausgerollt werden.
 
