@@ -19,7 +19,7 @@ public class PrologueThresherTests(ITestOutputHelper output)
         MatchSetup.Create(DataLoader.Value, StoryOptions.Prologue, StoryOptions.Prologue,
             new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = Controller.Ai }, seed,
             // Checkpoint 1 past the pass through the first corridor (its own tests: PrologueScriptTests): him on deck A's round.
-            new MatchOptions { Story = new StoryOptions { Checkpoint = checkpoint, Entry = checkpoint == 1 ? Prologue.PastThePass : null }, FogOfWar = false });
+            new MatchOptions { Story = new StoryOptions { Checkpoint = checkpoint, Entry = checkpoint == 1 ? Prologue.PastThePass : "" }, FogOfWar = false });
 
     private static Machine Thresher(GameWorld world) => world.Story!.Director.Of(world, Prologue.ThresherRole).Single();
 

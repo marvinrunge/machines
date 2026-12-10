@@ -692,17 +692,26 @@ the hull and drives to the nearest clamp still holding its machine (`TeamThink`)
 lost as a recruit. The factory's blueprint is the spot `hull_blueprint` at the console (`MACHINES_SCREENSHOT_STORY_USE=hull_blueprint`
 takes it for pictures), kept as `blueprint:factory1` (cue `blueprint factory1`, "Blueprint found: Factory"). With it kept
 and no clamp holding its machine, the objective is "Back to the pod with the squad"; the Locator within 26 m of the pod's
-door with every recruit within 40 m of it is checkpoint 2, and `Act2.StageEnd` (6 s) later the act ends as won. Section 2 is
+door with every recruit within 40 m of it is checkpoint 2, where section 2, "Brückenkopf", begins (`Act2.Base.cs`,
+`StoryBase`, the view in `Game.StoryAct2.Base.cs`, `Act2BaseTests`). Its state is `run.Base` and what stands is kept as
+finds (`base:dozer`, `base:<site>`, the fabricator's Grunts as `recruit:grunt1@fab_<n>`). Spots: `fab_dozer` and
+`fab_grunt` at `Act2.Fabricator` in the pod, `site_<name>` at each of `Act2.Sites`' posts, `watch` at the pod's door;
+a beat every half second (`BaseThink`) offers them, drives the Dozer and runs the night's raid (role `raid`, cues
+`dozer out`, `site ordered|building|built <name>`, `act2 dusk`, `raid wave <n>`, `act2 held`). The watch kept is
+checkpoint 3 (the held hour runs to `Act2.Night`; `StoryMarks.Daylight` stays set, the fight is an open one), the
+morning after the raid checkpoint 4. For pictures: `MACHINES_STORY=akt2,2` or `,3` with
+`MACHINES_STORY_SALVAGE=blueprint:dozer1,blueprint:factory1,base:dozer,base:wall_n,base:light_ne,...` and
+`MACHINES_SCREENSHOT_STORY=x,y,angle,ahead`. `Act2.StageEnd` (6 s) after checkpoint 4 the act ends as won. Section 3 is
 not built yet: `StoryFilm.Of(akt2)` has no film, its card says "Act 2: to be continued", and `FollowStoryEnd` notes the
-chapter reached at checkpoint 2 instead of done (`StoryProgress.ToBeContinued`), so Continue goes on from there (and,
-until section 2 exists, ends again after those six seconds). Act 1's card leads on into act 2 (`StoryProgress.Chapters`
+chapter reached at checkpoint 4 instead of done (`StoryProgress.ToBeContinued`), so Continue goes on from there (and,
+until section 3 exists, ends again after those six seconds). Act 1's card leads on into act 2 (`StoryProgress.Chapters`
 has `akt2`; "Act 2 follows: Continue on the Story page."). A chapter lost goes on from its checkpoint with what the story
 kept since the match began (`Game.FromCheckpoint` passes the run's salvage, not the options' first), so a recruit freed or
 lost before the Locator fell counts. No `NetJson.Protocol` change: the story relay offers the prologue only.
 The prologue's section 2 (the Thresher) has two switches of its own, with `MACHINES_STORY=prolog,<checkpoint>` and
 `MACHINES_MAP=prolog`. `MACHINES_STORY_STOMP_TEST=1` (offline) puts L-7 in the niche off deck A (`=x,y` elsewhere), its
 lamp off, unseen and unhurt, while the Thresher walks his round past it, and prints a line for each plant of his feet: the
-gap since the last, front or rear, distance, the walls and grates between, gain, low-pass and how much of the near samples
+gap since the last, distance, the walls and grates between, gain, the shares of the near, middle and far families and whether the sub came with it
 (see `Game.StoryStealth.cs`, `StorySounds.Thresher.cs`). With `MACHINES_STORY_DRIVE`, `MACHINES_STORY_DRIVE_STEALTH=caught`
 tells the Grunts to wait on deck A's lane once, so one goes down and is put together again, and `=die` walks L-7 into his
 light with its lamp on until it is lost, then says how far he is after the restart; without it the driver fails the run
@@ -749,6 +758,37 @@ night's remarks and the morning's plan are beats in `Act1.cs` (`came_to`, `bob_u
 halted (`StoryHud.Restore(percent, halted)`), and the finale shows the bar again at `Act1.CoreRestoreRim` for everyone,
 with `A1_L7_RIM` for who hacked the mast and `A1_L7_RIM_FIRST` for who did not; act 2's morning likewise says
 `A2_L7_RADIO` or `A2_L7_SEEN`.
+
+The interiors of the acts after the prologue are decks too (`data/planets/<chapter>/<chapter>.deck`; docs/MAPS.md lists
+them): greyboxes without a script yet. `node tools/deck/build.mjs tools/deck/plans/<chapter>.plan` builds a deck from its
+room plan (one line a room, door, marker; the plan language is at the top of `build.mjs`), and
+`node tools/deck/deck.mjs data/planets/<chapter>/<chapter>.deck` writes its greybox, scenario, picture and reach report as
+for the prologue. `MACHINES_STORY=<chapter>` starts one to walk it: the trio at its spawns, and every door open, since a
+chapter without a script has nobody to open them (`StoryScripts.SetUp`). With it,
+`MACHINES_DECK_MAP=<file.png>,x0,y0,x1,y1[,pixels per metre[,cut]]` saves the game's own view straight down on that part
+of the deck and quits (`Game.DeckMap.cs`); in an unattended run add `MACHINES_SCREENSHOT=<file>` with
+`MACHINES_SCREENSHOT_AFTER=40`, which takes the loading screen's key press. `GreyboxDeckTests` loads every such deck as
+a chapter.
+
+Decks hang together by their exits (`StoryExits`): a zone tagged `to=<chapter>` leads there, with `at=<entry>` to the
+markers `arrive_<entry>_l7`, `_ike` and `_bob` instead of that deck's spawns. While the run's mark `exits_open` is set (a
+chapter without a script has it from its start), the Locator stepping into one ends the chapter as
+`StoryEnding.Left` with `StoryRun.Exit`, and the game starts the next behind the loading screen (`Game.FollowStoryExit`;
+alone only, and the player's progress is not touched). `MACHINES_STORY=<chapter>,at=<entry>` starts at a way in;
+`MACHINES_SCREENSHOT_STORY=x,y` on an exit walks the change in an unattended run (it does not move the trio on the deck
+come into). So far act 2's decks are joined (docs/MAPS.md has the table). Each deck has its own light in
+`data/planets/<chapter>/<chapter>.look` (`DeckLook.cs` has the format: ambient, haze and its glow, fog, the far dark,
+lamp and emergency colours); it is the view's alone, and a deck without the file has the prologue ship's.
+
+The story's maps outdoors are scenarios on planets of the original (`data/maps/story.txt` lists them: scenario, planet,
+title; so far the six planets of act 4). `MACHINES_MISSION=<scenario>[,<planet>]` plays one as a mission: its races as its
+RACES_DEFAULT has them, its own script deciding it (`MatchRequest.ForMission`; nothing goes into the campaign's progress).
+Each is built from a plan: `node tools/maps/build.mjs tools/maps/plans/<map>.plan` writes `data/maps/<map>.scn`, the other
+sides' AI scripts (`data/maps/<map>-<race>.spl`; `GameData.LoadAiScript` looks there before the original's) and the map
+from above (`docs/story/maps/<map>.png`). It reads the ground from the game copy (`classic/planets`), so it runs only
+where that is. Change the plan and build again, not the scenario. `node tools/maps/ground.mjs <planet> <out.png>
+[scenario]` draws a planet's ground to plan on. StoryMapTests loads every map, checks that its places are reached and
+that its script decides it as its plan says. The story itself (hero, sight, companions) runs on decks only so far.
 
 | Control | Does |
 | --- | --- |

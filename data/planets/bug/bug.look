@@ -1,0 +1,9 @@
+// The light of the deck bug (game/scripts/DeckLook.cs has the format; the view's alone, a first draft). Akt 2, the
+// bow with the copy: still, too still. Cold and clear, the copy's own light blue.
+ambient 0.030 0.040 0.066 2.2
+haze 0.45 0.56 0.78 0.009
+fog 30 160
+lamp 0.82 0.90 1.00 1.5
+emergency 0.16 0.34 1.00 0.9
+dark 0.012 0.022 0.055
+glow 0.35 0.55 1.00 0.020

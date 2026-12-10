@@ -36,9 +36,9 @@ at 12 prop loescher AGGRESSOR_6_ASSASSIN_LR_PLASMA_RIFLE_X2 2412,736,46.5 2398,7
 // A red light over him and a cold one behind him, so he reads against the smoke.
 at 12 light 2399,749,54 18 above=10 energy=14 angle=55 colour=1,0.22,0.12
 at 12 light 2410,738,49 22 above=16 energy=8 angle=40 colour=0.7,0.8,1
-at 12.2 sound thresher_plant_front_2 db=-8
-at 13.4 sound thresher_plant_rear_1 db=-10
-at 14.6 sound thresher_plant_front_3 db=-10
+at 12.2 sound thresher_plant_2 db=-8
+at 13.4 sound thresher_plant_1 db=-10
+at 14.6 sound thresher_plant_3 db=-10
 at 15.6 sound thresher_halt db=-6
 // He turns to the rim.
 at 18.2 prop loescher AGGRESSOR_6_ASSASSIN_LR_PLASMA_RIFLE_X2 2398,748,53.5 2398,748,53.5 2.8 ease=both yaw=-139 turn=-101 scale=1.5 paint=0.3,0.15,0.14 eyes=1,0.12,0.05

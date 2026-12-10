@@ -33,6 +33,7 @@
   <ItemGroup>
     <!-- Godot-free on purpose, so what a hero's model is made of, its making and the profile can be tested here. -->
     <Compile Include="..\..\game\scripts\HeroParts.cs" Link="Sim\HeroParts.cs" />
+    <Compile Include="..\..\game\scripts\DeckLook.cs" Link="Story\DeckLook.cs" />
     <Compile Include="..\..\game\scripts\HeroSeat.cs" Link="Sim\HeroSeat.cs" />
     <Compile Include="..\..\game\scripts\HeroDraft.cs" Link="Sim\HeroDraft.cs" />
     <Compile Include="..\..\game\scripts\WiredProfile.cs" Link="Sim\WiredProfile.cs" />

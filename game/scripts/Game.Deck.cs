@@ -23,6 +23,8 @@ public partial class Game
     {
         var deck = World.Deck;
         PlanetLook.Interior = deck is not null;
+        // The deck's own light (its .look file; the ship's without one), before the look and the deck's view are made.
+        DeckLook.Current = deck is null ? DeckLook.Ship : DeckLook.Load(request.Planet);
         PlanetLook.Gloom = 1;
         _gloomKnown = false;
         // Occlusion culling only pays where walls hide most of the world; on open ground it would only cost.
@@ -156,7 +158,7 @@ public partial class Game
             / Math.Max(1, leaves.Sum(s => s.Boundary.Count));
         var seconds = swing.Until - swing.From;
         var (from, pitch) = seconds <= DoorThudAt ? (DoorThudAt - seconds, 1f) : (0f, DoorThudAt / seconds);
-        StoryAudio.Play("door_open", new Vector3(middle.X, 2, middle.Y), from, pitch);
+        StoryAudio.Play("door_open", new Vector3(middle.X, 2, middle.Y), from, pitch, vary: false);
     }
 
     /// <summary>Each frame: the sliding leaves where the sim's slide has them now; one at rest in the wall is gone.</summary>

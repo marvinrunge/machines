@@ -19,7 +19,7 @@ public class TombTests
     private static GameWorld Chapter(string chapter, int checkpoint, IReadOnlyList<string>? salvage = null, float scrap = 0, string? entry = null) =>
         MatchSetup.Create(DataLoader.Value, StoryOptions.ScenarioOf(chapter), StoryOptions.PlanetOf(chapter),
             new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = Controller.Ai }, 5,
-            new MatchOptions { Story = new StoryOptions { Chapter = chapter, Checkpoint = checkpoint, Salvage = salvage ?? [], Scrap = scrap, Entry = entry }, FogOfWar = false });
+            new MatchOptions { Story = new StoryOptions { Chapter = chapter, Checkpoint = checkpoint, Salvage = salvage ?? [], Scrap = scrap, Entry = entry ?? "" }, FogOfWar = false });
 
     private static void Run(GameWorld world, float seconds)
     {

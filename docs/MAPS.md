@@ -119,10 +119,124 @@ kleiner Eingriff und kein Neuanfang.
 
 ## Innenlevel
 
-Das Mutterschiff im Prolog, das Wrack, das Relais und das Refugium sind keine Geländekarten. Für sie gilt dasselbe Prinzip mit
-anderen Bausteinen: Claude entwirft einen **Raumgraph** (Räume, Gänge, Schächte, Türen, Engstellen), Meshy liefert einen
-**Baukasten** von Modulen, ein Werkzeug setzt die Module zusammen. Das Spiel kann heute noch keine Innenlevel (siehe STORY.md,
-„Dungeons“, Stufe 3). Das ist ein eigener, späterer Schritt.
+Das Mutterschiff im Prolog, das Wrack, das Relais und das Refugium sind keine Geländekarten, sondern **Decks**: ein Raster
+aus Zeichen, 1 m pro Zeichen (`data/planets/<karte>/<karte>.deck`, Legende am Kopf von `prolog.deck`), mit Türen, Markern,
+Zonen und Lichtern. Daraus schreibt `tools/deck/deck.mjs` die Hindernisse (`.csp`), das Szenario (`data/maps/<karte>.scn`),
+ein Übersichtsbild und den Bericht, wer wohin kommt (`docs/story/deck/<karte>.png`, `-reach.txt`). Das Spiel zeichnet ein Deck
+mit dem Baukasten des Prologs.
+
+### Die Decks der Akte nach dem Prolog (vorbereitet 2026-12-03)
+
+Für alle Innenlevel der Akte 2 bis Finale liegt ein **Greybox-Deck** vor: Räume, Wege, Türen, Engstellen, Marker für die
+Orte der Handlung, Lichter. Noch ohne Skript, Gegner und eigene Requisiten. Jedes entsteht aus einem Raumplan
+(`tools/deck/plans/<karte>.plan`, eine Zeile pro Raum, Tür, Marker) mit `tools/deck/build.mjs`; danach ist das Deck die Datei,
+die man ändert. Die Abschnittsnummern der Räume (`section=`) sind die Zeilen des Akts in STORY.md.
+
+| Akt | Karte | Größe | Was sie ist |
+|---|---|---|---|
+| 2 | `bucht` | 300 × 210 | „Abgerissen“: das abgerissene Hüllenstück mit der Wartungsbucht. Riss, eingedrückter Gang (L-7 kriecht um die Tür), Bucht mit sechs Klammern (die ersten Rekruten), Leitstand, Ladehalle mit dem Tor, durch das der Trupp der Überlebenden kommt. |
+| 2 | `wrack` | 630 × 420 | „Der Riss“ und die Mitte von „Drei Teile“: **das Deck des Prologs, zerbrochen** (gebaut auf `prolog.deck`). Bug im Westen, Heck im Osten. Einstieg unter Bucht 7, die Bruchstelle im Rücken des Schiffs als Knoten, von dort die Wege zu `exit_bug`, `exit_reaktor`, `exit_heck`. Rechnerkern ausgebrannt, Frachtraum durcheinander, Pod-Bucht aufgerissen. |
+| 2 | `heck` | 480 × 270 | Das Heck mit dem Triebwerk und dem Schlepper (Bosskampf). |
+| 2 | `reaktor` | 420 × 300 | Das Reaktordeck: Strom umleiten, Kühlung fluten, Räume abriegeln. |
+| 2 | `bug` | 480 × 300 | Der Bug: Schleichen, Navigationskern, die Kopie des Rechners, der Löscher und die Flucht durch die Enge. |
+| 3 | `schiff` | 240 × 180 | Das eigene Schiff von innen: Pod als Mitte, Brücke mit Sternkarte, Hangar, Werkbank, Triebwerk, die Nische des Navigationskerns (nur durch Kriechschächte) für „Das Echo“. |
+| 3 | `huelle` | 480 × 360 | Die Außenhaut des Relais im Vakuum: Andockring, Antennenwald im Schatten, Radiatorfeld in der Sonne, drei Schüsseln an Auslegern, sieben Drohnenrunden, zweite Schleuse für das Enterkommando. |
+| 3 | `relais` | 480 × 360 | Das Relais der Erbauer von innen, auf beiden Achsen gespiegelt: Archiv und Leitstelle im Norden, Funkhalle und Logbuch im Süden, Ring um das Herz (ein einziger Zugang für „Mithören“), Ostschleuse für den lauten Abgang. |
+| 4 | `frachter` | 420 × 240 | Glut: das Wrack des Bergbaufrachters. Glühende Strecken zum Umgehen, Flammenwerfer, Laderaum mit dem Reaktorkern und einem Hecktor, durch das später der Goliath passt. |
+| 4 | `hainruine` | 330 × 270 | Hain: Ruine der Erbauer um einen Innenhof voller Dornenhecken (Tore `dornen_*` für den Flammenwerfer), Archiv („Winterhalle“), Schlüsselkammer mit dem Altschlüssel, Kodekammer mit den Startcodes. |
+| 4 | `wachtstation` | 300 × 270 | Wacht: Abwehrstation der Erbauer. Ringgang um das Herz, Erbauer-Terminal für den Altschlüssel, Zielraum der Ionenkanone, Kartenraum mit der Karte des Eisplaneten. |
+| 4 | `fabrik` | 420 × 300 | Schmiede: die verlassene Fabrik. Klein hinein (Pforte, Presswerk, Kraftwerk), groß hinaus: der Goliath in der Montagehalle und sein Weg durch 28 m breite Tore. |
+| 4 | `silo` | 300 × 300 | Feste: das Silo. Raketenschacht in der Mitte, Ringstraße in der Breite des Goliaths bis zum Reaktorraum, Startleitstand. |
+| 5 | `refugium` | 900 × 600 | Der Bunker unter dem Eis: verschütteter Eingang, Schleuse, Stahltür (oder der Umweg über die Eishöhlen), Rotunde mit vier Schalträumen für den Notstrom, vier Kapselsektoren an vier Leitungen, die erste Kapsel, Reaktorhalle, Lastenaufzug nach oben. |
+| 5 | `eishoehlen` | 480 × 360 | Der lange Umweg ohne Goliath: Höhlen ohne gerade Linie, Eispfropfen, gefrorener See, Spalte mit Steg, zurück durch einen Kältestollen der Erbauer. |
+| Finale | `quelle` | 480 × 360 | Die Leitstelle des Erbauer-Netzes: Wartehalle als Echo des Prologs, Ring mit Geschützen und Sperren, die Kammer der Quelle mit dem Terminal der drei Enden. |
+
+Anlaufen lässt sich jede Karte mit `MACHINES_STORY=<karte>`: Das Trio steht am Start, und weil das Kapitel noch kein Skript
+hat, stehen alle Türen offen. Das Bild von oben schreibt `MACHINES_DECK_MAP` (siehe DEVELOPMENT.md).
+
+**Die Karten von Akt 2 hängen zusammen.** Ein Ausgang ist eine Zone mit `to=<karte>` und, wenn das Trio drüben nicht am
+Start herauskommen soll, `at=<eingang>`; der Eingang sind drüben die drei Marker `arrive_<eingang>_l7`, `_ike`, `_bob`.
+Tritt L-7 in einen offenen Ausgang, endet das Kapitel als „verlassen“ und das Spiel lädt die nächste Karte (StoryExits;
+in einem Kapitel ohne Skript sind die Ausgänge von Anfang an offen, ein Skript öffnet sie mit der Marke `exits_open`).
+`MACHINES_STORY=wrack,at=heck` startet direkt an einem Eingang.
+
+| Von | Ausgang | Nach |
+|---|---|---|
+| `bucht` | Ladetor (`exit_recruits_zone`) | `wrack`, Start am Riss. Stellvertreter für „Brückenkopf“ draußen, die Karte fehlt noch |
+| `wrack` | Bugschott, Heckschott, Schacht | `bug`, `heck`, `reaktor`, jeweils deren Start |
+| `heck` | zurück am Einstieg | `wrack` am Heckschott (`arrive_heck`) |
+| `heck` | Hüllenriss | `wrack`, Start am Riss (der Weg außen herum, die Karte fehlt noch) |
+| `reaktor` | zurück am Schachtfuß | `wrack` am Schacht (`arrive_reaktor`) |
+| `reaktor` | Lastenlift | `wrack` im Lastenlift des Frachtraums (`arrive_lift`) |
+| `bug` | zurück am Einstieg, Notluke | `wrack` am Bugschott (`arrive_bug`) |
+
+Die Karten ab Akt 3 haben noch keine Ausgänge. Ein solcher Gang zwischen Karten rührt den Spielstand nicht an.
+
+**Jede Karte hat ihr eigenes Licht** in `data/planets/<karte>/<karte>.look` (Format in `game/scripts/DeckLook.cs`):
+Grundlicht, Dunst und sein Eigenleuchten, Sichtweite und die Farbe der Ferne, Farbe der Deckenlampen und der Notlampen.
+Das ist nur Ansicht, die Simulation weiß davon nichts; ohne Datei gilt das Licht des Prolog-Schiffs. Erste Entwürfe:
+Bucht sandig und warm, Wrack staubig, Heck Glut und Rauch, Reaktor giftgrün mit gelben Warnlampen, Bug kalt und blau,
+das eigene Schiff warm und am hellsten, die Außenhaut schwarz und klar, das Relais türkis, Frachter und Fabrik orange,
+Hainruine grün, Wachtstation im Rot des Mondes, Silo graugrün, Refugium und Eishöhlen hell und eisblau, die Quelle violett.
+
+Was die Decks **nicht** festlegen und noch offen ist:
+
+- **L-7s Größe.** Alle Decks rechnen damit, dass der Locator durch 3 m breite Kriechschächte passt. Nach dem Chassis-Pfad
+  des Buchs ist er ab Akt 4 ein Overseer und später ein Commander. Entweder bleibt das Kriechen sein Weg (etwa über einen
+  kleinen Körper, in den er wechselt), oder die Engstellen ab Akt 4 werden umgebaut.
+- **Material.** Jede Karte ist aus dem Bausatz des Prolog-Schiffs gebaut, nur das Licht ist ihr eigenes. Wände aus Eis,
+  Stein oder Erbauer-Technik, der Sternenhimmel über der Außenhaut, Sand und Feuer im Wrack fehlen noch. Die `.env` ist
+  überall die des dunklen Schiffs: Drinnen zählt für die Ansicht nur die `.look`, für die Simulation ist es dort Nacht.
+- **Akt 4 bis Finale** stehen in STORY.md nur in wenigen Zeilen. Diese Decks sind erste Entwürfe; was erfunden wurde, steht
+  im Kopf jedes Plans.
+- **Außenkarten.** Die sechs Planeten der Suche (Akt 4) liegen auf Geländen des Originals und sind vorbereitet, siehe
+  unten. Der Absturzplanet für Akt 1 und 2, das Eis über dem Refugium und die neue Heimat brauchen eigenes Gelände und
+  entstehen mit der Kartenschmiede oben, die noch nicht gebaut ist.
+
+## Die Außenkarten von Akt 4 (vorbereitet 2026-12-03)
+
+STORY.md legt für die Suche fest: „Jeder Planet nutzt ein vorhandenes Gelände.“ Deshalb sind diese Karten keine neuen
+Planeten, sondern **Szenarien auf Planeten des Originals**, geschrieben im Format des Originals: Erzfelder, beide Seiten
+mit Gebäuden und Maschinen, die Orte der Handlung als Bedingungen (`REACHED_LOCATION`), Sieg und Niederlage als Aktionen,
+dazu ein KI-Skript (`.spl`) für die Flotte. Sie laufen als Mission wie die der Kampagne, das Skript allein entscheidet.
+
+| Karte | Gelände | Was sie ist | Gewonnen |
+|---|---|---|---|
+| `glut` | `gracko` 1080 × 1080 | Der Einstiegsplanet. Landeplatz mit Erz links und rechts, ein Felsriegel, dahinter der Frachter in seiner Felsnische. Ein Bergungstrupp der Flotte schlachtet ihn schon aus. | L-7 am Frachter (innen: `frachter`) |
+| `spiegel` | `desspy` 1360 × 1600 | Hochfläche mit dem Landeplatz, ein einziger Weg durch den Canyon am Lager der Elite-Patrouille vorbei und durch das Felsentor zum Wrack des Spion-Locators. Kein Innenlevel. | L-7 am Wrack |
+| `hain` | `m_green` 1760 × 1760 | Grüne Ebene mit See. Die Ruine liegt auf einer Hochfläche unter dem Dornengeflecht (ein Ring zerstörbarer Felsbrocken als Stellvertreter); ein Brenntrupp der Flotte arbeitet schon daran. | L-7 an der Ruine (innen: `hainruine`) |
+| `wacht` | `m_moon` 2400 × 2400 | Die Station in der Mitte des Kraterfelds, um sie ein Ring alter Geschütze der Erbauer (dritte Seite) mit einer Lücke. Die Flotte belagert sie von Osten. | L-7 an der Station (innen: `wachtstation`) |
+| `schmiede` | `m_dales` 1600 × 1600 | **Die RTS-Mission des Akts.** Eine Sammler-Kolonie der Flotte mit Hauptbasis und zwei Förder-Außenposten; sie schickt nach 8, 14 und 22 Minuten Trupps. | Kolonie ohne Schmelze und Pod, dann L-7 am Fabriktor (innen: `fabrik`) |
+| `feste` | `fortseig` 900 × 900 | Die Eskorte: der Goliath mit dem Reaktorkern (Stellvertreter: der Gorilla) durch die Wälle der Festung bis ins Silo; eine Besatzung der Flotte hält sie. | Der Goliath am Silo (innen: `silo`) |
+
+Verloren ist jede Karte, wenn L-7 fällt, Feste auch mit dem Goliath.
+
+**Wie sie entstehen.** Jede Karte hat einen Plan, `tools/maps/plans/<karte>.plan`: eine Zeile pro Erzfeld, Ort, Gebäude,
+Maschine oder Trupp, Positionen nur als x und y, das KI-Skript der Gegenseite gleich mit dabei. `node tools/maps/build.mjs
+<plan>` schreibt daraus `data/maps/<karte>.scn`, `data/maps/<karte>-<seite>.spl` und das Bild `docs/story/maps/<karte>.png`.
+Der Bauer setzt die Höhe des Bodens ein und rückt, was in Fels, Wasser, am Hang oder in etwas anderem stünde, auf den
+nächsten freien, ebenen Platz (und meldet es). **Geändert wird der Plan, nicht das Szenario.** Den Boden liest er aus der
+eigenen Spielkopie (`classic/planets/<planet>/heights.bin`), die Hindernisse aus `data/original`. `node tools/maps/ground.mjs
+<planet> <bild.png> [szenario]` zeichnet ein Gelände leer oder mit einem Szenario des Originals: Wo das Original Basen
+hinstellt, trägt der Boden auch eine.
+
+Die Bilder liegen wie die Karte im Spiel: x nach rechts, y nach unten. Die Liste der Karten steht in `data/maps/story.txt`
+(Szenario, Planet, Titel); im Gefechtsmenü tauchen sie nicht auf. `MACHINES_MISSION=<karte>` startet eine.
+
+**Was diese Karten noch nicht sind:**
+
+- **Kein Held.** Die Geschichte läuft bisher nur auf Decks (`StartStory` verlangt eines). L-7, Ike und Bob stehen hier
+  als gewöhnliche Maschinen: L-7 als Overseer 2 (nach dem Chassis-Pfad des Buchs), die beiden als Grunts. Ego-Sicht,
+  Signatur, Begleiter und Gespräche fehlen draußen noch.
+- **Kein Übergang.** Das Ziel einer Karte ist der Eingang ihres Decks, aber der Sieg endet in der Auswertung und lädt
+  das Deck nicht (die Ausgänge der Decks, `StoryExits`, kennen nur Decks).
+- **Besetzung ist ein Vorschlag.** Jeder Plan nennt im Kopf, was für die Karte erfunden wurde und wer dort steht. Es sind
+  nur Maschinen des Spiels; der Harvester und der Goliath aus STORY.md fehlen, weil es sie im Gefecht nicht gibt.
+- **Kein Text, keine Stimme.** Aufgabenlisten, Briefings und Sprachnachrichten des Originals hängen an dessen Dateien;
+  die Karten haben keine.
+- **Requisiten.** Wrack, Ruine, Station, Fabrik und Silo sind bisher nur Orte auf dem Boden (bei Spiegel der APC, der
+  im Original dort liegt, bei Wacht ein Pod).
+- **Das Eis** über dem Refugium ist von Akt 4 an erreichbar, gehört aber zu den neuen Planeten.
 
 ## Vorschlag für den Anfang
 

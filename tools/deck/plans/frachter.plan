@@ -1,0 +1,153 @@
+// Akt 4 "Die Suche", Glut (docs/STORY.md, Die Suche im Detail, Pflicht-Planeten): the wreck of a mining freighter in ash
+// and embers. In it the flame thrower, and a reactor core only a Goliath (a Colossus) can carry out later, for Feste.
+// The one idea: heat. The ore conveyor that runs down the ship's spine has buckled in two places and spilled glowing ore
+// across the corridor (zones tagged heat), so the way swings north through the ore bunker, back to the spine, and south
+// through the smelter: an S along the hull.
+//   node tools/deck/build.mjs tools/deck/plans/frachter.plan && node tools/deck/deck.mjs data/planets/frachter/frachter.deck
+deck frachter 420 240
+title Akt 4 "Die Suche", Glut: the wrecked mining freighter (docs/STORY.md, Die Suche im Detail)
+note The way: in through the torn-off bow; the spine glows (glut_1), so north through ore bunker 1, whose far door C is
+note jammed: L-7 crawls from the spares store through V3 into the smelter and frees C from the Verteiler. The spine glows
+note again (glut_2), so south through the smelter's slag channels to the burner workshop (the flame thrower). The hold's
+note blast door F has no power: L-7 crawls V2 to the conveyor's Leitstand and frees it. In the hold lies the reactor core.
+note Its stern gate T (28 m, locked) is the Goliath's way on a later visit; the trio leaves by the lock S beside it.
+note Zones tagged heat are floor that burns. What glows itself is drawn too: spilled ore and slag channels as cover (no
+note way across, sight passes), glowing hoppers as high stacks. The ducts are shielded.
+
+// ---- Section 1: the way in. The bow is torn off; ash has drifted in. -------------------------------------------------
+room RISS 8 84 48 152 h=16 s=1 | Bugabriss (Einstieg, Asche)
+// The tear is ragged: two bites out of the hull beside it, torn frames standing in the ash.
+fill . 8 152 28 168
+fill . 20 72 48 84
+fill h 36 136 44 148
+fill h 8 100 16 108
+fill c 24 156 32 164
+fill c 28 76 36 80
+// The spine: 20 m wide, the ore conveyor (cover) down its middle leaves a lane of 8 m either side: Grunts, no Reaper.
+room G1 48 108 148 128 h=10 s=1 | Fördergang West (glüht ab der Mitte)
+fill c 76 116 148 120
+marker spawn_l7 28 118 0 hero
+marker spawn_ike 18 112 0 hero
+marker spawn_bob 18 126 0 hero
+// The first glow: the conveyor buckled, ore across the whole corridor.
+zone glut_1 84 108 148 128 heat
+fill c 96 108 136 128
+marker glut_1_sicht 78 124 0 screen heat
+light riss RISS off
+light g1 G1 emergency
+
+// ---- Section 2: round the glow. ---------------------------------------------------------------------------------------
+// The spares store south of the spine: loot, and the mouth of L-7's duct.
+room L1 52 40 112 104 h=10 s=2 | Ersatzteillager
+door I gang_lager door closed 56 104 64 108
+prop lager_1 crate_large 60 48 0 301
+prop lager_2 crate_large 60 56 0 302
+prop lager_3 crate_large 76 92 90 303
+prop lager_4 crate_small 84 48 0 304
+prop lager_5 crate_small 92 92 0 305
+fill h 72 60 92 72
+fill c 96 76 104 84
+marker lager_fund 66 80 0 pickup
+// V3: the cable duct under the smelter's west wall, L-7's way round the jammed door C.
+duct V3a 100 28 103 40 s=2 | Kabelschacht (Lager -> Schmelze, um Tür C herum)
+duct V3b 100 28 140 31 s=2
+duct V3c 137 28 140 40 s=2
+
+// Ore bunker 1 north of the spine: four hoppers, two still glow (heat round each); the way winds north of the first
+// and south of the second. Door C at its far end is jammed (locked) and opens from the Verteiler.
+room B1 56 132 172 204 h=18 s=2 | Erzbunker 1
+door B gang_bunker door closed 64 128 72 132
+door C bunker_verteiler door locked 156 128 164 132
+fill h 92 140 108 164
+zone glut_b1 84 132 112 176 heat
+fill h 132 172 148 196
+zone glut_b2 124 160 156 204 heat
+fill h 60 184 76 200
+fill h 92 184 108 200
+fill c 116 136 124 144
+fill c 160 164 168 180
+marker wait_c_ike 150 140 0 route
+marker wait_c_bob 150 150 0 route
+
+// The Verteiler: the spine between the two glowing stretches. The conveyor is broken here, so one can cross.
+room K 148 108 196 128 h=10 s=2 | Verteiler (zwischen den Glutstrecken)
+fill c 148 116 160 120
+fill c 184 116 196 120
+marker console_c 166 126 90 terminal hack
+light l1 L1 off
+light b1 B1 emergency
+light k K emergency
+
+// The smelter south of the spine: three slag channels still run hot, one from the south wall, one from the north, one
+// from the south: the way from door D to the workshop door H swings round their ends. Crucibles as high stacks.
+room M1 124 40 232 104 h=18 s=2 | Schmelze
+door D verteiler_schmelze door closed 172 104 180 108
+zone glut_m1 152 40 164 84 heat
+fill c 156 40 160 80
+zone glut_m2 188 60 200 104 heat
+fill c 192 64 196 104
+zone glut_m3 212 40 224 60 heat
+fill c 216 40 220 56
+fill h 128 80 140 92
+fill h 168 72 180 84
+fill h 204 76 216 88
+fill h 128 48 136 60
+fill c 176 44 184 52
+marker schmelze_1 206 50 180 hostile
+marker schmelze_2 222 92 180 hostile
+light m1 M1 emergency
+
+// ---- Section 3: the burner workshop. ----------------------------------------------------------------------------------
+room W 236 40 272 104 h=12 s=3 | Brennerwerkstatt (Flammenwerfer)
+door H schmelze_werkstatt door closed 232 64 236 72
+fill c 260 48 268 80
+fill c 240 92 248 100
+fill h 240 40 252 48
+marker flammenwerfer 254 64 0 pickup
+light w W on
+
+// ---- Section 4: the hold. ---------------------------------------------------------------------------------------------
+// The spine's east end, beyond the second glow; the workshop opens onto it.
+room G2 196 108 272 128 h=10 s=4 | Fördergang Ost (glüht bis zur Werkstatt)
+door E werkstatt_gang door closed 248 104 256 108
+fill c 196 116 240 120
+zone glut_2 196 108 244 128 heat
+fill c 204 108 236 128
+// The conveyor's Leitstand: L-7's duct V2 from the Verteiler; the console frees the hold's door F. A grate window looks
+// into the hold. Its own door G opens from inside.
+duct V2a 184 128 187 160 s=4 | Lüftungsschacht (Verteiler -> Leitstand)
+duct V2b 184 157 204 160 s=4
+room LS 204 132 272 204 h=10 s=4 | Leitstand Förderanlage
+door G leitstand_gang door locked 252 128 260 132
+fill g 272 152 276 168
+fill c 212 180 236 188
+fill c 260 180 268 196
+fill h 208 196 224 204
+marker console_f 264 160 0 terminal hack
+marker frachtliste 224 176 270 screen
+// The hold: the reactor core where the trio comes in, a clear lane of 40 m and more from the stern gate to it.
+door F gang_laderaum blast locked 272 112 276 124
+room R 276 40 372 204 h=24 s=4 | Laderaum Achtern (Reaktorkern)
+prop reaktorkern core 316 118 0 310
+marker kern 330 118 180 pickup goliath
+fill h 284 172 316 196
+fill h 332 180 360 196
+fill h 284 48 308 72
+fill h 324 48 360 64
+fill c 292 84 300 92
+fill c 340 76 352 84
+fill c 340 148 352 156
+prop fracht_1 container 300 154 0 311
+prop fracht_2 container 346 72 90 312
+zone glut_r 280 132 300 144 heat
+// The stern: the cargo gate for the Goliath (28 m, locked on the first visit) and the lock the trio leaves by.
+door T hecktor gate locked 372 104 376 132
+door S heckschleuse door locked 372 160 376 168
+room OUT 376 84 412 176 h=20 s=4 | Heckrampe (draußen, Asche)
+fill c 400 92 408 100
+marker spawn_goliath 394 118 180 goliath
+marker ausgang 394 164 0 route
+light g2 G2 emergency
+light ls LS off
+light r R off
+light out OUT on

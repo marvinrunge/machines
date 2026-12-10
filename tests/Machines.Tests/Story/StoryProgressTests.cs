@@ -66,7 +66,8 @@ public class StoryProgressTests
         // Its card: "Act 1 complete", and act 2 follows; the prologue's as before. Each in German too.
         Assert.Equal(("Act 1 complete", "Act 2 follows: Continue on the Story page."), StoryProgress.Completion(StoryOptions.Act1));
         Assert.Equal(("Prologue complete", "Act 1 follows: Continue on the Story page."), StoryProgress.Completion(StoryOptions.Prologue));
-        var po = File.ReadAllText(Path.Combine(RepoPaths.OriginalDataFolder(), "..", "..", "game", "lang", "de.po"));
+        // Whatever line ends the checkout gave the file (git's autocrlf writes CRLF on Windows).
+        var po = File.ReadAllText(Path.Combine(RepoPaths.OriginalDataFolder(), "..", "..", "game", "lang", "de.po")).Replace("\r\n", "\n");
         foreach (var (english, german) in new[] { ("Act 1 complete", "Akt 1 abgeschlossen"), ("Act 2 follows: Continue on the Story page.", "Weiter mit Akt 2: auf der Story-Seite „Weiter“."),
                      ("Stranded", "Gestrandet"), ("The Wreck", "Das Wrack"), ("Act 2: to be continued", "Akt 2 – Fortsetzung folgt") })
             Assert.Contains($"msgid \"{english}\"\nmsgstr \"{german}\"", po);
@@ -85,7 +86,7 @@ public class StoryProgressTests
         Assert.False(StoryProgress.ToBeContinued(StoryOptions.Act1));
         Assert.Equal((StoryOptions.Act2, 2), progress.Next);
         Assert.DoesNotContain(StoryOptions.Act2, progress.Done);
-        Assert.Equal(("Act 2: to be continued", "The bridgehead at the pod is coming."), StoryProgress.Completion(StoryOptions.Act2));
+        Assert.Equal(("Act 2: to be continued", "The rift into the wreck is coming."), StoryProgress.Completion(StoryOptions.Act2));
         // A recruit destroyed is no longer kept.
         Assert.True(progress.AddSalvaged("recruit:grunt1@hull_clamp_a"));
         Assert.True(progress.RemoveSalvaged("recruit:grunt1@hull_clamp_a"));

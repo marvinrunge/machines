@@ -1,0 +1,241 @@
+// Akt 3 "Funkstille", Abschnitte 5 "Das Archiv", 6 "Mithören" and 7 "Abgang" (docs/STORY.md, Akt 3 im Detail): inside
+// the builders' relay. Abandoned rooms, all intact, only frozen. An archive of radio messages with the first human voice
+// of the game at its end, a logbook puzzle, the relay's heart with the largest hack so far while the Grunts hold the
+// door, then the way back to the ship: quiet, or loud with a boarding party from the interceptor at the second airlock.
+//   node tools/deck/build.mjs tools/deck/plans/relais.plan && node tools/deck/deck.mjs data/planets/relais/relais.deck
+deck relais 480 360
+title Akt 3 "Das Archiv", "Mithören" and "Abgang", inside the builders' relay (docs/STORY.md, Akt 3 im Detail, Abschnitte 5 to 7)
+note The builders' plan: a cross of two axes through a ring round the heart, mirrored north-south and east-west. The long
+note axis runs from the west airlock (the trio's way in and back) through the west hall, the ring and the east hall to the
+note east airlock, where the interceptor docks (7); the short one from the archive in the north (5: the memory banks, the
+note sealed Leitstelle with the recording at its end) to the radio hall and the logbook in the south (5).
+note Who goes where: the long axis and the ring have 16 m blast doors, the Reapers' ground in 7. Everything beside it (the
+note wings, the flank rooms, the heart) has 8 m doors: the trio's, where no Reaper follows. The ducts between the flank rooms
+note and the wings are L-7's own ring round the axis. The ring's door B is frozen shut at first: the first way to the
+note ring leads through the north flank (L-7 by the duct V5 round the frozen door M), the same side way that matters in 7.
+
+// ---- The long axis, west: the way in (5) and back (7) ---------------------------------------------------------------
+room SW 12 160 44 200 h=14 s=5 | Schleuse West (herein und zurück zum Schiff)
+door A schleuse_westhalle blast open 44 172 48 188
+marker spawn_l7 28 180 0 hero
+marker spawn_ike 20 170 0 hero
+marker spawn_bob 20 190 0 hero
+marker schleuse_aussen 14 180 180 route  // back onto the hull (huelle: SK)
+zone abgang 12 160 44 200 trigger
+light schleuse_west SW emergency
+
+// The west hall: a colonnade (16 m between the pillars: Reapers pass), frozen benches in the aisles.
+room HW 48 164 176 196 h=20 s=5 | Westhalle
+fill h 72 168 76 172
+fill h 72 188 76 192
+fill h 104 168 108 172
+fill h 104 188 108 192
+fill h 136 168 140 172
+fill h 136 188 140 192
+fill c 88 164 96 168
+fill c 88 192 96 196
+fill c 120 164 128 168
+fill c 120 192 128 196
+door B westhalle_ring blast locked 176 172 180 188
+marker schalter_b 184 170 180 switch     // on the ring's side: thaws door B
+marker barricade_b_1 168 176 0 barricade
+marker barricade_b_2 168 184 0 barricade
+marker wreck_hw_1 92 180 0 wreck
+marker wreck_hw_2 124 180 0 wreck
+light westhalle HW on
+
+// The north flank: two rooms in a row beside the hall, the Grunts' side way to the ring. The door M between them is
+// frozen; L-7 crawls V5 round it and thaws it from the far side.
+room WN1 56 200 112 236 h=10 s=5 | Wartungsraum Nord
+room WN2 116 200 176 236 h=10 s=5 | Depot Nord
+door L westhalle_wn1 door closed 76 196 84 200
+door M wn1_depot door locked 112 212 116 220
+door N depot_ring door closed 176 208 180 216
+fill c 60 228 76 232
+fill h 84 228 92 236
+fill h 132 228 140 236
+fill h 160 228 168 236
+fill c 160 204 168 208
+fill g 92 196 104 200                   // grate windows between the hall and the flank: sight and shots pass, no Reaper
+fill g 124 196 136 200
+fill g 152 196 164 200
+marker schalter_m 120 224 0 switch
+marker fragment_5 66 226 90 terminal pickup
+prop wn2_kiste_1 crate_large 136 206 0 301
+prop wn2_kiste_2 crate_large 140 206 0 302
+prop wn2_kiste_3 crate_small 156 224 0 303
+light wartung_nord WN1 off
+light depot_nord WN2 off
+
+// The south flank, mirrored: the door from the hall and the one between the rooms work, the one to the ring is frozen
+// for good (a dead end with a fragment).
+room WS1 56 124 112 160 h=10 s=5 | Wartungsraum Süd
+room WS2 116 124 176 160 h=10 s=5 | Depot Süd
+door P westhalle_ws1 door closed 76 160 84 164
+door Q ws1_depot door open 112 140 116 148
+door R depot_sued_ring door locked 176 144 180 152
+fill c 60 128 76 132
+fill h 84 124 92 132
+fill h 132 124 140 132
+fill h 160 124 168 132
+fill c 160 152 168 156
+fill g 92 160 104 164
+fill g 124 160 136 164
+fill g 152 160 164 164
+marker fragment_4 164 148 90 terminal pickup
+light wartung_sued WS1 on
+light depot_sued WS2 off
+
+// ---- The ring and the heart (6) -----------------------------------------------------------------------------------
+// The ring, 16 m wide, in four pieces. The heart's walls have grate windows to the north, south and east: the core shows
+// from the ring, and whoever stands at a console shows too.
+room RW 180 136 196 224 h=20 s=5 | Ring West
+room RN 180 224 300 240 h=20 s=5 | Ring Nord
+room RS 180 120 300 136 h=20 s=5 | Ring Süd
+room RE 284 136 300 224 h=20 s=5 | Ring Ost
+room HK 200 140 280 220 h=40 s=6 | Herz des Relais
+door K ring_herz door closed 196 176 200 184
+fill g 216 220 264 224
+fill g 216 136 264 140
+fill g 280 160 284 200
+fill = 224 164 256 196                  // the dais round the core
+prop core core 240 180 0 400                   // the relay's core, 16 m across (7: destroy the relay, or leave it)
+fill c 216 200 224 204
+fill c 256 200 264 204
+fill c 216 156 224 160
+fill c 256 156 264 160
+marker hack_herz 228 180 0 hack terminal       // the largest hack so far
+marker screen_flotte 240 196 270 screen        // the fleet's traffic: the star map fills
+marker protokoll 252 180 180 screen terminal   // the Löscher's message, and the directive's packet at the bottom of the log
+marker senden 240 164 90 terminal switch       // send the recording over the whole net, or stay silent
+marker post_ike 190 172 180 safe               // the Grunts hold door K towards both arms of the ring
+marker post_bob 190 188 180 safe
+marker barricade_k_1 188 160 0 barricade
+marker barricade_k_2 188 200 0 barricade
+marker drohne_r_1 188 232 0 patrol drone=r
+marker drohne_r_2 292 232 270 patrol drone=r
+marker drohne_r_3 292 128 180 patrol drone=r
+marker drohne_r_4 188 128 90 patrol drone=r
+zone herz_tuer 180 164 200 196 trigger
+zone herz 200 140 280 220 trigger
+light ring_west RW on
+light ring_nord RN on
+light ring_sued RS on
+light ring_ost RE on
+light herz HK on
+
+// ---- The short axis, north: the archive (5) ------------------------------------------------------------------------
+room AV 208 244 272 268 h=12 s=5 | Archiv-Vorraum
+door E ring_archiv door closed 236 240 244 244
+door F vorraum_archiv door closed 236 268 244 272
+fill h 216 252 220 260
+fill h 260 252 264 260
+room AH 140 272 340 320 h=16 s=5 | Archiv (Speicherbänke voller Funksprüche)
+fill h 156 280 160 312
+fill h 180 280 184 312
+fill h 204 280 208 312
+fill h 272 280 276 312
+fill h 296 280 300 312
+fill h 320 280 324 312
+fill c 224 292 228 300
+fill c 252 292 256 300
+fill c 140 292 144 300                  // reading desks at the hall's two ends
+fill c 336 292 340 300
+marker fragment_1 158 277 90 terminal pickup
+marker fragment_2 298 315 270 terminal pickup
+marker fragment_3 206 277 90 terminal pickup
+door G archiv_leitstelle door locked 236 320 244 324
+marker code_g 232 316 90 terminal switch       // the code from the old messages opens G
+room AT 212 324 268 352 h=10 s=5 | Leitstelle Nordlicht (die Aufzeichnung)
+fill c 232 344 248 348
+marker aufzeichnung 240 342 90 screen terminal // the first human voice of the game
+marker bob_hoert 226 334 0 safe                // "Datei leer. Vier Minuten zwölf Sekunden Rauschen."
+zone leitstelle 212 324 268 352 trigger
+light archiv_vorraum AV on
+light archiv AH on
+light leitstelle AT emergency
+
+// ---- The short axis, south: the radio hall and the logbook (5) -------------------------------------------------------
+room FV 208 92 272 116 h=12 s=5 | Funk-Vorraum
+door H ring_funkvorraum door closed 236 116 244 120
+door I vorraum_funksaal door closed 236 88 244 92
+fill h 216 100 220 108
+fill h 260 100 264 108
+room FS 140 40 340 88 h=16 s=5 | Funksaal (als noch Menschen funkten)
+fill c 156 52 172 56
+fill c 188 52 204 56
+fill c 276 52 292 56
+fill c 308 52 324 56
+fill c 156 72 172 76
+fill c 188 72 204 76
+fill c 276 72 292 76
+fill c 308 72 324 76
+door J funksaal_logbuch door closed 236 36 244 40
+room LB 212 8 268 36 h=10 s=5 | Logbuchkammer
+fill c 232 12 248 16
+marker logbuch 240 18 270 terminal              // names the messages that hold the code
+marker funkpult 196 60 90 screen
+light funk_vorraum FV on
+light funksaal FS on
+light logbuch LB emergency
+
+// ---- The long axis, east: the interceptor's side (7) ------------------------------------------------------------------
+room HE 304 164 432 196 h=20 s=7 | Osthalle
+door C ring_osthalle blast closed 300 172 304 188
+fill h 340 168 344 172
+fill h 340 188 344 192
+fill h 372 168 376 172
+fill h 372 188 376 192
+fill h 404 168 408 172
+fill h 404 188 408 192
+fill c 352 164 360 168
+fill c 352 192 360 196
+fill c 384 164 392 168
+fill c 384 192 392 196
+marker barricade_c_1 312 176 0 barricade
+marker barricade_c_2 312 184 0 barricade
+room SO 436 160 468 200 h=14 s=7 | Schleuse Ost (das Abfangschiff)
+door D osthalle_schleuse blast locked 432 172 436 188
+marker spawn_reaper_1 452 176 180 reaper hostile
+marker spawn_reaper_2 452 184 180 reaper hostile
+marker spawn_reaper_3 460 180 180 reaper hostile
+marker spawn_hornet_1 444 166 180 hostile
+marker spawn_hornet_2 444 194 180 hostile
+zone entern 436 160 468 200 trigger
+light osthalle HE off
+light schleuse_ost SO off
+
+// The east flanks: one long generator hall each side, with 8 m doors to the hall and the ring (the trio's, not the Reapers').
+room EN 304 200 424 236 h=12 s=5 | Generatorhalle Nord
+door S ring_gen_nord door closed 300 208 304 216
+door T osthalle_gen_nord door closed 392 196 400 200
+fill h 328 220 336 228
+fill h 352 220 360 228
+fill h 376 220 384 228
+fill h 400 220 408 228
+fill g 316 196 328 200
+fill g 344 196 356 200
+marker fragment_6 416 230 0 terminal pickup
+light gen_nord EN emergency
+room ES 304 124 424 160 h=12 s=5 | Generatorhalle Süd
+door U ring_gen_sued door closed 300 144 304 152
+door W osthalle_gen_sued door closed 392 160 400 164
+fill h 328 132 336 140
+fill h 352 132 360 140
+fill h 376 132 384 140
+fill h 400 132 408 140
+fill g 316 160 328 164
+fill g 344 160 356 164
+marker ventil_es 416 130 0 valve
+light gen_sued ES emergency
+
+// ---- The ducts (3 m, L-7 only): a ring of its own round the axis ------------------------------------------------------
+duct V1 150 236 153 272 s=5 | Schacht Depot Nord - Archiv
+duct V2 150 88 153 124 s=5 | Schacht Depot Süd - Funksaal
+duct V3 327 236 330 272 s=5 | Schacht Generatorhalle Nord - Archiv
+duct V4 327 88 330 124 s=5 | Schacht Generatorhalle Süd - Funksaal
+duct V5 100 236 103 246 s=5 | Schacht um die vereiste Tür M
+duct V5a 100 243 128 246 s=5
+duct V5s 125 236 128 246 s=5
+duct V6 28 200 31 222 s=7 | Schacht Schleuse West - Wartungsraum Nord (der leise Abgang)
+duct V6a 28 219 56 222 s=7

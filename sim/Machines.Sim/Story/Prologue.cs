@@ -30,6 +30,15 @@ public static class StoryScripts
             Act2.SetUp(world, run, run.Checkpoint);
         else if (run.Options.Chapter == StoryOptions.Tomb)
             Tomb.SetUp(world, run, run.Checkpoint);
+        else if (Of(run.Options.Chapter).Count == 0 && world.Deck is { } deck)
+        {
+            // A chapter without a script yet is a greybox to be walked (tools/deck/build.mjs; MACHINES_STORY=<chapter>):
+            // nothing would open its doors, so they stand open.
+            foreach (var door in deck.Doors)
+                world.OpenDoor(door.Letter, instant: true);
+            // And nothing would let the trio on to the next deck: its exits are open too (StoryExits).
+            run.Flags.Add(StoryMarks.ExitsOpen);
+        }
     }
 
     /// <summary>

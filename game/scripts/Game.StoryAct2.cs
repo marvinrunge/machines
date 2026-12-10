@@ -34,6 +34,7 @@ public partial class Game
     /// <summary>Each frame of act 2: the hull once, then its lamps, the clamps' state, the blueprint and the sparks.</summary>
     private void FollowAct2(Machines.Sim.Story.StoryRun story)
     {
+        FollowAct2Base(story);
         _act2Hull ??= Act2Hull();
         if (_act2Hull is null)
             return;
@@ -544,6 +545,8 @@ public partial class Game
     /// <summary>The act's own cues (before act 1's, which the act shares the ground with).</summary>
     private bool StoryCueAct2(string[] words, Vector3 at)
     {
+        if (StoryCueAct2Base(words, at))
+            return true;
         switch (words)
         {
             case ["act2", "morning"]:

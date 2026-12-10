@@ -1,0 +1,108 @@
+# Akt 4, Feste (STORY.md "Die Suche im Detail"): ein Silo mit einer einzigen Atomrakete (innen: Deck silo). Es hat keinen
+# Strom: Der Reaktorkern von Glut muss hinein, und tragen kann ihn nur der Goliath von Schmiede. Das ist die Eskorte.
+#
+# Gelände: fortseig (die Festung: Wälle, die sich wie eine Schnecke nach innen winden, ein einziger Weg hinein). Das
+# eigene Schiff landet im Süden vor den Wällen. Das Silo liegt im innersten Hof.
+# Gewonnen: Der Goliath steht mit dem Kern am Silo. Verloren: Der Goliath oder L-7 fällt.
+#
+# Erfunden für diese Karte: Eine Besatzung der Flotte hält die Festung (Geschütze an Tor und Höfen, drei Wachtrupps,
+# eine Streife um die Wälle). Wer oder was die Festung hält, sagt STORY.md nicht.
+# Besetzung (Vorschlag, nur Maschinen des Spiels): L-7 als Overseer 2, Ike und Bob als Grunts, vier Rekruten, ein Dozer,
+# ein Resource Carrier. Stellvertreter für den Goliath mit dem Kern ist der Gorilla (Aggressor 5), bis es den Goliath
+# gibt. Flotte: Grunts, Assassins, Knights, eine Ballista.
+planet fortseig
+title Feste
+players RED PC BLUE AI
+research default.rsi
+
+# Erz am Landeplatz
+site 1 4000 527 710
+site 1 4000 552 737
+site 1 4000 405 754
+# Erz hinter der Festung
+site 1 8000 166 156
+site 1 8000 729 84
+site 1 8000 781 84
+
+place landeplatz 420 760 70
+place tor 650 500 60
+place hof 290 500 60
+place silo 368 345 45 AGGRESSOR 5 NINJA
+
+condition LOW_UNIT_COUNT l7_gefallen RACE RED 1 ADMINISTRATOR
+condition LOW_UNIT_COUNT goliath_gefallen RACE RED 1 AGGRESSOR 5 NINJA
+action WON ON silo RACE RED
+action LOST ON l7_gefallen RACE RED
+action LOST ON goliath_gefallen RACE RED
+
+race RED
+  camera 420 760
+  bmu 1500
+  beacon LEVEL_1_BEACON
+  build POD 1 361 765 0 T_ION_ORBITAL_CANNON
+  unit ADMINISTRATOR 2 2 430 740 OVERSEER LR_PULSE_RIFLE_X2
+  unit AGGRESSOR 1 1 445 752 GRUNT R_BOLTER
+  unit AGGRESSOR 1 1 420 755 GRUNT R_ELECTRIC_CHARGE
+  # Der Goliath mit dem Reaktorkern (Stellvertreter)
+  unit AGGRESSOR 5 5 470 730 NINJA L_MULTI_LAUNCHER7_T_GORILLA_PUNCH_R_MULTI_LAUNCHER7
+  units 2 490 760 AGGRESSOR 3 3 GRUNT LR_HEAVY_BOLTER1_X2
+  units 2 300 740 AGGRESSOR 2 2 ASSASSIN L_AUTO_CANNON
+  unit CONSTRUCTOR 1 1 280 770 DOZER
+  unit RESOURCE_CARRIER 1 1 250 760
+
+race BLUE
+  camera 368 355
+  bmu 2000
+  assembly AGGRESSOR 554 500
+  assembly AGGRESSOR 420 700
+  assembly ADMINISTRATOR 554 500
+  # Die Besatzung: Geschütze am Tor, in den Höfen und am Silo
+  build GARRISON 1 554 460 0
+  build BEACON 1 427 364 0
+  build MISSILE_EMPLACEMENT 2 573 326 0 TURRET LR_AUTO_CANNON_X2
+  build MISSILE_EMPLACEMENT 2 612 387 0 TURRET LR_AUTO_CANNON_X2
+  build MISSILE_EMPLACEMENT 3 652 524 0 TURRET LR_PULSE_RIFLE_X2
+  build MISSILE_EMPLACEMENT 2 454 573 0 TURRET LR_AUTO_CANNON_X2
+  build MISSILE_EMPLACEMENT 3 311 456 0 TURRET LR_PULSE_RIFLE_X2
+  build MISSILE_EMPLACEMENT 3 360 284 0 SENTRY LR_MULTI_LAUNCHER5_X2
+  # Die Torwache
+  squad 0
+  units 3 640 470 AGGRESSOR 2 2 GRUNT L_BOLTER
+  unit AGGRESSOR 3 3 620 440 KNIGHT LR_HEAVY_BOLTER2_X2
+  # Die Hofwache
+  squad 1
+  units 2 290 500 AGGRESSOR 2 2 ASSASSIN L_AUTO_CANNON
+  unit AGGRESSOR 3 3 285 540 BALLISTA T_MULTI_LAUNCHER1
+  # Die Wache am Silo
+  squad 2
+  units 2 420 330 AGGRESSOR 3 3 KNIGHT LR_HEAVY_BOLTER2_X2
+  # Die Streife um die Wälle
+  squad 3
+  units 3 700 300 AGGRESSOR 2 2 GRUNT L_ELECTRIC_CHARGE
+  squad -
+  script
+    PRODUCTION LIST
+    END PRODUCTION LIST
+    // 0: die Torwache
+    SQUAD
+    AI PATROL DELAY 0 640 470 650 520 600 400 640 470
+    NUMBER 3 0 AGGRESSOR 2 GRUNT L_BOLTER
+    NUMBER 1 0 AGGRESSOR 3 KNIGHT LR_HEAVY_BOLTER2_X2
+    END SQUAD
+    // 1: die Hofwache
+    SQUAD
+    AI PATROL DELAY 0 290 500 285 560 290 440 290 500
+    NUMBER 2 0 AGGRESSOR 2 ASSASSIN L_AUTO_CANNON
+    NUMBER 1 0 AGGRESSOR 3 BALLISTA T_MULTI_LAUNCHER1
+    END SQUAD
+    // 2: die Wache am Silo
+    SQUAD
+    AI PATROL DELAY 0 420 330 368 300 300 350 420 330
+    NUMBER 2 0 AGGRESSOR 3 KNIGHT LR_HEAVY_BOLTER2_X2
+    END SQUAD
+    // 3: die Streife um die Wälle
+    SQUAD
+    AI PATROL DELAY 0 700 300 700 620 150 660 150 250 420 180 700 300
+    NUMBER 3 0 AGGRESSOR 2 GRUNT L_ELECTRIC_CHARGE
+    END SQUAD
+  endscript

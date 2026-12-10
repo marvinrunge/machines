@@ -37,7 +37,7 @@ public partial class Game
         {
             Chapter = travel.Chapter,
             Checkpoint = travel.Checkpoint,
-            Entry = travel.Entry,
+            Entry = travel.Entry ?? "",
             Salvage = [.. story.Salvage],
             Scrap = story.Scrap,
         });

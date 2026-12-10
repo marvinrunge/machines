@@ -1,0 +1,177 @@
+// Akt 2, Abschnitt 4a "Heck" (docs/STORY.md, Akt 2 im Detail): the stern of the crashed mothership with its engines.
+// The Schlepper (a half-destroyed Behemoth 5 without tracks, dragging itself on its arms, grown from what it ate) has
+// dragged itself in and half eaten the middle engine. The boss fight of the act, and the engine part to take.
+//   node tools/deck/build.mjs tools/deck/plans/heck.plan && node tools/deck/deck.mjs data/planets/heck/heck.deck
+// As on the hub (tools/deck/plans/wrack.plan): bow is west, stern is east, the hull's flanks are the south and north
+// edges. The trio comes in by the west edge, from the hub's Heckschott (exit_heck); the engine blocks stand at the east
+// wall, the combustion chambers and nozzles beyond it; the rent is in the south flank.
+// Size classes on this deck: L-7 crawls the ducts V0, V1 and V2 (3 m); the Grunts take the 8 m doors, the 8 m alleys
+// behind the pillars and through the manifold island, and the pipe gallery; the Schlepper (20 m and more) keeps to the
+// ring of lanes round the island (28 m and more of free width everywhere) and to the hull rent. The reach report's
+// Thresher class (13 m) stands in for it from spawn_thresher at the nest: the tool has no class as wide as the boss.
+deck heck 480 270
+title Akt 2 "Drei Teile", 4a Heck: the stern, the engine hall and the Schlepper (docs/STORY.md, Akt 2 im Detail, Abschnitt 4a)
+note Bow is WEST, stern is EAST, as on the hub (wrack). The way: in from the hub behind the stern bulkhead (EIN), the
+note crushed Heckgang with the repair niche, the turbine hall, then the engine hall: a ring of lanes round the manifold
+note island, the three engine blocks at the east wall, the Schlepper at the middle one, which it has eaten open down to
+note its combustion chamber (BK, the engine part). Safe from it: the pipe gallery NG behind grates, the alleys behind the
+note pillars, the island's alleys, the nozzle pockets between the blocks, the opened chamber, the valve room and the
+note ducts. Out with the engine part through the hull rent RISS in the south flank, the way the Schlepper came in.
+
+// ---- The way in (west) ----------------------------------------------------------------------------------------------
+room EIN 8 144 44 192 h=12 s=4 | Einstieg hinter dem Heckschott (vom Wrack)
+room G1 48 160 92 176 h=10 s=4 | Heckgang (eingedrückt)
+door A einstieg_heckgang door closed 44 164 48 172
+fill h 68 160 80 168              // the ceiling has come down: 8 m are left on the north side, enough for the Grunts
+room RN 52 180 84 212 h=10 s=4 | Reparaturnische
+door C heckgang_reparatur door closed 56 176 64 180
+fill c 56 204 64 208
+marker spawn_l7 26 168 0 hero
+marker spawn_ike 34 156 0 hero
+marker spawn_bob 34 180 0 hero
+marker entry_hub 12 168 0 route
+// Back to the hub the way the trio came: the wreck's Heckschott.
+zone exit_hub_zone 8 160 16 176 trigger to=wrack at=heck
+marker repair_station 68 196 270 repair safe
+// L-7's way ahead: a duct from the repair niche to the west end of the pipe gallery, for the first look at the Schlepper.
+duct V0a 73 212 76 243 s=4 | Kriechschacht (Reparaturnische - Rohrgalerie)
+duct V0b 73 240 96 243 s=4
+light einstieg EIN emergency
+light heckgang G1 off
+light reparatur RN on
+
+// ---- The turbine hall: the first engine hall, too tight for the Schlepper (aisles 12-24 m) ----------------------------
+// The way through it bends: in by B in the west, along the cross aisle, north past turbine 2 to D (or to the gallery
+// by E), or south past turbine 1 to the tank store. The stern has burnt (the hub's note): turbine 4 still does.
+room MH 96 104 184 232 h=24 s=4 | Turbinenhalle
+door B heckgang_turbinen blast closed 92 160 96 172
+fill h 152 116 168 156            // turbine 1
+fill h 152 176 168 216            // turbine 2
+fill h 112 116 128 156            // turbine 3
+fill h 108 184 136 204            // turbine 4, torn off its bed in the crash and lying across the aisle
+fill c 140 164 148 168            // the hall's console desk in the cross aisle
+fill c 176 124 180 136
+fill c 100 208 104 220
+prop turb_1 crate_large 144 112 0 301
+prop turb_2 crate_large 140 112 0 302
+prop turb_3 crate_small 176 224 0 303
+prop turb_4 crate_large 104 112 90 304
+marker wreck_turbine 142 222 180 wreck   // a maintenance machine still polishing the dead turbine 2
+marker screen_turbinen 144 170 90 screen
+zone brand_turbine 104 180 140 208 fire
+light turbinen MH emergency
+
+// The tank store south of the turbine hall: the second way into the engine hall, by its south-west corner at the rent.
+room TL 96 56 184 100 h=14 s=4 | Tanklager
+door G turbinen_tanklager door closed 144 100 152 104
+door H tanklager_triebwerk door closed 184 76 188 84
+fill h 156 64 172 80              // tank
+fill h 116 64 132 80              // tank, burnt out
+fill c 100 88 112 92
+prop tank_1 barrel 180 60 0 305
+prop tank_2 barrel 178 62 0 306
+prop tank_3 barrel 180 64 0 307
+prop tank_4 container 144 90 0 308
+zone brand_tank 112 60 136 84 fire
+light tanklager TL off
+
+// ---- The engine hall: the arena ----------------------------------------------------------------------------------------
+room TH 188 72 412 232 h=40 s=4 | Triebwerkshalle
+door D turbinen_triebwerk blast closed 184 196 188 208   // 12 m: the trio's main door, too small for the Schlepper; it opens behind a pillar
+// The three engine blocks at the east wall (pump heads and prechambers; the combustion chambers lie beyond the wall).
+// The nozzle pockets between them are 16 m wide: the Schlepper cannot follow. It has eaten block 2 open down to its
+// combustion chamber BK: a bite 12 m wide between what is left of the casing, where only the trio fits.
+fill h 376 72 412 120             // Triebwerk 3 (south), whole
+fill h 376 184 412 232            // Triebwerk 1 (north), whole
+fill h 380 136 412 144            // Triebwerk 2 (middle): the south side of its casing
+fill h 380 156 412 168            // and the north side
+fill h 364 168 372 176            // a piece of the casing, torn out and dropped in the lane
+fill c 372 136 376 140
+fill c 352 128 360 132
+room BK 416 132 456 172 h=14 s=4 | Brennkammer 2 (aufgebissen)
+fill . 412 144 416 156            // the bite through the hall's east wall
+fill h 444 132 456 140            // the chamber's injector heads, bent
+fill h 444 164 456 172
+fill c 428 164 436 168
+// The manifold island in the middle: one solid block and two smaller ones, 8 m alleys between them for the Grunts.
+room IN 244 124 324 180 h=12 s=4 | Verteilerinsel (Gassen)
+fill h 292 124 324 180            // east block: solid, the duct V2 runs through it
+fill h 244 124 284 148            // south-west block
+fill h 244 156 284 180            // north-west block
+duct V2 292 151 324 154 s=4 | Kriechschacht durch den Verteiler (zum Nest)
+// Pillars 8 m off the hall's walls: cover, with a Grunt alley behind each. The lanes keep 28 m and more for the boss.
+fill h 332 216 348 224
+fill h 268 216 284 224
+fill h 204 216 220 224
+fill h 348 80 364 88
+fill h 296 80 312 88
+fill h 196 80 212 88
+fill h 196 100 204 116
+fill h 196 192 204 208
+fill c 304 120 320 124
+fill c 256 180 272 184
+fill c 212 140 216 152
+fill c 212 172 216 180
+fill c 228 224 240 228            // a wreck against the north wall
+fill c 332 96 340 100
+marker spawn_schlepper 352 150 0 boss hostile
+marker spawn_thresher 348 150 0 thresher        // the reach report's widest class, standing in for the boss
+marker boss_weg_1 350 104 180 boss route
+marker boss_weg_2 284 104 180 boss route
+marker boss_weg_3 230 106 90 boss route
+marker boss_weg_4 230 198 90 boss route
+marker boss_weg_5 284 200 0 boss route
+marker boss_weg_6 350 200 0 boss route
+marker pickup_triebwerk 440 152 180 pickup      // the engine part: the thrust core at the back of the opened chamber
+marker console_zuendung 288 152 90 terminal hack   // the ignition desk at the island's crossing (see jet_e1, jet_e3)
+marker console_duese_s 404 128 180 terminal
+marker console_duese_n 404 176 180 terminal
+marker wreck_halle_1 234 221 180 wreck
+marker wreck_halle_2 336 92 180 wreck
+marker safe_insel 288 136 90 safe
+zone arena 188 72 412 232 trigger
+zone nest 324 128 376 176 trigger
+zone jet_e1 328 188 376 228 jet      // the backwash of engine 1 and 3 across the east lane, fired from the ignition desk
+zone jet_e3 328 76 376 116 jet
+zone schleifspur_1 232 72 264 104 trail   // the Schlepper's drag marks from the rent to its nest
+zone schleifspur_2 264 88 364 120 trail
+light triebwerk TH emergency
+light insel IN off
+light brennkammer BK emergency
+
+// The pipe gallery north of both halls: 12 m wide, three 8 m gaps into the hall behind the pillars, grate windows between.
+room NG 96 236 412 248 h=8 s=4 | Rohrgalerie
+door E turbinen_galerie door closed 136 232 144 236
+fill . 336 232 344 236
+fill . 272 232 280 236
+fill . 208 232 216 236
+fill g 288 232 328 236
+fill g 224 232 264 236
+fill c 368 244 380 248
+fill c 168 244 180 248
+marker first_look 308 240 270 screen            // the first sight of the Schlepper, through the grate
+light galerie NG emergency
+
+// The valve room south of the hall and L-7's duct through the casing of engine 3 into the south nozzle pocket.
+room RV 324 36 380 68 h=10 s=4 | Ventilraum
+door F triebwerk_ventilraum door closed 336 68 344 72
+fill h 364 40 372 48
+fill h 348 40 356 48
+duct V1a 380 49 396 52 s=4 | Kriechschacht (Ventilraum - Düsennische)
+duct V1b 393 49 396 120 s=4
+marker valve_1 376 60 0 valve
+marker valve_2 332 44 180 valve
+light ventilraum RV off
+
+// The hull rent in the south flank: 32 m wide, sand. The Schlepper's way in and the way out with the engine part.
+room RISS 212 8 284 68 h=30 s=4 | Hüllenriss (Sand, Schleifspur)
+fill # 272 40 284 68              // the rent narrows towards the hall: torn plating either side
+fill # 212 48 224 68
+fill . 232 68 264 72
+fill c 260 36 268 44
+fill c 220 20 228 28
+marker exit_riss 248 14 270 route
+// Out by the rent to the base (outdoors, a map not made yet); until then the way leads round to the wreck's own rent
+// (wrack: its start).
+zone exit_riss_zone 236 8 260 18 trigger to=wrack
+light riss RISS on

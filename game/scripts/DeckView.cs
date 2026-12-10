@@ -24,8 +24,12 @@ public partial class DeckView : Node3D
     /// <summary>Lamps further than this from the camera fade out (metres), and the fade's length.</summary>
     private const float LampFade = 72, LampFadeLength = 24;
 
-    private static readonly Color LampColour = new(1f, 0.88f, 0.72f), EmergencyColour = new(1f, 0.12f, 0.07f);
-    private const float LampEnergy = 1.7f, EmergencyEnergy = 0.7f;
+    // The lamps' colours and strengths are the deck's (DeckLook): the ship's warm ceiling lamps and red emergency lamps
+    // unless its look file says otherwise.
+    private static Color LampColour => DeckLook.Colour(DeckLook.Current.Lamp);
+    private static Color EmergencyColour => DeckLook.Colour(DeckLook.Current.Emergency);
+    private static float LampEnergy => DeckLook.Current.LampEnergy;
+    private static float EmergencyEnergy => DeckLook.Current.EmergencyEnergy;
 
     public DeckLayout Layout { get; private set; } = null!;
 
@@ -348,7 +352,7 @@ public partial class DeckView : Node3D
                 _groups[lamp.Group] = group = new LightGroup
                 {
                     Fixture = new StandardMaterial3D { AlbedoColor = new Color(0.25f, 0.24f, 0.22f), Emission = LampColour, EmissionEnergyMultiplier = 3 },
-                    Glass = new StandardMaterial3D { AlbedoColor = new Color(0.25f, 0.03f, 0.02f), Emission = EmergencyColour, EmissionEnergyMultiplier = 4 },
+                    Glass = new StandardMaterial3D { AlbedoColor = (EmergencyColour * 0.25f) with { A = 1 }, Emission = EmergencyColour, EmissionEnergyMultiplier = 4 },
                 };
             }
             var at = Props.World(lamp.Position);

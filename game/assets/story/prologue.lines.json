@@ -1554,6 +1554,54 @@
    "speaker": "l7",
    "channel": "thought",
    "en": "Back to the pod, all of us. They will come for it now."
+  },
+  {
+   "id": "A2_L7_BASE",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The pod stays where it fell. So this is where we hold. Its fabricator has the Dozer's blueprint: I start with that."
+  },
+  {
+   "id": "A2_L7_DOZER",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "A Dozer. It builds where I tell it to: walls of wreckage, and lights for the night."
+  },
+  {
+   "id": "A2_IKE_DOZER",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "It doesn't shoot. I like it anyway."
+  },
+  {
+   "id": "A2_L7_FACTORY",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The factory's blueprint works. A new machine from old scrap, and nothing in it but what I put there."
+  },
+  {
+   "id": "A2_BOB_NIGHT",
+   "speaker": "bob",
+   "channel": "radio",
+   "en": "Lights from the crater. They are coming. This is for the stern field."
+  },
+  {
+   "id": "A2_IKE_WAVE",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "More of them! From the east this time!"
+  },
+  {
+   "id": "A2_BOB_HEAVY",
+   "speaker": "bob",
+   "channel": "radio",
+   "en": "From the north. The heavy one is with them."
+  },
+  {
+   "id": "A2_L7_HELD",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The pod has held. Now they know that we are staying."
   }
  ]
 }

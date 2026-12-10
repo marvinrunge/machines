@@ -1,0 +1,9 @@
+// The light of the deck silo (game/scripts/DeckLook.cs has the format; the view's alone, a first draft). Akt 4,
+// Feste: the missile silo, without power until the reactor core is in. Concrete, grey-green, a few military lamps.
+ambient 0.046 0.056 0.042 2.6
+haze 0.52 0.56 0.46 0.012
+fog 26 150
+lamp 0.96 0.96 0.80 1.5
+emergency 1.00 0.12 0.07 0.7
+dark 0.028 0.036 0.024
+glow 0.70 0.80 0.55 0.020

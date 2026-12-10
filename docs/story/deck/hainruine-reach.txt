@@ -1,0 +1,32 @@
+Reachability on hainruine.deck (tools/deck/deck.mjs). Rooms are the ZONES tagged room; 4-connected cells.
+
+## Doors as they start (only DOORS marked open)
+- Locator (A, crawls) from spawn_l7: reaches HV
+    not: SH HOF AR ARa KA V1a V1b V1c KO KOa
+- Grunt (A, wheels) from spawn_ike: reaches HV
+    not: SH HOF AR ARa KA V1a V1b V1c KO KOa
+- Reaper/Commander (B) from spawn_reaper_1: reaches nothing
+    not: HV SH HOF AR ARa KA V1a V1b V1c KO KOa
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: HV SH HOF AR ARa KA V1a V1b V1c KO KOa
+
+## Every door open
+- Locator (A, crawls) from spawn_l7: reaches HV SH HOF AR ARa KA V1a V1b V1c KO KOa
+    not: -
+- Grunt (A, wheels) from spawn_ike: reaches HV SH HOF AR ARa KA KO KOa
+    not: V1a V1b V1c
+- Reaper/Commander (B) from spawn_reaper_1: reaches nothing
+    not: HV SH HOF AR ARa KA V1a V1b V1c KO KOa
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: HV SH HOF AR ARa KA V1a V1b V1c KO KOa
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, doors as they start
+- reaches HV
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, every door open
+- reaches HV SH HOF AR ARa KA KO KOa
+
+## Checks (every door open, unless they say otherwise)
+PASS the Locator reaches every room
+PASS Grunts reach no duct
+PASS Grunts reach every room but the ducts and the rooms tagged nogrunt

@@ -554,7 +554,18 @@ function reachReport(deck, coarseGrid) {
   const all = rooms(deck).map((z) => z.name);
   const ducts = all.filter((n) => /^V/.test(n));
   const get = (cls) => result[`${Classes.find((c) => c.name.startsWith(cls)).name}|true`];
-  const checks = [
+  // The prologue's own rules name its rooms; another chapter's deck (tools/deck/build.mjs) is held to the general ones:
+  // the Locator gets everywhere, the Grunts everywhere but the ducts and the rooms tagged nogrunt.
+  const prologue = deck.name === 'prolog';
+  const noGrunt = rooms(deck).filter((z) => z.tags.includes('nogrunt')).map((z) => z.name);
+  // There a duct is a room drawn of duct cells, whatever its name (a Vorhalle is no duct).
+  const ductCells = (z) => { let n = 0; for (let y = z.y0; y < z.y1; y++) for (let x = z.x0; x < z.x1; x++) if ('v^'.includes(at(deck, x, y))) n++; return n >= (z.x1 - z.x0) * (z.y1 - z.y0) / 2; };
+  if (!prologue) ducts.splice(0, ducts.length, ...rooms(deck).filter(ductCells).map((z) => z.name));
+  const checks = !prologue ? [
+    ['the Locator reaches every room', all.filter((n) => !get('Locator').includes(n))],
+    ['Grunts reach no duct', get('Grunt').filter((n) => ducts.includes(n))],
+    ['Grunts reach every room but the ducts and the rooms tagged nogrunt', all.filter((n) => !ducts.includes(n) && !noGrunt.includes(n) && !get('Grunt').includes(n))],
+  ] : [
     ['the Locator reaches every room', all.filter((n) => !get('Locator').includes(n))],
     ['Grunts reach no duct', get('Grunt').filter((n) => ducts.includes(n))],
     ['Grunts reach every room but the ducts, the Lager and the Schaltraum (R5 behind the grate F, R7: ducts only)', all.filter((n) => !ducts.includes(n) && n !== 'R5' && n !== 'R7' && !get('Grunt').includes(n))],
@@ -566,8 +577,9 @@ function reachReport(deck, coarseGrid) {
   ];
   lines.push('## Checks (every door open, unless they say otherwise)');
   for (const [what, wrong] of checks) lines.push(`${wrong.length === 0 ? 'PASS' : 'FAIL'} ${what}${wrong.length ? `: ${wrong.join(' ')}` : ''}`);
-  lines.push('', 'Note: with every door open the Reapers reach the decks through R8 (12 m doors); in the story the blast doors H and I',
-    'and the barricades keep them in R9, R10, P1, P2 and R12.');
+  if (prologue)
+    lines.push('', 'Note: with every door open the Reapers reach the decks through R8 (12 m doors); in the story the blast doors H and I',
+      'and the barricades keep them in R9, R10, P1, P2 and R12.');
   return { text: lines.join('\n') + '\n', failed: checks.filter(([, wrong]) => wrong.length > 0).length };
 }
 
@@ -671,6 +683,9 @@ const Font = {
   G: '011100101101011', H: '101101111101101', I: '111010010010111', K: '101101110101101', L: '100100100100111', M: '101111111101101',
   N: '110101101101101', O: '010101101101010', P: '110101110100100', R: '110101110101101', S: '011100010001110', T: '111010010010010',
   V: '101101101101010', W: '101101111111101', a: '000011101101011', s: '000011110011110',
+  J: '001001001101010', Q: '010101101011001', U: '101101101101111', X: '101101010101101', Y: '101101010010010', Z: '111001010100111',
+  b: '100100110101110', c: '000011100100011', d: '001001011101011', e: '000111111100011', g: '000011101011110', k: '100101110110101',
+  m: '000111111101101', n: '000110101101101', o: '000010101101010', w: '000101101111111',
   0: '111101101101111', 1: '010110010010111', 2: '110001010100111', 3: '110001010001110', 4: '101101111001001', 5: '111100110001110',
   6: '011100111101111', 7: '111001010010010', 8: '111101111101111', 9: '111101111001110',
 };
@@ -699,6 +714,17 @@ function png(deck, rects) {
       if (glyph) for (let k = 0; k < 15; k++) if (glyph[k] === '1') for (let s = 0; s < 4; s++) put(tx + (k % 3) * 2 + (s & 1), y0 + 3 + Math.floor(k / 3) * 2 + (s >> 1), [20, 20, 120]);
       tx += 8;
     }
+  }
+  // Props as their footprints (the core round), so a deck's crates, containers and cores show where they start.
+  for (const p of deck.props) {
+    const t = Types[p.type];
+    if (!t) continue;
+    const across = Math.abs(Math.sin(p.angle * Math.PI / 180)) > 0.5;
+    const [hw, hd] = t.round ? [t.round, t.round] : across ? [t.d / 2, t.w / 2] : [t.w / 2, t.d / 2];
+    const colour = t.round ? [200, 60, 200] : [176, 124, 64];
+    for (let y = Math.round((deck.height - p.y - hd) * scale); y < Math.round((deck.height - p.y + hd) * scale); y++)
+      for (let x = Math.round((p.x - hw) * scale); x < Math.round((p.x + hw) * scale); x++)
+        if (!t.round || Math.hypot(x / scale - p.x, deck.height - y / scale - p.y) <= t.round) put(x, y, colour);
   }
   // Markers as small squares, coloured by their first known tag.
   for (const m of deck.markers) {

@@ -1,0 +1,259 @@
+// Akt 3 "Funkstille", Abschnitt 4 "Außenhaut" (docs/STORY.md, Akt 3 im Detail): outside on the hull of the builders'
+// relay satellite, in vacuum, walked like a deck (magnetic feet). Spy Locators crawl over it as maintenance drones with
+// searchlights; three dishes must be turned onto the receiver without a drone reporting it. The Grunts hold the airlock.
+// The same hull is crossed again in Abschnitt 7 "Abgang" (quiet, or under fire from the second airlock).
+//   node tools/deck/build.mjs tools/deck/plans/huelle.plan && node tools/deck/deck.mjs data/planets/huelle/huelle.deck
+deck huelle 480 360
+title Akt 3 "Außenhaut", the hull of the builders' relay satellite (docs/STORY.md, Akt 3 im Detail, Abschnitt 4; crossed again in 7)
+note Open hull is floor, the hull's edge the wall of the map (#). Masts, dish mounts and radiator fins are high stacks (h).
+note Cable trenches are grate cells (g): nobody walks over them, but sight, searchlights and the laser link pass. In the two
+note long trenches runs a conduit (v) that L-7 crawls, hidden from the drones; the bridges (=) cut it, there it must surface.
+note The trio's ship is docked in the west (DK). The Grunts get the docking arm, the airlock's apron FW and, by size, the
+note three fields too (the script keeps them at the airlock: too heavy and slow). The three dishes D1-D3 stand on platforms
+note of their own, each behind a boom 4 m wide or a conduit: L-7 alone (nogrunt). The second airlock in the east is the
+note interceptor's (Abschnitt 7): Reapers fit the apron, the axis and the fields, not the docking arm (8 m) or the booms.
+
+// ---- The trenches, drawn first: the two long ones beside the axis and the four short ones beside the aprons. ---------
+fill g 148 200 412 208
+fill g 148 152 412 160
+fill g 148 208 156 232
+fill g 148 132 156 152
+fill g 404 208 412 228
+fill g 404 128 412 152
+
+// ---- West: the ship, the docking arm, the airlock --------------------------------------------------------------
+room DK 12 156 48 204 h=40 s=4 | Andockring West (das eigene Schiff)
+room AR 48 176 88 184 h=40 s=4 | Andockarm (8 m: Grunts ja, Reaper nein)
+room FW 88 132 148 232 h=40 s=4 | Schleusenvorfeld (die Grunts halten es)
+room SK 100 236 136 260 h=12 s=4 | Schleusenkammer West (ins Relais)
+door A schleuse_west blast locked 112 232 124 236
+marker spawn_l7 30 180 0 hero
+marker spawn_ike 24 168 0 hero
+marker spawn_bob 24 192 0 hero
+marker luke_schiff 16 180 0 route       // the ship's hatch (schiff: SL)
+marker schleuse_innen 118 248 90 route  // the way into the relay (relais: SW)
+marker schleuse_schalter 106 226 90 terminal hack
+marker post_ike 104 214 0 safe          // the Grunts' posts at the airlock
+marker post_bob 132 214 0 safe
+marker barricade_vf_1 100 200 0 barricade
+marker barricade_vf_2 136 200 0 barricade
+fill c 96 204 108 208                   // the apron's cable drums: the Grunts' cover towards the axis
+fill c 128 204 140 208
+fill h 92 136 104 144                   // tool lockers
+fill h 132 136 144 144
+fill c 112 164 124 168
+zone schleuse 96 208 140 232 trigger
+light andockring DK on
+light andockarm AR emergency
+light vorfeld FW emergency
+light schleuse_west SK off
+
+// ---- The axis with the receiver mast --------------------------------------------------------------------------
+room MF 148 160 412 200 h=40 s=4 | Mittelachse (Empfängermast)
+fill h 272 172 288 188                  // the receiver's mast: 12 m lanes either side
+fill h 208 160 212 164                  // pylons in pairs along the trenches' edges
+fill h 208 196 212 200
+fill h 256 160 260 164
+fill h 256 196 260 200
+fill h 300 160 304 164
+fill h 300 196 304 200
+fill h 348 160 352 164
+fill h 348 196 352 200
+fill c 180 176 188 184                  // junction boxes on the axis
+fill c 372 176 380 184
+marker empfaenger 280 168 90 screen     // where the three dishes must point
+marker versteck_mast 268 180 180 hide
+light achse MF off
+
+// The conduits in the long trenches (L-7 only) and the bridges over them: the north bridges lie towards the middle, the
+// south ones towards the ends, so no straight way leads across both. 12 m: Grunts and Reapers.
+duct VN1 148 202 228 205 s=4 | Kabelgraben Nord (drei Stücke zwischen den Brücken)
+duct VN2 240 202 316 205 s=4
+duct VN3 328 202 412 205 s=4
+duct VS1 148 154 172 157 s=4 | Kabelgraben Süd (drei Stücke zwischen den Brücken)
+duct VS2 184 154 388 157 s=4
+duct VS3 400 154 412 157 s=4
+fill = 228 200 240 208
+fill = 316 200 328 208
+fill = 172 152 184 160
+fill = 388 152 400 160
+fill v 280 205 283 208                  // the conduits' mouths into the fields and the axis
+fill v 180 205 183 208
+fill v 372 200 375 202
+fill v 264 157 267 160
+fill v 292 152 295 154
+fill v 228 152 231 154
+zone graben_nord 148 200 412 208 shadow
+zone graben_sued 148 152 412 160 shadow
+
+// ---- North: the antenna forest, in the antennas' shadow -----------------------------------------------------------
+// Masts 8 m square in three staggered rows round the big array's foot, tied by guy lattices (g): no way through a
+// lattice, but a searchlight passes. The two long lattices make an outer lane, which drone a circles; drone g walks the
+// inside, where L-7 must go from mast to mast.
+room NF 156 208 404 300 h=40 s=4 | Antennenwald (im Schatten)
+fill h 176 224 184 232
+fill h 224 224 232 232
+fill h 272 224 280 232
+fill h 320 224 328 232
+fill h 368 224 376 232
+fill h 200 252 208 260
+fill h 256 248 296 264                  // the big array's foot
+fill h 344 252 352 260
+fill h 176 280 184 288
+fill h 224 280 232 288
+fill h 272 280 280 288
+fill h 320 280 328 288
+fill h 368 280 376 288
+fill g 176 232 180 280                  // the outer lane's lattices, west and east
+fill g 372 232 376 280
+fill g 232 228 272 232
+fill g 328 224 368 228
+fill g 208 256 256 260
+fill g 296 252 344 256
+fill g 184 284 224 288
+fill g 280 280 320 284
+fill c 208 248 212 252                  // boxes at the masts' feet
+fill c 296 260 300 264
+fill c 364 232 368 236
+fill c 184 224 188 228
+marker versteck_n1 214 250 0 hide
+marker versteck_n2 302 262 0 hide
+marker versteck_n3 362 238 270 hide
+marker versteck_n4 190 222 0 hide
+marker drohne_a_1 166 216 0 patrol drone=a
+marker drohne_a_2 290 214 0 patrol drone=a
+marker drohne_a_3 394 216 90 patrol drone=a
+marker drohne_a_4 394 292 180 patrol drone=a
+marker drohne_a_5 290 294 180 patrol drone=a
+marker drohne_a_6 166 292 270 patrol drone=a
+marker drohne_g_1 212 240 0 patrol drone=g
+marker drohne_g_2 336 240 90 patrol drone=g
+marker drohne_g_3 336 270 180 patrol drone=g
+marker drohne_g_4 212 272 270 patrol drone=g
+light antennenwald NF off
+
+// ---- South: the radiator field, in the sun -----------------------------------------------------------------------
+// Fins in lanes of 28 m, by turns shut at the south and at the north edge: a serpentine, which drone c walks and anything
+// big must follow. Every fin has a slit of 4 m (L-7 only): a hide, and the short way across the lanes.
+room SF 156 60 404 152 h=40 s=4 | Radiatorfeld (in der Sonne)
+fill h 180 60 184 136
+fill h 212 76 216 152
+fill h 244 60 248 136
+fill h 276 76 280 152
+fill h 308 60 312 136
+fill h 340 76 344 152
+fill h 372 60 376 136
+fill . 180 92 184 96
+fill . 212 120 216 124
+fill . 244 100 248 104
+fill . 276 84 280 88
+fill . 308 116 312 120
+fill . 340 96 344 100
+fill . 372 124 376 128
+fill c 196 100 200 104                  // coolant boxes in the lanes
+fill c 228 88 232 92
+fill c 260 120 264 124
+fill c 292 96 296 100
+fill c 324 80 328 84
+fill c 356 112 360 116
+marker versteck_s1 214 122 0 hide
+marker versteck_s2 278 86 0 hide
+marker versteck_s3 342 98 0 hide
+marker versteck_s4 182 94 0 hide
+marker drohne_c_1 168 68 90 patrol drone=c
+marker drohne_c_2 168 144 0 patrol drone=c
+marker drohne_c_3 198 144 270 patrol drone=c
+marker drohne_c_4 198 68 0 patrol drone=c
+marker drohne_c_5 230 68 90 patrol drone=c
+marker drohne_c_6 230 144 0 patrol drone=c
+marker drohne_c_7 262 144 270 patrol drone=c
+marker drohne_c_8 262 68 0 patrol drone=c
+marker drohne_c_9 294 68 90 patrol drone=c
+marker drohne_c_10 294 144 0 patrol drone=c
+marker drohne_c_11 326 144 270 patrol drone=c
+marker drohne_c_12 326 68 0 patrol drone=c
+marker drohne_c_13 358 68 90 patrol drone=c
+marker drohne_c_14 358 144 0 patrol drone=c
+marker drohne_c_15 390 144 270 patrol drone=c
+marker drohne_c_16 390 68 270 patrol drone=c
+light radiatorfeld SF on
+
+// The axis' own drone: up and down the axis, round the mast.
+marker drohne_b_1 164 180 0 patrol drone=b
+marker drohne_b_2 264 166 0 patrol drone=b
+marker drohne_b_3 400 180 180 patrol drone=b
+marker drohne_b_4 296 194 180 patrol drone=b
+
+// ---- The three dishes: L-7 alone ---------------------------------------------------------------------------------
+// Dish 1, north-west, the nearest: one boom, one drone round the mount.
+room S1 188 300 192 316 h=40 s=4 nogrunt | Ausleger Nord (4 m: nur L-7)
+fill = 188 300 192 316
+room D1 156 316 228 352 h=40 s=4 nogrunt | Schüssel 1 (Nordwest)
+fill h 184 328 200 344                  // the dish's mount
+fill c 204 340 208 344
+marker schuessel_1 204 336 180 terminal switch
+marker versteck_d1 182 348 0 hide
+marker drohne_d_1 168 322 0 patrol drone=d
+marker drohne_d_2 216 322 90 patrol drone=d
+marker drohne_d_3 216 348 180 patrol drone=d
+marker drohne_d_4 168 348 270 patrol drone=d
+zone schwenk_1 176 320 208 352 sweep
+light schuessel_1 D1 emergency
+light ausleger_nord S1 off
+
+// Dish 2, north-east, above the second airlock's apron: the boom from the forest lies in a drone's light, the conduit
+// from the east apron does not.
+room S2 404 288 416 292 h=40 s=4 nogrunt | Ausleger Ost (4 m: nur L-7)
+fill = 404 288 416 292
+room D2 416 276 468 348 h=40 s=4 nogrunt | Schüssel 2 (Nordost)
+fill h 432 304 448 320
+fill c 452 304 456 312
+duct V2 440 228 443 276 s=4 | Kabelrohr zur Schüssel 2
+marker schuessel_2 440 324 270 terminal switch
+marker versteck_d2 460 300 180 hide
+marker drohne_e_1 424 284 0 patrol drone=e
+marker drohne_e_2 460 284 90 patrol drone=e
+marker drohne_e_3 460 340 180 patrol drone=e
+marker drohne_e_4 424 340 270 patrol drone=e
+zone schwenk_2 424 296 456 328 sweep
+light schuessel_2 D2 emergency
+light ausleger_ost S2 off
+
+// Dish 3, south, beyond the radiator field: a boom in the sun and a conduit beside it.
+room S3 316 44 320 60 h=40 s=4 nogrunt | Ausleger Süd (4 m: nur L-7)
+fill = 316 44 320 60
+room D3 284 8 356 44 h=40 s=4 nogrunt | Schüssel 3 (Süd)
+fill h 312 16 328 32
+fill c 300 28 304 32
+duct V3 340 44 343 60 s=4 | Kabelrohr zur Schüssel 3
+marker schuessel_3 306 24 0 terminal switch
+marker versteck_d3 334 12 180 hide
+marker drohne_f_1 292 38 0 patrol drone=f
+marker drohne_f_2 348 38 270 patrol drone=f
+marker drohne_f_3 348 12 180 patrol drone=f
+marker drohne_f_4 292 12 90 patrol drone=f
+zone schwenk_3 304 8 336 40 sweep
+light schuessel_3 D3 emergency
+light ausleger_sued S3 off
+
+// ---- East: the second airlock, where the interceptor docks (Abschnitt 7, the loud way) ---------------------------
+room FO 412 128 468 228 h=40 s=7 | Ostfeld (vor der zweiten Schleuse)
+room SO 424 100 460 124 h=12 s=7 | Schleusenkammer Ost (Abfangschiff)
+door B schleuse_ost blast locked 432 124 448 128
+fill h 416 132 428 140
+fill h 452 132 464 140
+fill c 420 180 428 188
+fill c 452 200 460 208
+marker spawn_reaper_1 438 112 90 reaper hostile
+marker spawn_reaper_2 446 112 90 reaper hostile
+marker spawn_hornet_1 430 108 90 hostile
+marker spawn_hornet_2 454 108 90 hostile
+marker versteck_o1 422 192 0 hide
+zone abfangschiff 412 20 472 96 scenery   // where the interceptor hangs on the hull
+light ostfeld FO off
+light schleuse_ost SO off
+
+// Drifting debris (scenery marks for the script).
+marker truemmer_1 250 180 0 debris
+marker truemmer_2 380 270 0 debris
+marker truemmer_3 190 110 0 debris

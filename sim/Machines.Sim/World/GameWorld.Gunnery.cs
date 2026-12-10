@@ -46,7 +46,8 @@ public sealed partial class GameWorld
     {
         if (shooter is not Machine machine)
             return 0;
-        var penalty = PerceivedDarkness(machine) * 40;
+        // The dark spoils no aim at what stands in a searchlight's pool (the story's base, Act2.Base.cs).
+        var penalty = target is not null && Story is { } story && story.Base.Lit(target.Position) ? 0 : PerceivedDarkness(machine) * 40;
         if (target is Machine { Stats.Locomotion: Locomotion.Glider })
             penalty += 35;
         if (machine.Spec.Type != "ADMINISTRATOR" && CommanderFor(machine) is { } commander

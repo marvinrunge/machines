@@ -44,7 +44,7 @@ public partial class ActorView
                         var foot = rig.PartPosition(plant.Node);
                         var at = World(new System.Numerics.Vector2(foot.X, foot.Z));
                         var sound = StepSound?.Invoke(at) is { } ground && StoryAudio.Sfx.Resolve(ground, _ => 0) is not null ? ground : "l7_step";
-                        StoryAudio.Play(sound, at, 0, (float)GD.RandRange(0.9, 1.1), StepDb);
+                        StoryAudio.Play(sound, at, 0, (float)GD.RandRange(0.9, 1.1), StepDb, vary: false);
                     }
         }
         _lastStep = phase;

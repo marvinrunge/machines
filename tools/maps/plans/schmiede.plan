@@ -1,0 +1,164 @@
+# Akt 4, Schmiede (STORY.md "Die Suche im Detail"): die verlassene Fabrik mit dem schlafenden Goliath gehört Sammlern der
+# Flotte. Das ist die RTS-Mission des Akts: die Förderkolonie ausheben, dann steht das Fabriktor offen (innen: Deck fabrik).
+#
+# Gelände: m_dales (Täler, vier Halbinseln). Das eigene Schiff landet im Nordwesten. Die Kolonie hält den Südosten
+# (Hauptbasis mit Pod und Schmelzen, dahinter das Fabriktor) und zwei Förder-Außenposten im Südwesten und Nordosten.
+# Gewonnen: Die Kolonie hat keine Schmelze und keinen Pod mehr, und L-7 steht am Fabriktor. Verloren: L-7 fällt.
+#
+# Erfunden für diese Karte: die Aufstellung der Kolonie, ihre Trupps und Zeiten, die Stärke der eigenen Gruppe.
+# Besetzung (Vorschlag, nur Maschinen des Spiels): L-7 als Overseer 2, Ike und Bob als Grunts, vier Rekruten-Grunts,
+# zwei Dozer, ein Geo Locator, ein Resource Carrier. Die Sammler der Flotte: Resource Carrier, bewacht von Grunts,
+# Assassins und Knights. Der Harvester aus STORY.md ist keine Maschine des Gefechts und fehlt deshalb.
+planet m_dales
+title Schmiede
+players RED PC BLUE AI
+scenery m_dales
+research default.rsi
+
+# Eigenes Erz am Landeplatz
+site 1 6000 398 309
+site 1 6000 428 501
+site 1 4000 399 637
+# freies Erz in der Mitte
+site 1 4000 614 772
+site 1 4000 888 764
+site 1 3000 808 450
+# Außenposten Südwest
+site 1 12000 174 1301
+site 1 12000 466 1220
+# Außenposten Nordost
+site 1 12000 1337 643
+site 1 12000 1131 622
+# Hauptbasis der Kolonie
+site 1 20000 1040 1378
+site 1 20000 1088 1302
+site 1 20000 1247 1160
+
+place landeplatz 215 290 70
+place aussenposten_sw 330 1200 90
+place aussenposten_no 1125 555 90
+place kolonie 1150 1360 120
+place fabrik 1320 1405 40 ADMINISTRATOR
+
+condition LOW_UNIT_COUNT keine_schmelze RACE BLUE 1 SMELTER
+condition LOW_UNIT_COUNT kein_pod RACE BLUE 1 POD
+condition ALL kolonie_aus keine_schmelze kein_pod
+condition LOW_UNIT_COUNT l7_gefallen RACE RED 1 ADMINISTRATOR
+action ENABLE_ACTION ON kolonie_aus fabrik
+action WON ON fabrik RACE RED DISABLED
+action LOST ON l7_gefallen RACE RED
+
+race RED
+  camera 215 290
+  bmu 1500
+  beacon LEVEL_1_BEACON
+  build POD 1 202 257 0 T_ION_ORBITAL_CANNON
+  unit ADMINISTRATOR 2 2 250 300 OVERSEER LR_PULSE_RIFLE_X2
+  unit AGGRESSOR 1 1 262 312 GRUNT R_BOLTER
+  unit AGGRESSOR 1 1 240 314 GRUNT R_ELECTRIC_CHARGE
+  units 2 290 280 AGGRESSOR 2 2 GRUNT L_BOLTER
+  units 2 290 320 AGGRESSOR 2 2 GRUNT L_ELECTRIC_CHARGE
+  units 2 250 350 CONSTRUCTOR 1 1 DOZER
+  unit GEO_LOCATOR 1 1 300 350
+  unit RESOURCE_CARRIER 1 1 320 300
+
+race BLUE
+  camera 1300 1340
+  bmu 3000
+  assembly AGGRESSOR 1150 1250
+  assembly AGGRESSOR 900 1000
+  assembly AGGRESSOR 600 700
+  assembly ADMINISTRATOR 1150 1250
+  # Hauptbasis im Südosten
+  build POD 1 1389 1319 0 T_ION_ORBITAL_CANNON
+  build SMELTER 3 1105 1427 0
+  build SMELTER 1 1177 1376 0
+  build MINE 3 1040 1378 0
+  build MINE 3 1088 1302 0
+  build MINE 3 1247 1160 0
+  build FACTORY 1 1183 1432 0 CIVILIAN
+  build FACTORY 3 1249 1387 0 MILITARY
+  build GARRISON 1 1060 1333 0
+  build BEACON 1 1439 1222 0
+  build MISSILE_EMPLACEMENT 2 973 1364 0 TURRET LR_AUTO_CANNON_X2
+  build MISSILE_EMPLACEMENT 2 1043 1212 0 TURRET LR_AUTO_CANNON_X2
+  build MISSILE_EMPLACEMENT 3 1228 1161 0 TURRET LR_PULSE_RIFLE_X2
+  build MISSILE_EMPLACEMENT 3 1397 1272 0 SENTRY LR_MULTI_LAUNCHER5_X2
+  # Außenposten Südwest
+  build SMELTER 1 353 1159 0
+  build MINE 1 174 1301 0
+  build MINE 1 466 1220 0
+  build MISSILE_EMPLACEMENT 2 408 1106 0 TURRET LR_AUTO_CANNON_X2
+  build MISSILE_EMPLACEMENT 1 243 1208 0 TURRET T_FLAME_THROWER1
+  # Außenposten Nordost
+  build SMELTER 1 1112 488 0
+  build MINE 1 1337 643 0
+  build MINE 1 1131 622 0
+  build MISSILE_EMPLACEMENT 2 1046 485 0 TURRET LR_AUTO_CANNON_X2
+  build MISSILE_EMPLACEMENT 1 1335 527 0 TURRET T_FLAME_THROWER1
+  # Die Sammler
+  squad 0
+  units 4 1120 1340 RESOURCE_CARRIER 2 2
+  units 2 330 1210 RESOURCE_CARRIER 1 1
+  units 2 1180 560 RESOURCE_CARRIER 1 1
+  # Wachen der Außenposten
+  squad 1
+  units 3 300 1230 AGGRESSOR 2 2 GRUNT L_BOLTER
+  squad 2
+  units 3 1230 570 AGGRESSOR 2 2 GRUNT L_BOLTER
+  # Streife zwischen Hauptbasis und Mitte
+  squad 3
+  units 2 1150 1230 AGGRESSOR 2 2 ASSASSIN L_AUTO_CANNON
+  unit AGGRESSOR 3 3 1170 1240 GRUNT LR_HEAVY_BOLTER1_X2
+  # Wache der Hauptbasis
+  squad 4
+  units 2 1330 1340 AGGRESSOR 3 3 KNIGHT LR_HEAVY_BOLTER2_X2
+  units 2 1260 1340 AGGRESSOR 3 3 ASSASSIN LR_AUTO_CANNON_X2
+  squad -
+  script
+    PRODUCTION LIST
+    END PRODUCTION LIST
+    // 0: die Sammler
+    SQUAD
+    NUMBER 4 0 RESOURCE_CARRIER 2
+    NUMBER 4 0 RESOURCE_CARRIER 1
+    END SQUAD
+    // 1: Wache Südwest
+    SQUAD
+    AI PATROL DELAY 0 243 1240 330 1210 440 1190 257 1391
+    NUMBER 3 0 AGGRESSOR 2 GRUNT L_BOLTER
+    END SQUAD
+    // 2: Wache Nordost
+    SQUAD
+    AI PATROL DELAY 0 1230 570 1337 610 1420 587 1150 560
+    NUMBER 3 0 AGGRESSOR 2 GRUNT L_BOLTER
+    END SQUAD
+    // 3: Streife Hauptbasis - Mitte
+    SQUAD
+    AI PATROL DELAY 1 1150 1230 1250 1120 900 1000 1150 1230
+    NUMBER 2 0 AGGRESSOR 2 ASSASSIN L_AUTO_CANNON
+    NUMBER 1 0 AGGRESSOR 3 GRUNT LR_HEAVY_BOLTER1_X2
+    END SQUAD
+    // 4: Wache der Hauptbasis
+    SQUAD
+    AI PATROL DELAY 0 1330 1340 1220 1340 1120 1260 1300 1250
+    NUMBER 2 0 AGGRESSOR 3 KNIGHT LR_HEAVY_BOLTER2_X2
+    NUMBER 2 0 AGGRESSOR 3 ASSASSIN LR_AUTO_CANNON_X2
+    END SQUAD
+    // 5 bis 7: Die Kolonie wehrt sich, sobald sie Zeit hatte, Trupps zu bauen
+    SQUAD
+    AI ATTACK DELAY 8 MINIMUM 3 ASSEMBLY 1 DO 1
+    NUMBER 3 0 AGGRESSOR 2 GRUNT L_BOLTER
+    NUMBER 1 0 AGGRESSOR 2 GRUNT L_FLAME_THROWER2
+    END SQUAD
+    SQUAD
+    AI ATTACK DELAY 14 MINIMUM 3 ASSEMBLY 2 DO 1
+    NUMBER 2 0 AGGRESSOR 2 ASSASSIN L_AUTO_CANNON
+    NUMBER 2 0 AGGRESSOR 3 GRUNT LR_HEAVY_BOLTER1_X2
+    END SQUAD
+    SQUAD
+    AI ATTACK DELAY 22 MINIMUM 4 ASSEMBLY 2
+    NUMBER 2 0 AGGRESSOR 3 KNIGHT LR_HEAVY_BOLTER2_X2
+    NUMBER 3 0 AGGRESSOR 3 ASSASSIN LR_AUTO_CANNON_X2
+    END SQUAD
+  endscript

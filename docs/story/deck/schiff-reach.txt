@@ -1,0 +1,32 @@
+Reachability on schiff.deck (tools/deck/deck.mjs). Rooms are the ZONES tagged room; 4-connected cells.
+
+## Doors as they start (only DOORS marked open)
+- Locator (A, crawls) from spawn_l7: reaches POD G1 TW G2 BR HA WK LG NK V1 V1a V4 V2 V2a V3 V3a
+    not: SL
+- Grunt (A, wheels) from spawn_ike: reaches POD G1 TW G2 BR HA WK LG
+    not: SL NK V1 V1a V4 V2 V2a V3 V3a
+- Reaper/Commander (B) from spawn_reaper_1: reaches nothing
+    not: POD G1 TW G2 BR HA WK LG SL NK V1 V1a V4 V2 V2a V3 V3a
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: POD G1 TW G2 BR HA WK LG SL NK V1 V1a V4 V2 V2a V3 V3a
+
+## Every door open
+- Locator (A, crawls) from spawn_l7: reaches POD G1 TW G2 BR HA WK LG SL NK V1 V1a V4 V2 V2a V3 V3a
+    not: -
+- Grunt (A, wheels) from spawn_ike: reaches POD G1 TW G2 BR HA WK LG SL
+    not: NK V1 V1a V4 V2 V2a V3 V3a
+- Reaper/Commander (B) from spawn_reaper_1: reaches nothing
+    not: POD G1 TW G2 BR HA WK LG SL NK V1 V1a V4 V2 V2a V3 V3a
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: POD G1 TW G2 BR HA WK LG SL NK V1 V1a V4 V2 V2a V3 V3a
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, doors as they start
+- reaches POD G1 TW G2 BR HA WK LG
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, every door open
+- reaches POD G1 TW G2 BR HA WK LG SL
+
+## Checks (every door open, unless they say otherwise)
+PASS the Locator reaches every room
+PASS Grunts reach no duct
+PASS Grunts reach every room but the ducts and the rooms tagged nogrunt

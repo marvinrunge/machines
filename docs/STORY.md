@@ -12,6 +12,11 @@
   wenn genug Baupläne gesammelt sind. Eine Ausnahme ist der **Tankstopp** in Akt 3 (entschieden 2026-12-01): eine kleine
   Aufbau-Mission auf festen Plätzen, als Vorgeschmack.
 - **Held:** ein Locator, der das falsche Update nicht bekommen hat. Underdog auf geheimer Mission.
+- **Das Chassis des Helden ist dynamisch** (Nutzer, 2026-12-03): Der Spieler wählt zwischen verschiedenen Chassis. Keine
+  Karte setzt ein bestimmtes voraus. Folgen: Die Außenkarten stellen den Helden nicht als feste Maschine auf, sondern
+  bekommen ihn beim Start so, wie der Spieler ihn gebaut hat. Und ob er durch einen 3-m-Kriechschacht passt, lässt sich
+  nicht sicher sagen: Ab dem Punkt, an dem das Chassis wählbar ist, braucht jeder Schacht einen zweiten Weg für große
+  Körper.
 - **Die Kryokapseln sind nicht auf dem Mutterschiff.** Sie sind versteckt, und nur der Locator trägt, wo: in einem schreibgeschützten Kern, den er selbst nicht lesen kann (das Schloss). Den Schlüssel dazu hat nur der Hauptrechner des Mutterschiffs. „Keiner trägt alles“ gilt von Anfang an (vereinheitlicht 2026-12-05, siehe „Was der Locator weiß“). Sie zu finden
   und zu bergen ist das Ziel der ersten Spielhälfte.
 - **Ablauf:** erst stranden und überleben, Schrott sammeln, aufbauen → wieder ein Raumschiff → Midgame: die Kapseln auf
@@ -745,13 +750,43 @@ Bob, Ike und zwei Rekruten, gewinnt der Trupp den Kampf.
 (`blueprint:factory1`; die Story-Seite zeigt ihn bei den Bauplänen, den Trupp in einer eigenen Zeile). Ist der Bauplan
 genommen und hängt keine Maschine mehr in ihrer Klammer (befreit oder verloren), heißt das Ziel „Mit dem Trupp zurück zum
 Pod“. Steht der Locator vor der Tür des Pods und jeder Rekrut höchstens 40 m bei ihm, ist **Checkpoint 2** erreicht, der
-Anfang von Abschnitt 2 („Brückenkopf“). Den gibt es noch nicht: Sechs Sekunden später hält der Akt vorerst an, auf Schwarz
-steht seine Karte „Akt 2 – Fortsetzung folgt“, „Als Nächstes: der Brückenkopf am Pod.“ Der Fortschritt notiert Akt 2
-**nicht** als beendet, sondern als erreicht bis Checkpoint 2 (`StoryProgress.ToBeContinued`): „Weiter“ setzt dort wieder
-ein, und sobald Abschnitt 2 gebaut ist, beginnt er an genau dieser Stelle. Bis dahin endet auch ein Start an Checkpoint 2
-nach diesen sechs Sekunden mit derselben Karte.
-Noch offen: Stimmen (alles nur Text), eigene Musik, ein Modell für das Hüllenstück aus Blender, die Rekruten als echte
-Gesichter mit Namen, das Hüllenstück schon in Akt 1 (dort liegt es noch nicht), und Abschnitt 2 bis 8.
+Anfang von Abschnitt 2 („Brückenkopf“).
+**Der Brückenkopf (Abschnitt 2, erste Fassung, `sim/Machines.Sim/Story/Act2.Base.cs`, gebaut 2026-12-03, noch nicht von
+Hand gespielt):** Der Pod wird zum Stützpunkt, ohne echtes RTS. L-7 denkt: „Der Pod bleibt, wo er gefallen ist. Also
+halten wir hier. Seine Fertigung hat den Bauplan des Dozers: Damit fange ich an.“
+**Die Fertigung** steht im Pod auf der Ostseite, gegenüber der Konsole des Hangars (`Act2.Fabricator`). Benutzen halten
+(2 s) baut zuerst den **Dozer** nach dem Bauplan aus Akt 1; er kostet nichts (der Pod hat die Teile für einen) und rollt
+nach 8 s vor die Tür. Ein zerstörter Dozer lässt sich dort neu bauen. Mit dem **Bauplan der Fabrik** aus Abschnitt 1 baut
+die Fertigung danach **Grunts aus Schrott**: 40 BMU, 10 s, einer nach dem anderen, höchstens drei eigene zugleich. Sie
+sind Rekruten wie die aus den Klammern (`recruit:grunt1@fab_1`), folgen dem Trupp und bleiben über Checkpoints erhalten.
+**Sechs feste Bauplätze** liegen im Bogen nördlich und östlich der Tür des Pods, woher das Lager kommt (`Act2.Sites`):
+vier Barrikaden aus je drei Kisten des Absturzes und zwei Scheinwerfer hinter den beiden Lücken zum Krater hin. Jeder
+Platz zeigt einen Lichtrahmen am Boden (cyan: bestellbar, bernstein: bestellt). Am Pfosten dahinter bestellt L-7 ihn
+(Benutzen halten, 1 s); der Dozer fährt hin und baut 10 s lang, in der Reihenfolge der Bestellungen. Was steht, behält
+die Geschichte (`base:wall_n`, `base:light_e`, `base:dozer`): Es steht an jedem Checkpoint wieder und soll in den
+späteren Abschnitten weiterwachsen. Die Barrikaden versperren Weg und Schuss, lassen aber rund 14 m breite Lücken. Wer im
+Lichtkegel eines Scheinwerfers steht, wird bei Nacht so sicher getroffen wie bei Tag (sonst verdirbt die Dunkelheit das
+Zielen aller Maschinen).
+**Die Nachtwache:** Sobald ein Dozer gebaut ist, kann L-7 an der Tür des Pods Wache halten (Benutzen halten, 2 s): Der
+Tag läuft in 20 s ab bis Mitternacht, **Checkpoint 3**. Danach wird nichts mehr gebaut. Der Spieler bestimmt also selbst,
+wann die Nacht kommt; unbebaute Plätze bleiben leer.
+**Der Überfall, „die Rache für das Heckfeld“:** drei Wellen aus dem Lager, jede rund 240 m vor dem Pod abgesetzt: zwei
+Grunt 1 von Nordosten, ein Grunt 2 mit einem Grunt 1 von Osten, zuletzt von Norden der schwere Grunt 3 des Lagers mit
+einem Grunt 2. Je drei Rekruten, die der Trupp bei Einbruch der Nacht hatte, kommt in jeder Welle ein Grunt 1 dazu. Die
+nächste Welle kommt 8 s, nachdem die letzte gefallen ist, spätestens nach 70 s. Die Angreifer fahren zur Tür des Pods und
+kämpfen mit allem, was sie unterwegs sehen; an der Tür gehen sie auf den Nächsten los, nicht gezielt auf L-7. Es ist ein
+offener Kampf ohne Schleichen. Bob meldet die erste Welle, Ike die zweite, Bob den Schweren.
+Ist die dritte Welle gefallen, hat der Pod gehalten (L-7 stellt es fest, Zeile `A2_L7_HELD`).
+Die Nacht läuft in 15 s weiter bis zum Morgen: **Checkpoint 4**. Sechs Sekunden später hält der Akt vorerst an, auf
+Schwarz steht seine Karte „Akt 2 – Fortsetzung folgt“, „Als Nächstes: der Riss ins Wrack.“ Der Fortschritt notiert Akt 2
+**nicht** als beendet, sondern als erreicht bis Checkpoint 4 (`StoryProgress.ToBeContinued`): „Weiter“ setzt dort wieder
+ein, und sobald Abschnitt 3 gebaut ist, beginnt er an genau dieser Stelle.
+Noch offen im Brückenkopf: die Abstimmung der Härte nach einem Durchgang von Hand (ohne Spieler am Steuer verliert der
+Trupp die Nacht meist), die Prototypen, die mitarbeiten, die alten Grunts als feste Wache am Pod, ein Modell für den
+Scheinwerfer und die Fertigung (jetzt ein Mast aus Grundkörpern und eine Konsole der Decks), eigene Musik für die Nacht,
+und Überfälle, die sich aus dem Zustand des Lagers ergeben.
+Noch offen im Akt: Stimmen (alles nur Text), eigene Musik, ein Modell für das Hüllenstück aus Blender, die Rekruten als
+echte Gesichter mit Namen, das Hüllenstück schon in Akt 1 (dort liegt es noch nicht), und Abschnitt 3 bis 8.
 
 **Der Faden durch Akt 2:**
 

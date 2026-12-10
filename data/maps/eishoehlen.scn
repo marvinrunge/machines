@@ -1,0 +1,29 @@
+// The story's eishoehlen: written by tools/deck/deck.mjs from data/planets/eishoehlen/eishoehlen.deck; edit the deck, not this.
+// RED is the trio (the story's heroes), BLUE the ship. No machines: the story's director sets everything down.
+// Doors closed at the start and the props that move or break are artefacts (ids: doors 1000 + 10 a door in DOORS order,
+// the second leaf one more, so they never meet a prop; props as the deck gives them, all below 1000).
+RACES_DEFAULT
+	RED PC
+	BLUE AI
+ENDRACES_DEFAULT
+
+ARTEFACTS
+MODELS models/planet/eishoehlen/eishoehlen.arf
+ACTIVE gate_leaf_4 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 8 BOUNDARY 2 -1 2 1 -2 1 -2 -1
+AT 174 202 0 90 ID 1000	// door A eispfropf (locked)
+AT 174 206 0 90 ID 1001	// door A eispfropf (locked)
+AT 394 238 0 90 ID 1010	// door B stegsegment (locked)
+AT 394 242 0 90 ID 1011	// door B stegsegment (locked)
+ENDARTEFACTS
+
+RACE RED none
+CAMERA_POS 40 40 1.5 90 0 0 GROUND
+NBMU 0
+NORE 0
+ENDRACE
+
+RACE BLUE none
+CAMERA_POS 240 180 100 -90 55 0 ZENITH
+NBMU 0
+NORE 0
+ENDRACE

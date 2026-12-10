@@ -1,0 +1,74 @@
+# Akt 4, Glut (STORY.md "Die Suche im Detail"): der Einstiegsplanet. Im Wrack eines Bergbaufrachters liegen der
+# Flammenwerfer und der Reaktorkern (innen: Deck frachter). Nichts steht im Weg; hier lernt die Gruppe, draußen Fuß zu fassen.
+#
+# Gelände: gracko (Asche und Glut, ein Kessel mit einem Felsriegel in der Mitte). Das eigene Schiff landet im Süden,
+# Erz liegt links und rechts davon. Der Frachter liegt im Norden in der Felsnische, das Hecktor an seiner Nordseite.
+# Gewonnen: L-7 steht am Frachter. Verloren: L-7 fällt.
+#
+# Erfunden für diese Karte: ein Bergungstrupp der Flotte, der das Wrack schon ausschlachtet, und ein Posten im Nordosten.
+# Besetzung (Vorschlag, nur Maschinen des Spiels): L-7 als Overseer 2, Ike und Bob als Grunts, ein Dozer, ein Geo Locator,
+# ein Resource Carrier. Flotte: Grunts, Assassins, zwei Resource Carrier.
+planet gracko
+title Glut
+players RED PC BLUE AI
+research default.rsi
+
+# Erz am Landeplatz, Ost und West
+site 1 5000 731 875
+site 1 5000 843 944
+site 1 4000 732 728
+site 1 5000 366 807
+site 1 4000 359 660
+site 1 4000 237 928
+site 1 4000 166 914
+
+place landeplatz 545 830 70
+place erz_ost 800 880 90
+place erz_west 290 800 100
+place frachter 514 335 45 ADMINISTRATOR
+place hecktor 479 190 40
+
+condition LOW_UNIT_COUNT l7_gefallen RACE RED 1 ADMINISTRATOR
+action WON ON frachter RACE RED
+action LOST ON l7_gefallen RACE RED
+
+race RED
+  camera 545 830
+  bmu 800
+  beacon LEVEL_1_BEACON
+  build POD 1 545 850 0 T_ION_ORBITAL_CANNON
+  unit ADMINISTRATOR 2 2 545 800 OVERSEER LR_PULSE_RIFLE_X2
+  unit AGGRESSOR 1 1 560 790 GRUNT R_BOLTER
+  unit AGGRESSOR 1 1 530 790 GRUNT R_ELECTRIC_CHARGE
+  unit CONSTRUCTOR 1 1 590 820 DOZER
+  unit GEO_LOCATOR 1 1 500 820
+  unit RESOURCE_CARRIER 1 1 600 850
+
+race BLUE
+  camera 514 335
+  assembly AGGRESSOR 514 420
+  squad 0
+  units 2 480 230 RESOURCE_CARRIER 1 1
+  squad 1
+  units 3 514 400 AGGRESSOR 1 1 GRUNT R_BOLTER
+  squad 2
+  units 2 752 300 AGGRESSOR 2 2 ASSASSIN L_AUTO_CANNON
+  squad -
+  script
+    PRODUCTION LIST
+    END PRODUCTION LIST
+    // 0: der Bergungstrupp am Hecktor
+    SQUAD
+    NUMBER 2 0 RESOURCE_CARRIER 1
+    END SQUAD
+    // 1: seine Wache am Frachter
+    SQUAD
+    AI PATROL DELAY 0 514 400 450 250 580 250 514 400
+    NUMBER 3 0 AGGRESSOR 1 GRUNT R_BOLTER
+    END SQUAD
+    // 2: der Posten im Nordosten
+    SQUAD
+    AI PATROL DELAY 0 752 300 800 420 650 250 752 300
+    NUMBER 2 0 AGGRESSOR 2 ASSASSIN L_AUTO_CANNON
+    END SQUAD
+  endscript

@@ -37,7 +37,12 @@ public sealed class GameData
         return ScenarioParser.Load(File.Exists(own) ? own : Path.Combine(Folder, name + ".scn"));
     }
 
-    public AiScript LoadAiScript(string path) => AiScriptParser.Load(Path.Combine(Folder, Path.GetFileName(path)));
+    /// <summary>An AI script by its file's name: one of the remake's own maps (<see cref="MapsFolder"/>), or else the original's.</summary>
+    public AiScript LoadAiScript(string path)
+    {
+        var own = Path.Combine(MapsFolder, Path.GetFileName(path));
+        return AiScriptParser.Load(File.Exists(own) ? own : Path.Combine(Folder, Path.GetFileName(path)));
+    }
 
     public ScenarioResearch LoadResearch(string path) => ScenarioResearchParser.Load(Path.Combine(Folder, Path.GetFileName(path)));
 

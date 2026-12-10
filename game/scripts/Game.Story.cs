@@ -31,7 +31,9 @@ public partial class Game
         if (_runTime == 0 && World.Story is { } scrapped && float.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_SCRAP"),
                 System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var scrap))
             scrapped.Scrap = scrap;
-        if (_runTime != 0 || World.Story is not { } story
+        // Not on a deck the trio came into by an exit (StoryExits): there it stands at its way in, so a picture can be taken
+        // of where a walk from the deck before comes out.
+        if (_runTime != 0 || World.Story is not { Options.Entry: "" } story
             || System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_STORY")?.Split(',') is not { Length: >= 2 } at)
             return;
         float Number(string text) => float.Parse(text, System.Globalization.CultureInfo.InvariantCulture);

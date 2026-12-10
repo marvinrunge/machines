@@ -148,6 +148,22 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
         };
     }
 
+    /// <summary>
+    /// A map of the story outdoors (<see cref="StoryMaps"/>) or any other scenario with a script of its own, played as a
+    /// mission: the races as its RACES_DEFAULT has them, in their own colours, and its script alone decides it. It is no
+    /// mission of the original's campaign, so nothing of it goes into the campaign's progress.
+    /// </summary>
+    public static MatchRequest ForMission(string setting)
+    {
+        var parts = setting.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        var name = parts[0];
+        var planet = parts.Length > 1 ? parts[1] : StoryMaps.Of(Paths.Data, name)?.Planet ?? name;
+        var players = MissionScript.CampaignPlayers(Paths.Data.LoadScenario(name));
+        var local = players.Where(p => p.Value == Controller.Player).Select(p => p.Key).DefaultIfEmpty(players.Keys.Min()).First();
+        return new MatchRequest(name, planet, new StartPositions(local, players, players.Keys.ToDictionary(r => r, r => r)),
+            new MatchOptions { Victory = VictoryCondition.Scripted });
+    }
+
     /// <summary>The end of a story chapter this match only films (<see cref="ForStoryFilm"/>); null for every match played.</summary>
     public StoryFilm? Film { get; init; }
 
@@ -164,9 +180,11 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
         // The checks of the sight and the companions set their own scene up: the chapter without its director's script.
         static bool Asked(string name) => System.Environment.GetEnvironmentVariable(name) is { Length: > 0 } value && value != "0";
         var unscripted = Asked("MACHINES_STORY_SIGHT_TEST") || Asked("MACHINES_STORY_COMPANION_TEST");
+        // MACHINES_STORY=<chapter>,at=<entry>: the trio comes in by that way (StoryOptions.Entry), as from the deck before.
+        var entry = parts.FirstOrDefault(p => p.StartsWith("at=", StringComparison.Ordinal))?[3..] ?? "";
         var salvage = (System.Environment.GetEnvironmentVariable("MACHINES_STORY_SALVAGE") ?? "")
             .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-        return ForStory(new StoryOptions { Chapter = chapter, Checkpoint = checkpoint, Unscripted = unscripted, Salvage = salvage });
+        return ForStory(new StoryOptions { Chapter = chapter, Checkpoint = checkpoint, Unscripted = unscripted, Entry = entry, Salvage = salvage });
     }
 
     /// <summary>
@@ -231,6 +249,10 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
         // MACHINES_CAMPAIGN=<mission> plays a campaign mission (tut01, commsat ...) for the campaign's current player.
         if (System.Environment.GetEnvironmentVariable("MACHINES_CAMPAIGN") is { Length: > 0 } mission && Campaign.Entry(mission) is { } entry)
             return Campaign.Request(entry, CampaignProgress.Load().CurrentPlayer ?? new CampaignPlayer());
+        // MACHINES_MISSION=<scenario>[,<planet>] plays a map of the remake's own as a mission: its races as its RACES_DEFAULT
+        // has them, decided by its own script. The planet is the one data/maps/story.txt names for it when not given.
+        if (System.Environment.GetEnvironmentVariable("MACHINES_MISSION") is { Length: > 0 } own)
+            return ForMission(own);
         // MACHINES_STORY_FILM=<chapter> plays the film a chapter ends with, then its card (StoryFilm).
         if (System.Environment.GetEnvironmentVariable("MACHINES_STORY_FILM") is { Length: > 0 } ending && StoryFilm.Of(ending, online: false) is { Outside: true } film)
             return ForStoryFilm(film);

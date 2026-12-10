@@ -47,7 +47,7 @@ public class ThresherTrace
     private static GameWorld Start(GameData data, string? entry = null) =>
         MatchSetup.Create(data, StoryOptions.ScenarioOf(StoryOptions.Prologue), StoryOptions.PlanetOf(StoryOptions.Prologue),
             new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = Controller.Ai }, 5,
-            new MatchOptions { Story = new StoryOptions { Chapter = StoryOptions.Prologue, Checkpoint = 1, Entry = entry }, FogOfWar = false });
+            new MatchOptions { Story = new StoryOptions { Chapter = StoryOptions.Prologue, Checkpoint = 1, Entry = entry ?? "" }, FogOfWar = false });
 
     private static string F(float v) => v.ToString("0.0", CultureInfo.InvariantCulture);
 
