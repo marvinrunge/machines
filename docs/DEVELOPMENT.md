@@ -268,7 +268,14 @@ Design doc: [Machines Remake — Game Design Document](https://claude.ai/artifac
   need, a mine far from every store or a bank full for a minute gets a smelter (and a race of dozers a builder for
   it), the first two mines come before the scenario's plans, locators look round the pod and leave deposits nearer
   another pod alone, saving for a mine lets go after 90 s without progress, and labs take two items at a time,
-  what the squads want first. The plan and the measurements are in `docs/SKIRMISH-KI.md`.
+  what the squads want first. And both play on into the late game (`MatchOptions.SkirmishLateGame`,
+  `AiController.LateGame.cs`, the same way off for recordings from before): a squad whose script's DO is spent is
+  built again after a pause (hard 1.5, normal 3, easy 5 minutes), squads that are ready wait for each other and set
+  out as a wave that grows with the time played (normal from 6 fighters, hard from 8; easy goes alone), the next
+  level of the squads' fighters is researched and built for their places (hard the best, normal a level short, easy
+  two), the factory or technician a squad's machines need comes before the scenario's plans, a bank full for a minute
+  buys another factory, a lab of level 3 and technicians for its stations, and a squad told to use the ion cannon or
+  nukes gets them 20 minutes before it sets out. The plan and the measurements are in `docs/SKIRMISH-KI.md`.
 - **German:** the options and the first start choose English or Deutsch (at first the system's). The German
   is in `game/lang/de.po`, keyed by the English; the original's own texts come from your game copy, in its
   language.

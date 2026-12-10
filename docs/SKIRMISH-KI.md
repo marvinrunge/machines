@@ -1,8 +1,8 @@
 # Skirmish-KI – Review und Plan (Vorschlag)
 
-> Status: Entwurf. Umgesetzt sind die Wahl **Remake-KI / Original-KI** (siehe „Umgesetzt: Original-KI“) und
-> **Phase 1, die Wirtschaft** (siehe „Umgesetzt: Phase 1“). Phase 0 nur zum Teil: Die Messbank lief, liegt aber noch
-> nicht im Repo.
+> Status: Entwurf. Umgesetzt sind die Wahl **Remake-KI / Original-KI** (siehe „Umgesetzt: Original-KI“),
+> **Phase 1, die Wirtschaft** (siehe „Umgesetzt: Phase 1“) und **Phase 2, das Lategame** (siehe „Umgesetzt: Phase 2“).
+> Phase 0 nur zum Teil: Die Messbank lief, liegt aber noch nicht im Repo.
 > Anlass ist das Review eines Testers (gespielt auf 0.7.6 oder kurz danach). Geprüft
 > wurde am 2026-12-09 der Stand nach 0.8.1 (`d2a5029`), also **mit** den Skirmish-Verbesserungen aus 0.7.7. Die Zahlen
 > unten stammen aus Simulationsläufen ohne Grafik (siehe „Messung“).
@@ -191,6 +191,62 @@ Die Zielwerte aus Phase 0:
   (Schwer) von 60 KIs, im schlimmsten Fall 20 Minuten lang (m_moon Gelb). Vorher kam die Bank selten so weit (1 und 3
   von 60). Die Ursache liegt bei Phase 2: Die Squads der Skripte sind aufgebraucht (Punkt 8), oder die Fabriken sind
   verloren und werden nicht ersetzt (Punkt 11).
+
+## Umgesetzt: Phase 2
+
+Schalter `MatchOptions.SkirmishLateGame` (Standard an). Er gilt nur zusammen mit `SkirmishEconomy`, also in neuen
+Skirmishes, für Remake-KI und Original-KI. In der Kampagne, für den Ersatz eines Spielers und in Aufnahmen und
+Spielständen ohne das Feld bleibt alles wie vorher. Die Regeln stehen in `sim/Machines.Sim/Ai/AiController.LateGame.cs`,
+die Eingriffe in den anderen Dateien sind mit `_lateGame` markiert. Das Online-Protokoll steigt von 24 auf 25, das Relay
+muss also neu ausgerollt werden.
+
+| Punkt | Umsetzung |
+|---|---|
+| 8. Nachschub | Ein Squad, dessen `DO` aufgebraucht ist, wird nach einer Pause wieder gebaut und zählt sein `DO` neu: Schwer nach 1,5, Normal nach 3, Leicht nach 5 Minuten. Squads ohne `DO` wurden schon vorher immer nachgebaut. |
+| 9. Wellen | Ein Squad, der am Sammelpunkt bereit ist, wartet auf die anderen. Sie ziehen zusammen los, sobald alle bereiten Squads zusammen eine Welle stark sind (Normal 6 Kampfeinheiten, je 5 Minuten eine mehr, bis 18; Schwer 8, je 4 Minuten eine mehr, bis 24) oder der erste 2 Minuten gewartet hat. Leicht zieht wie bisher jeder Squad allein los. |
+| 10. Bessere Einheiten | Die KI erforscht die nächste Stufe der Kampfeinheiten ihrer Squads (gleicher Typ, z. B. Ritter 3 → 4 → 5) nach Wirtschaft und Technikern. Sie baut für jeden Platz die beste erforschte Stufe, die eine ihrer Fabriken baut: Schwer die beste, Normal eine darunter, Leicht zwei darunter. Vorher tat das nur Schwer. Braucht die Forschung einen besseren Techniker (Stufe 4/5 einen Engineer, Ninja und Ionenkanone einen Brainbox), wird er erforscht und gebaut. |
+| 11. Ausbau | Baut keine Fabrik der KI, was sie will (Kampfeinheit, Techniker, Bauer, bessere Stufe), zieht sie den Plan des Szenarios für eine passende Fabrik vor, sonst baut sie eine eigene am Pod, ohne die Bauplätze der Pläne zu belegen. Kann kein Bauer sie bauen, holt sie einen, der es kann. Steht die Bank eine Minute über 90 % und fördern zwei Minen, baut sie eine weitere Militärfabrik (bis 6 eigene), zieht ein Labor des Szenarios vor oder baut ein eigenes der Stufe 3 (bis 4 Labore) und besetzt freie Arbeitsplätze mit ihrem besten Techniker. |
+| 12. Ionenkanone und Atomraketen | Auf Schwer setzten die KIs beide schon ein, aber selten und spät. Jetzt erforscht eine Rasse mit einem Squad, der `USE ION_ORBITAL_CANNON` hat, die Ionenkanone 20 Minuten bevor er losziehen darf, und eine mit `USE NUKE` baut dann ein Silo (Plan des Szenarios vorgezogen oder ein eigenes). Der Squad der Skripte darf auf Normal erst nach 60 Minuten feuern, auf Schwer nach 36. |
+
+Zwei Fehler fielen beim Messen auf und sind mit behoben: Auf m_dales stellte die KI ihre erste eigene Fabrik auf den
+Platz des Labors aus dem Szenario und hatte das ganze Spiel kein Labor. Auf m_desert wartete eine eigene Fabrik hinter
+dreizehn Türmen und hielt 30 Minuten lang die zivile Fabrik auf, die den Engineer baut.
+
+Tests: `SkirmishAiTests` prüft jede Regel mit und ohne Schalter und eine alte Aufnahme. Die Golden-Summen G1–G14 bleiben
+gleich (G14 jetzt mit `SkirmishLateGame = false`), G15 ist G14 mit Schalter.
+
+**Gemessen** (vorläufig, Seed 5; drei Seeds folgen): je Karte (m_green, m_desert, m_moon, m_contrl, m_dales) 60 Minuten,
+„alt“ ist Phase 1 ohne den Schalter. Werte nach 60 Minuten für die lebenden KIs.
+
+| | leben | St. 4+ | gebaut | Forschung | St. 4+ bis Minute 40 | Ion / Atom | KIs tot |
+|---|---|---|---|---|---|---|---|
+| Duell Normal, alt | 25,7 | 2,3 | 61 | 21,3 | 0/10 | 0 / 0 | 3/10 |
+| Duell Normal, neu | 38,2 | 4,8 | 100 | 24,3 | 1/10 | 0 / 0 | 4/10 |
+| Duell Schwer, alt | 24,1 | 4,4 | 81 | 27,3 | 5/10 | 0 / 2 | 3/10 |
+| Duell Schwer, neu | 38,8 | 8,7 | 119 | 33,3 | 6/10 | 0 / 8 | 4/10 |
+| 4 KIs Normal, alt | 15,4 | 0,5 | 70 | 20,5 | 1/20 | 0 / 0 | 9/20 |
+| 4 KIs Normal, neu | 20,6 | 1,2 | 86 | 25,6 | 1/20 | 0 / 0 | 8/20 |
+| 4 KIs Schwer, alt | 19,7 | 3,5 | 77 | 28,2 | 8/20 | 6 / 6 | 7/20 |
+| 4 KIs Schwer, neu | 12,2 | 1,3 | 94 | 28,3 | 9/20 | 4 / 12 | 5/20 |
+
+Unter vier KIs, die sich gegenseitig angreifen, sagt „leben“ wenig: Die größeren Wellen reiben sich auf. Deshalb dazu ein
+Lauf gegen einen Spieler, der jeden Angriff abwehrt (Blau allein, jede losziehende Einheit fällt sofort), Schwer, Seed 5:
+
+| Karte | erste St. 4+ alt → neu | gebaut bis Minute 60 alt → neu | Forschung bei Minute 40 alt → neu |
+|---|---|---|---|
+| m_green | 34,4 → 31,2 min | 78 → 80 | 31 → 34 |
+| m_desert | 41,4 → 37,4 min | 202 → 206 | 26 → 36 |
+| m_moon | 34,1 → 30,0 min | 41 → 213 | 27 → 40 |
+| m_dales | 37,4 → 40,4 min | 172 → 153 | 37 → 24 |
+| m_contrl | nie → nie | 122 → 133 | 21 → 21 |
+
+Abnahme: Stufe 4/5 kommt auf Schwer auf vier von fünf Karten zwischen Minute 30 und 41, und die KI baut bis Minute 60
+weiter, statt zu stagnieren. Auf m_dales forscht Blau bis Minute 40 langsamer als vorher (24 statt 37), weil die Bank
+nie voll wird und das Geld in Einheiten und Fabriken geht; bei Minute 60 hat es aufgeholt (48 zu 45). m_contrl bleibt
+die Ausnahme: Blau hat dort zwei Minen mit zusammen etwa 175 BMU je Minute
+und gibt alles für Grunts aus, ohne Phase 2 wie mit. Das ist eine Frage der Schwierigkeit (Phase 3), nicht des Lategames.
+Grün und Gelb auf m_moon verlangen in ihren Skripten keine Einheit über Stufe 3 und planen keine Militärfabrik 3. Mit
+Punkt 10 erforschen sie jetzt die nächste Stufe ihrer Grunts, mehr als Stufe 3 gibt es für Grunts aber nicht.
 
 ## Plan
 

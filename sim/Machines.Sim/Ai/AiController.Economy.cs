@@ -209,7 +209,7 @@ public sealed partial class AiController
         _smelterWanted = level == 0;
         if (level == 0 || world.Races[Race].Bmu < world.Data.Parm.Construction("SMELTER").Level(level).Cost)
             return;
-        if (Spot(world, "SMELTER", level, near) is not { } spot)
+        if (Spot(world, "SMELTER", null, level, near) is not { } spot)
             return;
         _smelter = new Planned("SMELTER", null, level, [(spot, 0)], MinePriority, false);
         plans.Add(_smelter);
@@ -232,11 +232,18 @@ public sealed partial class AiController
             .MinBy(i => ResearchTree.FactoryPrice(i, world.Data.Parm))?.Key;
     }
 
-    /// <summary>The first place round <paramref name="near"/>, ring by ring out to 160 m, where the building may go.</summary>
-    private Vector2? Spot(GameWorld world, string type, int level, Vector2 near)
+    /// <summary>
+    /// The first place round <paramref name="near"/>, ring by ring out to 160 m, where the building may go; off the sites of
+    /// <paramref name="clearOf"/>, when given: m_dales's blue put its first factory by the pod where the scenario's lab was to
+    /// stand, and had no lab all game.
+    /// </summary>
+    private Vector2? Spot(GameWorld world, string type, string? subType, int level, Vector2 near, IReadOnlyList<Planned>? clearOf = null)
     {
         var width = world.Planet.Surface.Width;
         var depth = world.Planet.Surface.Depth;
+        var stats = world.Data.Parm.Construction(subType is null ? type : $"{type} {subType}").Level(level);
+        var (min, max) = Construction.LocalFootprint(stats, 0);
+        List<(Vector2 Min, Vector2 Max)>? taken = null;
         for (var radius = 0f; radius <= 160; radius += 20)
         {
             for (var i = 0; i < (radius == 0 ? 1 : 12); i++)
@@ -245,12 +252,26 @@ public sealed partial class AiController
                 var place = near + new Vector2(DetMath.Cos(angle), DetMath.Sin(angle)) * radius;
                 if (place.X < 20 || place.Y < 20 || place.X > width - 20 || place.Y > depth - 20)
                     continue;
-                if (world.WhyCannotPlace(Race, type, null, level, place, 0) is null)
-                    return place;
+                if (world.WhyCannotPlace(Race, type, subType, level, place, 0) is not null)
+                    continue;
+                if (clearOf is not null)
+                {
+                    taken ??= clearOf.SelectMany(p => p.Sites.Select(s =>
+                    {
+                        var (lo, hi) = Construction.LocalFootprint(world.Data.Parm.Construction(p.SubType is null ? p.Type : $"{p.Type} {p.SubType}").Level(p.Level), s.Orientation);
+                        return (lo + s.Position - new Vector2(PlanMargin), hi + s.Position + new Vector2(PlanMargin));
+                    })).ToList();
+                    if (taken.Any(t => place.X + max.X > t.Min.X && place.X + min.X < t.Max.X && place.Y + max.Y > t.Min.Y && place.Y + min.Y < t.Max.Y))
+                        continue;
+                }
+                return place;
             }
         }
         return null;
     }
+
+    /// <summary>The room <see cref="Spot"/> leaves round a planned building's footprint, for the way to its door.</summary>
+    private const float PlanMargin = 4;
 
     // ---- mines and their sites ------------------------------------------------------------------
 
@@ -355,7 +376,11 @@ public sealed partial class AiController
 
     /// <summary>
     /// What the race researches in turn: the next step towards each machine its squads want, squad by squad; then the
-    /// machines that bring money in and the technicians; then the rest in the tree's order.
+    /// constructor for a smelter or a factory it wants (<see cref="PlanSmelter"/>, <see cref="PlanFactory"/>) and the
+    /// technician its squads' research wants (<see cref="TechnicianWanted"/>), and the ion cannon where it is to fire one
+    /// (<see cref="IonCannonWanted"/>); then the machines that bring money in and the
+    /// technicians; then the next level of its squads' fighters (<see cref="UpgradeTargets"/>); then the rest in the tree's
+    /// order.
     /// </summary>
     private IEnumerable<ResearchKey> ResearchOrder(GameWorld world, RaceState state)
     {
@@ -370,8 +395,22 @@ public sealed partial class AiController
         }
         if (_smelterWanted && SmelterBuilder(world) is { } builder && NextStep(tree, state, builder) is { } toBuilder)
             yield return toBuilder;
+        if (_lateGame && _factoryReach >= 0 && BuilderFor(world, _factoryReach) is { } factoryBuilder && NextStep(tree, state, factoryBuilder) is { } toFactoryBuilder)
+            yield return toFactoryBuilder;
+        if (_lateGame && TechnicianWanted(world) is { } technician && NextStep(tree, state, technician) is { } toTechnician)
+            yield return toTechnician;
+        if (_lateGame && IonCannonWanted(world) is { } ion && NextStep(tree, state, ion) is { } toIon)
+            yield return toIon;
         foreach (var item in tree.Items.Where(i => Earns(i.Key) || i.Key.Type == "TECHNICIAN"))
             yield return item.Key;
+        if (_lateGame)
+        {
+            foreach (var better in UpgradeTargets(world))
+            {
+                if (NextStep(tree, state, better) is { } toBetter)
+                    yield return toBetter;
+            }
+        }
         foreach (var item in tree.Items)
             yield return item.Key;
     }

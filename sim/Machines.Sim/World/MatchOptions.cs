@@ -177,6 +177,23 @@ public sealed record MatchOptions
     public bool EconomyAi => SkirmishEconomy && TunedAi;
 
     /// <summary>
+    /// Whether the computers of a skirmish play on into the late game as since 0.8.2 (<see cref="LateGameAi"/>), on top of
+    /// <see cref="SkirmishEconomy"/>: a squad whose script's DO is spent is built again after a pause, shorter the harder
+    /// the computer; squads that are ready set out together once the wave, growing with the time played, is strong enough;
+    /// a computer of any level researches the next level of its squads' fighters and builds better ones than its script
+    /// asks for, a normal one a level short of its best and an easy one two; it puts up the factory a machine it wants
+    /// needs where it has none, and the technician its research needs; with its bank full it builds another factory, a lab
+    /// of level 3 and technicians for the labs' free stations; and a race with a squad told to use the ion cannon or nukes
+    /// researches the one and builds a silo for the other in time. Recordings and saved games made before say nothing and
+    /// play without it.
+    /// </summary>
+    public bool SkirmishLateGame { get; init; } = true;
+
+    /// <summary>Whether the computers play on as <see cref="SkirmishLateGame"/> says: with their economy, in a skirmish.</summary>
+    [JsonIgnore]
+    public bool LateGameAi => SkirmishLateGame && EconomyAi;
+
+    /// <summary>
     /// Whether the computers get the one help the 1999 game gave them (the menu's "Original AI"): a factory of a race its
     /// computer plays goes on building when the bank gives it nothing, 1 BMU of the machine each update of 2.5 s
     /// (<see cref="FreeBuildRate"/>), which the original's source calls a "cheat for the AI (since it is so stupid)"

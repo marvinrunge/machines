@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Machines.Import.Model;
 using Machines.Net;
 using Machines.Sim;
+using Machines.Sim.Ai;
 using Machines.Sim.World;
 
 namespace Machines.Tests.Sim;
@@ -11,8 +12,9 @@ namespace Machines.Tests.Sim;
 /// The computers' skirmish rules (<see cref="MatchOptions.SkirmishAi"/>): a machine joins the squad that lacks its kind,
 /// a geo locator drives to the nearest deposit not yet found, a computer without a mine saves for one, and a hard one
 /// builds the best of a machine it has researched; and their economy (<see cref="MatchOptions.SkirmishEconomy"/>): carriers
-/// by need, smelters, mines first, locators round the pod, a hold that lets go, research by need. Campaign missions and
-/// recordings from before keep the AI as it was.
+/// by need, smelters, mines first, locators round the pod, a hold that lets go, research by need; and their late game
+/// (<see cref="MatchOptions.SkirmishLateGame"/>): squads built again, waves, better fighters on every level, the factories
+/// the squads need. Campaign missions and recordings from before keep the AI as it was.
 /// </summary>
 public class SkirmishAiTests
 {
@@ -20,10 +22,27 @@ public class SkirmishAiTests
 
     private static GameData Data => DataLoader.Value;
 
-    private static GameWorld NewMatch(string scenario, bool tuned, AiLevel level = AiLevel.Normal, bool original = false, bool economy = true) =>
+    private static GameWorld NewMatch(string scenario, bool tuned, AiLevel level = AiLevel.Normal, bool original = false, bool economy = true, bool lateGame = true) =>
         MatchSetup.Create(Data, scenario, scenario,
             new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = Controller.Ai }, seed: 7,
-            new MatchOptions { SkirmishAi = tuned, AiLevel = level, OriginalAi = original, SkirmishEconomy = economy });
+            new MatchOptions { SkirmishAi = tuned, AiLevel = level, OriginalAi = original, SkirmishEconomy = economy, SkirmishLateGame = lateGame });
+
+    private static bool IsFighter(Machine machine) => machine.Spec.Type is "AGGRESSOR" or "ADMINISTRATOR";
+
+    /// <summary>Blue's fighters built from now on, by the level each was built at, as <paramref name="run"/> plays.</summary>
+    private static List<ResearchKey> BlueBuilt(GameWorld world, Action<Action> run)
+    {
+        var built = new List<ResearchKey>();
+        run(() =>
+        {
+            foreach (var e in world.Events.Where(e => e.Kind == GameEventKind.MachineBuilt))
+            {
+                if (world.Find<Machine>(e.Actor) is { Race: Race.Blue } machine && IsFighter(machine))
+                    built.Add(new ResearchKey(machine.Spec.Type, machine.Spec.SubType, machine.Stats.HardwareLevel, machine.WeaponCombo));
+            }
+        });
+        return built;
+    }
 
     /// <summary>Runs on with the race's bank held at <paramref name="bmu"/> each tick.</summary>
     private static void RunWith(GameWorld world, Race race, float bmu, float seconds, Action? each = null)
@@ -62,6 +81,10 @@ public class SkirmishAiTests
         Assert.True(new MatchOptions().TunedAi);
         Assert.False(new MatchOptions { Victory = VictoryCondition.Scripted }.TunedAi);
         Assert.False(new MatchOptions { SkirmishAi = false }.TunedAi);
+        Assert.True(new MatchOptions().LateGameAi);
+        Assert.False(new MatchOptions { Victory = VictoryCondition.Scripted }.LateGameAi);
+        Assert.False(new MatchOptions { SkirmishEconomy = false }.LateGameAi);
+        Assert.False(new MatchOptions { SkirmishLateGame = false }.LateGameAi);
     }
 
     [Theory]
@@ -260,32 +283,187 @@ public class SkirmishAiTests
     }
 
     [Theory]
-    [InlineData(AiLevel.Hard)]
-    [InlineData(AiLevel.Normal)]
-    public void A_hard_computer_builds_the_best_fighter_it_has_researched_for_a_place(AiLevel level)
+    [InlineData(AiLevel.Hard, true, 3)]
+    [InlineData(AiLevel.Normal, true, 2)]
+    [InlineData(AiLevel.Easy, true, 1)]
+    [InlineData(AiLevel.Hard, false, 3)]
+    [InlineData(AiLevel.Normal, false, 1)]
+    public void A_computer_builds_better_fighters_than_its_script_asks_for_by_its_level(AiLevel level, bool lateGame, int least)
     {
-        // Blue knows every Grunt its level-1 military factory builds; its script's first squads ask for Grunt 1s.
-        var world = NewMatch("m_desert", tuned: true, level);
+        // Blue knows every Grunt its level-1 military factory builds (up to level 3); its script's first squads ask for
+        // Grunt 1s. A hard computer builds the best; with the late game a normal one a level short of it and an easy one
+        // two, where before only a hard one built better than its script.
+        var world = NewMatch("m_desert", tuned: true, level, lateGame: lateGame);
         var blue = world.Races[Race.Blue];
         foreach (var key in Data.FactoryOffer("MILITARY", 1).Where(k => k.SubType == "GRUNT"))
             blue.Researched.Add(key);
         blue.Bmu = 5000;
-        var built = new List<ResearchKey>();
-        for (var i = 0; i < 400 * GameWorld.TicksPerSecond; i++)
+        var grunts = BlueBuilt(world, each => Run(world, 400, () => { each(); return false; })).Where(k => k.SubType == "GRUNT").ToList();
+
+        Assert.NotEmpty(grunts);
+        Assert.Equal(least, grunts.Min(k => k.HardwareLevel));
+    }
+
+    /// <summary>
+    /// Plays m_desert with blue's bank held at 3000 for <paramref name="minutes"/>, its fighters falling as soon as they set
+    /// out, and tells each second which of them set out then.
+    /// </summary>
+    private static GameWorld PlayLosing(AiLevel level, bool lateGame, int minutes, Action<GameWorld, List<Machine>>? setOut = null)
+    {
+        var world = NewMatch("m_desert", tuned: true, level, lateGame: lateGame);
+        for (var second = 0; second < minutes * 60; second++)
         {
-            world.Step();
-            foreach (var e in world.Events.Where(e => e.Kind == GameEventKind.MachineBuilt))
+            RunWith(world, Race.Blue, 3000, 1);
+            var attacking = world.Machines.Where(m => m.Race == Race.Blue && !m.IsDead && IsFighter(m) && m.Order is AttackMoveOrder or AttackOrder).ToList();
+            setOut?.Invoke(world, attacking);
+            foreach (var fighter in attacking)
+                world.Damage(fighter, 1_000_000, Race.Red);
+        }
+        return world;
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_squad_whose_do_is_spent_is_built_again_after_a_pause(bool lateGame)
+    {
+        // m_desert's blue has five squads with DO 1 that set out within ten minutes. The DO was spent at the squad's first
+        // look once it had gathered, so it was never built again, whatever it lost.
+        var squads = new HashSet<int>();
+        var joined = new HashSet<int>();
+        var world = PlayLosing(AiLevel.Hard, lateGame, 30, (world, _) =>
+        {
+            if (squads.Count == 0)
             {
-                if (world.Find<Machine>(e.Actor) is { Race: Race.Blue, Spec.SubType: "GRUNT" } grunt)
-                    built.Add(new ResearchKey(grunt.Spec.Type, grunt.Spec.SubType, grunt.Stats.HardwareLevel, grunt.WeaponCombo));
+                foreach (var squad in world.AiControllers.First(a => a.Race == Race.Blue).Script.Squads)
+                {
+                    if (squad.Operations.OfType<AttackOperation>().FirstOrDefault() is { DoCount: 1, DelayMinutes: <= 10 })
+                        squads.Add(squad.Number);
+                }
             }
+            foreach (var machine in world.Machines.Where(m => m.Race == Race.Blue && m.Squad is { } number && squads.Contains(number)))
+                joined.Add(machine.Id);
+        });
+        var places = world.AiControllers.First(a => a.Race == Race.Blue).Script.Squads.Where(s => squads.Contains(s.Number)).Sum(s => s.Members.Sum(o => o.Count));
+
+        Assert.NotEmpty(squads);
+        if (lateGame)
+            Assert.True(joined.Count >= 2 * places, $"{joined.Count} machines served {squads.Count} squads of {places} places");
+        else
+            Assert.True(joined.Count <= places + 2, $"{joined.Count} machines served {squads.Count} squads of {places} places: the old rule no longer shows");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Squads_that_are_ready_set_out_together(bool lateGame)
+    {
+        // Each of the scripts' squads set out alone once gathered, three or four machines at a time. With the late game
+        // the ready ones wait for each other, two minutes at most.
+        var waves = new List<(float At, int Size)>();
+        var seen = new HashSet<int>();
+        PlayLosing(AiLevel.Normal, lateGame, 25, (world, attacking) =>
+        {
+            foreach (var fighter in attacking.Where(f => seen.Add(f.Id)))
+            {
+                if (waves.Count > 0 && world.Time - waves[^1].At < 10)
+                    waves[^1] = (waves[^1].At, waves[^1].Size + 1);
+                else
+                    waves.Add((world.Time, 1));
+            }
+        });
+        var sizes = waves.Where(w => w.At >= 10 * 60).Select(w => w.Size).Order().ToList();
+
+        Assert.NotEmpty(sizes);
+        var median = sizes[sizes.Count / 2];
+        if (lateGame)
+            Assert.True(median >= AiController.WaveSize(AiLevel.Normal, 0), $"waves of {string.Join(", ", sizes)}");
+        else
+            Assert.True(median <= 5, $"waves of {string.Join(", ", sizes)}: the old rule no longer shows");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_computer_puts_up_the_factory_its_squads_machines_need(bool lateGame)
+    {
+        // m_desert's blue wants level-3 and level-4 knights, which only a level-3 military factory builds; here its
+        // scenario plans none, as m_moon's green and yellow have none.
+        var world = NewMatch("m_desert", tuned: true, lateGame: lateGame);
+        world.BuildingPlans[Race.Blue].RemoveAll(p => p.Type == "FACTORY" && p.SubType == "MILITARY" && p.HardwareLevel >= 3);
+        var blue = world.Races[Race.Blue];
+        for (var item = Data.ResearchTree.Find(new ResearchKey("AGGRESSOR", "KNIGHT", 3, "LR_PLASMA_CANNON1_X2")); item is not null; item = item.Parent is { } parent ? Data.ResearchTree.Find(parent) : null)
+            blue.Researched.Add(item.Key);
+        world.AddMachine(Race.Blue, PodOf(world, Race.Blue).Position + new Vector2(0, 60), "CONSTRUCTOR", "BUILDER", 3, null);
+        RunWith(world, Race.Blue, 2000, 600);
+
+        var factory = world.Constructions.Any(c => c.Race == Race.Blue && c.IsType("FACTORY", "MILITARY") && c.Stats.HardwareLevel == 3);
+        Assert.Equal(lateGame, factory);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_computer_starting_with_its_pod_alone_puts_its_first_factory_where_its_scenario_planned_it(bool lateGame)
+    {
+        // m_dales's blue starts with its pod; the late game put the civilian factory its carriers wanted by the pod, where
+        // the scenario's lab was to stand, and blue had no lab all game.
+        var world = NewMatch("m_dales", tuned: true, lateGame: lateGame);
+        var plans = world.BuildingPlans[Race.Blue];
+        var factory = plans.First(p => p.Type == "FACTORY" && p.SubType == "CIVILIAN");
+        var lab = plans.First(p => p.Type == "HARDWARE_LAB" && p.SubType == "CIVILIAN");
+        Run(world, 240);
+
+        Assert.Contains(world.Constructions, c => c.Race == Race.Blue && c.IsType("FACTORY", "CIVILIAN")
+            && Vector2.Distance(c.Position, new Vector2(factory.Position.X, factory.Position.Y)) < 1);
+        Assert.Contains(world.Constructions, c => c.Race == Race.Blue && c.IsType("HARDWARE_LAB", "CIVILIAN")
+            && Vector2.Distance(c.Position, new Vector2(lab.Position.X, lab.Position.Y)) < 1);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_computer_whose_money_lies_idle_puts_up_a_better_lab_and_fills_its_stations(bool lateGame)
+    {
+        // m_desert's blue plans its labs of level 3, four stations each, after a dozen turrets; its script asks for a
+        // technician or two. Two mines dig and its bank stays full.
+        var world = NewMatch("m_desert", tuned: true, lateGame: lateGame);
+        Run(world, 1);
+        MineOn(world, Race.Blue, 7);
+        MineOn(world, Race.Blue, 12);
+        world.AddMachine(Race.Blue, PodOf(world, Race.Blue).Position + new Vector2(0, 60), "CONSTRUCTOR", "BUILDER", 3, null);
+        for (var i = 0; i < 600 * GameWorld.TicksPerSecond; i++)
+        {
+            world.Races[Race.Blue].Bmu = world.BmuCapacity(Race.Blue);
+            world.Step();
         }
 
-        Assert.NotEmpty(built);
-        if (level == AiLevel.Hard)
-            Assert.DoesNotContain(built, k => k.HardwareLevel == 1);
+        var labs = world.Constructions.Where(c => c.Race == Race.Blue && c.Complete && c.IsType("HARDWARE_LAB") && c.Stats.HardwareLevel == 3).ToList();
+        var staffed = labs.Sum(l => l.Technicians.Count);
+        if (lateGame)
+        {
+            Assert.NotEmpty(labs);
+            Assert.True(staffed > labs.Count, $"{staffed} technicians in {labs.Count} labs of level 3");
+        }
         else
-            Assert.Contains(built, k => k.HardwareLevel == 1);
+            Assert.True(staffed <= labs.Count, $"{staffed} technicians in {labs.Count} labs of level 3");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_squad_told_to_use_nukes_has_a_silo_before_it_sets_out(bool lateGame)
+    {
+        // m_desert's blue has a squad told to use the ion cannon and nukes, setting out at 36 minutes on hard; its silos
+        // come last in its plans. Here it has the constructor for one and money enough.
+        var world = NewMatch("m_desert", tuned: true, AiLevel.Hard, lateGame: lateGame);
+        world.AddMachine(Race.Blue, PodOf(world, Race.Blue).Position + new Vector2(0, 60), "CONSTRUCTOR", "BEHEMOTH", 5, null);
+        var from = 60 * 60 * MatchOptions.AiDelay(AiLevel.Hard) - AiController.StrikeLead;
+        RunWith(world, Race.Blue, 3000, from - 30);
+        Assert.DoesNotContain(world.Constructions, c => c.Race == Race.Blue && c.IsType("MISSILE_EMPLACEMENT", "ICBM"));
+        RunWith(world, Race.Blue, 3000, 300);
+
+        Assert.Equal(lateGame, world.Constructions.Any(c => c.Race == Race.Blue && c.IsType("MISSILE_EMPLACEMENT", "ICBM")));
     }
 
     [Theory]
@@ -444,6 +622,35 @@ public class SkirmishAiTests
             var old = Replay.Load(path);
             Assert.False(old.Match.Options.SkirmishEconomy);
             Assert.True(old.Match.Options.SkirmishAi);
+
+            var playback = old.Playback(Replay.BuildWorld(Data, old.Match));
+            while (playback.World.Tick < golden.Ticks[1])
+                Assert.True(playback.TryStep(), $"the playback stuck at tick {playback.World.Tick}");
+            Assert.Equal(sum, playback.World.Checksum());
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void A_recording_from_before_the_late_game_plays_back_with_the_ai_as_it_was()
+    {
+        // G14, played with the computers' economy but not their late game; its file as one from before reads, without the field.
+        var golden = GoldenCase.SkirmishEconomyFourWay;
+        var match = new GoldenMatch(golden, Data);
+        var sum = match.PlayTo(golden.Ticks[1])[^1];
+        var path = Path.Combine(Path.GetTempPath(), $"skirmish-late-game-{Guid.NewGuid():N}{Replay.Extension}");
+        try
+        {
+            match.Recording.Save(path);
+            var json = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+            Assert.True(json["Match"]!["Options"]!.AsObject().Remove(nameof(MatchOptions.SkirmishLateGame)));
+            File.WriteAllText(path, json.ToJsonString());
+            var old = Replay.Load(path);
+            Assert.False(old.Match.Options.SkirmishLateGame);
+            Assert.True(old.Match.Options.SkirmishEconomy);
 
             var playback = old.Playback(Replay.BuildWorld(Data, old.Match));
             while (playback.World.Tick < golden.Ticks[1])

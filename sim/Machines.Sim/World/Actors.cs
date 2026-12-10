@@ -523,7 +523,7 @@ public sealed class Construction : Actor
         return MathF.Sqrt(dx * dx + dy * dy);
     }
 
-    private static (Vector2, Vector2) LocalFootprint(ConstructionLevel stats, int orientation)
+    internal static (Vector2 Min, Vector2 Max) LocalFootprint(ConstructionLevel stats, int orientation)
     {
         var boundary = stats.Geometry.FirstOrDefault(g => g.Keyword == "BOUNDARY");
         Vector2 min = new(-10, -10), max = new(10, 10);

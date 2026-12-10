@@ -45,6 +45,7 @@ public sealed partial class AiController
         // A missing MINIMUM is 0: attack with whoever is there. The minimum counts the whole squadron.
         if (world.Machines.Count(m => m.Race == Race && m.Squad == number && !m.IsDead) < (attack.Minimum ?? 0))
         {
+            state.ReadySince = -1;
             MoveToAssembly(world, state, members.Where(m => m.Order is IdleOrder));
             if (!state.Rampaging)
                 return 30;
@@ -53,7 +54,11 @@ public sealed partial class AiController
         // DO counts these looks, not attacks, and ends nothing but the squad's production: setCompleteState leaves the
         // operation running, so what the squad has left fights on.
         if (state.DoLeft > -1 && --state.DoLeft <= 0)
+        {
+            if (!state.Abandoned)
+                state.AbandonedAt = world.Time;
             state.Abandoned = true;
+        }
 
         return world.CommanderOf(Race, number) is { } commander
             ? UpdateWithCommander(world, attack, number, commander, members)
@@ -73,13 +78,15 @@ public sealed partial class AiController
 
     /// <summary>
     /// A squad with a MINIMUM (and no NO_CLUSTER_CHECK) gathers at its assembly point, and is set loose once everyone
-    /// is within 50 m of it; once all it set out with are gone, it gathers again. Any other squad is always on the rampage.
+    /// is within 50 m of it, with <see cref="MatchOptions.SkirmishLateGame"/> together with the others ready
+    /// (<see cref="Gather"/>); once all it set out with are gone, it gathers again. Any other squad is always on the rampage.
     /// </summary>
     private float UpdateWithoutCommander(GameWorld world, SquadState state, AttackOperation attack, List<Machine> members)
     {
         if (members.Count == 0)
         {
             state.Rampaging = false;
+            state.ReadySince = -1;
             return 10;
         }
 
@@ -88,8 +95,14 @@ public sealed partial class AiController
         {
             if (state.Rampaging && !members.Any(m => state.Rampagers.Contains(m.Id)))
                 state.Rampaging = false;
+            // With SkirmishLateGame it waits for a wave (Gather), but an easy computer's.
             if (!state.Rampaging && AllAssembled(world, state, members))
-                SetLoose(state, members);
+            {
+                if (_lateGame && WaveSize(world.Options.AiLevel, world.Time) > 0)
+                    Gather(world, state);
+                else
+                    SetLoose(state, members);
+            }
         }
         else
             SetLoose(state, members);
