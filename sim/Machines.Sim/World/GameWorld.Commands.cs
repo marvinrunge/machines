@@ -615,15 +615,16 @@ public sealed partial class GameWorld
     /// <summary>Whether any of these machines is a hero of the Wired match.</summary>
     private bool HoldsWiredHero(IEnumerable<int> machines) => Wired is { } run && machines.Any(id => run.Heroes.Values.Any(s => s.Hero == id));
 
+    /// <param name="bank">Whether the bank must hold the BMUs to place it; a computer asks without, to know whether a mine waits for them.</param>
     /// <returns>null if the building may go there, otherwise why not.</returns>
-    public string? WhyCannotPlace(Race race, string type, string? subType, int level, Vector2 position, int orientation)
+    public string? WhyCannotPlace(Race race, string type, string? subType, int level, Vector2 position, int orientation, bool bank = true)
     {
         // A Wired match has no building of the original's kind; its towers go by WiredTowerCommand. A series bypasses Apply.
         if (Wired is not null)
             return NotInWired;
         if (!Buildable(race).Any(e => e.Type == type && e.SubType == subType && e.HardwareLevel == level))
             return "your constructors cannot build that yet";
-        if (Races[race].Bmu < MinimumBmuToPlace)
+        if (bank && Races[race].Bmu < MinimumBmuToPlace)
             return $"{MinimumBmuToPlace} BMUs required to place a construction";
 
         var spec = Data.Parm.Construction(subType is null ? type : $"{type} {subType}");

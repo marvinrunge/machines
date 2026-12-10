@@ -10,7 +10,9 @@ namespace Machines.Tests.Sim;
 /// <summary>
 /// The computers' skirmish rules (<see cref="MatchOptions.SkirmishAi"/>): a machine joins the squad that lacks its kind,
 /// a geo locator drives to the nearest deposit not yet found, a computer without a mine saves for one, and a hard one
-/// builds the best of a machine it has researched. Campaign missions and recordings from before keep the AI as it was.
+/// builds the best of a machine it has researched; and their economy (<see cref="MatchOptions.SkirmishEconomy"/>): carriers
+/// by need, smelters, mines first, locators round the pod, a hold that lets go, research by need. Campaign missions and
+/// recordings from before keep the AI as it was.
 /// </summary>
 public class SkirmishAiTests
 {
@@ -18,10 +20,31 @@ public class SkirmishAiTests
 
     private static GameData Data => DataLoader.Value;
 
-    private static GameWorld NewMatch(string scenario, bool tuned, AiLevel level = AiLevel.Normal, bool original = false) =>
+    private static GameWorld NewMatch(string scenario, bool tuned, AiLevel level = AiLevel.Normal, bool original = false, bool economy = true) =>
         MatchSetup.Create(Data, scenario, scenario,
             new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = Controller.Ai }, seed: 7,
-            new MatchOptions { SkirmishAi = tuned, AiLevel = level, OriginalAi = original });
+            new MatchOptions { SkirmishAi = tuned, AiLevel = level, OriginalAi = original, SkirmishEconomy = economy });
+
+    /// <summary>Runs on with the race's bank held at <paramref name="bmu"/> each tick.</summary>
+    private static void RunWith(GameWorld world, Race race, float bmu, float seconds, Action? each = null)
+    {
+        for (var i = 0; i < seconds * GameWorld.TicksPerSecond; i++)
+        {
+            world.Races[race].Bmu = bmu;
+            world.Step();
+            each?.Invoke();
+        }
+    }
+
+    /// <summary>A finished level-1 mine of the race beside a deposit of m_desert, digging it.</summary>
+    private static Construction MineOn(GameWorld world, Race race, int site)
+    {
+        var mine = world.AddConstruction(race, world.Sites[site].Position + new Vector2(12, 0), "MINE", null, 1, 0, complete: true);
+        Assert.Equal(site, mine.MineralSite);
+        return mine;
+    }
+
+    private static Construction PodOf(GameWorld world, Race race) => world.Constructions.First(c => c.Race == race && c.IsType("POD"));
 
     private static void Run(GameWorld world, float seconds, Func<bool>? until = null)
     {
@@ -263,6 +286,174 @@ public class SkirmishAiTests
             Assert.DoesNotContain(built, k => k.HardwareLevel == 1);
         else
             Assert.Contains(built, k => k.HardwareLevel == 1);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_carrier_whose_mine_ran_dry_goes_to_one_that_digs_where_it_stood_for_good_before(bool economy)
+    {
+        // m_desert's deposits 8 and 7 lie by blue's pod; m_contrl's red stood fifty minutes by its dry mine.
+        var world = NewMatch("m_desert", tuned: true, economy: economy);
+        Run(world, 1);
+        var dry = MineOn(world, Race.Blue, 8);
+        var digging = MineOn(world, Race.Blue, 7);
+        world.Sites[8].Ore = 0;
+        var carrier = world.AddMachine(Race.Blue, PodOf(world, Race.Blue).Position + new Vector2(0, 60), "RESOURCE_CARRIER", null, 1, null);
+        world.Issue(new TransportCommand(Race.Blue, [carrier.Id], dry.Id, 0));
+        Run(world, 20);
+
+        var order = Assert.IsType<TransportOrder>(carrier.Order);
+        Assert.Equal(economy ? digging.Id : dry.Id, order.Mine);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_computer_builds_as_many_carriers_as_its_mines_need_not_just_the_scripts_few(bool economy)
+    {
+        // A mine by the pod (deposit 7, 150 m) and one far off (deposit 12, nearly 500 m): a level-1 carrier brings a third
+        // of what the far one digs. Blue's script asks for four level-1 carriers; the levels after them it has not researched.
+        var world = NewMatch("m_desert", tuned: true, economy: economy);
+        Run(world, 1);
+        MineOn(world, Race.Blue, 7);
+        MineOn(world, Race.Blue, 12);
+        var pod = PodOf(world, Race.Blue);
+        world.AddConstruction(Race.Blue, pod.Position + new Vector2(-80, 80), "FACTORY", "CIVILIAN", 1, 0, complete: true);
+        RunWith(world, Race.Blue, 400, 300);
+
+        var carriers = world.Machines.Count(m => m.Race == Race.Blue && !m.IsDead && m.Spec.Type == "RESOURCE_CARRIER")
+            + world.Constructions.Where(c => c.Race == Race.Blue && c.IsType("FACTORY")).Sum(f => f.ProductionQueue.Count(k => k.Type == "RESOURCE_CARRIER"));
+        if (economy)
+            Assert.True(carriers >= 6, $"only {carriers} carriers for a mine near and one far");
+        else
+            Assert.True(carriers <= 4, $"{carriers} carriers: the script's four no longer bound the old AI");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_mine_far_from_every_store_gets_a_smelter_beside_it(bool economy)
+    {
+        // Deposit 12 lies nearly 500 m from blue's pod; the scenario plans blue's smelters by the base, the nearer 236 m from
+        // the mine. A builder can put one up.
+        var world = NewMatch("m_desert", tuned: true, economy: economy);
+        Run(world, 1);
+        var far = MineOn(world, Race.Blue, 12);
+        world.AddMachine(Race.Blue, PodOf(world, Race.Blue).Position + new Vector2(0, 60), "CONSTRUCTOR", "BUILDER", 3, null);
+        RunWith(world, Race.Blue, 400, 240);
+
+        var planned = world.BuildingPlans[Race.Blue].Where(p => p.Type == "SMELTER").Select(p => new Vector2(p.Position.X, p.Position.Y)).ToList();
+        var beside = world.Constructions.Any(c => c.Race == Race.Blue && c.Spec.Type == "SMELTER" && Vector2.Distance(c.Position, far.Position) < 200
+            && planned.All(p => Vector2.Distance(p, c.Position) > 1));
+        Assert.Equal(economy, beside);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_locator_searches_round_its_pod_and_leaves_deposits_nearer_another_pod_alone(bool economy)
+    {
+        // m_contrl: red's deposits lie between the pods; blue's locator once went for them and red built on blue's.
+        var world = NewMatch("m_contrl", tuned: true, economy: economy);
+        var pods = world.Constructions.Where(c => c.IsType("POD")).ToList();
+        var home = pods.First(p => p.Race == Race.Blue).Position;
+        var targets = new HashSet<Vector2>();
+        Run(world, 600, () =>
+        {
+            foreach (var locator in world.Machines.Where(m => m.Race == Race.Blue && m.Order is LocateOrder))
+                targets.Add(((LocateOrder)locator.Order).Target);
+            return false;
+        });
+
+        Assert.NotEmpty(targets);
+        var foreign = targets.Where(t => pods.Any(p => p.Race != Race.Blue && Vector2.DistanceSquared(t, p.Position) < Vector2.DistanceSquared(t, home))).ToList();
+        if (economy)
+            Assert.Empty(foreign);
+        else
+            Assert.NotEmpty(foreign);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Saving_for_a_mine_that_goes_no_further_lets_go_after_a_minute_and_a_half(bool economy)
+    {
+        // A mine begun and never paid for held blue's factories for the rest of the game.
+        var world = NewMatch("m_desert", tuned: true, economy: economy);
+        Run(world, 1);
+        world.AddConstruction(Race.Blue, PodOf(world, Race.Blue).Position + new Vector2(40, 40), "MINE", null, 1, 0, complete: false);
+        var blue = world.Races[Race.Blue];
+        RunWith(world, Race.Blue, 0, 10);
+        Assert.True(blue.Hold);
+
+        RunWith(world, Race.Blue, 0, 90);
+        Assert.Equal(!economy, blue.Hold);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_lab_is_given_two_items_at_a_time_where_it_was_given_all_at_once(bool economy)
+    {
+        // Blue knows every machine its level-1 military factory builds, so much is open to research after them.
+        var world = NewMatch("m_desert", tuned: true, economy: economy);
+        Run(world, 1);
+        foreach (var key in Data.FactoryOffer("MILITARY", 1))
+            world.Races[Race.Blue].Researched.Add(key);
+        var pod = PodOf(world, Race.Blue);
+        var lab = world.AddConstruction(Race.Blue, pod.Position + new Vector2(-80, -60), "HARDWARE_LAB", "MILITARY", 1, 0, complete: true);
+        world.AddMachine(Race.Blue, pod.Position + new Vector2(0, 60), "TECHNICIAN", "LAB_TECH", 2, null);
+        var most = 0;
+        RunWith(world, Race.Blue, 1000, 60, () => most = Math.Max(most, lab.ResearchQueue.Count));
+
+        Assert.True(most > 0, "the lab was given nothing");
+        if (economy)
+            Assert.True(most <= 2, $"the lab had {most} items before it");
+        else
+            Assert.True(most > 2, $"the lab had only {most} items before it: the old rule no longer shows");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_computer_starting_richer_than_its_bank_builds_a_mine_before_the_scenarios_factories(bool economy)
+    {
+        // m_contrl's blue starts with 800 BMUs in a bank of 500: it built four factories and was broke before its first mine.
+        var world = NewMatch("m_contrl", tuned: true, economy: economy);
+        Run(world, 330);
+
+        var mine = world.Constructions.Any(c => c.Race == Race.Blue && c.Complete && c.IsType("MINE"));
+        Assert.Equal(economy, mine);
+    }
+
+    [Fact]
+    public void A_recording_from_before_the_economy_plays_back_with_the_ai_as_it_was()
+    {
+        // G13, played with the computers' skirmish rules but not their economy; its file as one from before reads, without the field.
+        var golden = GoldenCase.SkirmishAiFourWay;
+        var match = new GoldenMatch(golden, Data);
+        var sum = match.PlayTo(golden.Ticks[1])[^1];
+        var path = Path.Combine(Path.GetTempPath(), $"skirmish-economy-{Guid.NewGuid():N}{Replay.Extension}");
+        try
+        {
+            match.Recording.Save(path);
+            var json = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+            Assert.True(json["Match"]!["Options"]!.AsObject().Remove(nameof(MatchOptions.SkirmishEconomy)));
+            File.WriteAllText(path, json.ToJsonString());
+            var old = Replay.Load(path);
+            Assert.False(old.Match.Options.SkirmishEconomy);
+            Assert.True(old.Match.Options.SkirmishAi);
+
+            var playback = old.Playback(Replay.BuildWorld(Data, old.Match));
+            while (playback.World.Tick < golden.Ticks[1])
+                Assert.True(playback.TryStep(), $"the playback stuck at tick {playback.World.Tick}");
+            Assert.Equal(sum, playback.World.Checksum());
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     [Fact]

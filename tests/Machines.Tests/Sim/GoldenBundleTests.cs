@@ -39,6 +39,7 @@ public class GoldenBundleTests(ITestOutputHelper output)
         [GoldenCase.FittedWired.Name] = ("FittedWiredSums", null),
         [GoldenCase.FittedBattle.Name] = ("FittedBattleSums", "FittedBattleEnded"),
         [GoldenCase.SkirmishAiFourWay.Name] = ("SkirmishAiFourWaySums", null),
+        [GoldenCase.SkirmishEconomyFourWay.Name] = ("SkirmishEconomyFourWaySums", null),
     };
 
     private static T PinnedIn<T>(string field) =>

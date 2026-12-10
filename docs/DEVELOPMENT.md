@@ -262,7 +262,13 @@ Design doc: [Machines Remake — Game Design Document](https://claude.ai/artifac
   play as before and as every older recording. The opponent is the **Remake AI**, which pays for everything as the
   players do, or the **Original AI**, which has the one help the 1999 game gave its computers: a factory goes on
   building when the bank is empty, 1 BMU each 2.5 s (24 a minute), for nothing (MachLogFactory::update,
-  `MatchOptions.OriginalAi`). The level applies to both.
+  `MatchOptions.OriginalAi`). The level applies to both. Since 0.8.2 both see to their money
+  (`MatchOptions.SkirmishEconomy`, `AiController.Economy.cs`; skirmishes only, recordings from before play
+  without it): carriers leave a dry mine for one that digs and are built as the mines and their way to a store
+  need, a mine far from every store or a bank full for a minute gets a smelter (and a race of dozers a builder for
+  it), the first two mines come before the scenario's plans, locators look round the pod and leave deposits nearer
+  another pod alone, saving for a mine lets go after 90 s without progress, and labs take two items at a time,
+  what the squads want first. The plan and the measurements are in `docs/SKIRMISH-KI.md`.
 - **German:** the options and the first start choose English or Deutsch (at first the system's). The German
   is in `game/lang/de.po`, keyed by the English; the original's own texts come from your game copy, in its
   language.

@@ -160,6 +160,23 @@ public sealed record MatchOptions
     public bool TunedAi => SkirmishAi && Victory != VictoryCondition.Scripted;
 
     /// <summary>
+    /// Whether the computers of a skirmish see to their money as since 0.8.2 (<see cref="EconomyAi"/>), on top of
+    /// <see cref="SkirmishAi"/>: a carrier whose mine has run dry goes to the mine that needs it most; a computer builds
+    /// as many carriers as its mines and their way to the smelter need, of the level that carries most for its price; it
+    /// puts up a smelter when its bank stays full or a mine lies far from a store, and gets a constructor that can where
+    /// it has none; it builds its first two mines before the scenario's plans however rich it starts, and keeps the
+    /// constructors and the BMUs they want; its geo locators look round its pod and leave deposits nearer another race's
+    /// pod alone; saving for a mine counts only a mine it can place and lets go after a minute and a half in which no mine
+    /// went on being built; and its labs take two items at a time, first what its squads and its money want. Recordings
+    /// and saved games made before say nothing and play without it.
+    /// </summary>
+    public bool SkirmishEconomy { get; init; } = true;
+
+    /// <summary>Whether the computers see to their money as <see cref="SkirmishEconomy"/> says: in a skirmish, never in a campaign mission.</summary>
+    [JsonIgnore]
+    public bool EconomyAi => SkirmishEconomy && TunedAi;
+
+    /// <summary>
     /// Whether the computers get the one help the 1999 game gave them (the menu's "Original AI"): a factory of a race its
     /// computer plays goes on building when the bank gives it nothing, 1 BMU of the machine each update of 2.5 s
     /// (<see cref="FreeBuildRate"/>), which the original's source calls a "cheat for the AI (since it is so stupid)"

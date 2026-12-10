@@ -34,9 +34,10 @@ public static class NetJson
     /// the Kühlschlange's crate walls, door P jammed by the breach and hacked open, Ike calling and shooting the gas main, the
     /// escape only after the armoury's waves), so a client of 21 would play another escape. 23: the original AI (the options'
     /// OriginalAi: a computer's factory builds on an empty bank as the 1999 game's did), so a client of 22 would play the
-    /// computers without it.
+    /// computers without it. 24: the computers' economy (the options' SkirmishEconomy: carriers by need, smelters, mines
+    /// first, locators round the pod, a hold that lets go, research by need), so a client of 23 would play the computers as before.
     /// </summary>
-    public const int Protocol = 23;
+    public const int Protocol = 24;
 
     public static readonly JsonSerializerOptions Options = Create();
 

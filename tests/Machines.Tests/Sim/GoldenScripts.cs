@@ -91,13 +91,21 @@ internal sealed record GoldenCase(string Name, MatchInfo Match, int[] Ticks, Fun
 
     /// <summary>
     /// G13: G2 as a match plays since the computers' skirmish rules (<see cref="MatchOptions.SkirmishAi"/>), in fitted
-    /// bodies, with the computers on hard; ten minutes, so they find their deposits, save for mines and build.
+    /// bodies, with the computers on hard; ten minutes, so they find their deposits, save for mines and build. It keeps
+    /// the computers' economy from before (<see cref="MatchOptions.SkirmishEconomy"/> false), as a recording from then plays back.
     /// </summary>
-    public static GoldenCase SkirmishAiFourWay => new("G13 four-way of the skirmish AI", Relayed("fortmult", "fortmult", new MatchOptions { AiLevel = AiLevel.Hard }, 3, [Race.Red, Race.Yellow], [Race.Blue, Race.Green]),
+    public static GoldenCase SkirmishAiFourWay => new("G13 four-way of the skirmish AI", Relayed("fortmult", "fortmult", new MatchOptions { AiLevel = AiLevel.Hard, SkirmishEconomy = false }, 3, [Race.Red, Race.Yellow], [Race.Blue, Race.Green]),
         [1000, 2000, 4000, 12000], () => [new SkirmishScript(Race.Red, 201, alliances: true), new SkirmishScript(Race.Yellow, 202, alliances: true)],
         new PlayerLeft(PlayerId.Of(Race.Yellow), 600), new PlayerReturned(PlayerId.Of(Race.Yellow), 1400));
 
-    public static IReadOnlyList<GoldenCase> All => [Skirmish, FourWay, Wired, Battle, BotBattle, LeaverBattle, ReturningBattle, Orders, WiredOrders, FittedSkirmish, FittedWired, FittedBattle, SkirmishAiFourWay];
+    /// <summary>G14: G13 with the computers' economy (<see cref="MatchOptions.SkirmishEconomy"/>), as every skirmish since plays.</summary>
+    public static GoldenCase SkirmishEconomyFourWay => SkirmishAiFourWay with
+    {
+        Name = "G14 four-way of the skirmish AI's economy",
+        Match = SkirmishAiFourWay.Match with { Options = SkirmishAiFourWay.Match.Options with { SkirmishEconomy = true } },
+    };
+
+    public static IReadOnlyList<GoldenCase> All => [Skirmish, FourWay, Wired, Battle, BotBattle, LeaverBattle, ReturningBattle, Orders, WiredOrders, FittedSkirmish, FittedWired, FittedBattle, SkirmishAiFourWay, SkirmishEconomyFourWay];
 
     /// <summary>
     /// The options of G1 to G9, taken before machines had fitted bodies and before the computers' skirmish rules: the

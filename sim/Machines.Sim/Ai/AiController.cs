@@ -12,7 +12,8 @@ namespace Machines.Sim.Ai;
 /// The operations follow the script's parameters. Construction follows MachLogAIController: a prioritised list of
 /// the scenario's plans, mines on found sites and destroyed REBUILD buildings. Without the original's free
 /// BMUs the AI saves up before building and puts mines first when its bank runs dry. Which carriers serve which
-/// mine is a simple rule here. A squad's attack is in AiController.Attack.cs.
+/// mine is a simple rule here, and with <see cref="MatchOptions.SkirmishEconomy"/> one by need, with the rest of the
+/// economy, in AiController.Economy.cs. A squad's attack is in AiController.Attack.cs.
 /// </remarks>
 public sealed partial class AiController(Race race, AiScript script, RaceSetup setup)
 {
@@ -66,6 +67,7 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
         var mine = world.Machines.Where(m => m.Race == Race && !m.IsDead).ToList();
         _tuned = world.Options.TunedAi;
         _free = world.Options.OriginalAi && !StandsIn;
+        _economy = world.Options.EconomyAi && !StandsIn;
         if (_tuned)
             SaveForMine(world, mine);
         _upgrades = _tuned && world.Options.AiLevel == AiLevel.Hard && !StandsIn;
@@ -73,7 +75,10 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
         AssignToSquads(world, mine);
         SetDefCons(mine);
         StaffLabs(world, mine);
-        Research(world);
+        if (_economy)
+            ResearchByNeed(world);
+        else
+            Research(world);
         Garrison(world, mine);
         Produce(world, mine);
         PlanConstructions(world);
@@ -96,7 +101,11 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
             }
         }
 
-        Transport(world, mine.Where(m => m.Spec.Type == "RESOURCE_CARRIER" && !m.IsScavenger).ToList());
+        var carriers = mine.Where(m => m.Spec.Type == "RESOURCE_CARRIER" && !m.IsScavenger).ToList();
+        if (_economy)
+            Haul(world, carriers);
+        else
+            Transport(world, carriers);
     }
 
     // ---- squads and production ------------------------------------------------------------------
@@ -118,6 +127,11 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
                     break;
                 }
             }
+            // A constructor no squad asked for, the one it got to build smelters (SkirmishEconomy), builds with the first
+            // squad that constructs.
+            if (_economy && machine.Spec.Type == "CONSTRUCTOR" && (machine.Squad is null || !_squads.ContainsKey(machine.Squad.Value))
+                && _squads.Values.FirstOrDefault(s => s.Squad.Operations.Any(o => o is ConstructOperation)) is { } builders)
+                machine.Squad = builders.Squad.Number;
         }
     }
 
@@ -198,7 +212,11 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
     /// but for a constructor where the race has none (<see cref="RaceState.HoldEarners"/>). Else they take the pod's
     /// trickle as it comes and the bank never holds the price of a mine. A stand-in for a player who left does not
     /// save: it leaves the player's queues as they were. The original AI (<see cref="MatchOptions.OriginalAi"/>) saves
-    /// too, but its factories keep their queues and go on at the free rate without touching the bank.
+    /// too, but its factories keep their queues and go on at the free rate without touching the bank. With
+    /// <see cref="MatchOptions.SkirmishEconomy"/> a mine works only while it digs, a mine waits only where one can be placed
+    /// now on a place of its own (<see cref="CanPlaceMine"/>), a race without a mine and with nothing to place saves only
+    /// until its locators find something, and the saving lets go after a while (<see cref="Saves"/>): a mine planned on a
+    /// deposit it could never build on held all its fighters for the rest of the game.
     /// </summary>
     private void SaveForMine(GameWorld world, List<Machine> machines)
     {
@@ -208,13 +226,20 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
             state.Hold = state.HoldResearch = state.HoldEarners = false;
             return;
         }
-        var working = world.Constructions.Any(c => c.Race == Race && c.Complete && c.IsType("MINE"));
+        var working = world.Constructions.Any(c => c.Race == Race && c.Complete && c.IsType("MINE") && (!_economy || Yields(world, c)));
         var building = world.Constructions.Any(c => c.Race == Race && !c.Complete && c.IsType("MINE"));
-        var mineWaits = building
-            || Plans(world).Any(p => p.Type == "MINE" && p.Sites.Any(s => world.Sites.Any(x => x.DiscoveredBy.Contains(Race) && Vector2.DistanceSquared(x.Position, s.Position) < 1)));
-        state.Hold = !working && state.Bmu < SavingFloor || state.Bmu < GameWorld.MinimumBmuToPlace * 2 && mineWaits;
+        var mineWaits = building || (_economy
+            ? Plans(world).Any(p => p.Type == "MINE" && CanPlaceMine(world, p))
+            : Plans(world).Any(p => p.Type == "MINE" && p.Sites.Any(s => world.Sites.Any(x => x.DiscoveredBy.Contains(Race) && Vector2.DistanceSquared(x.Position, s.Position) < 1))));
+        // With SkirmishEconomy a race building its first two mines keeps what they still want: the factories took it as it
+        // came, and m_contrl's blue waited eight minutes for a mine half built.
+        var saving = !working && state.Bmu < SavingFloor && (!_economy || mineWaits || !world.Sites.Any(s => s.DiscoveredBy.Contains(Race)))
+            || state.Bmu < GameWorld.MinimumBmuToPlace * 2 && mineWaits
+            || _economy && building && state.Bmu < MinesToPay(world) && OwnMines(world).Count(m => Yields(world, m)) < 2;
+        state.Hold = _economy ? Saves(world, saving) : saving;
         state.HoldResearch = state.Hold && mineWaits;
-        state.HoldEarners = state.Hold && building && machines.Any(m => m.Spec.Type == "CONSTRUCTOR");
+        // With SkirmishEconomy only for its first mine: a race with mines that dig wants the carriers for them most of all.
+        state.HoldEarners = state.Hold && building && machines.Any(m => m.Spec.Type == "CONSTRUCTOR") && !(_economy && working);
         // The original AI's factories go on at the free rate while it saves, so nothing is taken off their queues.
         if (!state.Hold || _free)
             return;
@@ -266,6 +291,11 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
         var technicians = machines.Count(m => m.Spec.Type == "TECHNICIAN") + queued.Count(k => k.Type == "TECHNICIAN");
         for (var i = technicians; i < labs.Count; i++)
             wants.Add(technician);
+        // Then a carrier, as many as the mines need, and a constructor that builds smelters where it has none (MatchOptions.SkirmishEconomy).
+        if (_economy && CarrierWanted(world, state, machines, queued, factories) is { } carrier)
+            wants.Add(carrier);
+        if (_economy && _smelterWanted && SmelterBuilder(world) is { } builder && !machines.Any(m => KeyOf(m) == builder) && !queued.Contains(builder))
+            wants.Add(builder);
 
         // Each squad sees to its own places (MachLogSquadron::update); what is on order goes to the first that needs it.
         var onOrder = queued.GroupBy(k => k).ToDictionary(g => g.Key, g => g.Count());
@@ -421,7 +451,10 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
     /// <summary>
     /// MachLogTaskLocateOperation::doUpdate: the original's AI knew where the deposits were and sent its locator straight
     /// to the nearest one not yet found, within RANGE_POD of it. One it does not reach in thrice the drive there (at the
-    /// half speed of a locator searching) and a minute more is given up, so it goes on to the next.
+    /// half speed of a locator searching) and a minute more is given up, so it goes on to the next. With
+    /// <see cref="MatchOptions.SkirmishEconomy"/> RANGE_POD is measured from the pod, as its name says, not from the locator,
+    /// which wandered off from deposit to deposit into the enemy's base, and a deposit of another race's
+    /// (<see cref="Foreign"/>) is left alone.
     /// </summary>
     private void LocateNearest(GameWorld world, LocateOperation locate, List<Machine> members)
     {
@@ -444,8 +477,9 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
             }
             _locating.Remove(locator.Id);
 
+            var from = _economy ? Pod(world)?.Position ?? locator.Position : locator.Position;
             var nearest = world.Sites.Where(s => !s.DiscoveredBy.Contains(Race) && s.Ore > 0 && !_unreachable.Contains(s.Id)
-                    && Vector2.Distance(s.Position, locator.Position) < locate.MaxRangeFromPod)
+                    && Vector2.Distance(s.Position, from) < locate.MaxRangeFromPod && !(_economy && Foreign(world, s.Position)))
                 .MinBy(s => Vector2.DistanceSquared(s.Position, locator.Position));
             if (nearest is null)
             {
@@ -468,9 +502,17 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
         // without), but its constructors paid as everyone's. So an AI with an empty bank takes its constructors off
         // buildings it cannot pay for whenever a mine is waiting to be built, because only mines bring money in.
         var broke = state.Bmu < 1;
-        var mineWaiting = Plans(world).Any(p => p.Type == "MINE");
+        var mineWaiting = Plans(world).Any(p => p.Type == "MINE" && (!_economy || CanPlaceMine(world, p)));
+        // So too, with SkirmishEconomy, until its first two mines are under way: m_contrl's blue found its deposit while
+        // its constructors put up four factories, and these took the BMUs the mine was to have.
+        var opening = _economy && MinesUnderWay(world) < 2;
+        var leave = (broke || opening) && mineWaiting;
+        // But for a factory that is to build its first carriers: m_moon's blue left its civilian factory for two mines and
+        // had no carrier for them till the sixth minute.
+        var carrierFactory = !_economy || world.Constructions.Any(c => c.Race == Race && c.Complete && c.IsType("FACTORY") && BuildsCarriers(world, c));
         var idle = members.Where(m => m.Spec.Type == "CONSTRUCTOR" && (m.Order is IdleOrder
-            || broke && mineWaiting && m.Order is ConstructOrder work && world.Find<Construction>(work.Construction) is { } site && !site.IsType("MINE")))
+            || leave && m.Order is ConstructOrder work && world.Find<Construction>(work.Construction) is { } site && !site.IsType("MINE")
+                && (carrierFactory || !(site.IsType("FACTORY") && BuildsCarriers(world, site)))))
             .ToList();
         if (idle.Count == 0)
             return;
@@ -479,7 +521,7 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
         var unfinished = world.Constructions.Where(c => c.Race == Race && !c.Complete && (c.IsType("MINE") || !broke))
             .OrderByDescending(c => c.IsType("MINE"))
             .FirstOrDefault();
-        if (unfinished is not null && !(broke && mineWaiting && !unfinished.IsType("MINE")))
+        if (unfinished is not null && !(leave && !unfinished.IsType("MINE") && (carrierFactory || !(unfinished.IsType("FACTORY") && BuildsCarriers(world, unfinished)))))
         {
             world.Issue(new ConstructCommand(Race, idle.Select(m => m.Id).ToList(), unfinished.Id));
             return;
@@ -492,7 +534,9 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
         var buildable = world.Buildable(Race);
         // A mine brings nothing in while the bank is at least half full, so then it waits behind the scenario's plans
         // (TunedAi): else a race starting rich puts all its constructors on mines and stands with no base when attacked.
-        var minesFirst = !world.Options.TunedAi || state.Bmu < world.BmuCapacity(Race) / 2;
+        // Its first two come first all the same (SkirmishEconomy): a race starting with more than its bank holds built four
+        // factories, spent all, and had no mine to pay for what they were to build.
+        var minesFirst = !world.Options.TunedAi || state.Bmu < world.BmuCapacity(Race) / 2 || _economy && MinesUnderWay(world) < 2;
         int PriorityOf(Planned plan) => plan.Type == "MINE" && !minesFirst ? 0 : plan.Priority;
         Planned? best = null;
         (Vector2 Position, int Orientation) bestSite = default;
@@ -514,9 +558,11 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
             return;
         var typeName = best.SubType is null ? best.Type : $"{best.Type} {best.SubType}";
         // Save up rather than start something else: a mine once a quarter of it is in the bank, anything
-        // else only when it can be paid for in full, so the AI does not strand itself.
+        // else only when it can be paid for in full, so the AI does not strand itself; with SkirmishEconomy, while no
+        // mine of its digs, with the price of its first mine left over.
         var cost = world.Data.Parm.Construction(typeName).Level(best.Level).Cost;
-        if (state.Bmu < (best.Type == "MINE" ? cost / 4f : cost))
+        var reserve = _economy && best.Type != "MINE" && !OwnMines(world).Any(m => Yields(world, m)) ? OpeningReserve : 0;
+        if (state.Bmu < (best.Type == "MINE" ? cost / 4f : cost + reserve))
             return;
         _plans!.Remove(best);
         if (best.Rebuild)
@@ -550,7 +596,9 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
     /// <summary>
     /// What the 1999 AI added to its list itself (MachLogAIController::update, every 15 seconds): a mine on each
     /// found site with more than 100 ore and none on it yet, of level 3 or 5 when researched, rich enough and
-    /// nearly affordable; and every destroyed REBUILD building, again where it stood.
+    /// nearly affordable; and every destroyed REBUILD building, again where it stood. With
+    /// <see cref="MatchOptions.SkirmishEconomy"/> no mine on another race's ground (<see cref="Foreign"/>), and a smelter
+    /// where one is wanted (<see cref="PlanSmelter"/>).
     /// </summary>
     private void PlanConstructions(GameWorld world)
     {
@@ -577,11 +625,16 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
                 plans.Add(plan); // destroyed (a captured building is not rebuilt)
         }
 
+        var full = world.Races[Race].Bmu >= world.BmuCapacity(Race) * FullBank;
+        _fullSince = !full ? -1 : _fullSince < 0 ? world.Time : _fullSince;
+
         if (world.Time < _nextSiteCheck)
             return;
         _nextSiteCheck = world.Time + 15;
         var bmu = world.Races[Race].Bmu;
         var buildable = world.Buildable(Race);
+        if (_economy)
+            PlanSmelter(world, plans, buildable);
         // Sites it found itself, without a mine of its own yet (MachLogAIController::hasMineOnSite); a site taken by
         // someone else's mine is only skipped when that mine stands in the way.
         foreach (var site in world.Sites.Where(s => s.DiscoveredBy.Contains(Race) && s.Ore > 100
@@ -594,6 +647,8 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
                 continue;
             if (world.WhyCannotPlace(Race, "MINE", null, 1, site.Position, 0) is "obstacles or uneven terrain")
                 continue; // occupied
+            if (_economy && Foreign(world, site.Position))
+                continue;
             var level = 1;
             foreach (var candidate in new[] { 3, 5 })
             {
