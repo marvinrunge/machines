@@ -10,9 +10,12 @@ public class AiBuildingTests
 {
     private static readonly Lazy<GameData> DataLoader = new(() => GameData.Load(RepoPaths.OriginalDataFolder()));
 
+    // Without the late game (MatchOptions.SkirmishLateGame, in SkirmishAiTests): with it, its factories and labs come
+    // before later mines, and in the 15 minutes here it mines three of the four sites and two its locators found.
     private static GameWorld NewMatch() =>
         MatchSetup.Create(DataLoader.Value, "m_desert", "m_desert",
-            new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = Controller.Ai }, seed: 7);
+            new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = Controller.Ai }, seed: 7,
+            new MatchOptions { SkirmishLateGame = false });
 
     private static void Run(GameWorld world, float seconds, Func<bool>? until = null)
     {
