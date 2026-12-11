@@ -708,22 +708,31 @@ public partial class PlanetLook : Node
         {
             // The graphics quality's shadow maps and screen effects (a film sets its own).
             QualityTiers.Apply(GetViewport());
-            Smooth(GetViewport(), _softShadows);
+            Smooth();
+            GraphicsSettings.PictureChanged += Smooth;
         }
     }
 
+    public override void _ExitTree() => GraphicsSettings.PictureChanged -= Smooth;
+
+    private void Smooth() => Smooth(GetViewport(), _softShadows);
+
     /// <summary>
-    /// The remake's light is smoothed over time (FSR 2 at the window's own size): edges, the grass's cut-out blades
-    /// (alpha to coverage, which without multisampling shimmered) and sparkling highlights stay still from frame to
-    /// frame, and the screen effects' noise (occlusion, bounced light, reflections) settles. The original's look keeps
-    /// the project's edge smoothing (SMAA) on a picture as sharp as the original's. MACHINES_TAA=0 leaves it out for a run.
+    /// Every frame is smoothed by itself, with nothing left over from the one before: edges by SMAA, and with the remake's
+    /// light by multisampling too, which the grass's cut-out blades need (alpha to coverage; without it they shimmer).
+    /// Until 2026-12-10 the remake's light was smoothed over time (FSR 2): what stopped, turned or went away, a machine's
+    /// last pose or the box of a selected building, stayed on as a ghost and crumbled away over some frames (the user's play
+    /// test: "die Haltung von vorher ... so weggepixelt"). It is a choice of its own since (<see cref="GraphicsSettings.Upscaling"/>),
+    /// with the size the picture is drawn at; no quality brings it by itself.
     /// </summary>
-    public static void Smooth(Viewport viewport, bool temporal)
+    public static void Smooth(Viewport viewport, bool remake)
     {
-        temporal &= System.Environment.GetEnvironmentVariable("MACHINES_TAA") != "0";
-        viewport.Scaling3DMode = temporal ? Viewport.Scaling3DModeEnum.Fsr2 : Viewport.Scaling3DModeEnum.Bilinear;
-        // Lower qualities draw the 3D picture smaller and let FSR 2 bring it up to the window's size.
-        viewport.Scaling3DScale = temporal ? QualityTiers.RenderScale : 1;
+        var temporal = remake && GraphicsSettings.Upscaling == Upscaling.Fsr2;
+        // Lower qualities draw the 3D picture smaller; FSR 1 sharpens it up to the window's size, frame by frame.
+        var scale = remake ? GraphicsSettings.Resolution : 1;
+        viewport.Scaling3DMode = temporal ? Viewport.Scaling3DModeEnum.Fsr2 : scale < 1 ? Viewport.Scaling3DModeEnum.Fsr : Viewport.Scaling3DModeEnum.Bilinear;
+        viewport.Scaling3DScale = scale;
+        viewport.Msaa3D = remake && !temporal ? QualityTiers.Multisampling : Viewport.Msaa.Disabled;
         viewport.ScreenSpaceAA = temporal ? Viewport.ScreenSpaceAAEnum.Disabled : Viewport.ScreenSpaceAAEnum.Smaa;
     }
 

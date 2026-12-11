@@ -18,13 +18,27 @@ public enum GraphicsQuality
     Ultra,
 }
 
+/// <summary>How the 3D picture, drawn smaller, is brought up to the window's size (<see cref="GraphicsSettings.Upscaling"/>).</summary>
+public enum Upscaling
+{
+    /// <summary>Drawn at the window's size.</summary>
+    Off,
+    /// <summary>AMD FSR 1: each frame sharpened up by itself.</summary>
+    Fsr1,
+    /// <summary>AMD FSR 2: put together from several frames, the sharpest still picture; what moves or goes away leaves a ghost for a moment.</summary>
+    Fsr2,
+}
+
 /// <summary>What each <see cref="GraphicsQuality"/> sets, for the parts of the look that read it.</summary>
 public static class QualityTiers
 {
     private static GraphicsQuality Q => GraphicsSettings.Quality;
 
-    /// <summary>The share of the window's size the 3D picture is drawn at (FSR 2 brings it up to size).</summary>
+    /// <summary>The share of the window's size the 3D picture is drawn at where the player chose none (<see cref="GraphicsSettings.Resolution"/>).</summary>
     public static float RenderScale => Q switch { GraphicsQuality.Low => 0.67f, GraphicsQuality.Medium => 0.8f, _ => 1 };
+
+    /// <summary>How many samples each pixel's edges are drawn with (PlanetLook.Smooth).</summary>
+    public static Viewport.Msaa Multisampling => Q >= GraphicsQuality.High ? Viewport.Msaa.Msaa4X : Viewport.Msaa.Msaa2X;
 
     /// <summary>Ambient occlusion from the screen (SSAO).</summary>
     public static bool Occlusion => Q >= GraphicsQuality.Medium;

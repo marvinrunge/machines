@@ -959,7 +959,7 @@ public static class TerrainMaterials
         if (image.GetWidth() != 1024 || image.GetHeight() != 1024)
             image.Resize(1024, 1024, Image.Interpolation.Cubic);
         image.GenerateMipmaps();
-        image.Compress(Image.CompressMode.S3Tc, source);
+        TextureSqueeze.Compress(image, source);
         return image;
     }
 
@@ -1005,7 +1005,7 @@ public static class TerrainMaterials
         mean = new Vector3((float)(r / pixels), (float)(g / pixels), (float)(b / pixels));
         var image = Image.CreateFromData(1024, 1024, false, Image.Format.Rgba8, data);
         image.GenerateMipmaps();
-        image.Compress(Image.CompressMode.S3Tc, Image.CompressSource.Srgb);
+        TextureSqueeze.Compress(image, Image.CompressSource.Srgb);
         return image;
     }
 

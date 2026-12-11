@@ -237,8 +237,8 @@ public partial class StoryHud
     private void Static(float level, float seconds) => _game.Screen?.Interference(level * (GameOptions.SoftScares ? 0.5f : 1), seconds);
 
     /// <summary>
-    /// Under the HUD, while the boot runs: black before the optics (a Grunt's player: dim until the radio wakes it) and the
-    /// slow red pulse of the emergency light at the edges from the HUD's first line on.
+    /// Under the HUD, while the boot runs: black before the optics (a Grunt's player: dim until the radio wakes it). No red
+    /// at the edges here (user 2026-12-03: "Im Prolog bitte nicht diese rote Vignette").
     /// </summary>
     private void DrawBootView(StoryReadout now)
     {
@@ -256,13 +256,6 @@ public partial class StoryHud
             var dim = Mathf.Clamp(1 - (clock - StepAt("radio")) / 2, 0, 1) * 0.78f;
             if (dim > 0)
                 DrawRect(screen, new Color(0, 0, 0, dim));
-        }
-        var start = StepAt("start");
-        if (clock >= start)
-        {
-            var fade = Mathf.Clamp((clock - start) / 2, 0, 1) * Mathf.Clamp((Prologue.BootLength + 3 - clock) / 3, 0, 1);
-            var pulse = 0.2f + 0.16f * MathF.Sin((clock - start) * MathF.Tau * 0.5f - MathF.PI / 2);
-            DrawTextureRect(Edge.Value, screen, false, new Color(HudInk.Danger, pulse * fade));
         }
     }
 

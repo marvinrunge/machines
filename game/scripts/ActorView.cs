@@ -6,7 +6,7 @@ using Machines.Sim.World;
 
 namespace Machines.Game;
 
-/// <summary>Shows one simulation actor: its model, a wireframe box when selected or pointed at, and a health bar.</summary>
+/// <summary>Shows one simulation actor: its model, and a wireframe box when selected or pointed at, which shows a selected one's health by its colour.</summary>
 public partial class ActorView : Node3D
 {
     private MeshInstance3D _marker = null!;
@@ -16,8 +16,6 @@ public partial class ActorView : Node3D
     private GpuParticles3D? _dust;
     private Light3D? _lamp;
     private float _lampEnergy;
-    private MeshInstance3D _health = null!;
-    private MeshInstance3D _armour = null!;
     private Vector3 _target;
     private float _targetYaw;
     private bool _placed;
@@ -759,12 +757,6 @@ public partial class ActorView : Node3D
             view.AddChild(view._dust);
         }
 
-        view._health = Bar(new Color(0.2f, 0.9f, 0.2f));
-        view._armour = Bar(new Color(0.4f, 0.7f, 1f));
-        view._health.Position = new Vector3(0, size.Y + 2.5f, 0);
-        view._armour.Position = new Vector3(0, size.Y + 3.1f, 0);
-        view.AddChild(view._health);
-        view.AddChild(view._armour);
         return view;
     }
 
@@ -806,19 +798,6 @@ public partial class ActorView : Node3D
         }
         return bounds;
     }
-
-    private static MeshInstance3D Bar(Color colour) => new()
-    {
-        Mesh = new BoxMesh { Size = new Vector3(1, 0.35f, 0.35f) },
-        MaterialOverride = new StandardMaterial3D { AlbedoColor = colour, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
-        Visible = false,
-    };
-
-    /// <summary>Whether hurt and selected actors show their health and armour bars; a cinematic leaves them out.</summary>
-    public static bool Bars { get; set; } = true;
-
-    /// <summary>A run's driver is looking out, where the bars over the actors stand as slabs in the view: the sight and the plates say it all.</summary>
-    public static bool Driver { get; set; }
 
     /// <summary>Whether the match is a Wired run.</summary>
     public static bool Run { get; set; }
@@ -1132,8 +1111,6 @@ public partial class ActorView : Node3D
             _lastTarget = _target;
         }
 
-        var hurt = actor.HitPoints < actor.MaxHitPoints || actor.Armour < actor.MaxArmour;
-        _health.Visible = _armour.Visible = Bars && !Driver && (hurt || Selected);
         // The marker of a selected actor takes the colour of its health, and the kind the options ask for.
         var share = actor.HitPoints / (float)Mathf.Max(1, actor.MaxHitPoints);
         if (share != _healthShare || _marker2d != GameOptions.Selection2d)
@@ -1141,8 +1118,6 @@ public partial class ActorView : Node3D
             _healthShare = share;
             ShowMarker();
         }
-        _health.Scale = new Vector3(Mathf.Max(0.05f, Size * actor.HitPoints / Mathf.Max(1, actor.MaxHitPoints)), 1, 1);
-        _armour.Scale = new Vector3(Mathf.Max(0.05f, Size * actor.Armour / Mathf.Max(1, actor.MaxArmour)), 1, 1);
 
         // Unfinished buildings stand as a pulsing green hologram, more solid as the work goes on.
         Hologram(actor is Construction { Complete: false } site ? 100 * site.Built / Mathf.Max(1, site.Stats.Cost) : null);
@@ -1314,12 +1289,6 @@ public partial class ActorView : Node3D
         }
         _lastPosition = Position;
         _lastYaw = _yaw;
-        // Bars face the camera.
-        if (GetViewport().GetCamera3D() is { } camera)
-        {
-            _health.GlobalRotation = new Vector3(0, camera.GlobalRotation.Y, 0);
-            _armour.GlobalRotation = new Vector3(0, camera.GlobalRotation.Y, 0);
-        }
     }
 
     /// <summary>

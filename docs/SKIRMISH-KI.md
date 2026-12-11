@@ -1,7 +1,8 @@
 # Skirmish-KI – Review und Plan (Vorschlag)
 
 > Status: Entwurf. Umgesetzt sind die Wahl **Remake-KI / Original-KI** (siehe „Umgesetzt: Original-KI“),
-> **Phase 1, die Wirtschaft** (siehe „Umgesetzt: Phase 1“) und **Phase 2, das Lategame** (siehe „Umgesetzt: Phase 2“).
+> **Phase 1, die Wirtschaft** (siehe „Umgesetzt: Phase 1“), **Phase 2, das Lategame** (siehe „Umgesetzt: Phase 2“) und
+> von Phase 3 **die Stufe Schwer** (siehe „Umgesetzt: Schwer führt Krieg“).
 > Phase 0 nur zum Teil: Die Messbank lief, liegt aber noch nicht im Repo.
 > Anlass ist das Review eines Testers (gespielt auf 0.7.6 oder kurz danach). Geprüft
 > wurde am 2026-12-09 der Stand nach 0.8.1 (`d2a5029`), also **mit** den Skirmish-Verbesserungen aus 0.7.7. Die Zahlen
@@ -256,6 +257,34 @@ die Ausnahme: Blau hat dort zwei Minen mit zusammen etwa 175 BMU je Minute
 und gibt alles für Grunts aus, ohne Phase 2 wie mit. Das ist eine Frage der Schwierigkeit (Phase 3), nicht des Lategames.
 Grün und Gelb auf m_moon verlangen in ihren Skripten keine Einheit über Stufe 3 und planen keine Militärfabrik 3. Mit
 Punkt 10 erforschen sie jetzt die nächste Stufe ihrer Grunts, mehr als Stufe 3 gibt es für Grunts aber nicht.
+
+## Umgesetzt: Schwer führt Krieg
+
+Anlass ist ein Testspiel vom 2026-12-10 (multidog, 1 gegen 1, Schwer, Original-KI, Ressourcen hoch): „Ich habe einfach ein
+paar Laser-Reaper gebaut und habe den Gegner relativ easy besiegt.“ Die Aufnahme zeigt, warum: Die KI saß bis Minute 20
+mit voller Bank auf einer einzigen Militärfabrik. Sie schickte ihre 37 Kampfeinheiten in Dreier- und Vierergruppen in acht
+Türme und hatte noch sechs, als zwölf Reaper kamen. Ihre Basis verteidigte sie nicht, denn die Skripte kennen das nicht.
+
+Schalter `MatchOptions.SkirmishWar` (an für neue Skirmishes, wirkt nur auf Schwer und nur mit `SkirmishLateGame`), Code in
+`AiController.War.cs`. Leicht und Normal spielen wie bisher.
+
+| Regel | Was die KI tut |
+|---|---|
+| Fabriken | Sobald zwei Minen fördern und ein Militärlabor steht, baut sie für jede Mine und noch eine dazu eine Militärfabrik (bis 6), vor den Türmen des Szenarios. Hat sie Geld, holt sie mehr Bauer. |
+| Nie leere Fabriken | Ihre Squads wollen mit der Zeit mehr Einheiten (bis zum Vierfachen). Eine Militärfabrik ohne Auftrag baut ab 30 % Bank die beste Kampfeinheit, die sie kann. |
+| Eine Armee | Die Squads der Skripte sind eine Armee. Frühestens nach 9 Minuten zieht eine Gruppe von mindestens fünf los, und nur, wenn sie anderthalbmal so stark ist wie alles, was ihr Ziel deckt. Türme zählen doppelt. Schwach gedeckte Minen, Schmelzer und Transporter kommen zuerst. |
+| Zusammen bleiben | Die Ersten warten vor dem Feind auf die Letzten. Verliert die Gruppe klar, dreht sie um. |
+| Verteidigung | Steht der Feind in der Basis, kämpfen alle dort zusammen, und Gruppen unterwegs kehren um, wenn es zu Hause nicht reicht. |
+
+**Gemessen:** Duell neu gegen alt auf m_green, m_desert, m_moon, m_contrl, m_dales und multidog, Seeds 5 bis 7, beide
+Seiten getauscht, 50 Minuten: Die neue gewinnt 27 von 36, die alte 7, zweimal lag die alte vorn. Die Niederlagen liegen fast alle auf den
+schwächeren Startplätzen von m_desert, m_moon und m_dales. Gegen einen geskripteten Spieler mit der Bauordnung aus der
+Aufnahme (8 Türme, erste Reaper nach 13 Minuten, Angriff mit zwölf) verliert die alte KI in Minute 22 bis 24, die neue
+gewinnt in Minute 15. Baut derselbe Spieler seine drei Militärfabriken schon bis Minute 6, gewinnt er auch gegen die neue,
+in Minute 19 bis 25 statt 16 bis 18.
+
+Tests: `SkirmishAiTests` (Abschnitt „the hard computers' war“) und eine alte Aufnahme. G1 bis G15 bleiben gleich (G15 jetzt mit
+`SkirmishWar = false`), G16 ist G15 mit Schalter. Das Online-Protokoll steigt auf 26.
 
 ## Plan
 

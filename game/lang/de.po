@@ -299,6 +299,9 @@ msgstr "Ton"
 msgid "Sounds"
 msgstr "Geräusche"
 
+msgid "Voices"
+msgstr "Stimmen"
+
 msgid "3D Sound"
 msgstr "3D-Sound"
 
@@ -519,6 +522,18 @@ msgstr "Die Modelle des Originals mit gerundeten Kanten, eingebrannter Schattier
 
 msgid "Quality"
 msgstr "Qualität"
+
+msgid "FSR and 3D resolution"
+msgstr "FSR und 3D-Auflösung"
+
+msgid "Drawn at full size."
+msgstr "In voller Größe gezeichnet."
+
+msgid "Drawn smaller and sharpened up: faster, without ghosts."
+msgstr "Kleiner gezeichnet und nachgeschärft: schneller, ohne Geisterbilder."
+
+msgid "Built from several frames: smoother edges, but moving things leave a ghost."
+msgstr "Aus mehreren Bildern gebaut: glattere Kanten, aber Bewegtes zieht Geisterbilder nach."
 
 msgid "For older graphics cards: drawn smaller and sharpened up, simple shadows, no ambient occlusion, bounced light, reflections or haze, half the grass and weather."
 msgstr "Für ältere Grafikkarten: kleiner gezeichnet und nachgeschärft, einfache Schatten, ohne Umgebungsverdeckung, indirektes Licht, Spiegelungen und Dunst, halb so viel Gras und Wetter."

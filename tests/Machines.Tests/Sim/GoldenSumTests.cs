@@ -22,7 +22,8 @@ namespace Machines.Tests.Sim;
 /// G1, G3 and G4 in fitted bodies, as every match since does. G2, the one of G1 to G12 with computers in a skirmish, keeps
 /// them as they played before their skirmish rules (<see cref="MatchOptions.SkirmishAi"/> false); G13 plays G2 with them,
 /// in fitted bodies, on hard, and their economy as it was before (<see cref="MatchOptions.SkirmishEconomy"/> false); G14 is
-/// G13 with that economy, without their late game (<see cref="MatchOptions.SkirmishLateGame"/> false); G15 is G14 with it.
+/// G13 with that economy, without their late game (<see cref="MatchOptions.SkirmishLateGame"/> false); G15 is G14
+/// with it, without the hard ones' war (<see cref="MatchOptions.SkirmishWar"/> false); G16 is G15 with it.
 /// </summary>
 /// <remarks>
 /// The constants were copied from the printed <c>0x…UL</c> and held three runs in a row. Later changes may adapt the calls
@@ -193,6 +194,9 @@ public class GoldenSumTests(ITestOutputHelper output)
     public void A_four_way_skirmish_of_the_skirmish_ais_late_game_keeps_its_sums() => Play(GoldenCase.SkirmishLateGameFourWay, SkirmishLateGameFourWaySums);
 
     [Fact]
+    public void A_four_way_skirmish_of_the_skirmish_ais_war_keeps_its_sums() => Play(GoldenCase.SkirmishWarFourWay, SkirmishWarFourWaySums);
+
+    [Fact]
     public void A_battle_in_fitted_bodies_keeps_its_sums_and_result()
     {
         var match = Play(GoldenCase.FittedBattle, FittedBattleSums);
@@ -234,4 +238,6 @@ public class GoldenSumTests(ITestOutputHelper output)
     private static readonly ulong[] SkirmishEconomyFourWaySums = [0xD638CC586489E6E5UL, 0xE8634E376227290AUL, 0xE91C30645F419139UL, 0x34ADC5EEDDED322BUL];
     // G15 is G14 with the computers' late game (MatchOptions.SkirmishLateGame), taken on ccr-9254caa3-9dw91v and held three runs.
     private static readonly ulong[] SkirmishLateGameFourWaySums = [0xD137DD11408C0EAFUL, 0x41B791C47560741EUL, 0x7918A3CF3C1FAEC9UL, 0x908EAE596A7542CCUL];
+    // G16 is G15 with the hard computers' war (MatchOptions.SkirmishWar), taken on the user's computer on 2026-12-10 and held three runs.
+    private static readonly ulong[] SkirmishWarFourWaySums = [0x0484F3792FF67943UL, 0xCC962F0F43B22CF1UL, 0x908F91318F04A7E3UL, 0x99773C0FB419C366UL];
 }

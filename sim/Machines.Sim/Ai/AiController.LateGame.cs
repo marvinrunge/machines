@@ -206,6 +206,8 @@ public sealed partial class AiController
         if (Pod(world) is not { } pod)
             return;
         var factories = world.Constructions.Where(c => c.Race == Race && c.IsType("FACTORY")).ToList();
+        if (PlanWarFactory(world, plans, factories, buildable, pod))
+            return;
         ConstructionOrderEntry? wanted = null;
         var priority = MinePriority;
         var entries = world.Data.ConstructionOrder.Entries.ToList();

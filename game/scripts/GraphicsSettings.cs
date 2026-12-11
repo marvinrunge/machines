@@ -290,8 +290,67 @@ public static class GraphicsSettings
             var config = new ConfigFile();
             config.Load(File);
             config.SetValue("graphics", "quality", value.ToString());
+            // Each quality brings its own FSR and size; what was chosen for the last one goes.
+            foreach (var key in new[] { "fsr", "resolution" })
+            {
+                if (config.HasSectionKey("graphics", key))
+                    config.EraseSectionKey("graphics", key);
+            }
             config.Save(File);
+            (_upscaling, _resolution) = (null, null);
+            PictureChanged?.Invoke();
         }
+    }
+
+    /// <summary>The picture's size or how it is brought up to the window's changed: a match under way takes it at once (PlanetLook.Smooth).</summary>
+    public static event Action? PictureChanged;
+
+    private static Upscaling? _upscaling;
+    private static float? _resolution;
+
+    /// <summary>The share of the window's size the 3D picture is drawn at, at the least and at the most.</summary>
+    public const float LowestResolution = 0.5f, HighestResolution = 1;
+
+    /// <summary>
+    /// Whether and how the 3D picture is drawn smaller and brought up to the window's size (the user's wish of
+    /// 2026-12-10, "fsr sollte einstellbar sein"): as chosen, else as the <see cref="Quality"/> has it, whose next choice
+    /// takes this one away. MACHINES_FSR sets it for one run (off, fsr1 or fsr2), unsaved.
+    /// </summary>
+    public static Upscaling Upscaling
+    {
+        get => _upscaling ??= Enum.TryParse<Upscaling>(System.Environment.GetEnvironmentVariable("MACHINES_FSR"), true, out var asked) ? asked
+            : Enum.TryParse<Upscaling>(Kept("fsr").AsString(), true, out var kept) ? kept
+            : QualityTiers.RenderScale < 1 ? Upscaling.Fsr1 : Upscaling.Off;
+        set
+        {
+            _upscaling = value;
+            Keep("fsr", value.ToString());
+        }
+    }
+
+    /// <summary>The share of the window's size the 3D picture is drawn at with FSR: as chosen, else as the quality has it; full size without FSR.</summary>
+    public static float Resolution
+    {
+        get => Upscaling == Upscaling.Off ? 1
+            : _resolution ??= Kept("resolution") is { VariantType: Variant.Type.Float or Variant.Type.Int } kept ? Math.Clamp(kept.AsSingle(), LowestResolution, HighestResolution)
+            : QualityTiers.RenderScale;
+        set
+        {
+            _resolution = Math.Clamp(value, LowestResolution, HighestResolution);
+            Keep("resolution", _resolution.Value);
+        }
+    }
+
+    private static Variant Kept(string key) =>
+        new ConfigFile() is var config && config.Load(File) == Error.Ok ? config.GetValue("graphics", key, "") : "";
+
+    private static void Keep(string key, Variant value)
+    {
+        var config = new ConfigFile();
+        config.Load(File);
+        config.SetValue("graphics", key, value);
+        config.Save(File);
+        PictureChanged?.Invoke();
     }
 
     /// <summary>How the look is called in the menus.</summary>

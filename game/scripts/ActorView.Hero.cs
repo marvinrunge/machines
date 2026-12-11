@@ -67,8 +67,6 @@ public partial class ActorView
         }
         if (_dust is not null)
             _dust.Position = new Vector3(_aft * 0.6f, 0.3f, 0);
-        _health.Position = new Vector3(0, size.Y + 2.5f, 0);
-        _armour.Position = new Vector3(0, size.Y + 3.1f, 0);
         var top = new Vector3(_bounds.GetCenter().X, _bounds.End.Y * 0.9f, _bounds.GetCenter().Z);
         foreach (var emitter in new[] { _damageSmoke, _thickSmoke, _damageFire })
             if (emitter is not null)

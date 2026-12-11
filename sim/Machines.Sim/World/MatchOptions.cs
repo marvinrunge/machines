@@ -194,6 +194,20 @@ public sealed record MatchOptions
     public bool LateGameAi => SkirmishLateGame && EconomyAi;
 
     /// <summary>
+    /// Whether the hard computers of a skirmish make war as since 0.9.1 (<see cref="WarAi"/>), on top of
+    /// <see cref="SkirmishLateGame"/>: their fighters are one army, which sets out only in a band stronger than the guard of
+    /// what it goes for, badly guarded mines and carriers first, breaks off a fight it is losing, and comes home when the
+    /// base is attacked; they want more fighters than their scripts as the match goes on, and a military factory for each
+    /// mine that digs and one more. Easy and normal computers play as before. Recordings and saved games made before say
+    /// nothing and play without it.
+    /// </summary>
+    public bool SkirmishWar { get; init; } = true;
+
+    /// <summary>Whether the computers make war as <see cref="SkirmishWar"/> says: the hard ones, with their late game, in a skirmish.</summary>
+    [JsonIgnore]
+    public bool WarAi => SkirmishWar && LateGameAi && AiLevel == AiLevel.Hard;
+
+    /// <summary>
     /// Whether the computers get the one help the 1999 game gave them (the menu's "Original AI"): a factory of a race its
     /// computer plays goes on building when the bank gives it nothing, 1 BMU of the machine each update of 2.5 s
     /// (<see cref="FreeBuildRate"/>), which the original's source calls a "cheat for the AI (since it is so stupid)"

@@ -2,7 +2,16 @@ A **test build** of the Machines: Wired for War remake, for Windows 10/11 (64-bi
 
 **Download** the `setup.exe` below and run it, or the `windows.zip`, unzip it anywhere and run `Machines.exe`. `README.txt` lists the controls.
 
-**New in 0.9.0: act 1, and skirmish computers that play on.**
+**New in 0.9.1: a hard computer that is hard, and a cleaner picture.**
+- **Skirmish on Hard is hard now.** The computer builds a military factory for each of its mines and keeps them all busy, gathers its fighters into one army, sets out only when it is stronger than what guards its target, goes for badly guarded mines and carriers first, turns back from a lost fight and comes home when its base is attacked. Build fighters early: the first attack can come after nine minutes. Easy and Normal play as before.
+- **No more ghosts in the picture.** Machines and the box round a selection left a fading trace behind. That was FSR 2's smoothing over several frames; it is off now. **FSR and 3D resolution** on the graphics page lets you choose: off, FSR 1 or FSR 2, and how large the 3D picture is drawn.
+- **No bars over the units.** The box round a selected unit or building shows its health, from green to red.
+- **Volumes:** music no longer drowns the shots and explosions in a match, voices have a volume of their own, and each slider shows its per cent.
+- **Walking machines set their legs down** when they stop, instead of jumping into their stand.
+- **Fixed:** textures stayed uncompressed in the released game and took four to eight times the graphics memory, and music set to 0 filled the log with errors.
+- **Online: 0.9.1 plays only with 0.9.1.**
+
+**From 0.9.0: act 1, and skirmish computers that play on.**
 - **Story: act 1, "Stranded".** The story goes on after the prologue. A new film brings the pod down on the crash planet Wracköde. The trio wakes by night beside the leaning pod and gathers its power cells while a blind Behemoth hunts them by ear. With the power back, the hangar fits the Grunts out. By day the act opens up: storm the stern field at the mothership's wreck for the Dozer's blueprint, and prepare as you like at the graveyard of old machines, the radio mast on the mesa and the prototypes' workshop in the old open-pit mine, where an old Grunt waits to be woken. The scanner pulse (**J**) shows what lies about, a buried capsule hides a secret, and a tomb at the end of the canyon can be explored. The act has its own music, and the survivors' camp in the crater grows with each goal.
 - **Scrap pays for repairs.** After the prologue, a destroyed foe's wreck stays where it fell: drive over it to collect its BMUs. L-7 mends the Grunts anywhere and the powered pod mends L-7, both paid from that scrap. By day, hold **B** to be brought back to the pod.
 - **Act 2, "The Wreck", begins.** The morning after, the hull torn off in the crash holds machines to hack free, and they follow you as a squad. Then the pod becomes your base: the Dozer builds barricades and searchlights, and a raid comes in the night. The base is a first version.

@@ -722,7 +722,7 @@ public partial class RigView : Node3D
 
     /// <summary>
     /// Whether legs come to a stop by their own plan (stopWalking); the Reapers' looks wrong in the remake, so theirs is left
-    /// out (ActorView) and they stand straight from the walk.
+    /// out (ActorView) and the walk's last pose goes over into standing (<see cref="BlendTo"/>).
     /// </summary>
     public bool StopsWalking { get; set; } = true;
 
@@ -739,6 +739,69 @@ public partial class RigView : Node3D
         return cycle;
     }
 
+    // ---- from one cycle to the next -------------------------------------------------------------
+
+    /// <summary>The seconds the legs take from the walk to standing, and from any other cycle to the next.</summary>
+    private const float SettleTime = 0.45f, BlendTime = 0.2f;
+
+    // While one cycle gives way to the next: the parts of both, each as it stood when the change came, as the new cycle
+    // alone has it now and as it is shown between the two, and how far along the change is.
+    private Dictionary<int, (Transform3D From, Transform3D To, Transform3D Shown)> _blend = [];
+    private float _blendTime, _blendFor;
+
+    /// <summary>
+    /// The cycle changes to <paramref name="next"/>: its parts go over from where they stand to the new cycle's pose instead
+    /// of jumping there. Legs without a plan of their own for it stood straight in the very frame they stopped, one foot in
+    /// the air or not (the Reapers', the user's play test of 2026-12-10: "ein bisschen abgehackt"); now they are set down.
+    /// Where a plan leads from one into the other (startWalking, stopWalking) it already does.
+    /// </summary>
+    private void BlendTo(string next)
+    {
+        // A change that comes while the last is under way starts from what is shown, not from what that one was heading for.
+        var shown = _blend;
+        _blend = [];
+        if (shown.Count == 0 && (_cycle is "startWalking" && next is "walk" || _cycle is "stopWalking" && next is "rest" || next is "startWalking" or "stopWalking" && _phase >= 1))
+            return;
+        foreach (var name in new[] { _cycle, next })
+            if (_rig.Animations.TryGetValue(name, out var animation))
+                foreach (var track in animation.Tracks)
+                    if (track.Node < _nodes.Length)
+                    {
+                        var now = _nodes[track.Node].Transform;
+                        _blend[track.Node] = (shown.TryGetValue(track.Node, out var last) ? last.Shown : now, now, now);
+                    }
+        _blendTime = 0;
+        _blendFor = _cycle is "walk" or "startWalking" && next is not "walk" ? SettleTime : BlendTime;
+    }
+
+    // Before the frame's motions: the parts as the cycle had them, without last frame's blend.
+    private void Unblend()
+    {
+        foreach (var (node, (_, to, _)) in _blend)
+            _nodes[node].Transform = to;
+    }
+
+    // After the cycle has moved its parts: each on its way from where it stood to where the cycle has it, gently at both ends.
+    private void Blend(float delta)
+    {
+        if (_blend.Count == 0)
+            return;
+        _blendTime += delta;
+        if (_blendTime >= _blendFor)
+        {
+            _blend.Clear();
+            return;
+        }
+        var share = Mathf.SmoothStep(0, 1, _blendTime / _blendFor);
+        foreach (var node in _blend.Keys.ToArray())
+        {
+            var (from, to) = (_blend[node].From, _nodes[node].Transform);
+            var between = from.InterpolateWith(to, share);
+            _blend[node] = (from, to, between);
+            _nodes[node].Transform = between;
+        }
+    }
+
     /// <summary>The fastest a walk cycle runs, as a share of its own pace, unless the caller allows more.</summary>
     public const float FastestWalk = 1.5f;
 
@@ -752,6 +815,7 @@ public partial class RigView : Node3D
     public void Animate(float delta, float speed, float turnRate, float maxSpeed, float aim, float sideways = 0, float fastest = FastestWalk)
     {
         Unswing();
+        Unblend();
         // Legs walk whichever way the machine goes, sideways too in first person.
         var moving = Mathf.Abs(speed) > 0.3f || Mathf.Abs(sideways) > 0.3f;
         var turning = !moving && Mathf.Abs(turnRate) > 0.3f;
@@ -809,6 +873,7 @@ public partial class RigView : Node3D
             cycle = Stepping(cycle);
             if (cycle != _cycle)
             {
+                BlendTo(cycle);
                 // Parts the new cycle leaves alone go back to rest (the arms after building).
                 if (_rig.Animations.TryGetValue(_cycle, out var ended) && !_rig.Animations.ContainsKey(cycle))
                     foreach (var track in ended.Tracks)
@@ -829,6 +894,7 @@ public partial class RigView : Node3D
                     if (track.Node < _nodes.Length)
                         _nodes[track.Node].Transform = track.At(Warped(_phase));
             }
+            Blend(delta);
         }
 
         if (Locating && _rig.Animations.TryGetValue("locate", out var locate) && locate.Duration > 0)

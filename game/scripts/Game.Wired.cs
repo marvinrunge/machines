@@ -71,7 +71,6 @@ public partial class Game
 
     private void SetUpRun()
     {
-        ActorView.Driver = false;
         ActorView.Run = World.Wired is not null;
         if (World.Wired is null)
             return;
@@ -91,7 +90,6 @@ public partial class Game
         FollowBody(run);
         FollowNight((float)delta);
         FollowWatch(delta);
-        ActorView.Driver = _driven is not null || _heroDown || _watched is not null;
         var hero = World.HeroOf(Me);
         _marks!.Show(delta, hero is not null && _views.TryGetValue(hero.Id, out var view) ? view.Centre : null);
         if (run.Heroes.TryGetValue(Me, out var state))

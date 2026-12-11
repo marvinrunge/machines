@@ -54,7 +54,7 @@ public partial class Cutscene : FilmCamera
 
     // What was so before, given back at the end.
     private Camera3D? _before;
-    private bool _bars, _film, _rigActive;
+    private bool _film, _rigActive;
 
     private readonly CanvasLayer _hintLayer = new() { Layer = 2, Name = "SkipHint" };
     private readonly Label _hint = new() { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -100,10 +100,8 @@ public partial class Cutscene : FilmCamera
             _camera.Fov = _before.Fov;
         }
         _camera.MakeCurrent();
-        _bars = ActorView.Bars;
         _film = GameAudio.Film;
         _rigActive = _stage.Rig.Active;
-        ActorView.Bars = false;
         // Every sound heard from where the camera is; the machines' own voices keep quiet.
         GameAudio.Film = true;
         if (_script.World != 0)
@@ -303,7 +301,6 @@ public partial class Cutscene : FilmCamera
         Cut();
         _stage.GiveBack();
         EndScene();
-        ActorView.Bars = _bars;
         GameAudio.Film = _film;
         if (_script.World != 0)
             StoryAudio.FilmLevel(0, 2.5f);

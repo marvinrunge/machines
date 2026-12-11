@@ -69,11 +69,53 @@ public partial class GameAudio : Node
         {
             var config = new ConfigFile();
             config.Load("user://settings.cfg");
+            // The voices were part of the sounds until they had a volume of their own: they keep the one they had.
+            if (!config.HasSectionKey("audio", "voice_volume"))
+                config.SetValue("audio", "voice_volume", config.GetValue("audio", "sound_volume", 1.0));
             config.SetValue("audio", "sound_volume", (double)value);
             config.Save("user://settings.cfg");
             if (AudioServer.GetBusIndex("Effects") is var index and >= 0)
                 AudioServer.SetBusVolumeDb(index, Mathf.LinearToDb(Mathf.Max(0.001f, value)));
             StoryAudio.SoundVolumeChanged(value);
+        }
+    }
+
+    /// <summary>The bus the spoken reports play on ("Grunt reporting"), so that they are set apart from the battle's sounds; made on first use.</summary>
+    public static StringName ReportsBus
+    {
+        get
+        {
+            const string name = "Reports";
+            if (AudioServer.GetBusIndex(name) < 0)
+            {
+                AudioServer.AddBus();
+                var index = AudioServer.BusCount - 1;
+                AudioServer.SetBusName(index, name);
+                AudioServer.SetBusSend(index, "Master");
+                AudioServer.SetBusVolumeDb(index, Mathf.LinearToDb(Mathf.Max(0.001f, VoiceVolume)));
+            }
+            return name;
+        }
+    }
+
+    /// <summary>The volume of all that is spoken, the reports and the story's voices, 0 to 1; until it is set, the sounds' volume, which it was part of.</summary>
+    public static float VoiceVolume
+    {
+        get
+        {
+            var config = new ConfigFile();
+            return config.Load("user://settings.cfg") == Error.Ok && config.HasSectionKey("audio", "voice_volume")
+                ? (float)(double)config.GetValue("audio", "voice_volume") : SoundVolume;
+        }
+        set
+        {
+            var config = new ConfigFile();
+            config.Load("user://settings.cfg");
+            config.SetValue("audio", "voice_volume", (double)value);
+            config.Save("user://settings.cfg");
+            if (AudioServer.GetBusIndex("Reports") is var index and >= 0)
+                AudioServer.SetBusVolumeDb(index, Mathf.LinearToDb(Mathf.Max(0.001f, value)));
+            StoryAudio.VoiceVolumeChanged(value);
         }
     }
 
@@ -90,7 +132,7 @@ public partial class GameAudio : Node
                 foreach (var mail in VoiceMailParser.Load(voiceMail))
                     audio._voiceMail[mail.Id] = mail;
         }
-        audio._voice = new AudioStreamPlayer { Name = "VoiceMail", Bus = EffectsBus };
+        audio._voice = new AudioStreamPlayer { Name = "VoiceMail", Bus = ReportsBus };
         audio._voice.Finished += audio.SpeakNext;
         audio.AddChild(audio._voice);
         return audio;

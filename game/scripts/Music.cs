@@ -30,6 +30,13 @@ public partial class Music : Node
     // tracks are all kept at the in-game level (-10.1), so over the menus one plays this much quieter.
     private const float MenuDb = -6f;
 
+    /// <summary>
+    /// How far below its volume the music plays in a match. Measured, the tracks run at -11 to -14 dB without a pause, the
+    /// guns and blasts at -16 to -28 dB even close by: with both at full volume the music drowned the battle (the user's
+    /// play test, 2026-12-10). Lowered so, the two are about as loud as each other with the same setting.
+    /// </summary>
+    private const float MatchDb = -10f;
+
     private enum Phase
     {
         Menu,
@@ -273,11 +280,15 @@ public partial class Music : Node
     /// <summary>Whether <paramref name="tune"/> plays over and over: a menu tune does, the intro and a match's tracks once.</summary>
     private bool Loops(Tune tune) => _wanted is { Phase: Phase.Menu } && tune != Tune.Original(SoundtrackChoice.Intro);
 
-    /// <summary>How far below the music's volume <paramref name="tune"/> plays: a remake track over the menus by <see cref="MenuDb"/>.</summary>
-    private float Gain(Tune tune) => tune.IsRemake && _wanted is { Phase: Phase.Menu } ? MenuDb : 0f;
+    /// <summary>
+    /// How far below the music's volume <paramref name="tune"/> plays: a remake track over the menus by <see cref="MenuDb"/>,
+    /// any track in a match by <see cref="MatchDb"/>.
+    /// </summary>
+    private float Gain(Tune tune) => _wanted is not { Phase: Phase.Menu } ? MatchDb : tune.IsRemake ? MenuDb : 0f;
 
     /// <summary>The player's level for the tune playing: the music's volume with its <see cref="Gain"/>.</summary>
-    private float Level => Mathf.LinearToDb(Volume) + _gainDb;
+    /// <remarks>Never below -80 dB, which is silent: at volume 0 it was minus infinity, and a fade from there set "NaN" frame after frame.</remarks>
+    private float Level => Mathf.Max(Mathf.LinearToDb(Mathf.Max(Volume, 1e-4f)) + _gainDb, -80f);
 
     private void Play(Tune? tune, float fade)
     {
@@ -296,7 +307,7 @@ public partial class Music : Node
     {
         _fade?.Kill();
         _fade = CreateTween();
-        _fade.TweenProperty(_player, "volume_db", -40f, seconds);
+        _fade.TweenProperty(_player, "volume_db", Mathf.Min(-40f, _player.VolumeDb), seconds);
         _fade.TweenCallback(Callable.From(() =>
         {
             _fade = null;

@@ -64,7 +64,7 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
         page.AddChild(columns);
 
         var chip = new ChipPanel { CustomMinimumSize = new Vector2(820, 0), Padding = 28, SizeFlagsVertical = SizeFlags.ShrinkBegin };
-        var rows = Column(20);
+        var rows = Column(15);
         chip.AddChild(rows);
         columns.AddChild(chip);
 
@@ -85,16 +85,17 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
         look.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         rows.AddChild(lookNote);
 
-        // Which soundtrack plays shares the music's row: one more would push Back off the screen.
+        // A row for each volume, long enough to set it finely.
+        rows.AddChild(Setting("Music", Volume(Music.Volume, value => Music.Volume = value)));
+        rows.AddChild(Setting("Sounds", Volume(GameAudio.SoundVolume, value => GameAudio.SoundVolume = value)));
+        rows.AddChild(Setting("Voices", Volume(GameAudio.VoiceVolume, value => GameAudio.VoiceVolume = value)));
+        // Which soundtrack plays shares a row with the 3D sound: one more would push Back off the screen.
         var soundtracks = Enum.GetValues<Soundtrack>();
         var soundtrack = new ChipChoice(soundtracks.Select(s => s.ToString()), Array.IndexOf(soundtracks, Music.Mode));
         soundtrack.TooltipText = Lang.T("Original: the original soundtrack from your own MP3s. Remake: the remake's own soundtrack. Both: the two mixed.");
-        var musicVolume = Slider(Music.Volume, value => Music.Volume = value);
-        var soundtrackRow = Setting("Soundtrack", soundtrack, 0);
-        rows.AddChild(Setting("Music", Line(28, musicVolume, soundtrackRow)));
-        musicVolume.SizeFlagsHorizontal = soundtrackRow.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        rows.AddChild(Setting("Sounds", Slider(GameAudio.SoundVolume, value => GameAudio.SoundVolume = value)));
-        rows.AddChild(Setting(Text(7098, "3D Sound"), Switch(GameOptions.Sound3d, on => GameOptions.Sound3d = on)));
+        var around = Setting(Text(7098, "3D Sound"), Switch(GameOptions.Sound3d, on => GameOptions.Sound3d = on), 0);
+        rows.AddChild(Setting("Soundtrack", Line(28, soundtrack, around)));
+        soundtrack.SizeFlagsHorizontal = around.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 
         // Two lines at most: on one it pushed the other column off the screen until a folder was picked, on three the page.
         var tracks = MenuTheme.Label("", 20, MenuTheme.Dim);
@@ -246,6 +247,22 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
         var slider = new HSlider { MinValue = lowest, MaxValue = highest, Step = 0.05, Value = value, CustomMinimumSize = new Vector2(0, 40) };
         slider.ValueChanged += v => changed((float)v);
         return slider;
+    }
+
+    /// <summary>A volume's slider with its per cent beside it, so that two can be set alike.</summary>
+    private static Control Volume(float value, Action<float> changed)
+    {
+        var shown = MenuTheme.Label($"{value * 100:0} %", 22, MenuTheme.Text, HorizontalAlignment.Right);
+        shown.CustomMinimumSize = new Vector2(76, 0);
+        shown.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        var slider = Slider(value, v =>
+        {
+            changed(v);
+            shown.Text = $"{v * 100:0} %";
+        });
+        slider.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        slider.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        return Line(10, slider, shown);
     }
 
     private static ChipChoice Switch(bool on, Action<bool> changed)

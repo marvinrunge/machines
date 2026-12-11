@@ -76,6 +76,7 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
         _free = world.Options.OriginalAi && !StandsIn;
         _economy = world.Options.EconomyAi && !StandsIn;
         _lateGame = world.Options.LateGameAi && !StandsIn;
+        _war = world.Options.WarAi && !StandsIn && !WithoutWar;
         if (_tuned)
             SaveForMine(world, mine);
         _upgrades = _tuned && (world.Options.AiLevel == AiLevel.Hard || _lateGame) && !StandsIn;
@@ -104,12 +105,17 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
                 {
                     case LocateOperation locate: Locate(world, state, locate, members); break;
                     case ConstructOperation: Construct(world, members); break;
+                    // A hard computer's fighters are one army (MakeWar, SkirmishWar).
+                    case AttackOperation when _war && OfArmy(state): break;
                     case AttackOperation attack: Attack(world, state, attack, members); break;
                     case DropMinesOperation drop: DropMines(world, state, drop, members); break;
                     case PatrolOperation patrol: Patrol(world, patrol, members); break;
                 }
             }
         }
+
+        if (_war)
+            MakeWar(world, mine);
 
         var carriers = mine.Where(m => m.Spec.Type == "RESOURCE_CARRIER" && !m.IsScavenger).ToList();
         if (_economy)
@@ -130,7 +136,7 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
             foreach (var state in _squads.Values.Where(s => !s.Abandoned))
             {
                 var wanted = state.Squad.Members.Where(o => Matches(o.Machine, machine)).Sum(o => o.Count);
-                if (_tuned ? Lacks(state, machine, machines) : wanted > have[state.Squad.Number])
+                if (_tuned ? Lacks(world, state, machine, machines) : wanted > have[state.Squad.Number])
                 {
                     machine.Squad = state.Squad.Number;
                     have[state.Squad.Number]++;
@@ -150,9 +156,9 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
     /// orders them. Without <see cref="MatchOptions.TunedAi"/> the squad's other members filled the place too: in a
     /// squad of several kinds the machine never joined, and the squad ordered it again and again.
     /// </summary>
-    private bool Lacks(SquadState state, Machine machine, List<Machine> machines) =>
+    private bool Lacks(GameWorld world, SquadState state, Machine machine, List<Machine> machines) =>
         state.Squad.Members.Where(o => Fills(state, o.Machine, KeyOf(machine))).GroupBy(o => o.Machine)
-            .Any(places => machines.Count(m => m.Squad == state.Squad.Number && Fills(state, places.Key, KeyOf(m))) < places.Sum(o => o.Count));
+            .Any(places => machines.Count(m => m.Squad == state.Squad.Number && Fills(state, places.Key, KeyOf(m))) < Places(world, state, places.Key, places.Sum(o => o.Count)));
 
     private static ResearchKey KeyOf(Machine machine) =>
         new(machine.Spec.Type, machine.Spec.SubType, machine.Stats.HardwareLevel, machine.WeaponCombo);
@@ -333,7 +339,7 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
             foreach (var places in squad.Squad.Members.OrderBy(o => o.Priority).GroupBy(o => o.Machine))
             {
                 var have = machines.Count(m => m.Squad == squad.Squad.Number && Fills(squad, places.Key, KeyOf(m)));
-                for (var i = have; i < places.Sum(o => o.Count); i++)
+                for (var i = have; i < Places(world, squad, places.Key, places.Sum(o => o.Count)); i++)
                 {
                     if (_tuned)
                     {
@@ -351,6 +357,8 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
             }
         }
 
+        if (_war)
+            wants.InsertRange(Math.Min(wants.Count, 1), BuildersWanted(world, machines, queued));
         _unplaced.Clear();
         foreach (var key in wants.Distinct())
         {
@@ -369,6 +377,8 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
             else if (_lateGame)
                 _unplaced.Add(key); // no factory builds it, or all that do are full (PlanFactory)
         }
+        if (_war)
+            KeepBusy(world, machines, factories, queued);
     }
 
     /// <summary>

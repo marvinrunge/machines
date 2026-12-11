@@ -14,7 +14,8 @@ namespace Machines.Tests.Sim;
 /// builds the best of a machine it has researched; and their economy (<see cref="MatchOptions.SkirmishEconomy"/>): carriers
 /// by need, smelters, mines first, locators round the pod, a hold that lets go, research by need; and their late game
 /// (<see cref="MatchOptions.SkirmishLateGame"/>): squads built again, waves, better fighters on every level, the factories
-/// the squads need. Campaign missions and recordings from before keep the AI as it was.
+/// the squads need; and the hard ones' war (<see cref="MatchOptions.SkirmishWar"/>): one army, more factories, a base
+/// defended. Campaign missions and recordings from before keep the AI as it was.
 /// </summary>
 public class SkirmishAiTests
 {
@@ -22,10 +23,10 @@ public class SkirmishAiTests
 
     private static GameData Data => DataLoader.Value;
 
-    private static GameWorld NewMatch(string scenario, bool tuned, AiLevel level = AiLevel.Normal, bool original = false, bool economy = true, bool lateGame = true) =>
+    private static GameWorld NewMatch(string scenario, bool tuned, AiLevel level = AiLevel.Normal, bool original = false, bool economy = true, bool lateGame = true, bool war = false) =>
         MatchSetup.Create(Data, scenario, scenario,
             new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = Controller.Ai }, seed: 7,
-            new MatchOptions { SkirmishAi = tuned, AiLevel = level, OriginalAi = original, SkirmishEconomy = economy, SkirmishLateGame = lateGame });
+            new MatchOptions { SkirmishAi = tuned, AiLevel = level, OriginalAi = original, SkirmishEconomy = economy, SkirmishLateGame = lateGame, SkirmishWar = war });
 
     private static bool IsFighter(Machine machine) => machine.Spec.Type is "AGGRESSOR" or "ADMINISTRATOR";
 
@@ -682,6 +683,110 @@ public class SkirmishAiTests
 
             var playback = old.Playback(Replay.BuildWorld(Data, old.Match));
             while (playback.World.Tick < golden.Ticks[^1])
+                Assert.True(playback.TryStep(), $"the playback stuck at tick {playback.World.Tick}");
+            Assert.Equal(sum, playback.World.Checksum());
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    // ---- the hard computers' war (MatchOptions.SkirmishWar) -------------------------------------
+
+    [Fact]
+    public void Only_a_hard_computer_of_a_skirmish_makes_war()
+    {
+        Assert.True(new MatchOptions { AiLevel = AiLevel.Hard }.WarAi);
+        Assert.False(new MatchOptions { AiLevel = AiLevel.Normal }.WarAi);
+        Assert.False(new MatchOptions { AiLevel = AiLevel.Easy }.WarAi);
+        Assert.False(new MatchOptions { AiLevel = AiLevel.Hard, SkirmishWar = false }.WarAi);
+        Assert.False(new MatchOptions { AiLevel = AiLevel.Hard, SkirmishLateGame = false }.WarAi);
+        Assert.False(new MatchOptions { AiLevel = AiLevel.Hard, Victory = VictoryCondition.Scripted }.WarAi);
+    }
+
+    [Fact]
+    public void A_hard_computer_with_money_has_three_times_the_factories_and_twice_the_fighters_by_the_twelfth_minute()
+    {
+        // The user's play test: multidog's computer sat on a full bank with one military factory until the twentieth minute.
+        (int Factories, int Fighters) Play(bool war)
+        {
+            var world = MatchSetup.Create(Data, "multidog", "multidog",
+                new Dictionary<Race, Controller> { [Race.Blue] = Controller.Player, [Race.Green] = Controller.Ai }, seed: 5,
+                new MatchOptions { AiLevel = AiLevel.Hard, OriginalAi = true, Resources = ResourceLevel.High, SkirmishWar = war });
+            var built = new HashSet<int>();
+            Run(world, 12 * 60, () =>
+            {
+                built.UnionWith(world.Machines.Where(m => m.Race == Race.Green && IsFighter(m)).Select(m => m.Id));
+                return false;
+            });
+            return (world.Constructions.Count(c => c.Race == Race.Green && c.Complete && c.IsType("FACTORY", "MILITARY")), built.Count);
+        }
+        var (before, after) = (Play(war: false), Play(war: true));
+
+        Assert.True(after.Factories >= 3, $"{after.Factories} military factories");
+        Assert.True(after.Factories > before.Factories && after.Fighters >= before.Fighters * 3 / 2, $"before {before}, now {after}");
+    }
+
+    [Fact]
+    public void A_hard_computers_army_comes_home_together_when_its_base_is_attacked()
+    {
+        var world = NewMatch("m_desert", tuned: true, AiLevel.Hard, war: true);
+        Run(world, 1);
+        var pod = PodOf(world, Race.Blue);
+        // Six fighters some way off, and an enemy beside the pod that none of them sees.
+        var army = Enumerable.Range(0, 6).Select(i => world.AddMachine(Race.Blue, pod.Position + new Vector2(-190 - 12 * (i % 3), 30 + 14 * (i / 3)), "AGGRESSOR", "GRUNT", 2, "L_BOLTER")).ToList();
+        var enemy = world.AddMachine(Race.Red, pod.Position + new Vector2(45, 45), "AGGRESSOR", "GRUNT", 1, "R_BOLTER");
+        var start = army.ToDictionary(m => m.Id, m => Vector2.Distance(m.Position, enemy.Position));
+
+        Run(world, 60, () => enemy.IsDead);
+
+        Assert.True(enemy.IsDead || army.Count(m => Vector2.Distance(m.Position, enemy.Position) < start[m.Id] - 60) >= 5, "the army did not come");
+    }
+
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(8, false)]
+    public void A_hard_computers_band_sets_out_only_for_what_it_can_take(int turrets, bool goes)
+    {
+        var world = NewMatch("m_desert", tuned: true, AiLevel.Hard, war: true);
+        Run(world, AiController.WarFrom - 20);
+        var (home, target) = (PodOf(world, Race.Blue), PodOf(world, Race.Red));
+        // Red has its pod only, with turrets all round it or none.
+        foreach (var machine in world.Machines.Where(m => IsFighter(m)).ToList())
+            machine.HitPoints = 0;
+        for (var i = 0; i < turrets; i++)
+        {
+            var (sin, cos) = MathF.SinCos(i * MathF.Tau / turrets);
+            world.AddConstruction(Race.Red, target.Position + new Vector2(cos, sin) * 70, "MISSILE_EMPLACEMENT", "TURRET", 2, 0, complete: true, weaponCombo: "LR_AUTO_CANNON_X2");
+        }
+        var army = Enumerable.Range(0, 7).Select(i => world.AddMachine(Race.Blue, home.Position + new Vector2(-40 - 12 * (i % 4), 45 + 14 * (i / 4)), "AGGRESSOR", "GRUNT", 2, "L_BOLTER")).ToList();
+        Run(world, 100);
+
+        var away = army.Count(m => !m.IsDead && Vector2.Distance(m.Position, target.Position) < Vector2.Distance(home.Position, target.Position) - 220);
+        Assert.Equal(goes, away >= 4);
+    }
+
+    [Fact]
+    public void A_recording_from_before_the_war_plays_back_with_the_ai_as_it_was()
+    {
+        // G15, played with the computers' late game but not the hard ones' war; its file as one from before reads, without the field.
+        var golden = GoldenCase.SkirmishLateGameFourWay;
+        var match = new GoldenMatch(golden, Data);
+        var sum = match.PlayTo(golden.Ticks[1])[^1];
+        var path = Path.Combine(Path.GetTempPath(), $"skirmish-war-{Guid.NewGuid():N}{Replay.Extension}");
+        try
+        {
+            match.Recording.Save(path);
+            var json = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+            Assert.True(json["Match"]!["Options"]!.AsObject().Remove(nameof(MatchOptions.SkirmishWar)));
+            File.WriteAllText(path, json.ToJsonString());
+            var old = Replay.Load(path);
+            Assert.False(old.Match.Options.SkirmishWar);
+            Assert.True(old.Match.Options.SkirmishLateGame);
+
+            var playback = old.Playback(Replay.BuildWorld(Data, old.Match));
+            while (playback.World.Tick < golden.Ticks[1])
                 Assert.True(playback.TryStep(), $"the playback stuck at tick {playback.World.Tick}");
             Assert.Equal(sum, playback.World.Checksum());
         }

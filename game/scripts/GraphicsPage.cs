@@ -33,6 +33,14 @@ public partial class GraphicsPage(Action back, bool inGame) : MenuPage(back)
         "For strong graphics cards: finer ambient occlusion and bounced light, larger and softer shadows, finer haze, grass further out and more detail far off.",
     ];
 
+    /// <summary>What each way of bringing the picture up to size does, in its order.</summary>
+    private static readonly string[] FsrNotes =
+    [
+        "Drawn at full size.",
+        "Drawn smaller and sharpened up: faster, without ghosts.",
+        "Built from several frames: smoother edges, but moving things leave a ghost.",
+    ];
+
     protected override void Build()
     {
         var page = Column(Gap);
@@ -56,12 +64,47 @@ public partial class GraphicsPage(Action back, bool inGame) : MenuPage(back)
         var quality = new ChipChoice(["Low", "Medium", "High", "Ultra"], (int)GraphicsSettings.Quality);
         var qualityNote = Note();
         qualityNote.Text = QualityNotes[(int)GraphicsSettings.Quality];
+        // The size the 3D picture is drawn at and how it is brought up to the window's, taken at once, over a match too.
+        var fsr = new ChipChoice(["Off", "FSR 1", "FSR 2"], (int)GraphicsSettings.Upscaling);
+        var resolution = new HSlider
+        {
+            MinValue = GraphicsSettings.LowestResolution, MaxValue = GraphicsSettings.HighestResolution, Step = 0.01, Value = GraphicsSettings.Resolution,
+            CustomMinimumSize = new Vector2(220, 40), SizeFlagsVertical = SizeFlags.ShrinkCenter,
+        };
+        var share = MenuTheme.Label("", 22, MenuTheme.Text, HorizontalAlignment.Right);
+        share.CustomMinimumSize = new Vector2(76, 0);
+        share.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        var fsrNote = Note();
+        void ShowFsr()
+        {
+            fsr.Selected = (int)GraphicsSettings.Upscaling;
+            resolution.Editable = GraphicsSettings.Upscaling != Upscaling.Off;
+            resolution.Modulate = resolution.Editable ? Colors.White : new Color(1, 1, 1, 0.35f);
+            resolution.SetValueNoSignal(GraphicsSettings.Resolution);
+            share.Text = $"{GraphicsSettings.Resolution * 100:0} %";
+            fsrNote.Text = FsrNotes[fsr.Selected];
+        }
+        fsr.ItemSelected += i =>
+        {
+            GraphicsSettings.Upscaling = (Upscaling)i;
+            ShowFsr();
+        };
+        resolution.ValueChanged += value =>
+        {
+            GraphicsSettings.Resolution = (float)value;
+            ShowFsr();
+        };
         quality.ItemSelected += i =>
         {
             GraphicsSettings.Quality = (GraphicsQuality)i;
             qualityNote.Text = QualityNotes[i];
+            ShowFsr();
         };
         rows.AddChild(Row("Quality", quality, qualityNote));
+        fsr.CustomMinimumSize = new Vector2(320, 0);
+        fsr.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        rows.AddChild(Setting("FSR and 3D resolution", Line(24, fsr, resolution, share, fsrNote), 260));
+        ShowFsr();
         rows.AddChild(new HSeparator());
 
         var sharp = HdTextures.Made ? "" : " Import the original again in the options to make them.";

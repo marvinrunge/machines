@@ -253,7 +253,7 @@ public partial class StoryAudio : Node
         AudioServer.SetBusSend(Index(RadioBus), TrioBus);
         AudioServer.SetBusSend(Index(GameAudio.EffectsBus), WorldBus);
         AudioServer.SetBusVolumeDb(Index(MusicBus), Mathf.LinearToDb(Mathf.Max(0.001f, global::Machines.Game.Music.Volume)));
-        AudioServer.SetBusVolumeDb(Index(VoiceBus), Mathf.LinearToDb(Mathf.Max(0.001f, GameAudio.SoundVolume)));
+        AudioServer.SetBusVolumeDb(Index(VoiceBus), Mathf.LinearToDb(Mathf.Max(0.001f, GameAudio.VoiceVolume)));
 
         // The voices come through the music and the fight (the play-test: "die Stimmen kommen nicht durch"): a gentle
         // compressor with 4 dB of makeup lifts the quiet lines (the PA from afar, the trio's radio) more than the close
@@ -332,8 +332,16 @@ public partial class StoryAudio : Node
             AudioServer.SetBusVolumeDb(index, Mathf.LinearToDb(Mathf.Max(0.001f, volume)));
     }
 
-    /// <summary>The voice bus's level follows the options' sound volume (GameAudio.SoundVolume).</summary>
+    /// <summary>The buses of the story's own sounds follow the options' sound volume (GameAudio.SoundVolume), as the world's does.</summary>
     public static void SoundVolumeChanged(float volume)
+    {
+        foreach (var name in new[] { ThresherBus, WarningBus, FilmBus })
+            if (AudioServer.GetBusIndex(name) is var index and > 0)
+                AudioServer.SetBusVolumeDb(index, Mathf.LinearToDb(Mathf.Max(0.001f, volume)));
+    }
+
+    /// <summary>The voice bus's level follows the options' voice volume (GameAudio.VoiceVolume).</summary>
+    public static void VoiceVolumeChanged(float volume)
     {
         if (AudioServer.GetBusIndex(VoiceBus) is var index and > 0)
             AudioServer.SetBusVolumeDb(index, Mathf.LinearToDb(Mathf.Max(0.001f, volume)));

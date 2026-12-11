@@ -1325,8 +1325,8 @@ public sealed partial class ClassicAssets
         if (Image.LoadFromFile(path) is not { } image || image.IsEmpty())
             return null;
         image.GenerateMipmaps();
-        // Builds without a compressor (export templates may lack one) keep the image as it is, and nothing is kept.
-        image.Compress(Image.CompressMode.S3Tc, source);
+        // One that cannot be compressed (its sides no multiple of four) stays as it is, and nothing is kept.
+        TextureSqueeze.Compress(image, source);
         if (image.IsCompressed() && image.SaveDdsToBuffer() is { Length: > 0 } dds)
         {
             // Written whole or not at all: a match left half way must not leave a broken texture behind.

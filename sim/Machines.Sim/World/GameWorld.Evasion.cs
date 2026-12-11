@@ -179,7 +179,7 @@ public sealed partial class GameWorld
     /// MachActor::militaryStrength: a fighting machine (<see cref="IsFighter"/>) or a tower is worth its cost by the share
     /// of its hit points left, a garrison its hit points times its level over 20, a pod over 30; the rest nothing.
     /// </summary>
-    private int MilitaryStrength(Actor actor) => actor switch
+    internal int MilitaryStrength(Actor actor) => actor switch
     {
         Machine machine when IsFighter(machine) => (int)(HitPointShare(machine) * machine.Cost),
         Construction { Complete: false } => 0,
