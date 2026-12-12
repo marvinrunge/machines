@@ -1,7 +1,7 @@
 # Story-Modus – Spieltest vom 12.12.2026 und Plan
 
-> Status: Liste und Plan. Die Entscheidungen sind gefallen und Phase 0 ist voruntersucht (12.12.2026), umgesetzt
-> ist noch nichts. Gespielt auf `main` bei `b6a3606`: Prolog, Akt 1 und der Anfang von Akt 2, bis es am abgerissenen
+> Status: Liste und Plan. Die Entscheidungen sind gefallen, Phase 0 ist voruntersucht, und die ersten Pakete sind
+> gebaut (12.12.2026, siehe „Stand der Umsetzung“). Gespielt auf `main` bei `b6a3606`: Prolog, Akt 1 und der Anfang von Akt 2, bis es am abgerissenen
 > Hüllenstück nicht weiterging. Die Punkte stammen aus dem gesprochenen Kommentar beim Spielen (Spracherkennung, also
 > sinngemäß wiedergegeben). Die Stellen im Code sind Startpunkte für die Suche, keine fertige Analyse; für Phase 0
 > steht die Voruntersuchung unter dem Plan.
@@ -35,6 +35,29 @@ Der Tester will kleinere Schritte („Jetzt sollte ich dich kleinschrittiger bau
    (zum Beispiel G-01, die Namen), werden dort eingetragen, sobald sie gebaut sind.
 5. **Reihenfolge:** Erst was blockiert oder alles verdirbt (Phase 0), dann Orientierung und Interaktion (Phase 1),
    dann Prolog, Akt 1 und zuletzt der Neuschnitt von Akt 2 (Phase 5).
+
+## Stand der Umsetzung
+
+Gebaut wird auf dem Zweig `spieltest`. Auf `main` ist bisher nur 0.2. „Bild“ heißt: im Spiel mit Godot 4.8 an einem
+Checkpoint aufgenommen und angesehen. „Test“ heißt: ein automatischer Test hält es fest. Gespielt hat es noch niemand;
+die Probe in der letzten Spalte ist deine.
+
+| Paket | Was jetzt gilt | Geprüft | Deine Probe |
+|---|---|---|---|
+| 0.1 Hangar (A2-02) | Die Konsole im Pod öffnet den Hangar in Akt 2 wieder, bei jeder Benutzung (`65503a33`). | Test | Akt 2 ab Checkpoint 0 und ab 2: Konsole benutzen, Hangar öffnet, auch ein zweites Mal. |
+| 0.1 Hüllenstück (A2-03) | **Offen.** In der Simulation läuft der Abschnitt durch. Es fehlen `godot.log` und `saves/story.json` vom Test-PC. | – | – |
+| 0.2 Geräusche (A1-33) | Die Stille eines Films überdauert den Film nicht mehr (`30fffe15`, auf `main`). | ohne Bild im Log bei 30, 60 und 120 Bildern je Sekunde | Prolog bis zum Ende, dann Akt 1 in derselben Sitzung: Schüsse, Schritte und Zellen sind zu hören. |
+| 0.5 Namen (G-01, E8) | Die Story-Seite hat keine Namensfelder mehr, die Grunts heißen überall Ike und Bob. Im Koop zeigen die Karte im HUD und die Lobby den Spieler dahinter, z. B. „Ike (Marvin)“. Alte Spielstände mit anderen Namen laden weiter (`85642250`). | Test, Bild der Story-Seite | Story-Seite ansehen. Einen alten Spielstand laden: Karten und Untertitel sagen Ike und Bob. |
+| 3.6 Aufsammel-Effekt (A1-29) | Funde auf Friedhof und Heckfeld verschwinden ohne Funkenregen. Ton und HUD-Zeile bleiben (`746cd7dd`). | nur gebaut | Friedhof: einen Bolter oder Kern aufnehmen. |
+| 3.7 Pod-Konsole (A1-14) | Das Display der Konsole ist dunkel, bis der Pod Strom hat, und flackert dann mit den Lampen an (`7bf05073`). | Bild an Checkpoint 1 und 2 | Akt 1 bei Nacht: Konsole dunkel. Zellen einsetzen: Sie geht an. |
+| 4.3 Plünderer (A1-39) | Ein zweites Paar Grunt 1 fährt über den Westteil und die Mitte des Friedhofs, dort, wo man vom Pod her ankommt (`a2f14c38`). | Test | Akt 1 ab Checkpoint 3 zum Friedhof fahren. |
+| 4.6 HUD (A1-09, A1-10) | Der Scanner hat ein Feld neben den Waffen: grüne Ringe, wenn er bereit ist, sonst die Sekunden bis dahin, der Balken füllt sich, darunter die Taste. Die Karten von Ike und Bob zeigen das grüne Einheitenbild des Spiels (`f3450553`). | Bild im Pod und auf der Ebene, bereit und nach einem Puls | Akt 1: Scanner auslösen und das Feld herunterzählen sehen. |
+
+**Zurückgestellt: 3.5 steile Hänge (A1-22).** Die Fahrphysik sperrt keine Hänge. Gesperrt wird in der Karte selbst:
+`tools/planet-maker/wrackoede.py` macht Boden über 32 Grad zum Hindernis (`STEEP_DEGREES`) und schließt außerdem das
+Innere des Kraters, egal wie flach es dort ist. Das ist die Stelle mit Sandtextur nahe dem Schiff. Die Karte neu zu
+erzeugen braucht Python mit numpy und Pillow, das es auf dem Desktop nicht gibt, und der Krater wird mit 3.1 (E2)
+ohnehin umgebaut. 3.5 gehört deshalb zu 3.1: dort die Grenze anheben und den Kraterrand sichtbar als Fels schließen.
 
 ## Entscheidungen
 
