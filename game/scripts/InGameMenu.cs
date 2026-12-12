@@ -240,6 +240,8 @@ public partial class InGameMenu(Game game, bool statistics = false, bool debrief
             ("Drive", DriveKeys), ("Step sideways", Lang.T("{0} (legs, hover, flight)", K(KeyMap.Act.Left, KeyMap.Act.Right))),
             ("Turn", Lang.T("{0}, {1}, slowly with Ctrl", K(KeyMap.Act.TurnLeft, KeyMap.Act.TurnRight), K(KeyMap.Act.Left, KeyMap.Act.Right))),
             ("Look round", "Mouse (the machine follows)"), ("Upper body forward", K(KeyMap.Act.CentreView)), ("Look up and down", "Mouse, Shift with arrows"),
+            // Outside a run the wheel alone switches the view from behind (F leaves first person); a run lists its key below.
+            .. game.World.Wired is null && ChaseCamera.Allowed(game.World.Story) ? new[] { ("First or third person", "Mouse wheel") } : [],
             .. FiringKeys,
         ];
 

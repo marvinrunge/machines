@@ -3550,26 +3550,7 @@ public partial class Game : Node3D
             _audio.PlayGui("gui/sounds/weapchng.wav");
         _aimYaw = machine.Facing;
         ForgetGun();
-        // The keys as the player chose them (KeyMap).
-        static string K(KeyMap.Act act) => KeyMap.Name(act);
-        var (drive, sides, turn) = ($"{K(KeyMap.Act.Forward)}/{K(KeyMap.Act.Back)}", $"{K(KeyMap.Act.Left)}/{K(KeyMap.Act.Right)}",
-            $"{K(KeyMap.Act.TurnLeft)}/{K(KeyMap.Act.TurnRight)}");
-        var sideways = Lang.T(machine.CanStrafe ? "{0} step sideways" : "{0} turn", sides);
-        var tail = WeaponButtons
-            ? Lang.T("{0}, {1} and {2} each fire a weapon, {3} or Esc to leave", K(KeyMap.Act.FireLeft), K(KeyMap.Act.FireRight), K(KeyMap.Act.FireTop), K(KeyMap.Act.FirstPerson))
-            : Lang.T("left mouse fire, {0} weapons, {1} or Esc to leave", K(KeyMap.Act.Weapons), K(KeyMap.Act.FirstPerson));
-        var centre = K(KeyMap.Act.CentreView);
-        // A run has the driver in the hero from its first moment and again after every death, and its HUD has its own say.
-        if (World.Wired is not null)
-            return;
-        _hud.Message((GameOptions.ClassicDriving, machine.CanTurnUpperBody) switch
-        {
-            (true, true) when WeaponButtons => Lang.T("First person: {0} drive, {1} or mouse turn, Shift turns the upper body ({2} centres it), {3}", drive, sides, centre, tail),
-            (true, true) => Lang.T("First person: {0} drive, {1} or mouse turn, Shift or right mouse turns the upper body ({2} centres it), {3}", drive, sides, centre, tail),
-            (true, false) => Lang.T("First person: {0} drive, {1} or mouse turn, {2}", drive, sides, tail),
-            (false, true) => Lang.T("First person: {0} drive, {1}, {2} turn (Ctrl slowly), the mouse looks and the upper body follows ({3} centres it), {4}", drive, sideways, turn, centre, tail),
-            (false, false) => Lang.T("First person: {0} drive, {1}, {2} turn (Ctrl slowly), the mouse looks and the machine follows, {3}", drive, sideways, turn, tail),
-        });
+        // No hint of the keys comes up: the hot keys page in the menus lists them.
     }
 
     // Which camera first person came from, and goes back to unless told otherwise.
@@ -3720,12 +3701,13 @@ public partial class Game : Node3D
                 if (_driven is { } centred)
                     _aimYaw = centred.Facing;
                 break;
-            // In a run or a battle the hero is seen from its faceplate or from behind (Game.Chase.cs): its key, or the wheel; a
-            // story keeps to the faceplate until it lets the hero out (ChaseAllowed), and F is its Hack / use.
+            // The driven machine is seen from its faceplate or from behind (Game.Chase.cs): in a run or a battle with its key or
+            // the wheel, in any other match (a skirmish) with the wheel, as F leaves first person there; a story keeps to the
+            // faceplate until it lets the hero out (ChaseAllowed), and F is its Hack / use.
             case var pressed when KeptInFirstPerson && ChaseAllowed && KeyMap.Is(pressed, KeyMap.Act.ChaseView):
                 ToggleChase();
                 break;
-            case InputEventMouseButton { Pressed: true } wheel when KeptInFirstPerson && ChaseWheel(wheel):
+            case InputEventMouseButton { Pressed: true } wheel when ChaseWheel(wheel):
                 break;
             case InputEventMouseMotion motion when FreeLook:
                 _aimYaw = Mathf.Wrap(_aimYaw + motion.Relative.X * LookPerPixel, -Mathf.Pi, Mathf.Pi);

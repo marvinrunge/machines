@@ -4,7 +4,7 @@ using Machines.Sim.Story;
 namespace Machines.Game;
 
 /// <summary>
-/// Where the third-person camera of a sighted hero (Wired and battles) stands: behind and above the hero on the line of
+/// Where the third-person camera of a driven machine (Wired, battles and a skirmish's first person, the Modern layout) stands: behind and above the hero on the line of
 /// the view's heading through the hero's pivot, looking where the driver looks, as World of Tanks follows its tank. Because
 /// the camera stays on that line (no shoulder offset), every point under the crosshair beyond the hero lies along the
 /// heading from the hero, so the yaw the commands carry is exactly the way to the point aimed at. Pure, in Godot's axes

@@ -596,6 +596,7 @@ public partial class ActorView : Node3D
         if (driven || _inHead)
             Hum = driven ? "SID_INHEAD" : null;
         _inHead = _driven = driven;
+        ShowMarker();
     }
 
     /// <summary>The cabin's sound stops, as when the machine first moves: its driver sees it from behind (Game.Chase.cs).</summary>
@@ -846,7 +847,8 @@ public partial class ActorView : Node3D
     {
         if (_marker2d != GameOptions.Selection2d)
             BuildMarker();
-        _marker.Visible = _selected || _highlighted;
+        // The machine driven has none: from behind it (Game.Chase.cs, a skirmish's selected machine) it would stand in a box.
+        _marker.Visible = (_selected || _highlighted) && !_driven;
         // The original picked one of 20 shades, each standing for a twentieth of the hit points.
         var shade = (int)(20 * Mathf.Clamp(_healthShare, 0, 1) * 100 / 100.1f);
         var colour = _selected ? HealthColour(100f * shade / 19) : MarkerBlue;

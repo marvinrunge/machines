@@ -318,7 +318,7 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
         rows.AddChild(Setting("F.P. Mouse Speed", Line(28, mouseSpeed, hudSize), 260));
         mouseSpeed.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         mouseSpeed.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        // A run's and a battle's hero from its faceplate or from behind, and how far behind (the remake's own).
+        // A run's and a battle's hero, and a skirmish's driven machine, from its faceplate or from behind, and how far behind (the remake's own).
         var heroView = new ChipChoice(["First person", "Third person"], GameOptions.ThirdPerson ? 1 : 0);
         heroView.ItemSelected += i => GameOptions.ThirdPerson = i == 1;
         var chaseDistance = Slider(GameOptions.ChaseDistance, value => GameOptions.ChaseDistance = value, GameOptions.ChaseDistanceLowest, GameOptions.ChaseDistanceHighest);

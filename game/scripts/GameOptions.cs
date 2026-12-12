@@ -172,9 +172,9 @@ public static class GameOptions
     }
 
     /// <summary>
-    /// Whether the hero of a Wired run or a battle is driven from behind and above (third person, the default) rather than
-    /// from its faceplate, with the Modern layout; switched in the match with its key (<see cref="KeyMap.Act.ChaseView"/>) or
-    /// the mouse wheel, and kept as last used. Not in the original. Kept as <c>hero_view = third</c> or <c>first</c>.
+    /// Whether the hero of a Wired run or a battle, and a machine driven in a skirmish's first person, is seen from behind and
+    /// above (third person, the default) rather than from its faceplate, with the Modern layout; switched in the match with the
+    /// mouse wheel or, in a run, its key (<see cref="KeyMap.Act.ChaseView"/>), and kept as last used. Not in the original. Kept as <c>hero_view = third</c> or <c>first</c>.
     /// </summary>
     public static bool ThirdPerson
     {

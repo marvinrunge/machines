@@ -54,7 +54,7 @@ public partial class Hud : CanvasLayer
     /// <summary>The control panel, with the prompt line beside it.</summary>
     public ClassicPanel Panel => _panel;
 
-    /// <summary>Driving in first person: a crosshair, and no control panel over the view.</summary>
+    /// <summary>Driving in first person: a crosshair, and no control panel or figures line over the view.</summary>
     public bool FirstPerson
     {
         set
@@ -71,6 +71,8 @@ public partial class Hud : CanvasLayer
             // The story has the motion tracker in the radar's place: the radar would show the hunters through the walls.
             Radar.Visible = value && Story is null;
             _panel.Visible = !value;
+            // The machines, score and time stay over the map: the view from a machine shows only what it sees.
+            _figures.Visible = !value && Wired is null && Story is null;
         }
     }
 

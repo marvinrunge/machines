@@ -1420,27 +1420,6 @@ msgstr "Linksklick platziert, Leertaste dreht, Rechtsklick bricht ab"
 msgid "Left click to look there, right click to send the selection"
 msgstr "Linksklick schaut dorthin, Rechtsklick schickt die Auswahl hin"
 
-msgid "First person: {0} drive, {1} or mouse turn, Shift or right mouse turns the upper body ({2} centres it), {3}"
-msgstr "Ego-Perspektive: {0} fahren, {1} oder Maus drehen, Umschalt oder rechte Maustaste dreht den Oberkörper ({2} richtet ihn aus), {3}"
-
-msgid "First person: {0} drive, {1} or mouse turn, {2}"
-msgstr "Ego-Perspektive: {0} fahren, {1} oder Maus drehen, {2}"
-
-msgid "First person: {0} drive, {1}, {2} turn (Ctrl slowly), the mouse looks and the upper body follows ({3} centres it), {4}"
-msgstr "Ego-Perspektive: {0} fahren, {1}, {2} drehen (Strg langsam), die Maus sieht umher und der Oberkörper folgt ({3} richtet ihn aus), {4}"
-
-msgid "First person: {0} drive, {1}, {2} turn (Ctrl slowly), the mouse looks and the machine follows, {3}"
-msgstr "Ego-Perspektive: {0} fahren, {1}, {2} drehen (Strg langsam), die Maus sieht umher und die Maschine folgt, {3}"
-
-msgid "{0} step sideways"
-msgstr "{0} seitwärts"
-
-msgid "{0} turn"
-msgstr "{0} drehen"
-
-msgid "left mouse fire, {0} weapons, {1} or Esc to leave"
-msgstr "linke Maustaste feuert, {0} Waffen, {1} oder Esc verlässt sie"
-
 # In the match: control panel
 
 msgid "Attack"
@@ -3530,12 +3509,6 @@ msgstr "Sie gelten im Helden, in der Ego-Perspektive, die Überleben und Schlach
 
 msgid "Press the key or mouse button for {0}, Esc keeps {1}."
 msgstr "Drücke die Taste oder Maustaste für „{0}“, Esc behält {1}."
-
-msgid "{0}, {1} and {2} each fire a weapon, {3} or Esc to leave"
-msgstr "{0}, {1} und {2} feuern je eine Waffe, {3} oder Esc zum Verlassen"
-
-msgid "First person: {0} drive, {1} or mouse turn, Shift turns the upper body ({2} centres it), {3}"
-msgstr "Ego-Perspektive: {0} fahren, {1} oder Maus drehen, Umschalt dreht den Oberkörper ({2} richtet ihn aus), {3}"
 
 msgid "nothing in the sight to attack"
 msgstr "nichts im Visier zum Angreifen"

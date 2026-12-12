@@ -872,7 +872,9 @@ Runs and battles are seen from behind and above the hero by default (third perso
 the wheel steps the camera nearer or further. The camera keeps behind the hero on the line of the view, so the crosshair
 still means exactly where the hero aims; it stands over the hero's top by at least 0.15 of its arm, so a foe beyond a tall hero is seen over its back, and buildings and hills bring it closer (the pivot coming down with it, the camera tipping down when a hill lifts it, so the hero stays in the picture). A red cross
 marks where a hill stops the gun's line short of the dot. With the Classic
-layout, and inside buildings, it is first person. A story's prologue and first act are played from the faceplate alone, whatever the option says (F is Hack / use there, the wheel does nothing): the story lets its hero out later, when L-7 finds a small flying machine (the one switch `StoryMarks.ThirdPerson`, set by nothing yet). `MACHINES_WIRED_SCENE=<folder>,chase` pictures a row of chassis from
+layout, and inside buildings, it is first person. A skirmish's (or any other match's) first person has the same view from
+behind with the Modern layout, as the option says: there the mouse wheel alone switches and steps it, since F leaves first
+person. A story's prologue and first act are played from the faceplate alone, whatever the option says (F is Hack / use there, the wheel does nothing): the story lets its hero out later, when L-7 finds a small flying machine (the one switch `StoryMarks.ThirdPerson`, set by nothing yet). `MACHINES_WIRED_SCENE=<folder>,chase` pictures a row of chassis from
 behind (Game.ChaseScene.cs).
 
 The hangar's tree holds the original's chassis and Wired's own, each of these with something of its own: Sarge's third slot,
