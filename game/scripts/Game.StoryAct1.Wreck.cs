@@ -27,6 +27,7 @@ public partial class Game
         if (!_wreckBuilt)
         {
             _wreckBuilt = true;
+            _wreckBuiltAt = _runTime;
             // The guards carry searchlights (the sim's StoryWatch), which shine by day as well.
             ActorView.Searchlight = id => World.Story is { } run && Act1.IsGuard(run, id);
             ActorView.DayLamp = id => World.Story is { } run && Act1.IsGuard(run, id) && World.StoryLampOn(id) ? GuardLampByDay : 0;
@@ -44,6 +45,10 @@ public partial class Game
         {
             if (Taken(find) && _sternLoose.Remove(find.Name, out var loose))
                 StripWreckGun(loose);
+            // The Grunt 3 stripped of its chassis is of no more use and goes (play test 2026-12-12, A1-42: "soll er
+            // verschwinden"): it sinks into the sand; one taken before this match began is not there at all.
+            if (Taken(find) && find.Name == SternChassis && _sternFinds.Remove(find.Name, out var stripped))
+                SinkAway(stripped, _runTime - _wreckBuiltAt > 1);
         }
         if (_blueprintBlink is { } blueprint)
         {
@@ -150,6 +155,28 @@ public partial class Game
             """,
     });
 
+    private const string SternChassis = "stern_chassis";
+
+    private double _wreckBuiltAt;
+
+    /// <summary>How long a stripped wreck takes to sink into the sand, seconds, and how deep it goes before it is gone, metres.</summary>
+    private const float SinkSeconds = 3.5f, SinkDepth = 5;
+
+    /// <summary>A wreck with nothing left to take goes: at once, or (seen) sinking into the sand under a low cloud of dust.</summary>
+    private void SinkAway(Node3D wreck, bool seen)
+    {
+        if (!seen)
+        {
+            wreck.QueueFree();
+            return;
+        }
+        _effects.DustBurst(wreck.GlobalPosition, 9, Sand, 3);
+        var sink = wreck.CreateTween();
+        sink.TweenProperty(wreck, "position", wreck.Position + Vector3.Down * SinkDepth, SinkSeconds)
+            .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.In);
+        sink.TweenCallback(Callable.From(wreck.QueueFree));
+    }
+
     /// <summary>The stern field's finds, each where its spot is, with what goes when it is taken.</summary>
     private void BuildSternFinds()
     {
@@ -188,7 +215,7 @@ public partial class Game
                     ground.Free();
                     break;
                 }
-                case "stern_chassis" when HeroRig.Compose(_assets, race, "grunt3", [null, null, null]) is { } rig:
+                case SternChassis when HeroRig.Compose(_assets, race, "grunt3", [null, null, null]) is { } rig:
                 {
                     // A Grunt 3 thrown out of its clamp in the crash, lying on its side.
                     var body = RigView.Create(rig);
