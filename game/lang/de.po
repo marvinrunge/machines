@@ -5401,6 +5401,9 @@ msgstr "Wer im Dunkeln stillsteht, bleibt so gut wie unsichtbar"
 msgid "[{0}] Scanner pulse: shows the hunters near you, and they hear it"
 msgstr "[{0}] Scanner-Puls: zeigt die Jäger in deiner Nähe, aber sie hören ihn"
 
+msgid "[{0}] Scanner pulse: shows what there is to find near you"
+msgstr "[{0}] Scanner-Puls: zeigt, was in deiner Nähe zu finden ist"
+
 msgid "Only you fit through the ducts: the Grunts take the long way"
 msgstr "Nur du passt durch die Schächte: die Grunts nehmen den langen Weg"
 

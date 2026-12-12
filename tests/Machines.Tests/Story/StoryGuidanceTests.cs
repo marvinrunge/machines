@@ -12,7 +12,8 @@ namespace Machines.Tests.Story;
 /// What the story tells the player about what to do and where, as the play test of 2026-12-12 asked for it
 /// (docs/STORY-SPIELTEST.md, phase 1). Act 1 shows an objective from every checkpoint and through the whole night, the
 /// dawn's wait for the morning too (A1-04), and at the first foe's wreck of a match the HUD is told to say what its parts
-/// are (A1-05). On the crash planet the HUD marks the way on Easy and Normal and not on Hard (A1-03, decision E4).
+/// are (A1-05). On the crash planet the HUD marks the way on Easy and Normal and not on Hard (A1-03, decision E4). The
+/// lamp's key is named as the Thresher is first heard, and the scanner pulse's on act 1's open ground (P-04, A1-07).
 /// </summary>
 public class StoryGuidanceTests
 {
@@ -299,6 +300,98 @@ public class StoryGuidanceTests
         Run(act2Hard, 1);
         Assert.Equal("To the torn-off hull", Readout(act2Hard).Objective);
         Assert.Null(Readout(act2Hard).ObjectivePlace);
+    }
+
+    // ---- key hints (P-04, A1-07) ---------------------------------------------------------------------------
+
+    [Fact]
+    public void The_Thresher_is_first_heard_once_with_the_Locators_lamp_on_and_the_lamps_key_puts_it_out()
+    {
+        // The view hangs the lamp's hint on the director's cue "steps" (Game.Story) and lets it go once the readout's lamp is off.
+        var world = Act(checkpoint: 1, chapter: StoryOptions.Prologue);
+        var run = world.Story!;
+        var steps = 0;
+        Run(world, 12, () =>
+        {
+            var heard = world.Events.Count(e => e.Kind == GameEventKind.StoryCue && StoryEvents.CueOf(e) is ["steps"]);
+            steps += heard;
+            if (heard > 0)
+                Assert.True(Readout(world).LampOn);
+        });
+        Assert.Equal(1, steps);
+        Assert.True(Readout(world).LampOn);
+        world.Issue(new StoryLampCommand(Race.Red) { Issuer = run.Locator });
+        Run(world, 0.2f);
+        Assert.False(Readout(world).LampOn);
+        // The Grunts' players have their own lamp and key.
+        Assert.True(Readout(world, 1).LampOn == world.StoryLampOn(Hero(world, 1).Id));
+        world.Issue(new StoryLampCommand(Race.Red) { Issuer = run.Locator });
+        Run(world, 0.2f);
+        Assert.True(Readout(world).LampOn);
+    }
+
+    [Fact]
+    public void The_readout_tells_when_the_Locator_last_pulsed_and_how_much_was_found()
+    {
+        var world = Act(checkpoint: 3);
+        var run = world.Story!;
+        Run(world, 2);
+        var before = Readout(world);
+        Assert.Null(before.PulsedAt);
+        world.Issue(new WiredSpecialCommand(Race.Red));
+        var sent = world.Time;
+        Run(world, 3);
+        Assert.Equal(sent, Readout(world).PulsedAt!.Value, 0.2f);
+        Assert.Null(Readout(world, 1).PulsedAt);
+        // A place done with is a find.
+        Assert.Equal(before.Found, Readout(world).Found);
+        run.Flags.Add(StoryMarks.Done("somewhere"));
+        Assert.Equal(before.Found + 1, Readout(world).Found);
+        Assert.Equal(before.Found + 1, StoryMarks.Found(run));
+    }
+
+    [Fact]
+    public void The_pulses_reminder_comes_with_the_morning_and_again_only_after_a_long_quiet()
+    {
+        const float q = PulseReminder.Quiet;
+        Assert.InRange(q, 180, 600);
+        Assert.InRange(PulseReminder.Seconds, 10, q / 2);
+
+        // The night is not open ground for it: the first look by day reminds, the later ones only after the quiet.
+        var reminder = new PulseReminder();
+        Assert.False(reminder.Due(10, open: false, 0, null, atStart: true));
+        Assert.True(reminder.Due(300, open: true, 0, null, atStart: true));
+        Assert.False(reminder.Due(301, true, 0, null, true));
+        Assert.False(reminder.Due(300 + q - 1, true, 0, null, true));
+        Assert.True(reminder.Due(300 + q, true, 0, null, true));
+        Assert.False(reminder.Due(300 + q + 1, true, 0, null, true));
+        Assert.True(reminder.Due(300 + 2 * q, true, 0, null, true));
+
+        // A find starts the wait anew, and so does a pulse.
+        reminder = new PulseReminder();
+        Assert.True(reminder.Due(0, true, 3, null, true));
+        Assert.False(reminder.Due(200, true, 4, null, true));
+        Assert.False(reminder.Due(q + 100, true, 4, null, true));
+        Assert.False(reminder.Due(q + 199, true, 4, null, true));
+        Assert.False(reminder.Due(q + 199.5f, true, 4, pulsedAt: q + 199.4f, true));
+        Assert.False(reminder.Due(2 * q + 199, true, 4, q + 199.4f, true));
+        Assert.True(reminder.Due(2 * q + 199.5f, true, 4, q + 199.4f, true));
+
+        // From the crater's rim (no start) the first comes after the quiet; a pulse just sent holds a start's back too.
+        reminder = new PulseReminder();
+        Assert.False(reminder.Due(50, true, 0, null, atStart: false));
+        Assert.False(reminder.Due(50 + q - 1, true, 0, null, false));
+        Assert.True(reminder.Due(50 + q, true, 0, null, false));
+        Assert.False(new PulseReminder().Due(100, true, 0, pulsedAt: 60, atStart: true));
+
+        // Away in between (the Locator down, the download's fight): none comes, and never two within the quiet of each other.
+        reminder = new PulseReminder();
+        Assert.True(reminder.Due(0, true, 0, null, true));
+        Assert.False(reminder.Due(30, false, 0, null, true));
+        Assert.False(reminder.Due(60, true, 0, null, true));
+        Assert.False(reminder.Due(q + 10, false, 0, null, true));
+        Assert.True(reminder.Due(q + 20, true, 0, null, true));
+        Assert.False(reminder.Due(q + 21, true, 0, null, true));
     }
 
     // ---- German ---------------------------------------------------------------------------------------------

@@ -334,7 +334,11 @@ public partial class Game
                     _effects.LocatePulse(at, World.ScannerReach(pulser), LocateGlow);
                     StoryAudio.Play("scanner_sonar", at);
                     if (e.Actor == World.HeroOf(Me)?.Id)
+                    {
                         MyPulse = (e.Position, World.ScannerReach(pulser), World.Time);
+                        // The pulse's reminder has done its work (StoryHud.FollowPulse).
+                        _hud.Story?.Heeded(StoryHud.ScanHint);
+                    }
                     break;
                 case GameEventKind.StoryCue when Machines.Sim.Story.StoryEvents.CueOf(e) is ["drive", var state]:
                     DriveCue(state, e.Actor, at);
@@ -530,6 +534,8 @@ public partial class Game
                 break;
             case ["steps"]:
                 StoryAudio.Play("thresher_step", at);
+                // The Thresher is heard for the first time: which key puts the lamp out, until it is out (play test 2026-12-12, P-04).
+                _hud.Story?.Hint(StoryHud.LampHint);
                 break;
             case ["scare", var what]:
                 // "scare wake": the scare Grunt's lamp flares in the sim (the director's Lamp), which its view follows.

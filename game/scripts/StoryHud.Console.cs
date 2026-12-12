@@ -19,6 +19,8 @@ public partial class StoryHud
         ["lamp"] = (KeyMap.Act.Light, "[{0}] Lamp: lights your way, and gives you away"),
         ["still"] = (null, "Standing still in the dark, you are all but unseen"),
         ["pulse"] = (KeyMap.Act.Scan, "[{0}] Scanner pulse: shows the hunters near you, and they hear it"),
+        // On act 1's open ground by day, the HUD's own reminder (PulseReminder; play test 2026-12-12, A1-07).
+        ["scan"] = (KeyMap.Act.Scan, "[{0}] Scanner pulse: shows what there is to find near you"),
         ["duct"] = (null, "Only you fit through the ducts: the Grunts take the long way"),
         // For a Grunt's player only (Game.StoryCue), as the Locator starts on the core.
         ["crates"] = (null, "Drive into a crate to push it; at a door's barricade it locks into place. Back up to set it down"),
@@ -73,7 +75,46 @@ public partial class StoryHud
     private static readonly IReadOnlyDictionary<string, float> Lasting = new Dictionary<string, float>
     {
         ["scrap"] = ScrapHintSeconds,
+        ["lamp_off"] = LampHintSeconds,
+        ["scan"] = PulseReminder.Seconds,
     };
+
+    /// <summary>
+    /// How long the lamp's hint stays at most while the lamp stays on. It comes as the Thresher is first heard (the
+    /// director's cue "steps") and again at the niche; it was a line of <see cref="HintSeconds"/> at the niche alone, and
+    /// the tester never saw which key puts the lamp out (play test 2026-12-12, P-04).
+    /// </summary>
+    public const float LampHintSeconds = 60;
+
+    /// <summary>The lamp's hint: shown only while the player's lamp is on, gone as soon as it is off.</summary>
+    public const string LampHint = "lamp_off";
+
+    /// <summary>The scanner pulse's reminder on open ground (<see cref="PulseReminder"/>): gone as soon as the player's pulse goes out.</summary>
+    public const string ScanHint = "scan";
+
+    private readonly PulseReminder _pulseReminder = new();
+
+    /// <summary>The player's lamp is off: the lamp's hint has done its work and fades out.</summary>
+    private void FollowLamp(StoryReadout now)
+    {
+        if (!now.LampOn)
+            Heeded(LampHint);
+    }
+
+    /// <summary>
+    /// Act 1 by day, for the Locator's player while it drives and something is left to find: the scanner pulse's reminder
+    /// when it is due (<see cref="PulseReminder"/>; at the day's start only when the chapter began at the morning or before
+    /// it, not from the crater's rim), and not while the blueprint downloads (a fight).
+    /// </summary>
+    private void FollowPulse(StoryReadout now)
+    {
+        if (_game.World is not { Story: { } run } world)
+            return;
+        var open = now.IsLocator && Driving && now.Ending is null && run.Options.Chapter == Machines.Sim.Story.StoryOptions.Act1
+            && run.Flags.Contains(Machines.Sim.Story.StoryMarks.Daylight) && !run.Flags.Contains(Machines.Sim.Story.Act1.Downloading) && Finds(run).Any();
+        if (_pulseReminder.Due(world.Time, open, now.Found, now.PulsedAt, atStart: run.Options.Checkpoint <= 3))
+            Hint(ScanHint);
+    }
 
     private sealed record ConsoleLine(string Text, double Since, float Seconds, float? Bar)
     {
@@ -103,9 +144,14 @@ public partial class StoryHud
     // Whether the player has sprinted once this chapter: the sprint's hint then goes, and does not come again.
     private bool _sprinted;
 
-    /// <summary>The player sprints: the sprint's hint fades out.</summary>
+    /// <summary>
+    /// The player sprints: the sprint's hint fades out. It is looked at every frame, so the console's other lasting hints
+    /// are followed from here too: the lamp's and the scanner pulse's.
+    /// </summary>
     private void FollowSprint(StoryReadout now)
     {
+        FollowLamp(now);
+        FollowPulse(now);
         if (!now.Sprinting || _sprinted)
             return;
         _sprinted = true;
@@ -116,12 +162,12 @@ public partial class StoryHud
     private readonly List<ConsoleLine> _console = [];
 
     /// <summary>
-    /// A hint by its word (<see cref="Hints"/>); none for a word it does not know. One that stays until heeded
-    /// (<see cref="Lasting"/>) is not shown twice at a time.
+    /// A hint by its word (<see cref="Hints"/>); none for a word it does not know, nor the lamp's while the player's lamp
+    /// is off. One that stays until heeded (<see cref="Lasting"/>) is not shown twice at a time.
     /// </summary>
     public void Hint(string word)
     {
-        if (!Hints.TryGetValue(word, out var hint))
+        if (!Hints.TryGetValue(word, out var hint) || word == LampHint && _now is { LampOn: false })
             return;
         var text = hint.Key is { } key ? Lang.T(hint.Text, KeyMap.Name(key)) : Lang.T(hint.Text);
         if (!Lasting.TryGetValue(word, out var seconds))

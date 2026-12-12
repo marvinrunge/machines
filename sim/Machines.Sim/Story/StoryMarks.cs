@@ -120,6 +120,13 @@ public static class StoryMarks
     public static string Done(string marker) => DonePrefix + marker;
 
     /// <summary>
+    /// How much the trio has found so far in this match: the places done with (<see cref="Done"/>) and the hacks won. The
+    /// HUD watches it grow to know how long nothing has been found (the scanner pulse's reminder on open ground).
+    /// </summary>
+    public static int Found(StoryRun run) =>
+        run.Flags.Count(flag => flag.StartsWith(DonePrefix, StringComparison.Ordinal)) + run.Hacks.Done.Count;
+
+    /// <summary>
     /// Sets what the trio is to do: <paramref name="text"/> (English, the HUD translates it) and where, a marker's or a zone's
     /// name of the deck or "x,y" in metres; null <paramref name="text"/> takes the objective away. There is one at a time.
     /// </summary>

@@ -164,6 +164,15 @@ public sealed record StoryReadout
 
     public bool SprintFree { get; init; }
 
+    /// <summary>Whether the hero's lamp is on (GameWorld.StoryLampOn); off without a hero.</summary>
+    public bool LampOn { get; init; }
+
+    /// <summary>The game time the hero's scanner last sent out its pulse in this match; null while it never has.</summary>
+    public float? PulsedAt { get; init; }
+
+    /// <summary>How much the trio has found so far in this match (<see cref="StoryMarks.Found"/>).</summary>
+    public int Found { get; init; }
+
     /// <summary>The figures for a player of a story; null without a story or for a player without a seat in it.</summary>
     public static StoryReadout? Of(GameWorld world, PlayerId player, DeckRoute? route = null)
     {
@@ -213,6 +222,10 @@ public sealed record StoryReadout
             DriveHot = hero is not null && world.StoryDriveOf(hero.Id) is { Blocked: true },
             Sprinting = hero is not null && world.StoryDriveOf(hero.Id) is { Sprinting: true },
             SprintFree = world.StorySprintFree,
+            LampOn = hero is not null && world.StoryLampOn(hero.Id),
+            PulsedAt = world.Wired?.Heroes.GetValueOrDefault(player) is { } pulser && !float.IsNegativeInfinity(pulser.LocateReadyAt)
+                ? pulser.LocateReadyAt - Machines.Sim.Survival.WiredBalance.LocateCooldown : null,
+            Found = StoryMarks.Found(run),
             Squad = run.Flags.Contains(StoryMarks.Squad)
                 ? run.Director.Of(world, Prologue.CommanderRole).Concat(run.Director.Of(world, Prologue.ReaperRole)).FirstOrDefault()?.Position
                 : null,
@@ -354,4 +367,50 @@ public sealed record StoryReadout
     }
 
     private static float Share(float part, float whole) => whole <= 0 ? 0 : Math.Clamp(part / whole, 0, 1);
+}
+
+/// <summary>
+/// When the story's HUD reminds the Locator's player of the scanner's pulse on open ground (play test 2026-12-12, A1-07:
+/// what there is to find shows only after the pulse, and nothing said so): as the day begins, and again whenever nothing
+/// has been found and no pulse sent for <see cref="Quiet"/> seconds. Each reminder starts the wait anew, so they are at
+/// least that far apart, whatever comes between. Free of Godot and of the sim: it is told the moment's figures and keeps
+/// the game time the quiet began. It is the HUD's own, a match long, as the sprint's hint is; nothing of it is in the sim.
+/// </summary>
+public sealed class PulseReminder
+{
+    /// <summary>How long nothing must have been found, and no pulse sent, for the reminder to come again, seconds.</summary>
+    public const float Quiet = 240;
+
+    /// <summary>How long the reminder stays if the pulse is not sent, seconds; sent, it goes at once.</summary>
+    public const float Seconds = 30;
+
+    // The game time the quiet began (the first look, the last find, the last pulse or the last reminder), and what was found by then.
+    private float? _since;
+    private int _found;
+
+    /// <summary>
+    /// Looks at the moment, a frame of the HUD: true when the reminder is to be shown now.
+    /// </summary>
+    /// <param name="now">The game time, seconds.</param>
+    /// <param name="open">Whether it applies now (open ground by day, the Locator driven, something left to find); while not, none comes and the wait runs on.</param>
+    /// <param name="found">How much has been found so far (<see cref="StoryReadout.Found"/>): any change is a find.</param>
+    /// <param name="pulsedAt">The game time of the player's last pulse, if any (<see cref="StoryReadout.PulsedAt"/>).</param>
+    /// <param name="atStart">Whether the first look itself reminds (the first morning), unless a pulse went out within <see cref="Quiet"/> of it.</param>
+    public bool Due(float now, bool open, int found, float? pulsedAt, bool atStart)
+    {
+        if (!open)
+            return false;
+        if (_since is not { } since)
+        {
+            (_since, _found) = (now, found);
+            return atStart && !(pulsedAt is { } before && now - before < Quiet);
+        }
+        if (found != _found)
+            (since, _found) = (now, found);
+        if (pulsedAt is { } pulsed && pulsed > since)
+            since = pulsed;
+        var due = now - since >= Quiet;
+        _since = due ? now : since;
+        return due;
+    }
 }
