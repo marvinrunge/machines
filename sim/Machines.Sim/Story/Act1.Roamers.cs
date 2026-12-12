@@ -15,7 +15,9 @@ public static partial class Act1
     /// <summary>
     /// The roamers, each a role with its machines (one per place it is set down at) and its round: an old Grunt 1 over the
     /// graveyard's east side, two Grunt 1 on the plain between the graveyard and the mast's ramp, a Grunt 2 on the mast's
-    /// plateau, and a Grunt 1 before the top of the way into the crater.
+    /// plateau, a Grunt 1 before the top of the way into the crater, and a second pair of Grunt 1 over the graveyard's west
+    /// side and its middle, where the trio comes onto it from the pod (play test 2026-12-12, A1-39: "Es könnten mehr Grunts
+    /// über den Friedhof fahren"). New roles go at the end: the tests and the tomb's charges count on the order.
     /// </summary>
     public static readonly IReadOnlyList<Guard> Roamers =
     [
@@ -23,12 +25,13 @@ public static partial class Act1
         new("roam_plain", new StoryUnit("AGGRESSOR", "GRUNT", 2, "L_BOLTER"), "roam_plain", ["1700,2250", "2000,2350", "2200,2200", "1950,2050"]),
         new("roam_mast", new StoryUnit("AGGRESSOR", "GRUNT", 2, "L_BOLTER"), "roam_mast", ["2550,1750", "2700,1700", "2650,1550", "2520,1600"]),
         new("roam_rim", new StoryUnit("AGGRESSOR", "GRUNT", 1, "R_BOLTER"), "roam_rim", ["2000,1550", "2150,1500", "2100,1650"]),
+        new("roam_grave_w", new StoryUnit("AGGRESSOR", "GRUNT", 1, "R_BOLTER"), "roam_grave_w", ["820,1700", "780,1500", "950,1400", "1000,1620"]),
     ];
 
     /// <summary>How many machines each role sets down, six metres apart (one where a role is not named).</summary>
     private static readonly IReadOnlyDictionary<string, int> RoamCount = new Dictionary<string, int>(StringComparer.Ordinal)
     {
-        ["roam_grave"] = 2, ["roam_plain"] = 2, ["roam_mast"] = 2, ["roam_rim"] = 2,
+        ["roam_grave"] = 2, ["roam_plain"] = 2, ["roam_mast"] = 2, ["roam_rim"] = 2, ["roam_grave_w"] = 2,
     };
 
     /// <summary>How far beyond the furthest place of its round a roamer hunts or searches before it gives up, metres.</summary>
