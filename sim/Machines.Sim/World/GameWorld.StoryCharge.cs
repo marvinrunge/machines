@@ -416,10 +416,13 @@ public sealed partial class GameWorld
     internal void TuneForStory(Machine machine, int hitPoints) =>
         machine.Refit(machine.Spec, machine.Stats with { HitPoints = Math.Max(1, hitPoints) }, machine.WeaponCombo, machine.Weapons.ToList());
 
-    /// <summary>A hung wave unit set back behind its door, out of sight, its order gone.</summary>
-    internal void SetBackForStory(Machine machine, Vector2 at)
+    /// <summary>
+    /// A hung wave unit set back behind its door, out of sight, its order gone; with <paramref name="sameRoom"/> only on
+    /// ground in a straight free line from the place (a Grunt brought in past a door that waits, never set beyond a wall).
+    /// </summary>
+    internal void SetBackForStory(Machine machine, Vector2 at, bool sameRoom = false)
     {
-        machine.Position = FreeSpotFor(at, MathF.Max(1, machine.Radius), MobilityOf(machine), machine);
+        machine.Position = FreeSpotFor(at, MathF.Max(1, machine.Radius), MobilityOf(machine), machine, sameRoom);
         StartAfresh(machine);
     }
 
