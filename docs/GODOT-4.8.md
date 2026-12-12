@@ -1,7 +1,7 @@
 # Godot 4.8: what the remake can use
 
 Checked 2026-12-12 against the 4.8 release page (https://godotengine.org/releases/4.8/), the 4.8 migration guide and
-the class reference. The game is on 4.7.2, Forward+, C# on .NET 10.
+the class reference. The game was on 4.7.2 then and is on 4.8 since 2026-12-12, Forward+, C# on .NET 10.
 
 ## Upgrading
 

@@ -319,7 +319,7 @@ Design doc: [Machines Remake — Game Design Document](https://claude.ai/artifac
 ## Requirements
 
 - .NET 10 SDK
-- Godot 4.7.2, **.NET edition** (the standard edition cannot run C# scripts)
+- Godot 4.8, **.NET edition** (the standard edition cannot run C# scripts)
 - Optional: your own copy of the game and the classic exporter, for the original models and textures.
   Without them the client shows simple race-coloured shapes.
 
@@ -984,12 +984,18 @@ The zip holds the game, `data/original` and the exporter with its DLLs, but noth
 Players who own it press **Import from your game copy…** in the menu; the import writes `classic/` next
 to `Machines.exe`, as `tools/classic-export/run.sh` does in the repository.
 
+The released game has no story for now (since 0.9.2): the export preset carries the feature `no_story`
+(`custom_features` in `game/export_presets.cfg`), which closes `StoryGate` and with it the Story button, the lobby's
+story rooms, the story's keys page and its rows in the options. A run from the editor or the checkout keeps the story.
+`MACHINES_STORY=1` opens it in a released build, `MACHINES_STORY=0` closes it anywhere. To release the story again, take
+`no_story` out of the preset.
+
 Beside the zip comes `Machines-Remake-<version>-setup.exe`, an Inno Setup installer of the same folder
 (`tools/release/setup.iss`). It installs per user without administrator rights into
 `%LOCALAPPDATA%\Programs\Machines Remake`, since the game writes its import, saves and replays next to
 `Machines.exe`, adds the start menu entry and an uninstaller that asks before it removes the import.
 
-A local build needs the Godot 4.7.2 .NET export templates, and for the installer Inno Setup 6
+A local build needs the Godot 4.8 .NET export templates, and for the installer Inno Setup 6
 (`winget install JRSoftware.InnoSetup`; without it the build makes the zip alone):
 
 ```bash

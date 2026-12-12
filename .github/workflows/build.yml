@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 env:
-  GODOT_VERSION: 4.7.2
+  GODOT_VERSION: "4.8"
   DOTNET_NOLOGO: "1"
   # The original engine (GPLv3 source release) the classic exporter links against.
   ENGINE_REPOSITORY: NightDive-Studio/machines

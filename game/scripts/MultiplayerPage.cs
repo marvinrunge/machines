@@ -148,9 +148,10 @@ public partial class MultiplayerPage(MenuScreens screens, Action? backTo = null)
         _lobby = Column(16,
             MenuTheme.Label("ROOMS", 26, MenuTheme.Bright),
             _rooms,
-            Line(16, Button("Refresh", () => NetLink.Send(new ListRooms()), 70, 26), _join, Spring(),
-                Button("Story together", () => NetLink.Send(StoryRoom()), 70, 26),
-                Button("Open a room", () => screens.ShowSkirmish(forRoom: true), 70, 26)));
+            Line(16, [Button("Refresh", () => NetLink.Send(new ListRooms()), 70, 26), _join, Spring(),
+                // A build without the story (StoryGate) opens no story rooms.
+                .. StoryGate.Open ? [Button("Story together", () => NetLink.Send(StoryRoom()), 70, 26)] : Array.Empty<Control>(),
+                Button("Open a room", () => screens.ShowSkirmish(forRoom: true), 70, 26)]));
 
         _roomTitle = MenuTheme.Paragraph("", 26, MenuTheme.Bright);
         _seats = Column(4);
@@ -266,6 +267,9 @@ public partial class MultiplayerPage(MenuScreens screens, Action? backTo = null)
             switch (message)
             {
                 case RoomList list:
+                    // A build without the story (StoryGate) neither lists nor joins the story rooms of builds that have it.
+                    if (!StoryGate.Open)
+                        list = list with { Rooms = [.. list.Rooms.Where(room => room.Mode != RoomSummary.Story)] };
                     _roomList = list;
                     _rooms.Clear();
                     foreach (var room in list.Rooms)
@@ -1059,7 +1063,7 @@ public partial class MultiplayerPage(MenuScreens screens, Action? backTo = null)
                 return;
             if (host)
             {
-                var story = asked.TryGetValue("story", out var chapter) ? StoryRoom(chapter, Number("checkpoint", 0)) : null;
+                var story = StoryGate.Open && asked.TryGetValue("story", out var chapter) ? StoryRoom(chapter, Number("checkpoint", 0)) : null;
                 if ((story ?? BattleRoom() ?? SkirmishPage.LastRoom(Number("seats", 1))) is { } room)
                     NetLink.Send(room);
                 var players = Math.Max(2, Number("players", 2));

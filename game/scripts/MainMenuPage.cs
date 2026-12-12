@@ -98,7 +98,7 @@ public partial class MainMenuPage(MenuScreens screens, MainMenuPage.Menu menu = 
         var single = Add(right, "Single Player", screens.ShowSinglePlayer);
         // What is new in the single player's modes shows on its button too.
         var profile = WiredProfile.Load();
-        if (StoryProgress.Load().Chapter is null)
+        if (StoryGate.Open && StoryProgress.Load().Chapter is null)
             single.Tag = Lang.T("New");
         else if (profile.Fresh.Count + profile.Battle.Fresh.Count is > 0 and var fresh)
             single.Tag = Lang.T("{0} new", fresh);
@@ -111,11 +111,11 @@ public partial class MainMenuPage(MenuScreens screens, MainMenuPage.Menu menu = 
 
     private ChipButton SinglePlayer(VBoxContainer right)
     {
-        // The story first: it is where a new player begins.
-        var story = Add(right, "Story", screens.ShowStory);
-        if (StoryProgress.Load().Chapter is null)
+        // The story first: it is where a new player begins (a build without it, StoryGate, begins at the campaign).
+        var story = StoryGate.Open ? Add(right, "Story", screens.ShowStory) : null;
+        if (story is not null && StoryProgress.Load().Chapter is null)
             story.Tag = Lang.T("New");
-        Add(right, "Campaign", screens.ShowCampaign);
+        var campaign = Add(right, "Campaign", screens.ShowCampaign);
         Add(right, "Skirmish", () => screens.ShowSkirmish());
         var profile = WiredProfile.Load();
         var wired = Add(right, "Wired", screens.ShowHangar);
@@ -124,7 +124,7 @@ public partial class MainMenuPage(MenuScreens screens, MainMenuPage.Menu menu = 
         var battle = Add(right, "Battle", screens.ShowPod);
         if (profile.Battle.Fresh.Count is > 0 and var within)
             battle.Tag = Lang.T("{0} new", within);
-        return story;
+        return story ?? campaign;
     }
 
     private ChipButton Extras(VBoxContainer right)

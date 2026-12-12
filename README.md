@@ -85,7 +85,7 @@ A screenshot helps, and so does the log from `%APPDATA%\Godot\app_userdata\Machi
 
 ## Building from source
 
-You need the .NET 10 SDK and Godot 4.7.2, .NET edition.
+You need the .NET 10 SDK and Godot 4.8, .NET edition.
 
 ```bash
 dotnet test Machines.sln
