@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Text.RegularExpressions;
+using Machines.Game;
 using Machines.Import.Model;
 using Machines.Sim;
 using Machines.Sim.Story;
@@ -11,7 +12,7 @@ namespace Machines.Tests.Story;
 /// What the story tells the player about what to do and where, as the play test of 2026-12-12 asked for it
 /// (docs/STORY-SPIELTEST.md, phase 1). Act 1 shows an objective from every checkpoint and through the whole night, the
 /// dawn's wait for the morning too (A1-04), and at the first foe's wreck of a match the HUD is told to say what its parts
-/// are (A1-05).
+/// are (A1-05). On the crash planet the HUD marks the way on Easy and Normal and not on Hard (A1-03, decision E4).
 /// </summary>
 public class StoryGuidanceTests
 {
@@ -80,33 +81,44 @@ public class StoryGuidanceTests
         }
     }
 
-    [Fact]
-    public void The_night_played_through_to_the_morning_never_stands_without_an_objective()
+    /// <summary>
+    /// The night from checkpoint 1 as a player goes through it, the world looked at after every tick: the six cells taken
+    /// and put in, the hangar opened at its console, both Grunts fitted out. It ends half a second after the refit, the
+    /// dawn still to come.
+    /// </summary>
+    private static void PlayTheNight(GameWorld world, Action each)
     {
-        var world = Act(checkpoint: 1);
         var run = world.Story!;
-        void Asked() => Assert.True(StoryMarks.Objective(run) is not null, $"nothing is asked at tick {world.Tick} ({world.Time:0.0} s)");
-        Run(world, 1, Asked);
+        Run(world, 1, each);
         // The Schlepper kept far off: the walk is about the objective.
         foreach (var schlepper in run.Director.Of(world, Act1.SchlepperRole))
             schlepper.Position = new Vector2(1500, 2400);
         foreach (var (name, at) in Act1.Cells)
         {
             Put(world, 0, at + new Vector2(1.5f, 0));
-            Hold(world, StoryField.Target + name, 4, Asked);
+            Hold(world, StoryField.Target + name, 4, each);
         }
         Put(world, 0, Act1.PowerBay + new Vector2(0, -1.5f));
-        Hold(world, StoryField.Target + Act1.PowerSpot, 4, Asked);
-        Run(world, Act1.PowerSeconds + 0.5f, Asked);
+        Hold(world, StoryField.Target + Act1.PowerSpot, 4, each);
+        Run(world, Act1.PowerSeconds + 0.5f, each);
         Put(world, 0, Act1.Console + new Vector2(1.5f, 0));
         Put(world, 1, Act1.Console + new Vector2(4, 3));
         Put(world, 2, Act1.Console + new Vector2(4, -3));
-        Hold(world, StoryField.Target + Act1.HangarSpot, Act1.ConsoleSeconds + 0.5f, Asked);
+        Hold(world, StoryField.Target + Act1.HangarSpot, Act1.ConsoleSeconds + 0.5f, each);
         Assert.Equal("Fit out Bob and Ike", StoryMarks.Objective(run)?.Text);
         world.Issue(new StoryRefitCommand(Race.Red, run.Seats[1], "grunt2"));
         world.Issue(new StoryRefitCommand(Race.Red, run.Seats[2], "grunt2"));
-        Run(world, 0.5f, Asked);
+        Run(world, 0.5f, each);
         Assert.Contains(Act1.Fitted, run.Flags);
+    }
+
+    [Fact]
+    public void The_night_played_through_to_the_morning_never_stands_without_an_objective()
+    {
+        var world = Act(checkpoint: 1);
+        var run = world.Story!;
+        void Asked() => Assert.True(StoryMarks.Objective(run) is not null, $"nothing is asked at tick {world.Tick} ({world.Time:0.0} s)");
+        PlayTheNight(world, Asked);
 
         // Fitted out, the trio waits for the day: the objective says so, with no place, through the five seconds before
         // the dawn and the dawn itself, until the sun is up. That is the stretch that stood empty (some 145 s).
@@ -187,6 +199,106 @@ public class StoryGuidanceTests
         Assert.Contains(world.Debris, d => d.Race == run.Options.Race);
         Assert.DoesNotContain(StoryScrap.WreckSeen, run.Flags);
         Assert.DoesNotContain("hint scrap", cues);
+    }
+
+    // ---- the way marked by difficulty (A1-03, decision E4) -------------------------------------------------
+
+    private static StoryReadout Readout(GameWorld world, int seat = 0) =>
+        StoryReadout.Of(world, world.Story!.Seats[seat]) ?? throw new InvalidOperationException("no readout");
+
+    [Theory]
+    [InlineData(StoryDifficulty.Easy)]
+    [InlineData(StoryDifficulty.Normal)]
+    public void On_Easy_and_Normal_act_1_marks_every_objective_that_has_a_place(StoryDifficulty difficulty)
+    {
+        var world = Act(checkpoint: 1, difficulty);
+        var run = world.Story!;
+        var placed = new HashSet<string>();
+        // Whatever the director asks for at a place, the readout marks there, with how far it is; its goals each by name.
+        void Marked()
+        {
+            var (asked, now) = (StoryMarks.Objective(run), Readout(world));
+            Assert.Equal(asked?.Text, now.Objective);
+            var place = StoryMarks.Locate(null, asked?.Place);
+            Assert.Equal(place, now.ObjectivePlace);
+            if (place is { } at)
+            {
+                placed.Add(asked!.Value.Text);
+                Assert.Equal(Vector2.Distance(Hero(world, 0).Position, at), now.ObjectiveDistance!.Value, 3);
+            }
+            else
+                Assert.Null(now.ObjectiveDistance);
+            Assert.Equal(StoryMarks.Goals(run).Select(g => (g.Name, StoryMarks.Locate(null, g.Place)!.Value)).ToList(), now.Goals.ToList());
+        }
+        PlayTheNight(world, Marked);
+        Run(world, Act1.FittedSeconds + Act1.DawnSeconds, Marked);
+        // The night's objectives with a place were among them: the cells, the pod's power bay, the hangar's console.
+        Assert.Contains(placed, text => text.StartsWith("Find the power cells in the debris", StringComparison.Ordinal));
+        Assert.Contains("Put the cells into the pod", placed);
+        Assert.Contains("Open the pod's hangar", placed);
+        // The morning: each of the open middle's four goals is marked where it lies, for every seat.
+        Assert.Equal(3, run.Checkpoint);
+        var morning = Readout(world);
+        Assert.Equal(Act1.Goals.Select(g => (g.Name, g.At)).ToList(), morning.Goals.ToList());
+        Assert.Equal(morning.Goals.ToList(), Readout(world, 2).Goals.ToList());
+    }
+
+    [Fact]
+    public void On_Hard_act_1_marks_nothing_and_asks_for_the_same_in_the_same_words()
+    {
+        // What is asked through the night and into the morning, each objective once in the order it came.
+        List<string> Asked(GameWorld world, Action<StoryReadout> each)
+        {
+            var asked = new List<string>();
+            void Look()
+            {
+                var now = Readout(world);
+                each(now);
+                if (now.Objective is { } text && asked.LastOrDefault() != text)
+                    asked.Add(text);
+            }
+            PlayTheNight(world, Look);
+            Run(world, Act1.FittedSeconds + Act1.DawnSeconds, Look);
+            return asked;
+        }
+
+        var hard = Act(checkpoint: 1, StoryDifficulty.Hard);
+        var words = Asked(hard, now =>
+        {
+            Assert.NotNull(now.Objective);
+            Assert.Null(now.ObjectivePlace);
+            Assert.Null(now.ObjectiveDistance);
+            Assert.Empty(now.Goals);
+        });
+        Assert.Equal(Asked(Act(checkpoint: 1, StoryDifficulty.Normal), _ => { }), words);
+        Assert.Contains(Act1.UntilMorning, words);
+        // The director sets the places all the same (the sim plays alike on every difficulty); only the HUD leaves them out.
+        Assert.Equal(4, StoryMarks.Goals(hard.Story!).Count);
+        Assert.Empty(Readout(hard, 1).Goals);
+    }
+
+    [Fact]
+    public void A_deck_marks_the_way_on_every_difficulty_and_act_2_as_act_1_does()
+    {
+        foreach (var difficulty in Enum.GetValues<StoryDifficulty>())
+        {
+            Assert.True(new StoryOptions { Difficulty = difficulty }.MarksTheWay);
+            Assert.True(new StoryOptions { Chapter = StoryOptions.Tomb, Difficulty = difficulty }.MarksTheWay);
+            foreach (var chapter in new[] { StoryOptions.Act1, StoryOptions.Act2 })
+                Assert.Equal(difficulty != StoryDifficulty.Hard, new StoryOptions { Chapter = chapter, Difficulty = difficulty }.MarksTheWay);
+        }
+        // The prologue on Hard marks its objective as it always did.
+        var prologue = Act(difficulty: StoryDifficulty.Hard, chapter: StoryOptions.Prologue);
+        StoryMarks.SetObjective(prologue.Story!, "Reach maintenance deck A", "hack_s");
+        Assert.Equal(prologue.Deck!.Marker("hack_s").Position, Readout(prologue).ObjectivePlace);
+        // Act 2's first objective, the torn-off hull: marked on Normal, only asked for on Hard.
+        var act2 = Act(chapter: StoryOptions.Act2);
+        Run(act2, 1);
+        Assert.Equal(Act2.BreakOutside, Readout(act2).ObjectivePlace);
+        var act2Hard = Act(difficulty: StoryDifficulty.Hard, chapter: StoryOptions.Act2);
+        Run(act2Hard, 1);
+        Assert.Equal("To the torn-off hull", Readout(act2Hard).Objective);
+        Assert.Null(Readout(act2Hard).ObjectivePlace);
     }
 
     // ---- German ---------------------------------------------------------------------------------------------

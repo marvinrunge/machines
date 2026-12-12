@@ -172,9 +172,9 @@ public sealed record StoryReadout
         var hero = world.HeroOf(player);
         var seat = run.Seats.IndexOf(player);
         var objective = StoryMarks.Objective(run);
-        // On the crash planet (acts 1 and 2) nothing marks where to go: the trio searches the open ground by its own eyes,
-        // the objective's words alone say what for.
-        var marked = !StoryOptions.OnCrashPlanet(run.Options.Chapter);
+        // On the crash planet (acts 1 and 2) on Hard nothing marks where to go: the trio searches the open ground by its
+        // own eyes, the objective's words alone say what for. On Easy and Normal it is marked as on a deck (StoryOptions.MarksTheWay).
+        var marked = run.Options.MarksTheWay;
         var place = marked ? StoryMarks.Locate(world.Deck, objective?.Place) : null;
         var waypoints = hero is not null && place is { } goal && route is not null ? route.Chain(hero.Position, goal) : [];
         var countdown = run.Timers.TryGetValue(StoryMarks.Countdown, out var ends) ? MathF.Max(0, ends - world.Time) : (float?)null;

@@ -82,6 +82,15 @@ public sealed record StoryOptions
     public const float EasyCountdown = 60;
 
     /// <summary>
+    /// Whether the HUD marks the way: the objective's place and each of its goals with a pointer and its distance, and the
+    /// goals as notches on the tracker. On a deck (the prologue, the tomb) always, as it ever was, whatever the difficulty.
+    /// On the crash planet (acts 1 and 2) on Easy and Normal; on Hard nothing is marked there and the objective's words
+    /// alone say what for (play test 2026-12-12, A1-03, decision E4: before, the crash planet marked nothing on any
+    /// difficulty, and the tester did not know where to go). The director sets the places either way.
+    /// </summary>
+    public bool MarksTheWay => !OnCrashPlanet(Chapter) || Difficulty != StoryDifficulty.Hard;
+
+    /// <summary>
     /// What the host's story has kept so far (saves/story.json's Salvaged: <c>chassis:grunt2</c>, <c>weapon:ELECTRIC_CHARGE</c>
     /// ...): a chapter after the prologue starts with it in <see cref="StoryRun.Salvage"/>, its parts the trio's to wear
     /// (<see cref="StoryParts"/>). In the options, so that co-op peers and a recording start with the same.
