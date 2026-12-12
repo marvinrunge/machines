@@ -398,6 +398,11 @@ public partial class StoryHud : Control
         }
     }
 
+    /// <summary>
+    /// A card of the trio: the machine's picture as the game's own first person shows it (the radar's green picture of the
+    /// driven machine, Radar.MachinePicture; play test 2026-12-12, A1-10) or, without the game copy's bitmap, the hangar's
+    /// line drawing; knocked down, the scrap heap.
+    /// </summary>
     private void DrawCard(GruntReadout grunt, Rect2 card, string glyph)
     {
         var (colour, edge) = grunt.Doing switch
@@ -408,10 +413,15 @@ public partial class StoryHud : Control
             _ => (grunt.Health < 0.3f ? HudInk.Danger : MenuTheme.Glow, grunt.Health < 0.3f ? HudInk.Danger : MenuTheme.Edge),
         };
         _ink.Plate(card, MenuTheme.Well, edge, 6);
-        _ink.Glyph(HangarGlyphs.All.GetValueOrDefault(grunt.Doing == GruntDoing.Down ? "scrap" : glyph), new Rect2(card.Position + new Vector2(4, 4) * _u, new Vector2(34, 34) * _u), colour);
-        _ink.Say(card.Position + new Vector2(44, 19) * _u, _ink.Fit(grunt.Name.Caps(), 15, CardWidth - 50), 15, grunt.Doing == GruntDoing.Dormant ? MenuTheme.Dim : MenuTheme.Text);
-        DrawDoing(grunt.Doing, card.Position + new Vector2(52, 33) * _u);
-        _ink.Say(card.Position + new Vector2(62, 38) * _u, _ink.Fit(Lang.T(DoingWord(grunt.Doing)).Caps(), 11, CardWidth - 66 - (grunt.Person ? 12 : 0)), 11, colour);
+        var picture = new Rect2((card.Position + new Vector2(3, 3) * _u).Round(), Vector2.One * Mathf.Round(40 * _u));
+        if (grunt.Doing != GruntDoing.Down && grunt.Actor is { } id && _game.World.Find<Machine>(id) is { } machine
+            && Radar.MachinePicture(machine, picture.Size.X) is { } shown)
+            DrawTextureRect(shown, picture, false, new Color(1, 1, 1, grunt.Doing == GruntDoing.Dormant ? 0.45f : 1));
+        else
+            _ink.Glyph(HangarGlyphs.All.GetValueOrDefault(grunt.Doing == GruntDoing.Down ? "scrap" : glyph), new Rect2(card.Position + new Vector2(4, 4) * _u, new Vector2(34, 34) * _u), colour);
+        _ink.Say(card.Position + new Vector2(48, 19) * _u, _ink.Fit(grunt.Name.Caps(), 15, CardWidth - 54), 15, grunt.Doing == GruntDoing.Dormant ? MenuTheme.Dim : MenuTheme.Text);
+        DrawDoing(grunt.Doing, card.Position + new Vector2(56, 33) * _u);
+        _ink.Say(card.Position + new Vector2(66, 38) * _u, _ink.Fit(Lang.T(DoingWord(grunt.Doing)).Caps(), 11, CardWidth - 70 - (grunt.Person ? 12 : 0)), 11, colour);
         if (grunt.Person)
             _ink.Say(new Vector2(card.End.X - 6 * _u, card.Position.Y + 38 * _u), "P", 11, MenuTheme.Dim, 1);
         var bar = new Rect2(card.Position + new Vector2(6, 48) * _u, new Vector2(CardWidth - 12, 7) * _u);

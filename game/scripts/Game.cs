@@ -4050,6 +4050,7 @@ public partial class Game : Node3D
         _hud.Weapons.Held = ActHeld;
         _hud.Weapons.Waiting = act => aimsGun && _waiting.Contains(act);
         _hud.Weapons.ShowTriggers(WeaponButtons ? GunPlaces(machine) : null);
+        _hud.Weapons.ShowTool(StoryTool(machine));
         _hud.Radar.Driven = machine;
         // A sighted driver's radar turns with the view, its arrow showing where the hull goes from there.
         _hud.Radar.Head = aimsGun ? Mathf.Wrap(_aimYaw - machine.Facing, -Mathf.Pi, Mathf.Pi) : head;

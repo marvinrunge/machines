@@ -7,6 +7,17 @@ public partial class Game
     internal FirstPersonScreen? Screen => _screen;
 
     /// <summary>
+    /// The story's scanner as a tool beside the driven hero's weapons (play test 2026-12-12, A1-09: "damit man sieht, wann
+    /// er wieder bereit ist"): the pulse's wait as the sim has it (GameWorld.SpecialView) and its key; null in any other
+    /// match (a Wired run shows the special on its own block) and for a hero without the pulse.
+    /// </summary>
+    private WeaponDisplay.ToolPlace? StoryTool(Machines.Sim.World.Machine machine) =>
+        World.Story is not null && machine.Id == World.HeroOf(Me)?.Id && World.SpecialView(Me) is { } view
+            && (view.Special & Machines.Sim.Survival.ChassisSpecial.Locate) != 0
+            ? new(view.Share, view.SecondsLeft, view.Ready, KeyMap.Act.Scan)
+            : null;
+
+    /// <summary>
     /// The chapter was lost (the Locator fell, or the ship came down before the pod was away): it starts again from the last
     /// checkpoint reached, with the same Grunts' names, behind the loading screen (no replay is kept of a chapter's attempts).
     /// Online everyone goes back to a room like this one, which the host opens again from that checkpoint
