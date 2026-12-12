@@ -344,7 +344,8 @@ public static class Props
     /// <summary>
     /// A glowing face over the terminal's dark display (Meshy painted it black), so a terminal is plainly something to hack at:
     /// green console lines typed at the bottom and scrolling up under a header, a blinking cursor, scan lines and a little
-    /// flicker (<see cref="ScreenShader"/>), each terminal at its own place in the text (by where it stands).
+    /// flicker (<see cref="ScreenShader"/>), each terminal at its own place in the text (by where it stands). A terminal
+    /// without power shows nothing: its instance's <see cref="ScreenPower"/> at 0 (the pod's console before its power is back).
     /// </summary>
     private static void AddScreen(ArrayMesh mesh, Transform3D offset)
     {
@@ -364,11 +365,17 @@ public static class Props
         mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, new ShaderMaterial { Shader = ScreenShader.Value });
     }
 
+    /// <summary>The instance parameter of a terminal's screen: 1 (as it is unless set) shows its picture, 0 a dead display.</summary>
+    public static readonly StringName ScreenPower = "power";
+
     private static readonly Lazy<Shader> ScreenShader = new(() => new Shader
     {
         Code = """
             shader_type spatial;
             render_mode cull_disabled;
+
+            // 0: no power, the display is dead; 1: its picture.
+            instance uniform float power = 1.0;
 
             varying float seed;
 
@@ -425,7 +432,7 @@ public static class Props
                 ALBEDO = vec3(0.01);
                 ROUGHNESS = 0.15;
                 SPECULAR = 0.6;
-                EMISSION = vec3(0.25, 1.0, 0.45) * (0.07 + lit * 1.6) * scan * flicker * vignette;
+                EMISSION = vec3(0.25, 1.0, 0.45) * (0.07 + lit * 1.6) * scan * flicker * vignette * power;
             }
             """,
     });

@@ -18,8 +18,9 @@ public partial class Game
     private double _act1PowerAt = -1;
     private int _act1DoorStep;
 
-    // The hangar's console in the pod and its screen's light (dark until the power comes back).
+    // The hangar's console in the pod, its display and its screen's light (both dark until the power comes back).
     private Node3D? _act1Console;
+    private MeshInstance3D? _act1ConsoleScreen;
     private OmniLight3D? _act1ConsoleLight;
 
     /// <summary>The pod's lamps' brightness with its power on, each.</summary>
@@ -238,14 +239,16 @@ public partial class Game
 
     /// <summary>
     /// The pod's hangar console (Act1.Console): the bay's clamp terminal, on the pod's floor at its west side, its screen
-    /// turned to the middle, with a faint light of its own that comes on with the pod's power.
+    /// turned to the middle, with a faint light of its own that comes on with the pod's power, as its display's picture does
+    /// (play test 2026-12-12, A1-14: the console showed its picture in the dead pod).
     /// </summary>
     private Node3D? Act1Console()
     {
         if (Props.Get("clamp_terminal") is not { } model)
             return null;
         var console = new Node3D { Name = "Act1Console", Position = ActorView.World(Act1.Console) + Vector3.Up * 0.04f };
-        console.AddChild(new MeshInstance3D { Mesh = model.Mesh, Transform = Props.Place(model, Vector3.Zero, 0, Vector3.One) });
+        console.AddChild(_act1ConsoleScreen = new MeshInstance3D { Mesh = model.Mesh, Transform = Props.Place(model, Vector3.Zero, 0, Vector3.One) });
+        _act1ConsoleScreen.SetInstanceShaderParameter(Props.ScreenPower, 0f);
         console.AddChild(_act1ConsoleLight = new OmniLight3D
         {
             LightColor = new Color(0.45f, 0.9f, 1f), LightEnergy = 0, OmniRange = 4, ShadowEnabled = false,
@@ -437,6 +440,7 @@ public partial class Game
             _act1PowerAt = -1;
             if (_act1Pod is { } dark)
                 dark.InteriorDark = true;
+            _act1ConsoleScreen?.SetInstanceShaderParameter(Props.ScreenPower, 0f);
             return;
         }
         if (_act1PowerAt < 0)
@@ -453,6 +457,8 @@ public partial class Game
             lamp.LightEnergy = energy;
         if (_act1ConsoleLight is { } screen)
             screen.LightEnergy = energy / PodLampEnergy * 0.9f;
+        // The display comes on with the lamps, flickering as they do.
+        _act1ConsoleScreen?.SetInstanceShaderParameter(Props.ScreenPower, energy / PodLampEnergy);
         if (_act1Pod is not { } pod)
             return;
         pod.InteriorDark = energy == 0;
