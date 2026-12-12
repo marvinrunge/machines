@@ -19,7 +19,6 @@ public partial class ProjectileViews : Node3D
         ["MULTI_LAUNCHER1"] = "mis1", ["MULTI_LAUNCHER2"] = "mis2", ["MULTI_LAUNCHER3"] = "mis3", ["MULTI_LAUNCHER4"] = "mis4",
         ["MULTI_LAUNCHER5"] = "mis5", ["MULTI_LAUNCHER6"] = "mis6", ["MULTI_LAUNCHER7"] = "mis7",
         ["LARGE_MISSILE"] = "lmiss", ["WASP_LIGHT_STING"] = "stinglight", ["WASP_METAL_STING"] = "stingmetal",
-        ["VIRUS"] = "virusblt",
     };
 
     /// <summary>Rounds leave the gun about this high above the ground and keep to it.</summary>
@@ -290,6 +289,9 @@ public partial class ProjectileViews : Node3D
     {
         if (projectile.Weapon.TypeName == "ORB_OF_TREACHERY" && Orb(projectile.Race) is { } orb)
             return orb;
+        // The original had no picture of the virus's bolt: the remake's in either look.
+        if (projectile.Weapon.TypeName == "VIRUS")
+            return RoundLooks.Virus();
         // The remake's energy bolts in place of the original's flares.
         if (GraphicsSettings.Effects && RoundLooks.Bolt(projectile.Weapon.TypeName) is { } bolt)
             return bolt;

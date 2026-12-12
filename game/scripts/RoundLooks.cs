@@ -21,8 +21,20 @@ public static class RoundLooks
         "PULSE_RIFLE" => Bolt(Pulse, 1.1f, 4.5f),
         "PULSE_CANNON" => Bolt(Pulse, 1.9f, 6.5f),
         "WASP_LIGHT_STING" => Bolt(Sting, 0.9f, 3.5f),
+        "VIRUS" => Virus(),
         _ => null,
     };
+
+    /// <summary>
+    /// The virus's bolt, which the original never drew (its virusblt was not made): a crackling ball of yellow light, a short
+    /// tail behind it and arcs leaping about it, the short circuit it brings (VirusArcs). In both looks.
+    /// </summary>
+    public static Node3D Virus()
+    {
+        var bolt = Bolt(VirusArcs.Yellow, 1.2f, 3f);
+        bolt.AddChild(VirusArcs.Over(new Aabb(-Vector3.One * 0.55f, Vector3.One * 1.1f), quiet: 60));
+        return bolt;
+    }
 
     /// <summary>A ball of light <paramref name="size"/> metres across with a tail <paramref name="tail"/> metres long behind it.</summary>
     private static Node3D Bolt(Color colour, float size, float tail)

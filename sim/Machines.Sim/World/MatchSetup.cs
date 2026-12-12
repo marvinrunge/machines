@@ -1,5 +1,6 @@
 using System.Numerics;
 using Machines.Import.Model;
+using Machines.Sim.Combat;
 using Machines.Sim.Story;
 using Machines.Sim.Survival;
 
@@ -157,6 +158,8 @@ public static class MatchSetup
                 _ => research.Default,
             };
             ApplyResearch(world, data.LoadResearch(file));
+            if (options.HasDemon)
+                OfferDemon(world);
         }
 
         // RESTRICT_CONSTRUCTION locks just the one entry for the races it names (MachLogScenario::parseRestrictConstruction);
@@ -248,6 +251,22 @@ public static class MatchSetup
                 if (entry.ResearchCostOverride is { } cost)
                     state.ResearchCostOverrides[entry.Key] = cost;
             }
+        }
+    }
+
+    /// <summary>
+    /// The Demon Warlord, whom no scenario knows: open to every race that may have the commander he comes after, and
+    /// researched from the start where that one and the Judas are, as a map with everything researched means it.
+    /// </summary>
+    private static void OfferDemon(GameWorld world)
+    {
+        if (world.Data.ResearchTree.Find(VirusRules.Demon)?.Parent is not { } before)
+            return;
+        foreach (var state in world.Races.Values.Where(s => s.Available.Contains(before)))
+        {
+            state.Available.Add(VirusRules.Demon);
+            if (state.Researched.Contains(before) && state.Researched.Any(k => k.WeaponCombo == "L_MULTI_LAUNCHER5_R_TREACHERY"))
+                state.Researched.Add(VirusRules.Demon);
         }
     }
 

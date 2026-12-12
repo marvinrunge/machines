@@ -1,3 +1,4 @@
+using Machines.Import.Audio;
 using Machines.Sim.World;
 
 namespace Machines.Sim.Presentation;
@@ -5,10 +6,27 @@ namespace Machines.Sim.Presentation;
 /// <summary>
 /// Which original sound goes with which weapon, explosion, machine and report, as machphys and machlog chose
 /// them (bolter.cpp, pulsewep.cpp, plasmawe.cpp, mulaunch.cpp, machexp.cpp, objexplo.cpp, machine.cpp,
-/// machvman.cpp). Names are the ids of <c>sounds/snddef64.dat</c> and <c>sounds/vemail/vemail.dat</c>.
+/// machvman.cpp). Names are the ids of <c>sounds/snddef64.dat</c> and <c>sounds/vemail/vemail.dat</c>, and of the
+/// remake's own sounds (<see cref="Own"/>).
 /// </summary>
 public static class SoundTable
 {
+    /// <summary>
+    /// The remake's own sounds, defined as the original's are, for what the original had none for: the virus, which it
+    /// never finished (recordings of the remake's, made game-ready by the processing of <c>tools/sfx/generate.py</c>).
+    /// Their files are the game's own (<c>res://</c>), not the game copy's.
+    /// </summary>
+    public static readonly IReadOnlyList<SoundDefinition> Own =
+    [
+        Remake("SID_VIRUS", "res://assets/sounds/virus/fire.ogg", 100, 30, 1000, 1300),
+        Remake("SID_VIRUS_HIT", "res://assets/sounds/virus/zap.ogg", 90, 15, 1000, 1000),
+        Remake("SID_VIRUS_JUMP", "res://assets/sounds/virus/jump.ogg", 100, 20, 1000, 1100),
+        Remake("SID_VIRUS_HUM", "res://assets/sounds/virus/hum.ogg", 60, 8, 400, 500),
+    ];
+
+    private static SoundDefinition Remake(string id, string file, int volume, float near, float far, int priority) =>
+        new(id, file, volume, near, far, priority, Preload: true, Is3D: true, HardwareMixed: false, LineNumber: 0);
+
     /// <summary>The voice-mail name of a machine type: <c>GRUNT</c>, <c>DOZER</c>, <c>GEO</c> ...</summary>
     public static string? VoiceOf(Machine machine) => VoiceOf(machine.Spec.Type, machine.Spec.SubType);
 
@@ -88,6 +106,7 @@ public static class SoundTable
         "WASP_METAL_STING" => "SID_WASP_STING_METAL",
         "GORILLA_PUNCH" => "SID_PUNCH",
         "NUCLEAR_MISSILE" => "SID_NUKEMLAUNCH",
+        "VIRUS" => "SID_VIRUS",
         _ => null,
     };
 
@@ -102,6 +121,7 @@ public static class SoundTable
         "PULSE_RIFLE" or "PULSE_CANNON" => "SID_PUCHIT",
         "PLASMA_RIFLE" => "SID_PLRHIT",
         "PLASMA_CANNON1" or "PLASMA_CANNON2" => "SID_PLCHIT",
+        "VIRUS" => "SID_VIRUS_HIT",
         // MachPhysLightSting, MachPhysMetalSting: one of the first two missile explosions.
         "WASP_LIGHT_STING" or "WASP_METAL_STING" => $"SID_XPLODE{variant % 2 + 1}_MISSILE",
         "MULTI_LAUNCHER2" or "MULTI_LAUNCHER6" or "LARGE_MISSILE" => $"SID_XPLODE{variant % 2 + 3}_MISSILE",

@@ -110,8 +110,9 @@ public static class BattleBots
             var slot = free[i];
             var reserve = free.Skip(i + 1).Sum(s => Lightest(chassis, s.Mounting)?.Load ?? 0);
             var reservePower = free.Skip(i + 1).Sum(s => Lightest(chassis, s.Mounting)?.Power ?? 0) + abilityPower;
+            // Never the virus: a bot plays it no better than any gun, and every bot's kit stays as it was before it.
             var weapon = WiredCatalogue.Weapons
-                .Where(w => WiredCatalogue.WhyNotFit(chassis, slot.Mounting, w) is null
+                .Where(w => !w.IsVirus && WiredCatalogue.WhyNotFit(chassis, slot.Mounting, w) is null
                     && load + w.Load + reserve <= capacity && draw + w.Power + reservePower <= supply)
                 .OrderByDescending(w => w.Size).ThenByDescending(w => w.Price).FirstOrDefault()
                 ?? Lightest(chassis, slot.Mounting);

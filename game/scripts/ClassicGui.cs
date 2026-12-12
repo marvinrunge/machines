@@ -45,6 +45,12 @@ public static class ClassicGui
         return texture;
     }
 
+    /// <summary>A picture of the remake's own under a path the game copy has no bitmap at (<see cref="OwnPictures"/>); does nothing without a game copy or where it has one.</summary>
+    public static void Supply(string path, Texture2D picture)
+    {
+        if (_root is not null && Bitmap(path) is null)
+            Bitmaps[path.ToLowerInvariant()] = picture;
+    }
 
     /// <summary>The names of the files in a folder under <c>gui/</c>, in lower case, e.g. <c>fstpersn/machines</c>; none when it is missing.</summary>
     public static IEnumerable<string> Names(string folder) => _root is null ? [] : Files(folder.ToLowerInvariant().Trim('/')).Keys;

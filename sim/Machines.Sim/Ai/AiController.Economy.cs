@@ -1,5 +1,6 @@
 using System.Numerics;
 using Machines.Import.Model;
+using Machines.Sim.Combat;
 using Machines.Sim.World;
 
 namespace Machines.Sim.Ai;
@@ -418,6 +419,9 @@ public sealed partial class AiController
     /// <summary>The first thing still to research on the way to a machine: the machine, or the eldest of its forebears not yet researched.</summary>
     private static ResearchKey? NextStep(ResearchTree tree, RaceState state, ResearchKey key)
     {
+        // A script that asks for the Demon Warlord where the match has none (MatchOptions.HasDemon) asks in vain, as it did in the original.
+        if (key == VirusRules.Demon && !state.Available.Contains(key))
+            return null;
         ResearchKey? step = null;
         for (var item = tree.Find(key); item is not null && !state.Researched.Contains(item.Key); item = item.Parent is { } parent ? tree.Find(parent) : null)
             step = item.Key;

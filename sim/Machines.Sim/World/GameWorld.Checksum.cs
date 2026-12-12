@@ -69,6 +69,20 @@ public sealed partial class GameWorld
             Mix(wreck.Id);
             Mix(wreck.Quantity);
         }
+        // The virus: nothing in a match nobody has caught it in.
+        foreach (var (id, infection) in _infections)
+        {
+            Mix(VirusTag);
+            Mix(id);
+            Mix(infection.Since);
+            Mix(infection.Outbreak.Id);
+            Mix(infection.Outbreak.Reached);
+        }
+        foreach (var (id, until) in _immuneUntil)
+        {
+            Mix(id);
+            Mix(until);
+        }
         if (Wired is not null)
             Mix(WiredFingerprint());
         if (Battle is not null)
@@ -122,6 +136,7 @@ public sealed partial class GameWorld
         return hash;
     }
 
-    /// <summary>The tags before an actor's owner, the players' presence and the seats joined late in the checksum, mixed only when there is any.</summary>
-    private const long OwnerTag = 0x4F574E4552, PlayersTag = 0x504C4159455253, JoinedTag = 0x4A4F494E4544;
+    /// <summary>The tags before an actor's owner, the players' presence, the seats joined late and an infection in the checksum, mixed only when there is any.</summary>
+    private const long OwnerTag = 0x4F574E4552, PlayersTag = 0x504C4159455253, JoinedTag = 0x4A4F494E4544,
+        VirusTag = 0x5649525553;
 }

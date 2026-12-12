@@ -626,6 +626,9 @@ public partial class Game : Node3D
             AddChild(_warmup);
         else
             HitchLog.Playing = true;
+        // Its model is loaded by then.
+        if (World.Options.HasDemon && World.Wired is null && World.Story is null)
+            AddChild(new OwnPictures(_assets, World.Races.Keys.Select(Look), () => !Warming));
     }
 
     private Warmup? _warmup;
@@ -966,6 +969,7 @@ public partial class Game : Node3D
         ShowFilmLook();
         ShowInteriors();
         ShowHealing();
+        ShowVirus();
         if (Fog is not null)
         {
             // A cutscene is seen and heard as from inside a machine: the fog of war does not darken it.
@@ -1354,6 +1358,10 @@ public partial class Game : Node3D
         if (_runTime == 0 && float.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_HURT"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var hurtShare))
             foreach (var machine in World.Machines)
                 machine.HitPoints = Math.Max(1, (int)(machine.MaxHitPoints * hurtShare));
+        // MACHINES_SCREENSHOT_RESEARCHED=1: all the player may research is, to look at what a factory offers; with a weapon
+        // combo instead of the 1, all but the machines that carry it, to look at them in a lab.
+        if (_runTime == 0 && System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_RESEARCHED") is { Length: > 0 } unresearched)
+            World.Races[Player].Researched.UnionWith(World.Races[Player].Available.Where(k => k.WeaponCombo != unresearched));
         // e.g. "HARDWARE_LAB,CIVILIAN,1": a finished building of the player's where it fits nearest the camera, a lab with
         // something to research and the player's technicians going in.
         if (_runTime == 0 && System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_BUILT")?.Split(',') is [var builtType, var builtSub, var builtLevel])
@@ -1838,6 +1846,13 @@ public partial class Game : Node3D
                         _audio.PlayGui("gui/sounds/machhit.wav");
                     _audio.Play(SoundTable.HitSound(weapon, Random.Shared.Next(1, 5)), at);
                     break;
+                // The virus jumps from one machine to the next (not where its bolt brought it): a yellow bolt of lightning between them.
+                case GameEventKind.VirusCaught when e.Other is { } source && World.Infections.TryGetValue(e.Actor, out var caught)
+                                                    && source != caught.Outbreak.Carrier
+                                                    && _views.TryGetValue(source, out var sourceView) && _views.TryGetValue(e.Actor, out var nextView):
+                    _support.VirusJumps(sourceView.Centre, nextView.Centre);
+                    _audio.Play("SID_VIRUS_JUMP", nextView.Centre);
+                    break;
                 case GameEventKind.Blast when e.Detail is { } weapon:
                     _audio.Play(SoundTable.BlastSound(weapon), at);
                     // The nuke and the punch shake the earth (MachPhysNuclearBomb, MachPhysPunchBlast).
@@ -2097,6 +2112,54 @@ public partial class Game : Node3D
             healing.Add((healer.Id, healerView.Muzzle(charger.Mounting, charger.Spec, 0) ?? healerView.Centre, patientView));
         }
         _support.ShowHealing(healing);
+    }
+
+    // The second of its infection each infected machine was last shown at, so each second's drain jolts it once.
+    private readonly Dictionary<int, int> _virusSeconds = [];
+
+    // The buzz infected machines hum with, of so many at most: more would drown the battle.
+    private readonly Dictionary<int, GameAudio.LoopSound> _virusHums = [];
+    private const int VirusHums = 4;
+
+    /// <summary>
+    /// The machines with the virus crackle with its arcs (SupportEffects.Virus.cs); at each second's drain, as the simulation
+    /// takes it (GameWorld.UpdateVirus), the arcs leap all over one, it crackles, flickers dark and smoke comes from its
+    /// faceplate. A few of them hum with the virus's buzz. One indoors or aboard a transport, where the virus takes nothing,
+    /// shows none of it.
+    /// </summary>
+    private void ShowVirus()
+    {
+        var infected = new List<ActorView>();
+        foreach (var (id, infection) in World.Infections)
+        {
+            if (World.Find<Machine>(id) is not { Inside: null, IsDead: false } || !_views.TryGetValue(id, out var view))
+                continue;
+            infected.Add(view);
+            var second = (World.Tick - infection.Since) / GameWorld.TicksPerSecond;
+            if (_virusSeconds.TryGetValue(id, out var shown) && shown != second && second > 0)
+            {
+                _support.VirusDrains(view);
+                _effects.FaceplateSmoke(view, 0);
+                _audio.Play("SID_VIRUS_HIT", view.Centre);
+            }
+            _virusSeconds[id] = second;
+            if (!_virusHums.ContainsKey(id) && _virusHums.Count < VirusHums)
+            {
+                var hum = _audio.Loop("VirusHum");
+                view.AddChild(hum.Player);
+                hum.Play("SID_VIRUS_HUM");
+                _virusHums[id] = hum;
+            }
+        }
+        foreach (var gone in _virusSeconds.Keys.Where(id => !World.Infections.ContainsKey(id)).ToList())
+            _virusSeconds.Remove(gone);
+        foreach (var (id, hum) in _virusHums.Where(h => !infected.Any(v => v.ActorId == h.Key)).ToList())
+        {
+            if (IsInstanceValid(hum.Player))
+                hum.Player.QueueFree();
+            _virusHums.Remove(id);
+        }
+        _support.ShowVirus(infected);
     }
 
     /// <summary>

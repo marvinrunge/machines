@@ -28,7 +28,7 @@ public partial class GameAudio : Node
 
     private readonly Dictionary<string, SoundDefinition> _sounds = [];
     private readonly Dictionary<string, VoiceMailDefinition> _voiceMail = [];
-    private readonly Dictionary<string, AudioStreamWav?> _streams = [];
+    private readonly Dictionary<string, AudioStream?> _streams = [];
     private readonly List<AudioStreamPlayer3D> _players = [];
     private readonly Dictionary<AudioStreamPlayer3D, int> _priority = [];
     private readonly Dictionary<string, double> _lastPlayed = [];
@@ -132,6 +132,9 @@ public partial class GameAudio : Node
                 foreach (var mail in VoiceMailParser.Load(voiceMail))
                     audio._voiceMail[mail.Id] = mail;
         }
+        // The remake's own, for what the original had no sound for (the virus): in the game itself, so without a game copy too.
+        foreach (var sound in SoundTable.Own)
+            audio._sounds[sound.Id] = sound;
         audio._voice = new AudioStreamPlayer { Name = "VoiceMail", Bus = ReportsBus };
         audio._voice.Finished += audio.SpeakNext;
         audio.AddChild(audio._voice);
@@ -224,7 +227,7 @@ public partial class GameAudio : Node
     private Action<bool, Vector3> MachineThrust((string Blast, string Brake) sounds) =>
         (moving, at) => Play(moving ? sounds.Blast : sounds.Brake, at);
 
-    public sealed class EngineSound(AudioStreamPlayer3D player, SoundDefinition idle, AudioStreamWav idleStream, SoundDefinition move, AudioStreamWav moveStream)
+    public sealed class EngineSound(AudioStreamPlayer3D player, SoundDefinition idle, AudioStream idleStream, SoundDefinition move, AudioStream moveStream)
     {
         // A stop this short between the legs of a route is no landing.
         private const double ThrustGap = 1;
@@ -458,15 +461,18 @@ public partial class GameAudio : Node
     /// <summary>Loads a recording now, so that it plays at once when its time comes.</summary>
     public void Preload(string file) => Stream(file);
 
-    private AudioStreamWav? Stream(string file)
+    private AudioStream? Stream(string file)
     {
         // The definitions and the code spell the same file in different ways (Sounds\Bolter.wav, gui/sounds/waypoint.wav).
         var key = file.Replace('\\', '/').ToLowerInvariant();
         if (_streams.TryGetValue(key, out var cached))
             return cached;
         var start = HitchLog.Start;
-        AudioStreamWav? stream = null;
-        if (_gameFolder is not null)
+        AudioStream? stream = null;
+        // The remake's own sounds are the game's (SoundTable.Own), Ogg like the story's.
+        if (file.StartsWith("res://", StringComparison.Ordinal))
+            stream = ResourceLoader.Exists(file) ? GD.Load<AudioStream>(file) : null;
+        else if (_gameFolder is not null)
         {
             var path = System.IO.Path.Combine(_gameFolder, file.Replace('\\', '/'));
             // The game ships Waypoint.wav beside waypoint names in the code: match regardless of case.
@@ -530,18 +536,26 @@ public partial class GameAudio : Node
     }
 
     /// <summary>A second copy of the stream that loops over its whole length.</summary>
-    private AudioStreamWav? Looping(string file)
+    private AudioStream? Looping(string file)
     {
         var key = file + "#loop";
         if (_streams.TryGetValue(key, out var cached))
             return cached;
-        AudioStreamWav? loop = null;
-        if (Stream(file) is { } stream)
+        AudioStream? loop = null;
+        if (Stream(file) is AudioStreamWav wav)
         {
-            loop = (AudioStreamWav)stream.Duplicate();
-            loop.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
-            loop.LoopBegin = 0;
-            loop.LoopEnd = (int)(stream.GetLength() * stream.MixRate);
+            var copy = (AudioStreamWav)wav.Duplicate();
+            copy.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
+            copy.LoopBegin = 0;
+            copy.LoopEnd = (int)(wav.GetLength() * wav.MixRate);
+            loop = copy;
+        }
+        // The remake's own (SoundTable.Own) are Ogg.
+        else if (Stream(file) is AudioStreamOggVorbis ogg)
+        {
+            var copy = (AudioStreamOggVorbis)ogg.Duplicate();
+            copy.Loop = true;
+            loop = copy;
         }
         _streams[key] = loop;
         return loop;

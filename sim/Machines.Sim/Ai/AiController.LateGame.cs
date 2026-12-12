@@ -1,5 +1,6 @@
 using System.Numerics;
 using Machines.Import.Model;
+using Machines.Sim.Combat;
 using Machines.Sim.World;
 
 namespace Machines.Sim.Ai;
@@ -122,6 +123,29 @@ public sealed partial class AiController
                     yield return next.Key;
             }
         }
+        // Once there is nothing better of them, the Demon Warlord, where its squads want commanders (OrDemon).
+        if (seen.Contains((VirusRules.Demon.Type, VirusRules.Demon.SubType)) && TakesDemons(world) && state.Available.Contains(VirusRules.Demon)
+            && !state.Researched.Contains(VirusRules.Demon) && FactoryFor(world, VirusRules.Demon) is not null)
+            yield return VirusRules.Demon;
+    }
+
+    /// <summary>Whether the computer builds the Demon Warlord of itself: in the late game of a skirmish, unless it is an easy one.</summary>
+    private bool TakesDemons(GameWorld world) => _lateGame && world.Options.AiLevel != AiLevel.Easy;
+
+    /// <summary>
+    /// What is built for a commander's place: the Demon Warlord, whom hardly a script asks for, in one of every three, once
+    /// he is researched and a factory of its builds him, one wanted at a time (a think builds no more than one of a kind); the
+    /// first commander it builds then is one. Any other fighter stays.
+    /// </summary>
+    private ResearchKey OrDemon(GameWorld world, RaceState state, List<Machine> machines, List<Construction> factories, List<ResearchKey> queued,
+        List<ResearchKey> wants, ResearchKey key)
+    {
+        var demon = VirusRules.Demon;
+        if (key.Type != demon.Type || key.SubType != demon.SubType || key == demon || wants.Contains(demon) || !TakesDemons(world) || state.Hold || !state.Researched.Contains(demon)
+            || !factories.Any(f => world.Data.FactoryOffer(f.Spec.SubType!, f.Stats.HardwareLevel).Contains(demon)))
+            return key;
+        var commanders = machines.Select(KeyOf).Concat(queued).Where(k => k.Type == demon.Type && k.SubType == demon.SubType).ToList();
+        return commanders.Count(k => k == demon) * 3 <= commanders.Count ? demon : key;
     }
 
     /// <summary>

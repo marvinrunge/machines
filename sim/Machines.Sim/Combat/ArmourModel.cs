@@ -25,6 +25,14 @@ public static class ArmourModel
             Armour: current.Armour - absorbed);
     }
 
+    /// <summary>What eats away at a machine rather than hitting it (the virus): armour goes first, all of it, then hit points.</summary>
+    public static Durability Drain(Durability current, int amount)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(amount);
+        var armour = Math.Min(amount, current.Armour);
+        return new Durability(current.HitPoints - (amount - armour), current.Armour - armour);
+    }
+
     /// <summary>
     /// Armour grows back by itself at the machine's repair rate (per second), up to its maximum.
     /// Hit points are not restored this way.

@@ -17,6 +17,20 @@ Design doc: [Machines Remake — Game Design Document](https://claude.ai/artifac
     Timed games go to the original score.
   - Area weapons with the original radii: vortex, bee bomb, gorilla punch, ion cannon and nuclear missile.
     Pods arm their ion cannon once it is researched.
+  - The Demon Warlord, whose Virus Accelerator the original drew but never finished: researched after the level 5 Commander
+    with a Brainbox and built in the level 3 military factory, for what a Judas costs. His virus drains a machine over ten
+    seconds and jumps to others near it, five at most; it turns nobody (`VirusRules`, `GameWorld.Virus.cs`). On Normal
+    and Hard about every third commander of a computer is one. He is left out of the campaign and of recordings from
+    before him (`MatchOptions.DemonWarlord`), and the panel's pictures of him are photographed as a match begins
+    (`OwnPictures`). The virus looks like a short circuit, in its yellow: a crackling bolt, arcs over every infected
+    machine that leap all over it at each second's drain while it flickers dark and smokes, and a yellow bolt of
+    lightning where it jumps (`VirusArcs`, `SupportEffects.Virus.cs`, `Game.ShowVirus`). The original had no sound for it
+    either: its own recordings in `game/assets/sounds/virus`, made game-ready as the story's sounds are (the processing of
+    `tools/sfx/generate.py`), are defined beside the original's (`SoundTable.Own`): the bolt fired, the tick as it strikes
+    and at each drain, the snap of a jump, and the buzz a few infected machines hum with.
+    In Wired and in battles the virus is the spies' weapon (Spy 3, Spy 5, Phantom), one on a slot, in the shop and crates
+    from wave 12 (`WiredWeapon.SpyOnly`); a hero takes half its drain and a boss a fifth. It is offered only where the
+    match has the Demon Warlord (`WiredCatalogue.Offered`), so older runs draw as they did, and no battle bot takes it.
   - Support work: healing, the orb of treachery, repair, capture, deconstruction, recycling, garrisons and
     self-destruct.
   - The original terrain on every skirmish planet, loaded from your game copy by the classic exporter
@@ -347,6 +361,8 @@ the AI against a simple driver of the player's side, and writes how each went.
 `MACHINES_SCREENSHOT_EXPLODE=<seconds>,<size>` blows something of that size up where the camera looks, that far into the match.
 `MACHINES_SCREENSHOT_STAND=x,y,towardsX,towardsY` with `MACHINES_SCREENSHOT_FIRSTPERSON=1` sets the driven machine down at a
 point of the planet, facing another, to look at a place of a map from where it shows best.
+`MACHINES_SCREENSHOT_RESEARCHED=1` has the player's machines all researched, to look at what a factory offers, and with a
+weapon combo (`L_PULSE_CANNON_R_VIRUS`) all but those that carry it, to look at them in a lab (which needs a Brainbox).
 The remake's own planets with heights of their own (`data/planets/<name>` with `heights.bin`, `materials.png` and
 `sky.txt`) are made by `tools/planet-maker` (act 1's crash planet: `python tools/planet-maker/wrackoede.py`, then
 `MACHINES_MAP=akt1,wrackoede`); the game builds their ground from the heights (`ClassicAssets.OwnPlanets.cs`) and sets

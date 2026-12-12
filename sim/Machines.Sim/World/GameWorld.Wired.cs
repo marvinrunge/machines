@@ -394,7 +394,7 @@ public sealed partial class GameWorld
             var crate = WiredPickups[i];
             if (Vector2.DistanceSquared(hero.Position, crate.Position) > reach * reach || state.Inventory.Count() >= WiredBalance.InventoryLimit)
                 continue;
-            var (catalogue, mk) = WiredDirector.Crate(crate.Wave, ChipsToFind(state), Random);
+            var (catalogue, mk) = WiredDirector.Crate(crate.Wave, ChipsToFind(state), Random, Options.DemonWarlord);
             state.AddLoot(catalogue, mk);
             WiredPickups.RemoveAt(i--);
             state.Stats.CratesCollected++;
@@ -689,7 +689,8 @@ public sealed partial class GameWorld
     /// <summary>Fills the shop with new offers: as many as there are of what the wave allows, each once, at random.</summary>
     private void RollOffer(WiredState state)
     {
-        var pool = WiredCatalogue.ForSale(Wired!.ShopWave);
+        // The virus where the match has the Demon Warlord (a run recorded before him draws as it did).
+        var pool = WiredCatalogue.ForSale(Wired!.ShopWave, Options.DemonWarlord);
         state.Offer.Clear();
         while (state.Offer.Count < WiredBalance.OfferSize && pool.Count > 0)
         {

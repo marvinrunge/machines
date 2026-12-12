@@ -61,6 +61,153 @@ module.exports = h => {
     });
 
     /**
+     * The virus weapon (VIRUS, the Demon Warlord's), which the original names in its data and never drew but for its
+     * first-person icon (gui/fstpersn/weapon/virus.bmp, 48 pixels long, seen from the side). Built from that icon on node
+     * `name`, the barrel along x: a brown housing with a tan pointed rear end, a gauge on its neck, a hollow black
+     * head between four yellow clamps. The data sets its size: its LAUNCH_OFFSET puts the muzzle, the clamps' points,
+     * 2.71 m before the mount, so a pixel is 7.5 cm. It wears mach_b.bmp in plain tints, as the
+     * original's own weapons do. The head is a node of its own ("recoil"), as the pulse cannon's barrel is.
+     */
+    const virus = (m, name) => {
+        const X = px => 2.71 - (58 - px) * 0.075, Z = py => (25 - py) * 0.075;
+        const tint = (r, g, b, glow = [0, 0, 0]) => ({ texture: "models/texture4/mach_b.bmp", diffuse: [r, g, b, 1], ambient: [r, g, b], emissive: glow });
+        const BROWN = tint(0.66, 0.31, 0.02), TAN = tint(0.68, 0.48, 0.34), DARK = tint(0.1, 0.09, 0.08), STEEL = tint(0.5, 0.5, 0.5);
+        const BLACK = tint(0.17, 0.16, 0.16), YELLOW = tint(0.9, 0.8, 0, [0.3, 0.27, 0]);
+        // patches of mach_b.bmp: a plate with a seam, ribs, the gauge with its yellow light, a panel, a deck, and bare white:
+        // only the middle of a white disc, since the thin rounded edges of the overhauled look sample a little past their patch
+        const PLATE = [0.102, 0.895, 0.158, 0.955], SEAM = [0.01, 0.88, 0.165, 0.995], RIBS = [0.26, 0.3, 0.33, 0.43];
+        const GAUGE = [0.878, 0.755, 0.936, 0.995], PANEL = [0.75, 0.378, 0.875, 0.5], WHITE = [0.153, 0.528, 0.157, 0.532], DECK = [0.6, 0.83, 0.75, 0.97];
+        const last = (on, look) => Object.assign(nodes(m, on)[0][0].parts.at(-1), look);
+        const block = (on, look, corners, uv) => { solid(m, on, corners, "mach_b.bmp", uv); last(on, look); };
+        // the texture laid on from the side (or from above, for a face that looks up or down) over [x0, x1] and +-r
+        const skin = (on, look, quads, centre, [x0, x1, r], uv) => {
+            faces(m, on, quads.map(q => {
+                const n = cross(sub(q[2], q[0]), sub(q[3], q[1])), up = Math.abs(n[2]) > Math.abs(n[1]) ? 1 : 2;
+                return [q, q.map(p => [uv[0] + (p[0] - x0) / (x1 - x0) * (uv[2] - uv[0]), uv[1] + (r - p[up]) / (2 * r) * (uv[3] - uv[1])])];
+            }), "mach_b.bmp", centre);
+            last(on, look);
+        };
+        // a ring of eight corners at x, half as wide as hy and as high as hz, its corners cut by c
+        const eight = (x, hy, hz, c) => [[-hy, -hz + c], [-hy + c, -hz], [hy - c, -hz], [hy, -hz + c], [hy, hz - c], [hy - c, hz], [-hy + c, hz], [-hy, hz - c]]
+            .map(([y, z]) => [x, y, z]);
+        const sleeve = (on, look, a, b, uv) => {
+            const x0 = a[0][0], x1 = b[0][0], r = Math.max(...[...a, ...b].flatMap(p => [Math.abs(p[1]), Math.abs(p[2])]));
+            skin(on, look, a.map((p, i) => [p, a[(i + 1) % 8], b[(i + 1) % 8], b[i]]), [(x0 + x1) / 2, 0, 0], [x0, x1, r], uv);
+        };
+        const cap = (on, look, ring, inside) => {
+            const uv = p => [PLATE[0] + (p[1] + 0.6) / 1.2 * (PLATE[2] - PLATE[0]), PLATE[1] + (0.6 - p[2]) / 1.2 * (PLATE[3] - PLATE[1])];
+            faces(m, on, [[0, 1, 2, 3], [0, 3, 4, 7], [4, 5, 6, 7]].map(f => [f.map(i => ring[i]), f.map(i => uv(ring[i]))]), "mach_b.bmp", [inside, 0, 0]);
+            last(on, look);
+        };
+
+        // the housing: its pointed rear end, the body narrowing forwards, the neck
+        const rear = eight(X(17.5), 0.5, 0.6, 0.2), waist = eight(X(24.5), 0.46, 0.53, 0.18), front = eight(X(31), 0.34, 0.35, 0.12), end = eight(X(37.2), 0.3, 0.3, 0.1);
+        sleeve(name, TAN, eight(X(11), 0, 0, 0), rear, PLATE);
+        sleeve(name, BROWN, rear, waist, SEAM);
+        sleeve(name, BROWN, waist, front, PLATE);
+        sleeve(name, BROWN, front, end, PLATE);
+        cap(name, DARK, end, 0);
+        // where a flank of the housing stands at x
+        const flank = x => { const rings = [rear, waist, front, end], k = Math.max(0, rings.findIndex((r, i) => i && x <= r[0][0] + 1e-6) - 1);
+            const [a, b] = [rings[k], rings[k + 1]]; return a[3][1] + (b[3][1] - a[3][1]) * (x - a[0][0]) / (b[0][0] - a[0][0]); };
+        // a plate on both flanks from pixel x0 to x1 and row z0 to z1 of the icon, standing out by `out`
+        const pad = (look, x0, x1, z0, z1, out, uv) => {
+            for (const s of [-1, 1]) {
+                const c = (x, z, o) => [X(x), s * (flank(X(x)) + o), Z(z)];
+                block(name, look, [c(x0, z1, -0.03), c(x1, z1, -0.03), c(x1, z0, -0.03), c(x0, z0, -0.03), c(x0, z1, out), c(x1, z1, out), c(x1, z0, out), c(x0, z0, out)], uv);
+            }
+        };
+        pad(TAN, 18.6, 23.6, 22, 24.4, 0.035, RIBS);
+        pad(BROWN, 17.6, 24.4, 25.4, 27, 0.04, PLATE);
+        pad(DARK, 17.6, 24.4, 27, 27.9, 0.012, WHITE);
+        pad(TAN, 17.6, 24.4, 27.9, 28.9, 0.04, PLATE);
+        pad(DARK, 25.6, 27, 26.8, 28.2, 0.02, WHITE);
+        pad(STEEL, 31.6, 35.2, 21.6, 28.4, 0.045, GAUGE);
+        pad(YELLOW, 35.5, 36.3, 22.6, 27.4, 0.045, WHITE);
+
+        // the head, on its own node, after the original's own shock weapon (the Grunts' ELECTRIC_CHARGE), as the user reads
+        // the icon: "a hole inside, and these clamps on the outer sides". That weapon's claws are dark up to their widest
+        // point and bright before it, and bend back in to points round an empty middle; seen from the side they make the
+        // diamond of this icon. So: a hollow cup with something glowing in it, a black claw edged in yellow left and right,
+        // a yellow prong above and below.
+        const index = nodes(m, name)[0][1], head = "recoil";
+        m.rig.nodes.push({ name: head, parent: index, transform: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], parts: [], sprites: [], spinners: [] });
+        const back = X(36.4), mouth = X(42.6), wide = X(46.6), tip = X(58), high = 0.56;
+        const SHELL = tint(0.27, 0.19, 0.15), HOLLOW = tint(0.2, 0.19, 0.19), CORE = tint(0.9, 0.75, 0.1, [0.75, 0.6, 0.05]);
+        const flat = q => [q, [[0, 0], [1, 0], [1, 1], [0, 1]].map(([u, v]) => [WHITE[0] + u * (WHITE[2] - WHITE[0]), WHITE[1] + v * (WHITE[3] - WHITE[1])])];
+        const centre = all => [0, 1, 2].map(i => all.reduce((sum, p) => sum + p[i], 0) / all.length);
+        // the sides `which` of the sleeve between two rings, facing the axis (`inwards`) or away from it, as one part
+        const wall = (look, a, b, which, inwards, uv) => {
+            const parts = nodes(m, head)[0][0].parts, first = parts.length;
+            const [x0, x1] = [a[0][0], b[0][0]], r = Math.max(...[...a, ...b].flatMap(p => [Math.abs(p[1]), Math.abs(p[2])]));
+            for (const i of which) {
+                const q = [a[i], a[(i + 1) % 8], b[(i + 1) % 8], b[i]], mid = centre(q), across = Math.abs(mid[1]) > Math.abs(mid[2]) ? 2 : 1;
+                const skinned = [q, q.map(p => [uv[0] + (x1 === x0 ? 0.5 : (p[0] - x0) / (x1 - x0)) * (uv[2] - uv[0]), uv[1] + (r - p[across]) / (2 * r) * (uv[3] - uv[1])])];
+                faces(m, head, [skinned], "mach_b.bmp", inwards ? [mid[0], mid[1] * 3, mid[2] * 3] : [mid[0], 0, 0]);
+            }
+            const [whole, ...more] = parts.splice(first);
+            for (const part of more) {
+                const n = whole.positions.length / 3;
+                whole.indices.push(...part.indices.map(i => i + n));
+                for (const k of ["positions", "normals", "uvs"])
+                    whole[k].push(...part[k]);
+            }
+            parts.push(Object.assign(whole, look));
+        };
+        const ALL8 = [0, 1, 2, 3, 4, 5, 6, 7];
+        const foot = eight(back, 0.14, 0.14, 0.04), rim = eight(mouth, 0.31, 0.38, 0.12);
+        wall(SHELL, foot, rim, ALL8, false, PLATE);
+        // the cup's lip, then its inside: a step down to the throat, where something glows
+        const lip = eight(mouth - 0.01, 0.25, 0.32, 0.1), step = eight(X(40.4), 0.19, 0.24, 0.07), ledge = eight(X(40.2), 0.14, 0.18, 0.05), throat = eight(X(38), 0.09, 0.12, 0.03);
+        const front8 = (look, a, b) => {
+            faces(m, head, a.map((p, i) => flat([p, a[(i + 1) % 8], b[(i + 1) % 8], b[i]])), "mach_b.bmp", [a[0][0] - 5, 0, 0]);
+            last(head, look);
+        };
+        front8(STEEL, rim, lip);
+        wall(HOLLOW, step, lip, ALL8, true, RIBS);
+        front8(STEEL, step, ledge);
+        wall(HOLLOW, throat, ledge, ALL8, true, RIBS);
+        faces(m, head, [[0, 1, 2, 3], [0, 3, 4, 7], [4, 5, 6, 7]].map(f => flat(f.map(i => throat[i]))), "mach_b.bmp", [throat[0][0] - 5, 0, 0]);
+        last(head, CORE);
+        // a bar through four-cornered sections, closed at both ends unless it comes round to its start: parts that meet
+        // share no hidden faces, which the overhauled look's rounding (tools/blender/upgrade_classic.py) would weld into
+        // slivers
+        const sections = (look, list) => {
+            const round = list[0] === list.at(-1);
+            for (let k = 0; k + 1 < list.length; k++) {
+                const [a, b] = [list[k], list[k + 1]], quads = a.map((p, i) => flat([p, a[(i + 1) % 4], b[(i + 1) % 4], b[i]]));
+                if (k === 0 && !round)
+                    quads.push(flat(a));
+                if (k + 2 === list.length && !round)
+                    quads.push(flat(b));
+                faces(m, head, quads, "mach_b.bmp", centre([...a, ...b]));
+                last(head, look);
+            }
+        };
+        for (const s of [-1, 1]) {
+            // a claw at the side: out from the neck to its widest, then in again to its point; a plate in a yellow frame
+            const y = x => s * (x < wide ? 0.13 + 0.35 * (x - back) / (wide - back) : 0.48 - 0.24 * (x - wide) / (tip - wide));
+            const post = ([x, z], [X1, Z1]) => [[x, y(x) - 0.06, z], [x, y(x) + 0.06, z], [X1, y(X1) + 0.06, Z1], [X1, y(X1) - 0.06, Z1]];
+            const start = post([back + 0.2, 0], [back, 0]), in0 = high - 0.11;
+            sections(YELLOW, [start, post([wide, in0], [wide, high]), post([tip - 0.2, 0], [tip, 0]), post([wide, -in0], [wide, -high]), start]);
+            for (const o of [-0.035, 0.035]) {
+                const p = (x, z) => [x, y(x) + o * s, z], z1 = in0 + 0.02, top = p(wide, z1), low = p(wide, -z1), from = p(back + 0.17, 0), to = p(tip - 0.17, 0);
+                const away = [wide, y(wide) - Math.sign(o) * s * 9, 0];
+                skin(head, o > 0 ? SHELL : HOLLOW, [[from, top, low, low]], away, [back, wide, high], PANEL);
+                skin(head, o > 0 ? BLACK : HOLLOW, [[top, to, low, low]], away, [wide, tip, high], DECK);
+            }
+            // a prong: out from the neck, then forwards and in again to a point
+            const cut = (w, [x0, z0], [x1, z1]) => [[x0, -w, s * z0], [x0, w, s * z0], [x1, w, s * z1], [x1, -w, s * z1]];
+            sections(YELLOW, [cut(0.1, [X(37.4), 0.1], [X(37), 0.17]), cut(0.16, [X(42.8), 0.38], [X(42), 0.46]), cut(0.2, [X(47), 0.6], [X(45.8), 0.84]),
+                cut(0.16, [X(49), 0.62], [X(49), 0.82]), cut(0.04, [X(57), 0.6], [X(57), 0.66])]);
+        }
+        // the shaft that carries the head out of the neck
+        block(head, DARK, [[1.0, -0.12, -0.12], [back + 0.1, -0.12, -0.12], [back + 0.1, 0.12, -0.12], [1.0, 0.12, -0.12],
+            [1.0, -0.12, 0.12], [back + 0.1, -0.12, 0.12], [back + 0.1, 0.12, 0.12], [1.0, 0.12, 0.12]], RIBS);
+        return m.rig.nodes.length - 1;
+    };
+
+    /**
      * Node `name`'s own shapes widened towards their foot about the node's middle, by `k` ([x, y]) at the bottom and
      * not at all at the top: mass low down. The normals stay (the faces lean only a little).
      */
@@ -521,6 +668,29 @@ module.exports = h => {
                 });
                 roofMount(m, "body", -0.3);
                 scale(m, 1.25);
+                return m;
+            },
+        },
+        // The Demon Warlord (the original's Commander 5 with the virus weapon, in its data but never drawn): the Judas
+        // Warlord's body (the user: "use the Judas model but with different weapon"), the virus weapon in place of the
+        // treachery arm on its right, the pulse cannon the data gives it in place of the launcher on its left.
+        demon: {
+            line: "MACHINE ADMINISTRATOR 5 COMMANDER L_PULSE_CANNON_R_VIRUS",
+            make: colour => {
+                const m = load(colour, "ADMINISTRATOR_4_COMMANDER_L_MULTI_LAUNCHER5_R_TREACHERY");
+                const launcher = nodes(m, "mult5.cdf")[0][1];
+                if (launcher !== m.rig.nodes.length - 1)
+                    throw new Error("the Judas' launcher is no longer its last node");
+                m.rig.nodes.pop();
+                m.rig.weapons = [];
+                const right = nodes(m, "r_gun")[0][0];
+                right.parts = [];
+                right.spinners = [];
+                m.rig.weapons.push({ node: virus(m, "r_gun"), mounting: "right" });
+                const cannon = load(colour, "ADMINISTRATOR_5_COMMANDER_LR_PULSE_CANNON_X2"), barrel = cannon.rig.weapons.find(w => w.mounting === "left");
+                const map = h.graft(m, cannon, "l_gun", "l_gun");
+                m.rig.nodes[map.get(nodes(cannon, "l_gun")[0][1])].name = "puls.cdf";
+                m.rig.weapons.push({ ...barrel, node: map.get(barrel.node) });
                 return m;
             },
         },

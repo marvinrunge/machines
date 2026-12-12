@@ -384,7 +384,7 @@ public class WiredHeroTests
     [Fact]
     public void Every_combination_of_guns_reads_back_from_its_combo()
     {
-        var guns = WiredCatalogue.Weapons.Where(w => !w.GliderOnly).Select(w => w.Id).ToList();
+        var guns = WiredCatalogue.Weapons.Where(w => w.Anywhere).Select(w => w.Id).ToList();
         foreach (var left in guns)
         {
             foreach (var right in guns)
@@ -400,7 +400,7 @@ public class WiredHeroTests
     [Fact]
     public void A_batterys_combo_names_its_mounting_for_every_copy_and_reads_back_copy_for_copy()
     {
-        foreach (var gun in WiredCatalogue.Weapons.Where(w => !w.GliderOnly).Select(w => w.Id))
+        foreach (var gun in WiredCatalogue.Weapons.Where(w => w.Anywhere).Select(w => w.Id))
         {
             var loadout = Loadout("ballista5", (Left, gun, 1), (Right, gun, 1), (Top, "BOLTER", 1));
             loadout = loadout.Adding(Left, new WiredItem(20, WiredKind.Weapon, gun)).Adding(Left, new WiredItem(21, WiredKind.Weapon, gun))
@@ -631,7 +631,7 @@ public class WiredHeroTests
     [Fact]
     public void Every_weapon_is_a_real_one_and_each_goes_on_every_chassis_with_a_slot_for_it()
     {
-        Assert.Equal(20, WiredCatalogue.Weapons.Count);
+        Assert.Equal(21, WiredCatalogue.Weapons.Count);
         foreach (var weapon in WiredCatalogue.Weapons)
         {
             Assert.Equal(weapon.Id, Data.Parm.Weapon(weapon.Id).TypeName);
@@ -641,6 +641,8 @@ public class WiredHeroTests
                 foreach (var slot in chassis.Slots.Where(s => s.Fixed is null && s.Size >= weapon.Size))
                 {
                     if (weapon.GliderOnly && !(chassis.Glider && slot.Mounting == Mounting.Top))
+                        continue;
+                    if (weapon.SpyOnly && chassis.Type != "SPY_LOCATOR")
                         continue;
                     Assert.Null(WiredCatalogue.WhyNotFit(chassis, slot.Mounting, weapon));
                     var build = HeroBuild.Resolve(Data, Loadout(chassis.Id, (WiredSlot.Weapon(slot.Mounting), weapon.Id, 3)));

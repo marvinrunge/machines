@@ -251,7 +251,8 @@ public sealed partial class GameWorld
         // Armour grows back by REPAIR_RATE per second up to its maximum; hit points do not.
         foreach (var machine in Machines)
         {
-            if (machine.Armour >= machine.MaxArmour)
+            // None grows on a machine with the virus.
+            if (machine.Armour >= machine.MaxArmour || IsInfected(machine))
                 continue;
             var rate = machine.Stats.RepairRate;
             // In a Wired match a Marshal nearby has its squad mend faster.

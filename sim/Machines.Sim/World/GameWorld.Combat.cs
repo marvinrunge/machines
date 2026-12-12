@@ -182,6 +182,7 @@ public sealed partial class GameWorld
         UpdateProjectiles();
         UpdateSprays();
         UpdateBlasts();
+        UpdateVirus();
     }
 
     /// <summary>
@@ -246,9 +247,11 @@ public sealed partial class GameWorld
     /// machine that set it off, for a run's chips and statistics. <paramref name="player"/> is the player who dealt it, as
     /// the round or blast carried it from the moment it was fired (a hero that falls before its round lands keeps the
     /// kill); without one it is the shooter's or the blaster's owner. It only picks the player within <paramref name="by"/>'s
-    /// race who is credited (<see cref="CreditOf"/>).
+    /// race who is credited (<see cref="CreditOf"/>). What <paramref name="drains"/> (the virus) is no hit: armour takes all of it
+    /// while there is any, and the target neither loses its aim, reports it nor answers it.
     /// </summary>
-    public void Damage(Actor target, int damage, Race? by, Actor? shooter = null, string? weapon = null, int? blaster = null, PlayerId? player = null)
+    public void Damage(Actor target, int damage, Race? by, Actor? shooter = null, string? weapon = null, int? blaster = null, PlayerId? player = null,
+        bool drains = false)
     {
         if (target.IsDead || target is Artefact && !Options.DestructibleArtefacts)
             return;
@@ -264,7 +267,7 @@ public sealed partial class GameWorld
         var hitter = player ?? shooter?.Owner ?? dealer?.Owner;
         var before = target.HitPoints;
         var armour = target.Armour;
-        target.Durability = ArmourModel.ApplyHit(target.Durability, damage);
+        target.Durability = drains ? ArmourModel.Drain(target.Durability, damage) : ArmourModel.ApplyHit(target.Durability, damage);
         // A Grunt of the story is never destroyed: it lies downed at one hit point instead.
         if (Story is not null)
             StoryStruck(target);
@@ -276,10 +279,12 @@ public sealed partial class GameWorld
         }
         if (Battle is not null)
             BattleStruck(target, before + armour - Math.Max(0, target.HitPoints) - target.Armour, by, hitter);
-        if (target is Machine { CanFight: true } shaken)
+        if (!drains && target is Machine { CanFight: true } shaken)
             Shake(shaken, before - target.HitPoints);
         if (by is not null)
             (target.LastHitBy, target.LastHitByPlayer) = (by, hitter);
+        if (drains && !target.IsDead)
+            return;
         if (by is { } foe && foe != target.Race && !target.IsDead)
             ReportHit(target);
         ReactToHit(target, shooter);
@@ -346,7 +351,7 @@ public sealed partial class GameWorld
                 if (aimPoint is { } sight)
                     FireAtPoint(shooter, weapon, sight.Point, sight.Height);
                 else if (target is { IsDead: false } && shooter.DistanceTo(target) <= weapon.Spec.Range && CanAttack(shooter.Race, target))
-                    FireRound(shooter, weapon, target);
+                    FireRound(shooter, weapon, weapon.Spec.TypeName == VirusRules.Weapon ? VirusMark(shooter, weapon, target) : target);
                 continue;
             }
             if (weapon.Reload > 0)

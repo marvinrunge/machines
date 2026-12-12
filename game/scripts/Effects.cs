@@ -604,6 +604,7 @@ public partial class Effects : Node3D
         : weapon.Contains("FLAME") ? new Color(1f, 0.5f, 0.12f)
         : weapon.Contains("ELECTRIC") || weapon.Contains("PULSE") ? new Color(0.45f, 0.7f, 1f)
         : weapon.Contains("LASER") || weapon.Contains("STING") ? new Color(1f, 0.3f, 0.3f)
+        : weapon == "VIRUS" ? VirusArcs.Yellow
         : new Color(1f, 0.85f, 0.4f);
 
     private static StandardMaterial3D Emissive(Color colour, float energy) => new()

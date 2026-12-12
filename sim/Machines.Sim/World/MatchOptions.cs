@@ -208,6 +208,17 @@ public sealed record MatchOptions
     public bool WarAi => SkirmishWar && LateGameAi && AiLevel == AiLevel.Hard;
 
     /// <summary>
+    /// Whether the Demon Warlord (<see cref="Combat.VirusRules.Demon"/>), the remake's own addition, can be researched and built
+    /// (<see cref="HasDemon"/>): by every race whose scenario lets it have the commander of his level with two pulse
+    /// cannons. Recordings and saved games made before say nothing and play without him.
+    /// </summary>
+    public bool DemonWarlord { get; init; } = true;
+
+    /// <summary>Whether the match offers the Demon Warlord as <see cref="DemonWarlord"/> says: never in a campaign mission, which stays the original's.</summary>
+    [JsonIgnore]
+    public bool HasDemon => DemonWarlord && Victory != VictoryCondition.Scripted;
+
+    /// <summary>
     /// Whether the computers get the one help the 1999 game gave them (the menu's "Original AI"): a factory of a race its
     /// computer plays goes on building when the bank gives it nothing, 1 BMU of the machine each update of 2.5 s
     /// (<see cref="FreeBuildRate"/>), which the original's source calls a "cheat for the AI (since it is so stupid)"

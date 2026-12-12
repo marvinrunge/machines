@@ -377,13 +377,13 @@ public static class WiredDirector
     /// <summary>
     /// What a crate of a wave holds: a chip from <paramref name="chips"/> now and then, else a weapon, module or ability from
     /// the dearer half of what the shop could offer of that kind by then, which rises with the waves, and from waves 10 and
-    /// 20 sometimes at a higher Mk.
+    /// 20 sometimes at a higher Mk. The virus only with <paramref name="virus"/> (<see cref="WiredCatalogue.Offered"/>).
     /// </summary>
-    public static (string Catalogue, int Mk) Crate(int wave, IReadOnlyList<string> chips, Random random)
+    public static (string Catalogue, int Mk) Crate(int wave, IReadOnlyList<string> chips, Random random, bool virus = true)
     {
         if (chips.Count > 0 && random.Next(100) < WiredBalance.CrateChipPercent)
             return (chips[random.Next(chips.Count)], 1);
-        var offers = WiredCatalogue.ForSale(wave);
+        var offers = WiredCatalogue.ForSale(wave, virus);
         var kinds = offers.Select(WiredCatalogue.KindOf).Distinct().ToList();
         var kind = kinds[random.Next(kinds.Count)];
         var stock = offers.Where(id => WiredCatalogue.KindOf(id) == kind).OrderByDescending(WiredCatalogue.Price).ToList();

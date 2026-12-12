@@ -1,5 +1,6 @@
 using System.Numerics;
 using Machines.Import.Model;
+using Machines.Sim.Combat;
 using Machines.Sim.World;
 
 namespace Machines.Sim.Ai;
@@ -176,7 +177,8 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
         place.Type == kind.Type && place.SubType == kind.SubType
         && (place.HardwareLevel == kind.HardwareLevel && (place.WeaponCombo is null || place.WeaponCombo == kind.WeaponCombo)
             || _tuned && place.Type == "GEO_LOCATOR" && state.Squad.Operations.Any(o => o is LocateOperation)
-            || _upgrades && Fighter(place) && kind.HardwareLevel > place.HardwareLevel);
+            || _upgrades && Fighter(place) && kind.HardwareLevel > place.HardwareLevel
+            || kind == VirusRules.Demon);
 
     /// <summary>Whether the match plays by <see cref="MatchOptions.TunedAi"/>; set each think.</summary>
     private bool _tuned;
@@ -347,7 +349,7 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
                         if (ordered >= 0)
                             pending.RemoveAt(ordered);
                         else
-                            wants.Add(Upgrade(world, state, factories, places.Key));
+                            wants.Add(OrDemon(world, state, machines, factories, queued, wants, Upgrade(world, state, factories, places.Key)));
                     }
                     else if (onOrder.GetValueOrDefault(places.Key) > 0)
                         onOrder[places.Key]--;

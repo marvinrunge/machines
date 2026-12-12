@@ -250,12 +250,12 @@ public class BattleDraftTests
             var (draft, _) = NewDraft(book =>
             {
                 Owns(book, chassis);
-                foreach (var weapon in WiredCatalogue.Weapons.Where(w => !w.GliderOnly))
+                foreach (var weapon in WiredCatalogue.Weapons.Where(w => w.Anywhere))
                     Owns(book, weapon.Id, WiredBalance.MostMk);
                 Owns(book, "plates", 3);
             });
             Assert.Null(draft.Wear(chassis));
-            var heaviest = WiredCatalogue.Weapons.Where(w => !w.GliderOnly).OrderByDescending(w => w.Load).ThenBy(w => w.Id, StringComparer.Ordinal).ToList();
+            var heaviest = WiredCatalogue.Weapons.Where(w => w.Anywhere).OrderByDescending(w => w.Load).ThenBy(w => w.Id, StringComparer.Ordinal).ToList();
             foreach (var slot in WiredCatalogue.FindChassis(chassis)!.Slots.Where(s => s.Fixed is null).Select(s => WiredSlot.Weapon(s.Mounting)))
                 heaviest.FirstOrDefault(w => draft.Put(w.Id, slot) is null);
             var refused = 0;

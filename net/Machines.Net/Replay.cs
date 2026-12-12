@@ -34,7 +34,7 @@ public sealed record Replay(MatchInfo Match, IReadOnlyList<Turn> Turns, long Tic
             throw new RecordingTooOldException();
         var replay = JsonSerializer.Deserialize<Replay>(json, NetJson.Options) ?? throw new JsonException("empty replay");
         // A match recorded before machines had fitted bodies played with the original's circles, one recorded before the
-        // computers' skirmish rules, their economy, their late game or the hard ones' war with the AI as it was, and a Wired run recorded before brisk waves had
+        // computers' skirmish rules, their economy, their late game or the hard ones' war with the AI as it was, one recorded before the Demon Warlord could be built without him, and a Wired run recorded before brisk waves had
         // none; each plays back so: its options lack the field, which would otherwise read as today's default.
         var options = replay.Match.Options;
         if (stamp.Match?.Options?.FittedBodies is null)
@@ -47,6 +47,8 @@ public sealed record Replay(MatchInfo Match, IReadOnlyList<Turn> Turns, long Tic
             options = options with { SkirmishLateGame = false };
         if (stamp.Match?.Options?.SkirmishWar is null)
             options = options with { SkirmishWar = false };
+        if (stamp.Match?.Options?.DemonWarlord is null)
+            options = options with { DemonWarlord = false };
         if (options.Wired is { } wired && stamp.Match?.Options?.Wired?.BriskWaves is null)
             options = options with { Wired = wired with { BriskWaves = false } };
         // A recording from before the heroes' guns had their arc plays back without it, as it was played: one stamped before
@@ -64,14 +66,14 @@ public sealed record Replay(MatchInfo Match, IReadOnlyList<Turn> Turns, long Tic
 
     /// <summary>
     /// The fields of a recording read before the rest: its format, and which of the options added since its options name
-    /// (machines' fitted bodies, the computers' skirmish rules, their economy, their late game and the hard ones' war, the heroes' gun arcs, and whether a Wired
+    /// (machines' fitted bodies, the computers' skirmish rules, their economy, their late game and the hard ones' war, the Demon Warlord, the heroes' gun arcs, and whether a Wired
     /// run's waves are brisk ones).
     /// </summary>
     private sealed record Stamp(int Format = 0, StampedMatch? Match = null);
 
     private sealed record StampedMatch(StampedOptions? Options = null);
 
-    private sealed record StampedOptions(bool? FittedBodies = null, bool? SkirmishAi = null, bool? SkirmishEconomy = null, bool? SkirmishLateGame = null, bool? SkirmishWar = null, bool? HeroGunArc = null, StampedWired? Wired = null);
+    private sealed record StampedOptions(bool? FittedBodies = null, bool? SkirmishAi = null, bool? SkirmishEconomy = null, bool? SkirmishLateGame = null, bool? SkirmishWar = null, bool? DemonWarlord = null, bool? HeroGunArc = null, StampedWired? Wired = null);
 
     private sealed record StampedWired(bool? BriskWaves = null);
 

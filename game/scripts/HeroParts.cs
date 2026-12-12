@@ -94,6 +94,8 @@ public static class HeroDonors
         ["WASP_LIGHT_STING"] = [("ADMINISTRATOR_1_BOSS_T_WASP_LIGHT_STING", [T])],
         ["WASP_METAL_STING"] = [("ADMINISTRATOR_1_BOSS_T_WASP_METAL_STING", [T])],
         ["BEE_BOMB"] = [("ADMINISTRATOR_2_BOSS_T_BEE_BOMB", [T])],
+        // The Demon Warlord's virus thrower, the remake's own (tools/wired-models), for the spies.
+        ["VIRUS"] = [("ADMINISTRATOR_5_COMMANDER_L_PULSE_CANNON_R_VIRUS", [R])],
     };
 
     /// <summary>Weapons built off centre, away from their mount's middle: on the other side they are turned over.</summary>
@@ -177,6 +179,9 @@ public static class HeroDonors
         ("spy3", "PLASMA_RIFLE") => 0.6f,
         ("spy3", "PULSE_RIFLE") => 0.55f,
         ("spy3", "FLAME_THROWER2") => 0.4f,
+        ("spy3", "VIRUS") => 0.45f,
+        // The Demon Warlord's virus thrower is a commander's arm: on the Spy 5's small shoulders it would dwarf the spy.
+        ("spy5", "VIRUS") => 0.6f,
         // The crab's head is small and crowded: its mount on the back half of the roof (tools/wired-models) lies between a
         // tall antenna rod behind, two short ones and a bump on the face's side. A light weapon longer or wider than the
         // Bolter comes smaller, as far as it takes to stand on the roof in every look without one of them standing up

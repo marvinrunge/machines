@@ -21,10 +21,12 @@ public sealed class GameData
     {
         Folder = originalDataFolder,
         // Wired's own machines are levels of the original's types beyond its own; nothing of the original asks for them.
-        Parm = Survival.WiredMachines.Extend(ParmDataParser.Load(Path.Combine(originalDataFolder, "parmdata.dat"))),
-        ResearchTree = ResearchTreeParser.Load(Path.Combine(originalDataFolder, "global.rst")),
+        // The virus flies further than the original's (VirusRules).
+        Parm = Combat.VirusRules.Extend(Survival.WiredMachines.Extend(ParmDataParser.Load(Path.Combine(originalDataFolder, "parmdata.dat")))),
+        // The Demon Warlord is the remake's own addition to both.
+        ResearchTree = Combat.VirusRules.Extend(ResearchTreeParser.Load(Path.Combine(originalDataFolder, "global.rst"))),
         ConstructionOrder = ConstructionOrderParser.Load(Path.Combine(originalDataFolder, "global.cst")),
-        FactoryLists = FactoryBuildListParser.Load(Path.Combine(originalDataFolder, "factory.bld")),
+        FactoryLists = Combat.VirusRules.Extend(FactoryBuildListParser.Load(Path.Combine(originalDataFolder, "factory.bld"))),
     };
 
     /// <summary>The <c>data/maps</c> folder beside <see cref="Folder"/>: the remake's own maps, such as the showcase.</summary>

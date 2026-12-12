@@ -39,8 +39,9 @@ public static class NetJson
     /// 25: the computers' late game (the options' SkirmishLateGame: squads built again, waves, better fighters on every level,
     /// the factories they need), so a client of 24 would play the computers without it. 26: the hard computers' war (the options' SkirmishWar: one army,
     /// bands that win, a base defended, more factories), so a client of 25 would play them without it.
+    /// 27: the Demon Warlord and what his virus does (the options' DemonWarlord), so a client of 26 could not build him.
     /// </summary>
-    public const int Protocol = 26;
+    public const int Protocol = 27;
 
     public static readonly JsonSerializerOptions Options = Create();
 

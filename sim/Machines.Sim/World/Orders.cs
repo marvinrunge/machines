@@ -399,6 +399,12 @@ public enum GameEventKind
     /// its target; Position: the target's; Player: the hacker).
     /// </summary>
     StoryHack,
+
+    /// <summary>A machine caught the virus (Other: the machine that fired it, or the one it jumped from; Detail: the weapon).</summary>
+    VirusCaught,
+
+    /// <summary>A machine is rid of the virus (Detail: <c>healed</c> where a healer ended it).</summary>
+    VirusGone,
 }
 
 /// <param name="Mark">Where a round fired in first person really went, height and all, when that is not under the crosshair (a Wired run).</param>

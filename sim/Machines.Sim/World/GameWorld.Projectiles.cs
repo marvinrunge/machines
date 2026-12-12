@@ -134,13 +134,17 @@ public sealed partial class GameWorld
             _projectiles.Remove(projectile);
     }
 
-    /// <summary>The end of a round's flight, wherever that is: it bursts (<see cref="Burst"/>), and the orb of treachery does its work.</summary>
+    /// <summary>The end of a round's flight, wherever that is: it bursts (<see cref="Burst"/>), the virus infects what it hit, and the orb of treachery does its work.</summary>
     private void End(Projectile projectile, Vector3 point)
     {
         if (projectile.Weapon.TypeName == "ORB_OF_TREACHERY")
+        {
             Treachery(projectile, point);
-        else
-            Burst(InWorld(point), projectile.Weapon, projectile.Shooter, projectile.Race, projectile.Owner);
+            return;
+        }
+        Burst(InWorld(point), projectile.Weapon, projectile.Shooter, projectile.Race, projectile.Owner);
+        if (projectile.Weapon.TypeName == VirusRules.Weapon)
+            Infect(projectile, InWorld(point));
     }
 
     /// <summary>The first machine of any other race within a metre of where the orb ends changes sides, an ally's too (MachLogTreacheryOrb::doBeDestroyed).</summary>

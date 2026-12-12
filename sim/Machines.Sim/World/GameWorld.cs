@@ -412,6 +412,8 @@ public sealed partial class GameWorld
                 LoseStores(store);
             if (actor.SelfDestructAt is not null)
                 LastShot(actor);
+            if (actor is Machine host)
+                HostDestroyed(host);
             _actors.Remove(actor.Id);
             // MachLogConstruction::dealWithHitVoiceMail: told only of what an enemy took.
             if (actor is Construction lost && lost.LastHitBy is { } taker && taker != lost.Race

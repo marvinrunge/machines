@@ -386,7 +386,9 @@ public class HeroRigTests
         // thrower and, a little, the long Pulse Rifle.
         Assert.Equal([0.8f, 0.8f, 0.45f, 0.6f, 0.7f, 1], new[] { "AUTO_CANNON", "ELECTRIC_CHARGE", "FLAME_THROWER2", "PULSE_RIFLE", "PLASMA_RIFLE", "BOLTER" }.Select(w => HeroDonors.Scale("geo1", w)));
         Assert.Equal([1, 1, 0.6f, 0.9f, 1, 1], new[] { "AUTO_CANNON", "ELECTRIC_CHARGE", "FLAME_THROWER2", "PULSE_RIFLE", "PLASMA_RIFLE", "BOLTER" }.Select(w => HeroDonors.Scale("geo3", w)));
-        Assert.All(HeroDonors.Chassis.Keys.Where(c => c is not "spy3" and not "geo1" and not "geo3"), chassis => Assert.All(HeroDonors.Weapons.Where(w => w is not "MULTI_LAUNCHER2" and not "FLAME_THROWER2"), weapon => Assert.Equal(1, HeroDonors.Scale(chassis, weapon))));
+        // The Demon Warlord's virus thrower, a commander's arm, comes smaller on the Spy 3's head and the Spy 5's shoulders.
+        Assert.Equal([0.45f, 0.6f, 1], new[] { "spy3", "spy5", "phantom6" }.Select(c => HeroDonors.Scale(c, "VIRUS")));
+        Assert.All(HeroDonors.Chassis.Keys.Where(c => c is not "spy3" and not "geo1" and not "geo3"), chassis => Assert.All(HeroDonors.Weapons.Where(w => w is not "MULTI_LAUNCHER2" and not "FLAME_THROWER2" and not "VIRUS"), weapon => Assert.Equal(1, HeroDonors.Scale(chassis, weapon))));
         Assert.Equal(new MountBox(-1, 1, -2, 2, -3, 3), new MountBox(-2, 2, -4, 4, -6, 6) * 0.5f);
     }
 
