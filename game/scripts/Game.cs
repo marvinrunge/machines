@@ -3671,10 +3671,15 @@ public partial class Game : Node3D
     private bool TurningHead => GameOptions.ClassicDriving && _driven is { CanTurnUpperBody: true }
         && (ShiftLooks || !WeaponButtons && Input.IsMouseButtonPressed(MouseButton.Right));
 
+    private static readonly bool StillForScreenshot = System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_STILL") == "1";
+
     private void FirstPersonInput(InputEvent @event)
     {
         // Behind the menus (opened over a run's first person) the mouse neither looks nor turns.
         if (_screen.Lost || MenuShown is not null)
+            return;
+        // MACHINES_SCREENSHOT_STILL=1: the real mouse neither looks nor turns, so a picture comes out the same each run.
+        if (@event is InputEventMouseMotion && StillForScreenshot)
             return;
         switch (@event)
         {

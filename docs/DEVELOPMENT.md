@@ -360,7 +360,8 @@ the AI against a simple driver of the player's side, and writes how each went.
 `MACHINES_TAA=0` leaves the remake light's temporal smoothing out for a run (see `PlanetLook.Smooth`), and
 `MACHINES_SCREENSHOT_EXPLODE=<seconds>,<size>` blows something of that size up where the camera looks, that far into the match.
 `MACHINES_SCREENSHOT_STAND=x,y,towardsX,towardsY` with `MACHINES_SCREENSHOT_FIRSTPERSON=1` sets the driven machine down at a
-point of the planet, facing another, to look at a place of a map from where it shows best.
+point of the planet, facing another, to look at a place of a map from where it shows best; `MACHINES_SCREENSHOT_STILL=1`
+keeps the real mouse from looking or turning, so the same picture comes out each run (for before and after comparisons).
 `MACHINES_SCREENSHOT_RESEARCHED=1` has the player's machines all researched, to look at what a factory offers, and with a
 weapon combo (`L_PULSE_CANNON_R_VIRUS`) all but those that carry it, to look at them in a lab (which needs a Brainbox).
 The remake's own planets with heights of their own (`data/planets/<name>` with `heights.bin`, `materials.png` and

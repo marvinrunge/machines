@@ -136,7 +136,8 @@ public partial class PlanetLook : Node
         Enclosed = Interior || GraphicsSettings.Lighting && (look._sunOrbit is { } fixedSun && fixedSun.MinElevation == fixedSun.MaxElevation
             || look._uniformSky is not null && fogStill < BlackHaze);
         // Indoors no sun shines: the deck's own lamps light it (DeckView).
-        look._sun = new DirectionalLight3D { ShadowEnabled = !PaintedShadows && !Interior, Name = "Sun", Visible = !Interior };
+        // No contact shadows unless the remake's light asks for them (below): the classic look stays as it was.
+        look._sun = new DirectionalLight3D { ShadowEnabled = !PaintedShadows && !Interior, ShadowContactShadowsAllow = false, Name = "Sun", Visible = !Interior };
         look._sky = new ProceduralSkyMaterial { SunAngleMax = 8, GroundCurve = 0.02f };
         look._environment = new Godot.Environment
         {
@@ -358,8 +359,20 @@ public partial class PlanetLook : Node
         _environment.SsaoPower = 1.6f;
         _environment.SsaoDetail = 0.8f;
         _environment.SsaoLightAffect = 0.35f;
-        _sun.LightAngularDistance = 1.2f;
+        // The sun's shadows are softened by a fixed blur, not by the size of its disc: with a disc (PCSS) a leaf lying just
+        // over another (the bushes' cards) shadowed it in a scatter of dots, whatever the sampling or the shadow map's
+        // size. The disc in the procedural sky is drawn by a twin that lights nothing (below).
+        _sun.LightAngularDistance = 0;
+        _sun.SkyMode = DirectionalLight3D.SkyModeEnum.LightOnly;
+        _sunDisc = new DirectionalLight3D { SkyMode = DirectionalLight3D.SkyModeEnum.SkyOnly, LightAngularDistance = 1.2f, Name = "SunDisc" };
+        _sun.AddChild(_sunDisc);
         _sun.ShadowBlur = 1.5f;
+        // Screen-space contact shadows: the grass, the stones and the machines' feet, too small for the shadow map.
+        _sun.ShadowContactShadowsAllow = QualityTiers.ContactShadows;
+        // Sharp: their blur is noise, and without smoothing over the frames it laid a checkerboard along the edges.
+        // How thick what they trace past counts is a project setting (surface_thickness, 0.005 against Godot's 0.01): at
+        // 0.01 each blade of grass shadowed the blades behind it and the tufts' roots showed hard black slits.
+        _sun.ShadowContactShadowsBlur = 0;
         _sun.DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel4Splits;
         _sun.DirectionalShadowBlendSplits = true;
         _softShadows = true;
@@ -454,6 +467,7 @@ public partial class PlanetLook : Node
     private void UpdateIndoors()
     {
         _sun.LightEnergy = 0;
+        SyncSunDisc();
         foreach (var (_, _, quad, _) in _sprites)
             quad.Visible = false;
         if (!NightVision)
@@ -478,6 +492,17 @@ public partial class PlanetLook : Node
     }
 
     private readonly List<(Satellite Satellite, DirectionalLight3D Disc)> _discs = [];
+
+    /// <summary>The remake's sun as the procedural sky draws it: turned with the sun (its child), as bright and coloured.</summary>
+    private DirectionalLight3D? _sunDisc;
+
+    private void SyncSunDisc()
+    {
+        if (_sunDisc is null)
+            return;
+        _sunDisc.LightColor = _sun.LightColor;
+        _sunDisc.LightEnergy = _sun.LightEnergy;
+    }
     private PhotoSky? _photo;
 
     /// <summary>The world's own clock, which goes on while the sky's hour is held (an alien sky's moons and wreckage follow it).</summary>
@@ -828,6 +853,7 @@ public partial class PlanetLook : Node
         // Indoors the light overhead is dimmer too: the lamps of machines and buildings carry the place.
         if (Enclosed)
             _sun.LightEnergy *= EnclosedLight;
+        SyncSunDisc();
         // Every satellite adds its ambient light by its own height in the sky: the sun by day, the moon by night.
         var ambient = Colors.Black;
         foreach (var satellite in _env.Satellites)

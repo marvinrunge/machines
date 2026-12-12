@@ -43,6 +43,9 @@ public static class QualityTiers
     /// <summary>Ambient occlusion from the screen (SSAO).</summary>
     public static bool Occlusion => Q >= GraphicsQuality.Medium;
 
+    /// <summary>The sun's contact shadows traced on the screen, for what is too small for its shadow map (grass, stones).</summary>
+    public static bool ContactShadows => Q >= GraphicsQuality.Medium;
+
     /// <summary>Light bounced between nearby surfaces (SSIL).</summary>
     public static bool BouncedLight => Q >= GraphicsQuality.High;
 
@@ -74,12 +77,16 @@ public static class QualityTiers
     {
         var q = Q;
         RenderingServer.DirectionalShadowAtlasSetSize(q switch { GraphicsQuality.Low => 2048, GraphicsQuality.Ultra => 8192, _ => 4096 }, true);
+        // The soft edges are sampled with a pattern that turns from pixel to pixel; with few samples, and nothing smoothing
+        // over the frames (FSR 2 is the player's choice), it showed as grain along every shadow's edge. One step more
+        // samples than the look was made with: Medium costs 0.4 ms on High's meadow (RTX 2070 Super, 1080p), SoftHigh
+        // 1 ms, SoftUltra 4 ms.
         var soft = q switch
         {
             GraphicsQuality.Low => RenderingServer.ShadowQuality.Hard,
-            GraphicsQuality.Medium => RenderingServer.ShadowQuality.SoftVeryLow,
-            GraphicsQuality.High => RenderingServer.ShadowQuality.SoftLow,
-            _ => RenderingServer.ShadowQuality.SoftHigh,
+            GraphicsQuality.Medium => RenderingServer.ShadowQuality.SoftLow,
+            GraphicsQuality.High => RenderingServer.ShadowQuality.SoftMedium,
+            _ => RenderingServer.ShadowQuality.SoftUltra,
         };
         RenderingServer.DirectionalSoftShadowFilterSetQuality(soft);
         RenderingServer.PositionalSoftShadowFilterSetQuality(soft);
