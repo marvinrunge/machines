@@ -213,6 +213,11 @@ Maßnahme: den Tween der Stille in einem Feld halten und in `EndScene` vor dem W
 setzt. Probe vorab ohne Spieler: `MACHINES_STORY=prolog MACHINES_MAP=prolog MACHINES_CUTSCENE=abwurf --headless
 --fixed-fps 60` mit einer Trace-Zeile der Bus-Lautstärken nach dem Film: vorher −80, nachher 0.
 
+Stand 12.12.2026: gebaut auf `spieltest`, beides wie oben. Mit `MACHINES_AUDIO_TRACE=1` schreibt das Log jetzt
+`audio buses set: …` bei jedem Spielstart und `audio buses after <Film>: …` im Frame nach jedem Film. Der Build ist
+grün; im Spiel ist es noch nicht geprüft, weil auf dem Desktop kein Godot 4.8 liegt. Die Tests kompilieren diese
+Dateien nicht mit. Offen ist die Probe aus der Tabelle.
+
 **0.4 Thresher, Licht (P-06).** Sein Scheinwerfer wirft Schatten, aber nicht alles fängt ihn:
 
 1. Die Gerüstreihen (`h`-Zellen) auf Wartungsdeck A und B sind für die Sim feste 8-m-Wände. Im Spiel bestehen sie nur

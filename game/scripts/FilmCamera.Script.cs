@@ -17,7 +17,9 @@ public abstract partial class FilmCamera
     private readonly Dictionary<string, IReadOnlyList<CutscenePoint>> _points = [];
     private readonly Dictionary<string, SceneProp> _props = [];
     private readonly List<Node> _sounds = [];
-    private readonly Dictionary<int, float> _hushed = [];
+    // The volume each bus had before a silence lowered it, by name (a chapter's buses come and go and shift the indices).
+    private readonly Dictionary<string, float> _hushed = [];
+    private Tween? _hush;
     private bool _silenced;
     private Ramp _fade, _glitch, _rumble;
     private bool _rumbled;
@@ -673,12 +675,18 @@ public abstract partial class FilmCamera
             Unbus(going);
         if (AudioServer.BusCount < 2)
             return;
-        var tween = CreateTween().SetParallel();
+        // Kept, so that the end of the scene can stop it (EndScene).
+        _hush?.Kill();
+        var tween = _hush = CreateTween().SetParallel();
         for (var bus = 1; bus < AudioServer.BusCount; bus++)
         {
-            _hushed.TryAdd(bus, AudioServer.GetBusVolumeDb(bus));
-            var index = bus;
-            tween.TweenMethod(Callable.From<float>(db => AudioServer.SetBusVolumeDb(index, db)), AudioServer.GetBusVolumeDb(bus), -80f, Mathf.Max(seconds, 0.01f));
+            var name = AudioServer.GetBusName(bus);
+            _hushed.TryAdd(name, AudioServer.GetBusVolumeDb(bus));
+            tween.TweenMethod(Callable.From<float>(db =>
+            {
+                if (AudioServer.GetBusIndex(name) is var index and >= 0)
+                    AudioServer.SetBusVolumeDb(index, db);
+            }), AudioServer.GetBusVolumeDb(bus), -80f, Mathf.Max(seconds, 0.01f));
         }
     }
 
@@ -864,8 +872,14 @@ public abstract partial class FilmCamera
         if (_dimWas is { } dim && PlanetLookNode() is { } dimmed)
             dimmed.Dim = dim;
         (_duskWas, _dimWas) = (null, null);
-        foreach (var (bus, db) in _hushed)
-            if (bus < AudioServer.BusCount)
+        // A silence still going would otherwise have the last word: tweens step after the nodes in a frame, so one that ends
+        // with the scene set every bus to -80 dB after they were given back here, and the game's Effects bus, which outlives
+        // the chapter, stayed silent until the options' slider was moved (play test 2026-12-12, A1-33: act 1 after the
+        // prologue's Abwurf, whose silence ends with the film).
+        _hush?.Kill();
+        _hush = null;
+        foreach (var (name, db) in _hushed)
+            if (AudioServer.GetBusIndex(name) is var bus and >= 0)
                 AudioServer.SetBusVolumeDb(bus, db);
         _hushed.Clear();
         _silenced = false;

@@ -119,8 +119,21 @@ public partial class GameAudio : Node
         }
     }
 
+    /// <summary>
+    /// The Effects and Reports buses at the volumes the options keep, as their sliders set them. The buses live as long as
+    /// the game, so whatever left one lowered (a film's silence, play test 2026-12-12, A1-33) would keep every match after
+    /// it quiet; each match and the menus' sounds set them again when they begin (<see cref="Create"/>).
+    /// </summary>
+    public static void ApplyVolumes()
+    {
+        AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex(EffectsBus), Mathf.LinearToDb(Mathf.Max(0.001f, SoundVolume)));
+        AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex(ReportsBus), Mathf.LinearToDb(Mathf.Max(0.001f, VoiceVolume)));
+        TraceBuses("set");
+    }
+
     public static GameAudio Create(string? gameFolder)
     {
+        ApplyVolumes();
         var audio = new GameAudio { Name = "Audio", _gameFolder = gameFolder };
         var definitions = System.IO.Path.Combine(Paths.OriginalData, "sounds", "snddef64.dat");
         var voiceMail = System.IO.Path.Combine(Paths.OriginalData, "sounds", "vemail", "vemail.dat");
@@ -197,8 +210,24 @@ public partial class GameAudio : Node
     /// <summary>For automated checks: MACHINES_AUDIO_TRACE=1 prints every sound and report played.</summary>
     private static void Trace(string id)
     {
-        if (System.Environment.GetEnvironmentVariable("MACHINES_AUDIO_TRACE") == "1")
+        if (Tracing)
             GD.Print($"audio {id}");
+    }
+
+    /// <summary>Whether MACHINES_AUDIO_TRACE=1 asks for every sound, report and bus level to be printed.</summary>
+    public static bool Tracing { get; } = System.Environment.GetEnvironmentVariable("MACHINES_AUDIO_TRACE") == "1";
+
+    /// <summary>
+    /// For automated checks (MACHINES_AUDIO_TRACE=1): every bus's volume as <c>audio buses &lt;when&gt;: Master 0.0,
+    /// Effects -80.0, ...</c>, in decibels with a point whatever the system's language.
+    /// </summary>
+    public static void TraceBuses(string when)
+    {
+        if (!Tracing)
+            return;
+        var buses = Enumerable.Range(0, AudioServer.BusCount)
+            .Select(i => FormattableString.Invariant($"{AudioServer.GetBusName(i)} {AudioServer.GetBusVolumeDb(i):0.0}"));
+        GD.Print($"audio buses {when}: {string.Join(", ", buses)}");
     }
 
     /// <summary>

@@ -285,6 +285,13 @@ public partial class Cutscene : FilmCamera
             return;
         GiveBack(black);
         GD.Print($"cutscene: {_script.Name} ends at frame {Engine.GetFramesDrawn()}{(_skipped ? ", skipped" : "")}");
+        // MACHINES_AUDIO_TRACE: the buses as the next frame finds them, after all that still ran in this one.
+        if (GameAudio.Tracing)
+        {
+            var name = _script.Name;
+            GetTree().Connect(SceneTree.SignalName.ProcessFrame, Callable.From(() => GameAudio.TraceBuses($"after {name}")),
+                (uint)ConnectFlags.OneShot);
+        }
         EmitSignal(SignalName.Finished, _skipped);
         QueueFree();
         // Pictures asked for past the end are not coming.
