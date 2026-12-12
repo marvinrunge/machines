@@ -1,9 +1,10 @@
 # Story-Modus – Spieltest vom 12.12.2026 und Plan
 
-> Status: Liste und Plan, noch nichts davon umgesetzt. Gespielt auf `main` bei `b6a3606`: Prolog, Akt 1 und der Anfang
-> von Akt 2, bis es am abgerissenen Hüllenstück nicht weiterging. Die Punkte stammen aus dem gesprochenen Kommentar
-> beim Spielen (Spracherkennung, also sinngemäß wiedergegeben). Die Stellen im Code sind Startpunkte für die Suche,
-> keine fertige Analyse.
+> Status: Liste und Plan. Die Entscheidungen sind gefallen und Phase 0 ist voruntersucht (12.12.2026), umgesetzt
+> ist noch nichts. Gespielt auf `main` bei `b6a3606`: Prolog, Akt 1 und der Anfang von Akt 2, bis es am abgerissenen
+> Hüllenstück nicht weiterging. Die Punkte stammen aus dem gesprochenen Kommentar beim Spielen (Spracherkennung, also
+> sinngemäß wiedergegeben). Die Stellen im Code sind Startpunkte für die Suche, keine fertige Analyse; für Phase 0
+> steht die Voruntersuchung unter dem Plan.
 
 ## Kurzfassung
 
@@ -33,13 +34,14 @@ Der Tester will kleinere Schritte („Jetzt sollte ich dich kleinschrittiger bau
 4. **STORY.md erst nach der Probe nachziehen.** Entscheidungen dieses Dokuments, die dort etwas Altes umwerfen
    (zum Beispiel G-01, die Namen), werden dort eingetragen, sobald sie gebaut sind.
 5. **Reihenfolge:** Erst was blockiert oder alles verdirbt (Phase 0), dann Orientierung und Interaktion (Phase 1),
-   dann Prolog, Akt 1 und zuletzt Akt 2, über den vorher entschieden werden muss.
+   dann Prolog, Akt 1 und zuletzt der Neuschnitt von Akt 2 (Phase 5).
 
-## Offene Entscheidungen
+## Entscheidungen
 
-Diese Fragen klärt der Tester, bevor die betroffenen Pakete anfangen. Die Empfehlung steht jeweils dabei.
+Am 12.12.2026 entschieden: E1 bis E6 wie empfohlen, E7 und E8 kamen bei der Voruntersuchung von Phase 0 dazu. Die
+rechte Spalte gilt damit als Vorgabe für die Pakete.
 
-| # | Frage | Empfehlung |
+| # | Frage | Entscheidung |
 |---|---|---|
 | E1 | **Akt 2 neu schneiden oder in Akt 1 einfügen?** („Akt 2 müssen wir nochmal anfassen. Oder mergen. In Akt 1.“) | Abschnitt 1 (Hüllenstück, Rekruten) wird eine vierte freiwillige Vorbereitung in der offenen Mitte von Akt 1, so steht es als offener Punkt schon in STORY.md („das Hüllenstück schon in Akt 1“). Der Brückenkopf mit dem nächtlichen Überfall wird das Finale von Akt 1 nach dem Kraterrand. Akt 2 beginnt dann mit „Der Riss“ direkt am Wrack, nicht am Pod. So läuft niemand denselben Weg zweimal. |
 | E2 | **Den Krater gar nicht mehr betreten?** („Vielleicht sollte man gar nicht runter in den Krater können. Das finde ich am besten.“) | Ja. Der Krater wird größer und ist vom Rand nur zu sehen. Das Heckfeld zieht nach draußen an eine Rettungskapsel der Überlebenden: Von dort kommen die Wachen, dort steht die Konsole mit dem Dozer-Bauplan. Dann ergibt auch „Ich will das Lager sehen, vom Kraterrand aus“ wieder Sinn. In Akt 2 führt „Der Riss“ von außen ins Wrack, ohne den Kraterboden. |
@@ -47,6 +49,8 @@ Diese Fragen klärt der Tester, bevor die betroffenen Pakete anfangen. Die Empfe
 | E4 | **Wegpunkte nach Schwierigkeit.** Heute zeigt der Absturzplanet auf keiner Stufe Marker. | Leicht und Normal: Marker mit Entfernung wie im Prolog. Schwer: nur der Zieltext oben und das Questlog, keine Marker. |
 | E5 | **Old Iron mit Fässern:** liegen die Fässer fest in der Kammer, oder tragen Ike und Bob sie heran? | Beides in Stufen: Zwei Fässer stehen an festen Stellen, auf die man ihn mit seinem Ansturm locken kann. Weitere bringen Ike und Bob auf Befehl aus einem Nebenraum. Seine Panzerung hält Bolter fast ganz ab. |
 | E6 | **Die Sicherung im Prolog: umbauen oder streichen?** („da war ja nichts dabei dann“) | Umbauen: Die Sicherung ist sichtbar (eigenes Mesh, leuchtet), der Weg zu ihr führt an der Runde des Threshers vorbei, und mit ihr in der Hand ist L-7 langsamer und lauter. Sonst streichen. |
+| E7 | **Darf der Thresher bei der Jagd in die Gassen und den Nordgang des Wartungsdecks?** Heute sperrt sie eine Regel für ihn (Zonen „nothresher“), obwohl er mit gut 5,8 m Breite in die 10 bis 12 m breiten Gänge passen würde. („Vielleicht sind ein paar Gassen programmatisch für ihn zu eng, aber optisch überhaupt gar nicht.“) | Was zu eng aussieht, ist für ihn zu eng, und umgekehrt. Bei Jagd und Suche folgt er überall hin, wo er sichtbar hineinpasst. Sichere Verstecke müssen sichtbar zu eng sein (Schächte, Kisten wie in P-05). Seine Runde bleibt, wie sie ist. |
+| E8 | **Namen im Koop, wenn sie fest sind (G-01)?** Heute zeigt ein Grunt im Koop den Namen der Person, die ihn spielt. | Untertitel und Zeilen sagen immer Ike und Bob. Die Karte im HUD und die Lobby zeigen dazu den Namen der Person, z. B. „Ike (Marvin)“. |
 
 ## Die Liste
 
@@ -64,13 +68,13 @@ Jeder Punkt hat eine Nummer, damit man ihn im Commit nennen kann: **P** Prolog, 
 | P-05 | In der ersten Nische fehlen Kisten zum Verstecken. Jetzt streift der Blick des Threshers über einen, und man wird trotzdem nicht gesehen (Licht aus, still): Das wirkt wie ein Fehler, nicht wie Verstecken. | Sichtregeln `StorySight.cs`, `StoryStealth.cs`, `StoryDirector.Stealth.cs`; Nischen im Deck | Kisten in die Nische stellen, hinter denen man wirklich verdeckt ist. Die Regel „still und dunkel = 10 m“ beibehalten, aber Deckung soll sichtbar der Grund sein, warum er einen nicht sieht. | 2.2 |
 | P-06 | Das Licht des Threshers geht manchmal durch Wände. | Scheinwerfer des Threshers in `game/scripts/Game.StoryEyes.cs` / `Game.StoryStealth.cs` | Schatten des Spotlights prüfen (Shadow an, Bias, Reichweite). Wo Wände keine Schatten werfen, das Licht an der Sichtlinie der Sim kappen, die schon an Wänden endet. | 0.4 |
 | P-07 | Die Sicherung sieht man nicht. Man nimmt sie „komplett random an irgendeiner Kiste“. | `sim/Machines.Sim/Story/Prologue.Section2Fuse.cs` (`FuseAt = "146,114"`, `FuseSlotAt = "207,117"`, `FuseSeconds`) | Mesh für die Sicherung und für den leeren Steckplatz (verbrannte alte Sicherung daneben), Hervorhebung beim Hinsehen. Siehe G-02 und E6. | 2.3 |
-| P-08 | Der Botengang für die Sicherung ist langweilig: hin, holen, zurück, einsetzen, „da war ja nichts dabei“. | wie P-07 | Nach E6 umbauen oder streichen. | 2.3 |
+| P-08 | Der Botengang für die Sicherung ist langweilig: hin, holen, zurück, einsetzen, „da war ja nichts dabei“. | wie P-07 | Nach E6 umbauen (siehe P-07). | 2.3 |
 | P-09 | In einem großen Raum (Wartungsdeck) sind die Meshes mit Rohren und Handrad stark gestreckt. | Ventile der Ablenkung (Abschnitt 2), Platzierung im Deck-Generator `tools/deck/` und in `game/scripts/DeckView*.cs` | Nur gleichmäßig skalieren. Wo ein langes Stück gebraucht wird, das Rohr aus mehreren Stücken setzen statt eines zu strecken. | 2.1 |
 | P-10 | Auf dem Wartungsdeck hat der Thresher den Spieler gesehen. Der ging zur Seite, machte das Licht aus und stellte sich hinter einen der gestreckten Rohrblöcke. Danach kam der Thresher nicht mehr an ihn heran, „hampelte rum“, blieb dort hängen und folgte auch nicht zum Hauptrechner. | Jagd und Wege des Threshers: `StoryDirector.Stealth.cs`, `StoryStealth.cs`, `tests/Machines.Tests/Story/PrologueThresherTests.cs` | Wer nah entdeckt wird, soll verfolgt und zerstört werden: Der Thresher läuft zur letzten bekannten Stelle, um Hindernisse herum, und sucht dort. Es darf keine Stelle geben, an der er feststeckt. Dann muss man beim Öffnen des Tors wirklich unentdeckt bleiben. Test: entdeckt werden und hinter jede Deckung des Decks laufen. | 0.4 |
 | P-11 | Als der nächste Grunt hereinkam, ging die Tür zu. Das ergibt Sinn, aber wer zu spät ist, soll noch durchkommen, denn die Grunts brauchen manchmal ewig. | Tür H, `Prologue.Section2Fuse.cs` (Tür H an der Wachstelle), `StoryDirector.Gates.cs` | Die Tür schließt erst, wenn alle drei durch sind oder nach einer Frist, in der die KI-Grunts gezielt aufschließen. | 2.5 |
 | P-12 | Nach dem Hack des Rechnerkerns kommen im nächsten Raum zwei Plattformen zum Halten. Was macht man da? Stellt sich ein Grunt darauf und hält? „Komplett komisch und überhaupt nicht immersiv.“ Man hackt dann und es geht direkt weiter. | Abschnitt 4/5 (`Prologue.cs`, `StoryDirector.Gates.cs`), Halteflächen der Grunts | Ersetzen durch etwas, das man versteht: Die Grunts halten ein Gitter oder Schott sichtbar mit dem Körper auf (wie in STORY.md „Gitter zuhalten“ beschrieben), mit Animation und Zeile, während L-7 hackt. Ohne erkennbaren Zweck streichen. | 2.4 |
 | P-13 | In der Waffenkammer sind die Gegner zu dumm zum Treffen, sobald etwas Schrott vor ihnen liegt. | `StoryDirector.Armoury.cs`, `Prologue.Section6.cs`, Sichtlinie der Schützen | Gegner, deren Schusslinie blockiert ist, gehen auf eine freie Position, statt stehen zu bleiben. Schrott, der niedriger als die Waffe ist, blockiert nicht. | 2.6 |
-| P-14 | Der Bosskampf ist zu eintönig. Man soll ihm mit Waffen wenig Schaden machen und ihn zu Explosivfässern locken müssen, oder Ike und Bob tragen Fässer zu ihm. | Old Iron, `StoryHeavy.cs`, `StoryDirector.Armoury.cs` | Siehe E5. Neu: Explosivfass (Requisit, das hochgeht und Schaden im Umkreis macht) und der Befehl „Fass tragen“ für die Grunts. | 2.7 |
+| P-14 | Der Bosskampf ist zu eintönig. Man soll ihm mit Waffen wenig Schaden machen und ihn zu Explosivfässern locken müssen, oder Ike und Bob tragen Fässer zu ihm. | Old Iron, `StoryHeavy.cs`, `StoryDirector.Armoury.cs` | Nach E5: zwei feste Fässer in der Kammer, weitere tragen Ike und Bob auf Befehl heran. Neu: Explosivfass (Requisit, das hochgeht und Schaden im Umkreis macht) und der Befehl „Fass tragen“ für die Grunts. | 2.7 |
 | P-15 | Bei der Flucht kann man sich nicht durch die Kisten schießen. | Abschnitt 7, `Prologue.Section7.cs`, `game/scripts/Game.StoryEscape.cs` | Die Kisten im Weg sind zerschießbar, oder es liegen Sprengkisten dort bzw. man holt eine aus dem Gang. | 2.8 |
 | P-16 | Bei den Kisten muss man genau auf eine Stelle zielen, erst dann erscheint das Fadenkreuz-Ziel, und selbst dann trifft man schlecht. | Zielerfassung `game/scripts/Game.Aim.cs`, Trefferform der Kisten | Die ganze Kiste ist Ziel (Trefferform = sichtbare Form), und Treffer auf ihr zählen. | 2.8 |
 
@@ -82,7 +86,7 @@ Jeder Punkt hat eine Nummer, damit man ihn im Commit nennen kann: **P** Prolog, 
 |---|---|---|---|---|
 | A1-01 | Die Scannerkarte unten rechts soll die Umgebung zeigen, mit Fog of War, den man nach und nach aufdeckt. Der Locator deckt die Karte auf. | Bewegungsmelder in `game/scripts/Game.StoryHud.cs`; Draufsicht-Renderer `game/scripts/MiniMaps.cs` (nimmt jede Karte einmal senkrecht von oben auf, gespeichert unter `classic/minimaps/…`) | Das Bild von `akt1.scn` aus `MiniMaps` als Untergrund des Melders, darüber eine Maske, die sich um L-7 (und beim Scannerpuls weiter) aufdeckt. Die Maske gehört zum Spielstand. | 1.5 |
 | A1-02 | Auf Tab eine große Karte: dieselbe Draufsicht in groß. | wie A1-01 | Vollbildkarte mit Fog of War, Zielen, Pod und Questlog daneben. | 1.5 |
-| A1-03 | Auf Schwer im Story-Modus keine Wegpunkte, nur die Ziele oben, „dann ist es nicht so stumpf, so ein Punkteabgeklapper“. | `StoryDifficulty` in `sim/Machines.Sim/Story/StoryOptions.cs`; Marker in `StoryMarks.cs` / `Game.StoryHud.cs` | Siehe E4. | 1.6 |
+| A1-03 | Auf Schwer im Story-Modus keine Wegpunkte, nur die Ziele oben, „dann ist es nicht so stumpf, so ein Punkteabgeklapper“. | `StoryDifficulty` in `sim/Machines.Sim/Story/StoryOptions.cs`; Marker in `StoryMarks.cs` / `Game.StoryHud.cs` | Nach E4: Leicht und Normal mit Markern, Schwer ohne. | 1.6 |
 | A1-04 | Nach dem Öffnen des Hangars steht kein Ziel mehr da, man ist „ein bisschen lost“. | `sim/Machines.Sim/Story/Act1.cs:493` setzt „Fit out Bob and Ike“, `Act1.cs:501` (`fitted`) setzt `new Objective(null)`: Von da bis zum Morgen (gut zwei Minuten) gibt es kein Ziel. | Auch in der Dämmerung ein Ziel zeigen („Bis zum Morgen am Pod bleiben“ oder schon „Die Gegend erkunden“). | 1.4 |
 | A1-05 | Es ist unklar, wo man die „Wrackteile“ findet. Vermutlich lassen Gegner sie fallen, aber das versteht man als Spieler nicht. | BMU aus Wracks, `sim/Machines.Sim/Story/StoryScrap.cs` | Beim ersten zerstörten Gegner einmal sagen, dass seine Teile BMU sind und wozu sie dienen (Flicken, alte Grunts). Im Questlog erklären. | 1.4 |
 | A1-06 | Ein Questlog, in dem man genau sieht, was geschafft ist. „Ich bin nicht sicher, ob ich alle Teile auf dem Friedhof gefunden habe. Oben steht 1 von 3, das ist nicht transparent genug.“ | Zieltext in `Act1.cs` (`GoalsObjective`, `CellsObjective`), Funde in `saves/story.json` | Questlog (eigene Taste und auf der Tab-Karte): je Ziel die Teilschritte mit Haken, z. B. Friedhof: Kerne 2/4, alter Rechner ✓, alter Locator ✓, Kapsel ?. | 1.3 |
@@ -91,7 +95,7 @@ Jeder Punkt hat eine Nummer, damit man ihn im Commit nennen kann: **P** Prolog, 
 | A1-09 | Der Scanner könnte als Waffe oben links stehen, damit man sieht, wann er wieder bereit ist. | Waffenliste im HUD oben links (`game/scripts/Game.StoryHud.cs` / Wired-HUD) | Den Scanner als Werkzeug in die Leiste, mit Abklingzeit. | 4.6 |
 | A1-10 | Die Symbole von Ike und Bob unten links sollen die des eigentlichen Spiels sein: das grüne Einheitensymbol, das man in der Ego-Sicht rechts sieht. Also die Grunt-Symbole. | Karten der Grunts in `Game.StoryHud.cs` | Die Einheitensymbole des Spiels (Grunt) verwenden. | 4.6 |
 | A1-11 | Beim Download am Heckfeld ist unklar, was zu tun ist. Der Tester lief weg, kam zurück, dachte, er müsse Wrackteile sammeln. Man muss am PC stehen bleiben. | `sim/Machines.Sim/Story/Act1.Wreck.cs:76` (`DownloadReach = 25`), `:200` | Ein Ring auf dem Boden zeigt den Bereich, der Zieltext sagt „In der Nähe der Konsole bleiben“, und der Balken hält sichtbar an, wenn man zu weit weg ist („Download unterbrochen: zu weit weg“). | 1.7 |
-| A1-12 | „Zum Kraterrand“: Wo ist der? Kein Hinweis, wohin, und der Rand ist breit. | `Act1.RimView`, `Act1.Finale.cs` | Ziel als Ort auf der Karte, auf Leicht/Normal mit Marker. Nach E2 liegt der Aussichtspunkt sowieso anders. | 1.7 |
+| A1-12 | „Zum Kraterrand“: Wo ist der? Kein Hinweis, wohin, und der Rand ist breit. | `Act1.RimView`, `Act1.Finale.cs` | Ziel als Ort auf der Karte, auf Leicht/Normal mit Marker. Nach E2 liegt der Aussichtspunkt ohnehin woanders. | 1.7 |
 | A1-13 | „Ich will das Lager sehen, vom Kraterrand aus“ ist dumm, wenn man direkt davor steht. | Zeile in `Act1.Finale.cs` | Erledigt sich mit E2 (Heckfeld außerhalb des Kraters). Sonst die Zeile ändern. | 3.1 |
 
 **Welt und Optik**
@@ -127,7 +131,7 @@ Jeder Punkt hat eine Nummer, damit man ihn im Commit nennen kann: **P** Prolog, 
 | A1-35 | Warnrufe der Grunts, wenn ein Meteor oder Trümmerteil kommt. | Zeilen `tools/voice/lines.json`, Auslöser in `StorySkyfall.cs` | Ike oder Bob rufen (z. B. „Von oben!“, „Weg da!“), mit Abklingzeit. | 4.7 |
 | A1-36 | Neue Sprüche für Ike oder Bob: „Die Teile können wir gut gebrauchen.“ Beim Zerstören: „Das war’s mit dir.“, „Die Waffen nehme ich.“, „Die Waffe krieg ich.“ Oder einer beschwert sich, dass man ihn jetzt, wo man wieder BMU hat, auch reparieren könnte. | `tools/voice/lines.json`, Auslöser in den Story-Beats | Neue Zeilen mit Auslösern: BMU aufgesammelt, Gegner zerstört, Grunt verletzt und BMU vorhanden. | 4.7 |
 | A1-37 | Waffe und Beine in der Ego-Sicht zittern beim Bewegen sehr stark. | Kamera und sichtbares eigenes Modell (Ego-Sicht, `game/scripts/`) | Sichtbares Modell und Kamera im selben Takt interpolieren (Physik-Takt gegen Bildtakt). | 4.4 |
-| A1-38 | Third Person soll möglich sein, sobald man auf dem Planeten gestrandet ist. Man findet eine kleine Flugdrohne, und die ist die Third-Person-Kamera. So ist es auch erklärt. | Kamera der Story, Ego-Sicht | Siehe E3. Die Drohne ist ein Fund, danach schaltet eine Taste zwischen Ego und Drohne um. Die Drohne folgt hinter L-7. | 4.5 |
+| A1-38 | Third Person soll möglich sein, sobald man auf dem Planeten gestrandet ist. Man findet eine kleine Flugdrohne, und die ist die Third-Person-Kamera. So ist es auch erklärt. | Kamera der Story, Ego-Sicht | Nach E3: Fund am ersten Morgen in den Trümmern nahe dem Pod. Die Drohne ist ein Fund, danach schaltet eine Taste zwischen Ego und Drohne um. Die Drohne folgt hinter L-7. | 4.5 |
 | A1-39 | Es könnten mehr Grunts über den Friedhof fahren. | `sim/Machines.Sim/Story/Act1.Roamers.cs` (heute zwei Grunt 1 über den Ostteil) | Ein weiteres Paar oder eine längere Runde über den Friedhof. | 4.3 |
 | A1-40 | Ike und Bob sind zu stark: Ike hat den Grunt 3 fast allein besiegt. | Werte der Begleiter (`Companions.cs`, Ausrüstung aus dem Pod-Bestand) | Schaden oder Treffsicherheit der KI-Grunts senken. Der Grunt 3 ist ein Brocken, den man gemeinsam knackt. | 4.1 |
 | A1-41 | Als L-7 bekommt man manchmal gar keinen Schaden. Beim Lager unten hat die Truppe alle verprügelt und kaum Schaden genommen. | `StoryHarm.cs` (halbe Wucht der Jäger im Dunkeln, volle bei Tag laut STORY.md) | Prüfen, ob die Treffer auf L-7 bei Tag wirklich voll zählen. Das Heckfeld härter machen. | 4.1 |
@@ -137,7 +141,7 @@ Jeder Punkt hat eine Nummer, damit man ihn im Commit nennen kann: **P** Prolog, 
 
 | # | Punkt | Stelle im Code (Startpunkt) | Maßnahme | Paket |
 |---|---|---|---|---|
-| A2-01 | Man startet wieder am Pod und muss den ganzen Weg noch einmal laufen. „Warum hat man überhaupt einen zweiten Akt daraus gemacht?“ | `sim/Machines.Sim/Story/Act2.cs` (Checkpoint 0 vor dem Pod), Hüllenstück `HULL` in `tools/planet-maker/wrackoede.py` | Siehe E1. | 5 |
+| A2-01 | Man startet wieder am Pod und muss den ganzen Weg noch einmal laufen. „Warum hat man überhaupt einen zweiten Akt daraus gemacht?“ | `sim/Machines.Sim/Story/Act2.cs` (Checkpoint 0 vor dem Pod), Hüllenstück `HULL` in `tools/planet-maker/wrackoede.py` | Nach E1: Akt 2 geht in Akt 1 auf, siehe Phase 5. | 5 |
 | A2-02 | Den Hangar zu öffnen ging zu Beginn von Akt 2 nicht. | Hangar in `Act2.cs` (laut STORY.md „der Hangar an der Konsole offen wie am Ende von Akt 1“) | Reproduzieren und beheben. | 0.1 |
 | A2-03 | Am abgerissenen Hüllenstück kommt man nicht weiter. | `sim/Machines.Sim/Story/Act2.Hull.cs` | Reproduzieren (Checkpoint 1), Ursache finden, beheben und mit einem Test sichern. | 0.1 |
 | A2-04 | In Akt 2 wird es unten wieder dunkel, „so komisch“. | Licht in `Act2.cs` (`Act2.Morning`), Rauch und Dunst des Kraters (`fx_gloom_*` in `Effects.Wreck.cs`) | Licht und Dunst zwischen Ende Akt 1 und Anfang Akt 2 angleichen. | 3.1 |
@@ -146,7 +150,7 @@ Jeder Punkt hat eine Nummer, damit man ihn im Commit nennen kann: **P** Prolog, 
 
 | # | Punkt | Stelle im Code (Startpunkt) | Maßnahme | Paket |
 |---|---|---|---|---|
-| G-01 | Die Namen von Ike und Bob sollen nicht anpassbar sein. | `IkeName`/`BobName` in `sim/Machines.Sim/Story/StoryOptions.cs`, `game/scripts/StoryProgress.cs:80`, `StoryProgress.Files.cs:79`, `StoryDesk.cs:174`, `Subtitles.cs:21`, Eingabe auf der Story-Seite | Eingabe entfernen, fest „Ike“ und „Bob“. Alte Spielstände laden weiter. In STORY.md die Entscheidung „Namen der Grunts“ ändern. | 0.5 |
+| G-01 | Die Namen von Ike und Bob sollen nicht anpassbar sein. | `IkeName`/`BobName` in `sim/Machines.Sim/Story/StoryOptions.cs`, `game/scripts/StoryProgress.cs:80`, `StoryProgress.Files.cs:79`, `StoryDesk.cs:174`, `Subtitles.cs:21`, Eingabe auf der Story-Seite | Eingabe entfernen, fest „Ike“ und „Bob“, im Koop nach E8. Alte Spielstände laden weiter. In STORY.md die Entscheidung „Namen der Grunts“ ändern. | 0.5 |
 | G-02 | Man muss oft nur ungenau irgendwo stehen, um etwas zu benutzen oder zu hacken. | `sim/Machines.Sim/Story/StoryField.cs:18` (`Reach = 4.5f`), `:21` (`GruntReach = 9`) | Benutzen nur, wenn man hinsieht und nah genug ist: das Ziel wird hervorgehoben, und der Hinweis nennt, *was* man benutzt („Sicherung nehmen“). Reichweite kleiner, Zielen per Blickrichtung. | 1.1 |
 | G-03 | Auf Ultra ruckelt es auf einem PC stark, der das Spiel locker schaffen sollte, auf High auch. Vielleicht braucht es genauere Grafikeinstellungen. | Voreinstellungen in `game/scripts/GraphicsSettings.cs` | Erst messen: Bilder pro Sekunde in Akt 1 (Pod, Friedhof, Kraterrand) je Schalter. Dann die teuren Schalter einzeln einstellbar machen (Schatten, Gras, Wolken/Volumetrie, Rauch, Sichtweite). | 0.3 |
 | G-04 | Zurückgezogen: „Den Reparaturraum sollte man auch immer zwischen den Wellen aufrufen können, und während einer Welle sollte er einen nicht reparieren. Nee, doch nicht.“ | – | Nichts tun. | – |
@@ -165,6 +169,86 @@ angegeben.
 | 0.3 | G-03: Leistung messen, dann feinere Grafikeinstellungen | Messwerte je Schalter stehen in diesem Dokument. Auf High läuft Akt 1 auf dem PC des Testers flüssig. |
 | 0.4 | P-06, P-10: Thresher-Licht durch Wände und Verfolgung | Prolog Abschnitt 2: Das Licht endet an jeder Wand. Entdeckt werden, sich hinter jede Deckung des Wartungsdecks stellen: Er kommt heran und erwischt einen. |
 | 0.5 | G-01: Namen fest | Story-Seite hat kein Namensfeld mehr, ein alter Spielstand mit anderem Namen zeigt „Ike“ und „Bob“. |
+
+#### Voruntersuchung Phase 0 (12.12.2026)
+
+Aus dem Code gelesen und in der Sim nachgestellt, im Spiel selbst noch nicht geprüft. Die Hilfsprogramme der Läufe
+liegen ungetrackt im Worktree `spieltest` unter `build/spieltest-harness/` und lassen sich zu Tests umbauen.
+
+**0.1 Akt 2.** A2-02 ist in der Sim bestätigt: `Act2.cs:180` legt die Konsole an, aber Akt 2 fehlt der Beat, der ihre
+Benutzung in den Cue `hangar` umsetzt (in Akt 1 `console_used`, `Act1.cs:496-500`). Die Konsole piept nur und ist danach
+weg. Der Hangar-Knopf im Pod geht weiter.
+
+- Maßnahme: den Beat als `Act1.ConsoleBeat` teilen, wie `PodMends()`, und in `Act2.Script` einhängen, mit `Repeat`.
+- Test in `Act2Tests.cs`: an der Konsole halten, der Cue `hangar` kommt, beim zweiten Mal wieder.
+
+A2-03 ließ sich in der Sim nicht nachstellen. Ab Checkpoint 0 und 1 kommt man bis „Mit dem Trupp zurück zum Pod“, auch
+gefahren statt versetzt, mit Hacks im Tempo eines Menschen und mit Rekruten aus Akt 1. Die Bruchstelle ist 16 m offen,
+der Boden eben. Mögliche Ursachen:
+
+1. Rekruten aus Akt 1 rufen den Trupp der Überlebenden sofort. Er rüstet eine Klammer auf, bevor man da ist; die ist
+   dann feindlich und muss zerstört werden. Das sieht aus wie Feststecken. Die Tests decken diesen Fall nicht ab.
+2. Eine Ausnahme in jedem Frame in `FollowAct2` (über `FollowAct1`, vor `_hud.Refresh()`) friert Ziel und Hinweise ein.
+3. Terminals und Konsole sind dunkel und ohne Marker kaum zu finden (Rauten erst ab 12 m), siehe E4.
+4. „Hängt fest“ meint ein Ruckeln am Hüllenstück (Nebel, Reflexionssonde, Lampen, 8k-Textur).
+
+Klären lässt sich das mit `godot.log` und `saves/story.json` vom Rechner des Spieltests oder mit einem Godot-Lauf
+`MACHINES_STORY=akt2,1` mit Rekruten aus Akt 1 in `MACHINES_STORY_SALVAGE`. Nebenbefund für G-02: Benutzen bricht ab,
+wenn L-7 noch rollt, weil `HoldStill` nur die Eingabe nullt und er aus den 4,5 m hinausrollt.
+
+**0.2 Geräusche.** Wahrscheinliche Ursache, aus dem Code (Sicherheit etwa drei Viertel): Die Stille am Ende des
+Abwurf-Films (`abwurf.cut:120`, `silence 3` ab 32,7 s) endet genau mit dem Film.
+
+- `EndScene` stellt die Busse wieder her (`FilmCamera.Script.cs:867-870`), beendet aber den Tween aus `Silence()`
+  (`:663-683`) nicht. Der läuft im selben Frame noch einmal und setzt alle Busse auf −80 dB.
+- Die Busse Effects und Reports leben über das Kapitel hinaus (`GameAudio.cs:43-58`). Akt 1 setzt in
+  `StoryAudio.BuildBuses` nur Music, Voice, Thresher, Warning und Film neu.
+- Das passt genau zum Befund: Musik und Stimmen laut, Schüsse, Schritte und Zellen stumm, der Regler
+  (`GameAudio.SoundVolume`) heilt es. Es tritt nur auf, wenn Prolog und Akt 1 in einer Sitzung laufen.
+- Dieselbe Ursache macht die Meldungen eines späteren Gefechts stumm, ebenso das Überspringen eines Films während
+  einer Stille.
+
+Maßnahme: den Tween der Stille in einem Feld halten und in `EndScene` vor dem Wiederherstellen beenden. Dazu
+`GameAudio.ApplyVolumes()` bei jedem Spielstart (`GameAudio.Create`), das Effects und Reports aus den Einstellungen
+setzt. Probe vorab ohne Spieler: `MACHINES_STORY=prolog MACHINES_MAP=prolog MACHINES_CUTSCENE=abwurf --headless
+--fixed-fps 60` mit einer Trace-Zeile der Bus-Lautstärken nach dem Film: vorher −80, nachher 0.
+
+**0.4 Thresher, Licht (P-06).** Sein Scheinwerfer wirft Schatten, aber nicht alles fängt ihn:
+
+1. Die Gerüstreihen (`h`-Zellen) auf Wartungsdeck A und B sind für die Sim feste 8-m-Wände. Im Spiel bestehen sie nur
+   aus Eckpfosten und Rohren an zwei Seiten (`DeckLayout.cs:244-252`, ohne Wandflächen). Das Licht scheint durch auf
+   jemanden, den die Sim als verdeckt zählt. Das ist dieselbe Stelle wie P-09 und P-10.
+2. Die Eckspalten innen werfen keinen Schatten (`DeckView.cs:262`), und die Wandmodule haben nur Vorderseiten. Durch
+   die Ecke fällt Licht in den Nachbarraum.
+3. Decken werfen keinen Schatten (`DeckView.cs:284-285`). Das zählt beim Gang in Abschnitt 1 (R0 mit 12 m neben R4
+   mit 18 m).
+4. Andere rote Lampen (der Grunt zum Erschrecken auf Deck A, später Reaper und Commander) haben gar keine Schatten
+   (`ActorView.cs:736-746`).
+
+Maßnahme: unsichtbare Schattenkörper aus den Zellen der Sim (Wände und `h`). Dann endet das Licht schon vom Bau her
+dort, wo die Sicht der Sim endet. Die Gerüste mit P-09 neu bauen: Stirnwände, Rohre ab 0 m aus ungestreckten Stücken.
+Test in `DeckLayoutTests`: Jede Wand und jedes Gerüst wirft bis zu seiner Höhe Schatten. Dazu eine Bildprobe: Thresher
+auf `patrol_b_2` nach Norden und in eine Ecke, hinten kein Rot am Boden.
+
+**0.4 Thresher, Verfolgung (P-10).** Nachgestellt ab Checkpoint 4, Runde b auf Deck B. Hinter den sechs Gerüsten im
+Nordgang erreicht er einen nie. Er steht 4 s und zielt, dann sucht er auf dem nächsten Feld, auf dem er stehen kann.
+Das ist die Mündung der Gasse, 21 m entfernt. Dort schwenkt er 6 bis 12 s hin und her (das „Rumhampeln“) und ist
+nach etwa 20 s zurück auf seiner Runde. Ein Fehler im Sinn von Festhängen ist das nicht, eher ein Bündel von Regeln:
+
+1. Die Gassen und der Nordgang sind für ihn absichtlich gesperrt (Zonen „nothresher“, `tools/deck/deck.mjs:403`,
+   Test `He_cannot_get_where_the_trio_hides`), obwohl er sichtbar hineinpasst.
+2. Die Suche geht zum nächsten Feld statt zu einem, von dem aus er den Ort sieht. Sie ist kurz (15 s) und langsam
+   (Tempo 0,4).
+3. Bei freier Schusslinie bleibt er stehen, auch jenseits seiner 40 m Schussweite.
+4. Ab Checkpoint 5 bewacht er Tor H (`guard_h`, `Prologue.Section2.cs:131`) und folgt nie in Abschnitt 3. Das ist so
+   gewollt.
+
+Maßnahme nach E7: Bei Jagd und Suche darf er überall hin, wo er sichtbar passt (wie an Tür D mit kleinerer
+Größenklasse; die Prüfung in `deck.mjs` und der Test ziehen mit). Die Suche geht im Jagdtempo zum letzten bekannten
+Ort und dauert 20 bis 30 s. Ist der Ort unerreichbar, geht sie zu einem Feld mit Sicht darauf. Bei der Jagd rückt er
+auf Schussweite heran. Kommt er einige Sekunden nicht voran, sucht er sich einen neuen Ort. Test über jedes Versteck
+von Deck A und B: entdeckt in 20 m, Licht aus, hinkriechen. Er trifft oder kommt binnen 45 s in Berührungsweite, und
+er steht bei Jagd oder Suche nie länger als 8 s, ohne zu schießen.
 
 ### Phase 1: Interaktion und Orientierung (für alle Akte)
 
@@ -218,7 +302,7 @@ angegeben.
 
 ### Phase 5: Akt 2 neu schneiden
 
-Erst nach E1. Mit der Empfehlung heißt das: (a) das Hüllenstück als vierte Vorbereitung in die offene Mitte von Akt 1
+Nach E1 heißt das: (a) das Hüllenstück als vierte Vorbereitung in die offene Mitte von Akt 1
 einhängen (Ziel, Questlog, Funde bleiben gleich); (b) den Brückenkopf mit dem Überfall als Finale von Akt 1 nach dem
 Kraterrand; (c) Akt 2 beginnt an einem Einstieg ins Wrack, nicht am Pod, und der Rückweg zum Pod (B) gilt dort auch;
 (d) STORY.md, Abschnitte „Akt 1 im Detail“ und „Akt 2 im Detail“, nachziehen. Jeder Schritt mit eigener Probe, die Tests
