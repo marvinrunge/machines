@@ -492,12 +492,7 @@ public static partial class Act1
         ], ["power"]),
         new("hangar", 2, new Flagged(StoryMarks.Done(HangarSpot)), [new Flag(HangarOn), new Objective("Fit out Bob and Ike"),
             new Say(Lines.Hangar, StoryAudience.Inner, 0)], ["console"]),
-        // Each use of the console opens the hangar on the Locator's screen (the view's cue), and the console stays.
-        new("console_used", 2, new Flagged(StoryMarks.Done(HangarSpot)), [
-            new Flag(StoryMarks.Done(HangarSpot), false),
-            new Spot(HangarSpot, Console, ConsoleSeconds),
-            new Cue("hangar"),
-        ], ["hangar"], Repeat: true),
+        ConsoleBeat(2, ["hangar"]),
         new("fitted", 2, new GruntsFitted(), [new Flag(Fitted), new Objective(null), new Cue("fitted"), new Say(Lines.BobFitted, StoryAudience.Companion, 2)],
             ["hangar"]),
 
@@ -616,6 +611,19 @@ public static partial class Act1
         if (share >= 1)
             run.Flags.Remove(Dawning);
     }
+
+    /// <summary>
+    /// Each use of the hangar's console (<see cref="HangarSpot"/>) opens the hangar on the Locator's screen (the view's cue
+    /// "hangar"), and the console stays: the spot's use is taken back and the spot put there again. It repeats, so a
+    /// checkpoint never counts it as fired. Act 2, whose pod has the hangar open from its start, keeps it: without it the
+    /// console chirped once and was gone (play test 2026-12-12, A2-02).
+    /// </summary>
+    public static StoryBeat ConsoleBeat(int span, IReadOnlyList<string>? after = null) => new("console_used", span,
+        new Flagged(StoryMarks.Done(HangarSpot)), [
+            new Flag(StoryMarks.Done(HangarSpot), false),
+            new Spot(HangarSpot, Console, ConsoleSeconds),
+            new Cue("hangar"),
+        ], after, Repeat: true);
 
     /// <summary>
     /// The Schlepper on his way off (into the wreck's stern, where act 2 finds him again): taken off the map once far from

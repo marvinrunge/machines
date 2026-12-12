@@ -113,6 +113,8 @@ public static partial class Act2
         new("start", 0, new Always(), [new Objective("To the torn-off hull", Act1.At(BreakOutside)), new Cue("act2 morning")]),
         Act1.PodMends(),
         Act1.RecallBeat(1),
+        // The pod's console opens the hangar as it did when act 1 ended, each time it is used.
+        Act1.ConsoleBeat(0),
         // From the survivors' radio if act 1's mast was hacked; else from what the crater's rim showed.
         new("radio", 0, new Since("start", 1.5f), [new Run("where the hull is known from", (world, run, director) =>
             new Say(run.Salvage.Contains(Act1.MastKept) ? Lines.Radio : Lines.Seen, StoryAudience.Inner, 0).Do(world, run, director))], ["start"]),

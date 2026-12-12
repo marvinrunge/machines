@@ -127,6 +127,25 @@ public class Act2Tests
         Assert.Contains(Act1.Blueprint, run.Salvage);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public void The_pods_console_opens_the_hangar_each_time_it_is_used(int checkpoint)
+    {
+        // Play test 2026-12-12 (A2-02): the console chirped once and was gone, the hangar never opened.
+        var world = Act(checkpoint);
+        Run(world, 1);
+        Put(world, 0, Act1.Console);
+        for (var use = 1; use <= 2; use++)
+        {
+            var (cues, _) = Hold(world, StoryField.Target + Act1.HangarSpot, Act1.ConsoleSeconds + 0.5f);
+            Assert.Empty(world.Rejected);
+            Assert.True(cues.Contains("hangar"), $"use {use} from checkpoint {checkpoint} sent {string.Join(", ", cues)}");
+            Assert.Contains(Act1.HangarSpot, world.Story!.Field.Spots.Keys);
+            Assert.DoesNotContain(StoryMarks.Done(Act1.HangarSpot), world.Story!.Flags);
+        }
+    }
+
     [Fact]
     public void The_radio_tells_of_the_torn_off_hull_and_the_objective_points_at_its_break()
     {
