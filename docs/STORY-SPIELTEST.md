@@ -47,6 +47,8 @@ die Probe in der letzten Spalte ist deine.
 | 0.1 Hangar (A2-02) | Die Konsole im Pod öffnet den Hangar in Akt 2 wieder, bei jeder Benutzung (`65503a33`). | Test | Akt 2 ab Checkpoint 0 und ab 2: Konsole benutzen, Hangar öffnet, auch ein zweites Mal. |
 | 0.1 Hüllenstück (A2-03) | **Offen.** In der Simulation läuft der Abschnitt durch. Es fehlen `godot.log` und `saves/story.json` vom Test-PC. | – | – |
 | 0.2 Geräusche (A1-33) | Die Stille eines Films überdauert den Film nicht mehr (`30fffe15`, auf `main`). | ohne Bild im Log bei 30, 60 und 120 Bildern je Sekunde | Prolog bis zum Ende, dann Akt 1 in derselben Sitzung: Schüsse, Schritte und Zellen sind zu hören. |
+| 0.4 Thresher-Jagd (P-10, E7) | Hat der Thresher das Trio gesehen, folgt er ihm in die leeren Klammerlücken und Buchten und in den Nordgang, rückt bis auf Schussweite (30 m) heran und sucht danach 22–30 s im Jagdtempo von wechselnden Plätzen aus, statt am Lückeneingang hin- und herzuschwenken. Sicher bleibt, was sichtbar zu eng ist: 3-m-Schächte, Gasse und Kriechgang der Insel, Graben, Südstreifen, E-Nische, Leitstand und Lücken, in denen eine Maschine hängt. Seine Runde und der Posten vor Tor H sind unverändert; ist Tor H offen, jagt er wieder in eigener Größe und kommt nicht hindurch (`19c4e979`). | Test an 41 Plätzen der Decks A und B: wo er hinpasst oder Sicht hat, trifft er nach 3 bis 27 s | Prolog Abschnitt 2: sich vor ihm in eine leere Lücke oder hinter einen Portalträger im Nordgang stellen (er muss kommen und treffen). Danach in einen Schacht kriechen (er darf nur hineinschießen, wenn er Sicht hat). **Besonders ansehen:** Sein gezeichneter Körper ist 15 × 11,6 m, die Lücken sind 10 m breit. Ob er dort sichtbar durch Wände oder Klammern ragt, hat noch niemand im Bild geprüft. |
+| 0.4 Thresher-Licht (P-06) | **Noch nicht gebaut.** | – | – |
 | 0.5 Namen (G-01, E8) | Die Story-Seite hat keine Namensfelder mehr, die Grunts heißen überall Ike und Bob. Im Koop zeigen die Karte im HUD und die Lobby den Spieler dahinter, z. B. „Ike (Marvin)“. Alte Spielstände mit anderen Namen laden weiter (`85642250`). | Test, Bild der Story-Seite | Story-Seite ansehen. Einen alten Spielstand laden: Karten und Untertitel sagen Ike und Bob. |
 | 1.2 Hinweise (P-04, A1-07) | Beim ersten Hören des Threshers steht „[L] Lampe aus“, bis die Lampe aus ist (höchstens 60 s). Am ersten Morgen und nach vier Minuten ohne Fund erinnert „[J] Scanner-Puls“, bis er benutzt wurde. Hinweise auf Tab und Questlog fehlen noch, die kommen mit 1.3 und 1.5 (`1a4ec789`). | Test | Prolog ab Checkpoint 1: auf die ersten Schritte warten, L drücken. Akt 1 ab Checkpoint 3: Zeile bei Sonnenaufgang, J drücken. |
 | 1.4 Zieltext (A1-04, A1-05) | Nach dem Ausrüsten steht bis zum Morgen das Ziel „Bis zum Morgen am Pod bleiben“. Akt 1 hat ab jedem Checkpoint durchgehend ein Ziel, außer im Schlussfilm. Beim ersten Gegnerwrack erklärt ein Hinweis einmal, dass Wracks BMU sind und wofür (`6ff47cde`). | Test, Hinweis im Bild gesehen | Akt 1 ab Checkpoint 2: Hangar öffnen, beide Grunts ausrüsten, Ziel bis zum Morgen ansehen. Ab Checkpoint 3: ersten Plünderer zerstören. |
@@ -70,6 +72,10 @@ die Probe in der letzten Spalte ist deine.
    Lobby. Soll über dem Grunt nur „IKE“ stehen?
 
 **Nebenbefunde** (noch ohne Paket):
+
+- 0.4: Eine Suche nur nach Gehör (nie gesehen) und eine Suche nach einem Köder laufen wie bisher: langsam und in
+  eigener Größe. Jagend kann er jetzt von der Buchtmündung des Grabens in die E-Nische und durch die Reihen in den
+  Südstreifen von Deck A schießen (Treffer nach 13 bis 18 s an drei von vier Stellen), sein Körper bleibt draußen.
 
 - Liegen zwei Ziele in derselben Richtung, überdecken sich ihre Zeiger im HUD („Wrack 79 m“ über „Friedhof 1341 m“,
   gesehen am Heckfeld). Gehört zu 1.6.
