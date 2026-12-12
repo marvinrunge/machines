@@ -14,6 +14,8 @@ namespace Machines.Tests.Story;
 /// dawn's wait for the morning too (A1-04), and at the first foe's wreck of a match the HUD is told to say what its parts
 /// are (A1-05). On the crash planet the HUD marks the way on Easy and Normal and not on Hard (A1-03, decision E4). The
 /// lamp's key is named as the Thresher is first heard, and the scanner pulse's on act 1's open ground (P-04, A1-07).
+/// The download at the stern says to stay by its console and that it waits while the Locator is too far off (A1-11),
+/// and the way back to the rim is marked (A1-12).
 /// </summary>
 public class StoryGuidanceTests
 {
@@ -392,6 +394,71 @@ public class StoryGuidanceTests
         Assert.False(reminder.Due(q + 10, false, 0, null, true));
         Assert.True(reminder.Due(q + 20, true, 0, null, true));
         Assert.False(reminder.Due(q + 21, true, 0, null, true));
+    }
+
+    // ---- the download at the stern (A1-11) and the way back to the rim (A1-12) ----------------------------
+
+    [Fact]
+    public void The_download_says_to_stay_by_the_console_and_that_it_waits_while_the_Locator_is_too_far_off()
+    {
+        var world = Act(checkpoint: 4);
+        var run = world.Story!;
+        Run(world, 1);
+        Act1Tests.ClearTheField(world);
+        Act1Tests.StartDownload(world);
+        var console = Act1.DownloadConsole;
+        int Count() => run.Director.Counters.GetValueOrDefault(Act1.DownloadCount);
+        string? Asked() => StoryMarks.Objective(run)?.Text;
+
+        // By the console it runs: the objective says to stay, and how far it is; it points at the console.
+        Act1Tests.HoldTheField(world, 6, console + new Vector2(3, 0));
+        Assert.False(Act1.TooFarToDownload(world, run));
+        Assert.Equal(Act1.DownloadText(10, tooFar: false), Asked());
+        Assert.Equal("Stay near the console: download 10 %", Asked());
+        Assert.Equal(console, StoryMarks.Locate(null, StoryMarks.Objective(run)?.Place));
+        Assert.Equal(console, Readout(world).ObjectivePlace);
+
+        // Just inside the ring it still runs; just outside it waits, and the objective says so within a second.
+        var inside = Count();
+        Act1Tests.HoldTheField(world, 2, console + new Vector2(Act1.DownloadReach - 1, 0));
+        Assert.True(Count() > inside);
+        Assert.StartsWith("Stay near the console: download ", Asked());
+        Act1Tests.HoldTheField(world, 1, console + new Vector2(Act1.DownloadReach + 1, 0));
+        Assert.True(Act1.TooFarToDownload(world, run));
+        var held = Count();
+        var events = Act1Tests.HoldTheField(world, 8, console + new Vector2(Act1.DownloadReach + 1, 0));
+        Assert.Equal(held, Count());
+        var percent = (int)(held / (Act1.DownloadSeconds * GameWorld.TicksPerSecond) * 10) * 10;
+        Assert.Equal($"Download interrupted: too far away ({percent} %)", Asked());
+        Assert.Equal(console, Readout(world).ObjectivePlace);
+        // It is said once, not again every step: no objective is set while it waits.
+        Assert.DoesNotContain(events, e => e.Kind == GameEventKind.StoryObjective);
+        Assert.Contains(Act1.Downloading, run.Flags);
+
+        // Back by the console it runs on from where it stood, and ends as ever.
+        events = Act1Tests.HoldTheField(world, 1, console + new Vector2(3, 0));
+        Assert.Contains(events, e => e.Kind == GameEventKind.StoryObjective && e.Detail!.StartsWith("Stay near the console: download ", StringComparison.Ordinal));
+        Assert.True(Count() > held);
+        Act1Tests.HoldTheField(world, Act1.DownloadSeconds, console + new Vector2(3, 0));
+        Assert.Contains(Act1.Blueprint, run.Salvage);
+        Assert.DoesNotContain(Act1.Downloading, run.Flags);
+
+        // A1-12: the way back is asked for at the rim's view, and marked there on Normal.
+        Act1Tests.HoldTheField(world, 1);
+        Assert.Equal("To the crater's rim", Readout(world).Objective);
+        Assert.Equal(Act1.RimView, Readout(world).ObjectivePlace);
+    }
+
+    [Fact]
+    public void Every_step_of_the_downloads_objective_has_its_German()
+    {
+        var german = German();
+        for (var percent = 0; percent < 100; percent += 10)
+        {
+            Assert.Contains(Act1.DownloadText(percent, tooFar: false), german);
+            Assert.Contains(Act1.DownloadText(percent, tooFar: true), german);
+        }
+        Assert.Equal("Download interrupted: too far away (40 %)", Act1.DownloadText(40, tooFar: true));
     }
 
     // ---- German ---------------------------------------------------------------------------------------------

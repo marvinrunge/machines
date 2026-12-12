@@ -1400,7 +1400,7 @@ public class Act1Tests
     }
 
     /// <summary>The stern field's guards, and every wave out of the stern so far, taken far away (for a test of what else happens there).</summary>
-    private static void ClearTheField(GameWorld world)
+    internal static void ClearTheField(GameWorld world)
     {
         var run = world.Story!;
         foreach (var role in Act1.Guards.Select(g => g.Role).Concat(Act1.Waves.Select(w => w.Role)))
@@ -1409,7 +1409,7 @@ public class Act1Tests
     }
 
     /// <summary>The Locator at the stern's console holds Use until the download begins; the events meanwhile.</summary>
-    private static List<GameEvent> StartDownload(GameWorld world)
+    internal static List<GameEvent> StartDownload(GameWorld world)
     {
         var console = Act1.SternFinds.Single(f => f.Name == Act1.BlueprintSpot);
         Put(world, 0, console.At + new Vector2(1.5f, 0));
@@ -1430,7 +1430,7 @@ public class Act1Tests
     /// Seconds of the world with the field kept clear of all that comes for the Locator, and the Locator whole (and kept
     /// where <paramref name="at"/> says, as a player holding it there would); the events meanwhile.
     /// </summary>
-    private static List<GameEvent> HoldTheField(GameWorld world, float seconds, Vector2? at = null)
+    internal static List<GameEvent> HoldTheField(GameWorld world, float seconds, Vector2? at = null)
     {
         var events = new List<GameEvent>();
         for (var i = 0; i < seconds * GameWorld.TicksPerSecond; i++)
@@ -1464,7 +1464,7 @@ public class Act1Tests
         events.AddRange(HoldTheField(world, 0.5f));
         Assert.Equal(3, run.Director.Of(world, "wave_alarm").Count());
         Assert.Contains(events, e => e.Kind == GameEventKind.StoryCue && e.Detail == "wave wave_alarm");
-        Assert.StartsWith("Hold the stern field: download ", StoryMarks.Objective(run)?.Text);
+        Assert.StartsWith("Stay near the console: download ", StoryMarks.Objective(run)?.Text);
         // Away from the console it waits.
         var console = Act1.SternFinds.Single(f => f.Name == Act1.BlueprintSpot).At;
         Put(world, 0, console + new Vector2(Act1.DownloadReach + 15, 0));

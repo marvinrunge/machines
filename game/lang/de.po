@@ -6440,35 +6440,65 @@ msgstr "Planet ungeeignet. Rückruf erbeten. Keine Antwort."
 msgid "Hack the radio mast ({0})"
 msgstr "Funkmast hacken ({0})"
 
-msgid "Hold the stern field: download 90 %"
-msgstr "Das Heckfeld halten: Download 90 %"
+msgid "Stay near the console: download 90 %"
+msgstr "Bei der Konsole bleiben: Download 90 %"
 
-msgid "Hold the stern field: download 80 %"
-msgstr "Das Heckfeld halten: Download 80 %"
+msgid "Download interrupted: too far away (90 %)"
+msgstr "Download unterbrochen: zu weit weg (90 %)"
 
-msgid "Hold the stern field: download 70 %"
-msgstr "Das Heckfeld halten: Download 70 %"
+msgid "Stay near the console: download 80 %"
+msgstr "Bei der Konsole bleiben: Download 80 %"
 
-msgid "Hold the stern field: download 60 %"
-msgstr "Das Heckfeld halten: Download 60 %"
+msgid "Download interrupted: too far away (80 %)"
+msgstr "Download unterbrochen: zu weit weg (80 %)"
 
-msgid "Hold the stern field: download 50 %"
-msgstr "Das Heckfeld halten: Download 50 %"
+msgid "Stay near the console: download 70 %"
+msgstr "Bei der Konsole bleiben: Download 70 %"
 
-msgid "Hold the stern field: download 40 %"
-msgstr "Das Heckfeld halten: Download 40 %"
+msgid "Download interrupted: too far away (70 %)"
+msgstr "Download unterbrochen: zu weit weg (70 %)"
 
-msgid "Hold the stern field: download 30 %"
-msgstr "Das Heckfeld halten: Download 30 %"
+msgid "Stay near the console: download 60 %"
+msgstr "Bei der Konsole bleiben: Download 60 %"
 
-msgid "Hold the stern field: download 20 %"
-msgstr "Das Heckfeld halten: Download 20 %"
+msgid "Download interrupted: too far away (60 %)"
+msgstr "Download unterbrochen: zu weit weg (60 %)"
 
-msgid "Hold the stern field: download 10 %"
-msgstr "Das Heckfeld halten: Download 10 %"
+msgid "Stay near the console: download 50 %"
+msgstr "Bei der Konsole bleiben: Download 50 %"
 
-msgid "Hold the stern field: download 0 %"
-msgstr "Das Heckfeld halten: Download 0 %"
+msgid "Download interrupted: too far away (50 %)"
+msgstr "Download unterbrochen: zu weit weg (50 %)"
+
+msgid "Stay near the console: download 40 %"
+msgstr "Bei der Konsole bleiben: Download 40 %"
+
+msgid "Download interrupted: too far away (40 %)"
+msgstr "Download unterbrochen: zu weit weg (40 %)"
+
+msgid "Stay near the console: download 30 %"
+msgstr "Bei der Konsole bleiben: Download 30 %"
+
+msgid "Download interrupted: too far away (30 %)"
+msgstr "Download unterbrochen: zu weit weg (30 %)"
+
+msgid "Stay near the console: download 20 %"
+msgstr "Bei der Konsole bleiben: Download 20 %"
+
+msgid "Download interrupted: too far away (20 %)"
+msgstr "Download unterbrochen: zu weit weg (20 %)"
+
+msgid "Stay near the console: download 10 %"
+msgstr "Bei der Konsole bleiben: Download 10 %"
+
+msgid "Download interrupted: too far away (10 %)"
+msgstr "Download unterbrochen: zu weit weg (10 %)"
+
+msgid "Stay near the console: download 0 %"
+msgstr "Bei der Konsole bleiben: Download 0 %"
+
+msgid "Download interrupted: too far away (0 %)"
+msgstr "Download unterbrochen: zu weit weg (0 %)"
 
 msgid "Storm the stern field. Prepare: graveyard, radio mast, workshop (3/3)"
 msgstr "Das Heckfeld stürmen. Vorbereiten: Friedhof, Funkmast, Werkstatt (3/3)"

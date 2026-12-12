@@ -23,6 +23,7 @@ public partial class Game
     /// <summary>The stern field and the mast's light, once; each frame what was taken goes and the lights blink.</summary>
     private void FollowAct1Wreck(StoryRun story)
     {
+        FollowDownloadRing(story);
         if (!_wreckBuilt)
         {
             _wreckBuilt = true;

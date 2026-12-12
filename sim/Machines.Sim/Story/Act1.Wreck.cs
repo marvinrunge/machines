@@ -75,6 +75,26 @@ public static partial class Act1
     /// <summary>How long the download takes, seconds of the Locator by the console, and how near the console that is, metres.</summary>
     public const float DownloadSeconds = 45, DownloadReach = 25;
 
+    /// <summary>Where the Dozer's blueprint downloads: the console thrown out of the stern.</summary>
+    public static Vector2 DownloadConsole => SternFinds.First(f => f.Name == BlueprintSpot).At;
+
+    /// <summary>
+    /// Whether the Locator is up and too far from the console for the download (further than <see cref="DownloadReach"/>):
+    /// it waits then until the Locator is back. The view's ring round the console goes by it too.
+    /// </summary>
+    public static bool TooFarToDownload(GameWorld world, StoryRun run) =>
+        world.HeroOf(run.Locator) is { IsDead: false } locator && Vector2.Distance(locator.Position, DownloadConsole) > DownloadReach;
+
+    /// <summary>
+    /// What the download's objective says (English, the HUD translates each step of both): how far it is, in tens of per
+    /// cent, and that the Locator has to stay by the console; with the Locator too far off, that it is interrupted and why,
+    /// the figure standing still. Until the play test of 2026-12-12 (A1-11) it read "Hold the stern field: download N %"
+    /// wherever the Locator was, and the tester drove off after the guards without seeing that the download waited.
+    /// </summary>
+    public static string DownloadText(int percent, bool tooFar) => tooFar
+        ? $"Download interrupted: too far away ({percent} %)"
+        : $"Stay near the console: download {percent} %";
+
     /// <summary>The waves out of the stern while the blueprint downloads: when (seconds into it), and what comes.</summary>
     public sealed record Wave(string Role, float At, IReadOnlyList<StoryUnit> Units);
 
@@ -187,8 +207,8 @@ public static partial class Act1
 
     /// <summary>
     /// A step of the download (about every half second): the ticks since the last step count while the Locator stands by
-    /// the console and up; the objective says how far it is in tens of per cent; done, the blueprint is kept and announced,
-    /// and L-7 says what it is.
+    /// the console and up; the objective says how far it is in tens of per cent, or that it waits for the Locator to come
+    /// back (<see cref="DownloadText"/>); done, the blueprint is kept and announced, and L-7 says what it is.
     /// </summary>
     private static void DownloadStep(GameWorld world, StoryRun run, StoryDirector director)
     {
@@ -196,13 +216,13 @@ public static partial class Act1
         var now = (int)world.Tick;
         var since = now - director.Counters.GetValueOrDefault(DownloadLast, now);
         director.Counters[DownloadLast] = now;
-        if (world.HeroOf(run.Locator) is { IsDead: false } locator && !run.Flags.Contains(StoryMarks.L7Down)
-            && Vector2.Distance(locator.Position, console.At) <= DownloadReach)
+        var tooFar = TooFarToDownload(world, run);
+        if (!tooFar && world.HeroOf(run.Locator) is { IsDead: false } && !run.Flags.Contains(StoryMarks.L7Down))
             director.Counters[DownloadCount] = director.Counters.GetValueOrDefault(DownloadCount) + since;
         var share = Math.Min(1, director.Counters.GetValueOrDefault(DownloadCount) / (DownloadSeconds * GameWorld.TicksPerSecond));
         if (share < 1)
         {
-            var text = $"Hold the stern field: download {(int)(share * 10) * 10} %";
+            var text = DownloadText((int)(share * 10) * 10, tooFar);
             if (StoryMarks.Objective(run)?.Text != text)
                 new Objective(text, At(console.At)).Do(world, run, director);
             return;

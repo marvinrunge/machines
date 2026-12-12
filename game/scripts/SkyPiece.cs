@@ -220,8 +220,8 @@ public sealed partial class SkyPiece : Node3D
     // The mark's ring: a soft band of light at 0.86 of its half width (where the strike's reach ends, the decal being
     // 2.3 times the reach across), a faint glow inside it, and nothing at its edge; no line in it is sharp (its rim and
     // its ticks were, and from a machine's height the ring read as a flat bar with hard ends). Its colour carries the
-    // shape too, since the decal's glow goes by the colour.
-    private static readonly Lazy<ImageTexture> Ring = new(() =>
+    // shape too, since the decal's glow goes by the colour. Act 1's download draws its ring with it too (Game.FollowDownloadRing).
+    internal static readonly Lazy<ImageTexture> Ring = new(() =>
     {
         const int Size = 256;
         var image = Image.CreateEmpty(Size, Size, false, Image.Format.Rgba8);
