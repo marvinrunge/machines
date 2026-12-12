@@ -209,11 +209,9 @@ public partial class Game
                 GD.Print($"act 1: the morning at {_runTime:0.0}");
                 return true;
             case ["spot", var name] when Act1.IsGraveSpot(name):
-                // Torn loose, or the old Locator's casing opened: sparks where the find was.
-                _effects.SparkShower(at + Vector3.Up * 0.8f, Vector3.Up, name == Act1.FragmentSpot ? 10 : 28);
-                return true;
             case ["spot", Act1.ProbeSpot]:
-                _effects.SparkShower(at + Vector3.Up * 0.8f, Vector3.Up, 10);
+                // A find taken is simply gone, with its sound and the HUD's line: the shower of sparks that rose from where
+                // it lay looked odd for something picked up (play test 2026-12-12, A1-29).
                 return true;
             case ["spot", Act1.CapsuleSpot]:
                 // The capsule dug out of the sand: sparks where it broke open.

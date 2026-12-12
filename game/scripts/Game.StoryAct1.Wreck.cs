@@ -282,7 +282,7 @@ public partial class Game
                 StoryAudio.Sting("sting_dread");
                 return true;
             case ["spot", var name] when Act1.SternFinds.Any(f => f.Name == name):
-                _effects.SparkShower(at + Vector3.Up * 0.8f, Vector3.Up, name == Act1.BlueprintSpot ? 12 : 28);
+                // Taken without a shower of sparks, as the graveyard's finds are (play test 2026-12-12, A1-29).
                 return true;
             case ["blueprint", var chassis]:
                 StoryAudio.Play("console_chirp", at);
