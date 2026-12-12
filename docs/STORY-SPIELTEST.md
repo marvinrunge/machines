@@ -1,0 +1,225 @@
+# Story-Modus – Spieltest vom 12.12.2026 und Plan
+
+> Status: Liste und Plan, noch nichts davon umgesetzt. Gespielt auf `main` bei `b6a3606`: Prolog, Akt 1 und der Anfang
+> von Akt 2, bis es am abgerissenen Hüllenstück nicht weiterging. Die Punkte stammen aus dem gesprochenen Kommentar
+> beim Spielen (Spracherkennung, also sinngemäß wiedergegeben). Die Stellen im Code sind Startpunkte für die Suche,
+> keine fertige Analyse.
+
+## Kurzfassung
+
+- **Man weiß oft nicht, was zu tun ist.** Es fehlen eine Karte, ein Questlog und an einigen Stellen der Zieltext
+  (nach dem Hangar, beim Download am Heckfeld, beim Weg zum Kraterrand). Auf dem Absturzplaneten gibt es gar keine
+  Wegpunkte mehr, auch nicht auf Normal.
+- **Benutzen und Hacken sind ungenau.** Man muss nur ungefähr in der Nähe stehen, und oft sieht man nicht, *was* man
+  benutzt (die Sicherung im Prolog nimmt man an einer beliebigen Kiste auf).
+- **Gegner bleiben nicht dran.** Der Thresher verliert den Spieler hinter einem Rohrblock und bleibt hängen. Die
+  Schützen in der Waffenkammer treffen nicht mehr, sobald Schrott vor ihnen liegt.
+- **Die Welt sieht an vielen Stellen falsch aus:** Requisiten schweben, Meshes sind gestreckt, Wrack und Kisten
+  glänzen wie Plastik, die Kraterwände sind treppig, Türme stehen auf Türmen, um Feuer sieht man das Rechteck der
+  Textur.
+- **Akt 1 am Krater und Akt 2 passen so nicht.** Man soll gar nicht in den Krater hinunter, und Akt 2 schickt einen
+  denselben weiten Weg noch einmal und hängt dann am Hüllenstück fest.
+- **Technik:** In Akt 1 sind alle Geräusche stumm, bis man den Regler einmal bewegt. Auf Ultra und High ruckelt das
+  Spiel stark.
+
+## Arbeitsweise ab jetzt
+
+Der Tester will kleinere Schritte („Jetzt sollte ich dich kleinschrittiger bauen lassen“). Darum:
+
+1. **Ein Paket ist klein:** ein Thema, ein Commit oder wenige, in einer Sitzung fertig.
+2. **Jedes Paket nennt seine Probe:** an welchem Checkpoint man startet, was man ansieht und woran man erkennt, dass
+   es stimmt. Der Tester spielt das, bevor das nächste Paket anfängt.
+3. **Keine Nebenbaustellen:** Fällt beim Bauen etwas anderes auf, kommt es in diese Liste, nicht in den Commit.
+4. **STORY.md erst nach der Probe nachziehen.** Entscheidungen dieses Dokuments, die dort etwas Altes umwerfen
+   (zum Beispiel G-01, die Namen), werden dort eingetragen, sobald sie gebaut sind.
+5. **Reihenfolge:** Erst was blockiert oder alles verdirbt (Phase 0), dann Orientierung und Interaktion (Phase 1),
+   dann Prolog, Akt 1 und zuletzt Akt 2, über den vorher entschieden werden muss.
+
+## Offene Entscheidungen
+
+Diese Fragen klärt der Tester, bevor die betroffenen Pakete anfangen. Die Empfehlung steht jeweils dabei.
+
+| # | Frage | Empfehlung |
+|---|---|---|
+| E1 | **Akt 2 neu schneiden oder in Akt 1 einfügen?** („Akt 2 müssen wir nochmal anfassen. Oder mergen. In Akt 1.“) | Abschnitt 1 (Hüllenstück, Rekruten) wird eine vierte freiwillige Vorbereitung in der offenen Mitte von Akt 1, so steht es als offener Punkt schon in STORY.md („das Hüllenstück schon in Akt 1“). Der Brückenkopf mit dem nächtlichen Überfall wird das Finale von Akt 1 nach dem Kraterrand. Akt 2 beginnt dann mit „Der Riss“ direkt am Wrack, nicht am Pod. So läuft niemand denselben Weg zweimal. |
+| E2 | **Den Krater gar nicht mehr betreten?** („Vielleicht sollte man gar nicht runter in den Krater können. Das finde ich am besten.“) | Ja. Der Krater wird größer und ist vom Rand nur zu sehen. Das Heckfeld zieht nach draußen an eine Rettungskapsel der Überlebenden: Von dort kommen die Wachen, dort steht die Konsole mit dem Dozer-Bauplan. Dann ergibt auch „Ich will das Lager sehen, vom Kraterrand aus“ wieder Sinn. In Akt 2 führt „Der Riss“ von außen ins Wrack, ohne den Kraterboden. |
+| E3 | **Wann findet man die Drohne für die Third-Person-Sicht?** | Am ersten Morgen in Akt 1, nahe am Pod (zum Beispiel in den Trümmern, in denen nachts die Zellen lagen). Dann ist die Ego-Sicht in der Nacht noch Horror, und ab dem Tag kann man wählen. |
+| E4 | **Wegpunkte nach Schwierigkeit.** Heute zeigt der Absturzplanet auf keiner Stufe Marker. | Leicht und Normal: Marker mit Entfernung wie im Prolog. Schwer: nur der Zieltext oben und das Questlog, keine Marker. |
+| E5 | **Old Iron mit Fässern:** liegen die Fässer fest in der Kammer, oder tragen Ike und Bob sie heran? | Beides in Stufen: Zwei Fässer stehen an festen Stellen, auf die man ihn mit seinem Ansturm locken kann. Weitere bringen Ike und Bob auf Befehl aus einem Nebenraum. Seine Panzerung hält Bolter fast ganz ab. |
+| E6 | **Die Sicherung im Prolog: umbauen oder streichen?** („da war ja nichts dabei dann“) | Umbauen: Die Sicherung ist sichtbar (eigenes Mesh, leuchtet), der Weg zu ihr führt an der Runde des Threshers vorbei, und mit ihr in der Hand ist L-7 langsamer und lauter. Sonst streichen. |
+
+## Die Liste
+
+Jeder Punkt hat eine Nummer, damit man ihn im Commit nennen kann: **P** Prolog, **A1** Akt 1, **A2** Akt 2,
+**G** alles, was überall gilt. Die Spalte „Paket“ verweist auf den Plan unten.
+
+### Prolog („Fehler“, auf dem Mutterschiff)
+
+| # | Punkt | Stelle im Code (Startpunkt) | Maßnahme | Paket |
+|---|---|---|---|---|
+| P-01 | Die beiden Grunts in den Klammern hängen zu tief. Sie sollen wirklich in der Klammer hängen und bei der Befreiung herunterfallen. | Abschnitt 1, `sim/Machines.Sim/Story/Prologue.cs`, Klammern in `game/scripts/Game.Story*.cs` und im Deck (`tools/deck/`) | Höher hängen, Füße frei. Beim Hack fallen sie mit kurzem Sturz und Aufsetzen (Staub, Klang). | 2.1 |
+| P-02 | Am ersten Ausgang hängt ein Bildschirm in der Luft. Er gehört an die Wand. | Requisiten des Startraums (Deck-Generator `tools/deck/`, Darstellung in `game/scripts/DeckView*.cs`) | An die Wand setzen, mit Halterung. | 2.1 |
+| P-03 | Das rote Warnlicht hängt ebenfalls etwas in der Luft. | wie P-02 | An Wand oder Decke setzen. | 2.1 |
+| P-04 | Es fehlt ein Hinweis auf die Taste, mit der man das Licht ausmacht. | `sim/Machines.Sim/Story/StoryLampCommand.cs`, HUD `game/scripts/Game.StoryHud.cs` | Einmal „[Taste] Scheinwerfer aus“ zeigen, wenn der Thresher zum ersten Mal zu hören ist, bis man es einmal getan hat (wie der Sprint-Hinweis). | 1.2 |
+| P-05 | In der ersten Nische fehlen Kisten zum Verstecken. Jetzt streift der Blick des Threshers über einen, und man wird trotzdem nicht gesehen (Licht aus, still): Das wirkt wie ein Fehler, nicht wie Verstecken. | Sichtregeln `StorySight.cs`, `StoryStealth.cs`, `StoryDirector.Stealth.cs`; Nischen im Deck | Kisten in die Nische stellen, hinter denen man wirklich verdeckt ist. Die Regel „still und dunkel = 10 m“ beibehalten, aber Deckung soll sichtbar der Grund sein, warum er einen nicht sieht. | 2.2 |
+| P-06 | Das Licht des Threshers geht manchmal durch Wände. | Scheinwerfer des Threshers in `game/scripts/Game.StoryEyes.cs` / `Game.StoryStealth.cs` | Schatten des Spotlights prüfen (Shadow an, Bias, Reichweite). Wo Wände keine Schatten werfen, das Licht an der Sichtlinie der Sim kappen, die schon an Wänden endet. | 0.4 |
+| P-07 | Die Sicherung sieht man nicht. Man nimmt sie „komplett random an irgendeiner Kiste“. | `sim/Machines.Sim/Story/Prologue.Section2Fuse.cs` (`FuseAt = "146,114"`, `FuseSlotAt = "207,117"`, `FuseSeconds`) | Mesh für die Sicherung und für den leeren Steckplatz (verbrannte alte Sicherung daneben), Hervorhebung beim Hinsehen. Siehe G-02 und E6. | 2.3 |
+| P-08 | Der Botengang für die Sicherung ist langweilig: hin, holen, zurück, einsetzen, „da war ja nichts dabei“. | wie P-07 | Nach E6 umbauen oder streichen. | 2.3 |
+| P-09 | In einem großen Raum (Wartungsdeck) sind die Meshes mit Rohren und Handrad stark gestreckt. | Ventile der Ablenkung (Abschnitt 2), Platzierung im Deck-Generator `tools/deck/` und in `game/scripts/DeckView*.cs` | Nur gleichmäßig skalieren. Wo ein langes Stück gebraucht wird, das Rohr aus mehreren Stücken setzen statt eines zu strecken. | 2.1 |
+| P-10 | Auf dem Wartungsdeck hat der Thresher den Spieler gesehen. Der ging zur Seite, machte das Licht aus und stellte sich hinter einen der gestreckten Rohrblöcke. Danach kam der Thresher nicht mehr an ihn heran, „hampelte rum“, blieb dort hängen und folgte auch nicht zum Hauptrechner. | Jagd und Wege des Threshers: `StoryDirector.Stealth.cs`, `StoryStealth.cs`, `tests/Machines.Tests/Story/PrologueThresherTests.cs` | Wer nah entdeckt wird, soll verfolgt und zerstört werden: Der Thresher läuft zur letzten bekannten Stelle, um Hindernisse herum, und sucht dort. Es darf keine Stelle geben, an der er feststeckt. Dann muss man beim Öffnen des Tors wirklich unentdeckt bleiben. Test: entdeckt werden und hinter jede Deckung des Decks laufen. | 0.4 |
+| P-11 | Als der nächste Grunt hereinkam, ging die Tür zu. Das ergibt Sinn, aber wer zu spät ist, soll noch durchkommen, denn die Grunts brauchen manchmal ewig. | Tür H, `Prologue.Section2Fuse.cs` (Tür H an der Wachstelle), `StoryDirector.Gates.cs` | Die Tür schließt erst, wenn alle drei durch sind oder nach einer Frist, in der die KI-Grunts gezielt aufschließen. | 2.5 |
+| P-12 | Nach dem Hack des Rechnerkerns kommen im nächsten Raum zwei Plattformen zum Halten. Was macht man da? Stellt sich ein Grunt darauf und hält? „Komplett komisch und überhaupt nicht immersiv.“ Man hackt dann und es geht direkt weiter. | Abschnitt 4/5 (`Prologue.cs`, `StoryDirector.Gates.cs`), Halteflächen der Grunts | Ersetzen durch etwas, das man versteht: Die Grunts halten ein Gitter oder Schott sichtbar mit dem Körper auf (wie in STORY.md „Gitter zuhalten“ beschrieben), mit Animation und Zeile, während L-7 hackt. Ohne erkennbaren Zweck streichen. | 2.4 |
+| P-13 | In der Waffenkammer sind die Gegner zu dumm zum Treffen, sobald etwas Schrott vor ihnen liegt. | `StoryDirector.Armoury.cs`, `Prologue.Section6.cs`, Sichtlinie der Schützen | Gegner, deren Schusslinie blockiert ist, gehen auf eine freie Position, statt stehen zu bleiben. Schrott, der niedriger als die Waffe ist, blockiert nicht. | 2.6 |
+| P-14 | Der Bosskampf ist zu eintönig. Man soll ihm mit Waffen wenig Schaden machen und ihn zu Explosivfässern locken müssen, oder Ike und Bob tragen Fässer zu ihm. | Old Iron, `StoryHeavy.cs`, `StoryDirector.Armoury.cs` | Siehe E5. Neu: Explosivfass (Requisit, das hochgeht und Schaden im Umkreis macht) und der Befehl „Fass tragen“ für die Grunts. | 2.7 |
+| P-15 | Bei der Flucht kann man sich nicht durch die Kisten schießen. | Abschnitt 7, `Prologue.Section7.cs`, `game/scripts/Game.StoryEscape.cs` | Die Kisten im Weg sind zerschießbar, oder es liegen Sprengkisten dort bzw. man holt eine aus dem Gang. | 2.8 |
+| P-16 | Bei den Kisten muss man genau auf eine Stelle zielen, erst dann erscheint das Fadenkreuz-Ziel, und selbst dann trifft man schlecht. | Zielerfassung `game/scripts/Game.Aim.cs`, Trefferform der Kisten | Die ganze Kiste ist Ziel (Trefferform = sichtbare Form), und Treffer auf ihr zählen. | 2.8 |
+
+### Akt 1 („Gestrandet“, Wracköde)
+
+**Orientierung und Anzeige**
+
+| # | Punkt | Stelle im Code (Startpunkt) | Maßnahme | Paket |
+|---|---|---|---|---|
+| A1-01 | Die Scannerkarte unten rechts soll die Umgebung zeigen, mit Fog of War, den man nach und nach aufdeckt. Der Locator deckt die Karte auf. | Bewegungsmelder in `game/scripts/Game.StoryHud.cs`; Draufsicht-Renderer `game/scripts/MiniMaps.cs` (nimmt jede Karte einmal senkrecht von oben auf, gespeichert unter `classic/minimaps/…`) | Das Bild von `akt1.scn` aus `MiniMaps` als Untergrund des Melders, darüber eine Maske, die sich um L-7 (und beim Scannerpuls weiter) aufdeckt. Die Maske gehört zum Spielstand. | 1.5 |
+| A1-02 | Auf Tab eine große Karte: dieselbe Draufsicht in groß. | wie A1-01 | Vollbildkarte mit Fog of War, Zielen, Pod und Questlog daneben. | 1.5 |
+| A1-03 | Auf Schwer im Story-Modus keine Wegpunkte, nur die Ziele oben, „dann ist es nicht so stumpf, so ein Punkteabgeklapper“. | `StoryDifficulty` in `sim/Machines.Sim/Story/StoryOptions.cs`; Marker in `StoryMarks.cs` / `Game.StoryHud.cs` | Siehe E4. | 1.6 |
+| A1-04 | Nach dem Öffnen des Hangars steht kein Ziel mehr da, man ist „ein bisschen lost“. | `sim/Machines.Sim/Story/Act1.cs:493` setzt „Fit out Bob and Ike“, `Act1.cs:501` (`fitted`) setzt `new Objective(null)`: Von da bis zum Morgen (gut zwei Minuten) gibt es kein Ziel. | Auch in der Dämmerung ein Ziel zeigen („Bis zum Morgen am Pod bleiben“ oder schon „Die Gegend erkunden“). | 1.4 |
+| A1-05 | Es ist unklar, wo man die „Wrackteile“ findet. Vermutlich lassen Gegner sie fallen, aber das versteht man als Spieler nicht. | BMU aus Wracks, `sim/Machines.Sim/Story/StoryScrap.cs` | Beim ersten zerstörten Gegner einmal sagen, dass seine Teile BMU sind und wozu sie dienen (Flicken, alte Grunts). Im Questlog erklären. | 1.4 |
+| A1-06 | Ein Questlog, in dem man genau sieht, was geschafft ist. „Ich bin nicht sicher, ob ich alle Teile auf dem Friedhof gefunden habe. Oben steht 1 von 3, das ist nicht transparent genug.“ | Zieltext in `Act1.cs` (`GoalsObjective`, `CellsObjective`), Funde in `saves/story.json` | Questlog (eigene Taste und auf der Tab-Karte): je Ziel die Teilschritte mit Haken, z. B. Friedhof: Kerne 2/4, alter Rechner ✓, alter Locator ✓, Kapsel ?. | 1.3 |
+| A1-07 | Interessante Ziele sieht man auf der Minimap erst nach J. Es sollte darauf hingewiesen werden, dass man J drücken soll, besonders auf dieser Karte. | Scannerpuls (J), STORY.md „Vier Verbesserungen danach“ | Hinweis „[J] Scannerpuls“ am ersten Morgen und wieder, wenn man länger nichts findet. | 1.2 |
+| A1-08 | Die Marker der interessanten Punkte haben fast die Farbe des Sands und sind schlecht zu sehen. | goldene Rauten in `Game.StoryHud.cs` | Schwarzer Rand um Rauten und Punkte. | 1.5 |
+| A1-09 | Der Scanner könnte als Waffe oben links stehen, damit man sieht, wann er wieder bereit ist. | Waffenliste im HUD oben links (`game/scripts/Game.StoryHud.cs` / Wired-HUD) | Den Scanner als Werkzeug in die Leiste, mit Abklingzeit. | 4.6 |
+| A1-10 | Die Symbole von Ike und Bob unten links sollen die des eigentlichen Spiels sein: das grüne Einheitensymbol, das man in der Ego-Sicht rechts sieht. Also die Grunt-Symbole. | Karten der Grunts in `Game.StoryHud.cs` | Die Einheitensymbole des Spiels (Grunt) verwenden. | 4.6 |
+| A1-11 | Beim Download am Heckfeld ist unklar, was zu tun ist. Der Tester lief weg, kam zurück, dachte, er müsse Wrackteile sammeln. Man muss am PC stehen bleiben. | `sim/Machines.Sim/Story/Act1.Wreck.cs:76` (`DownloadReach = 25`), `:200` | Ein Ring auf dem Boden zeigt den Bereich, der Zieltext sagt „In der Nähe der Konsole bleiben“, und der Balken hält sichtbar an, wenn man zu weit weg ist („Download unterbrochen: zu weit weg“). | 1.7 |
+| A1-12 | „Zum Kraterrand“: Wo ist der? Kein Hinweis, wohin, und der Rand ist breit. | `Act1.RimView`, `Act1.Finale.cs` | Ziel als Ort auf der Karte, auf Leicht/Normal mit Marker. Nach E2 liegt der Aussichtspunkt sowieso anders. | 1.7 |
+| A1-13 | „Ich will das Lager sehen, vom Kraterrand aus“ ist dumm, wenn man direkt davor steht. | Zeile in `Act1.Finale.cs` | Erledigt sich mit E2 (Heckfeld außerhalb des Kraters). Sonst die Zeile ändern. | 3.1 |
+
+**Welt und Optik**
+
+| # | Punkt | Stelle im Code (Startpunkt) | Maßnahme | Paket |
+|---|---|---|---|---|
+| A1-14 | Die Konsole im Pod soll erst ein Bild zeigen, wenn der Pod wieder Strom hat. | Innenraum des Pods in `game/scripts/Game.StoryAct1.cs` | Bildschirme schwarz bis zum Strom, dann mit Flackern an. | 3.7 |
+| A1-15 | Die alten Pods auf dem Friedhof blasser zu machen ist eine gute Idee, sieht aber nach Plastik aus. Es braucht eine Sandtextur darüber, an manchen Stellen. | Requisiten aus `tools/planet-maker/wrackoede.py`, Material in `game/scripts/Game.StoryAct1*.cs` | Statt nur zu entsättigen: eine Sand- und Staubschicht nach oben gerichteten Flächen und nach Höhe über dem Boden (Shader), plus Sandverwehungen am Fuß. | 3.2 |
+| A1-16 | **Trümmerteile überarbeiten** („Nicht vergessen, schreib das auf die Liste“): verkohlte Metallteile, schwarz und glühend. | `sim/Machines.Sim/Story/StorySkyfall.cs`, `game/scripts/Game.StorySkyfall.cs` | Neue Modelle: verbogene, verkohlte Rumpfstücke mit glühenden Kanten, die nach dem Einschlag langsam abkühlen. | 3.4 |
+| A1-17 | Die Anzeige für herabstürzende Teile soll nur ein Schatten sein, kein künstlicher Rahmen. | wie A1-16 | Schatten am Boden, der wächst und dunkler wird, statt Rahmen/Ring. | 3.4 |
+| A1-18 | Die schwarzen Streifen beim Einschlag eines Meteors oder Wrackteils und der Rauch/Staub nach oben sehen komisch aus. Vielleicht Rauschen über den Rauch legen. | Einschlag in `game/scripts/Game.StorySkyfall.cs` | Streifen kürzer und unregelmäßig, Rauch mit Rauschtextur (Flipbook wie beim Wrackrauch in `Effects.Wreck.cs`). | 3.4 |
+| A1-19 | Die alten Grunts, die im Sand stecken, brauchen Waffen, sonst sind sie an einer Stelle offen. Das Modell wirkt außerdem am Kopf und an der rechten Seite (in Blickrichtung) kaputt. | Requisiten in `tools/planet-maker/wrackoede.py`, Modelle aus `tools/blender/recipes` (laut STORY.md Platzhalter) | Waffe an die Requisiten, Modell reparieren (oder die Neubauten der Prototypen vorziehen). | 3.3 |
+| A1-20 | Der alte Rechner soll in einem versunkenen Pod stecken, in den man gerade noch hineinkriechen kann. | Friedhof in `Act1.cs`, `wrackoede.py` | Den Rechner in eine der alten Kapseln setzen, Eingang klein, drinnen dunkel. | 3.3 |
+| A1-21 | Man kommt zu nah an das abgestürzte Raumschiff heran und sieht, wie schlecht die Texturen aus der Nähe sind. | Wrack im Krater, `Game.StoryAct1.Wreck.cs` | Mit E2 sieht man es nur noch aus der Ferne. | 3.1 |
+| A1-22 | Steile Wände: Das Spiel soll großzügiger sein. Eine Stelle mit normaler Sandtextur nahe dem Schiff konnte man nicht hinunterfahren. | Höchste befahrbare Steigung der Bewegung (Stelle noch suchen, Fahrphysik in `sim/`) | Grenze anheben, beim Hinunterfahren großzügiger als beim Hinauffahren. Nur echte Felswände sperren. | 3.5 |
+| A1-23 | Die Fackeln unten im Lager sollen weg: Maschinen brauchen keine Fackeln. Außerdem ist es dort gar nicht mehr dunkel. | `game/scripts/Game.StoryAct1.Camp.cs` | Fackeln entfernen, Arbeitsscheinwerfer reichen. | 3.1 |
+| A1-24 | Die Spuren, die beim Wrack nach unten zum Trümmerfeld führen, sehen schlecht aus. Weg damit. | Schleifspuren des Schleppers (`Game.StoryAct1.Wreck.cs` oder Kraterdeko) | Entfernen. Für Akt 2 später neu lösen. | 3.1 |
+| A1-25 | Über den meisten Teilen liegt ein seltsamer Effekt: Das Raumschiff glänzt viel zu sehr, plastisch, und alle Kisten sehen komisch aus. | Materialien von Wrack und Kisten, Umgebung/Nachbearbeitung der Story-Welt | Rauheit hoch, Metallic runter, Reflexionen (SSR/Umgebung) prüfen, ebenso Schärfefilter oder Ähnliches, das über alles läuft. Vorher und nachher als Bildpaar. | 3.2 |
+| A1-26 | Die Barriere stört: der Kreis, in dem man sich nur bewegen kann. | Sperre des übrigen Kraters (STORY.md: „der Rest des Kraters, Bug und Rumpfmitte, bleibt gesperrt“), `Act1.Wreck.cs` | Mit E2 entfällt sie: Felswände und Kraterrand begrenzen, keine sichtbare Wand. | 3.1 |
+| A1-27 | Der Krater soll etwas größer sein, das Schiff nur von weiter weg zu sehen. | `tools/planet-maker/wrackoede.py` | Krater vergrößern, Rand als Aussichtspunkte. | 3.1 |
+| A1-28 | Die Wände zum Krater sind treppig abgehackt. Es soll wie ein richtiger Krater aussehen. | Höhen des Kraters in `wrackoede.py`, Gelände-Netz | Glatte, gerundete Hänge mit Wall, Geröll statt Stufen. | 3.1 |
+| A1-29 | Der Effekt beim Aufsammeln sieht komisch aus. Den braucht es nicht, oder anders. | Aufnahme von Funden (`StoryField`), Effekt im Spiel | Entfernen oder durch ein kurzes, schlichtes Aufblitzen am Fund ersetzen. | 3.6 |
+| A1-30 | Feuer in der Ferne: Um die Feuertextur schimmert das Rechteck der eigentlichen Textur. Vielleicht eingefärbt? | `game/scripts/Effects.Wreck.cs:170` (`WreckFire`, Flammen über `DamageFire`) | Ränder des Flipbooks prüfen (Alpha nicht null, Einfärbung, Mipmaps, Blendmodus). | 3.1 |
+| A1-31 | Türme stehen auf Türmen. | `game/scripts/Game.StoryAct1.Camp.cs:161` (`Tower`): Gerüst mit dem Raketenturm des Originals (Missile Emplacement 2) obendrauf | Entweder nur das Gerüst mit Scheinwerfer oder nur ein Turm, nicht beides. | 3.1 |
+| A1-32 | Der Löscher sieht noch „komplett Käse“ aus. | Kraterrand-Film `data/planets/wrackoede/kraterrand.cut`, `game/scripts/Game.StoryEraser.cs` | Eigenes Modell oder die schwarz-rote Lackierung der Widow (in STORY.md schon offen). | 4.8 |
+
+**Kampf, Klang und Spielgefühl**
+
+| # | Punkt | Stelle im Code (Startpunkt) | Maßnahme | Paket |
+|---|---|---|---|---|
+| A1-33 | In Akt 1 sind alle Geräusche nicht zu hören, auch die eigenen Schüsse. Die Musik ist sehr laut, Stimmen hört man. Nachdem man in den Einstellungen die Geräusche leiser und wieder lauter gestellt hatte, ging es. | Lautstärken der Busse beim Übergang Film → Spiel: `game/scripts/Game.StoryFilm.cs`, `Game.StoryAudio.cs` | Vermutlich bleibt der SFX-Bus nach dem Landungsfilm leise oder stumm, und erst das Setzen in den Einstellungen stellt ihn wieder her. Reproduzieren (Akt 1 von vorn), beheben und mit einem Test sichern. | 0.2 |
+| A1-34 | Einschläge von Meteoren und Teilen müssen viel lauter sein und aus größerer Entfernung gut zu hören. | `game/scripts/Game.StorySkyfall.cs` (Lautstärke, Reichweite) | Lauter, größere Reichweite, ein tiefes Grollen für die Ferne. | 3.4 |
+| A1-35 | Warnrufe der Grunts, wenn ein Meteor oder Trümmerteil kommt. | Zeilen `tools/voice/lines.json`, Auslöser in `StorySkyfall.cs` | Ike oder Bob rufen (z. B. „Von oben!“, „Weg da!“), mit Abklingzeit. | 4.7 |
+| A1-36 | Neue Sprüche für Ike oder Bob: „Die Teile können wir gut gebrauchen.“ Beim Zerstören: „Das war’s mit dir.“, „Die Waffen nehme ich.“, „Die Waffe krieg ich.“ Oder einer beschwert sich, dass man ihn jetzt, wo man wieder BMU hat, auch reparieren könnte. | `tools/voice/lines.json`, Auslöser in den Story-Beats | Neue Zeilen mit Auslösern: BMU aufgesammelt, Gegner zerstört, Grunt verletzt und BMU vorhanden. | 4.7 |
+| A1-37 | Waffe und Beine in der Ego-Sicht zittern beim Bewegen sehr stark. | Kamera und sichtbares eigenes Modell (Ego-Sicht, `game/scripts/`) | Sichtbares Modell und Kamera im selben Takt interpolieren (Physik-Takt gegen Bildtakt). | 4.4 |
+| A1-38 | Third Person soll möglich sein, sobald man auf dem Planeten gestrandet ist. Man findet eine kleine Flugdrohne, und die ist die Third-Person-Kamera. So ist es auch erklärt. | Kamera der Story, Ego-Sicht | Siehe E3. Die Drohne ist ein Fund, danach schaltet eine Taste zwischen Ego und Drohne um. Die Drohne folgt hinter L-7. | 4.5 |
+| A1-39 | Es könnten mehr Grunts über den Friedhof fahren. | `sim/Machines.Sim/Story/Act1.Roamers.cs` (heute zwei Grunt 1 über den Ostteil) | Ein weiteres Paar oder eine längere Runde über den Friedhof. | 4.3 |
+| A1-40 | Ike und Bob sind zu stark: Ike hat den Grunt 3 fast allein besiegt. | Werte der Begleiter (`Companions.cs`, Ausrüstung aus dem Pod-Bestand) | Schaden oder Treffsicherheit der KI-Grunts senken. Der Grunt 3 ist ein Brocken, den man gemeinsam knackt. | 4.1 |
+| A1-41 | Als L-7 bekommt man manchmal gar keinen Schaden. Beim Lager unten hat die Truppe alle verprügelt und kaum Schaden genommen. | `StoryHarm.cs` (halbe Wucht der Jäger im Dunkeln, volle bei Tag laut STORY.md) | Prüfen, ob die Treffer auf L-7 bei Tag wirklich voll zählen. Das Heckfeld härter machen. | 4.1 |
+| A1-42 | Wenn man den Grunt 3 unten ausschlachtet, soll er verschwinden. | `sim/Machines.Sim/Story/StoryScrap.cs` | Ausgeschlachtete Wracks verschwinden (einsinken, zerfallen). | 4.2 |
+
+### Akt 2 („Das Wrack“)
+
+| # | Punkt | Stelle im Code (Startpunkt) | Maßnahme | Paket |
+|---|---|---|---|---|
+| A2-01 | Man startet wieder am Pod und muss den ganzen Weg noch einmal laufen. „Warum hat man überhaupt einen zweiten Akt daraus gemacht?“ | `sim/Machines.Sim/Story/Act2.cs` (Checkpoint 0 vor dem Pod), Hüllenstück `HULL` in `tools/planet-maker/wrackoede.py` | Siehe E1. | 5 |
+| A2-02 | Den Hangar zu öffnen ging zu Beginn von Akt 2 nicht. | Hangar in `Act2.cs` (laut STORY.md „der Hangar an der Konsole offen wie am Ende von Akt 1“) | Reproduzieren und beheben. | 0.1 |
+| A2-03 | Am abgerissenen Hüllenstück kommt man nicht weiter. | `sim/Machines.Sim/Story/Act2.Hull.cs` | Reproduzieren (Checkpoint 1), Ursache finden, beheben und mit einem Test sichern. | 0.1 |
+| A2-04 | In Akt 2 wird es unten wieder dunkel, „so komisch“. | Licht in `Act2.cs` (`Act2.Morning`), Rauch und Dunst des Kraters (`fx_gloom_*` in `Effects.Wreck.cs`) | Licht und Dunst zwischen Ende Akt 1 und Anfang Akt 2 angleichen. | 3.1 |
+
+### Alles, was überall gilt
+
+| # | Punkt | Stelle im Code (Startpunkt) | Maßnahme | Paket |
+|---|---|---|---|---|
+| G-01 | Die Namen von Ike und Bob sollen nicht anpassbar sein. | `IkeName`/`BobName` in `sim/Machines.Sim/Story/StoryOptions.cs`, `game/scripts/StoryProgress.cs:80`, `StoryProgress.Files.cs:79`, `StoryDesk.cs:174`, `Subtitles.cs:21`, Eingabe auf der Story-Seite | Eingabe entfernen, fest „Ike“ und „Bob“. Alte Spielstände laden weiter. In STORY.md die Entscheidung „Namen der Grunts“ ändern. | 0.5 |
+| G-02 | Man muss oft nur ungenau irgendwo stehen, um etwas zu benutzen oder zu hacken. | `sim/Machines.Sim/Story/StoryField.cs:18` (`Reach = 4.5f`), `:21` (`GruntReach = 9`) | Benutzen nur, wenn man hinsieht und nah genug ist: das Ziel wird hervorgehoben, und der Hinweis nennt, *was* man benutzt („Sicherung nehmen“). Reichweite kleiner, Zielen per Blickrichtung. | 1.1 |
+| G-03 | Auf Ultra ruckelt es auf einem PC stark, der das Spiel locker schaffen sollte, auf High auch. Vielleicht braucht es genauere Grafikeinstellungen. | Voreinstellungen in `game/scripts/GraphicsSettings.cs` | Erst messen: Bilder pro Sekunde in Akt 1 (Pod, Friedhof, Kraterrand) je Schalter. Dann die teuren Schalter einzeln einstellbar machen (Schatten, Gras, Wolken/Volumetrie, Rauch, Sichtweite). | 0.3 |
+| G-04 | Zurückgezogen: „Den Reparaturraum sollte man auch immer zwischen den Wellen aufrufen können, und während einer Welle sollte er einen nicht reparieren. Nee, doch nicht.“ | – | Nichts tun. | – |
+
+## Plan
+
+Jedes Paket ist ein eigener Schritt mit Probe. Pakete einer Phase sind voneinander unabhängig, sofern nicht anders
+angegeben.
+
+### Phase 0: Was blockiert oder alles verdirbt
+
+| Paket | Inhalt | Probe |
+|---|---|---|
+| 0.1 | A2-03, A2-02: Akt 2 am Hüllenstück und der Hangar beim Start von Akt 2 | Akt 2 ab Checkpoint 0: Hangar öffnet. Ab Checkpoint 1: alle vier Klammern hacken, Bauplan nehmen, Ziel „Mit dem Trupp zurück zum Pod“ erscheint. |
+| 0.2 | A1-33: Geräusche in Akt 1 stumm | Akt 1 von vorn (mit Landungsfilm): Schüsse, Schritte, Zellen sind sofort hörbar, ohne die Einstellungen anzufassen. |
+| 0.3 | G-03: Leistung messen, dann feinere Grafikeinstellungen | Messwerte je Schalter stehen in diesem Dokument. Auf High läuft Akt 1 auf dem PC des Testers flüssig. |
+| 0.4 | P-06, P-10: Thresher-Licht durch Wände und Verfolgung | Prolog Abschnitt 2: Das Licht endet an jeder Wand. Entdeckt werden, sich hinter jede Deckung des Wartungsdecks stellen: Er kommt heran und erwischt einen. |
+| 0.5 | G-01: Namen fest | Story-Seite hat kein Namensfeld mehr, ein alter Spielstand mit anderem Namen zeigt „Ike“ und „Bob“. |
+
+### Phase 1: Interaktion und Orientierung (für alle Akte)
+
+| Paket | Inhalt | Probe |
+|---|---|---|
+| 1.1 | G-02: präzises Benutzen und Hacken mit Hervorhebung | Prolog Klammer, Terminals, Sicherung; Akt 1 Zellen, Kerne: nur beim Hinsehen aus der Nähe, mit Namen des Ziels. |
+| 1.2 | P-04, A1-07: Tastenhinweise (Licht, J, Tab, Questlog) | Jeder Hinweis erscheint einmal im richtigen Moment und verschwindet, sobald man die Taste benutzt hat. |
+| 1.3 | A1-06: Questlog | Akt 1 nach dem Friedhof: Das Log zeigt jeden Teilschritt mit Haken, auch nach dem Neuladen. |
+| 1.4 | A1-04, A1-05: Lücken im Zieltext, BMU erklären | Akt 1 von Checkpoint 2 bis zum Morgen: Es steht immer ein Ziel da. Beim ersten Wrack sagt jemand, was BMU sind. |
+| 1.5 | A1-01, A1-02, A1-08: Karte mit Fog of War auf dem Melder und auf Tab, Marker mit schwarzem Rand | Akt 1: Der Melder zeigt das Gelände, aufgedeckt nur, wo man war. Tab zeigt die große Karte. Rauten sind auf Sand gut zu sehen. |
+| 1.6 | A1-03: Wegpunkte nach Schwierigkeit (nach E4) | Normal: Marker zu jedem offenen Ziel. Schwer: keine Marker, nur Text und Log. |
+| 1.7 | A1-11, A1-12: Bodenring beim Download, Kraterrand als Ort | Heckfeld: Ring sichtbar, Weggehen hält den Balken mit Meldung an. Ziel „Kraterrand“ steht auf der Karte. |
+
+### Phase 2: Prolog
+
+| Paket | Inhalt | Probe |
+|---|---|---|
+| 2.1 | P-01, P-02, P-03, P-09: Requisiten (Grunts in den Klammern, Bildschirm, Warnlicht, gestreckte Rohre) | Rundgang durch Abschnitt 1 und 2: nichts schwebt, nichts ist gestreckt, die Grunts fallen aus der Klammer. |
+| 2.2 | P-05: Kisten in der ersten Nische | Licht aus, still hinter den Kisten: Er schaut hin und sieht einen nicht, und man versteht, warum. |
+| 2.3 | P-07, P-08: Sicherung (nach E6) | Die Sicherung ist sichtbar, der Weg dorthin kreuzt den Thresher. |
+| 2.4 | P-12: die zwei Halteplattformen ersetzen | Man versteht ohne Erklärung, was die Grunts tun und warum. |
+| 2.5 | P-11: Tür H lässt späte Grunts durch | KI-Grunts trödeln: Die Tür wartet auf sie oder sie schließen auf. |
+| 2.6 | P-13: Schützen in der Waffenkammer finden eine Schusslinie | Hinter Schrott stehen: Die Gegner gehen um ihn herum und treffen. |
+| 2.7 | P-14: Old Iron mit Explosivfässern (nach E5) | Bolter allein machen kaum Schaden, Fässer entscheiden den Kampf. |
+| 2.8 | P-15, P-16: Kisten im Absturz-Lauf | Man schießt sich durch, Treffer auf die ganze Kiste zählen. |
+
+### Phase 3: Akt 1, die Welt
+
+| Paket | Inhalt | Probe |
+|---|---|---|
+| 3.1 | Krater neu (nach E2): A1-13, A1-21, A1-23, A1-24, A1-26 bis A1-28, A1-30, A1-31, A2-04. Das Heckfeld zieht an eine Rettungskapsel außerhalb. Diese Arbeit ist groß, darum in Teilschritten: (a) Krater größer und glatt, nicht betretbar, keine Barriere; (b) Heckfeld an die Rettungskapsel; (c) Lager aufräumen (Fackeln, Türme, Spuren, Feuer-Rechteck); (d) Licht von Akt 2 angleichen | Je Teilschritt ein Rundgang mit Bildern vom Rand. |
+| 3.2 | A1-15, A1-25: Materialien (Glanz von Wrack und Kisten, Sand auf alten Pods) | Bildpaar vorher/nachher an denselben Stellen. |
+| 3.3 | A1-19, A1-20: alte Grunts mit Waffen und heilem Modell, alter Rechner im versunkenen Pod | Friedhof: Requisiten sehen ganz aus, in den Pod kann man hineinkriechen. |
+| 3.4 | A1-16 bis A1-18, A1-34: Trümmer und Meteore (Modelle, Schatten statt Rahmen, Einschlag, Klang) | Ein Einschlag in 300 m ist deutlich zu hören, der Schatten warnt, das Teil glüht nach. |
+| 3.5 | A1-22: steile Hänge großzügiger | Die Stelle beim Schiff (bzw. nach 3.1 ähnliche Sandhänge) lässt sich hinunterfahren. |
+| 3.6 | A1-29: Aufsammel-Effekt | Aufnehmen sieht unauffällig aus. |
+| 3.7 | A1-14: Pod-Konsole erst mit Strom | Nacht: Bildschirme schwarz, mit dem Strom gehen sie an. |
+
+### Phase 4: Akt 1, Kampf und Spielgefühl
+
+| Paket | Inhalt | Probe |
+|---|---|---|
+| 4.1 | A1-40, A1-41: Balance (Ike und Bob schwächer, Schaden auf L-7, Heckfeld härter) | Heckfeld ohne alte Grunts ist knapp, Ike allein schafft den Grunt 3 nicht. |
+| 4.2 | A1-42: ausgeschlachtete Wracks verschwinden | Grunt 3 ausschlachten: Das Wrack ist danach weg. |
+| 4.3 | A1-39: mehr Plünderer auf dem Friedhof | Auf dem Friedhof begegnet man ihnen öfter. |
+| 4.4 | A1-37: Ego-Sicht ohne Zittern | Fahren und Drehen: Waffe und Beine laufen ruhig mit. |
+| 4.5 | A1-38: Drohne und Third-Person-Sicht (nach E3) | Drohne finden, umschalten, in beiden Sichten spielen. |
+| 4.6 | A1-09, A1-10: HUD (Scanner in der Waffenleiste, Grunt-Symbole für Ike und Bob) | HUD zeigt die Symbole des Spiels und die Bereitschaft des Scanners. |
+| 4.7 | A1-35, A1-36: neue Sprüche und Warnrufe | Jede neue Zeile fällt im richtigen Moment, nicht zu oft. |
+| 4.8 | A1-32: Löscher-Modell | Kraterrand-Film mit dem neuen Löscher. |
+
+### Phase 5: Akt 2 neu schneiden
+
+Erst nach E1. Mit der Empfehlung heißt das: (a) das Hüllenstück als vierte Vorbereitung in die offene Mitte von Akt 1
+einhängen (Ziel, Questlog, Funde bleiben gleich); (b) den Brückenkopf mit dem Überfall als Finale von Akt 1 nach dem
+Kraterrand; (c) Akt 2 beginnt an einem Einstieg ins Wrack, nicht am Pod, und der Rückweg zum Pod (B) gilt dort auch;
+(d) STORY.md, Abschnitte „Akt 1 im Detail“ und „Akt 2 im Detail“, nachziehen. Jeder Schritt mit eigener Probe, die Tests
+in `tests/Machines.Tests/Story/Act1Tests.cs`, `Act2Tests.cs` und `Act2BaseTests.cs` ziehen mit.
