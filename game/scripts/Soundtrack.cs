@@ -17,7 +17,8 @@ public enum Soundtrack
 
 /// <summary>
 /// What a remake track is meant for, as the player marks it in <c>titel.txt</c> (<see cref="TrackMoods"/>): the menus,
-/// ordinary matches, the Battle mode, or a boss fight. The original's tracks have none: they play as the original played them.
+/// ordinary matches, the Battle mode, a boss fight, or the end of a match won or lost. The original's tracks have none:
+/// they play as the original played them.
 /// </summary>
 public enum Mood
 {
@@ -25,6 +26,8 @@ public enum Mood
     Normal,
     Battle,
     Boss,
+    Victory,
+    Defeat,
 }
 
 /// <summary>A tune: one of the original's tracks by its number, or one of the remake's by its name.</summary>
@@ -42,7 +45,7 @@ public readonly record struct Tune(int Track, string? Remake)
 /// <summary>
 /// The remake's tracks and what each is meant for, read from <c>res://assets/music/remake/titel.txt</c>, a file the
 /// player edits by hand: lines of <c>name = tags</c> (the file name without .ogg; tags menu, normal, schlacht or battle,
-/// boss, comma-separated), <c>#</c> starting a comment. A track the file leaves out, or marks with nothing it knows,
+/// boss, sieg or victory, niederlage or defeat, comma-separated), <c>#</c> starting a comment. A track the file leaves out, or marks with nothing it knows,
 /// counts as normal, and each such line is told in <see cref="Warnings"/>; nothing in the file can stop the music.
 /// </summary>
 public sealed class TrackMoods
@@ -57,7 +60,14 @@ public sealed class TrackMoods
         ["schlacht"] = Mood.Battle,
         ["battle"] = Mood.Battle,
         ["boss"] = Mood.Boss,
+        ["sieg"] = Mood.Victory,
+        ["victory"] = Mood.Victory,
+        ["niederlage"] = Mood.Defeat,
+        ["defeat"] = Mood.Defeat,
     };
+
+    // Marks for what plays outside a match's shuffle: a track with only these never joins the normal tracks by default.
+    private static readonly HashSet<Mood> Outside = [Mood.Menu, Mood.Victory, Mood.Defeat];
 
     private readonly Dictionary<string, HashSet<Mood>> _moods;
 
@@ -80,22 +90,22 @@ public sealed class TrackMoods
     /// <summary>What <paramref name="track"/> is meant for (nothing for a track there is not).</summary>
     public IReadOnlySet<Mood> Of(string track) => _moods.TryGetValue(track, out var moods) ? moods : new HashSet<Mood>();
 
-    /// <summary>The menu tune: the first track marked menu, or null without one.</summary>
+    /// <summary>The first menu tune: the first track marked menu, or null without one.</summary>
     public string? Menu => Tracks.FirstOrDefault(t => _moods[t].Contains(Mood.Menu));
 
     /// <summary>
-    /// The tracks for <paramref name="mood"/> in a match, in the file's order. Without any marked so, a battle or a boss
-    /// takes the normal ones, and normal play every track but the menu's.
+    /// The tracks for <paramref name="mood"/>, in the file's order. The menus, a victory and a defeat take only those
+    /// marked so; without any marked so, a battle or a boss takes the normal ones, and normal play every track not
+    /// marked for the menus or the end alone.
     /// </summary>
     public IReadOnlyList<string> Pool(Mood mood)
     {
         var marked = Tracks.Where(t => _moods[t].Contains(mood)).ToList();
-        if (mood == Mood.Menu || marked.Count > 0)
+        if (Outside.Contains(mood) || marked.Count > 0)
             return marked;
         if (mood != Mood.Normal)
             return Pool(Mood.Normal);
-        var menu = Menu;
-        return Tracks.Where(t => t != menu).ToList();
+        return Tracks.Where(t => !_moods[t].IsSubsetOf(Outside)).ToList();
     }
 
     /// <summary>
@@ -144,7 +154,7 @@ public sealed class TrackMoods
                 if (Words.TryGetValue(word, out var mood))
                     marks.Add(mood);
                 else
-                    warnings.Add($"{where}: unknown mark \"{word}\" (menu, normal, schlacht, boss), left out");
+                    warnings.Add($"{where}: unknown mark \"{word}\" (menu, normal, schlacht, boss, sieg, niederlage), left out");
             }
             if (marks.Count == 0)
             {
@@ -190,17 +200,38 @@ public static class SoundtrackChoice
     /// <summary>
     /// Over the menus: the original's intro tune the first time (where the original plays and no intro film has played
     /// with its own sound), then the menu tune: the remake's unless only the original plays, the original's where the
-    /// remake has none; the remake alone with no menu tune marked plays its first normal track.
+    /// remake has none; the remake alone with no menu tune marked plays its first normal track. The remake's menu tunes
+    /// take turns: the first marked when the menus begin (<paramref name="after"/> null), then one at random, never the
+    /// one that just played (<paramref name="after"/>) unless it is the only one.
     /// </summary>
-    public static Tune? Menu(Soundtrack mode, bool introPlayed, IReadOnlyCollection<int> originals, TrackMoods remakes)
+    public static Tune? Menu(Soundtrack mode, bool introPlayed, IReadOnlyCollection<int> originals, TrackMoods remakes,
+        Tune? after = null, Func<int, int>? random = null)
     {
         if (!introPlayed && mode != Soundtrack.Remake && originals.Contains(Intro))
             return Tune.Original(Intro);
-        if (mode != Soundtrack.Original && remakes.Menu is { } menu)
-            return Tune.Made(menu);
+        if (mode != Soundtrack.Original && remakes.Pool(Mood.Menu) is [var first, ..] menus)
+        {
+            var choices = menus.Where(t => Tune.Made(t) != after).ToList();
+            if (after is null || choices.Count == 0)
+                return Tune.Made(first);
+            return Tune.Made(choices[Math.Clamp(random?.Invoke(choices.Count) ?? 0, 0, choices.Count - 1)]);
+        }
         if (mode != Soundtrack.Remake)
             return originals.Contains(MenuTune) ? Tune.Original(MenuTune) : null;
-        return remakes.Pool(Mood.Normal) is [var first, ..] ? Tune.Made(first) : null;
+        return remakes.Pool(Mood.Normal) is [var normal, ..] ? Tune.Made(normal) : null;
+    }
+
+    /// <summary>
+    /// The tunes the menus take turns with under <paramref name="mode"/>: the remake's marked menu, else the original's
+    /// menu tune where the original plays, else (the remake alone) its first normal track; empty without any.
+    /// </summary>
+    public static List<Tune> MenuTunes(Soundtrack mode, IReadOnlyCollection<int> originals, TrackMoods remakes)
+    {
+        if (mode != Soundtrack.Original && remakes.Pool(Mood.Menu) is [_, ..] menus)
+            return menus.Select(Tune.Made).ToList();
+        if (mode != Soundtrack.Remake)
+            return originals.Contains(MenuTune) ? [Tune.Original(MenuTune)] : [];
+        return remakes.Pool(Mood.Normal) is [var first, ..] ? [Tune.Made(first)] : [];
     }
 
     /// <summary>
@@ -249,11 +280,14 @@ public static class SoundtrackChoice
     }
 
     /// <summary>
-    /// The match is over: the original's victory or defeat tune, where the original plays and the player has it; the
-    /// remake has none of its own, so with its music alone the match's track fades out (null).
+    /// The match is over: the remake's victory or defeat tune (the first marked sieg or niederlage) unless only the
+    /// original plays, else the original's where the original plays and the player has it; with neither, the match's
+    /// track fades out (null).
     /// </summary>
-    public static Tune? End(Soundtrack mode, bool won, IReadOnlyCollection<int> originals)
+    public static Tune? End(Soundtrack mode, bool won, IReadOnlyCollection<int> originals, TrackMoods remakes)
     {
+        if (mode != Soundtrack.Original && remakes.Pool(won ? Mood.Victory : Mood.Defeat) is [var made, ..])
+            return Tune.Made(made);
         var tune = won ? VictoryTune : DefeatTune;
         return mode != Soundtrack.Remake && originals.Contains(tune) ? Tune.Original(tune) : null;
     }

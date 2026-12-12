@@ -228,21 +228,71 @@ public class SoundtrackTests
     }
 
     [Fact]
-    public void The_end_plays_the_original_tunes_unless_the_remake_alone_plays()
+    public void Without_remake_end_tunes_the_end_plays_the_original_tunes_unless_the_remake_alone_plays()
     {
-        Assert.Equal(Tune.Original(2), SoundtrackChoice.End(Soundtrack.Original, true, AllOriginals));
-        Assert.Equal(Tune.Original(3), SoundtrackChoice.End(Soundtrack.Original, false, AllOriginals));
-        Assert.Equal(Tune.Original(2), SoundtrackChoice.End(Soundtrack.Both, true, AllOriginals));
-        Assert.Null(SoundtrackChoice.End(Soundtrack.Both, true, NoOriginals));
-        Assert.Null(SoundtrackChoice.End(Soundtrack.Remake, true, AllOriginals));
-        Assert.Null(SoundtrackChoice.End(Soundtrack.Remake, false, AllOriginals));
+        Assert.Equal(Tune.Original(2), SoundtrackChoice.End(Soundtrack.Original, true, AllOriginals, AllRemakes));
+        Assert.Equal(Tune.Original(3), SoundtrackChoice.End(Soundtrack.Original, false, AllOriginals, AllRemakes));
+        Assert.Equal(Tune.Original(2), SoundtrackChoice.End(Soundtrack.Both, true, AllOriginals, AllRemakes));
+        Assert.Null(SoundtrackChoice.End(Soundtrack.Both, true, NoOriginals, AllRemakes));
+        Assert.Null(SoundtrackChoice.End(Soundtrack.Remake, true, AllOriginals, AllRemakes));
+        Assert.Null(SoundtrackChoice.End(Soundtrack.Remake, false, AllOriginals, AllRemakes));
+    }
+
+    [Fact]
+    public void The_remake_ends_a_match_with_its_victory_or_defeat_tune()
+    {
+        var moods = TrackMoods.Read("deep_drift_v1 = menu\nwarm_ticks = normal\ncircuitry_v1 = sieg\ncircuitry_v2 = victory\niron_gears_v1 = niederlage",
+            ["deep_drift_v1", "warm_ticks", "circuitry_v1", "circuitry_v2", "iron_gears_v1"]);
+        Assert.Equal(Tune.Made("circuitry_v1"), SoundtrackChoice.End(Soundtrack.Remake, true, AllOriginals, moods));
+        Assert.Equal(Tune.Made("iron_gears_v1"), SoundtrackChoice.End(Soundtrack.Remake, false, NoOriginals, moods));
+        // Both take the remake's as they take its menu tune; the original keeps its own.
+        Assert.Equal(Tune.Made("circuitry_v1"), SoundtrackChoice.End(Soundtrack.Both, true, AllOriginals, moods));
+        Assert.Equal(Tune.Original(2), SoundtrackChoice.End(Soundtrack.Original, true, AllOriginals, moods));
+        // A defeat tune missing: Both fall back on the original's, the remake alone fades out.
+        var won = TrackMoods.Read("warm_ticks = normal\ncircuitry_v1 = sieg", ["warm_ticks", "circuitry_v1"]);
+        Assert.Equal(Tune.Original(3), SoundtrackChoice.End(Soundtrack.Both, false, AllOriginals, won));
+        Assert.Null(SoundtrackChoice.End(Soundtrack.Remake, false, AllOriginals, won));
+        // The end tunes never join a match's shuffle, not even where nothing is marked normal.
+        Assert.Equal(new[] { "warm_ticks" }, moods.Pool(Mood.Normal));
+        var unmarked = TrackMoods.Read("circuitry_v1 = sieg\niron_gears_v1 = defeat\nwarm_ticks = boss", ["warm_ticks", "circuitry_v1", "iron_gears_v1"]);
+        Assert.Equal(new[] { "warm_ticks" }, unmarked.Pool(Mood.Normal));
+    }
+
+    [Fact]
+    public void Several_menu_tunes_take_turns_the_first_marked_first()
+    {
+        var moods = TrackMoods.Read("warm_ticks = normal\ndeep_drift_v1 = menu, normal\ndeep_drift_v2 = menu\ncircuitry_v1 = menu",
+            ["warm_ticks", "deep_drift_v1", "deep_drift_v2", "circuitry_v1"]);
+        Assert.Equal(new[] { "deep_drift_v1", "deep_drift_v2", "circuitry_v1" }.Select(Tune.Made),
+            SoundtrackChoice.MenuTunes(Soundtrack.Remake, AllOriginals, moods));
+        Assert.Equal(Tune.Made("deep_drift_v1"), SoundtrackChoice.Menu(Soundtrack.Remake, true, AllOriginals, moods));
+        // After one, another at random, never the same; each comes up.
+        var random = new Random(3);
+        var playing = Tune.Made("deep_drift_v1");
+        var heard = new HashSet<Tune>();
+        for (var i = 0; i < 200; i++)
+        {
+            var next = SoundtrackChoice.Menu(Soundtrack.Remake, true, AllOriginals, moods, playing, random.Next);
+            Assert.NotNull(next);
+            Assert.NotEqual(playing, next);
+            heard.Add(next.Value);
+            playing = next.Value;
+        }
+        Assert.Equal(3, heard.Count);
+        // One menu tune alone plays again (it loops); the original has its one menu tune.
+        Assert.Equal(Tune.Made("deep_drift_v1"), SoundtrackChoice.Menu(Soundtrack.Remake, true, AllOriginals, AllRemakes, Tune.Made("deep_drift_v1"), First));
+        Assert.Equal(new[] { Tune.Original(1) }, SoundtrackChoice.MenuTunes(Soundtrack.Original, AllOriginals, moods));
+        // Only menu marks go to the menus: a track marked menu alone stays out of matches.
+        Assert.DoesNotContain("deep_drift_v2", moods.Pool(Mood.Normal));
+        Assert.Contains("deep_drift_v1", moods.Pool(Mood.Normal));
     }
 
     [Fact]
     public void The_file_takes_english_words_any_case_and_ogg_names()
     {
-        var moods = TrackMoods.Read("Circuitry_V1.ogg = Battle , BOSS\nwarm_ticks=menu;normal", Names);
+        var moods = TrackMoods.Read("Circuitry_V1.ogg = Battle , BOSS\nwarm_ticks=menu;normal\niron_gears_v1 = Victory, Niederlage", Names);
         Assert.Equal(new HashSet<Mood> { Mood.Battle, Mood.Boss }, moods.Of("circuitry_v1"));
+        Assert.Equal(new HashSet<Mood> { Mood.Victory, Mood.Defeat }, moods.Of("iron_gears_v1"));
         Assert.Equal(new HashSet<Mood> { Mood.Menu, Mood.Normal }, moods.Of("warm_ticks"));
         Assert.Equal("warm_ticks", moods.Menu);
     }
