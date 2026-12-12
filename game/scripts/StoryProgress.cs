@@ -4,11 +4,16 @@ namespace Machines.Game;
 
 /// <summary>
 /// How far the story has come, kept in <c>saves/story.json</c> (StoryProgress.Files.cs): the chapter played last and the
-/// checkpoint reached in it, the chapters begun and played to their end, and the names given to the two Grunts. The story
-/// page's Continue and the co-op room the host opens start from it; a chapter goes on from its checkpoint as the deck's
-/// script sets the world up for it (Prologue.SetUp). Only the host's (the Locator's) game writes it. This part is plain
-/// data and rules, linked into the tests.
+/// checkpoint reached in it, the chapters begun and played to their end, and what the story kept. The story page's
+/// Continue and the co-op room the host opens start from it; a chapter goes on from its checkpoint as the deck's script
+/// sets the world up for it (Prologue.SetUp). Only the host's (the Locator's) game writes it. This part is plain data and
+/// rules, linked into the tests.
 /// </summary>
+/// <remarks>
+/// A file saved while the story page let the host name the Grunts holds <c>IkeName</c> and <c>BobName</c>. They are Ike and
+/// Bob now, always (play test 2026-12-12, G-01), so the progress has no place for names: such a file is read past them as
+/// any other, and is written without them the next time it is saved.
+/// </remarks>
 public sealed partial class StoryProgress
 {
     /// <summary>The chapter played last; null before the story was ever begun.</summary>
@@ -77,10 +82,6 @@ public sealed partial class StoryProgress
         return System.Text.Json.JsonSerializer.Deserialize<StoryProgress>(text, options);
     }
 
-    public string IkeName { get; set; } = "Ike";
-
-    public string BobName { get; set; } = "Bob";
-
     /// <summary>The chapters there are, in order, as the chapter list shows them.</summary>
     public static IReadOnlyList<string> Chapters { get; } = [StoryOptions.Prologue, StoryOptions.Act1, StoryOptions.Act2];
 
@@ -142,13 +143,13 @@ public sealed partial class StoryProgress
     }
 
     /// <summary>
-    /// The options a chapter starts with from <paramref name="checkpoint"/>, with the Grunts' names given and, after the
+    /// The options a chapter starts with from <paramref name="checkpoint"/>, with the difficulty chosen and, after the
     /// prologue, what the story kept (<see cref="Salvaged"/>: the trio's parts, StoryOptions.Salvage).
     /// </summary>
     public StoryOptions Options(string chapter, int checkpoint) =>
         new()
         {
-            Chapter = chapter, Checkpoint = checkpoint, IkeName = StorySeats.Named(IkeName, "Ike"), BobName = StorySeats.Named(BobName, "Bob"),
+            Chapter = chapter, Checkpoint = checkpoint,
             Difficulty = AskedDifficulty ?? Difficulty,
             Salvage = chapter == StoryOptions.Prologue ? [] : [.. Salvaged],
             Scrap = chapter == StoryOptions.Prologue ? 0 : Scrap,

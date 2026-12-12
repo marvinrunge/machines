@@ -76,7 +76,6 @@ public sealed partial class StoryProgress
     {
         var progress = Load();
         progress.Reached(options.Chapter, options.Checkpoint);
-        (progress.IkeName, progress.BobName) = (options.IkeName, options.BobName);
         progress.Save();
         MatchRequest.Current = MatchRequest.ForStory(options);
         var detail = options.Checkpoint > 0 ? $"{Lang.T("STORY")}   ·   {Lang.T("Checkpoint {0}", options.Checkpoint).ToUpperInvariant()}" : Lang.T("STORY");

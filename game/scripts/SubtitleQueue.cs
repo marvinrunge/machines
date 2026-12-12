@@ -1,3 +1,5 @@
+using Machines.Sim.Story;
+
 namespace Machines.Game;
 
 /// <summary>Who speaks a line of the story, which colours its subtitle: the line table's <c>speaker</c> (tools/voice/lines.json).</summary>
@@ -44,6 +46,19 @@ public sealed class SubtitleQueue
 
     /// <summary>How long a line stays: its voice's length and a little, or by its length in characters.</summary>
     public static double Seconds(string text, double? clip) => clip is > 0 ? clip.Value + After : Least + PerCharacter * text.Length;
+
+    /// <summary>
+    /// The name a line of one of the trio is shown under: L-7, Ike or Bob, whoever plays them (play test 2026-12-12, G-01
+    /// and decision E8: a person's name stands on the Grunt's card, never before what the Grunt says); null for every other
+    /// speaker.
+    /// </summary>
+    public static string? TrioName(StorySpeaker speaker) => speaker switch
+    {
+        StorySpeaker.Locator => StoryReadout.LocatorName,
+        StorySpeaker.Ike => StorySeats.Names[1],
+        StorySpeaker.Bob => StorySeats.Names[2],
+        _ => null,
+    };
 
     /// <summary>The speaker of the line table's word for it, or null.</summary>
     public static StorySpeaker? Parse(string? speaker) => speaker?.ToLowerInvariant() switch

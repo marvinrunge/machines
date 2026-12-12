@@ -20,7 +20,10 @@ public enum GruntDoing
     Idle,
 }
 
-/// <summary>One of the trio beside the player's own hero: its seat, its name, its health 0 to 1, what it is about, whether a person plays it, and how far off it is.</summary>
+/// <summary>
+/// One of the trio beside the player's own hero: its seat, the name its card shows (<see cref="StoryReadout.CardName"/>: a
+/// Grunt's with its person's behind it), its health 0 to 1, what it is about, whether a person plays it, and how far off it is.
+/// </summary>
 public readonly record struct GruntReadout(PlayerId Seat, string Name, float Health, GruntDoing Doing, bool Person, float? Distance)
 {
     /// <summary>Its machine (the scrap heap while it is down), for its label over it in the view; null when there is none.</summary>
@@ -78,7 +81,7 @@ public sealed record StoryReadout
 
     public required int Section { get; init; }
 
-    /// <summary>The player's hero's name: <see cref="LocatorName"/> for the Locator's seat, else the Grunt's.</summary>
+    /// <summary>The player's hero's name: <see cref="LocatorName"/> for the Locator's seat, else Ike or Bob (<see cref="NameOf"/>).</summary>
     public required string HeroName { get; init; }
 
     /// <summary>Whether the player plays the Locator.</summary>
@@ -181,7 +184,7 @@ public sealed record StoryReadout
             Chapter = run.Options.Chapter,
             Checkpoint = run.Checkpoint,
             Section = run.Section,
-            HeroName = NameOf(world, run, player),
+            HeroName = NameOf(run, player),
             IsLocator = seat == 0,
             Health = hero is null ? 0 : Share(hero.HitPoints, hero.MaxHitPoints),
             Armour = hero is null ? 0 : Share(hero.Armour, hero.MaxArmour),
@@ -217,11 +220,25 @@ public sealed record StoryReadout
     }
 
     /// <summary>
-    /// A seat's name as the HUD shows it: the Locator is always <see cref="LocatorName"/>, a Grunt has the name its seat
-    /// carries (the host's name for it while the computer plays it, a person's own while a person does).
+    /// A seat's hero as the story names it: the Locator is always <see cref="LocatorName"/>, the Grunts are Ike and Bob
+    /// (<see cref="StorySeats.Names"/>), whoever plays them and whatever their rows are called (play test 2026-12-12, G-01:
+    /// nobody names them any more). The player's own plate and the prompts say it, as the subtitles do.
     /// </summary>
-    public static string NameOf(GameWorld world, StoryRun run, PlayerId seat) =>
-        run.Seats.IndexOf(seat) is 0 ? LocatorName : world.Players.Contains(seat) ? world.Players[seat].Name : seat.ToString();
+    public static string NameOf(StoryRun run, PlayerId seat) => run.Seats.IndexOf(seat) switch
+    {
+        0 => LocatorName,
+        var at and > 0 when at < StorySeats.Names.Count => StorySeats.Names[at],
+        _ => seat.ToString(),
+    };
+
+    /// <summary>
+    /// A seat's name on its card beside the player's own hero, and on its label in the view: the Locator's is
+    /// <see cref="LocatorName"/>; a Grunt's its own with the name of the person playing it behind it, "Ike (Marvin)", so
+    /// that the players of a story played together tell each other apart, and its own alone while the computer plays it
+    /// (<see cref="GameWorld.StorySeatName"/>; play test 2026-12-12, decision E8).
+    /// </summary>
+    public static string CardName(GameWorld world, StoryRun run, PlayerId seat) =>
+        run.Seats.IndexOf(seat) > 0 && world.StorySeatName(seat) is { } shown ? shown : NameOf(run, seat);
 
     private static GruntReadout GruntOf(GameWorld world, StoryRun run, PlayerId seat, Machine? from)
     {
@@ -239,7 +256,7 @@ public sealed record StoryReadout
         var person = world.Players.Contains(seat) && world.Players[seat].Kind == PlayerKind.Human;
         // Down, its machine is the scrap heap the Locator puts together again (as the revive's prompt finds it).
         var body = grunt ?? world.Find<Machine>(world.Wired?.Heroes.GetValueOrDefault(seat)?.Hero ?? -1);
-        return new GruntReadout(seat, NameOf(world, run, seat), grunt is null || doing == GruntDoing.Down ? 0 : Share(grunt.HitPoints, grunt.MaxHitPoints), doing, person,
+        return new GruntReadout(seat, CardName(world, run, seat), grunt is null || doing == GruntDoing.Down ? 0 : Share(grunt.HitPoints, grunt.MaxHitPoints), doing, person,
             body is not null && from is not null ? Vector2.Distance(body.Position, from.Position) : null)
         {
             Actor = body?.Id,
@@ -311,7 +328,7 @@ public sealed record StoryReadout
                     continue;
                 var distance = Vector2.Distance(wreck.Position, hero.Position);
                 if (distance <= ReviveReach)
-                    prompts.Add(new StoryPrompt(StoryPromptKind.Revive, NameOf(world, run, other), distance));
+                    prompts.Add(new StoryPrompt(StoryPromptKind.Revive, NameOf(run, other), distance));
             }
         }
         return prompts.OrderBy(p => p.Distance).ThenBy(p => p.Target, StringComparer.Ordinal).ToList();

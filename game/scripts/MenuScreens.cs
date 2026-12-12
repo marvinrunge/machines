@@ -294,7 +294,7 @@ public partial class MenuScreens : Control
     /// <summary>The pod for a battle room: it goes back to the room, and its way into the battle is Ready.</summary>
     public void ShowPod(RoomState room) => _stage.Show(BattlePod.Page(this, HangarShelf.Weapons, room));
 
-    /// <summary>The story: its chapters, the checkpoint reached, the Grunts' names (<see cref="StoryPage"/>).</summary>
+    /// <summary>The story: its chapters, the checkpoint reached, the difficulty (<see cref="StoryPage"/>).</summary>
     public void ShowStory() => Go(MenuTransition.Story, () => new StoryPage(this));
 
     /// <summary>The campaign's players.</summary>

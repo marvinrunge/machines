@@ -181,12 +181,12 @@ public class StoryRunTests
     }
 
     [Fact]
-    public void A_checkpoint_and_the_grunts_names_go_with_the_story()
+    public void A_checkpoint_goes_with_the_story_and_the_grunts_are_ike_and_bob()
     {
-        var world = Prologue(story: new StoryOptions { Checkpoint = 6, IkeName = "Kai", BobName = "Mo" });
+        var world = Prologue(story: new StoryOptions { Checkpoint = 6 });
 
         Assert.Equal(6, world.Story!.Checkpoint);
-        Assert.Equal(["Kai", "Mo"], world.Story.Seats.Skip(1).Select(id => world.Players[id].Name));
+        Assert.Equal(["Ike", "Bob"], world.Story.Seats.Skip(1).Select(id => world.Players[id].Name));
     }
 
     [Fact]

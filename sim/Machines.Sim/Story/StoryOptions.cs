@@ -1,14 +1,20 @@
 using Machines.Import.Model;
-using Machines.Sim.Survival;
 using Machines.Sim.World;
 
 namespace Machines.Sim.Story;
 
 /// <summary>
-/// The settings of a story match, the remake's own: which chapter, from which checkpoint, and what the host named the two
-/// Grunts. Part of the match options, so that a recording plays the same. The chapter is the scenario and the planet:
-/// <c>data/maps/&lt;chapter&gt;.scn</c> and <c>data/planets/&lt;chapter&gt;/</c> with its deck.
+/// The settings of a story match, the remake's own: which chapter, and from which checkpoint. Part of the match options, so
+/// that a recording plays the same. The chapter is the scenario and the planet: <c>data/maps/&lt;chapter&gt;.scn</c> and
+/// <c>data/planets/&lt;chapter&gt;/</c> with its deck.
 /// </summary>
+/// <remarks>
+/// The Grunts' names are no setting (play test 2026-12-12, G-01: "the names of Ike and Bob shall not be adjustable"): they
+/// are Ike and Bob (<see cref="StorySeats.Names"/>). Options written while the host could name them (a room of an older
+/// game, a recording, a saved game) still carry <c>IkeName</c> and <c>BobName</c> in their JSON; reading skips what this
+/// record does not have, and an older game reads options written without them as "Ike" and "Bob", its own defaults.
+/// So the protocol stays as it is, and two options that differ only by such names are the same options.
+/// </remarks>
 public sealed record StoryOptions
 {
     /// <summary>The prologue, "Fehler": the Locator's escape from the mothership (docs/STORY.md, Prolog im Detail).</summary>
@@ -53,11 +59,6 @@ public sealed record StoryOptions
     /// </summary>
     public string Entry { get; init; } = "";
 
-    /// <summary>The names of the two Grunts the Locator wakes, as the host gave them (the lines never speak them).</summary>
-    public string IkeName { get; init; } = "Ike";
-
-    public string BobName { get; init; } = "Bob";
-
     /// <summary>The trio's race; every seat of the story plays it.</summary>
     public Race Race { get; init; } = Race.Red;
 
@@ -96,11 +97,11 @@ public sealed record StoryOptions
 
     // The list is compared by what it holds, not as the same list, so options that went through the net still equal the host's.
     public bool Equals(StoryOptions? other) =>
-        other is not null && Chapter == other.Chapter && Checkpoint == other.Checkpoint && IkeName == other.IkeName
-        && BobName == other.BobName && Race == other.Race && Ship == other.Ship && Unscripted == other.Unscripted
-        && Difficulty == other.Difficulty && Salvage.SequenceEqual(other.Salvage) && Scrap == other.Scrap && Entry == other.Entry;
+        other is not null && Chapter == other.Chapter && Checkpoint == other.Checkpoint && Race == other.Race && Ship == other.Ship
+        && Unscripted == other.Unscripted && Difficulty == other.Difficulty && Salvage.SequenceEqual(other.Salvage) && Scrap == other.Scrap
+        && Entry == other.Entry;
 
-    public override int GetHashCode() => HashCode.Combine(Chapter, Checkpoint, IkeName, BobName, Race, Ship, Unscripted, HashCode.Combine(Difficulty, Salvage.Count, Scrap, Entry));
+    public override int GetHashCode() => HashCode.Combine(Chapter, Checkpoint, Race, Ship, Unscripted, HashCode.Combine(Difficulty, Salvage.Count, Scrap, Entry));
 }
 
 /// <summary>How hard a story chapter is (<see cref="StoryOptions.Difficulty"/>).</summary>
@@ -142,6 +143,19 @@ public static class StorySeats
         return Spawns.Select(deck.Marker).ToList();
     }
 
+    /// <summary>
+    /// The name each seat's hero goes by, in seat order: L-7, Ike and Bob. The Grunts' are theirs always (play test
+    /// 2026-12-12, G-01): no host and no player gives them another, and the story's lines and subtitles say them whoever plays.
+    /// </summary>
+    public static readonly IReadOnlyList<string> Names = ["L-7", "Ike", "Bob"];
+
+    /// <summary>
+    /// A Grunt as a card of the HUD and the lobby's list show it: by its name, and while a person plays it with that
+    /// person's name behind it, "Ike (Marvin)" (play test 2026-12-12, decision E8); alone when <paramref name="person"/> is
+    /// null or blank, the computer's.
+    /// </summary>
+    public static string Shown(string grunt, string? person) => string.IsNullOrWhiteSpace(person) ? grunt : $"{grunt} ({person.Trim()})";
+
     /// <summary>The chassis (WiredCatalogue) each seat wears, in seat order: Geo Locator 1 (as heroes have it tuned), then Grunt 1 twice.</summary>
     public static readonly IReadOnlyList<string> Chassis = ["geo1", "grunt1", "grunt1"];
 
@@ -150,7 +164,8 @@ public static class StorySeats
 
     /// <summary>
     /// The players of a story match: the given rows of the trio's race (a person or the computer each, at most three), a bot
-    /// named after its Grunt for every seat no row fills, and the ship's race as the computer's; rows of other races are left out.
+    /// named after its Grunt (<see cref="Names"/>) for every seat no row fills, and the ship's race as the computer's; rows of
+    /// other races are left out.
     /// </summary>
     /// <exception cref="ArgumentException">More than three rows of the trio's race, or none that is a person.</exception>
     public static PlayerTable Seated(PlayerTable given, StoryOptions story)
@@ -162,12 +177,11 @@ public static class StorySeats
             throw new ArgumentException("the Locator's seat is a person's");
         var rows = trio.Select(r => r with { Kind = r.Kind == PlayerKind.Ai ? PlayerKind.Bot : r.Kind }).ToList();
         var taken = given.Rows.Select(r => r.Id).ToHashSet();
-        string[] names = ["L-7", story.IkeName, story.BobName];
         while (rows.Count < Count)
         {
             var id = rows.Count == 0 && !taken.Contains(PlayerId.Of(story.Race)) ? PlayerId.Of(story.Race) : NextFree(taken);
             taken.Add(id);
-            rows.Add(new PlayerSeat(id, story.Race, rows.Count == 0 ? PlayerKind.Human : PlayerKind.Bot, names[rows.Count]));
+            rows.Add(new PlayerSeat(id, story.Race, rows.Count == 0 ? PlayerKind.Human : PlayerKind.Bot, Names[rows.Count]));
         }
         rows.Add(given.Rows.FirstOrDefault(r => r.Race == story.Ship) is { } ship
             ? ship with { Kind = PlayerKind.Ai }
@@ -185,8 +199,4 @@ public static class StorySeats
         }
         throw new ArgumentException("no player id is left");
     }
-
-    /// <summary>The Grunt names a story may be given: up to <see cref="BattleHero.MostName"/> characters, never blank.</summary>
-    public static string Named(string? name, string fallback) =>
-        string.IsNullOrWhiteSpace(name) ? fallback : name.Trim()[..Math.Min(name.Trim().Length, BattleHero.MostName)];
 }

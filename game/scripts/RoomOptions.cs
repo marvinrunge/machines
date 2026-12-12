@@ -89,7 +89,7 @@ public static class RoomOptions
 
     /// <summary>
     /// A story room (decision 5 of the prologue's build): <paramref name="story"/> as the host's progress has it (chapter,
-    /// checkpoint, the Grunts' names), played by up to three, the host the Locator and the other two seats Ike's and Bob's,
+    /// checkpoint, what the story kept), played by up to three, the host the Locator and the other two seats Ike's and Bob's,
     /// bots where nobody sits. The relay makes the chapter its scenario and planet and seats the story's three
     /// (<see cref="RelayServer.AsStory(MatchOptions)"/>).
     /// </summary>
@@ -212,19 +212,19 @@ public static class RoomSeating
         && !(state.Options.IsStory && (seat == 0 || clientId == state.HostId));
 
     /// <summary>
-    /// What a seat of a story room is, in the list's words (to be translated): the Locator's, or the Grunt's with the name the
-    /// host gave it; null in every other room.
+    /// What a seat of a story room is, in the list's words (to be translated): the Locator's, Ike's or Bob's
+    /// (<see cref="StoryCoop.Roles"/>); null in every other room.
     /// </summary>
-    public static string? StoryRole(RoomState state, int seat)
-    {
-        if (!state.Options.IsStory || seat < 0 || seat >= StoryCoop.Roles.Count)
-            return null;
-        var story = state.Options.Story ?? new StoryOptions();
-        return seat switch
-        {
-            0 => StoryCoop.Roles[0],
-            1 => story.IkeName,
-            _ => story.BobName,
-        };
-    }
+    public static string? StoryRole(RoomState state, int seat) =>
+        state.Options.IsStory && seat >= 0 && seat < StoryCoop.Roles.Count ? StoryCoop.Roles[seat] : null;
+
+    /// <summary>
+    /// A Grunt's seat of a story room as the list names it: Ike or Bob, whoever hosts, with the name of the player sitting
+    /// there behind it, "Ike (Marvin)", as the Grunt's card has it in the match (<see cref="StorySeats.Shown"/>; play test
+    /// 2026-12-12, G-01 and decision E8), and alone while nobody sits there. Null for the Locator's seat and in every other room.
+    /// </summary>
+    public static string? StoryGrunt(RoomState state, int seat) =>
+        seat > 0 && seat < state.Seats.Count && StoryRole(state, seat) is not null
+            ? StorySeats.Shown(StorySeats.Names[seat], state.Seats[seat].ClientId is { } sitting ? state.Players.FirstOrDefault(p => p.ClientId == sitting)?.Name : null)
+            : null;
 }

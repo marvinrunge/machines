@@ -17,11 +17,6 @@ public partial class Subtitles : Control
     private readonly HudInk _ink;
     private double _time;
 
-    /// <summary>The names the Grunts go by in this match, for their lines; the host's names until a person plays one.</summary>
-    public string IkeName { get; set; } = "Ike";
-
-    public string BobName { get; set; } = "Bob";
-
     /// <summary>How far from the foot of the view the lowest line stands, in the HUD's pixels at 1080 (above the tracker and prompts).</summary>
     public float Foot { get; set; } = 150;
 
@@ -64,14 +59,11 @@ public partial class Subtitles : Control
         _ => MenuTheme.Text,
     };
 
-    private string? NameOf(StorySpeaker speaker) => speaker switch
+    private static string? NameOf(StorySpeaker speaker) => speaker switch
     {
         StorySpeaker.Ship => Lang.T("Ship"),
         StorySpeaker.Auto => Lang.T("Automatic"),
-        StorySpeaker.Ike => IkeName,
-        StorySpeaker.Bob => BobName,
-        StorySpeaker.Locator => StoryReadout.LocatorName,
-        _ => null,
+        _ => SubtitleQueue.TrioName(speaker),
     };
 
     public override void _Process(double delta)

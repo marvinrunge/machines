@@ -34,7 +34,7 @@ public class PrologueBootTests
             new PlayerSeat(Ike, Race.Red, PlayerKind.Human, "Anna"),
             new PlayerSeat(Bob, Race.Red, PlayerKind.Bot, "Bolt"),
             new PlayerSeat(PlayerId.Of(Race.Blue), Race.Blue, PlayerKind.Ai, "Ship")]), 5,
-            new MatchOptions { Story = new StoryOptions { IkeName = "Anna", BobName = "Bolt" }, FogOfWar = false });
+            new MatchOptions { Story = new StoryOptions(), FogOfWar = false });
 
     private static string Repo(string path) => Path.Combine(RepoPaths.OriginalDataFolder(), "..", "..", path);
 

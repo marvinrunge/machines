@@ -4,14 +4,14 @@ using Machines.Sim.Story;
 namespace Machines.Game;
 
 /// <summary>
-/// The story's page in the menus: the chapter played last and the checkpoint reached in it, the names the two Grunts wake
-/// with, and Continue (from that checkpoint), New (the prologue from its start), Chapters (a chapter begun, from its start)
-/// and Back. The Locator is always L-7. MACHINES_MENU_SCREENSHOT=&lt;png&gt;,story shows it.
+/// The story's page in the menus: the chapter played last and the checkpoint reached in it, the difficulty, and Continue
+/// (from that checkpoint), New (the prologue from its start), Chapters (a chapter begun, from its start) and Back. The trio
+/// is always L-7, Ike and Bob: the page had a field for each Grunt's name until the play test of 2026-12-12 (G-01) asked
+/// for the names to be fixed. MACHINES_MENU_SCREENSHOT=&lt;png&gt;,story shows it.
 /// </summary>
 public partial class StoryPage(MenuScreens screens) : MenuPage(screens.ShowSinglePlayer)
 {
     private readonly StoryProgress _progress = StoryProgress.Load();
-    private LineEdit _ike = null!, _bob = null!;
 
     protected override void Build()
     {
@@ -51,16 +51,11 @@ public partial class StoryPage(MenuScreens screens) : MenuPage(screens.ShowSingl
             about.GetChild(0).AddChild(MenuTheme.Label(Lang.T("Blueprints: {0}", string.Join(", ", blueprints.Select(Salvage))), 20, MenuTheme.Glow));
         columns.AddChild(about);
 
-        var trio = new ChipPanel { CustomMinimumSize = new Vector2(600, 0), Padding = 28 };
-        _ike = NameField(_progress.IkeName, "Ike");
-        _bob = NameField(_progress.BobName, "Bob");
-        trio.AddChild(Column(22,
-            MenuTheme.Label(Lang.T("Grunts").ToUpperInvariant(), 26, MenuTheme.Bright),
-            Setting(Lang.T("First Grunt"), _ike),
-            Setting(Lang.T("Second Grunt"), _bob),
-            MenuTheme.Paragraph(Lang.T("The names the two Grunts wake with. The Locator is always {0}.", StoryReadout.LocatorName), 21, MenuTheme.Dim),
+        var settings = new ChipPanel { CustomMinimumSize = new Vector2(600, 0), Padding = 28 };
+        settings.AddChild(Column(22,
+            MenuTheme.Label(Lang.T("Settings").ToUpperInvariant(), 26, MenuTheme.Bright),
             Setting(Lang.T("Difficulty"), DifficultyChoice())));
-        columns.AddChild(trio);
+        columns.AddChild(settings);
 
         var back = Button("Back", Back);
         back.CustomMinimumSize = new Vector2(300, 76);
@@ -82,16 +77,6 @@ public partial class StoryPage(MenuScreens screens) : MenuPage(screens.ShowSingl
             Callable.From(() => Play(StoryOptions.Prologue, 0)).CallDeferred();
     }
 
-    private static LineEdit NameField(string name, string fallback) =>
-        new() { Text = name, PlaceholderText = fallback, MaxLength = 16, ContextMenuEnabled = false, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-
-    public override void Back()
-    {
-        Remember();
-        _progress.Save();
-        base.Back();
-    }
-
     /// <summary>Easy, Normal or Hard (the escape's time, the hazards' share, the hunters' windows); kept with the progress.</summary>
     private ChipChoice DifficultyChoice()
     {
@@ -104,10 +89,6 @@ public partial class StoryPage(MenuScreens screens) : MenuPage(screens.ShowSingl
         };
         return choice;
     }
-
-    // The names typed, or the Grunts' own where none is.
-    private void Remember() =>
-        (_progress.IkeName, _progress.BobName) = (StorySeats.Named(_ike.Text, "Ike"), StorySeats.Named(_bob.Text, "Bob"));
 
     /// <summary>The chapter played last, from the checkpoint reached.</summary>
     private void Continue()
@@ -139,7 +120,6 @@ public partial class StoryPage(MenuScreens screens) : MenuPage(screens.ShowSingl
 
     private void Play(string chapter, int checkpoint)
     {
-        Remember();
         Game.ResetStoryTimer();
         StoryProgress.Play(GetTree(), _progress.Options(chapter, checkpoint));
     }

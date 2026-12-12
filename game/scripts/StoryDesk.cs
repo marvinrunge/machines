@@ -169,10 +169,8 @@ public sealed class StoryDesk(Game game, ClassicAssets assets) : HangarDesk
 
     public override string? GiveBack(HangarGood good) => "that stays in the pod";
 
-    /// <summary>A hero's name as the trio calls it: L-7, and the Grunts as the host named them.</summary>
-    public string Name(PlayerId seat) => World.Story is { } run && run.Seats.IndexOf(seat) is var at and > 0
-        ? at == 1 ? run.Options.IkeName : run.Options.BobName
-        : "L-7";
+    /// <summary>A hero's name as the trio calls it: L-7, Ike and Bob (<see cref="StoryReadout.NameOf"/>).</summary>
+    public string Name(PlayerId seat) => World.Story is { } run && run.Seats.IndexOf(seat) > 0 ? StoryReadout.NameOf(run, seat) : StoryReadout.LocatorName;
 }
 
 /// <summary>

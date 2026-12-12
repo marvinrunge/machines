@@ -19,7 +19,7 @@ public partial class Game
 
     /// <summary>
     /// The chapter was lost (the Locator fell, or the ship came down before the pod was away): it starts again from the last
-    /// checkpoint reached, with the same Grunts' names, behind the loading screen (no replay is kept of a chapter's attempts).
+    /// checkpoint reached, behind the loading screen (no replay is kept of a chapter's attempts).
     /// Online everyone goes back to a room like this one, which the host opens again from that checkpoint
     /// (<see cref="MultiplayerPage.BackToStoryRoom"/>), and starts when the others are in.
     /// </summary>

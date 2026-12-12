@@ -2467,16 +2467,14 @@ public partial class Game : Node3D
     }
 
     /// <summary>
-    /// A seat as a notice names what it plays: in a battle its hero ("3 · Torque"), in the story the Grunt by the host's name
-    /// for it, else the name its row started with.
+    /// A seat as a notice names what it plays: in a battle its hero ("3 · Torque"), in the story the Grunt, Ike or Bob, else
+    /// the name its row started with.
     /// </summary>
     private string HeroOrSeatName(PlayerId player) =>
         World.Battle is { } run ? HeroLabel(run, player) : StoryGruntName(player) ?? World.Players.Rows.FirstOrDefault(r => r.Id == player)?.Name ?? player.ToString();
 
-    /// <summary>The name the host gave the Grunt at a seat of the story (Ike's, Bob's); null for the Locator's and outside a story.</summary>
-    private string? StoryGruntName(PlayerId player) => World.Story is { } story && story.Seats.IndexOf(player) is > 0 and var seat
-        ? seat == 1 ? story.Options.IkeName : story.Options.BobName
-        : null;
+    /// <summary>The Grunt at a seat of the story, Ike or Bob (<see cref="StoryReadout.NameOf"/>); null for the Locator's and outside a story.</summary>
+    private string? StoryGruntName(PlayerId player) => World.Story is { } story && story.Seats.IndexOf(player) > 0 ? StoryReadout.NameOf(story, player) : null;
 
     /// <summary>
     /// This player's turns came too late for too long and the relay handed them over (P2 design §2.6): in a battle a bot
@@ -2508,7 +2506,7 @@ public partial class Game : Node3D
             return;
         if (joined && World.Battle is { } run)
             _hud.Message(Lang.T("You take over {0}", HeroLabel(run, Me)));
-        // A story's late joiner takes over a Grunt the computer played, by the name the host gave it.
+        // A story's late joiner takes over a Grunt the computer played, Ike or Bob.
         else if (joined && StoryGruntName(Me) is { } grunt)
             _hud.Message(Lang.T("You take over {0}", grunt));
         if (World.Wired is not null)

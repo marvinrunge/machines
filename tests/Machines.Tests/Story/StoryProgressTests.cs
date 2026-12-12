@@ -94,15 +94,39 @@ public class StoryProgressTests
     }
 
     [Fact]
-    public void The_options_carry_the_checkpoint_and_the_names_given()
+    public void The_options_carry_the_checkpoint()
     {
-        var progress = new StoryProgress { IkeName = "Rost", BobName = "" };
+        var progress = new StoryProgress();
         progress.Reached(StoryOptions.Prologue, 3);
         var (chapter, checkpoint) = progress.Next;
         var options = progress.Options(chapter, checkpoint);
-        Assert.Equal(3, options.Checkpoint);
-        Assert.Equal("Rost", options.IkeName);
-        Assert.Equal("Bob", options.BobName);
+        Assert.Equal((StoryOptions.Prologue, 3), (options.Chapter, options.Checkpoint));
+    }
+
+    [Fact]
+    public void A_file_that_names_the_grunts_otherwise_still_loads_and_its_names_go_nowhere()
+    {
+        // Saved while the story page had its two name fields (play test 2026-12-12, G-01: they are gone, the Grunts are Ike
+        // and Bob): the file is read as any other, past its names.
+        var old = """
+            { "Chapter": "akt1", "Checkpoint": 4, "Begun": ["prolog", "akt1"], "Done": ["prolog"], "Ended": false, "BootSeen": true,
+              "CheckpointVersion": 2, "Salvaged": ["chassis:grunt2"], "Scrap": 12.5, "IkeName": "Rost", "BobName": "Bolzen", "Difficulty": 1 }
+            """;
+        var progress = StoryProgress.FromJson(old)!;
+
+        Assert.Equal((StoryOptions.Act1, 4), progress.Next);
+        Assert.Equal([StoryOptions.Prologue], progress.Done);
+        Assert.Equal((true, 12.5f), (progress.BootSeen, progress.Scrap));
+        // The chapter goes on with what the file kept, the same as from a file that never named them.
+        var options = progress.Options(StoryOptions.Act1, 4);
+        Assert.Equal((4, 12.5f), (options.Checkpoint, options.Scrap));
+        Assert.Equal(["chassis:grunt2"], options.Salvage);
+        var named = "\"IkeName\": \"Rost\", \"BobName\": \"Bolzen\", ";
+        Assert.Contains(named, old);
+        Assert.Equal(StoryProgress.FromJson(old.Replace(named, ""))!.Options(StoryOptions.Act1, 4), options);
+        // Saved again, the file has them no more.
+        var text = JsonSerializer.Serialize(progress);
+        Assert.All((string[])["IkeName", "BobName", "Rost", "Bolzen"], word => Assert.DoesNotContain(word, text));
     }
 
     [Fact]

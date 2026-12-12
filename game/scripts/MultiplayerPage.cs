@@ -623,14 +623,18 @@ public partial class MultiplayerPage(MenuScreens screens, Action? backTo = null)
             row.AddChild(number);
         }
         var player = line.Player;
+        // In a story room a Grunt's seat goes by the Grunt, Ike or Bob whoever hosts, with its player's name behind it as on
+        // its card in the match: "Ike (Marvin)" (play test 2026-12-12, G-01 and decision E8).
+        var grunt = RoomSeating.StoryGrunt(state, line.Index);
         var text = player is null ? Lang.T(line.Seat.Use.ToString())
-            : $"{player.Name}{(player.ClientId == state.HostId ? "   " + Lang.T("(host)") : "")}{(player.Ready ? "   " + Lang.T("ready") : "")}";
+            : $"{grunt ?? player.Name}{(player.ClientId == state.HostId ? "   " + Lang.T("(host)") : "")}{(player.Ready ? "   " + Lang.T("ready") : "")}";
         // A battle seat has a hero: the player's, or a bot's if nobody sits there ("bot" from ten a side, where a team's
         // column is at its least width).
         if (battle)
             text += "   ·   " + (player is null ? Lang.T(RoomSeating.BotSeat(state)) : HeroText(player.Hero));
-        // A story seat says whose it is: the Locator's, or the Grunt's the host named; a Grunt nobody plays is a bot.
-        if (RoomSeating.StoryRole(state, line.Index) is { } role)
+        // A story seat says whose it is: the Locator's before its player, Ike's or Bob's before what an empty one is for (a
+        // Grunt nobody plays is a bot); a Grunt's seat with its player says so already.
+        if (RoomSeating.StoryRole(state, line.Index) is { } role && (grunt is null || player is null))
             text = $"{Lang.T(role)}   ·   " + (player is null ? Lang.T(line.Seat.Use == SeatUse.Open ? "open, else a bot" : "a bot") : text);
         var label = MenuTheme.Label(text, compact ? 18 : 22, player is null ? MenuTheme.Dim : MenuTheme.Text);
         label.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
@@ -669,9 +673,9 @@ public partial class MultiplayerPage(MenuScreens screens, Action? backTo = null)
         : $"{HangarText.Name(hero.Chassis)}, {Lang.T("Tier {0}", BattleDraft.Roman(BattleCatalogue.Tier(hero.Chassis)))}";
 
     /// <summary>
-    /// The story room this player opens as host (decision 5 of the prologue's build): the chapter, checkpoint and Grunts' names
-    /// of their own story (the host's progress, plan WP-K: <see cref="StoryProgress.Next"/>, where the story page's Continue
-    /// goes on), for up to three. MACHINES_MP's story=&lt;chapter&gt;[,checkpoint=&lt;n&gt;] asks for another chapter or checkpoint.
+    /// The story room this player opens as host (decision 5 of the prologue's build): the chapter and checkpoint of their
+    /// own story (the host's progress, plan WP-K: <see cref="StoryProgress.Next"/>, where the story page's Continue goes on),
+    /// for up to three. MACHINES_MP's story=&lt;chapter&gt;[,checkpoint=&lt;n&gt;] asks for another chapter or checkpoint.
     /// </summary>
     private static CreateRoom StoryRoom(string? chapter = null, int checkpoint = 0)
     {

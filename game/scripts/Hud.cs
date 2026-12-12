@@ -129,8 +129,7 @@ public partial class Hud : CanvasLayer
         {
             Story = new StoryHud(_game, this);
             root.AddChild(Story);
-            var names = _game.World.Story.Options;
-            Subtitles = new Subtitles { IkeName = names.IkeName, BobName = names.BobName };
+            Subtitles = new Subtitles();
             // On a layer of their own: above the hack's board (layer 10), which hid the lines said while it was up, and
             // standing while a cutscene hides the panel (a CanvasLayer's visibility does not reach the layers under it).
             Captions = new CanvasLayer { Layer = 11, Name = "Captions" };

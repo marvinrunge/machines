@@ -65,8 +65,6 @@ public partial class StoryHud : Control
             FollowBoot(shown);
             FollowTracker(shown);
             FollowSprint(shown);
-            if (_hud.Subtitles is { } subtitles && shown.Grunts.Count >= 2)
-                (subtitles.IkeName, subtitles.BobName) = Names(shown);
         }
         FollowCalls();
         QueueRedraw();
@@ -92,13 +90,6 @@ public partial class StoryHud : Control
             }
         }
         _checkpoint = now.Checkpoint;
-    }
-
-    // The names of Ike's and Bob's seats as the cards have them, in seat order whoever plays.
-    private (string Ike, string Bob) Names(StoryReadout now)
-    {
-        var story = _game.World.Story!;
-        return (StoryReadout.NameOf(_game.World, story, story.Seats[1]), StoryReadout.NameOf(_game.World, story, story.Seats[2]));
     }
 
     public override void _Draw()
