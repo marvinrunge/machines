@@ -583,6 +583,8 @@ public partial class Game
             case ["scrap", var bmu]:
                 _audio.Play("SID_RESOURCE_PICKUP", at);
                 _hud.Story?.Float($"+{bmu} BMU");
+                // The wrecks' hint has done its work (StoryHud.Hints, "scrap"), once it has had its time to be read.
+                _hud.Story?.Heeded("scrap", StoryHud.HintSeconds);
                 break;
             default:
                 // The cues of stage 7's sections, each package's own (Game.StoryStealth, .StoryArmoury, .StoryEscape).

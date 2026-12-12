@@ -211,7 +211,8 @@ public class Act1Tests
         Run(world, 0.5f);
         Assert.Equal("grunt2", Chassis(world, 2));
         Assert.Contains(Act1.Fitted, run.Flags);
-        Assert.Null(StoryMarks.Objective(run)?.Text);
+        // The trio waits for the day, and the objective says so (StoryGuidanceTests holds it through the dawn).
+        Assert.Equal(Act1.UntilMorning, StoryMarks.Objective(run)?.Text);
         Assert.Null(run.Ending);
         // Five seconds on the dawn begins, without a cut: the held hour runs on, the storm dies down by half of it.
         cues = Cues(world, Act1.FittedSeconds + 0.5f);

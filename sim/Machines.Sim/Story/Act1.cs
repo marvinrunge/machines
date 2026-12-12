@@ -181,6 +181,13 @@ public static partial class Act1
     public const float FittedSeconds = 5;
 
     /// <summary>
+    /// The objective from the Grunts fitted out until the morning (English, the HUD translates it): the trio waits for the
+    /// day at the pod, <see cref="FittedSeconds"/> and the dawn up to its sunrise, some 145 s. It names no place: the trio
+    /// stands in the pod it speaks of.
+    /// </summary>
+    public const string UntilMorning = "Hold out at the pod until morning";
+
+    /// <summary>
     /// How long the dawn takes, seconds: the held hour runs on from <see cref="Midnight"/> to <see cref="Morning"/> in a
     /// time-lapse (machines do not sleep; play test 2026-11-30: the sunrise may well take longer). The sun is at the
     /// horizon two thirds of the way (<see cref="Sunrise"/>): then the morning comes (the beat <c>morning</c>).
@@ -493,7 +500,10 @@ public static partial class Act1
         new("hangar", 2, new Flagged(StoryMarks.Done(HangarSpot)), [new Flag(HangarOn), new Objective("Fit out Bob and Ike"),
             new Say(Lines.Hangar, StoryAudience.Inner, 0)], ["console"]),
         ConsoleBeat(2, ["hangar"]),
-        new("fitted", 2, new GruntsFitted(), [new Flag(Fitted), new Objective(null), new Cue("fitted"), new Say(Lines.BobFitted, StoryAudience.Companion, 2)],
+        // Fitted out, the trio waits for the day; the objective says so until the morning's own takes its place (the beat
+        // "explore"). It was taken away here, and for the dawn's two minutes and more nothing stood at the top of the
+        // screen (play test 2026-12-12, A1-04: "ein bisschen lost").
+        new("fitted", 2, new GruntsFitted(), [new Flag(Fitted), new Objective(UntilMorning), new Cue("fitted"), new Say(Lines.BobFitted, StoryAudience.Companion, 2)],
             ["hangar"]),
 
         // Scene 4, the morning, without a cut: the held hour runs on to the morning (the dawn), the storm dies down, the
@@ -513,6 +523,9 @@ public static partial class Act1
         // The open middle: the three goals at once, the count and the marks kept up as they are done and as the trio goes.
         new("explore", Open, new Always(), [new Run("the graveyard's spots", (_, run, _) => GraveSpots(run)), new GoalsObjective()], ["morning"]),
         new("goals", Open, new Always(), [new GoalsObjective()], ["explore"], Repeat: true, Every: 1),
+        // The first foe's wreck of the match: the HUD says once what its parts are and what they pay for (the view's hint
+        // "scrap"; play test 2026-12-12, A1-05). From the morning and again from the rim, as the open middle's other beats.
+        new("scrap_hint", Open, new Flagged(StoryScrap.WreckSeen), [new Cue("hint scrap")], ["explore"]),
         // A find taken now (one the story kept before is done from the start, and says nothing again).
         .. GraveWrecks.Select(w => new StoryBeat("strip_" + w.Name, Open, Taking(w.Name, w.Kept), [new Keep(w.Kept, w.At)], ["explore"])),
         // The old computer hacked: the old chassis' blueprints, kept.

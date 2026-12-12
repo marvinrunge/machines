@@ -53,6 +53,26 @@ public partial class StoryHud
         ["squad"] = (KeyMap.Act.SquadStrike, "[{0}] Squad: attack your target. Follow and wait order it too"),
         // Act 2's base, as the Dozer rolls out.
         ["sites"] = (KeyMap.Act.Use, "Hold [{0}] at a marked place: the Dozer builds there. Keep watch at the pod's door when the base is ready"),
+        // Act 1's first foe's wreck (StoryScrap.WreckSeen): where BMU come from and what they pay for (play test 2026-12-12, A1-05).
+        ["scrap"] = (null, "The foes' wrecks are BMU: drive over them. BMU pay for mending and for waking old Grunts"),
+    };
+
+    /// <summary>How long a hint stays, seconds.</summary>
+    public const float HintSeconds = 9;
+
+    /// <summary>
+    /// How long the wrecks' hint stays at most: it comes in the middle of a fight, so it waits until the trio has taken its
+    /// first wreck (<see cref="Heeded"/>) rather than run out unread.
+    /// </summary>
+    public const float ScrapHintSeconds = 30;
+
+    /// <summary>
+    /// The hints that stay until the player has done what they say (<see cref="Heeded"/>), by their word, each with how
+    /// long it stays at most; in gold, as the sprint's. Every other hint goes after <see cref="HintSeconds"/>.
+    /// </summary>
+    private static readonly IReadOnlyDictionary<string, float> Lasting = new Dictionary<string, float>
+    {
+        ["scrap"] = ScrapHintSeconds,
     };
 
     private sealed record ConsoleLine(string Text, double Since, float Seconds, float? Bar)
@@ -95,13 +115,29 @@ public partial class StoryHud
 
     private readonly List<ConsoleLine> _console = [];
 
-    /// <summary>A hint by its word (<see cref="Hints"/>); none for a word it does not know.</summary>
+    /// <summary>
+    /// A hint by its word (<see cref="Hints"/>); none for a word it does not know. One that stays until heeded
+    /// (<see cref="Lasting"/>) is not shown twice at a time.
+    /// </summary>
     public void Hint(string word)
     {
         if (!Hints.TryGetValue(word, out var hint))
             return;
         var text = hint.Key is { } key ? Lang.T(hint.Text, KeyMap.Name(key)) : Lang.T(hint.Text);
-        _console.Add(new ConsoleLine(text, _time, 9, null));
+        if (!Lasting.TryGetValue(word, out var seconds))
+            _console.Add(new ConsoleLine(text, _time, HintSeconds, null));
+        else if (!_console.Any(line => line.Tag == word))
+            _console.Add(new ConsoleLine(text, _time, seconds, null) { Tag = word, Colour = HudInk.Gold });
+    }
+
+    /// <summary>
+    /// The player has done what a lasting hint says (<see cref="Lasting"/>): it fades out, once it has been up for
+    /// <paramref name="least"/> seconds (the wrecks' hint is still to be read when the first wreck is taken at once).
+    /// </summary>
+    public void Heeded(string word, float least = 0)
+    {
+        foreach (var line in _console.Where(l => l.Tag == word))
+            line.Seconds = MathF.Min(line.Seconds, MathF.Max(least, (float)(_time - line.Since) + 0.6f));
     }
 
     /// <summary>The core's decryption: its line, the share counting up to <see cref="DecryptShare"/> % on a bar under it.</summary>

@@ -6116,6 +6116,9 @@ msgstr "Den Hangar des Pods öffnen"
 msgid "Fit out Bob and Ike"
 msgstr "Bob und Ike umrüsten"
 
+msgid "Hold out at the pod until morning"
+msgstr "Bis zum Morgen am Pod bleiben"
+
 msgid "Open the hangar ({0})"
 msgstr "Hangar öffnen ({0})"
 
@@ -6832,6 +6835,9 @@ msgstr "Zu wenig BMU"
 
 msgid "Not enough BMU to mend {0}: take the foes' wrecks"
 msgstr "Zu wenig BMU, um {0} zu flicken: sammle die Wracks der Gegner ein"
+
+msgid "The foes' wrecks are BMU: drive over them. BMU pay for mending and for waking old Grunts"
+msgstr "Die Wracks der Gegner sind BMU: einfach drüberfahren. BMU bezahlen das Flicken und das Wecken alter Grunts"
 
 msgid "Mend ({0}): {1} {2} % · {3} BMU"
 msgstr "Flicken ({0}): {1} {2} % · {3} BMU"
