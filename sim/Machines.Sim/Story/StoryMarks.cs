@@ -82,6 +82,12 @@ public static class StoryMarks
     public const string Stealth = "stealth";
 
     /// <summary>
+    /// The Thresher keeps his own size when he hunts (set as the blast door H opens): hunting, he squeezes through whatever
+    /// he visibly fits (play test 2026-12-12, P-10), and he would fit through H; he is to stand before it, as ever.
+    /// </summary>
+    public const string OwnSize = "own_size";
+
+    /// <summary>
     /// Open ground by day (act 2): the ship's machines see the trio as machines see each other in daylight, anything in their
     /// scanner's reach with a clear line; the sneaking's flag (<see cref="Stealth"/>) still wins where it is set.
     /// </summary>

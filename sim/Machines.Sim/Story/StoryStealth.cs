@@ -12,6 +12,41 @@ public sealed record StoryLook(float Until, float Heading);
 /// <summary>A valve's clang on its way along the pipe: when it comes out at the far end, which source it came from, where it sounds, how loud.</summary>
 public sealed record StoryPipe(float Due, string Source, string Far, float Loud);
 
+/// <summary>
+/// The Thresher's chase of one of the trio (play test 2026-12-12, P-10; GameWorld.StoryChase), from the hunt's start until he
+/// has calmed down and stands where his own size fits again.
+/// </summary>
+public sealed class StoryChase
+{
+    /// <summary>Where he stood when the chase began, a place of his own size: there he can always go back to.</summary>
+    public Vector2 Home { get; set; }
+
+    /// <summary>Where the quarry was last, as far as he knows: what his search looks for places to look at.</summary>
+    public Vector2 Aim { get; set; }
+
+    /// <summary>The watchdog's mark: where he was when he last made way or fired, and when.</summary>
+    public Vector2 ProgressAt { get; set; }
+    public float ProgressSince { get; set; }
+
+    /// <summary>The places he has looked from in this search, in their order.</summary>
+    public List<Vector2> Looked { get; } = [];
+
+    internal void MixInto(WiredHash hash)
+    {
+        foreach (var point in new[] { Home, Aim, ProgressAt })
+        {
+            hash.Mix(BitConverter.SingleToInt32Bits(point.X));
+            hash.Mix(BitConverter.SingleToInt32Bits(point.Y));
+        }
+        hash.Mix(BitConverter.SingleToInt32Bits(ProgressSince));
+        foreach (var place in Looked)
+        {
+            hash.Mix(BitConverter.SingleToInt32Bits(place.X));
+            hash.Mix(BitConverter.SingleToInt32Bits(place.Y));
+        }
+    }
+}
+
 /// <summary>What a computer's Grunt keeps of its sneaking (CompanionBot.Stealth), by seat.</summary>
 public sealed class StoryBotStealth
 {
@@ -89,6 +124,9 @@ public sealed class StoryStealth
 
     /// <summary>The seekers on a scripted rush (<see cref="Then.Rush"/>): they go at the hunt's pace until they are there.</summary>
     public SortedSet<int> Rushing { get; } = [];
+
+    /// <summary>The seekers chasing one of the trio, or on their way out of where a chase took them (<see cref="StoryChase"/>), by actor id.</summary>
+    public SortedDictionary<int, StoryChase> Chases { get; } = [];
 
     /// <summary>When each noise source was banged within <see cref="StorySight.Escalate"/> seconds, by its marker's name.</summary>
     public SortedDictionary<string, List<float>> Bangs { get; } = new(StringComparer.Ordinal);
@@ -193,6 +231,11 @@ public sealed class StoryStealth
         {
             hash.Mix(seat | 0xA0000);
             bot.MixInto(hash);
+        }
+        foreach (var (id, chase) in Chases)
+        {
+            hash.Mix(id | 0xB0000);
+            chase.MixInto(hash);
         }
         return hash.Value;
     }

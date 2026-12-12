@@ -283,6 +283,53 @@ public sealed class StorySight
     /// <summary>The shares of its turn rate on its round and searching; hunting, and the guard's look back, turn at the whole of it.</summary>
     public const float PatrolTurn = 0.4f, SearchTurn = 0.6f;
 
+    // ---- his chase (play test 2026-12-12, P-10; GameWorld.StoryChase) ----
+    // "Maybe a few lanes are too narrow for him by the program, but not at all to the eye": what looks wide enough for him
+    // is, while he hunts and in the search after a hunt. His round keeps out of the hiding places as before.
+
+    /// <summary>
+    /// The size class he finds his way by while he hunts one of the trio and searches after the hunt
+    /// (<see cref="World.Machine.Squeeze"/>): a Reaper's, 9 m of room on the deck, so the 10-m gaps of the clamp rows and
+    /// the 12-m Nordgang are his; his own class 3 needs 13 m. The 8-m Graben, the 6-m Gasse and the 3-m ducts stay too narrow.
+    /// </summary>
+    public const int HuntSize = 2;
+
+    /// <summary>
+    /// Hunting, he stands to fire only within so many metres of a quarry he sees with a clear shot; further off, or without
+    /// that, he comes nearer. Inside his fire's reach (<see cref="FireReach"/>), so a quarry stepping back does not end it.
+    /// </summary>
+    public const float ChaseStand = 30;
+
+    /// <summary>
+    /// Hunting without sight of his quarry he goes for where he saw or heard it last; there (or as near as he gets), and
+    /// after so many seconds without it, he has lost it and the search begins. <see cref="LoseAfter"/> is for the way there.
+    /// </summary>
+    public const float ChaseLostAt = 1;
+
+    /// <summary>
+    /// The search after a lost hunt goes at the hunt's pace (<see cref="SearchFor"/> at <see cref="SearchPace"/> is a
+    /// noise's). After so many seconds it starts for no further place: with the last walk and look about it comes to 22 to 30.
+    /// </summary>
+    public const float ChaseSearchFor = 22;
+
+    /// <summary>
+    /// In that search he looks about at each place for so many seconds, his beam swinging <see cref="ChaseSweep"/> degrees
+    /// either way of where the quarry was last, and then goes to the next place to look from.
+    /// </summary>
+    public const float ChaseSweepFor = 3, ChaseSweep = 90;
+
+    /// <summary>
+    /// The places he looks from in one search lie at least <see cref="LookApart"/> metres apart, and within
+    /// <see cref="LookReach"/> metres (his beam's length) of where the quarry was last.
+    /// </summary>
+    public const float LookApart = 10, LookReach = BeamLength;
+
+    /// <summary>
+    /// His watchdog: hunting, or walking in the search after a hunt, without <see cref="ChaseStep"/> metres of way and
+    /// without a shot for <see cref="ChaseStall"/> seconds, he picks another place to look from. No place holds him.
+    /// </summary>
+    public const float ChaseStall = 3, ChaseStep = 2;
+
     /// <summary>Within so many metres of its beam suspicion rises <see cref="CloseRise"/> a second (wary in 0.08 s, sure in a third of one).</summary>
     public const float CloseBeam = 18, CloseRise = 3;
 

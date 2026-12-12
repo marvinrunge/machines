@@ -32,7 +32,9 @@ PASS Grunts reach no duct
 PASS Grunts reach every room but the ducts, the Lager and the Schaltraum (R5 behind the grate F, R7: ducts only)
 PASS Reapers and the Commander never enter K, S, the ducts, the bays, the Lager, the Schaltraum, R13a-R16 or the escape's rooms
 PASS the Thresher keeps to its ring R4 WL R6 EL
-PASS the Thresher (doors as they start) keeps to R4's lane, WL, EL and R6 south of row B
+PASS the Thresher on his round (doors as they start) keeps to R4's lane, WL, EL and R6 south of row B
+PASS the Thresher hunting (a Reaper's size, doors as they start) reaches the Nordgang and its wait places
+PASS the Thresher hunting never gets into a duct, the Gasse, the crawl way, the niches or the E-Nische
 PASS Grunts go D -> E-Nische -> E -> S -> g1/g5 -> Nordgang -> H
 PASS L-7 goes V1a (new) -> R5 -> V1b -> R7 -> V1c -> crawl way -> Nordgang
 PASS Grunts pass the island's Gasse

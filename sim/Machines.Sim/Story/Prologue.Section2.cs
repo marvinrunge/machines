@@ -140,7 +140,9 @@ public static partial class Prologue
             [new Say(Lines.BobAgain, Bark, 2), new BangBy(1, "valve_w")]),
 
         // "Das Plötzliche": H shrieks open, he gallops to it, the trio is in before him and H slams.
-        new("blast_door", 5, new HackDone("hack_h"), [new OpenDoors("H"), new AutoDoors("I"), new Rush(ThresherRole, BeforeH), new Say(Lines.IkeIn, Bark, 1),
+        // From here he keeps his own size (StoryMarks.OwnSize): hunting he squeezes through what he visibly fits, and that
+        // would be H too; he is to stand before it and never follows into the antechamber.
+        new("blast_door", 5, new HackDone("hack_h"), [new Flag(StoryMarks.OwnSize), new OpenDoors("H"), new AutoDoors("I"), new Rush(ThresherRole, BeforeH), new Say(Lines.IkeIn, Bark, 1),
             new Cue("door h shriek", "190,210"), new SneakTo(1, null), new SneakTo(2, null), new Objective("Get into the antechamber", "R8")]),
         // H slams once the whole trio is past it, in the antechamber or already in the core: the Locator goes straight on to the
         // console, and the Grunts come in later (one sent to bang a valve waits where it was until the core's beat sends it to

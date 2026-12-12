@@ -543,7 +543,17 @@ public sealed partial class GameWorld
     /// room it needs and whether it crawls through ducts (<see cref="Navigation.Mobility"/>). The original planets' grid
     /// asks only the water of it.
     /// </summary>
-    public static Navigation.Mobility MobilityOf(Machine machine) => machine.NavSize is { } size
+    public static Navigation.Mobility MobilityOf(Machine machine)
+    {
+        var own = OwnMobilityOf(machine);
+        return machine.Squeeze is { } squeeze && squeeze < own.Size ? own with { Size = squeeze } : own;
+    }
+
+    /// <summary>
+    /// How a machine gets about when it does not squeeze (<see cref="Machine.Squeeze"/>): by its radius, or by the size
+    /// class the story cast it with (<see cref="Machine.NavSize"/>). Where this fits, a chase's squeeze may end.
+    /// </summary>
+    public static Navigation.Mobility OwnMobilityOf(Machine machine) => machine.NavSize is { } size
         ? Navigation.Mobility.Of(machine.Stats, machine.Radius) with { Size = size }
         : Navigation.Mobility.Of(machine.Stats, machine.Radius);
 

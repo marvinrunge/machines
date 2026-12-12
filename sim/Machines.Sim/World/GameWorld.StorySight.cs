@@ -393,6 +393,8 @@ public sealed partial class GameWorld
             run.Flags.Add(StoryMarks.Spotted);
         else
             run.Flags.Remove(StoryMarks.Spotted);
+        // His chases: the watchdog, and his own size again once he has calmed down (GameWorld.StoryChase).
+        UpdateChases(run);
         // Section 2's rounds, guard, lures and healing (GameWorld.StoryStealth).
         UpdateStealth(run);
     }
@@ -403,24 +405,35 @@ public sealed partial class GameWorld
         // The armoury's boss on its way into the room (GameWorld.CloseIn) is not turned to hunt what it sees.
         if (seeker.DrivenByPlayer || seeker.Id == run.Waves.Boss && (Time < run.Waves.ClosingUntil || seeker.Order is MoveOrder))
             return;
+        // On his way out of where a chase took him that may not go on (gate H is open): he hunts again once he is out, at his
+        // own size, or he would squeeze after the trio through the gate (GameWorld.StoryChase).
+        if (seeker.Squeeze is not null && run.Stealth.Chases.ContainsKey(seeker.Id) && !MayChase(run, seeker))
+            return;
         switch (seeker.Order)
         {
             case AttackOrder attack when Find<Machine>(attack.Target) is { } hunted && run.Seats.Any(seat => Wired?.Heroes.GetValueOrDefault(seat)?.Hero == hunted.Id):
                 // On the hunt: it keeps its eyes on its quarry while it can, and goes to look where it saw it last when it cannot.
                 if (eyes.Quarry != hunted.Id || eyes.SeenAt < 0)
                     (eyes.Quarry, eyes.Spot, eyes.SeenAt) = (hunted.Id, hunted.Position, Time);
+                // Section 2's Thresher chases (GameWorld.StoryChase): he squeezes after it and closes in by himself.
+                var chase = Chase(run, seeker, hunted.Position);
                 if (eyes.Sees.Contains(hunted.Id))
                 {
                     (eyes.Spot, eyes.SeenAt, eyes.Suspicion) = (hunted.Position, Time, 1);
                     eyes.Wary = true;
                     // In sight but beyond its fire, at the end of its way (a Grunt far down a duct it cannot get into): it does not
                     // stand there aiming for as long as the Grunt stays, it goes to look from the nearest place it can get to.
-                    if (BeyondFire(seeker, hunted) && seeker.PathIndex >= seeker.Path.Count)
+                    // A chaser comes nearer instead while there is a way, and its watchdog moves it on where there is none.
+                    if (chase is not null)
+                        chase.Aim = hunted.Position;
+                    else if (BeyondFire(seeker, hunted) && seeker.PathIndex >= seeker.Path.Count)
                         Search(seeker, hunted.Position, attack.Back);
                 }
-                else if (Time - eyes.SeenAt >= StorySight.LoseAfter)
+                else if (Time - eyes.SeenAt >= StorySight.LoseAfter
+                    || chase is not null && Time - eyes.SeenAt >= StorySight.ChaseLostAt && seeker.PathIndex >= seeker.Path.Count)
                 {
-                    Search(seeker, eyes.Spot, attack.Back);
+                    // Lost. A chaser goes for where it saw its quarry last, and has lost it once it is there (or as near as it gets).
+                    Search(seeker, eyes.Spot, attack.Back, chase is not null);
                     Tell(StorySightKind.Lost, eyes);
                 }
                 break;
@@ -429,11 +442,14 @@ public sealed partial class GameWorld
                 if (eyes.Suspicion < 1 || quarry is null)
                     break;
                 // Seen beyond its fire, it goes on looking from nearer before it hunts (a hunt there would stand and aim).
-                if (glimpse == StoryGlimpse.Seen && !BeyondFire(seeker, quarry))
+                // A chaser on its way to a place to look from goes on to it while it has no shot at what it sees: its watchdog
+                // sent it there from a hunt that could neither fire nor get nearer (the Locator lit behind the Leitstand's
+                // consoles), and hunting again at once it would stand where it stood, for good.
+                if (glimpse == StoryGlimpse.Seen && !BeyondFire(seeker, quarry) && (search is not { Chase: true, Since: null } || ClearShot(seeker, quarry)))
                     Hunt(seeker, eyes, quarry, search.Back);
                 else if (Moved(seeker, quarry.Position, search))
                     // It sees or hears it somewhere else now: it looks there instead.
-                    Search(seeker, quarry.Position, search.Back);
+                    Search(seeker, quarry.Position, search.Back, search.Chase);
                 break;
 
             case AttackOrder:
@@ -616,12 +632,21 @@ public sealed partial class GameWorld
     /// <summary>
     /// Sends a seeker to look about <paramref name="spot"/>; what a search broke off is what this one comes back to. A spot
     /// it cannot get to (a Grunt seen in the cable duct from the corridor beside it) it looks about from the nearest place of
-    /// its own reach: sent onto the spot itself, the end of its run set it down there through the wall.
+    /// its own reach: sent onto the spot itself, the end of its run set it down there through the wall. The search after a
+    /// chaser's hunt (<paramref name="chase"/>, GameWorld.StoryChase) goes at the hunt's pace for
+    /// <see cref="StorySight.ChaseSearchFor"/> seconds, to the spot itself or else to where it sees the spot from, and on from
+    /// there (play test 2026-12-12, P-10: it went at the search's slow pace to the nearest place, swept 15 s and gave up).
     /// </summary>
-    private void Search(Machine seeker, Vector2 spot, Interrupted? back)
+    private void Search(Machine seeker, Vector2 spot, Interrupted? back, bool chase = false)
     {
         if (back?.Order is SearchOrder older)
             back = older.Back;
+        if (chase && StoryChaseOf(seeker) is { } hunt)
+        {
+            hunt.Looked.Clear();
+            LookFrom(seeker, hunt, spot, back, Time + StorySight.ChaseSearchFor);
+            return;
+        }
         spot = ReachableSpot(seeker, spot);
         var orderedAt = seeker.OrderedAt;
         var searchFor = Story!.Flags.Contains(StoryMarks.Alarm) ? StorySight.SearchForHunting : StorySight.SearchFor;
@@ -633,11 +658,14 @@ public sealed partial class GameWorld
     /// Whether what a seeker searches for is now so far from where it looks that it should look there instead. The search's
     /// spot is the nearest place the seeker can get to (<see cref="Search"/>), so a quarry it cannot get to (deep in a duct)
     /// is measured by that place too: measured as it stands, it would be "elsewhere" on every tick, and each new search
-    /// would start the walk afresh, never sweeping, never running out.
+    /// would start the walk afresh, never sweeping, never running out. A chaser's search knows where it takes its quarry to
+    /// be (<see cref="StoryChase.Aim"/>), whatever place it looks from, and measures by that.
     /// </summary>
     private bool Moved(Machine seeker, Vector2 quarry, SearchOrder search) =>
-        Vector2.DistanceSquared(quarry, search.Spot) > SearchMoves * SearchMoves
-        && Vector2.DistanceSquared(ReachableSpot(seeker, quarry), search.Spot) > SearchMoves * SearchMoves;
+        search.Chase && StoryChaseOf(seeker) is { } chase
+            ? Vector2.DistanceSquared(quarry, chase.Aim) > SearchMoves * SearchMoves
+            : Vector2.DistanceSquared(quarry, search.Spot) > SearchMoves * SearchMoves
+                && Vector2.DistanceSquared(ReachableSpot(seeker, quarry), search.Spot) > SearchMoves * SearchMoves;
 
     /// <summary>The spot itself if a machine can drive there, else the nearest place of the area it can drive in (its own spot when there is none).</summary>
     private Vector2 ReachableSpot(Machine machine, Vector2 spot)
@@ -652,34 +680,59 @@ public sealed partial class GameWorld
         return Nav.NearestPointIn(spot, region, mobility) ?? machine.Position;
     }
 
-    /// <summary>A searching machine walks to the spot, then looks about it, sweeping, and when its time is up takes up what it put aside.</summary>
+    /// <summary>
+    /// A searching machine walks to the spot, then looks about it, sweeping, and when its time is up takes up what it put aside.
+    /// A chaser (<see cref="SearchOrder.Chase"/>) looks about each place only <see cref="StorySight.ChaseSweepFor"/> seconds,
+    /// towards where its quarry was last, and then goes on to the next place to look from, until its time is up.
+    /// </summary>
     private void UpdateSearch(Machine machine, SearchOrder search)
     {
+        var chase = search.Chase ? StoryChaseOf(machine) : null;
         if (search.Since is not { } since)
         {
-            if (Time < search.Until && FollowPath(machine))
+            // A chaser walks on to the place it set out for though its time runs out on the way: stopped short, it would look
+            // about twice running a few steps apart. The look about there is its last.
+            if ((chase is not null || Time < search.Until) && FollowPath(machine))
                 return;
             machine.Path.Clear();
             machine.PathIndex = 0;
-            machine.Order = search with { Since = Time, Until = MathF.Max(search.Until, Time + StorySight.SweepAtLeast), Facing = machine.Facing };
-            return;
-        }
-        if (Time >= search.Until)
-        {
-            // It found nothing: it calms down at once, and goes back to its round.
-            if (StorySeekerOf(machine.Id) is { } eyes)
+            var towards = chase is null ? Vector2.Zero : chase.Aim - machine.Position;
+            machine.Order = search with
             {
-                (eyes.Suspicion, eyes.Wary) = (0, false);
-                Tell(StorySightKind.Calm, eyes);
-            }
-            if (search.Back is { } back)
-                TakeUpAgain(machine, back);
-            else
-                machine.Order = Order.Idle;
+                Since = Time,
+                Until = chase is null ? MathF.Max(search.Until, Time + StorySight.SweepAtLeast) : search.Until,
+                Facing = towards.LengthSquared() > 1 ? DetMath.Atan2(towards.Y, towards.X) : machine.Facing,
+            };
             return;
         }
-        var swing = StorySight.SearchSweep * MathF.PI / 180 * DetMath.Sin(2 * MathF.PI * (Time - since) / StorySight.SearchPeriod);
+        var looked = chase is not null && Time - since >= StorySight.ChaseSweepFor;
+        if (chase is null ? Time >= search.Until : looked && Time >= search.Until)
+        {
+            EndSearch(machine, search);
+            return;
+        }
+        if (looked)
+        {
+            LookFrom(machine, chase!, chase!.Aim, search.Back, search.Until);
+            return;
+        }
+        var (sweep, period) = chase is null ? (StorySight.SearchSweep, StorySight.SearchPeriod) : (StorySight.ChaseSweep, StorySight.ChaseSweepFor);
+        var swing = sweep * MathF.PI / 180 * DetMath.Sin(2 * MathF.PI * (Time - since) / period);
         LookTowards(machine, search.Facing + swing);
+    }
+
+    /// <summary>A search found nothing: the machine calms down at once, and goes back to its round (or stands).</summary>
+    private void EndSearch(Machine machine, SearchOrder search)
+    {
+        if (StorySeekerOf(machine.Id) is { } eyes)
+        {
+            (eyes.Suspicion, eyes.Wary) = (0, false);
+            Tell(StorySightKind.Calm, eyes);
+        }
+        if (search.Back is { } back)
+            TakeUpAgain(machine, back);
+        else
+            machine.Order = Order.Idle;
     }
 
     /// <summary>Turns a machine where it stands to a heading (radians), at its own rate.</summary>

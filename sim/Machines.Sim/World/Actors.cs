@@ -218,6 +218,14 @@ public sealed class Machine : Actor
     /// set once as a story casts it (the prologue's big Grunts squeeze through the deck's gates as class 2); null for every other.</summary>
     public int? NavSize { get; set; }
 
+    /// <summary>
+    /// The size class it squeezes to while the story has it chase one of the trio (<see cref="Story.StorySight.HuntSize"/>,
+    /// GameWorld.StoryChase): the Thresher hunting follows wherever his body visibly fits (play test 2026-12-12, P-10), and
+    /// takes his own size again once he has calmed down and stands where that fits. Null at any other time; the smaller of
+    /// this and <see cref="NavSize"/> counts. Set and cleared by the chase alone, which the story's fingerprint carries.
+    /// </summary>
+    public int? Squeeze { get; set; }
+
     /// <summary>The player driving it while <see cref="DrivenByPlayer"/>; null otherwise. Not in the checksum, as that is not.</summary>
     public PlayerId? Driver { get; set; }
 

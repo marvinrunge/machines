@@ -398,11 +398,22 @@ function stage7Checks(deck) {
   const has = (name) => deck.zones.some((z) => z.name === name);
   if (!has('nordgang')) return [];
   const checks = [];
-  // The Thresher, doors as they start (section 2): never in the Graben, the Nordgang, the niches or the Leitstand.
+  // The Thresher on his round, doors as they start (section 2): never in the Graben, the Nordgang, the niches or the Leitstand.
   const thresher = reachFrom(deck, cls('Thresher'), false, 'spawn_thresher');
   const kept = deck.zones.filter((z) => z.tags.includes('nothresher') || ['A1', 'A2', 'ENi'].includes(z.name));
-  checks.push(['the Thresher (doors as they start) keeps to R4\'s lane, WL, EL and R6 south of row B',
+  checks.push(['the Thresher on his round (doors as they start) keeps to R4\'s lane, WL, EL and R6 south of row B',
     kept.filter((z) => inZone(deck, thresher, z)).map((z) => z.name)]);
+  // Hunting one of the trio, and in the search after a hunt, he squeezes as a Reaper does (StorySight.HuntSize; play test
+  // 2026-12-12, P-10): what looks wide enough for him is. Then the rows' gaps, the Nordgang and its wait places are his; what
+  // looks too narrow stays shut: the ducts, the island's Gasse and crawl way, the Leitstand's niches, the E-Nische. (The
+  // flood knows nothing of the machines hanging in the clamps: a gap with one in it is shut to him in the game.)
+  const hunting = reachFrom(deck, cls('Reaper'), false, 'spawn_thresher');
+  checks.push(['the Thresher hunting (a Reaper\'s size, doors as they start) reaches the Nordgang and its wait places',
+    [...(inZone(deck, hunting, deck.zones.find((z) => z.name === 'nordgang')) ? [] : ['nordgang']),
+      ...['wait_w', 'wait_c', 'wait_o'].filter((m) => !reachesMarker(deck, hunting, m))]]);
+  const narrow = deck.zones.filter((z) => /^V/.test(z.name) || ['A1', 'A2', 'ENi', 'gasse', 'crawl_b'].includes(z.name));
+  checks.push(['the Thresher hunting never gets into a duct, the Gasse, the crawl way, the niches or the E-Nische',
+    narrow.filter((z) => inZone(deck, hunting, z)).map((z) => z.name)]);
   const route = (what, c, from, to, within, doors = true) =>
     checks.push([what, reachesMarker(deck, reachFrom(deck, cls(c), doors, from, within), to) ? [] : [`${from} does not reach ${to}`]]);
   route('Grunts go D -> E-Nische -> E -> S -> g1/g5 -> Nordgang -> H', 'Grunt', 'niche_ike', 'squad_i_3', ['A2', 'R0', 'R4', 'ENi', 'S', 'R6', 'R8']);
