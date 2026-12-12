@@ -282,6 +282,117 @@ public sealed partial class GameWorld
     /// <summary>How far a Grunt looks for a place out of a charge's way (m): what it covers at its top speed in the rev.</summary>
     private const float DodgeFurthest = 12;
 
+    // ---- the wave units' line of fire (play test 2026-12-12, P-13) ----------------------------------------
+
+    /// <summary>
+    /// Where a wave unit of the armoury carries its gun, as a share of its body's height (never below its middle, where every
+    /// other line of fire starts): a Grunt's Bolter stays at 1.2 m and a Grunt 2's comes to 1.6 m, both below the room's
+    /// cover blocks (2 m) and crates (2.2 m), which hide the trio from them as before; Old Iron's come to 3.2 m of its 5.4 m,
+    /// above all of it. An estimate of the models, not measured on them.
+    /// </summary>
+    public const float GunShare = 0.6f;
+
+    /// <summary>How far a wave unit without a line of fire looks for a place with one, and how far its rings lie apart (m).</summary>
+    private const float LineFurthest = 15, LineStep = 3;
+
+    /// <summary>How near its mark a wave unit goes for a line of fire at the least (m): as near as an attacker closing in comes (<see cref="MoveCloserToAttack"/>).</summary>
+    private const float LineNearest = 5;
+
+    /// <summary>
+    /// What a radian of turning on the spot costs a wave unit on its way to a line of fire, in metres of driving: a Grunt of
+    /// the waves turns 0.6 rad a second before it sets off and walks 2.6 m in that second.
+    /// </summary>
+    private const float LineTurn = 4;
+
+    /// <summary>
+    /// The seam in <see cref="ClearShot"/>: where a wave unit's line of fire starts, over its middle. Its bolts hit at once
+    /// where its mark's middle is, so a gun that looks over the scrap fires over it (play test 2026-12-12, P-13: "die Gegner
+    /// sind zu dumm zum Treffen, sobald etwas Schrott vor ihnen liegt"; Old Iron's line ran 1.85 m up, below crates not half
+    /// its height). One that sprays (the electric charge, thrown from its middle) and any other machine keep the middle.
+    /// </summary>
+    private Vector3 StoryGunPoint(Machine shooter, Vector3 middle)
+    {
+        if (Story is not { } run || !run.Waves.IsFoe(shooter.Id) || FittedBodyFor(shooter) is not { } body || shooter.Weapons.Any(w => Sprays(w.Spec)))
+            return middle;
+        var ground = Terrain?.At(shooter.Position) ?? 0;
+        return middle with { Z = MathF.Max(middle.Z, ground + body.Height * GunShare) };
+    }
+
+    /// <summary>Whether a wave unit would have a clear shot at its mark from another place than where it stands (<see cref="ClearShot"/>'s line, from there).</summary>
+    private bool ClearShotFrom(Machine shooter, Vector2 at, Actor target)
+    {
+        var up = StoryGunPoint(shooter, AimPoint(shooter)).Z - (Terrain?.At(shooter.Position) ?? 0);
+        var (from, to) = (new Vector3(at, (Terrain?.At(at) ?? 0) + up), AimPoint(target));
+        if (Terrain is { } ground && ground.FirstBlocked(from, to, ends: ShotEnds) is not null)
+            return false;
+        return FirstOnLine(from, to, actor => actor != shooter && actor != target && (actor is not Machine || !AreEnemies(shooter.Race, actor.Race))) is null;
+    }
+
+    /// <summary>
+    /// The seam in <see cref="MoveCloserToAttack"/> (play test 2026-12-12, P-13), when an attacker picks the place to close in
+    /// to: a wave unit of the armoury that hunts one of the trio and has no line of fire to it (a cover block, a crate or one
+    /// of its own stands between) takes the place it has one from (<see cref="FiringPlace"/>) and goes there; it picks again
+    /// as every attacker does (<see cref="ChooseAgain"/>: at its way's end, or when its mark has moved out of that place's
+    /// reach). Before, it closed in on a ring round its mark whatever stood between, at least 7 m nearer each time: it stood
+    /// behind the scrap or in a row behind its own, lost its quarry after <see cref="StorySight.LoseAfter"/> s and went to
+    /// search. It knows no more than it did: it has the order only while it hunts, and fires only at what it sees and has
+    /// drawn on. False with no such place near (its mark out of reach, or walled in), and for the boss during a charge:
+    /// then it closes in as ever.
+    /// </summary>
+    private bool TakeFiringPlace(Machine machine, Actor target)
+    {
+        if (Story is not { } run || !run.Waves.IsFoe(machine.Id) || target is not Machine hero || !IsTrioHero(run, hero)
+            || machine.Id == run.Waves.Boss && run.Waves.Phase != StoryChargePhase.Cruise)
+            return false;
+        var reach = machine.Weapons.Where(w => w.DealsDamage).Select(w => w.Spec.Range).DefaultIfEmpty(0).Min() * FiringRangeShare;
+        if (FiringPlace(machine, target, reach) is not { } place)
+            return false;
+        _approaching[machine.Id].TargetAt = target.Position;
+        machine.Path.Clear();
+        machine.PathIndex = 0;
+        machine.Path.AddRange(Nav.FindPath(machine.Position, place, MobilityOf(machine)));
+        return true;
+    }
+
+    /// <summary>
+    /// The place a wave unit gets to soonest that it has a clear shot at its mark from: on rings <see cref="LineStep"/> m apart
+    /// round it, out to <see cref="LineFurthest"/> m, open ground it can drive to in a straight line where no other machine
+    /// stands, <see cref="LineNearest"/> m to its weapon's reach from the mark; the soonest by the way there and the turn to
+    /// it (<see cref="LineTurn"/>), of two alike the one nearer the mark. Null when there is none.
+    /// </summary>
+    private Vector2? FiringPlace(Machine machine, Actor target, float reach)
+    {
+        var mobility = MobilityOf(machine);
+        Vector2? best = null;
+        var (least, nearest) = (float.MaxValue, float.MaxValue);
+        for (var ring = LineStep; ring <= LineFurthest; ring += LineStep)
+        {
+            for (var k = 0; k < 24; k++)
+            {
+                var angle = k * MathF.PI / 12;
+                var p = machine.Position + ring * new Vector2(DetMath.Cos(angle), DetMath.Sin(angle));
+                var cost = ring + LineTurn * MathF.Abs(MathF.IEEERemainder(angle - machine.Facing, 2 * MathF.PI));
+                var off = Vector2.Distance(p, target.Position);
+                if (cost > least || cost == least && off >= nearest || off > reach || off < LineNearest || !Nav.OnPlanet(p) || !Nav.IsFree(p, mobility)
+                    || !Nav.LineOfSight(machine.Position, p, mobility) || Taken(p) || !ClearShotFrom(machine, p, target))
+                    continue;
+                (best, least, nearest) = (p, cost, off);
+            }
+        }
+        return best;
+
+        bool Taken(Vector2 p)
+        {
+            foreach (var other in Machines)
+            {
+                if (other != machine && !other.IsDead && other.Inside is null
+                    && Vector2.DistanceSquared(other.Position, p) < (other.Radius + machine.Radius) * (other.Radius + machine.Radius))
+                    return true;
+            }
+            return false;
+        }
+    }
+
     /// <summary>The hero the boss charges: of the trio standing 12–35 m off in a clear line, the Locator first, else the nearest.</summary>
     private Machine? ChargeTarget(StoryRun run, Machine boss)
     {

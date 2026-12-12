@@ -166,16 +166,20 @@ public sealed partial class GameWorld
         var stuck = false;
         if (ChooseAgain(machine, target, reach, chasing && distance < 50 ? 0.9f : 0.45f))
         {
-            float desired;
-            if (chasing)
-                desired = 3;
-            else if (distance > reach * 0.95f)
-                desired = reach * 0.95f * (target is Machine runner && RunningAway(runner, machine.Position, distance) ? 0.8f : 0.97f);
-            else
-                desired = distance;
-            desired = MathF.Max(MathF.Min(desired, distance - 7), 5);
-            var pattern = machine.CanTurnUpperBody && distance > 40 && Random.Next(3) != 0 ? Pattern.Flanking : Pattern.Clock;
-            GoNear(machine, target, desired, MathF.Max(distance - desired, 10), pattern);
+            // A wave unit of the armoury takes the place it has a line of fire from, if one is near (GameWorld.StoryCharge).
+            if (Story is null || !TakeFiringPlace(machine, target))
+            {
+                float desired;
+                if (chasing)
+                    desired = 3;
+                else if (distance > reach * 0.95f)
+                    desired = reach * 0.95f * (target is Machine runner && RunningAway(runner, machine.Position, distance) ? 0.8f : 0.97f);
+                else
+                    desired = distance;
+                desired = MathF.Max(MathF.Min(desired, distance - 7), 5);
+                var pattern = machine.CanTurnUpperBody && distance > 40 && Random.Next(3) != 0 ? Pattern.Flanking : Pattern.Clock;
+                GoNear(machine, target, desired, MathF.Max(distance - desired, 10), pattern);
+            }
             // The way it has after choosing, or with no place found the one it had: none left, or one that ends within
             // its own size of where it stands, gets it no better shot.
             stuck = machine.PathIndex >= machine.Path.Count || Vector2.Distance(machine.Path[^1], machine.Position) <= machine.Radius;

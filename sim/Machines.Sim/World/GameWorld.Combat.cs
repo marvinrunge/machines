@@ -78,6 +78,9 @@ public sealed partial class GameWorld
     public bool ClearShot(Actor shooter, Actor target)
     {
         var (from, to) = (AimPoint(shooter), AimPoint(target));
+        // A wave unit of the armoury fires from its gun, which a tall one carries above the room's scrap (GameWorld.StoryCharge).
+        if (Story is not null && shooter is Machine gunner)
+            from = StoryGunPoint(gunner, from);
         if (Terrain is { } ground && ground.FirstBlocked(from, to, ends: ShotEnds) is not null)
             return false;
         var holding = Wired is not null && target is Machine && shooter is Machine hero && !Nav.IsFree(target.Position, true) && IsWiredHero(hero)
