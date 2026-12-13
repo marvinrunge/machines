@@ -109,6 +109,16 @@ public sealed class StoryRun(StoryOptions options)
     /// <summary>What the harm seam keeps (GameWorld.StoryHarm: the Thresher's counted shots).</summary>
     public StoryHarm Harm { get; } = new();
 
+    /// <summary>The map's fog of war on the crash planet, uncovered by the Locator (<see cref="StoryFog"/>).</summary>
+    public StoryFog Fog { get; } = new();
+
+    /// <summary>
+    /// What the story has seen of the crash planet's map as things stand, for the host's save and the next match's options
+    /// (<see cref="StoryOptions.Seen"/>): the fog's cells on the crash planet; on a deck, which has no fog, what the options
+    /// carried in (the tomb hands it on to act 1).
+    /// </summary>
+    public string Seen => Fog.Any ? Fog.Text : Options.Seen;
+
     /// <summary>
     /// What the Locator stripped and marked in the wreck (plan stufe7 §7: <c>chassis:grunt2</c>, <c>weapon:ELECTRIC_CHARGE</c>).
     /// A chapter after the prologue starts with what the host's story kept (<see cref="StoryOptions.Salvage"/>); the prologue
@@ -180,6 +190,8 @@ public sealed class StoryRun(StoryOptions options)
             hash.Mix(Skyfall.Fingerprint());
         if (Base.Any)
             hash.Mix(Base.Fingerprint());
+        if (Fog.Any)
+            hash.Mix(Fog.Fingerprint());
         foreach (var (id, floor) in Spared)
         {
             hash.Mix(id);

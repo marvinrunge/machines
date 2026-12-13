@@ -25,6 +25,7 @@ public partial class Game
         {
             var progress = StoryProgress.Load();
             progress.Scrap = story.Scrap;
+            progress.Seen = story.Seen;
             progress.Save();
         }
         if (Online)
@@ -40,6 +41,7 @@ public partial class Game
             Entry = travel.Entry ?? "",
             Salvage = [.. story.Salvage],
             Scrap = story.Scrap,
+            Seen = story.Seen,
         });
     }
 

@@ -59,6 +59,8 @@ public partial class StoryHud
         ["scrap"] = (null, "The foes' wrecks are BMU: drive over them. BMU pay for mending and for waking old Grunts"),
         // The quest log's key, as a goal of act 1's open middle is done (play test 2026-12-12, A1-06).
         ["log"] = (KeyMap.Act.Log, "[{0}] Quest log: what is done and what is still to find"),
+        // The crash planet's map, by day (StoryHud.Map; play test 2026-12-12, A1-02).
+        ["map"] = (KeyMap.Act.Map, "[{0}] Map: where you have been, your goals and the quest log"),
     };
 
     /// <summary>How long a hint stays, seconds.</summary>
@@ -80,6 +82,7 @@ public partial class StoryHud
         ["lamp_off"] = LampHintSeconds,
         ["scan"] = PulseReminder.Seconds,
         ["log"] = 20,
+        ["map"] = 20,
     };
 
     /// <summary>
@@ -97,6 +100,9 @@ public partial class StoryHud
 
     /// <summary>The quest log's hint (StoryHud.Log): gone as soon as the log is opened.</summary>
     public const string LogHint = "log";
+
+    /// <summary>The map's hint (StoryHud.Map): gone as soon as the map is opened.</summary>
+    public const string MapHint = "map";
 
     private readonly PulseReminder _pulseReminder = new();
 

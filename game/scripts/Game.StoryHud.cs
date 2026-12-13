@@ -39,6 +39,7 @@ public partial class Game
         {
             var progress = StoryProgress.Load();
             progress.Scrap = story.Scrap;
+            progress.Seen = story.Seen;
             progress.Save();
         }
         StoryProgress.Play(GetTree(), story.Options with
@@ -46,6 +47,8 @@ public partial class Game
             Checkpoint = story.Checkpoint,
             Salvage = story.Options.Chapter == Machines.Sim.Story.StoryOptions.Prologue ? story.Options.Salvage : [.. story.Salvage],
             Scrap = story.Options.Chapter == Machines.Sim.Story.StoryOptions.Prologue ? 0 : story.Scrap,
+            // The map as far as it is uncovered now (StoryFog).
+            Seen = story.Seen,
         });
     }
 

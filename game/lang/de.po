@@ -7126,3 +7126,9 @@ msgstr "Nächtlichen Überfall abgewehrt"
 
 msgid "Morning after the raid"
 msgstr "Der Morgen nach dem Überfall"
+
+msgid "[{0}] Map: where you have been, your goals and the quest log"
+msgstr "[{0}] Karte: wo du warst, deine Ziele und das Questlog"
+
+msgid "Uncovered: {0} %"
+msgstr "Aufgedeckt: {0} %"

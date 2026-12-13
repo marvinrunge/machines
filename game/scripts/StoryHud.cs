@@ -64,6 +64,7 @@ public partial class StoryHud : Control
             FollowCheckpoint(shown);
             FollowBoot(shown);
             FollowTracker(shown);
+            FollowFog(shown);
             FollowSprint(shown);
         }
         FollowCalls();
@@ -85,7 +86,7 @@ public partial class StoryHud : Control
                 progress.Reached(now.Chapter, now.Checkpoint);
                 // The BMUs carried on from here (StoryOptions.Scrap).
                 if (_game.World?.Story is { } run)
-                    progress.Scrap = run.Scrap;
+                    (progress.Scrap, progress.Seen) = (run.Scrap, run.Seen);
                 progress.Save();
             }
         }
@@ -133,6 +134,8 @@ public partial class StoryHud : Control
         DrawHolds();
         // The quest log on its key (StoryHud.Log).
         DrawLog(now);
+        // The crash planet's map on Tab (StoryHud.Map).
+        DrawMap(now);
         DrawEnd(now);
         // Over everything: the Notabschaltung (StoryHud.Shutdown).
         DrawShutdown(now);
@@ -311,6 +314,9 @@ public partial class StoryHud : Control
         var screen = new Rect2(Left, 0, _size.X - Left, _size.Y);
         if (front && view.HasPoint(at))
         {
+            // A black edge under the diamond: gold on sand was hard to see (play test 2026-12-12, A1-08).
+            DrawPolyline([at + new Vector2(0, -r), at + new Vector2(r, 0), at + new Vector2(0, r), at + new Vector2(-r, 0), at + new Vector2(0, -r)],
+                new Color(MarkEdge, MarkEdge.A * tint.A), 5.5f * _u, true);
             _ink.Mark(at, r, tint);
             _ink.Tag(at + new Vector2(0, -r - 14 * _u), label, tint, screen);
             return;
@@ -530,51 +536,82 @@ public partial class StoryHud : Control
         var box = new Rect2(centre - new Vector2(radius + 10 * _u, radius + 10 * _u), new Vector2(radius * 2 + 20 * _u, radius * 2 + 38 * _u));
         _ink.Plate(box, HudInk.Plating, MenuTheme.Edge, 12);
         var ping = (float)Math.Clamp((_time - _pinged) / 0.6, 0, 1);
-        for (var ring = 1; ring <= 4; ring++)
-            DrawArc(centre, radius * ring / 4, 0, Mathf.Tau, 48, new Color(MenuTheme.Glow, ring == 4 ? 0.5f : 0.22f), Mathf.Max(1, _u), true);
+        var camera = GetViewport().GetCamera3D();
+        // On the crash planet the tracker shows the ground from above under the fog of war, out to MapRange, the view's way
+        // up (StoryHud.Map; play test 2026-12-12, A1-01); its inner ring is then how far it hears motion.
+        var self = _game.World?.HeroOf(Game.Me);
+        var ahead = MapAhead(camera);
+        var ground = _game.World is { Story.Fog.Any: true } && self is not null && ahead is not null;
+        var range = ground ? MapRange : StoryReadout.TrackerRange;
+        if (ground)
+            DrawTrackerGround(centre, radius, _game.World!, _game.World!.Story!.Fog, self!.Position, ahead!.Value);
+        // Which way a place lies from where the view looks: 0 ahead, positive to the right. Over the ground's picture
+        // from straight above, as the picture lies; else as the camera sees it.
+        float AngleTo(System.Numerics.Vector2 at)
+        {
+            if (ground)
+            {
+                var (d, a) = (at - self!.Position, ahead!.Value);
+                return MathF.Atan2(d.Y * a.X - d.X * a.Y, d.X * a.X + d.Y * a.Y);
+            }
+            var local = camera!.GlobalTransform.AffineInverse() * ActorView.World(at);
+            return MathF.Atan2(local.X, -local.Z);
+        }
+        if (ground)
+        {
+            DrawArc(centre, radius * StoryReadout.TrackerRange / range, 0, Mathf.Tau, 48, new Color(MenuTheme.Glow, 0.45f), Mathf.Max(1, _u), true);
+            DrawArc(centre, radius, 0, Mathf.Tau, 48, new Color(MenuTheme.Glow, 0.5f), Mathf.Max(1, _u), true);
+        }
+        else
+            for (var ring = 1; ring <= 4; ring++)
+                DrawArc(centre, radius * ring / 4, 0, Mathf.Tau, 48, new Color(MenuTheme.Glow, ring == 4 ? 0.5f : 0.22f), Mathf.Max(1, _u), true);
         // The ping going out from the middle.
         if (ping < 1)
             DrawArc(centre, radius * ping, 0, Mathf.Tau, 48, new Color(MenuTheme.Glow, 0.6f * (1 - ping)), 2 * _u, true);
         // Ahead: the view's way.
         DrawLine(centre, centre + new Vector2(0, -radius), new Color(MenuTheme.Glow, 0.3f), Mathf.Max(1, _u));
-        DrawColoredPolygon([centre + new Vector2(0, -6) * _u, centre + new Vector2(5, 5) * _u, centre + new Vector2(-5, 5) * _u], MenuTheme.Glow);
-        var camera = GetViewport().GetCamera3D();
+        Edged([centre + new Vector2(0, -6) * _u, centre + new Vector2(5, 5) * _u, centre + new Vector2(-5, 5) * _u], MenuTheme.Glow);
         var lit = 1 - (float)Math.Clamp((_time - _pinged) / 1.1, 0, 1);
         foreach (var contact in now.Contacts)
         {
-            var angle = camera is not null ? Bearing(camera, contact) : contact.Bearing;
-            var reach = Mathf.Clamp(contact.Distance / StoryReadout.TrackerRange, 0, 1) * radius;
+            var angle = ground ? AngleTo(contact.Position) : camera is not null ? Bearing(camera, contact) : contact.Bearing;
+            var reach = Mathf.Clamp(contact.Distance / range, 0, 1) * radius;
             var at = centre + new Vector2(MathF.Sin(angle), -MathF.Cos(angle)) * reach;
             DrawCircle(at, 9 * _u, new Color(MenuTheme.Glow, 0.15f * lit + 0.05f));
+            // Over the ground's picture a blip keeps a dark rim, lit or not.
+            if (ground)
+                DrawCircle(at, 6.5f * _u, new Color(MarkEdge, 0.75f));
             DrawCircle(at, 4.5f * _u, new Color(MenuTheme.Glow.Lerp(Colors.White, 0.4f), 0.35f + 0.65f * lit));
         }
         // A notch on the rim towards a place beyond the tracker's reach.
         void Notch(System.Numerics.Vector2 at, Color colour)
         {
-            var local = camera!.GlobalTransform.AffineInverse() * ActorView.World(at);
-            var angle = MathF.Atan2(local.X, -local.Z);
+            var angle = AngleTo(at);
             var way = new Vector2(MathF.Sin(angle), -MathF.Cos(angle));
             var tip = centre + way * (radius + 2 * _u);
             var side = new Vector2(-way.Y, way.X) * 5 * _u;
-            DrawColoredPolygon([tip, tip - way * 9 * _u + side, tip - way * 9 * _u - side], colour);
+            Edged([tip, tip - way * 9 * _u + side, tip - way * 9 * _u - side], colour);
         }
         // Where a place within its reach lies on the tracker, or null beyond it.
         Vector2? OnTracker(System.Numerics.Vector2 at)
         {
             var hero = _game.World?.HeroOf(Game.Me);
-            if (hero is null || System.Numerics.Vector2.Distance(at, hero.Position) > StoryReadout.TrackerRange)
+            if (hero is null || System.Numerics.Vector2.Distance(at, hero.Position) > range)
                 return null;
-            var local = camera!.GlobalTransform.AffineInverse() * ActorView.World(at);
-            var angle = MathF.Atan2(local.X, -local.Z);
-            var reach = System.Numerics.Vector2.Distance(at, hero.Position) / StoryReadout.TrackerRange * radius;
+            var angle = AngleTo(at);
+            var reach = System.Numerics.Vector2.Distance(at, hero.Position) / range * radius;
             return centre + new Vector2(MathF.Sin(angle), -MathF.Cos(angle)) * reach;
         }
-        // The goals' bearings, gold notches on the rim.
+        // The goals' bearings, gold notches on the rim, with a black edge as every mark (play test 2026-12-12, A1-08).
         foreach (var (_, at) in now.Goals)
         {
             if (camera is null)
                 break;
-            Notch(at, HudInk.Gold);
+            // On the ground's picture a goal within reach stands where it lies.
+            if (ground && OnTracker(at) is { } near)
+                Diamond(near, 6 * _u, HudInk.Gold);
+            else
+                Notch(at, HudInk.Gold);
         }
         if (camera is not null)
         {
@@ -583,7 +620,7 @@ public partial class StoryHud : Control
                 foreach (var (at, share) in PulsedFinds(world, run))
                 {
                     if (OnTracker(at) is { } point)
-                        DrawColoredPolygon([point + new Vector2(0, -5) * _u, point + new Vector2(5, 0) * _u, point + new Vector2(0, 5) * _u, point + new Vector2(-5, 0) * _u], new Color(HudInk.Gold, share));
+                        Diamond(point, 5 * _u, new Color(HudInk.Gold, share));
                     else
                         Notch(at, new Color(HudInk.Gold, share));
                 }
@@ -594,11 +631,17 @@ public partial class StoryHud : Control
             foreach (var at in now.Radio)
             {
                 if (OnTracker(at) is { } point)
+                {
+                    DrawArc(point, 7 * _u, 0, Mathf.Tau, 20, MarkEdge, 4 * _u, true);
                     DrawArc(point, 7 * _u, 0, Mathf.Tau, 20, HudInk.Warning, 1.5f * _u, true);
+                }
                 else
                     Notch(at, HudInk.Warning);
             }
         }
+        // The pod on the ground's picture, a white square, while it lies within the tracker's reach.
+        if (ground && camera is not null && OnTracker(Act1.Pod) is { } pod)
+            Edged([pod + new Vector2(-4, -4) * _u, pod + new Vector2(4, -4) * _u, pod + new Vector2(4, 4) * _u, pod + new Vector2(-4, 4) * _u], Colors.White);
         var label = now.Contacts.Count > 0 ? $"{Mathf.RoundToInt(now.Contacts[0].Distance)} m" : "--";
         _ink.Say(new Vector2(box.Position.X + 10 * _u, box.End.Y - 9 * _u), Lang.T("Motion").Caps(), 12, MenuTheme.Dim);
         _ink.Say(new Vector2(box.End.X - 10 * _u, box.End.Y - 9 * _u), label, 15, now.Contacts.Count > 0 ? HudInk.Warning : MenuTheme.Dim, 1);

@@ -98,6 +98,9 @@ public partial class Game
         // The quest log, where the chapter has one (StoryHud.Log).
         else if (KeyMap.Is(@event, KeyMap.Act.Log))
             _hud.Story?.ToggleLog();
+        // The crash planet's map (StoryHud.Map).
+        else if (KeyMap.Is(@event, KeyMap.Act.Map))
+            _hud.Story?.ToggleMap();
         else if (KeyMap.Is(@event, KeyMap.Act.Ability1))
             UseAbility(0);
         else if (KeyMap.Is(@event, KeyMap.Act.Ability2))

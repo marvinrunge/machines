@@ -104,13 +104,21 @@ public sealed record StoryOptions
     /// </summary>
     public float Scrap { get; init; }
 
+    /// <summary>
+    /// What the host's story has seen of the crash planet's map so far (saves/story.json's Seen; <see cref="StoryFog.Text"/>):
+    /// acts 1 and 2 start with it uncovered (play test 2026-12-12, A1-01: the mask belongs to the saved game). In the options
+    /// for the same reason as <see cref="Salvage"/>; empty with nothing seen, and of no use to a chapter on a deck, which
+    /// only carries it on (the tomb, between two visits of act 1).
+    /// </summary>
+    public string Seen { get; init; } = "";
+
     // The list is compared by what it holds, not as the same list, so options that went through the net still equal the host's.
     public bool Equals(StoryOptions? other) =>
         other is not null && Chapter == other.Chapter && Checkpoint == other.Checkpoint && Race == other.Race && Ship == other.Ship
         && Unscripted == other.Unscripted && Difficulty == other.Difficulty && Salvage.SequenceEqual(other.Salvage) && Scrap == other.Scrap
-        && Entry == other.Entry;
+        && Entry == other.Entry && Seen == other.Seen;
 
-    public override int GetHashCode() => HashCode.Combine(Chapter, Checkpoint, Race, Ship, Unscripted, HashCode.Combine(Difficulty, Salvage.Count, Scrap, Entry));
+    public override int GetHashCode() => HashCode.Combine(Chapter, Checkpoint, Race, Ship, Unscripted, HashCode.Combine(Difficulty, Salvage.Count, Scrap, Entry, Seen));
 }
 
 /// <summary>How hard a story chapter is (<see cref="StoryOptions.Difficulty"/>).</summary>

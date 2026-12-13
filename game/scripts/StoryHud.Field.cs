@@ -155,7 +155,8 @@ public partial class StoryHud
                 continue;
             var colour = new Color(HudInk.Gold, near ? 1 : shown);
             var size = near ? 7 : 9;
-            DrawPolygon([screen + new Vector2(0, -size) * _u, screen + new Vector2(size, 0) * _u, screen + new Vector2(0, size) * _u, screen + new Vector2(-size, 0) * _u], [colour]);
+            // With a black edge: gold on sand was hard to see (play test 2026-12-12, A1-08; StoryHud.Map's Diamond).
+            Diamond(screen, size * _u, colour);
             if (!near)
                 _ink.Say(screen + new Vector2(0, 24) * _u, $"{Mathf.RoundToInt(NVector2.Distance(place, me.Position))} m", 14, colour, 0.5f, outline: 1);
         }

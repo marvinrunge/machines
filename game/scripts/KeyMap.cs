@@ -60,6 +60,7 @@ public static class KeyMap
         Creep,
         Recall,
         Log,
+        Map,
     }
 
     /// <summary>Where an action's key works. Two actions that work in the same place cannot share a key.</summary>
@@ -146,6 +147,9 @@ public static class KeyMap
         [Act.Recall] = new("Back to the pod", Key.B, Where.FirstPerson | Where.Story),
         // The quest log of the crash planet (StoryHud.Log; play test 2026-12-12, A1-06): K, which nothing in first person has.
         [Act.Log] = new("Quest log", Key.K, Where.FirstPerson | Where.Story),
+        // The crash planet's map (StoryHud.Map; play test 2026-12-12, A1-02: "Auf Tab eine große Karte"). Tab is first person's
+        // Next weapons too, which gives way to it there (Apart; Game's first-person keys).
+        [Act.Map] = new("Map", Key.Tab, Where.FirstPerson | Where.Story),
     };
 
     /// <summary>
@@ -386,7 +390,7 @@ public static class KeyMap
     /// nothing keeps the driver in it, and the hero's view switches only in a run or a battle, which keeps the driver in the hero.
     /// </summary>
     private static bool Apart(Act story, Act other) =>
-        (story, other) is (Act.FirstPerson, Act.ChaseView) or (Act.ChaseView, Act.FirstPerson)
+        (story, other) is (Act.FirstPerson, Act.ChaseView) or (Act.ChaseView, Act.FirstPerson) or (Act.Map, Act.Weapons)
         || IsStory(story) && !IsStory(other) && ((Entries[other].Where & Where.Run) != 0 || other == Act.FirstPerson);
 
     private static string Setting(Act act) =>

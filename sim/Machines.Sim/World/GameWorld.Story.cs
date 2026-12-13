@@ -32,6 +32,9 @@ public sealed partial class GameWorld
             ?? throw new ArgumentException($"chapter {options.Chapter} is played on a deck, which planet {Planet.Name} has none of") : null;
         Wired = new WiredRun(new WiredOptions()) { Phase = WiredPhase.Story, Enemy = options.Ship };
         var run = Story = new StoryRun(options);
+        // The crash planet's map starts as far uncovered as the host's story has seen it (StoryFog).
+        if (deck is null && StoryOptions.OnCrashPlanet(options.Chapter))
+            run.Fog.Open(Planet.Surface.Width, Planet.Surface.Depth, options.Seen);
         var seats = StorySeats.Of(Players, options.Race);
         // At the chapter's spawns, or where the way in from the deck it left comes out (StoryOptions.Entry).
         var starts = deck is null ? null : StorySeats.StartsOn(deck, options.Entry);
@@ -70,6 +73,7 @@ public sealed partial class GameWorld
         TellDirector(run);
         Timed("  story director", () => run.Director.Update(this, run));
         UpdateSkyfall(run);
+        run.Fog.Update(this, run);
         // Last, so the sprint the director freed this tick and the heat of this tick's moves count from the next.
         Timed("  story drives", UpdateDrives);
         LeaveByExit(run);

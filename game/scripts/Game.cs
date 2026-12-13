@@ -3694,7 +3694,7 @@ public partial class Game : Node3D
             case InputEventKey { Pressed: true, Echo: false } key when KeyMap.Is(key, KeyMap.Act.Pause) && !TakenInFirstPerson(key.Keycode):
                 TogglePause();
                 break;
-            case InputEventKey { Pressed: true, Echo: false } key when KeyMap.Is(key, KeyMap.Act.Weapons) && !WeaponButtons:
+            case InputEventKey { Pressed: true, Echo: false } key when KeyMap.Is(key, KeyMap.Act.Weapons) && !WeaponButtons && !StoryMapKey(key):
                 SelectNextWeapons();
                 break;
             // N switches the goggles of a machine that has them.

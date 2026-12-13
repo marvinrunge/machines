@@ -64,6 +64,12 @@ public sealed partial class StoryProgress
     /// </summary>
     public float Scrap { get; set; }
 
+    /// <summary>
+    /// What the story has seen of the crash planet's map (StoryFog.Text; play test 2026-12-12, A1-01: the fog of war belongs
+    /// to the saved game): acts 1 and 2 start with it uncovered (StoryOptions.Seen). Empty with nothing seen.
+    /// </summary>
+    public string Seen { get; set; } = "";
+
     /// <summary>A find the story kept is gone again (act 2's recruit destroyed: it is kept lost instead). True when it was kept.</summary>
     public bool RemoveSalvaged(string id) => Salvaged.Remove(id);
 
@@ -153,6 +159,7 @@ public sealed partial class StoryProgress
             Difficulty = AskedDifficulty ?? Difficulty,
             Salvage = chapter == StoryOptions.Prologue ? [] : [.. Salvaged],
             Scrap = chapter == StoryOptions.Prologue ? 0 : Scrap,
+            Seen = chapter == StoryOptions.Prologue ? "" : Seen,
         };
 
     /// <summary>
