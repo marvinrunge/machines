@@ -52,6 +52,9 @@ public sealed partial class GameWorld
         }
         if (trio)
         {
+            // On the crash planet the trio's Grunts are as tough as the difficulty has them (HarmRule.GruntHarm).
+            if (StoryOptions.OnCrashPlanet(run.Options.Chapter) && target is Machine grunt && CompanionSeat(grunt) is not null)
+                damage = Math.Max(1, (int)MathF.Round(damage * HarmRule.GruntHarm(run.Options.Difficulty)));
             damage = run.Budget.Filter(target, BotEase(run, target, damage));
             if (damage <= 0)
                 return StoryHarmVerdict.Veto;
