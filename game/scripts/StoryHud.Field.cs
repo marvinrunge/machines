@@ -7,17 +7,18 @@ namespace Machines.Game;
 
 // The HUD of open ground (act 1): a mark over each spot left to use within 60 m (StoryField), the Locator's prompt at one
 // ("Take the power cell (E)", "Put the cells in (E)", "Open the hangar (E)", the graveyard's "Take the old Bolter (E)" ...),
-// and the hold's bar while Use is held.
+// and the hold's ring round the sight while Use is held (StoryHud.Holds, the one shape every hold has).
 public partial class StoryHud
 {
     private void DrawField(StoryReadout now)
     {
-        // The way back to the pod while its key is held (Act1.Recall): its bar under the middle.
+        // The way back to the pod while its key is held (Act1.Recall): its name under the middle, its ring round the sight.
+        _fieldHold = null;
         if (_game.World is { Story: { } calling } calledFrom && now.IsLocator && Act1.RecallShare(calledFrom, calling) is { } recall)
         {
             var centre = Left + (_size.X - Left) / 2;
             _ink.Prompt(new Vector2(centre, _size.Y * 0.58f), Lang.T("Back to the pod"), MenuTheme.Glow, 24);
-            _ink.Bar(new Rect2(new Vector2(centre - 160 * _u, _size.Y * 0.58f + 16 * _u), new Vector2(320, 10) * _u), recall, MenuTheme.Glow);
+            _fieldHold = recall;
         }
         if (_game.World is not { Story: { } run } world || run.Field.Spots.Count == 0 && run.Hacks.Registered.Count == 0)
             return;
@@ -27,7 +28,7 @@ public partial class StoryHud
         var middle = Left + (_size.X - Left) / 2;
         if (world.StoryFieldProgress(Game.Me) is { } done)
         {
-            _ink.Bar(new Rect2(new Vector2(middle - 160 * _u, _size.Y * 0.64f + 16 * _u), new Vector2(320, 10) * _u), done, MenuTheme.Glow);
+            _fieldHold = done;
             return;
         }
         if ((FieldPrompt(world, run) ?? HackPrompt(world, run)) is { } prompt)
