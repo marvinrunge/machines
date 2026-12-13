@@ -23,6 +23,25 @@ public sealed record DeckFace(Vector2 From, Vector2 To, Vector2 Normal, float Bo
     public float Length => Vector2.Distance(From, To);
 }
 
+/// <summary>
+/// A box standing on the deck: [<see cref="X0"/>, <see cref="X1"/>] x [<see cref="Y0"/>, <see cref="Y1"/>] (deck metres),
+/// from <see cref="Bottom"/> to <see cref="Top"/> metres up.
+/// </summary>
+public readonly record struct DeckBox(float X0, float Y0, float X1, float Y1, float Bottom, float Top)
+{
+    /// <summary>Whether a point of the deck's floor plan lies in the box or on its edge.</summary>
+    public bool Covers(float x, float y) => x >= X0 && x <= X1 && y >= Y0 && y <= Y1;
+}
+
+/// <summary>A side of a rectangle of the deck, by the way it faces.</summary>
+public enum DeckSide
+{
+    West,
+    East,
+    South,
+    North,
+}
+
 /// <summary>A ceiling over a rectangle of open cells at <see cref="Height"/> metres.</summary>
 public sealed record DeckCeiling(DeckRect Rect, float Height);
 
@@ -123,10 +142,11 @@ public sealed record DeckLamp(string Group, DeckLampKind Kind, Vector3 Position,
 /// <summary>
 /// What the view of a ship deck (<see cref="Deck"/>) is built from: how high each open cell's ceiling is, the wall faces, the
 /// ceilings and floors, the door slots and grate walls, the lamps of each light group, the boxes that hide what is behind
-/// the walls, and the set pieces dressing the rooms. Free of Godot, so the tests can check it; DeckView puts it up with the
-/// story's kit (game/assets/story/props). The story is the remake's own.
+/// the walls, the boxes that stop the light where the sim's sight stops (DeckLayout.Shadows), and the set pieces dressing
+/// the rooms. Free of Godot, so the tests can check it; DeckView puts it up with the story's kit
+/// (game/assets/story/props). The story is the remake's own.
 /// </summary>
-public sealed class DeckLayout
+public sealed partial class DeckLayout
 {
     /// <summary>The kit's modules are this many metres square (floor, ceiling, wall width).</summary>
     public const int Module = 4;
@@ -154,6 +174,9 @@ public sealed class DeckLayout
         Covers = Rects((x, y) => Deck.Cell(x, y) == DeckCell.Cover, (_, _) => 0);
         Stacks = Rects((x, y) => Deck.Cell(x, y) == DeckCell.High, (_, _) => 0);
         Occluders = Rects((x, y) => Deck.Cell(x, y) == DeckCell.Wall, (_, _) => 0);
+        (WallShadows, CeilingShadows) = FindShadows();
+        StackShadows = [.. Stacks.Select(StackShadow)];
+        Lids = [.. Stacks.Select(Lid).Where(lid => lid.HasValue).Select(lid => lid!.Value)];
         Rooms = [.. Deck.Zones.Where(z => z.Tags.Contains("room"))];
         Lamps = FindLamps();
         Pieces = Dress();
@@ -230,9 +253,21 @@ public sealed class DeckLayout
     }
 
     /// <summary>
-    /// The set pieces of a high stack, filling its cells to 8 m: in a row (zone tag <c>row</c>) a clamp gantry, four posts and
-    /// pipe beams on both faces; in the hold (zone tag <c>hold</c>) containers two high; a stack two metres thin or less a bank
-    /// of pipes; anything else towers of crates three high, a tower at most <see cref="StackTile"/> metres a side.
+    /// The kit's own measures the pipe blocks are built to, metres: how tall a pipe run stands (the model 1.9153, a hair
+    /// under this), how far behind a block's side its pipe runs' middles stand (their handwheels 0.15 m behind the posts'
+    /// fronts, their back plates 0.85 m in), and how far behind a block's end its wall modules' middles stand (their
+    /// fronts 0.15 m behind the posts', so no rib of theirs shows through a post).
+    /// </summary>
+    public const float PipeRunHeight = 1.9155f, PipeSetback = 0.5f, EndWallSetback = 0.65f;
+
+    /// <summary>How many pipe runs stand on one another up a pipe block's side: all that fit under the stack's 8 m.</summary>
+    public const int PipeLevels = 4;
+
+    /// <summary>
+    /// The set pieces of a high stack, filling its cells to 8 m: in a row (zone tag <c>row</c>) a clamp gantry and a stack
+    /// two metres thin or less a bank of pipes, both built as a pipe block (<see cref="PipeBlock"/>); in the hold (zone tag
+    /// <c>hold</c>) containers two high; anything else towers of crates three high, a tower at most
+    /// <see cref="StackTile"/> metres a side.
     /// </summary>
     private IEnumerable<DeckPiece> Stack(DeckRect stack)
     {
@@ -241,22 +276,10 @@ public sealed class DeckLayout
         var facing = alongX ? 90f : 0f;
         Vector2 At(float t, float s) => alongX ? new Vector2(stack.X0 + t, stack.Y0 + s) : new Vector2(stack.X0 + s, stack.Y0 + t);
         var kind = StackKind(stack);
-        if (kind == "gantry")
+        if (kind is "gantry" or "pipes")
         {
-            foreach (var (t, s) in new[] { (0.5f, 0.5f), (length - 0.5f, 0.5f), (0.5f, across - 0.5f), (length - 0.5f, across - 0.5f) })
-                yield return new DeckPiece("kit_pillar", new Vector3(At(t, s), 0), facing, new Vector3(1, StackHeight / 8, 1));
-            for (var level = 0; level < 3; level++)
-                foreach (var s in new[] { 0.5f, across - 0.5f })
-                    yield return new DeckPiece("pipe_run", new Vector3(At(length / 2, s), 1.5f + 2.2f * level), facing, new Vector3((length - 1) / 4f, 1, 1));
-            yield break;
-        }
-        if (kind == "pipes")
-        {
-            var runs = Math.Max(1, (int)MathF.Round(length / 4f));
-            for (var i = 0; i < runs; i++)
-                for (var level = 0; level < 4; level++)
-                    yield return new DeckPiece("pipe_run", new Vector3(At((i + 0.5f) * length / runs, across / 2f), 2f * level), facing,
-                        new Vector3(length / (float)runs / 4f, 1, across));
+            foreach (var piece in PipeBlock(stack))
+                yield return piece;
             yield break;
         }
         var tiers = kind == "containers" ? 2 : 3;
@@ -273,6 +296,93 @@ public sealed class DeckLayout
                     yield return new DeckPiece("crate_large", new Vector3(At((i + 0.5f) * tl, (j + 0.5f) * ta), k * th), facing + flip,
                         new Vector3(tl * shrink / 3f, th / 2.078f, ta * shrink / 2f));
                 }
+    }
+
+    /// <summary>
+    /// A pipe block: a row's clamp gantry or a thin bank of pipes, as solid to the eye as the sim counts its cells (a wall
+    /// 8 m high for sight, shots and movement). A post on each corner; on each long side that shows
+    /// (<see cref="StackSideShows"/>) pipe runs end to end from the floor up, <see cref="PipeLevels"/> of them on one
+    /// another, their back plates closing the side; on each end that shows, where it is wider than its two posts, wall
+    /// modules; a block one metre thin is a row of posts. No piece is scaled: whole pieces are set between the posts
+    /// (<see cref="Tile"/>). Its roof is the view's own plate (<see cref="Lids"/>).
+    /// Before, a gantry was four posts and one pipe run a side at three heights, stretched to the gantry's length (2.75
+    /// to 7.25 times), open at both ends and below 1.5 m: the Thresher's light and the eye went through what hid a machine
+    /// from the sim, and the pipes' handwheels were ovals (play test 2026-12-12, P-06 and P-09).
+    /// </summary>
+    private IEnumerable<DeckPiece> PipeBlock(DeckRect stack)
+    {
+        var alongX = stack.Width >= stack.Depth;
+        var (length, across) = alongX ? (stack.Width, stack.Depth) : (stack.Depth, stack.Width);
+        Vector2 At(float t, float s) => alongX ? new Vector2(stack.X0 + t, stack.Y0 + s) : new Vector2(stack.X0 + s, stack.Y0 + t);
+        DeckPiece Post(float t, float s) => new("kit_pillar", new Vector3(At(t, s), 0), alongX ? 90f : 0f, Vector3.One);
+        if (across == 1)
+        {
+            for (var t = 0; t < length; t++)
+                yield return Post(t + 0.5f, 0.5f);
+            yield break;
+        }
+        foreach (var (t, s) in new[] { (0.5f, 0.5f), (length - 0.5f, 0.5f), (0.5f, across - 0.5f), (length - 0.5f, across - 0.5f) })
+            yield return Post(t, s);
+        var (near, far, start, end) = alongX
+            ? (DeckSide.South, DeckSide.North, DeckSide.West, DeckSide.East)
+            : (DeckSide.West, DeckSide.East, DeckSide.South, DeckSide.North);
+        foreach (var side in new[] { near, far })
+        {
+            if (!StackSideShows(stack, side))
+                continue;
+            var (runs, posts) = Tile(length - 2);
+            foreach (var t in runs)
+                for (var level = 0; level < PipeLevels; level++)
+                    yield return new DeckPiece("pipe_run", new Vector3(At(1 + t, side == near ? PipeSetback : across - PipeSetback), level * PipeRunHeight),
+                        Degrees(Outward(side)), Vector3.One);
+            foreach (var t in posts)
+                yield return Post(1 + t, side == near ? 0.5f : across - 0.5f);
+        }
+        if (across <= 2)
+            yield break;
+        foreach (var side in new[] { start, end })
+        {
+            if (!StackSideShows(stack, side))
+                continue;
+            var (modules, posts) = Tile(across - 2);
+            // The vented module and the plain one in turn, as the walls have them.
+            for (var i = 0; i < modules.Count; i++)
+                yield return new DeckPiece(i % 2 == 1 ? "kit_wall_plain" : "kit_wall",
+                    new Vector3(At(side == start ? EndWallSetback : length - EndWallSetback, 1 + modules[i]), 0), Degrees(Outward(side)), Vector3.One);
+            foreach (var s in posts)
+                yield return Post(side == start ? 0.5f : length - 0.5f, 1 + s);
+        }
+    }
+
+    /// <summary>
+    /// How the <paramref name="inner"/> whole metres between two posts are filled with the kit's 4 m pieces, none of them
+    /// scaled: the pieces' middles and the middles of posts set among them, metres from the first post's inner side.
+    /// Whole pieces stand in the run's middle; what they have over at each end (a metre at most) stands inside the posts,
+    /// which are a metre wide and hide it. Where that would be more (one metre over a whole number of pieces), a post in
+    /// the run's middle takes the metre instead.
+    /// </summary>
+    public static (IReadOnlyList<float> Pieces, IReadOnlyList<float> Posts) Tile(int inner)
+    {
+        var pieces = new List<float>();
+        var posts = new List<float>();
+        if (inner <= 0)
+            return (pieces, posts);
+        if (inner % Module == 1)
+        {
+            var count = inner / Module;
+            var before = count / 2;
+            for (var i = 0; i < count; i++)
+                pieces.Add((i < before ? 0 : 1) + (i + 0.5f) * Module);
+            posts.Add(before * Module + 0.5f);
+        }
+        else
+        {
+            var count = (inner + Module - 1) / Module;
+            var first = (inner - count * Module) / 2f;
+            for (var i = 0; i < count; i++)
+                pieces.Add(first + (i + 0.5f) * Module);
+        }
+        return (pieces, posts);
     }
 
     /// <summary>The walls as rectangles, for boxes that hide what stands behind them (occlusion culling).</summary>
@@ -807,7 +917,13 @@ public sealed class DeckLayout
                 if (length < 0.5f)
                     continue;
                 var alongX = MathF.Abs(b.X - a.X) >= MathF.Abs(b.Y - a.Y);
-                yield return new DeckPiece("pipe_run", new Vector3((a + b) / 2, z), alongX ? 90f : 0f, new Vector3(length / 4f, 1, 1));
+                // Whole pieces end to end, each scaled alike all round so that they fill the run. One piece stretched
+                // along the run alone (9 and 14 times its length on deck B) made ovals metres wide of its handwheel
+                // (play test 2026-12-12, P-09).
+                var count = Math.Max(1, (int)MathF.Round(length / Module));
+                var scale = length / (count * Module);
+                for (var i = 0; i < count; i++)
+                    yield return new DeckPiece("pipe_run", new Vector3(Vector2.Lerp(a, b, (i + 0.5f) / count), z), alongX ? 90f : 0f, new Vector3(scale, scale, scale));
             }
         }
     }

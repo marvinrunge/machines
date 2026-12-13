@@ -261,5 +261,7 @@ public class DeckLayoutTests
         Assert.Equal(Layout.Ceilings, again.Ceilings);
         Assert.Equal(Layout.Lamps, again.Lamps);
         Assert.Equal(Layout.Pieces, again.Pieces);
+        Assert.Equal(Layout.Shadows, again.Shadows);
+        Assert.Equal(Layout.Lids, again.Lids);
     }
 }

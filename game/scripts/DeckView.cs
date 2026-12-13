@@ -11,7 +11,9 @@ namespace Machines.Game;
 /// multimeshes in 32 m squares, so the ones out of sight are left out, and boxes in the walls that hide what is behind them
 /// (occlusion culling, which the story's scene turns on). Its lamps come in the deck's light groups (LIGHTS): ceiling lamps
 /// while a group is on, red emergency lamps on the walls while it is on emergency, none while it is off; they cast no
-/// shadows but in the tallest rooms and reach only so far, so they hardly shine through walls. The story is the remake's own.
+/// shadows but in the tallest rooms and reach only so far, so they hardly shine through walls. A lamp that does throw
+/// shadows (the Thresher's searchlight, a hostile machine's) ends where the sim's sight ends: at boxes made from the
+/// sim's wall and stack cells, which are in the shadow maps alone (<see cref="ShadowCasters"/>). The story is the remake's own.
 /// </summary>
 public partial class DeckView : Node3D
 {
@@ -84,7 +86,12 @@ public partial class DeckView : Node3D
             if (piece.Prop == "plate")
                 AddChild(SwitchPlate(piece));
             else
-                Add(piece.Prop, piece.Position, piece.Angle, new Vector3(piece.Scale.X, piece.Scale.Y, piece.Scale.Z));
+            {
+                // A pipe block's pipe runs (four high on every side of a gantry, 740 triangles each) stay out of the shadow
+                // maps: its posts, its end walls and the caster in its middle stop the light.
+                var inStack = piece.Prop == "pipe_run" && Layout.Deck.Cell((int)MathF.Floor(piece.Position.X), (int)MathF.Floor(piece.Position.Y)) == DeckCell.High;
+                Add(piece.Prop, piece.Position, piece.Angle, new Vector3(piece.Scale.X, piece.Scale.Y, piece.Scale.Z), shadow: !inStack);
+            }
         }
         foreach (var frame in Layout.Frames)
             if (Props.Frame(frame) is { } fitted)
@@ -96,6 +103,9 @@ public partial class DeckView : Node3D
             AddChild(Batch(key.Prop, places, key.Shadow, key.Ground));
         _batches.Clear();
         AddChild(Occluder());
+        AddChild(ShadowCasters());
+        if (Layout.Lids.Count > 0)
+            AddChild(Lids());
         Colliders();
         foreach (var light in Layout.Deck.Lights)
             SetLights(light.Name, light.State);
@@ -218,7 +228,9 @@ public partial class DeckView : Node3D
     /// The column's origin is the corner, its +z along the first face's normal and its +x along the second's.
     /// On every inner corner (each face runs away along the other's normal) a column stands too, but back in the wall
     /// cell behind the corner, flush with both faces: the modules' relief stops short of their ends, and without it the
-    /// gap at the corner looked into the empty dark behind the walls (and at the rooms beyond).
+    /// gap at the corner looked into the empty dark behind the walls (and at the rooms beyond). It throws a shadow as
+    /// the outer ones do: without one a lamp shone through the corner's seam into the room behind (play test
+    /// 2026-12-12, P-06).
     /// </summary>
     private void Corners()
     {
@@ -227,7 +239,9 @@ public partial class DeckView : Node3D
         var ends = Layout.Faces.Where(f => !Reveal(f))
             .SelectMany(f => new[] { (At: f.From, Into: NVector2.Normalize(f.To - f.From), Face: f), (At: f.To, Into: NVector2.Normalize(f.From - f.To), Face: f) })
             .GroupBy(e => (MathF.Round(e.At.X), MathF.Round(e.At.Y)));
-        var pillars = Layout.Pieces.Where(p => p.Prop == "kit_pillar").Select(p => new NVector2(p.Position.X, p.Position.Y)).ToList();
+        // The pillars on the walls, which cover a corner; a high stack's posts stand in its own cells and cover none.
+        var pillars = Layout.Pieces.Where(p => p.Prop == "kit_pillar").Select(p => new NVector2(p.Position.X, p.Position.Y))
+            .Where(p => Layout.Deck.Cell((int)MathF.Floor(p.X), (int)MathF.Floor(p.Y)) != DeckCell.High).ToList();
         foreach (var corner in ends)
         {
             var at = corner.First().At;
@@ -259,7 +273,7 @@ public partial class DeckView : Node3D
                     var span = top + WallOverlap - bottom;
                     var prop = span <= 5 ? "kit_wall_low_corner" : "kit_wall_corner";
                     if (Props.Get(prop) is { } model)
-                        Add(prop, new NVector3(place, bottom), DeckLayout.Degrees(a.Face.Normal), new Vector3(1, span / model.Size.Y, 1), shadow: outer);
+                        Add(prop, new NVector3(place, bottom), DeckLayout.Degrees(a.Face.Normal), new Vector3(1, span / model.Size.Y, 1));
                 }
         }
     }
@@ -281,7 +295,8 @@ public partial class DeckView : Node3D
                 for (var i = 0; i < nx; i++)
                 {
                     var at = new NVector3(rect.X0 + (i + 0.5f) * rect.Width / nx, rect.Y0 + (j + 0.5f) * rect.Depth / ny, ceiling.Height - thick * size.Y);
-                    // A ceiling throws no shadow: the lamps hang under it, and it would only darken the deck.
+                    // The module throws no shadow itself: the plate over it does (DeckLayout.CeilingShadows), with twelve
+                    // triangles a ceiling where the modules would be thousands in every shadow map.
                     Add("kit_ceiling", Props.Place(model, Props.World(at), 90, scale), shadow: false);
                 }
         }
@@ -511,6 +526,45 @@ public partial class DeckView : Node3D
         var occluder = new ArrayOccluder3D();
         occluder.SetArrays([.. vertices], [.. indices]);
         return new OccluderInstance3D { Name = "Occluder", Occluder = occluder };
+    }
+
+    /// <summary>
+    /// The boxes that stop the light where the sim's sight stops (DeckLayout.Shadows: the walls, the high stacks, the
+    /// ceilings), never drawn, in the shadow maps alone (play test 2026-12-12, P-06). One multimesh of a unit box for the
+    /// whole deck: a draw call and twelve triangles a box in the shadow map of each lamp that throws shadows (the
+    /// Thresher's searchlight, the hostile lamps, the tall rooms' three ceiling lamps), next to the wall modules' 700
+    /// each that are in it already. They stand still, so a lamp that stands still keeps its shadow map as before.
+    /// </summary>
+    private MultiMeshInstance3D ShadowCasters() => new()
+    {
+        Name = "ShadowCasters",
+        Multimesh = Boxes([.. Layout.Shadows]),
+        CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly,
+        GIMode = GeometryInstance3D.GIModeEnum.Disabled,
+    };
+
+    /// <summary>
+    /// The roof plates of the pipe blocks (DeckLayout.Lids): plain dark steel over the rows' gantries and the pipe banks,
+    /// so that from above nothing looks into them, and the band between their topmost pipes and their posts' tops is shut.
+    /// </summary>
+    private MultiMeshInstance3D Lids() => new()
+    {
+        Name = "Lids",
+        Multimesh = Boxes(Layout.Lids),
+        MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.16f, 0.155f, 0.15f), Roughness = 0.7f, Metallic = 0.3f },
+    };
+
+    /// <summary>A multimesh of a unit box stood where each of <paramref name="boxes"/> stands, at its size.</summary>
+    private static MultiMesh Boxes(IReadOnlyList<DeckBox> boxes)
+    {
+        var multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new BoxMesh(), InstanceCount = boxes.Count };
+        for (var i = 0; i < boxes.Count; i++)
+        {
+            var box = boxes[i];
+            var size = new Vector3(box.X1 - box.X0, box.Top - box.Bottom, box.Y1 - box.Y0);
+            multimesh.SetInstanceTransform(i, new Transform3D(Basis.FromScale(size), new Vector3((box.X0 + box.X1) / 2, (box.Bottom + box.Top) / 2, (box.Y0 + box.Y1) / 2)));
+        }
+        return multimesh;
     }
 
     /// <summary>

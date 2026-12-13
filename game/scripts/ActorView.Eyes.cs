@@ -57,6 +57,13 @@ public partial class ActorView
 
     private const float HostileLampBoost = 1.4f, SearchlightBoost = 1.15f;
 
+    /// <summary>
+    /// How far from the camera a hostile machine's lamp still throws shadows, metres: past its own 36 m of light and past
+    /// where the deck's ceiling lamps fade out, so nothing its light falls on near the eye is lit through a wall, while a
+    /// pack far down the deck costs no shadow maps. And where its light itself would begin to fade: nowhere on a deck.
+    /// </summary>
+    private const float HostileShadowReach = 96, NeverFades = 4096;
+
     /// <summary>The eyes now: whether they are lit and how bright (0 to about 1.3), with the lamp's share to go with them.</summary>
     private (EyeLook Look, float Level) ShowEyes()
     {
@@ -111,6 +118,20 @@ public partial class ActorView
     /// </summary>
     private void HostileCone(SpotLight3D cone, bool hostile, float eyeLevel)
     {
+        // A hostile lamp ends at the deck's walls and stacks as the searchlight does: without shadows the scare Grunt's,
+        // the Reapers' and the Commander's red light lay on the floor of the room behind a wall (play test 2026-12-12,
+        // P-06). The trio's own white lamps stay as they were, without: three more shadow maps every frame.
+        var shadowed = _searchlight || hostile;
+        if (cone.ShadowEnabled != shadowed)
+            cone.ShadowEnabled = shadowed;
+        // Far from the eye a hostile lamp's shadow is left out (the searchlight's never: the stealth is read from it).
+        var cut = hostile && !_searchlight;
+        if (cone.DistanceFadeEnabled != cut)
+        {
+            cone.DistanceFadeEnabled = cut;
+            cone.DistanceFadeBegin = NeverFades;
+            cone.DistanceFadeShadow = HostileShadowReach;
+        }
         if (!hostile)
         {
             cone.LightColor = _searchlight ? SearchlightColour : HeadlampColour;
