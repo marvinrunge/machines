@@ -974,7 +974,7 @@ the service's account needs `roles/secretmanager.secretAccessor` on them, and `-
 
 For automated checks, `MACHINES_MP=host,<address>` (or `serve` to host the relay in the game, `join` to join
 the first room) drives the lobby, and `MACHINES_CHECKSUM_AT=<tick>` prints the world checksum at that tick.
-`MACHINES_REPLAY=<file.mreplay>` watches a replay. `MACHINES_WIRED_DRIVE=<folder>[,<option>...]` plays a whole Wired run
+`MACHINES_REPLAY=<file.mreplay>` watches a replay. `MACHINES_HUD_PREVIEW=beside|under|foot[,demo]` shows Wired's abilities, thrusters and special right of the weapons' panels or in a row under them instead of in the bar at the foot (a preview for the play test's G-05, `WiredHud.DrawFoot`; `demo` gives a hero without any two abilities and the thrusters to show). `MACHINES_WIRED_DRIVE=<folder>[,<option>...]` plays a whole Wired run
 from the main menu with the real keys and mouse, logging the world's checksum every 100 ticks, and over a replay prints the
 same lines for comparison (options in `game/scripts/WiredDriver.cs`).
 
