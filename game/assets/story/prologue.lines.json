@@ -506,6 +506,24 @@
    "en": "An electric charge. It fits a Grunt. We take it along."
   },
   {
+   "id": "P_IKE_BARRELS",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "Our Bolters just tickle him! The barrels. Get him onto a barrel!"
+  },
+  {
+   "id": "P_IKE_BARREL",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "Barrel coming! Nobody shoot it. Yet."
+  },
+  {
+   "id": "P_BOB_BARREL",
+   "speaker": "bob",
+   "channel": "radio",
+   "en": "Fetching a barrel."
+  },
+  {
    "id": "P_HUD_BOOT",
    "speaker": "hud",
    "channel": "thought",

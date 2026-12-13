@@ -89,6 +89,8 @@ public partial class Game
             GruntOrder(KeyMap.Act.GruntWait);
         else if (KeyMap.Is(@event, KeyMap.Act.GruntDistract))
             GruntOrder(KeyMap.Act.GruntDistract);
+        else if (KeyMap.Is(@event, KeyMap.Act.GruntCarry))
+            GruntOrder(KeyMap.Act.GruntCarry);
         else if (KeyMap.Is(@event, KeyMap.Act.SquadStrike))
             SquadStrike();
         else if (KeyMap.Is(@event, KeyMap.Act.Scan))
@@ -128,6 +130,12 @@ public partial class Game
         }
         if (RefusesOrders())
             return;
+        // A barrel is fetched only while Old Iron stands in the armoury, and while the store has one (GameWorld.StoryBarrels).
+        if (act == KeyMap.Act.GruntCarry && (!World.BarrelsLive(story) || World.StoreBarrels().Count == 0))
+        {
+            RunRefused(Lang.T(World.BarrelsLive(story) ? "The barrel store is empty" : "No barrel to carry now"));
+            return;
+        }
         var (sight, _) = SightAt(GetViewport().GetVisibleRect().Size / 2, OrderSight);
         SendGruntOrder(act, new System.Numerics.Vector2(sight.X, sight.Z));
         _audio.PlayGui("gui/sounds/taskmach.wav");
@@ -491,7 +499,9 @@ public partial class Game
             case ["hint", var hint]:
                 // How to push crates is for a Grunt's player, how to take cover for the Locator's.
                 // Banging a valve is for a Grunt's player, ordering the lure for the Locator's (package S).
-                if (World.Story is { } told && (hint, Me == told.Locator) is not ("crates", true) and not ("cover", false) and not ("pipe", true) and not ("lure", false))
+                // Taking a barrel up by driving into it is for a Grunt's player (play test 2026-12-12, P-14).
+                if (World.Story is { } told && (hint, Me == told.Locator) is not ("crates", true) and not ("cover", false) and not ("pipe", true) and not ("lure", false)
+                    and not ("barrel_push", true))
                     _hud.Story?.Hint(hint);
                 break;
             case ["alarm"]:

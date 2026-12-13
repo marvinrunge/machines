@@ -88,6 +88,9 @@ public sealed class StoryRun(StoryOptions options)
 
     public StoryWaves Waves { get; } = new();
 
+    /// <summary>The armoury's explosive barrels and what Old Iron's armour has held off (play test 2026-12-12, P-14).</summary>
+    public StoryBarrels Barrels { get; } = new();
+
     public StoryPack Pack { get; } = new();
 
     public StoryHazards Hazards { get; } = new();
@@ -192,6 +195,8 @@ public sealed class StoryRun(StoryOptions options)
             hash.Mix(Base.Fingerprint());
         if (Fog.Any)
             hash.Mix(Fog.Fingerprint());
+        if (Barrels.Any)
+            hash.Mix(Barrels.Fingerprint());
         foreach (var (id, floor) in Spared)
         {
             hash.Mix(id);

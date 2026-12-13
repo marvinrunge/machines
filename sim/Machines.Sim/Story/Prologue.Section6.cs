@@ -71,6 +71,10 @@ public static partial class Prologue
         // ---- 4.10 Batch 5, the heavy Grunt: gate N bursts (StoryArmoury), its charge (GameWorld.StoryCharge).
         new("boss_in", 10, new WaveOn(5), [new SayToSeat(Lines.IkeBig, 1), new Cue("hint charge"), new Cue("boss in", "boss_n"),
             new Assign(1, CompanionTask.None), new Assign(2, CompanionTask.None)]),
+        // His armour has held off a dozen hits: Ike points at the barrels, and the Locator's hint names the key
+        // (play test 2026-12-12, P-14).
+        new("barrel_hint", 10, new AllOf(new WaveOn(5), new Not(new Dead(StoryHeavy.BossRole)), new Shrugged(StoryBarrels.HintAfter)),
+            [new SayToSeat(Lines.IkeBarrels, 1), LocatorHint("barrels"), new Cue("hint barrel_push")]),
         new("boss_half", 10, new AllOf(new WaveOn(5), new Not(new WaveClear(5)), new CastHurt(StoryHeavy.BossRole, 0.5f)), [new Escort(), new SayToSeat(Lines.BobTwo, 2)]),
         new("boss_quarter", 10, new AllOf(new WaveOn(5), new Not(new WaveClear(5)), new CastHurt(StoryHeavy.BossRole, 0.75f)), [new CueCast("boss smoke", StoryHeavy.BossRole)]),
         new("boss_down", 10, new AllOf(new WaveOn(5), new Dead(StoryHeavy.BossRole)), [new Cue("boss down")]),

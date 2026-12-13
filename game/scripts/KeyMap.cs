@@ -61,6 +61,7 @@ public static class KeyMap
         Recall,
         Log,
         Map,
+        GruntCarry,
     }
 
     /// <summary>Where an action's key works. Two actions that work in the same place cannot share a key.</summary>
@@ -135,6 +136,9 @@ public static class KeyMap
         [Act.GruntFollow] = new("Grunts: follow", Key.Z, Where.FirstPerson | Where.Story),
         [Act.GruntWait] = new("Grunts: wait here", Key.V, Where.FirstPerson | Where.Story),
         [Act.GruntDistract] = new("Grunts: distract", Key.X, Where.FirstPerson | Where.Story),
+        // The armoury's barrels (play test 2026-12-12, P-14): a Grunt fetches one to where the sight rests. Y, which nothing in
+        // first person has: beside X on a German keyboard, beside T on an English one.
+        [Act.GruntCarry] = new("Grunts: carry a barrel", Key.Y, Where.FirstPerson | Where.Story),
         // Act 2's squad of recruits (follow and wait are the Grunts' keys, which order it too): what the sight rests on, attacked.
         [Act.SquadStrike] = new("Squad: attack my target", Key.T, Where.FirstPerson | Where.Story),
         // First or third person for the hero: on the key that leaves first person elsewhere, which a run keeps the driver in.

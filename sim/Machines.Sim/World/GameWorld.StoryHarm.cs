@@ -32,7 +32,8 @@ public sealed partial class GameWorld
         // The trio never hurts itself in the story (C11): a Grunt's Bolter round in the Locator's back, a blast of its own.
         if (trio && dealer is Machine own && InTrio(run, own))
             return StoryHarmVerdict.Veto;
-        var share = run.Waves.Harm(target, dealer) ?? run.Pack.Harm(target, dealer);
+        // A barrel's blast sets its own share while it is dealt (GameWorld.StoryBarrels).
+        var share = run.Barrels.BlastShare ?? run.Waves.Harm(target, dealer) ?? run.Pack.Harm(target, dealer);
         if (share is null && trio && dealer is not null && ThresherShot(run, dealer) is { } shot)
         {
             if (!shot)

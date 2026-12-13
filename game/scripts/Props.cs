@@ -494,6 +494,8 @@ public static class Props
         "gas_main" => "pipe_run",
         // The Kühlschlange's crate walls (GameWorld.UpdateBarricades): crates stacked across the lane (CrateWall).
         "barricade" => "crate_large",
+        // The armoury's explosive barrels (GameWorld.StoryBarrels): the kit's barrel, with warning bands (Hazard).
+        "fuel_barrel" => "barrel",
         // A prop under another name, so a map can set the same prop at several sizes (one artefact type each):
         // "debris_panel@big" shows debris_panel.
         _ when type.IndexOf('@') is > 0 and var at => Exists(type[..at]) ? type[..at] : null,
@@ -524,7 +526,47 @@ public static class Props
         if (placement.TypeName.EndsWith("@old", StringComparison.Ordinal))
             turn = Lean(placement.Position.X, placement.Position.Y) * turn;
         var place = new Transform3D(turn * Basis.FromScale(scale), at) * model.Offset;
-        return new MeshInstance3D { Name = placement.TypeName, Mesh = model.Mesh, Transform = place };
+        var shown = new MeshInstance3D { Name = placement.TypeName, Mesh = model.Mesh, Transform = place };
+        if (placement.TypeName == Machines.Sim.Story.StoryBarrels.Type)
+            Hazard(shown);
+        return shown;
+    }
+
+    /// <summary>
+    /// Marks a barrel as one that goes off (play test 2026-12-12, P-14): two warning-yellow bands round it, a third and two
+    /// thirds up, a little wider than the drum, so it is told from the ship's plain barrels at a glance. No new asset: two
+    /// short cylinders in the mesh's own frame, which is turned and scaled with it.
+    /// </summary>
+    public static void Hazard(MeshInstance3D barrel)
+    {
+        var box = barrel.Mesh.GetAabb();
+        var paint = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(0.95f, 0.7f, 0.05f),
+            Roughness = 0.6f,
+            EmissionEnabled = true,
+            Emission = new Color(0.95f, 0.55f, 0.05f),
+            EmissionEnergyMultiplier = 0.35f,
+        };
+        var band = new CylinderMesh
+        {
+            TopRadius = Mathf.Max(box.Size.X, box.Size.Z) * 0.52f,
+            BottomRadius = Mathf.Max(box.Size.X, box.Size.Z) * 0.52f,
+            Height = box.Size.Y * 0.12f,
+            RadialSegments = 16,
+            Rings = 1,
+            Material = paint,
+        };
+        foreach (var up in (ReadOnlySpan<float>)[1f / 3, 2f / 3])
+        {
+            barrel.AddChild(new MeshInstance3D
+            {
+                Name = "hazard",
+                Mesh = band,
+                Position = new Vector3(box.GetCenter().X, box.Position.Y + box.Size.Y * up, box.GetCenter().Z),
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            });
+        }
     }
 
     /// <summary>

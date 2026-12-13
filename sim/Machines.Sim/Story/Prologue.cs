@@ -287,6 +287,9 @@ public static partial class Prologue
             BobClearShort = "P_BOB_CLEAR_SHORT", BobBig = "P_BOB_BIG", BobTwo = "P_BOB_TWO", BobClear = "P_BOB_CLEAR", BobGlitch2 = "P_BOB_GLITCH_2",
             L7Strip = "P_L7_STRIP", L7Stash = "P_L7_STASH", HudSealed = "P_HUD_SEALED", HudBatch = "P_HUD_BATCH", HudSalvage = "P_HUD_SALVAGE";
 
+        /// <summary>Section 6: Old Iron's armour holds the Bolters off, and a Grunt points at the barrels (play test 2026-12-12, P-14; text only).</summary>
+        public const string IkeBarrels = "P_IKE_BARRELS";
+
         /// <summary>Section 7, the escape (package E), and the Notabschaltung (F: <see cref="L7Restart"/>, the cable lines, the shutdown's HUD).</summary>
         public const string AutoT240 = "P_AUTO_T240", AutoShut = "P_AUTO_SHUT", AutoPod1 = "P_AUTO_POD1", L7Thresher = "P_L7_THRESHER",
             L7PodBay = "P_L7_PODBAY", L7Hold = "P_L7_HOLD", L7Restart = "P_L7_RESTART", IkeThresher = "P_IKE_THRESHER", IkeCrates = "P_IKE_CRATES",

@@ -448,8 +448,10 @@ public partial class StoryHud : Control
         const float height = 26, sign = 20, gap = 8;
         float Wide(KeyMap.Act act) => Mathf.Max(_ink.Width(KeyMap.Name(act), 13) / _u + 8, 18);
         float Word(string word) => _ink.Width(Lang.T(word), 12) / _u;
-        // With a squad (act 2) its own order joins the tab.
+        // With a squad (act 2) its own order joins the tab; while Old Iron stands in the armoury, the order to carry a barrel.
         var orders = _game.World.Story?.Squad.Recruits.Count > 0 ? [.. Orders, (KeyMap.Act.SquadStrike, GruntDoing.Moving, "Attack")] : Orders;
+        if (_game.World.Story is { } story && _game.World.BarrelsLive(story))
+            orders = [.. orders, (KeyMap.Act.GruntCarry, GruntDoing.Moving, "Barrel")];
         var width = orders.Sum(order => Wide(order.Act) + sign + Word(order.Word) + gap * 2) + gap;
         var tab = new Rect2(at - new Vector2(0, height + 2) * _u, new Vector2(width, height) * _u);
         _ink.Plate(tab, HudInk.Plating, MenuTheme.Edge, 6);

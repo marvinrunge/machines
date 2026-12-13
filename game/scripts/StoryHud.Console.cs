@@ -44,6 +44,9 @@ public partial class StoryHud
         ["batch"] = (null, "The next batch comes when the bar is full. Your Grunts can block its door with crates"),
         ["zap"] = (null, "It charges up before it strikes: ram it, shoot it, or sprint out of its reach"),
         ["charge"] = (null, "When the heavy one revs, sprint out of its line: it cannot turn once it runs"),
+        // Old Iron's armour has held off a dozen hits (play test 2026-12-12, P-14): the Locator's, and a Grunt's player's.
+        ["barrels"] = (KeyMap.Act.GruntCarry, "[{0}] A Grunt fetches a barrel to where you look. Bolters hardly dent him: shoot a barrel beside him, or let him charge into it"),
+        ["barrel_push"] = (null, "Drive into a barrel to take it up, back up to set it down. Hit while you carry it, it goes off"),
         ["salvage"] = (KeyMap.Act.Use, "[{0}] hold at a marked wreck: take the part along for later"),
         // The escape (package E).
         ["valve"] = (null, "Stand on the valve: the jet stays off"),

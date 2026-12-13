@@ -186,7 +186,9 @@ public sealed partial class GameWorld
         var length = way.Length();
         if (length <= ChargeShort)
             return true;
-        return Nav.LineOfSight(from, from + way * ((length - ChargeShort) / length), mobility);
+        var end = from + way * ((length - ChargeShort) / length);
+        // A barrel in the line does not shut it: he runs into it (GameWorld.StoryBarrels).
+        return Nav.LineOfSight(from, end, mobility) || BarrelsOnly(from, end, mobility);
     }
 
     /// <summary>How far before its target a charge line must be clear (m).</summary>
@@ -430,6 +432,13 @@ public sealed partial class GameWorld
             waves.RunHits.Add(hero.Id);
             ChargeHit(run, boss, hero, seat == run.Locator);
         }
+        // A barrel before the plough goes off and ends the run as a crate does: he stands stunned in its blast.
+        if (BarrelInWay(boss, next, waves.RunWay) is { } barrel)
+        {
+            Damage(barrel, barrel.HitPoints + barrel.Armour + 1000, boss.Race, boss);
+            Crash();
+            return;
+        }
         if (Vector2.Distance(boss.Position, waves.RunFrom) >= ChargeLength)
         {
             EndCharge(run, boss);
@@ -448,12 +457,17 @@ public sealed partial class GameWorld
             run.Director.Floors.Remove(crate.Id);
             Damage(crate, crate.HitPoints + crate.Armour + 1000, boss.Race, boss);
         }
-        waves.StunArmour = boss.Armour;
-        boss.Armour = 0;
-        waves.StunRammed = false;
-        (waves.Phase, waves.PhaseSince) = (StoryChargePhase.Stunned, Time);
-        waves.Crashes++;
-        StoryEvents.Cue(this, "boss crash", boss.Position, boss.Id);
+        Crash();
+
+        void Crash()
+        {
+            waves.StunArmour = boss.Armour;
+            boss.Armour = 0;
+            waves.StunRammed = false;
+            (waves.Phase, waves.PhaseSince) = (StoryChargePhase.Stunned, Time);
+            waves.Crashes++;
+            StoryEvents.Cue(this, "boss crash", boss.Position, boss.Id);
+        }
     }
 
     /// <summary>A hero in the boss's way: its share of hit points gone (outside the harm share), thrown aside onto free ground, stunned a moment.</summary>

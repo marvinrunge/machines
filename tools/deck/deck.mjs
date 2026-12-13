@@ -241,7 +241,15 @@ const Types = {
   // The Kühlschlange's crate walls (play test 2026-11-25: the escape had nothing to stop the trio while the pack came on): a
   // wall of crates two high across a 16 m lane, to be shot through; the pack bursts what still stands when it comes up.
   barricade: { w: 16, d: 2, h: 4.4, hp: 40, armour: 0, shot: true },
+  // The armoury's explosive barrels (play test 2026-12-12, P-14: Old Iron's armour holds Bolters off, barrels decide the
+  // fight): a drum a Grunt carries, which goes off after a few Bolter rounds or when his charge runs into it
+  // (GameWorld.StoryBarrels). The scenario sets them down last (Last), so no older artefact's place in it shifts.
+  // Small enough on the floor that four of them along the freight ramp's wall leave the Thresher its 13 m.
+  fuel_barrel: { w: 1.2, d: 1.2, h: 1.8, hp: 10, armour: 0 },
 };
+
+/** The types whose artefacts the scenario lists after all others, the doors' leaves too: an artefact's id is its place there. */
+const Last = ['fuel_barrel'];
 
 /** How tall a door's leaves stand for a door of this width: a Grunt's door 8 m, a Reaper's blast door or gate 14-16 m. */
 const DoorLeafHeight = (width) => (width <= 8 ? 8 : width <= 14 ? 14 : 16);
@@ -302,7 +310,7 @@ function scn(deck, rects) {
     'RACES_DEFAULT', '\tRED PC', '\tBLUE AI', 'ENDRACES_DEFAULT', '',
     'ARTEFACTS', `MODELS models/planet/${deck.name}/${deck.name}.arf`,
   ];
-  for (const type of Object.keys(Types)) {
+  for (const type of [...Object.keys(Types).filter((t) => !Last.includes(t)), ...Last]) {
     const placed = pieces.filter((p) => p.type === type);
     if (placed.length === 0) continue;
     const t = Types[type];

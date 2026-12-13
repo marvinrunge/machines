@@ -23,8 +23,9 @@ public sealed partial class GameWorld
     {
         if (Story is not { } run)
             return 1;
+        // A Grunt carrying a barrel goes slower (GameWorld.StoryBarrels).
         if (run.Drives.Of.TryGetValue(machine.Id, out var drive))
-            return drive.Pace(Tick);
+            return CarriesBarrel(run, machine) ? drive.Pace(Tick) * StoryBarrels.CarryPace : drive.Pace(Tick);
         // A recruit of the squad sprints while it catches up (ThinkSquad).
         if (run.Squad.Recruits.TryGetValue(machine.Id, out var recruit))
             return recruit.KeepUp;
@@ -149,6 +150,9 @@ public sealed partial class GameWorld
             return false;
         if (companion.Task is CompanionTask.Go or CompanionTask.HoldSwitch or CompanionTask.Board || companion.Step == CompanionStep.Fleeing)
             return true;
+        // To the barrel store at a run; the barrel itself is carried at a walk.
+        if (companion.Task == CompanionTask.Barrel)
+            return companion.Step == CompanionStep.ToPile;
         return following && (drive.CatchingUp || StoryDriveOf(locator!.Id) is { Sprinting: true });
     }
 }

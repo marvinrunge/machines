@@ -20,6 +20,15 @@ public partial class StoryDriver
     /// <summary>A batch that runs longer than this fails the run (the plan's rule).</summary>
     private const double LongestBatch = 150;
 
+    /// <summary>
+    /// The boss's batch may run this long: his armour holds the Bolters off (play test 2026-12-12, P-14), and the barrels the
+    /// Grunts fetch for him come one about every half minute.
+    /// </summary>
+    private const double LongestBoss = 300;
+
+    // When the driver last ordered a barrel carried.
+    private double _armouryCarryAt = double.MinValue;
+
     private static readonly int? StopAt = int.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_STORY_DRIVE_STOP"), out var stop) ? stop : null;
 
     private GameWorld? _armouryWorld;
@@ -95,6 +104,13 @@ public partial class StoryDriver
             Overdue("batch " + waves.Wave, double.MaxValue);
             if (foe.Id == waves.Boss && waves.Phase == StoryChargePhase.Telegraph && !_armouryShots.Contains("boss-telegraph"))
                 Shoot("boss-telegraph");
+            // Against the boss a barrel is called for every eight seconds, looking at him: with no floor in the sight the
+            // Grunt sets it down in his way to the Locator, and his next charge runs into it (GameWorld.StoryBarrels).
+            if (foe.Id == waves.Boss && world.BarrelsLive(story) && world.StoreBarrels().Count > 0 && Now - _armouryCarryAt > 8)
+            {
+                _armouryCarryAt = Now;
+                _ = Tap(KeyMap.Of(KeyMap.Act.GruntCarry));
+            }
             Attack(game, hero, foe);
             Sprint(game, hero, Forward);
             return true;
@@ -230,8 +246,9 @@ public partial class StoryDriver
             Tell(FormattableString.Invariant($"wave {_armouryWave} clear tick {world.Tick} seconds {world.Time - waves.WaveStart:0.0}"));
             _armouryPause = work;
         }
-        if (waves.Fighting && world.Time - waves.WaveStart > LongestBatch)
-            throw new InvalidOperationException(FormattableString.Invariant($"batch {waves.Wave} has run {world.Time - waves.WaveStart:0} s, longer than {LongestBatch} s"));
+        var longest = waves.Boss != 0 ? LongestBoss : LongestBatch;
+        if (waves.Fighting && world.Time - waves.WaveStart > longest)
+            throw new InvalidOperationException(FormattableString.Invariant($"batch {waves.Wave} has run {world.Time - waves.WaveStart:0} s, longer than {longest} s"));
         if (waves.Boss != 0 && _armouryBossIn is null)
             _armouryBossIn = world.Time;
         if (_armouryBossIn is { } bossIn && !_armouryBossTold && world.Find<Machine>(waves.Boss) is not { IsDead: false })

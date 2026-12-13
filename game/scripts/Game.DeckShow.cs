@@ -289,7 +289,7 @@ public partial class Game
         if (World.HeroOf(seat) is not { } grunt || !_views.TryGetValue(grunt.Id, out var view))
             return;
         var companion = story.Crew.Grunts.GetValueOrDefault(seat.Value);
-        view.Carry(companion?.Carrying is { } crate ? Props.ForArtefact(crate.Type.Name) ?? "crate_large" : null);
+        view.Carry(companion?.Carrying is { } crate ? Props.ForArtefact(crate.Type.Name) ?? "crate_large" : null, GameWorld.IsBarrel(companion?.Carrying));
         var down = World.CompanionDown(seat);
         if (!_downedViews.TryGetValue(grunt.Id, out var shown))
         {

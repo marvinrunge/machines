@@ -738,6 +738,12 @@ barrel_4 barrel 596 112 0 344
 gas_main gas_main 536 118.4 0 345
 barricade_1 barricade 560 252 0 346
 barricade_2 barricade 600 236 0 347
+fass_1 fuel_barrel 423.5 256.5 0 348
+fass_2 fuel_barrel 456.5 228.5 0 349
+fass_lager_1 fuel_barrel 432.6 291 0 350
+fass_lager_2 fuel_barrel 432.6 295 0 351
+fass_lager_3 fuel_barrel 447.4 293 0 352
+fass_lager_4 fuel_barrel 447.4 297 0 353
 ENDPROPS
 
 ZONES

@@ -529,7 +529,8 @@ public sealed partial class GameWorld
             share *= StoryHarm(target, shooter);
         if (share != 1 && damage > 0)
             damage = Math.Max(1, WholeDamage(damage * share));
-        return true;
+        // The armoury's boss holds the trio's rounds off (GameWorld.StoryBarrels): a tenth gets through.
+        return Story is null || StoryDent(target, ref damage, shooter);
     }
 
     /// <summary>

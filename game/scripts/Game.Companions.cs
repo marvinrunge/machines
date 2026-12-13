@@ -13,6 +13,12 @@ public partial class Game
     /// <summary>The Grunts' order as the story's command, with the point the Locator's sight rests on (the distraction's).</summary>
     partial void SendGruntOrder(KeyMap.Act act, System.Numerics.Vector2 point)
     {
+        // The order to carry a barrel rides on the distraction's, which every relay knows (StoryBarrels.OrderTarget).
+        if (act == KeyMap.Act.GruntCarry)
+        {
+            Issue(new StoryOrderCommand(Player, CompanionOrder.Distract, point, Target: StoryBarrels.OrderTarget));
+            return;
+        }
         var order = act switch
         {
             KeyMap.Act.GruntWait => CompanionOrder.Wait,

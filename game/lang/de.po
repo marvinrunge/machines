@@ -5010,6 +5010,18 @@ msgstr "Grunts: hier warten"
 msgid "Grunts: distract"
 msgstr "Grunts: ablenken"
 
+msgid "Grunts: carry a barrel"
+msgstr "Grunts: Fass tragen"
+
+msgid "Barrel"
+msgstr "Fass"
+
+msgid "No barrel to carry now"
+msgstr "Jetzt gibt es kein Fass zu tragen"
+
+msgid "The barrel store is empty"
+msgstr "Das Fasslager ist leer"
+
 msgid "Creep"
 msgstr "Schleichen"
 
@@ -5874,6 +5886,12 @@ msgstr "Er lädt sich auf, bevor er zuschlägt: ramm ihn, schieß auf ihn oder s
 
 msgid "When the heavy one revs, sprint out of its line: it cannot turn once it runs"
 msgstr "Heult der Schwere auf, sprinte aus seiner Bahn: Wenn er läuft, kann er nicht mehr wenden"
+
+msgid "[{0}] A Grunt fetches a barrel to where you look. Bolters hardly dent him: shoot a barrel beside him, or let him charge into it"
+msgstr "[{0}] Ein Grunt holt ein Fass dorthin, wohin du blickst. Bolter kratzen ihn kaum an: Schieß auf ein Fass neben ihm oder lass ihn hineinrennen"
+
+msgid "Drive into a barrel to take it up, back up to set it down. Hit while you carry it, it goes off"
+msgstr "Fahr in ein Fass, um es aufzunehmen, setz zurück, um es abzustellen. Wirst du mit dem Fass getroffen, geht es hoch"
 
 msgid "Stand on the valve: the jet stays off"
 msgstr "Auf dem Ventil stehen: die Düse bleibt aus"
@@ -6901,6 +6919,15 @@ msgstr "Der Hauptrechner brennt. Die Kopie mit ihm. Der Schlüssel auch. Was ich
 
 msgid "An electric charge. It fits a Grunt. We take it along."
 msgstr "Eine Elektroladung. Sie passt auf einen Grunt. Wir nehmen sie mit."
+
+msgid "Our Bolters just tickle him! The barrels. Get him onto a barrel!"
+msgstr "Unsere Bolter kitzeln ihn nur! Die Fässer. Lock ihn auf ein Fass!"
+
+msgid "Barrel coming! Nobody shoot it. Yet."
+msgstr "Fass kommt! Keiner schießt drauf. Noch nicht."
+
+msgid "Fetching a barrel."
+msgstr "Hole ein Fass."
 
 msgid "Impact survived. No power in the pod. A storm outside."
 msgstr "Aufprall überstanden. Kein Strom im Pod. Draußen Sturm."

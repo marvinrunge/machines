@@ -199,6 +199,9 @@ public sealed partial class GameWorld
         var run = Story!;
         if ((command.Issuer ?? run.Locator) != run.Locator)
             return "only the Locator gives the Grunts orders";
+        // The order to carry a barrel rides on the distraction's (StoryBarrels.OrderTarget; GameWorld.StoryBarrels).
+        if (command.Order == CompanionOrder.Distract && command.Target == StoryBarrels.OrderTarget)
+            return OrderBarrel(run, command);
         // Act 2's recruits take an order to all (GameWorld.StorySquad); an attack is theirs alone.
         var recruits = command.Seat is null ? OrderSquad(run, command) : 0;
         if (command.Order == CompanionOrder.Attack)
@@ -277,7 +280,13 @@ public sealed partial class GameWorld
     private void EndJob(StoryRun run, Companion companion)
     {
         if (companion.Carrying is { } crate)
-            SetCrate(crate, crate.From);
+        {
+            // A barrel is set down where the Grunt stands, not back in its store.
+            if (IsBarrel(crate))
+                SetBarrelDown(companion, crate);
+            else
+                SetCrate(crate, crate.From);
+        }
         companion.Carrying = null;
         companion.Crate = null;
         companion.Slot = null;
@@ -741,6 +750,8 @@ public sealed partial class GameWorld
         // An artefact the director keeps standing (the core under fire, a barricade's crate) goes no lower than its floor.
         if (target is Artefact && run.Director.Floors.TryGetValue(target.Id, out var floor) && target.HitPoints < floor)
             target.HitPoints = floor;
+        // The armoury's barrels: one shot empty goes off, one in a hit Grunt's arms too (GameWorld.StoryBarrels).
+        BarrelStruck(run, target);
         if (target is not Machine machine)
             return;
         if (Wired?.Heroes.GetValueOrDefault(run.Locator)?.Hero == machine.Id)
@@ -867,7 +878,8 @@ public sealed partial class GameWorld
                 SetPushed(companion, PushedDown(grunt, pushed, front), grunt);
                 return;
             }
-            var slot = Deck.Markers.Where(m => m.Name.StartsWith("barricade_", StringComparison.Ordinal) && !SlotFilled(m)
+            // A barrel locks into no barricade.
+            var slot = Deck.Markers.Where(m => !IsBarrel(pushed) && m.Name.StartsWith("barricade_", StringComparison.Ordinal) && !SlotFilled(m)
                     && Vector2.Distance(m.Position, front) <= SlotSnap)
                 .OrderBy(m => Vector2.DistanceSquared(m.Position, front)).ThenBy(m => m.Name, StringComparer.Ordinal).FirstOrDefault();
             if (slot is not null && !Machines.Any(m => !m.IsDead && m.Id != grunt.Id && Vector2.Distance(m.Position, slot.Position) < m.Radius + size))
@@ -883,7 +895,8 @@ public sealed partial class GameWorld
         if (companion.Carrying is not null || companion.Task != CompanionTask.None && companion.Task != CompanionTask.Barricade
             || input.Forward <= 0.1f || CompanionDown(seat) || CompanionDormant(seat))
             return;
-        var crate = PileCrates()
+        // The barricades' crates, and while Old Iron stands the armoury's barrels (GameWorld.StoryBarrels).
+        var crate = (BarrelsLive(run) ? [.. PileCrates(), .. StandingBarrels()] : PileCrates())
             .Where(c => Vector2.Dot(c.Position - grunt.Position, ahead) > 0
                 && Vector2.Distance(c.Position, grunt.Position) <= c.Radius + grunt.Radius + PushReach
                 && Vector2.Dot(Vector2.Normalize(c.Position - grunt.Position), ahead) > 0.6f)

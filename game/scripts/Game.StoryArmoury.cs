@@ -91,6 +91,23 @@ public partial class Game
             case ["boss", "smoke"]:
                 _effects.SparkShower(at + Vector3.Up * 6, Vector3.Up, 50);
                 return true;
+            case ["boss", "shrug"]:
+                // A round glances off his armour (GameWorld.StoryDent): sparks off the plating, no harm.
+                _effects.SparkShower(at + Vector3.Up * 3, Vector3.Up, 10);
+                return true;
+            case ["barrel", "blast"]:
+                // A barrel goes off (GameWorld.StoryBarrels): the gate's burst for its bang, the flash, the shake.
+                StoryAudio.Play("gate_burst", at);
+                _effects.Explosion(at + Vector3.Up * 1.2f, 7);
+                _effects.SparkShower(at + Vector3.Up * 1.5f, Vector3.Up, 60);
+                CameraRig.Shake(at, 8, 0.8f);
+                return true;
+            case ["barrel", "taken"]:
+                StoryAudio.Play("crate_push", at);
+                return true;
+            case ["barrel", "set"]:
+                StoryAudio.Play("crate_fall", at);
+                return true;
             case ["boss", "down"]:
                 // A harmless burst at the wreck (no harm: the sim's boss is gone already).
                 _effects.Explosion(at + Vector3.Up * 3, 10);
