@@ -277,19 +277,25 @@ public class PrologueScriptTests
         Assert.All(run.Seats, seat => Assert.NotNull(world.HeroOf(seat)));
     }
 
-    /// <summary>Where the trio stands through the pass: in the niche, deep in the Leitstand, or at the corridor's west end.</summary>
+    /// <summary>
+    /// Where the trio stands through the pass: in the niche behind its crates (play test 2026-12-12, P-05; PrologueNicheTests),
+    /// in the niche's open part beside them, where his eye has a line and only the dark hides (the strip before the way in, 16 m
+    /// and more from his way), deep in the Leitstand, or at the corridor's west end.
+    /// </summary>
     private static readonly Dictionary<string, string[]> PassPlaces = new()
     {
         ["niche"] = ["niche_l7", "niche_ike", "niche_bob"],
+        ["niche open"] = ["99.5,94", "99.5,90.5", "99.5,97.5"],
         ["leitstand"] = ["109,44", "108,50", "108,56"],
         ["west end"] = ["12,77", "14,71", "18,77"],
     };
 
     [Theory]
     [InlineData("niche", false, false, false)]
+    [InlineData("niche open", false, false, false)]
     [InlineData("leitstand", false, false, false)]
-    [InlineData("niche", true, false, true)]
-    [InlineData("niche", false, true, true)]
+    [InlineData("niche open", true, false, true)]
+    [InlineData("niche open", false, true, true)]
     [InlineData("west end", false, false, true)]
     public void The_thresher_walks_the_first_corridor_and_only_a_still_dark_hero_in_a_shadow_is_missed(string hide, bool lamp, bool moving, bool found)
     {
