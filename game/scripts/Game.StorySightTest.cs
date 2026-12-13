@@ -38,7 +38,15 @@ public partial class Game
             var at = asked.Split(',') is { Length: >= 2 } spot ? new System.Numerics.Vector2(Number(spot[0]), Number(spot[1])) : new System.Numerics.Vector2(67.6f, 16.6f);
             var facing = Godot.Mathf.DegToRad(asked.Split(',') is { Length: >= 3 } angle ? Number(angle[2]) : 60);
             var thresher = World.AddMachine(story.Options.Ship, deck.Marker("spawn_thresher").Position, "AGGRESSOR", "ASSASSIN", 4, "LR_PLASMA_RIFLE_X2");
-            World.StoryPatrol(thresher, "patrol_thresher");
+            // MACHINES_STORY_SIGHT_THRESHER=x,y[,angle] stands him at a place instead of sending him on his round (for pictures of
+            // how he fits somewhere: a bay, a gap of the clamp row).
+            if (System.Environment.GetEnvironmentVariable("MACHINES_STORY_SIGHT_THRESHER")?.Split(',') is { Length: >= 2 } stood)
+            {
+                thresher.Position = new System.Numerics.Vector2(Number(stood[0]), Number(stood[1]));
+                thresher.Facing = Godot.Mathf.DegToRad(stood.Length >= 3 ? Number(stood[2]) : 90);
+            }
+            else
+                World.StoryPatrol(thresher, "patrol_thresher");
             _sightThresher = thresher.Id;
             locator.Position = at;
             locator.Facing = facing;

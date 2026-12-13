@@ -783,7 +783,9 @@ room plan (one line a room, door, marker; the plan language is at the top of `bu
 for the prologue. `MACHINES_STORY=<chapter>` starts one to walk it: the trio at its spawns, and every door open, since a
 chapter without a script has nobody to open them (`StoryScripts.SetUp`). With it,
 `MACHINES_DECK_MAP=<file.png>,x0,y0,x1,y1[,pixels per metre[,cut]]` saves the game's own view straight down on that part
-of the deck and quits (`Game.DeckMap.cs`); in an unattended run add `MACHINES_SCREENSHOT=<file>` with
+of the deck and quits (`Game.DeckMap.cs`), 6 s into the match or `MACHINES_DECK_MAP_AFTER=<seconds>` into it; with the sight test
+(`MACHINES_STORY_SIGHT_TEST`), `MACHINES_STORY_SIGHT_THRESHER=x,y[,angle]` stands the Thresher at a place instead of sending him on his
+round, to see from above how he fits there; in an unattended run add `MACHINES_SCREENSHOT=<file>` with
 `MACHINES_SCREENSHOT_AFTER=40`, which takes the loading screen's key press. `GreyboxDeckTests` loads every such deck as
 a chapter.
 

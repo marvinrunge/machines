@@ -15,13 +15,17 @@ public partial class Game
     private int _deckMapFrames;
     private double _deckMapWait;
 
+    /// <summary>How long into the match the map is taken, seconds: 6, or MACHINES_DECK_MAP_AFTER (to catch what happens later, a hunt under way).</summary>
+    private static readonly double DeckMapAfter = double.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_DECK_MAP_AFTER"),
+        System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var after) ? after : 6;
+
     private void TakeDeckMapIfAsked(double delta)
     {
         if (_deckView is null || System.Environment.GetEnvironmentVariable("MACHINES_DECK_MAP")?.Split(',') is not { Length: >= 5 } asked)
             return;
         if (_deckMap is null)
         {
-            if ((_deckMapWait += delta) < 6)
+            if ((_deckMapWait += delta) < DeckMapAfter)
                 return;
             float N(int i, float or) => asked.Length > i ? float.Parse(asked[i], System.Globalization.CultureInfo.InvariantCulture) : or;
             var (x0, y0, x1, y1) = (N(1, 0), N(2, 0), N(3, 0), N(4, 0));
