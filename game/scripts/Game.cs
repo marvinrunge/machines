@@ -811,7 +811,11 @@ public partial class Game : Node3D
         {
             if (!_artefactModels.TryGetValue(artefact.Placement, out var model) || model is not VisualInstance3D shape)
                 continue;
-            var box = shape.GlobalTransform * shape.GetAabb();
+            // One put together of several models (a crate wall's crates, Props.CrateWall) has no mesh of its own, and its own
+            // box is a point at its foot: it is met on all of them (play test 2026-12-12, P-16: "muss man genau auf eine
+            // Stelle zielen, erst dann erscheint das Fadenkreuz-Ziel").
+            var own = shape is MeshInstance3D { Mesh: null } ? ActorView.MeshBounds(shape, Transform3D.Identity) ?? shape.GetAabb() : shape.GetAabb();
+            var box = shape.GlobalTransform * own;
             if (box.IntersectsSegment(from, from + direction * camera.Far) && from.DistanceTo(box.GetCenter()) < nearest)
             {
                 nearest = from.DistanceTo(box.GetCenter());
@@ -3923,6 +3927,7 @@ public partial class Game : Node3D
     /// Where the line of sight through a point of the screen first meets a model (not the driven machine's) or the
     /// ground, at most <paramref name="range"/> metres from the camera, else where it ends in the air
     /// (MachPhys1stPersonDriver::aimData); with the actor it met, if any. In the dark of the fog it meets no actor.
+    /// Of the artefacts it meets the escape's crate walls only, which are there to be shot through (<see cref="CrateWallAt"/>).
     /// </summary>
     private (Vector3 Point, Actor? Actor) SightAt(Vector2 screen, float range)
     {
@@ -3939,6 +3944,8 @@ public partial class Game : Node3D
                 if (view.ActorId != _driven?.Id && view.Hit(from, direction) is { } distance && distance < nearest)
                     (nearest, met) = (distance, view);
             }
+            if (CrateWallAt(from, direction, nearest) is { } wall)
+                return (from + direction * wall.Distance, wall.Wall);
         }
         return (from + direction * nearest, met is null ? null : World.Find(met.ActorId));
     }
@@ -4078,7 +4085,7 @@ public partial class Game : Node3D
         // The compass reads the heading as the original's azimuth: degrees anticlockwise from its x axis.
         _hud.Crosshair.Heading = Mathf.RadToDeg(FreeLook ? _aimYaw : machine.Facing + head);
         _hud.Crosshair.Aim = aimed is null ? Crosshair.Sight.None
-            : !World.AreEnemies(Player, aimed.Race) ? Crosshair.Sight.Friend
+            : !Foe(aimed) ? Crosshair.Sight.Friend
             : WeaponsBear(machine, view.Eye, sighted) ? Crosshair.Sight.Enemy
             : Crosshair.Sight.Miss;
     }

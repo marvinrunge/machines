@@ -109,10 +109,13 @@ public abstract class Actor
         set => (HitPoints, Armour) = (value.HitPoints, value.Armour);
     }
 
-    /// <summary>Distance from this actor's centre to the other's edge (its footprint for buildings).</summary>
-    public float DistanceTo(Actor other) => other is Construction building
-        ? building.DistanceFrom(Position)
-        : MathF.Max(0, Vector2.Distance(Position, other.Position) - other.Radius);
+    /// <summary>Distance from this actor's centre to the other's edge (its footprint for buildings, its crates for a crate wall).</summary>
+    public float DistanceTo(Actor other) => other switch
+    {
+        Construction building => building.DistanceFrom(Position),
+        Artefact { IsCrateWall: true } wall => wall.GroundDistanceFrom(Position),
+        _ => MathF.Max(0, Vector2.Distance(Position, other.Position) - other.Radius),
+    };
 }
 
 /// <summary>A machine: a unit that moves, works and fights.</summary>
@@ -578,7 +581,30 @@ public sealed class Artefact : Actor
         MaxHitPoints = HitPoints = Math.Max(1, type.HitPoints ?? 1);
         MaxArmour = Armour = type.Armour ?? 0;
         Radius = boundary.Count > 0 ? MathF.Max(1, boundary.Max(p => Vector2.Distance(p, position))) : 1;
+        IsCrateWall = type.Name == CrateWallType && boundary.Count >= 3;
+        Ground = boundary.Count > 0 ? (boundary.Aggregate(Vector2.Min), boundary.Aggregate(Vector2.Max)) : (position, position);
     }
+
+    /// <summary>The scenario's type of a crate wall (data/maps/prolog.scn): 16 m across a lane, 2 m deep, crates stacked 4.4 m high.</summary>
+    public const string CrateWallType = "barricade";
+
+    /// <summary>
+    /// Whether it is a crate wall, which the escape tells the trio to shoot through (GameWorld.UpdateBarricades). Such a one is
+    /// struck where its crates are seen and nowhere else (play test 2026-12-12, P-16: "muss man genau auf eine Stelle zielen
+    /// ... und selbst dann trifft man schlecht"): its space is the ground it stands on (its boundary, which lies along the
+    /// map's axes) up to its height, so a round aimed at any of its crates strikes that crate, and it is as far off as those
+    /// crates are. Until then it had what every artefact of a story has, the square round its farthest corner
+    /// (GameWorld.FirstOnLine) and that corner's circle: 16 m by 16 m round a wall 2 m deep, so the trio's rounds burst in
+    /// the air up to 7 m before the crates, and one fired into the floor anywhere in that square took its hit points too.
+    /// The game's sight rests on its crates by the same rule (Game.CrateWallAt).
+    /// </summary>
+    public bool IsCrateWall { get; }
+
+    /// <summary>The box along the map's axes round the ground it blocks (its place for one without a boundary): a crate wall's own ground.</summary>
+    public (Vector2 Min, Vector2 Max) Ground { get; }
+
+    /// <summary>How far a point is from <see cref="Ground"/>; 0 on it.</summary>
+    public float GroundDistanceFrom(Vector2 point) => Vector2.Distance(point, Vector2.Clamp(point, Ground.Min, Ground.Max));
 
     public ArtefactType Type { get; }
 

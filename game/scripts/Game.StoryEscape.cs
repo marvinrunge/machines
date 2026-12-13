@@ -369,6 +369,29 @@ public partial class Game
     };
 
     /// <summary>
+    /// The crate wall of the escape that a line of sight meets within <paramref name="nearest"/> metres, and how far along
+    /// it: on any of its crates as they are drawn (each crate's own box), which is where the sim's rounds strike it
+    /// (Artefact.IsCrateWall). Until the play test of 2026-12-12 (P-15, P-16) the first-person sight met machines and
+    /// the ground only: it went through the crates, never showed them as a target, and sent the rounds to wherever it ended
+    /// behind them. Resting on a wall it shows it as an enemy with its hit points, from as far as the weapons reach
+    /// (Game.SightAt takes their range), so the sight also says when the trio is near enough to shoot.
+    /// </summary>
+    private (Artefact Wall, float Distance)? CrateWallAt(Vector3 from, Vector3 direction, float nearest)
+    {
+        if (World.Story is null)
+            return null;
+        (Artefact Wall, float Distance)? met = null;
+        foreach (var artefact in World.Artefacts)
+        {
+            if (artefact.IsDead || !artefact.IsCrateWall || !_artefactModels.TryGetValue(artefact.Placement, out var model) || !IsInstanceValid(model))
+                continue;
+            if (ActorView.PartsHit(model, from, direction) is { } distance && distance < nearest)
+                (nearest, met) = (distance, (artefact, distance));
+        }
+        return met;
+    }
+
+    /// <summary>
     /// A look at a set piece of the escape (MACHINES_STORY_ESCAPE_TEST=lift|crates|breach|hold|shutter|jets|bridge|bay, with
     /// MACHINES_STORY=prolog,12 and MACHINES_MAP=prolog; offline only): a few ticks into the match the trio, unhurtable,
     /// stands where the piece plays, looking at it, and the world is as a run that got there has it (the Notgang caved in and
