@@ -131,6 +131,8 @@ public partial class StoryHud : Control
         DrawAimed(now);
         DrawConsole();
         DrawHolds();
+        // The quest log on its key (StoryHud.Log).
+        DrawLog(now);
         DrawEnd(now);
         // Over everything: the Notabschaltung (StoryHud.Shutdown).
         DrawShutdown(now);

@@ -269,6 +269,8 @@ public partial class Game
                     "workshop" => "The workshop",
                     _ => "The wreck",
                 }), MenuTheme.Glow, 3.5f);
+                // What is left of it stands in the quest log: its key, until it is opened (StoryHud.Log).
+                _hud.Story?.Hint(StoryHud.LogHint);
                 return true;
         }
         return false;

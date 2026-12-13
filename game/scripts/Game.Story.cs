@@ -95,6 +95,9 @@ public partial class Game
             UseSpecial();
         else if (KeyMap.Is(@event, KeyMap.Act.Light))
             SwitchStoryLamp();
+        // The quest log, where the chapter has one (StoryHud.Log).
+        else if (KeyMap.Is(@event, KeyMap.Act.Log))
+            _hud.Story?.ToggleLog();
         else if (KeyMap.Is(@event, KeyMap.Act.Ability1))
             UseAbility(0);
         else if (KeyMap.Is(@event, KeyMap.Act.Ability2))

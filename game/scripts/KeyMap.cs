@@ -59,6 +59,7 @@ public static class KeyMap
         ChaseView,
         Creep,
         Recall,
+        Log,
     }
 
     /// <summary>Where an action's key works. Two actions that work in the same place cannot share a key.</summary>
@@ -143,6 +144,8 @@ public static class KeyMap
         [Act.Creep] = new("Creep", Key.Ctrl, Where.FirstPerson | Where.Story),
         // The way back to the pod on the crash planet (Act1.Recall), held: B for back, the assembly point's only on the ground.
         [Act.Recall] = new("Back to the pod", Key.B, Where.FirstPerson | Where.Story),
+        // The quest log of the crash planet (StoryHud.Log; play test 2026-12-12, A1-06): K, which nothing in first person has.
+        [Act.Log] = new("Quest log", Key.K, Where.FirstPerson | Where.Story),
     };
 
     /// <summary>

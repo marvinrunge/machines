@@ -6958,3 +6958,171 @@ msgstr "Aktualisierung abgebrochen bei {0} %"
 
 msgid "Wreckage coming down: {0} m"
 msgstr "Trümmer im Anflug: {0} m"
+
+msgid "Quest log"
+msgstr "Questlog"
+
+msgid "[{0}] close"
+msgstr "[{0}] schließen"
+
+msgid "all done"
+msgstr "alles erledigt"
+
+msgid "done, more to find"
+msgstr "erledigt, es gibt noch mehr"
+
+msgid "side goal"
+msgstr "Nebenziel"
+
+msgid "open"
+msgstr "offen"
+
+msgid "[{0}] Quest log: what is done and what is still to find"
+msgstr "[{0}] Questlog: was geschafft ist und was noch fehlt"
+
+msgid "Old Grunts' cores taken"
+msgstr "Kerne der alten Grunts geborgen"
+
+msgid "Old computer hacked: the old chassis' blueprints"
+msgstr "Alter Rechner gehackt: Baupläne der alten Chassis"
+
+msgid "Old Locator's data fragment read"
+msgstr "Datenfragment des alten Locators gelesen"
+
+msgid "Radio mast hacked: the survivors' radio heard"
+msgstr "Funkmast gehackt: der Funk der Überlebenden wird mitgehört"
+
+msgid "Old Grunts mended"
+msgstr "Alte Grunts repariert"
+
+msgid "Old Grunts woken"
+msgstr "Alte Grunts geweckt"
+
+msgid "Wreck: the stern field"
+msgstr "Wrack: das Heckfeld"
+
+msgid "Top of the way into the crater reached"
+msgstr "Oberes Ende des Wegs in den Krater erreicht"
+
+msgid "Dozer's blueprint downloaded"
+msgstr "Bauplan des Dozers heruntergeladen"
+
+msgid "Electric charge taken"
+msgstr "Elektroladung mitgenommen"
+
+msgid "Grunt 3 stripped for its chassis"
+msgstr "Grunt 3 zerlegt: sein Chassis"
+
+msgid "At the crater's rim"
+msgstr "Am Kraterrand"
+
+msgid "The first night"
+msgstr "Die erste Nacht"
+
+msgid "Bob put back together"
+msgstr "Bob wieder zusammengesetzt"
+
+msgid "Out of the pod"
+msgstr "Raus aus dem Pod"
+
+msgid "Power cells found in the debris"
+msgstr "Energiezellen in den Trümmern gefunden"
+
+msgid "Cells put into the pod"
+msgstr "Zellen in den Pod eingesetzt"
+
+msgid "Pod's hangar opened"
+msgstr "Hangar des Pods geöffnet"
+
+msgid "Bob and Ike fitted out"
+msgstr "Bob und Ike ausgerüstet"
+
+msgid "Held out until morning"
+msgstr "Bis zum Morgen durchgehalten"
+
+msgid "The old walker"
+msgstr "Der alte Läufer"
+
+msgid "Blueprint from the graveyard's computer"
+msgstr "Bauplan aus dem Rechner des Friedhofs"
+
+msgid "Core dug out of the buried capsule"
+msgstr "Kern aus der vergrabenen Kapsel ausgegraben"
+
+msgid "Old probe's log read"
+msgstr "Logbuch der alten Sonde gelesen"
+
+msgid "The tomb"
+msgstr "Die Grabkammer"
+
+msgid "Entrance blown open with a big charge"
+msgstr "Eingang mit einer großen Ladung aufgesprengt"
+
+msgid "Looters' small charges taken"
+msgstr "Kleine Ladungen der Plünderer erbeutet"
+
+msgid "West side: rubble blown away"
+msgstr "Westseite: Schutt weggesprengt"
+
+msgid "West side: BMU cache taken"
+msgstr "Westseite: BMU-Vorrat mitgenommen"
+
+msgid "West side: old record read"
+msgstr "Westseite: alte Aufzeichnung gelesen"
+
+msgid "East side: rubble blown away"
+msgstr "Ostseite: Schutt weggesprengt"
+
+msgid "East side: electric charge taken"
+msgstr "Ostseite: Elektroladung mitgenommen"
+
+msgid "Generator fed: the inner door has power"
+msgstr "Generator gespeist: die innere Tür hat Strom"
+
+msgid "Guardian defeated"
+msgstr "Wächter besiegt"
+
+msgid "Guardian hacked: it joins the squad"
+msgstr "Wächter gehackt: er schließt sich dem Trupp an"
+
+msgid "Vault: the record read"
+msgstr "Kammer: die Aufzeichnung gelesen"
+
+msgid "Vault: scanner booster taken"
+msgstr "Kammer: Scannerverstärker mitgenommen"
+
+msgid "Looters at the canyon's mouth beaten"
+msgstr "Plünderer am Ausgang der Schlucht besiegt"
+
+msgid "The torn-off hull"
+msgstr "Der abgerissene Rumpf"
+
+msgid "Hull reached"
+msgstr "Rumpf erreicht"
+
+msgid "Machines freed from the clamps"
+msgstr "Maschinen aus den Klammern befreit"
+
+msgid "Factory's blueprint taken"
+msgstr "Bauplan der Fabrik mitgenommen"
+
+msgid "Back at the pod with the squad"
+msgstr "Mit dem Trupp zurück am Pod"
+
+msgid "The bridgehead at the pod"
+msgstr "Der Brückenkopf am Pod"
+
+msgid "Dozer built at the fabricator"
+msgstr "Dozer am Fabrikator gebaut"
+
+msgid "Barricades built"
+msgstr "Barrikaden gebaut"
+
+msgid "Searchlights built"
+msgstr "Scheinwerfer gebaut"
+
+msgid "Night raid held off"
+msgstr "Nächtlichen Überfall abgewehrt"
+
+msgid "Morning after the raid"
+msgstr "Der Morgen nach dem Überfall"

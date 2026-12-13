@@ -57,6 +57,8 @@ public partial class StoryHud
         ["sites"] = (KeyMap.Act.Use, "Hold [{0}] at a marked place: the Dozer builds there. Keep watch at the pod's door when the base is ready"),
         // Act 1's first foe's wreck (StoryScrap.WreckSeen): where BMU come from and what they pay for (play test 2026-12-12, A1-05).
         ["scrap"] = (null, "The foes' wrecks are BMU: drive over them. BMU pay for mending and for waking old Grunts"),
+        // The quest log's key, as a goal of act 1's open middle is done (play test 2026-12-12, A1-06).
+        ["log"] = (KeyMap.Act.Log, "[{0}] Quest log: what is done and what is still to find"),
     };
 
     /// <summary>How long a hint stays, seconds.</summary>
@@ -77,6 +79,7 @@ public partial class StoryHud
         ["scrap"] = ScrapHintSeconds,
         ["lamp_off"] = LampHintSeconds,
         ["scan"] = PulseReminder.Seconds,
+        ["log"] = 20,
     };
 
     /// <summary>
@@ -91,6 +94,9 @@ public partial class StoryHud
 
     /// <summary>The scanner pulse's reminder on open ground (<see cref="PulseReminder"/>): gone as soon as the player's pulse goes out.</summary>
     public const string ScanHint = "scan";
+
+    /// <summary>The quest log's hint (StoryHud.Log): gone as soon as the log is opened.</summary>
+    public const string LogHint = "log";
 
     private readonly PulseReminder _pulseReminder = new();
 
