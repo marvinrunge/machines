@@ -2,14 +2,21 @@ A **test build** of the Machines: Wired for War remake, for Windows 10/11 (64-bi
 
 **Download** the `setup.exe` below and run it, or the `windows.zip`, unzip it anywhere and run `Machines.exe`. `README.txt` lists the controls.
 
-**New in 0.9.1: a hard computer that is hard, and a cleaner picture.**
+**New in 0.9.2: the Demon Warlord, more music, and shadows that touch the ground.**
+- **The story takes a break.** The prologue and act 1 are switched off in this version while they are worked on: **Single Player** begins with the campaign, and the lobby opens no story rooms. Your story progress stays on your computer and is there again when the story comes back.
+- **The Demon Warlord and his virus,** the weapon the original never finished. In a skirmish, research him after the level 5 Commander with a Brainbox and build him in the level 3 military factory. His virus drains a machine over ten seconds, armour first, then jumps to the nearest enemy, up to five machines in a row. About every third computer commander on Normal and Hard is one. In Survival and Battle the spies carry the virus from wave 12.
+- **More music.** Sixteen new tracks play in matches, four tunes take turns over the menus, a short tune ends a match won or lost, and the bosses of Survival's boss waves bring their own.
+- **Third person in a skirmish.** With the Modern layout, a machine you drive yourself is seen from behind, as the hero is in Survival. The **mouse wheel** switches the view and steps the camera, and **Hero view** in the options applies. First person no longer shows a key hint or the score line.
+- **Grass, bushes, stones and machines stand on the ground:** from Medium quality up they cast small contact shadows where they meet it, and the edges of shadows are no longer grainy. The game now runs on Godot 4.8.
+- **Online: 0.9.2 plays only with 0.9.2.** The public relay now speaks the new version, so update before you play together.
+
+**From 0.9.1: a hard computer that is hard, and a cleaner picture.**
 - **Skirmish on Hard is hard now.** The computer builds a military factory for each of its mines and keeps them all busy, gathers its fighters into one army, sets out only when it is stronger than what guards its target, goes for badly guarded mines and carriers first, turns back from a lost fight and comes home when its base is attacked. Build fighters early: the first attack can come after nine minutes. Easy and Normal play as before.
 - **No more ghosts in the picture.** Machines and the box round a selection left a fading trace behind. That was FSR 2's smoothing over several frames; it is off now. **FSR and 3D resolution** on the graphics page lets you choose: off, FSR 1 or FSR 2, and how large the 3D picture is drawn.
 - **No bars over the units.** The box round a selected unit or building shows its health, from green to red.
 - **Volumes:** music no longer drowns the shots and explosions in a match, voices have a volume of their own, and each slider shows its per cent.
 - **Walking machines set their legs down** when they stop, instead of jumping into their stand.
 - **Fixed:** textures stayed uncompressed in the released game and took four to eight times the graphics memory, and music set to 0 filled the log with errors.
-- **Online: 0.9.1 plays only with 0.9.1.**
 
 **From 0.9.0: act 1, and skirmish computers that play on.**
 - **Story: act 1, "Stranded".** The story goes on after the prologue. A new film brings the pod down on the crash planet Wracköde. The trio wakes by night beside the leaning pod and gathers its power cells while a blind Behemoth hunts them by ear. With the power back, the hangar fits the Grunts out. By day the act opens up: storm the stern field at the mothership's wreck for the Dozer's blueprint, and prepare as you like at the graveyard of old machines, the radio mast on the mesa and the prototypes' workshop in the old open-pit mine, where an old Grunt waits to be woken. The scanner pulse (**J**) shows what lies about, a buried capsule hides a secret, and a tomb at the end of the canyon can be explored. The act has its own music, and the survivors' camp in the crater grows with each goal.

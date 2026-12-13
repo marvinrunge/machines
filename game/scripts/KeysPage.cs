@@ -54,9 +54,12 @@ public partial class KeysPage(Action back, bool run = false, bool story = false)
             var more = Button("Keys of Wired", () => stage.Show(new KeysPage(() => stage.Show(new KeysPage(_back)), run: true)));
             more.CustomMinimumSize = new Vector2(400, 76);
             foot.AddChild(more);
-            var told = Button("Story", () => stage.Show(new KeysPage(() => stage.Show(new KeysPage(_back)), story: true)));
-            told.CustomMinimumSize = new Vector2(300, 76);
-            foot.AddChild(told);
+            if (StoryGate.Open)
+            {
+                var told = Button("Story", () => stage.Show(new KeysPage(() => stage.Show(new KeysPage(_back)), story: true)));
+                told.CustomMinimumSize = new Vector2(300, 76);
+                foot.AddChild(told);
+            }
         }
         page.AddChild(foot);
         Refresh();

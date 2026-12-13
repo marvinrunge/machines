@@ -226,7 +226,7 @@ public partial class MenuScreens : Control
             case "graphics": _stage.Show(new GraphicsPage(ShowOptions, inGame: false)); break;
             case "keys": _stage.Show(new KeysPage(ShowOptions)); break;
             case "keys-run": _stage.Show(new KeysPage(ShowOptions, run: true)); break;
-            case "keys-story": _stage.Show(new KeysPage(ShowOptions, story: true)); break;
+            case "keys-story": _stage.Show(new KeysPage(ShowOptions, story: StoryGate.Open)); break;
             case "models": ShowModels(); break;
             case "hangar": ShowHangar(); break;
             case "pod": ShowPod(); break;
@@ -295,7 +295,14 @@ public partial class MenuScreens : Control
     public void ShowPod(RoomState room) => _stage.Show(BattlePod.Page(this, HangarShelf.Weapons, room));
 
     /// <summary>The story: its chapters, the checkpoint reached, the difficulty (<see cref="StoryPage"/>).</summary>
-    public void ShowStory() => Go(MenuTransition.Story, () => new StoryPage(this));
+    public void ShowStory()
+    {
+        // A build without the story (StoryGate) has no such page, whoever asks for it.
+        if (StoryGate.Open)
+            Go(MenuTransition.Story, () => new StoryPage(this));
+        else
+            ShowSinglePlayer();
+    }
 
     /// <summary>The campaign's players.</summary>
     public void ShowCampaign() => Go(MenuTransition.CampaignPlayers, () => new CampaignPlayersPage(this));
