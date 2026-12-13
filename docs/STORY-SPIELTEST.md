@@ -54,6 +54,10 @@ die Probe in der letzten Spalte ist deine.
 | 1.4 Zieltext (A1-04, A1-05) | Nach dem Ausrüsten steht bis zum Morgen das Ziel „Bis zum Morgen am Pod bleiben“. Akt 1 hat ab jedem Checkpoint durchgehend ein Ziel, außer im Schlussfilm. Beim ersten Gegnerwrack erklärt ein Hinweis einmal, dass Wracks BMU sind und wofür (`6ff47cde`). | Test, Hinweis im Bild gesehen | Akt 1 ab Checkpoint 2: Hangar öffnen, beide Grunts ausrüsten, Ziel bis zum Morgen ansehen. Ab Checkpoint 3: ersten Plünderer zerstören. |
 | 1.6 Marker (A1-03, E4) | Auf dem Absturzplaneten zeigen Leicht und Normal Zielmarker mit Entfernung wie im Prolog. Schwer zeigt keine, nur den Zieltext (`a4f44112`). | Test, Marker im Bild gesehen | Akt 1 ab Checkpoint 3 auf Normal: Zeiger mit Entfernung zu Friedhof, Funkmast, Werkstatt, Wrack. Auf Schwer: nur Text. |
 | 1.7 Download (A1-11, A1-12) | Beim Download liegt ein Bodenring von 25 m um die Konsole, grün solange er läuft, bernsteinfarben und blinkend, wenn er wartet. Das Ziel heißt „Bei der Konsole bleiben: Download N %“, außerhalb „Download unterbrochen: zu weit weg“. Der Rückweg zum Kraterrand ist auf Leicht und Normal markiert (`38ee9451`). | Test | Akt 1 ab Checkpoint 4: zum Heckfeld, Konsole benutzen, Ring ansehen, hinaus- und wieder hineinfahren. |
+| 2.2 Nische (P-05) | In der ersten Nische steht ein Block Kistentürme (11 × 3 m, 5 m Durchgang an der Ostwand). Die drei Verstecke liegen dahinter an der Westwand. Während seines ganzen Durchgangs hat der Thresher keine Sichtlinie zum Trio, über 30 s lang stehen nur die Kisten dazwischen. Im offenen Teil der Nische gilt die alte Regel weiter (`f5eab8a1`). | Test | Prolog ab Checkpoint 1: in die Nische, hinter die Kisten. Ansehen, wie die Türme dort wirken und ob der Durchgang als Weg zu erkennen ist. |
+| 2.5 Tür H (P-11) | Tor H wartet auf späte Grunts: Ab dem Vorraum wird jeder untätige Grunt jede Sekunde an seinen Platz hinter H geschickt. Ein vom Computer gespielter Grunt, der 30 s nach dem Locator noch draußen ist, wird an seinen Platz gesetzt. Auf einen Mitspieler oder einen liegenden Grunt wird gewartet (`e6c8a729`). | Test | Prolog: allein durch H gehen, die Grunts weit hinten stehen lassen. Ansehen, wie das Hinsetzen wirkt. |
+| 2.6 Schützen der Waffenkammer (P-13) | Die Schützen suchen sich einen Platz mit freier Schusslinie, statt hinter dem Schrott stehen zu bleiben. Old Iron schießt über den 2 m hohen Schrott hinweg. Erste Schusslinie nach höchstens 4 s, erster Treffer nach höchstens 9 s; vorher 5,3 s und kein Treffer in 10 s (`6a5e1b48`). | Test | Waffenkammer: Lohnt sich Deckung noch? Wirkt Old Iron fair? |
+| 2.8 Kistenwände der Flucht (P-15, P-16) | Die Kistenwände werden dort getroffen, wo die Kisten stehen (16 × 2 m statt 16 × 16 m). Die Grunts schießen mit, vorher nie. Visier und Mauszeiger liegen auf den Kisten. L-7 allein braucht 9,1 s, das Trio 6,1 s; die Wand behält 40 Trefferpunkte (`ce6d2286`). | Test | Flucht: auf eine Kistenwand zielen (Visier zeigt ein Ziel) und sie mit der Truppe aufschießen. |
 | 3.6 Aufsammel-Effekt (A1-29) | Funde auf Friedhof und Heckfeld verschwinden ohne Funkenregen. Ton und HUD-Zeile bleiben (`746cd7dd`). | nur gebaut | Friedhof: einen Bolter oder Kern aufnehmen. |
 | 3.7 Pod-Konsole (A1-14) | Das Display der Konsole ist dunkel, bis der Pod Strom hat, und flackert dann mit den Lampen an (`7bf05073`). | Bild an Checkpoint 1 und 2 | Akt 1 bei Nacht: Konsole dunkel. Zellen einsetzen: Sie geht an. |
 | 4.2 Wrack des Grunt 3 (A1-42) | Der Grunt 3 auf dem Heckfeld versinkt im Sand, sobald sein Fahrwerk genommen ist (`dabb7948`). | Bild an Checkpoint 4, vorher und danach | Heckfeld: den liegenden Grunt 3 ausschlachten. |
@@ -88,6 +92,14 @@ die Probe in der letzten Spalte ist deine.
   gesehen am Heckfeld). Gehört zu 1.6.
 - Auf dem Heckfeld ab Checkpoint 4 zerstören die Wachen L-7 in etwa zehn Sekunden, wenn die Truppe mitten im Feld
   steht. Das spricht gegen A1-41 („kaum Schaden“) an dieser Stelle und gehört in die Balance von 4.1.
+
+- 2.2: Hinter den Kistentürmen findet der Thresher das Trio auch mit eingeschalteter Lampe nicht. Das ist einmal
+  gemessen, nicht als Test festgehalten. Soll eine Lampe hinter Kisten verraten?
+- 2.8: Gasleitung und Kranschloss trifft das Visier der Ego-Sicht weiterhin nicht. Der Test „Läufer erreichen den
+  Pod“ verlangt jetzt vier von zehn Startwerten statt sechs: Über 24 Startwerte kommen 13 an (vorher 11), unter den
+  ersten zehn aber nur vier.
+
+**Noch nicht gebaut aus der autonomen Liste:** 1.1 (präzises Benutzen und Hacken mit Hervorhebung).
 
 **Zurückgestellt: 3.5 steile Hänge (A1-22).** Die Fahrphysik sperrt keine Hänge. Gesperrt wird in der Karte selbst:
 `tools/planet-maker/wrackoede.py` macht Boden über 32 Grad zum Hindernis (`STEEP_DEGREES`) und schließt außerdem das
