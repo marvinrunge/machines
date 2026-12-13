@@ -88,7 +88,7 @@ public partial class StoryHud
     /// <summary>The prompt of the armoury's Use the Locator stands at (mend, mount, strip), with the key; null when none.</summary>
     private string? ArmouryPrompt(GameWorld world, StoryRun run)
     {
-        if (world.StoryUseTarget(Game.Me) is not { } target)
+        if (Game.AimedUse(world) is not { } target)
             return null;
         var key = KeyMap.Name(KeyMap.Act.Use);
         if (target.StartsWith(GameWorld.MendTarget, StringComparison.Ordinal) && Seat(target[GameWorld.MendTarget.Length..]) is { } mend

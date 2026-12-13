@@ -173,8 +173,11 @@ public sealed record StoryReadout
     /// <summary>How much the trio has found so far in this match (<see cref="StoryMarks.Found"/>).</summary>
     public int Found { get; init; }
 
-    /// <summary>The figures for a player of a story; null without a story or for a player without a seat in it.</summary>
-    public static StoryReadout? Of(GameWorld world, PlayerId player, DeckRoute? route = null)
+    /// <summary>
+    /// The figures for a player of a story; null without a story or for a player without a seat in it. With the player's
+    /// <paramref name="look"/> (radians as a facing; the view's yaw) the prompts are of what it looks at only (UseLook).
+    /// </summary>
+    public static StoryReadout? Of(GameWorld world, PlayerId player, DeckRoute? route = null, float look = float.NaN)
     {
         if (world.Story is not { } run || !run.Seats.Contains(player))
             return null;
@@ -213,7 +216,7 @@ public sealed record StoryReadout
             CountdownLeft = countdown,
             CountdownShare = countdown is { } left && from is { } start && ends > start ? Math.Clamp(left / (ends - start), 0, 1) : null,
             Grunts = run.Seats.Where(s => s != player).Select(s => GruntOf(world, run, s, hero)).ToList(),
-            Prompts = hero is null ? [] : PromptsOf(world, run, seat, hero),
+            Prompts = hero is null ? [] : PromptsOf(world, run, seat, hero, look),
             Boot = run.Flags.Contains(StoryMarks.Boot),
             BootSeconds = run.Flags.Contains(StoryMarks.Boot) && run.Director.Fired.TryGetValue("boot", out var booted) ? world.Time - booted : null,
             BootSkipped = run.Flags.Contains(StoryMarks.BootSkip),
@@ -319,7 +322,7 @@ public sealed record StoryReadout
         || world.DriveInput.TryGetValue(machine.Id, out var drive) && (drive.Forward != 0 || drive.Strafe != 0 || drive.Turn != 0);
 
     /// <summary>What the hero can do where it stands: markers of the deck still to be done within reach, and Grunts down beside it.</summary>
-    private static List<StoryPrompt> PromptsOf(GameWorld world, StoryRun run, int seat, Machine hero)
+    private static List<StoryPrompt> PromptsOf(GameWorld world, StoryRun run, int seat, Machine hero, float look)
     {
         var prompts = new List<StoryPrompt>();
         if (world.Deck is { } deck)
@@ -327,7 +330,8 @@ public sealed record StoryReadout
             foreach (var marker in deck.Markers)
             {
                 var distance = Vector2.Distance(marker.Position, hero.Position);
-                if (distance > PromptReach || run.Flags.Contains(StoryMarks.Done(marker.Name)) || KindOf(marker, seat, run, deck) is not { } kind)
+                if (distance > PromptReach || run.Flags.Contains(StoryMarks.Done(marker.Name)) || KindOf(marker, seat, run, deck) is not { } kind
+                    || !UseLook.Looks(hero.Position, look, marker.Position, 0, hero.Radius))
                     continue;
                 prompts.Add(new StoryPrompt(kind, marker.Name, distance));
             }
@@ -340,7 +344,7 @@ public sealed record StoryReadout
                 if (!run.Flags.Contains(StoryMarks.Down(other)) || world.Find<Machine>(world.Wired?.Heroes.GetValueOrDefault(other)?.Hero ?? -1) is not { } wreck)
                     continue;
                 var distance = Vector2.Distance(wreck.Position, hero.Position);
-                if (distance <= ReviveReach)
+                if (distance <= ReviveReach && UseLook.Looks(hero.Position, look, wreck.Position, wreck.Radius, hero.Radius))
                     prompts.Add(new StoryPrompt(StoryPromptKind.Revive, NameOf(run, other), distance));
             }
         }

@@ -24,7 +24,7 @@ public sealed partial class GameWorld
             {
                 if (Artefacts.FirstOrDefault(a => a.Tag == tag && !a.IsDead) is { } chock
                     && Vector2.Distance(chock.Position, hero.Position) is var d && d <= ChockReach + hero.Radius)
-                    near.Add(new(name, StoryUseKind.Device, d));
+                    near.Add(new(name, StoryUseKind.Device, d, chock.Position));
             }
             return;
         }
@@ -32,7 +32,7 @@ public sealed partial class GameWorld
         {
             if (Deck?.Markers.FirstOrDefault(m => m.Name == name) is { } marker
                 && Vector2.Distance(marker.Position, hero.Position) is var d && d <= UseReach + hero.Radius)
-                near.Add(new(name, StoryUseKind.Device, d));
+                near.Add(new(name, StoryUseKind.Device, d, marker.Position));
         }
     }
 

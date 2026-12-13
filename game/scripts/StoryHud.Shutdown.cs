@@ -45,7 +45,7 @@ public partial class StoryHud
         }
         // A Grunt's player: where the Locator lies and what to do there.
         var key = KeyMap.Name(KeyMap.Act.Use);
-        var prompt = world.StoryUseTarget(Game.Me) is { } target && target.StartsWith(Machines.Sim.World.GameWorld.SeatTarget, StringComparison.Ordinal)
+        var prompt = Game.AimedUse(world) is { } target && target.StartsWith(Machines.Sim.World.GameWorld.SeatTarget, StringComparison.Ordinal)
             && world.CableShare is null
             ? CableText(key) : Lang.T("L-7 SHUT DOWN – GET TO IT: {0} s", Mathf.CeilToInt(world.ShutdownLeft ?? 0));
         _ink.Prompt(new Vector2(middle, _size.Y * 0.58f), prompt, HudInk.Warning, 22);

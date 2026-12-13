@@ -39,8 +39,7 @@ public partial class StoryHud
     {
         if (world.HeroOf(Game.Me) is not { } hero || run.Hacks.OpenBy(Game.Me) is not null)
             return null;
-        var near = run.Hacks.Registered.Where(t => !run.Hacks.Done.Contains(t.Key) && !run.Hacks.Locked.Contains(t.Key)
-            && NVector2.Distance(t.Value.Position, hero.Position) <= GameWorld.HackReach).Select(t => t.Key).FirstOrDefault();
+        var near = Game.AimedHack(world);
         return near == Act1.MastTarget ? Lang.T("Hack the radio mast ({0})", KeyMap.Name(KeyMap.Act.Use))
             : near == Act1.ComputerTarget ? Lang.T("Hack the old computer ({0})", KeyMap.Name(KeyMap.Act.Use))
             : near is not null && Act1.StandOf(near) is not null ? Lang.T("Wake the old Grunt ({0})", KeyMap.Name(KeyMap.Act.Use))
@@ -52,7 +51,7 @@ public partial class StoryHud
     /// <summary>The prompt of the spot the Locator stands at, with the key; null when none.</summary>
     private static string? FieldPrompt(GameWorld world, StoryRun run)
     {
-        if (world.StoryUseTarget(Game.Me) is not { } target || !target.StartsWith(StoryField.Target, System.StringComparison.Ordinal))
+        if (Game.AimedUse(world) is not { } target || !target.StartsWith(StoryField.Target, System.StringComparison.Ordinal))
             return null;
         var key = KeyMap.Name(KeyMap.Act.Use);
         var name = target[StoryField.Target.Length..];
@@ -98,6 +97,33 @@ public partial class StoryHud
             "stern_chassis" => Lang.T("Strip the Grunt 3 ({0})", key),
             _ => Lang.T("Take the power cell ({0})", key),
         };
+    }
+
+    /// <summary>
+    /// Gold brackets round what Use or the hack would act on now: the thing in reach the player looks at (Game.UseLook; play
+    /// test 2026-12-12, G-02: what is used is marked, and only what is looked at is used). They stand at its place, a
+    /// little above the ground, as wide as it shows from here, and breathe slowly.
+    /// </summary>
+    private void DrawAimed(StoryReadout now)
+    {
+        if (!Driving || now.Ending is not null || _game.World is not { Story: not null } world || GetViewport().GetCamera3D() is not { } camera
+            || Game.AimedAt(world) is not { } aimed)
+            return;
+        var middle = ActorView.World(aimed.At) + Vector3.Up * 1.2f;
+        if (camera.IsPositionBehind(middle))
+            return;
+        var screen = camera.UnprojectPosition(middle);
+        if (!float.IsFinite(screen.X) || !float.IsFinite(screen.Y) || !new Rect2(Vector2.Zero, _size).HasPoint(screen))
+            return;
+        var beside = camera.UnprojectPosition(middle + camera.GlobalBasis.X * Mathf.Max(1.6f, aimed.Radius));
+        var half = Mathf.Clamp(screen.DistanceTo(beside), 28 * _u, 170 * _u);
+        var arm = half * 0.34f;
+        var colour = new Color(HudInk.Gold, 0.72f + 0.28f * Mathf.Sin(Time.GetTicksMsec() / 1000f * 3.2f));
+        foreach (var (x, y) in new[] { (-1, -1), (1, -1), (1, 1), (-1, 1) })
+        {
+            var corner = screen + new Vector2(x, y) * half;
+            DrawPolyline([corner - new Vector2(x * arm, 0), corner, corner - new Vector2(0, y * arm)], colour, 2.5f * _u, true);
+        }
     }
 
     private static bool GruntNear(GameWorld world, StoryRun run, NVector2 at) =>

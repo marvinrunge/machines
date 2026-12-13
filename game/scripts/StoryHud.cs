@@ -54,7 +54,7 @@ public partial class StoryHud : Control
         var world = _game.World;
         if (_route is null && world.Deck is { } deck)
             _route = new DeckRoute(deck);
-        _now = StoryReadout.Of(world, Game.Me, _route);
+        _now = StoryReadout.Of(world, Game.Me, _route, Game.LookYaw);
         if (_now is { } now && _demo is not null)
             _now = now = _demo.Apply(now, world, this);
         if (_now is { } shown)
@@ -128,6 +128,7 @@ public partial class StoryHud : Control
         DrawStealth(now);
         // Act 1's spots on open ground: their marks, prompts and the hold's bar (StoryHud.Field).
         DrawField(now);
+        DrawAimed(now);
         DrawConsole();
         DrawHolds();
         DrawEnd(now);

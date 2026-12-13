@@ -43,7 +43,7 @@ public partial class Game
             return true;
         }
         if (!KeyMap.Is(@event, KeyMap.Act.Use) || HackShown || World.HeroOf(Me) is not { } hero || HackInReach(story, hero)
-            || World.StoryUseTarget(Me) is not { } target)
+            || AimedUse(World) is not { } target)
             return false;
         _storyUseHeld = true;
         Issue(new StoryUseCommand(Player, target));
@@ -88,10 +88,7 @@ public partial class Game
     }
 
     /// <summary>Whether a target still to be hacked is in reach: then the key is the hack's (<see cref="TryOpenHack"/>).</summary>
-    private bool HackInReach(StoryRun story, Machine hero) =>
-        story.Hacks.Targets(World.Deck).Any(t => !story.Hacks.Done.Contains(t.Target) && !story.Hacks.Locked.Contains(t.Target)
-            && System.Numerics.Vector2.Distance(t.Position, hero.Position) <= GameWorld.HackReach)
-        && World.Story?.Seats.IndexOf(Me) == 0;
+    private bool HackInReach(StoryRun story, Machine hero) => AimedHack(World) is not null;
 
     /// <summary>A Grunt's person rams with the dash's key (a Grunt has no thrusters); the Locator dashes as a hero does.</summary>
     private void StoryDash()

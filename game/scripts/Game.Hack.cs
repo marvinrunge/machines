@@ -21,30 +21,23 @@ public partial class Game
     public HackHost? HackBoardShown => HackShown ? _hack : null;
 
     /// <summary>
-    /// Plugs the Locator into the nearest target in reach that is not hacked yet; false when there is none (or no story,
+    /// Plugs the Locator into the nearest target in reach it looks at (Game.UseLook) that is not hacked yet; false when there is none (or no story,
     /// or the board is already up). The world may still refuse it, and says why.
     /// </summary>
     public bool TryOpenHack()
     {
         if (World.Story is not { } story || Watching || HackShown || MatchOver || World.HeroOf(Me) is not { } hero)
             return false;
-        var desk = story.Hacks;
-        var near = desk.Targets(World.Deck)
-            .Where(t => !desk.Done.Contains(t.Target) && !desk.Locked.Contains(t.Target))
-            .Select(t => (t.Target, Distance: System.Numerics.Vector2.Distance(t.Position, hero.Position)))
-            .Where(t => t.Distance <= GameWorld.HackReach)
-            .OrderBy(t => t.Distance)
-            .ThenBy(t => t.Target, StringComparer.Ordinal)
-            .FirstOrDefault();
-        if (near.Target is null)
+        if (AimedHack(World) is not { } near)
             return false;
-        Issue(new StoryHackOpenCommand(Player, near.Target));
+        Issue(new StoryHackOpenCommand(Player, near));
         return true;
     }
 
     /// <summary>Each frame of a story: the board up while the world has this player at a hack, down when that ends.</summary>
     private void FollowHack()
     {
+        FollowLook();
         if (World.Story is not { } story)
             return;
         if (!_hackKey)
