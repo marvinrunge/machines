@@ -38,7 +38,7 @@ Der Tester will kleinere Schritte („Jetzt sollte ich dich kleinschrittiger bau
 
 ## Stand der Umsetzung
 
-Gebaut wird auf dem Zweig `spieltest`. Auf `main` ist bisher nur 0.2. „Bild“ heißt: im Spiel mit Godot 4.8 an einem
+Gebaut wird auf dem Zweig `spieltest`. Auf `main` liegt alles bis auf 2.7 (Stand 2026-12-13). „Bild“ heißt: im Spiel mit Godot 4.8 an einem
 Checkpoint aufgenommen und angesehen. „Test“ heißt: ein automatischer Test hält es fest. Gespielt hat es noch niemand;
 die Probe in der letzten Spalte ist deine.
 
@@ -237,6 +237,7 @@ Jeder Punkt hat eine Nummer, damit man ihn im Commit nennen kann: **P** Prolog, 
 | G-02 | Man muss oft nur ungenau irgendwo stehen, um etwas zu benutzen oder zu hacken. | `sim/Machines.Sim/Story/StoryField.cs:18` (`Reach = 4.5f`), `:21` (`GruntReach = 9`) | Benutzen nur, wenn man hinsieht und nah genug ist: das Ziel wird hervorgehoben, und der Hinweis nennt, *was* man benutzt („Sicherung nehmen“). Reichweite kleiner, Zielen per Blickrichtung. | 1.1 |
 | G-03 | Auf Ultra ruckelt es auf einem PC stark, der das Spiel locker schaffen sollte, auf High auch. Vielleicht braucht es genauere Grafikeinstellungen. | Voreinstellungen in `game/scripts/GraphicsSettings.cs` | Erst messen: Bilder pro Sekunde in Akt 1 (Pod, Friedhof, Kraterrand) je Schalter. Dann die teuren Schalter einzeln einstellbar machen (Schatten, Gras, Wolken/Volumetrie, Rauch, Sichtweite). | 0.3 |
 | G-04 | Zurückgezogen: „Den Reparaturraum sollte man auch immer zwischen den Wellen aufrufen können, und während einer Welle sollte er einen nicht reparieren. Nee, doch nicht.“ | – | Nichts tun. | – |
+| G-05 | Nachtrag 2026-12-13: Alles Aktive mit Abklingzeit (Waffen, Orten, Fähigkeiten, Sprint) soll an einer Stelle des HUD stehen, damit man nicht oben links, unten in der Mitte und rechts nachsehen muss. | Story: `Game.StoryHud.cs` (`StoryTool`, seit 4.6 neben den Waffen). Überleben und Gefecht: `WiredHud.cs` (Leiste unten: `DrawAbility`, `DrawDash`, `DrawSpecial`) | In der Story steht der Scanner schon neben den Waffen. Offen ist Überleben/Gefecht: die untere Leiste als Karten neben die Waffen holen. Noch nicht entschieden; erst Beispielbilder zeigen, dann entscheidet der Tester. | offen |
 
 ## Plan
 
