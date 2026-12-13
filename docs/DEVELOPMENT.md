@@ -348,7 +348,9 @@ writes the same machines as one picture sheet per look (`Studio.Lineup.cs`).
 For automated checks, `MACHINES_MAP=<scenario>,<planet>` skips the menu, `MACHINES_SCREENSHOT=<file.png>`
 saves a screenshot and quits (without fog of war unless `MACHINES_FOG=1`),
 `MACHINES_LOOK=<look>[,terrain=original|sharpened|painted,models=original|overhauled|hd,lighting=on|off,effects=on|off,weather=on|off,scenery=on|off]`
-picks the look for one run without saving it, `MACHINES_QUALITY=low|medium|high|ultra` the graphics quality (see
+picks the look for one run without saving it, `MACHINES_FPS_LOG=<file.csv>[,label]` measures the frames from 8 s into the match for 10 s, appends a line
+to the file and quits (`Game.FpsProbe.cs`; `tools/bench/story-fps.ps1` runs it at three places of act 1 with each part of the look off in turn),
+`MACHINES_STEP_LOG=1` prints how evenly each moving machine is drawn between the sim's ticks (`MACHINES_STEP_SPRING=1` brings the old spring back), `MACHINES_QUALITY=low|medium|high|ultra` the graphics quality (see
 `GraphicsQuality.cs`), and `MACHINES_SCREENSHOT_PLAY=punchA,3` plays an animation 3 s in (see `Game.cs` and
 `MenuScreens.cs` for the other `MACHINES_*` switches; `MACHINES_MENU_SCREENSHOT=<file.png>,<page>,<W>x<H>` saves a
 menu page at any window size, and on the `models` page `MACHINES_MODEL=<id>[,hd,blue,forward,work,fire,punchA,...]`

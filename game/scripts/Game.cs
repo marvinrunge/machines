@@ -1296,6 +1296,7 @@ public partial class Game : Node3D
     private void TakeScreenshotIfAsked(double delta)
     {
         TakeDeckMapIfAsked(delta);
+        ProbeFpsIfAsked(delta);
         FollowHangar();
         ScriptHangar();
         var path = System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT");
