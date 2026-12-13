@@ -1611,6 +1611,9 @@ public partial class Game : Node3D
 
     private void SyncViews()
     {
+        // The tick the views go to, and how far the frame is into the next (ActorView's even step between ticks).
+        ActorView.StepTick = World.Tick;
+        ActorView.StepCarry = (float)Math.Clamp(_accumulator, 0, GameWorld.Dt);
         foreach (var actor in World.Actors)
         {
             // Captured or turned actors are rebuilt in their new colours.

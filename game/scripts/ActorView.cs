@@ -18,6 +18,46 @@ public partial class ActorView : Node3D
     private float _lampEnergy;
     private Vector3 _target;
     private float _targetYaw;
+
+    // Between two ticks of the sim the view goes evenly from where the tick before left the actor to where the last one
+    // has it (play test 2026-12-12, A1-37: the weapon and legs trembled in first person, the whole model in third). Until
+    // then it chased the last tick's place with a spring, which starts fast after each tick and slows towards the next:
+    // at 20 ticks a second the drawn speed swung by about a third either way twenty times a second, and the walk, the sway
+    // and the camera, all measured from how the view moved, swung with it. The view is one tick behind the sim, as before.
+    /// <summary>The sim's tick the views are being synced to, and how far into the next the frame is, seconds: set by the game before it syncs.</summary>
+    public static int StepTick { get; set; } = -1;
+    public static float StepCarry { get; set; }
+    private Vector3 _from;
+    private float _fromYaw, _stepSince = float.MaxValue;
+    private int _stepTick = int.MinValue;
+    private bool _stepFresh;
+
+    // MACHINES_STEP_SPRING=1 chases with the old spring instead, to compare by eye; MACHINES_STEP_LOG=1 prints, every two
+    // seconds for each view that moved, the slowest and fastest speed it was drawn at in a frame against the mean.
+    private static readonly bool StepSpring = System.Environment.GetEnvironmentVariable("MACHINES_STEP_SPRING") == "1";
+    private static readonly bool StepLog = System.Environment.GetEnvironmentVariable("MACHINES_STEP_LOG") == "1";
+    private float _logSlow = float.MaxValue, _logFast, _logWay, _logTime;
+    private int _logFrames;
+
+    private void LogStep(float delta)
+    {
+        if (!StepLog || !_placed || delta <= 0)
+            return;
+        var speed = new Vector2(Position.X - _lastPosition.X, Position.Z - _lastPosition.Z).Length() / delta;
+        (_logSlow, _logFast, _logWay, _logTime, _logFrames) = (Mathf.Min(_logSlow, speed), Mathf.Max(_logFast, speed), _logWay + speed * delta, _logTime + delta, _logFrames + 1);
+        if (_logTime < 2)
+            return;
+        var mean = _logWay / _logTime;
+        if (mean > 1)
+            GD.Print($"step: actor {ActorId} mean {mean:0.00} m/s, slowest {_logSlow:0.00}, fastest {_logFast:0.00} (swing {(_logFast - _logSlow) / mean * 50:0} % either way) over {_logFrames} frames{(StepSpring ? ", spring" : "")}");
+        (_logSlow, _logFast, _logWay, _logTime, _logFrames) = (float.MaxValue, 0, 0, 0, 0);
+    }
+
+    /// <summary>How far a view may be from where a tick has its actor and still walk there; farther off it is set down (a teleport, a pod's drop).</summary>
+    private const float StepReach = 12;
+
+    /// <summary>How far between its two ticks the view is drawn, 0 to 1.</summary>
+    private float StepShare => Mathf.Clamp(_stepSince / (float)Machines.Sim.World.GameWorld.Dt, 0, 1);
     private bool _placed;
 
     public int ActorId { get; private set; }
@@ -1059,7 +1099,18 @@ public partial class ActorView : Node3D
         StorySyncStealth(actor);
         StorySyncArmoury(actor);
         StorySyncEscape(actor);
+        if (StepTick != _stepTick)
+        {
+            // A new tick: from where the last one had the actor, which the view reaches in this very frame when the ticks come
+            // one after the other in their time (the frame before it was short of it by less than a frame); from where it is
+            // drawn when ticks were skipped or come early, catching up.
+            var there = _placed && StepTick == _stepTick + 1 && StepShare >= 0.3f;
+            (_from, _fromYaw) = there ? (_target, _targetYaw) : (Position, _yaw);
+            (_stepTick, _stepFresh) = (StepTick, true);
+        }
         _target = World(actor.Position);
+        if (_placed && _from.DistanceSquaredTo(_target) > StepReach * StepReach)
+            _from = _target;
         // The upper body's (or a tower head's) angle relative to the hull, in the original's sense
         // (counter-clockwise); with nothing to aim at it turns back to the front.
         var facing = actor switch
@@ -1085,6 +1136,7 @@ public partial class ActorView : Node3D
         {
             Position = _target;
             _yaw = _targetYaw;
+            (_from, _fromYaw) = (_target, _targetYaw);
             Stand();
             // Motion is measured from here, not from the origin.
             _lastPosition = Position;
@@ -1235,9 +1287,21 @@ public partial class ActorView : Node3D
         }
         if (_plateTurns && _rigView is { } turning)
             _plate!.Transform = turning.TurnedAboutHead();
-        var t = 1 - Mathf.Exp(-12 * (float)delta);
-        Position = Position.Lerp(_target, t);
-        _yaw = Mathf.LerpAngle(_yaw, _targetYaw, t);
+        // The frame a tick came in is as far into it as the game's clock was left over; from there on with the frames.
+        _stepSince = _stepFresh ? StepCarry : _stepSince + (float)delta;
+        _stepFresh = false;
+        if (_placed && StepSpring)
+        {
+            var t = 1 - Mathf.Exp(-12 * (float)delta);
+            Position = Position.Lerp(_target, t);
+            _yaw = Mathf.LerpAngle(_yaw, _targetYaw, t);
+        }
+        else if (_placed)
+        {
+            Position = _from.Lerp(_target, StepShare);
+            _yaw = Mathf.LerpAngle(_fromYaw, _targetYaw, StepShare);
+        }
+        LogStep((float)delta);
         Stand();
         Sway((float)delta);
         Smoke();
