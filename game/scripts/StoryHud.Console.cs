@@ -64,6 +64,8 @@ public partial class StoryHud
         ["log"] = (KeyMap.Act.Log, "[{0}] Quest log: what is done and what is still to find"),
         // The crash planet's map, by day (StoryHud.Map; play test 2026-12-12, A1-02).
         ["map"] = (KeyMap.Act.Map, "[{0}] Map: where you have been, your goals and the quest log"),
+        // The camera drone taken (Act1.Drone.cs; play test 2026-12-12, A1-38): its key, until it is pressed.
+        ["drone"] = (KeyMap.Act.DroneView, "[{0}] Camera drone: third person, or first person again"),
     };
 
     /// <summary>How long a hint stays, seconds.</summary>
@@ -86,6 +88,7 @@ public partial class StoryHud
         ["scan"] = PulseReminder.Seconds,
         ["log"] = 20,
         ["map"] = 20,
+        ["drone"] = 30,
     };
 
     /// <summary>
@@ -106,6 +109,9 @@ public partial class StoryHud
 
     /// <summary>The map's hint (StoryHud.Map): gone as soon as the map is opened.</summary>
     public const string MapHint = "map";
+
+    /// <summary>The camera drone's hint (Game.StoryDrone): gone as soon as the view is switched.</summary>
+    public const string DroneHint = "drone";
 
     private readonly PulseReminder _pulseReminder = new();
 

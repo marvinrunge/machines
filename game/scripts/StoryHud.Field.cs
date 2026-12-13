@@ -72,6 +72,7 @@ public partial class StoryHud
             Act1.FragmentSpot => Lang.T("Read the old Locator ({0})", key),
             Act1.ProbeSpot => Lang.T("Read the old probe ({0})", key),
             Act1.CapsuleSpot => Lang.T("Dig out the capsule ({0})", key),
+            Act1.DroneSpot => Lang.T("Take the camera drone ({0})", key),
             Act1.ShedSpot => Lang.T("Take a big charge ({0})", key),
             Act1.SetChargeSpot => Lang.T("Set the charge ({0})", key),
             Act1.EnterSpot => Lang.T("Go into the tomb ({0})", key),

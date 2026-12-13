@@ -549,6 +549,8 @@ public static partial class Act1
         .. WorkshopBeats,
         // The old walker's core, buried in a capsule only the scanner hears.
         .. CapsuleBeats,
+        // The camera drone in the debris before the pod, from the morning on (Act1.Drone.cs).
+        .. DroneBeats(Open, "explore"),
         // The tomb at the canyon's end: its entrance blown open with a big charge, the looters' small charges, the way out.
         .. TombBeats,
         // The blueprint downloaded, the finale: to the crater's rim, the Löscher on the wreck's bow (the film), and the act's end.

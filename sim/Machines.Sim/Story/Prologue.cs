@@ -39,6 +39,8 @@ public static class StoryScripts
             // And nothing would let the trio on to the next deck: its exits are open too (StoryExits).
             run.Flags.Add(StoryMarks.ExitsOpen);
         }
+        // The camera drone among what the story kept: the view from behind, on the crash planet (Act1.Drone.cs).
+        Act1.DroneCarried(run);
     }
 
     /// <summary>

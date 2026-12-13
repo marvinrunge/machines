@@ -7159,3 +7159,25 @@ msgstr "[{0}] Karte: wo du warst, deine Ziele und das Questlog"
 
 msgid "Uncovered: {0} %"
 msgstr "Aufgedeckt: {0} %"
+
+# The camera drone (play test 2026-12-12, A1-38)
+msgid "Camera drone"
+msgstr "Kameradrohne"
+
+msgid "Take the camera drone ({0})"
+msgstr "Kameradrohne mitnehmen ({0})"
+
+msgid "Camera drone taken from the debris by the pod"
+msgstr "Kameradrohne aus den Trümmern am Pod mitgenommen"
+
+msgid "[{0}] Camera drone: third person, or first person again"
+msgstr "[{0}] Kameradrohne: Verfolgerperspektive oder wieder Ego-Perspektive"
+
+msgid "No camera drone yet"
+msgstr "Noch keine Kameradrohne"
+
+msgid "The camera drone waits outside the pod"
+msgstr "Die Kameradrohne wartet vor dem Pod"
+
+msgid "A camera drone, and it still flies. With it I can see us from outside."
+msgstr "Eine Kameradrohne, und sie fliegt noch. Mit ihr sehe ich uns von außen."

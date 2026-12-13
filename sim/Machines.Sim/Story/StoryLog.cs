@@ -97,6 +97,11 @@ public static class StoryLog
         ], Known: morning));
         goals.Add(Walker(run, morning));
         goals.Add(TombGoal(run, inside: false));
+        // The camera drone in the debris before the pod (Act1.Drone.cs): there from the morning, for whoever looks.
+        goals.Add(new StoryLogGoal("Camera drone", Act1.HasDrone(run),
+        [
+            Step("Camera drone taken from the debris by the pod", Act1.HasDrone(run)),
+        ], Side: true, Known: morning || Act1.HasDrone(run)));
         return goals;
     }
 

@@ -14,9 +14,16 @@ public static class ChaseCamera
 {
     /// <summary>
     /// Whether the hero may be seen from behind at all: in every match but a story, and in a story only once it has let its
-    /// hero out of the faceplate (<see cref="StoryMarks.ThirdPerson"/>; never in the prologue or the first act).
+    /// hero out of the faceplate (<see cref="StoryMarks.ThirdPerson"/>: the camera drone taken, on the crash planet; never
+    /// in the prologue or act 1's first night).
     /// </summary>
     public static bool Allowed(StoryRun? story) => story is null || StoryMarks.ThirdPersonUnlocked(story);
+
+    /// <summary>
+    /// Whether a hero standing at a place of the ground (metres) may be seen from behind there: as <see cref="Allowed(StoryRun?)"/>,
+    /// and in a story not within the pod's walls, where the drone has no room and waits outside (<see cref="Act1.DroneFlies"/>).
+    /// </summary>
+    public static bool Allowed(StoryRun? story, Vector2 at) => story is null || Act1.DroneFlies(story, at);
 
     /// <summary>The pitch the view starts at, and the most it looks down and up, radians (down negative).</summary>
     public const float StartPitch = -6 * MathF.PI / 180, MostDown = -45 * MathF.PI / 180, MostUp = 20 * MathF.PI / 180;

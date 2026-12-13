@@ -27,6 +27,7 @@ public static class GameOptions
     private static Captions _subtitles = Captions.Normal;
     private static float _gamma = 1, _mouseSpeed = 1, _hudSize = 1, _crosshairOpacity = Machines.Game.CrosshairOpacity.Default, _chaseDistance = 1;
     private static bool _thirdPerson = true;
+    private static bool _storyDrone;
     private static Blur _depthOfField;
     private static string? _playerName, _publicRelay;
 
@@ -188,6 +189,28 @@ public static class GameOptions
             var config = new ConfigFile();
             config.Load(Settings);
             config.SetValue("controls", "hero_view", value ? "third" : "first");
+            config.Save(Settings);
+        }
+    }
+
+    /// <summary>
+    /// Whether a story's hero is seen from its camera drone, behind and above, once the story has it (Game.StoryDrone; play
+    /// test 2026-12-12, A1-38) rather than from its faceplate: the story's own choice, apart from <see cref="ThirdPerson"/>
+    /// of runs and battles, switched in the story with its key (<see cref="KeyMap.Act.DroneView"/>) or the mouse wheel and
+    /// kept as last used, so a checkpoint started again and the next chapter have it. Kept as <c>story_view = drone</c> or <c>first</c>.
+    /// </summary>
+    public static bool StoryDrone
+    {
+        get { Read(); return _storyDrone; }
+        set
+        {
+            Read();
+            if (_storyDrone == value)
+                return;
+            _storyDrone = value;
+            var config = new ConfigFile();
+            config.Load(Settings);
+            config.SetValue("controls", "story_view", value ? "drone" : "first");
             config.Save(Settings);
         }
     }
@@ -357,6 +380,7 @@ public static class GameOptions
             _weaponButtons = (bool)config.GetValue("controls", "weapon_buttons", false);
             _fireWaits = (bool)config.GetValue("controls", "fire_waits_for_gun", true);
             _thirdPerson = (string)config.GetValue("controls", "hero_view", "third") != "first";
+            _storyDrone = (string)config.GetValue("controls", "story_view", "first") == "drone";
             _chaseDistance = Mathf.Clamp((float)(double)config.GetValue("controls", "chase_distance", 1.0), ChaseDistanceLowest, ChaseDistanceHighest);
             _hudSize = Mathf.Clamp((float)(double)config.GetValue("display", "hud_size", 1.0), HudSizes[0], HudSizes[^1]);
             // Settings saved before the crosshair's opacity was there read the default.
@@ -390,6 +414,7 @@ public static class GameOptions
                 case "soft_list": _softList = on; break;
                 case "subtitles" when Enum.TryParse<Captions>(value, true, out var shown): _subtitles = shown; break;
                 case "hero_view": _thirdPerson = value != "first"; break;
+                case "story_view": _storyDrone = value == "drone"; break;
                 case "chase_distance" when float.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var chase):
                     _chaseDistance = Mathf.Clamp(chase, ChaseDistanceLowest, ChaseDistanceHighest);
                     break;

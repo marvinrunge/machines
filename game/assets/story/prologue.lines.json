@@ -1526,6 +1526,12 @@
    "en": "Maintenance log: prototype 0 sealed. Guardian stays active. Nobody enters the chamber."
   },
   {
+   "id": "A1_L7_DRONE",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "A camera drone, and it still flies. With it I can see us from outside."
+  },
+  {
    "id": "A2_L7_RADIO",
    "speaker": "l7",
    "channel": "thought",

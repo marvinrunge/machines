@@ -3709,8 +3709,8 @@ public partial class Game : Node3D
                 break;
             // The driven machine is seen from its faceplate or from behind (Game.Chase.cs): in a run or a battle with its key or
             // the wheel, in any other match (a skirmish) with the wheel, as F leaves first person there; a story keeps to the
-            // faceplate until it lets the hero out (ChaseAllowed), and F is its Hack / use.
-            case var pressed when KeptInFirstPerson && ChaseAllowed && KeyMap.Is(pressed, KeyMap.Act.ChaseView):
+            // faceplate until it lets the hero out (ChaseAllowed), F is its Hack / use, and its own key switches (Game.StoryDrone).
+            case var pressed when KeptInFirstPerson && World.Story is null && ChaseAllowed && KeyMap.Is(pressed, KeyMap.Act.ChaseView):
                 ToggleChase();
                 break;
             case InputEventMouseButton { Pressed: true } wheel when ChaseWheel(wheel):
@@ -4020,8 +4020,8 @@ public partial class Game : Node3D
         if (machine.CanTurnUpperBody && !aimsGun)
             view.UpperBodyAngle = _headTarget;
         var head = HeadNow(machine);
-        // From behind the hero (Game.Chase.cs), or from its faceplate; a story's prologue and first act only ever from the
-        // faceplate (ChaseShown, Game.StoryView).
+        // From behind the hero (Game.Chase.cs), or from its faceplate; a story only ever from the faceplate until its hero
+        // has the camera drone (ChaseShown, Game.StoryDrone.cs).
         var chased = ChaseShown;
         if (chased)
             PlaceChaseCamera(machine, view, GetProcessDeltaTime());

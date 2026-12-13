@@ -62,6 +62,7 @@ public static class KeyMap
         Log,
         Map,
         GruntCarry,
+        DroneView,
     }
 
     /// <summary>Where an action's key works. Two actions that work in the same place cannot share a key.</summary>
@@ -142,7 +143,7 @@ public static class KeyMap
         // Act 2's squad of recruits (follow and wait are the Grunts' keys, which order it too): what the sight rests on, attacked.
         [Act.SquadStrike] = new("Squad: attack my target", Key.T, Where.FirstPerson | Where.Story),
         // First or third person for the hero: on the key that leaves first person elsewhere, which a run keeps the driver in.
-        // A story's Hack / use shares it: a story is played from the faceplate until it lets the hero out (Game.StoryView).
+        // A story's Hack / use shares it: a story has a key of its own for this view (DroneView, Game.StoryDrone).
         [Act.ChaseView] = new("Third person", Key.F, Where.FirstPerson | Where.Run),
         // The story's creep (package S): held, the hero goes at half its pace and is barely heard. On Ctrl, which first person
         // had hard-wired for going slow before: the one action that may keep that key (Refuses), or leave it for another.
@@ -154,6 +155,10 @@ public static class KeyMap
         // The crash planet's map (StoryHud.Map; play test 2026-12-12, A1-02: "Auf Tab eine große Karte"). Tab is first person's
         // Next weapons too, which gives way to it there (Apart; Game's first-person keys).
         [Act.Map] = new("Map", Key.Tab, Where.FirstPerson | Where.Story),
+        // The camera drone of the crash planet (Game.StoryDrone; play test 2026-12-12, A1-38): from the faceplate to the
+        // drone's view behind the hero and back, once it is found. U, which nothing in first person has; a run's key for
+        // the same view (ChaseView) is F, the story's Hack / use.
+        [Act.DroneView] = new("Camera drone", Key.U, Where.FirstPerson | Where.Story),
     };
 
     /// <summary>

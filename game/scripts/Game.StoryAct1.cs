@@ -78,6 +78,7 @@ public partial class Game
         if (_act1Pod is { } podView)
             podView.ShowInterior = _driven is not null && podView.InInterior(_firstPersonCamera.GlobalPosition);
         FollowAct1Power(story.Flags.Contains(Act1.PodPower) || _runTime >= PowerShownAt);
+        FollowStoryDrone(story);
         foreach (var (name, node) in _act1Cells.ToList())
         {
             if (story.Field.Spots.ContainsKey(name))

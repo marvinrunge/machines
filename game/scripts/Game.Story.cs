@@ -103,6 +103,9 @@ public partial class Game
         // The crash planet's map (StoryHud.Map).
         else if (KeyMap.Is(@event, KeyMap.Act.Map))
             _hud.Story?.ToggleMap();
+        // The camera drone's view, once it is found (Game.StoryDrone.cs).
+        else if (KeyMap.Is(@event, KeyMap.Act.DroneView))
+            StoryDroneKey();
         else if (KeyMap.Is(@event, KeyMap.Act.Ability1))
             UseAbility(0);
         else if (KeyMap.Is(@event, KeyMap.Act.Ability2))

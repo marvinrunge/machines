@@ -155,6 +155,8 @@ public static partial class Act2
 
         // Section 2, "Brückenkopf": the base at the pod and the night's raid (Act2.Base.cs).
         .. BaseBeats,
+        // The camera drone, if act 1 left it lying in the debris before the pod (Act1.Drone.cs).
+        .. Act1.DroneBeats(0, "start"),
     ]);
 
     /// <summary>Each clamp hacked frees its machine (<see cref="FreeClamp"/>).</summary>

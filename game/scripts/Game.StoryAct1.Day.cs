@@ -250,6 +250,8 @@ public partial class Game
                     StoryAudio.Play("strip_snap", at);
                     StoryAudio.Play("clamp_release", at);
                 }
+                if (find == Act1.DroneKept)
+                    StoryDroneTaken();
                 // The host keeps what was found at once, not only at a checkpoint (as the prologue's stash does).
                 if (World.Story is { } story && Me == story.Locator && !Watching)
                 {

@@ -665,7 +665,7 @@ public class Act1Tests
             .Concat(Act1.RimSpawns.Select(s => ("rim", s.At))).Concat(Act1.SternFinds.Select(f => (f.Name, f.At)))
             .Concat(Act1.Guards.Concat(Act1.Roamers).SelectMany(g => g.Places.Select(p => (g.Round + " " + p, Act1.Place(p)))))
             .Concat(Act1.Stands.Select(st => (st.Name + "'s panel", st.Panel))).Append(("old computer's panel", Act1.GraveComputerPanel))
-            .Append(("old probe", Act1.Probe)).Append(("buried capsule", Act1.Capsule));
+            .Append(("old probe", Act1.Probe)).Append(("buried capsule", Act1.Capsule)).Append(("camera drone", Act1.Drone));
         Assert.All(places, place =>
         {
             var cell = nav.Cell(place.Item2);
