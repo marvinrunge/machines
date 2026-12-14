@@ -116,9 +116,9 @@ public partial class Game
         if (Props.Get("drone_hull") is { } built)
         {
             drone.AddChild(new MeshInstance3D { Name = "Hull", Mesh = built.Mesh, Transform = new Transform3D(Basis.Identity, Vector3.Down * 0.3f) * Props.Place(built, Vector3.Zero, 0, Vector3.One) });
-            // The eye (user 2026-12-14: "ein einfaches grunt auge an die kamera"): a Grunt's own eye box, taken from
+            // The eye (user 2026-12-14: "ein einfaches grunt auge an die kamera"): a machine's own eye box (the Dozer's, the one full round eye; MACHINES_DRONE_EYE=<model> tries another), taken from
             // its model, 0.25 m wide, on the hull's front plate.
-            if (_assets.RigFor("AGGRESSOR_1_GRUNT_R_BOLTER", Machines.Import.Model.Race.Red) is { } grunt)
+            if (_assets.RigFor(System.Environment.GetEnvironmentVariable("MACHINES_DRONE_EYE") is { Length: > 0 } other ? other : "CONSTRUCTOR_1_DOZER", Machines.Import.Model.Race.Red) is { } grunt)
             {
                 var rig = RigView.Create(grunt);
                 if (rig.FaceplateMesh is { Mesh: { } box } plate)
