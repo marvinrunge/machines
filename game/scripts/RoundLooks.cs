@@ -81,12 +81,12 @@ public static class RoundLooks
         // The body's width: its fins make the bounds wider, so no more than a sixth of its length.
         var width = Mathf.Min(Mathf.Min(bounds.Size.Y, bounds.Size.Z), bounds.Size.X * 0.16f);
         var tail = new Vector3(bounds.Position.X, centre.Y, centre.Z);
-        var flame = FxShaders.NewStreak(burn, 4.5f, width * 1.6f, width * (clean ? 9 : 5), head: 1, taper: 0.3f, flicker: look is { Rotate: true } ? 0.6f : 0.35f);
+        var flame = FxShaders.NewStreak(burn, 4.5f, width * 1.6f, width * (clean ? 9 : 5), head: 1, taper: 0.3f, flicker: look is { Rotate: true } ? 0.6f : 0.35f, white: 0.3f);
         flame.Basis = Backwards;
         flame.Position = tail;
         view.AddChild(flame);
         // A white-hot core in the flame, and the glow in the nozzle, which flickers in size as the original's does (named "Flame").
-        var core = FxShaders.NewStreak(burn.Lerp(Colors.White, 0.7f), 5, width * 0.7f, width * (clean ? 4 : 2.5f), head: 1, taper: 0.2f, flicker: 0.5f);
+        var core = FxShaders.NewStreak(burn.Lerp(Colors.White, 0.6f), 5, width * 0.6f, width * (clean ? 3 : 2), head: 1, taper: 0.2f, flicker: 0.5f);
         core.Basis = Backwards;
         core.Position = tail;
         view.AddChild(core);

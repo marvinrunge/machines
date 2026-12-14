@@ -1570,10 +1570,17 @@ public partial class Game : Node3D
         // MACHINES_SCREENSHOT_CHAT=<said>|<typed> in a multiplayer match: says one to everyone, then types the other.
         if (_runTime == 0 && Online && System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_CHAT")?.Split('|') is [var said, var typed])
             _hud.Chat.Automate(said, typed);
-        // MACHINES_SCREENSHOT_MISSILES=<seconds>: the launchers' missiles side by side where the camera looks, that far in.
-        if (double.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_MISSILES"), System.Globalization.NumberStyles.Float,
-                System.Globalization.CultureInfo.InvariantCulture, out var missilesAt) && _runTime < missilesAt && _runTime + delta >= missilesAt)
-            _projectiles.ShowMissiles(Player, new Vector3(_rig.Position.X, (HeightField.Current?.At(_rig.Position.X, _rig.Position.Z) ?? 0) + 4, _rig.Position.Z), Vector3.Back);
+        // MACHINES_SCREENSHOT_MISSILES=<seconds>[,<metres off>[,<metres apart>]]: the launchers' missiles one above the
+        // other before the camera, that far into the match, that far off (30) and apart (3.5).
+        if (System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_MISSILES")?.Split(',') is [var missilesWhen, .. var missilesHow]
+            && double.TryParse(missilesWhen, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var missilesAt)
+            && _runTime < missilesAt && _runTime + delta >= missilesAt && GetViewport().GetCamera3D() is { } lens)
+        {
+            float Asked(int at, float otherwise) => missilesHow.Length > at && float.TryParse(missilesHow[at], System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var asked) ? asked : otherwise;
+            var view = lens.GlobalBasis;
+            _projectiles.ShowMissiles(Player, lens.GlobalPosition - view.Z * Asked(0, 30) - view.X * 5, view.X, view.Y, Asked(1, 3.5f));
+        }
         // MACHINES_SCREENSHOT_EXPLODE=<seconds>,<size>: something that size blows up where the camera looks, that far in.
         if (System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_EXPLODE")?.Split(',') is [var explodeAt, var explodeSize]
             && _runTime < double.Parse(explodeAt, System.Globalization.CultureInfo.InvariantCulture)

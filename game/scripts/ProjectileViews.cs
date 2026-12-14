@@ -163,7 +163,7 @@ public partial class ProjectileViews : Node3D
         // The posed ones drift along slowly, so that their trails are laid, and flicker as those in flight do.
         foreach (var (view, weapon, id) in _posed)
         {
-            view.GlobalPosition += Vector3.Right * 6 * (float)delta;
+            view.GlobalPosition += view.GlobalBasis.X * 6 * (float)delta;
             if (MissileLook.Of(weapon) is { } posed && view.GetNodeOrNull<Node3D>("Flame") is { } flame)
             {
                 var (scale, turn) = posed.Flicker(id, _world.Time);
@@ -225,10 +225,11 @@ public partial class ProjectileViews : Node3D
     /// in flight, and what each does where its flight ends, all at <paramref name="at"/>.
     /// </summary>
     /// <summary>
-    /// For pictures (MACHINES_SCREENSHOT_MISSILES): the seven launchers' missiles and the large one side by side, 7 m apart
-    /// across the view at <paramref name="at"/>, launcher 1's first, each flying in place with its glow and trail.
+    /// For pictures (MACHINES_SCREENSHOT_MISSILES): the seven launchers' missiles and the large one one above the other,
+    /// <paramref name="gap"/> metres apart about <paramref name="at"/>, launcher 1's on top, each flying slowly along
+    /// <paramref name="across"/> with its glow and trail.
     /// </summary>
-    public void ShowMissiles(Machines.Import.Model.Race race, Vector3 at, Vector3 across)
+    public void ShowMissiles(Machines.Import.Model.Race race, Vector3 at, Vector3 across, Vector3 up, float gap)
     {
         var names = new[] { "MULTI_LAUNCHER1", "MULTI_LAUNCHER2", "MULTI_LAUNCHER3", "MULTI_LAUNCHER4", "MULTI_LAUNCHER5", "MULTI_LAUNCHER6", "MULTI_LAUNCHER7", "LARGE_MISSILE" };
         for (var i = 0; i < names.Length; i++)
@@ -237,7 +238,7 @@ public partial class ProjectileViews : Node3D
                 continue;
             var view = NewView(new Projectile(-100 - i, weapon, 0, race, default, new System.Numerics.Vector2(1, 0)));
             AddChild(view);
-            view.GlobalPosition = at + across * (i - 3.5f) * 7;
+            view.GlobalTransform = new Transform3D(new Basis(across, up, across.Cross(up)), at - up * (i - 3.5f) * gap);
             _posed.Add((view, names[i], -100 - i));
         }
     }
