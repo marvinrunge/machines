@@ -85,13 +85,13 @@ public static class RoundLooks
         flame.Basis = Backwards;
         flame.Position = tail;
         view.AddChild(flame);
-        // A white-hot core in the flame, and the glow in the nozzle, which flickers in size as the original's does (named "Flame").
+        // A white-hot core in the flame, and the glow in the nozzle, which flickers in size as the original's flame does (named "Glow").
         var core = FxShaders.NewStreak(burn.Lerp(Colors.White, 0.6f), 5, width * 0.6f, width * (clean ? 3 : 2), head: 1, taper: 0.2f, flicker: 0.5f);
         core.Basis = Backwards;
         core.Position = tail;
         view.AddChild(core);
         var glow = FxShaders.NewOrb(burn.Lerp(Colors.White, 0.25f), 3.5f, width * (clean ? 3.2f : 2.4f));
-        glow.Name = "Flame";
+        glow.Name = "Glow";
         glow.Position = tail;
         view.AddChild(glow);
         if (clean)
@@ -100,10 +100,11 @@ public static class RoundLooks
         var trail = new GpuParticles3D
         {
             Name = "Trail",
-            Amount = bounds.Size.X > 5 ? 160 : 100,
-            Lifetime = bounds.Size.X > 5 ? 2.2f : 1.3f,
-            // A puff every metre or so at the missiles' 50 m/s, not one every frame of the default 30.
-            FixedFps = 60,
+            Amount = bounds.Size.X > 5 ? 420 : 300,
+            Lifetime = bounds.Size.X > 5 ? 3 : 2,
+            // A puff every third of a metre at the missiles' 50 m/s, so that the thin start of the trail is a line and not beads.
+            FixedFps = 0,
+            Interpolate = true,
             LocalCoords = false,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             DrawPass1 = Effects.Billboard(Effects.Particle("smoke_04"), additive: false),
@@ -115,16 +116,48 @@ public static class RoundLooks
                 Gravity = new Vector3(0, 0.4f, 0),
                 DampingMin = 0.5f,
                 DampingMax = 1,
-                ScaleMin = smoke * 0.7f,
-                ScaleMax = smoke,
-                ScaleCurve = Effects.Grow(0.8f),
+                // Thin where it leaves the nozzle, swelling quickly and then slowly as it thins out behind (user
+                // 2026-12-14: the even tube looked dull), and curling a little in the air.
+                ScaleMin = smoke * 1.5f,
+                ScaleMax = smoke * 2.1f,
+                ScaleCurve = Effects.Swell(0.22f),
+                TurbulenceEnabled = true,
+                TurbulenceNoiseStrength = 0.7f,
+                TurbulenceNoiseScale = 2.5f,
+                TurbulenceInfluenceMin = 0.02f,
+                TurbulenceInfluenceMax = 0.07f,
                 AngleMin = -180,
                 AngleMax = 180,
                 // Lit by the flame where it leaves the nozzle, then its trail's colour thinning into grey.
-                ColorRamp = Effects.Ramp(new Color(0.88f, 0.87f, 0.85f, 0.8f).Lerp(tint with { A = 0.8f }, 0.55f), new Color(0.72f, 0.71f, 0.7f, 0.5f).Lerp(tint with { A = 0.5f }, 0.3f), new Color(0.6f, 0.6f, 0.6f, 0)),
+                ColorRamp = Effects.Ramp(burn.Lerp(Colors.White, 0.5f) with { A = 0.95f }, new Color(0.74f, 0.73f, 0.72f, 0.75f).Lerp(tint with { A = 0.75f }, 0.45f), new Color(0.55f, 0.55f, 0.56f, 0), hold: 0.15f),
             },
         };
         trail.Position = tail - Vector3.Right * width * 2;
         view.AddChild(trail);
+        // The first metres of the trail still glow in the flame's colour: sparks of light that shrink away in a third of a second.
+        var afterglow = new GpuParticles3D
+        {
+            Name = "Afterglow",
+            Amount = 60,
+            Lifetime = 0.3f,
+            FixedFps = 0,
+            Interpolate = true,
+            LocalCoords = false,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            DrawPass1 = Effects.Billboard(Effects.Soft, additive: true),
+            ProcessMaterial = new ParticleProcessMaterial
+            {
+                Spread = 180,
+                InitialVelocityMin = 0,
+                InitialVelocityMax = 0.3f,
+                Gravity = Vector3.Zero,
+                ScaleMin = Mathf.Min(smoke * 0.45f, 1.1f),
+                ScaleMax = Mathf.Min(smoke * 0.7f, 1.6f),
+                ScaleCurve = Effects.Shrink(),
+                ColorRamp = Effects.Ramp(burn.Lerp(Colors.White, 0.4f) with { A = 0.8f }, burn with { A = 0.45f }, burn with { A = 0 }),
+            },
+        };
+        afterglow.Position = tail - Vector3.Right * width;
+        view.AddChild(afterglow);
     }
 }

@@ -108,13 +108,7 @@ public partial class ProjectileViews : Node3D
             Place(shown.View, _line[projectile.Id], projectile, sideways * Mathf.Clamp(1 - travelled / Converge, 0, 1), height + slope * travelled, slope);
             if (shown.View is MeshInstance3D { Mesh: { } round })
                 TextureMotion.Show(round, _world.Time);
-            // The glow at a missile's tail flickers, and with some turns (MissileLook.Flicker).
-            if (MissileLook.Of(projectile.Weapon.TypeName) is { } flickering && shown.View.GetNodeOrNull<Node3D>("Flame") is { } flame)
-            {
-                var (scale, turn) = flickering.Flicker(projectile.Id, _world.Time);
-                flame.Scale = Vector3.One * (GraphicsSettings.Effects ? Mathf.Lerp(1, scale / Mathf.Max(flickering.From, 0.01f), 0.5f) : scale);
-                flame.Rotation = new Vector3(turn, 0, 0);
-            }
+            MissileLook.Of(projectile.Weapon.TypeName)?.Flick(shown.View, projectile.Id, _world.Time);
         }
 
         foreach (var id in _shown.Keys.Where(id => !live.Contains(id)).ToList())
@@ -163,13 +157,10 @@ public partial class ProjectileViews : Node3D
         // The posed ones drift along slowly, so that their trails are laid, and flicker as those in flight do.
         foreach (var (view, weapon, id) in _posed)
         {
-            view.GlobalPosition += view.GlobalBasis.X * 6 * (float)delta;
-            if (MissileLook.Of(weapon) is { } posed && view.GetNodeOrNull<Node3D>("Flame") is { } flame)
-            {
-                var (scale, turn) = posed.Flicker(id, _world.Time);
-                flame.Scale = Vector3.One * (GraphicsSettings.Effects ? Mathf.Lerp(1, scale / Mathf.Max(posed.From, 0.01f), 0.5f) : scale);
-                flame.Rotation = new Vector3(turn, 0, 0);
-            }
+            view.GlobalPosition += view.GlobalBasis.X * PosedSpeed * (float)delta;
+            if (view is MeshInstance3D { Mesh: { } round })
+                TextureMotion.Show(round, _world.Time);
+            MissileLook.Of(weapon)?.Flick(view, id, _world.Time);
         }
     }
 
@@ -229,21 +220,40 @@ public partial class ProjectileViews : Node3D
     /// <paramref name="gap"/> metres apart about <paramref name="at"/>, launcher 1's on top, each flying slowly along
     /// <paramref name="across"/> with its glow and trail.
     /// </summary>
-    public void ShowMissiles(Machines.Import.Model.Race race, Vector3 at, Vector3 across, Vector3 up, float gap)
+    public void ShowMissiles(Machines.Import.Model.Race race, Vector3 at, Vector3 across, Vector3 up, float gap, int only = -1)
     {
         var names = new[] { "MULTI_LAUNCHER1", "MULTI_LAUNCHER2", "MULTI_LAUNCHER3", "MULTI_LAUNCHER4", "MULTI_LAUNCHER5", "MULTI_LAUNCHER6", "MULTI_LAUNCHER7", "LARGE_MISSILE" };
         for (var i = 0; i < names.Length; i++)
         {
-            if (_world.Data.Parm.Weapons.FirstOrDefault(w => w.TypeName == names[i]) is not { } weapon)
+            if (_world.Data.Parm.Weapons.FirstOrDefault(w => w.TypeName == names[i]) is not { } weapon || only >= 0 && i != only)
                 continue;
             var view = NewView(new Projectile(-100 - i, weapon, 0, race, default, new System.Numerics.Vector2(1, 0)));
             AddChild(view);
-            view.GlobalTransform = new Transform3D(new Basis(across, up, across.Cross(up)), at - up * (i - 3.5f) * gap);
+            view.GlobalTransform = new Transform3D(new Basis(across, up, across.Cross(up)), only >= 0 ? at : at - up * (i - 3.5f) * gap);
             _posed.Add((view, names[i], -100 - i));
         }
     }
 
     private readonly List<(Node3D View, string Weapon, int Id)> _posed = [];
+
+    /// <summary>The Ballista's rings for the remake's effects: the original's, glowing in the missile's blue.</summary>
+    private Mesh? _blueRings;
+
+    /// <summary>A copy of a mesh of glowing sprites that glows in another colour.</summary>
+    private static Mesh Tinted(Mesh mesh, Color colour)
+    {
+        var copy = (Mesh)mesh.Duplicate();
+        for (var surface = 0; surface < copy.GetSurfaceCount(); surface++)
+            if (copy.SurfaceGetMaterial(surface)?.Duplicate() is ShaderMaterial material)
+            {
+                material.SetShaderParameter("colour", new Vector3(colour.R, colour.G, colour.B));
+                copy.SurfaceSetMaterial(surface, material);
+            }
+        return copy;
+    }
+
+    /// <summary>How fast the posed missiles cross the picture, m/s: near a missile's own speed, so that the trail is laid as in a fight.</summary>
+    public const float PosedSpeed = 35;
 
     public void ShowEach(IEnumerable<Machines.Import.Model.WeaponSpec> weapons, Machines.Import.Model.Race race, Vector3 at)
     {
@@ -281,6 +291,14 @@ public partial class ProjectileViews : Node3D
         // Each in its weapon's colours, and the first launcher's without a trail (MissileLook); the wasp's metal sting
         // trails red in the original's look.
         var look = MissileLook.Of(name);
+        // The original's "flame" part of the missile's model (fx/<model>flame.json: the exporter writes it apart, since the
+        // game hides it until the launch): cones of heat behind launchers 2, 3 and 5's, a streak behind 1's and 4's, and
+        // the rings of light along the Ballista's (launcher 1 flies missile 6), which the user missed (2026-12-14). It
+        // flickers and turns (MissileLook.Flick). The remake's exhaust stands in for it, but keeps the Ballista's rings.
+        if (look is not null && Models.TryGetValue(name, out var body) && (!GraphicsSettings.Effects || name == "MULTI_LAUNCHER1")
+            && _assets.EffectMesh(body + "flame") is { } flames)
+            view.AddChild(new MeshInstance3D { Name = "Flame", Mesh = GraphicsSettings.Effects ? _blueRings ??= Tinted(flames, look.Glow * 1.3f) : flames,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         if (IsMissile(name) && GraphicsSettings.Effects && view is MeshInstance3D { Mesh: { } model })
             RoundLooks.Exhaust(view, model, look);
         else if (look is not null && (IsMissile(name) || !GraphicsSettings.Effects))
@@ -291,9 +309,6 @@ public partial class ProjectileViews : Node3D
                 view.AddChild(trail);
                 trail.Position = new Vector3(-0.8f, 0, 0);
             }
-            // The glow of the original's model as a part of its own, so that it can flicker apart from the body.
-            if (!GraphicsSettings.Effects && Models.TryGetValue(name, out var body) && _assets.EffectGlow(body) is { } glowing)
-                view.AddChild(new MeshInstance3D { Name = "Flame", Mesh = glowing, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         }
         // The wasp's metal sting glows hot at its tip and streaks through the air.
         if (GraphicsSettings.Effects && name == "WASP_METAL_STING" && view is MeshInstance3D { Mesh: { } sting })
@@ -341,9 +356,7 @@ public partial class ProjectileViews : Node3D
         // The remake's energy bolts in place of the original's flares.
         if (GraphicsSettings.Effects && RoundLooks.Bolt(projectile.Weapon.TypeName) is { } bolt)
             return bolt;
-        // A missile's glow is a part of its own in the original's look (NewView), so its body comes without.
-        var apart = !GraphicsSettings.Effects && MissileLook.Of(projectile.Weapon.TypeName) is not null;
-        if (Models.TryGetValue(projectile.Weapon.TypeName, out var model) && _assets.EffectMesh(model, glow: !apart) is { } mesh)
+        if (Models.TryGetValue(projectile.Weapon.TypeName, out var model) && _assets.EffectMesh(model) is { } mesh)
             return new MeshInstance3D { Mesh = mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
 
         // A streak in the weapon's colour.

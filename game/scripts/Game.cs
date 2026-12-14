@@ -1570,7 +1570,7 @@ public partial class Game : Node3D
         // MACHINES_SCREENSHOT_CHAT=<said>|<typed> in a multiplayer match: says one to everyone, then types the other.
         if (_runTime == 0 && Online && System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_CHAT")?.Split('|') is [var said, var typed])
             _hud.Chat.Automate(said, typed);
-        // MACHINES_SCREENSHOT_MISSILES=<seconds>[,<metres off>[,<metres apart>]]: the launchers' missiles one above the
+        // MACHINES_SCREENSHOT_MISSILES=<seconds>[,<metres off>[,<metres apart>[,<launcher>]]]: the launchers' missiles (or one launcher's, 8 the large one) one above the
         // other before the camera, that far into the match, that far off (30) and apart (3.5).
         if (System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_MISSILES")?.Split(',') is [var missilesWhen, .. var missilesHow]
             && double.TryParse(missilesWhen, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var missilesAt)
@@ -1579,7 +1579,7 @@ public partial class Game : Node3D
             float Asked(int at, float otherwise) => missilesHow.Length > at && float.TryParse(missilesHow[at], System.Globalization.NumberStyles.Float,
                 System.Globalization.CultureInfo.InvariantCulture, out var asked) ? asked : otherwise;
             var view = lens.GlobalBasis;
-            _projectiles.ShowMissiles(Player, lens.GlobalPosition - view.Z * Asked(0, 30) - view.X * 5, view.X, view.Y, Asked(1, 3.5f));
+            _projectiles.ShowMissiles(Player, lens.GlobalPosition - view.Z * Asked(0, 30) - view.X * ProjectileViews.PosedSpeed * 1.3f, view.X, view.Y, Asked(1, 3.5f), (int)Asked(2, 0) - 1);
         }
         // MACHINES_SCREENSHOT_EXPLODE=<seconds>,<size>: something that size blows up where the camera looks, that far in.
         if (System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_EXPLODE")?.Split(',') is [var explodeAt, var explodeSize]

@@ -149,32 +149,18 @@ public sealed partial class ClassicAssets
 
     private readonly Dictionary<string, IReadOnlyList<RigLight>> _effectLights = [];
 
-    /// <summary>The glowing sprites of an effect's original model by themselves (a missile's glow at its tail, which flickers apart from its body), or null.</summary>
-    public Mesh? EffectGlow(string name) => Cached(_meshes, $"fx/{name}|glow", () =>
-    {
-        var path = _modelFolder is null ? null : Path.Combine(_modelFolder, "fx", name + ".json");
-        if (path is null || !File.Exists(path))
-            return null;
-        using var original = JsonDocument.Parse(File.ReadAllBytes(path));
-        if (!original.RootElement.TryGetProperty("sprites", out var glows) || glows.GetArrayLength() == 0)
-            return null;
-        var mesh = new ArrayMesh();
-        AddSprites(mesh, glows, null);
-        return mesh.GetSurfaceCount() > 0 ? mesh : null;
-    });
-
-    public Mesh? EffectMesh(string name, bool glow = true)
+    public Mesh? EffectMesh(string name)
     {
         var remade = _modelFolder is null || !Upgraded ? null : Path.Combine(_modelFolder, "..", "remake", "fx", name + ".json");
         if (remade is not null && !File.Exists(remade))
             remade = null;
-        var key = $"fx/{name}|{remade is not null}|{GraphicsSettings.Effects}|{glow}";
+        var key = $"fx/{name}|{remade is not null}|{GraphicsSettings.Effects}";
         return Cached(_meshes, key, () =>
         {
             var start = HitchLog.Start;
             var path = _modelFolder is null ? null : Path.Combine(_modelFolder, "fx", name + ".json");
-            var mesh = remade is not null ? MeshFromJson(remade) : path is not null && File.Exists(path) ? MeshFromJson(path, glowSprites: glow) : null;
-            if (glow && remade is not null && !GraphicsSettings.Effects && mesh is ArrayMesh made && path is not null && File.Exists(path))
+            var mesh = remade is not null ? MeshFromJson(remade) : path is not null && File.Exists(path) ? MeshFromJson(path) : null;
+            if (remade is not null && !GraphicsSettings.Effects && mesh is ArrayMesh made && path is not null && File.Exists(path))
             {
                 using var original = JsonDocument.Parse(File.ReadAllBytes(path));
                 if (original.RootElement.TryGetProperty("sprites", out var glows))
@@ -498,10 +484,10 @@ public sealed partial class ClassicAssets
         return path is not null && File.Exists(path) ? File.ReadAllBytes(path) : null;
     }
 
-    private Mesh? MeshFromJson(string path, Race? race = null, bool glowSprites = true)
+    private Mesh? MeshFromJson(string path, Race? race = null)
     {
         using var document = JsonDocument.Parse(File.ReadAllBytes(path));
-        return MeshFromParts(document.RootElement, race, glowSprites);
+        return MeshFromParts(document.RootElement, race);
     }
 
     /// <summary>
@@ -653,7 +639,10 @@ public sealed partial class ClassicAssets
                 texture = RaceTexture(texture, r);
             if (LoadTexture(texture).Texture is { } image)
                 material.SetShaderParameter("sprite", image);
-            material.SetShaderParameter("colour", glowing ? new Vector3(emissive[0], emissive[1], emissive[2]) : new Vector3(diffuse[0], diffuse[1], diffuse[2]));
+            // A glowing sprite's material may be see-through (the rings of light along the Ballista's missile are a fifth
+            // there, a smelter's flare a half): it adds that much less light.
+            var share = glowing && diffuse.Length > 3 && diffuse[3] > 0.02f ? diffuse[3] : 1;
+            material.SetShaderParameter("colour", glowing ? new Vector3(emissive[0], emissive[1], emissive[2]) * share : new Vector3(diffuse[0], diffuse[1], diffuse[2]));
             material.SetShaderParameter("depth_offset", DepthOffset(sample));
             mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, material);
         }

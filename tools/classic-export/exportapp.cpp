@@ -1343,6 +1343,7 @@ bool ExportApp::clientStartup()
     static const char* effects[] = {
         "plaboltr", "plaboltc", "plabolt2", "pulboltr", "pulboltc",
         "mis1", "mis2", "mis3", "mis4", "mis5", "mis6", "mis7", "lmiss", "nmisea",
+        "mis1flame", "mis2flame", "mis3flame", "mis4flame", "mis5flame", "mis6flame", "mis7flame", "lmissflame", "nmiseaflame",
         "stinglight", "stingmetal", "splat", "aura", "pulsesplat", "pulseaura", "stingsplat", "stingaura", "torch", "sparks",
         "punchcrack", "punchfire", "beecrack", "beefire", "beewave",
         "helix1", "helix2", "healcross", "healaura", "disc", "lightning", "lightbox",
@@ -1363,6 +1364,39 @@ bool ExportApp::clientStartup()
         else if (name == "plabolt2") effect = _NEW(MachPhysPlasmaBolt(root, at, MachPhys::PLASMA_CANNON2, MachPhysPlasmaBolt::DONT_CREATE_LIGHTS));
         else if (name == "pulboltr") effect = _NEW(MachPhysPulseBlob(root, at, MachPhys::PULSE_RIFLE, MachPhysPulseBlob::DONT_CREATE_LIGHTS));
         else if (name == "pulboltc") effect = _NEW(MachPhysPulseBlob(root, at, MachPhys::PULSE_CANNON, MachPhysPulseBlob::DONT_CREATE_LIGHTS));
+        // A missile's "flame" link is hidden until it is launched (MachPhysMissile), so the missile itself is written
+        // without it; <name>flame is that link alone, and how its "spin" plan turns it goes to the log.
+        else if (name.size() > 5 and name.compare(name.size() - 5, 5, "flame") == 0)
+        {
+            const std::string of = name.substr(0, name.size() - 5);
+            MachPhysMissile* missile = _NEW(MachPhysMissile(root, W4dTransform3d(), of == "lmiss" ? 8 : of == "nmisea" ? 9 : size_t(of[3] - '0'), MachPhysMissile::DONT_CREATE_LIGHTS));
+            W4dLink* flame = NULL;
+            if (not missile->findLink("flame", &flame))
+            {
+                std::cout << "fx " << name << ": no flame link" << std::endl;
+                continue;
+            }
+            flame->visible(true);
+            effect = missile;
+            link = flame;
+            W4dCompositePlanPtr spin;
+            if (missile->findCompositePlan("spin", &spin))
+            {
+                std::cout << "fx " << name << " spin " << spin->finishTime() << " s:";
+                const W4dCompositePlan::Entries& entries = spin->entries();
+                for (W4dCompositePlan::Entries::const_iterator it = entries.begin(); it != entries.end(); ++it)
+                    for (int s = 0; s <= 4; ++s)
+                    {
+                        MexTransform3d at;
+                        uint obsolete = 0;
+                        std::cout << " [id " << (*it)->id() << " t" << s << " ";
+                        if ((*it)->plan().transform(spin->finishTime() * s / 8, &at, &obsolete) == W4dEntityPlan::DEFINED)
+                            writeTransform(std::cout, at);
+                        std::cout << "]";
+                    }
+                std::cout << " flame id " << flame->id() << std::endl;
+            }
+        }
         else if (name.compare(0, 3, "mis") == 0) effect = _NEW(MachPhysMissile(root, W4dTransform3d(), size_t(name[3] - '0'), MachPhysMissile::DONT_CREATE_LIGHTS));
         // MachPhysTrailedProjectile: MISSILE_LARGE 8, NUCLEAR_MISSILE 9.
         else if (name == "lmiss") effect = _NEW(MachPhysMissile(root, W4dTransform3d(), 8, MachPhysMissile::DONT_CREATE_LIGHTS));

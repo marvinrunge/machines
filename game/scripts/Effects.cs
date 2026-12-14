@@ -643,6 +643,25 @@ public partial class Effects : Node3D
     }
 
     /// <summary>A size that grows from <paramref name="start"/> of the particle's scale to all of it.</summary>
+    /// <summary>A particle's size over its life: from <paramref name="start"/> of it quickly to most and then slowly to all, as smoke swells.</summary>
+    internal static CurveTexture Swell(float start)
+    {
+        var curve = new Curve();
+        curve.AddPoint(new Vector2(0, start));
+        curve.AddPoint(new Vector2(0.25f, 0.55f));
+        curve.AddPoint(new Vector2(1, 1));
+        return new CurveTexture { Curve = curve };
+    }
+
+    /// <summary>A particle's size over its life: from all of it down to nothing.</summary>
+    internal static CurveTexture Shrink()
+    {
+        var curve = new Curve();
+        curve.AddPoint(new Vector2(0, 1));
+        curve.AddPoint(new Vector2(1, 0.05f));
+        return new CurveTexture { Curve = curve };
+    }
+
     internal static CurveTexture Grow(float start)
     {
         var curve = new Curve();
