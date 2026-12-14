@@ -81,12 +81,12 @@ public static class RoundLooks
         // The body's width: its fins make the bounds wider, so no more than a sixth of its length.
         var width = Mathf.Min(Mathf.Min(bounds.Size.Y, bounds.Size.Z), bounds.Size.X * 0.16f);
         var tail = new Vector3(bounds.Position.X, centre.Y, centre.Z);
-        var flame = FxShaders.NewStreak(burn, 4.5f, width * 1.6f, width * (clean ? 9 : 5), head: 1, taper: 0.3f, flicker: look is { Rotate: true } ? 0.6f : 0.35f, white: 0.3f);
+        var flame = FxShaders.NewStreak(burn, 6, width * 2, width * (clean ? 14 : 9), head: 1, taper: 0.3f, flicker: look is { Rotate: true } ? 0.6f : 0.35f, white: 0.3f);
         flame.Basis = Backwards;
         flame.Position = tail;
         view.AddChild(flame);
         // A white-hot core in the flame, and the glow in the nozzle, which flickers in size as the original's flame does (named "Glow").
-        var core = FxShaders.NewStreak(burn.Lerp(Colors.White, 0.6f), 5, width * 0.6f, width * (clean ? 3 : 2), head: 1, taper: 0.2f, flicker: 0.5f);
+        var core = FxShaders.NewStreak(burn.Lerp(Colors.White, 0.6f), 5, width * 0.9f, width * (clean ? 6 : 4.5f), head: 1, taper: 0.2f, flicker: 0.5f);
         core.Basis = Backwards;
         core.Position = tail;
         view.AddChild(core);
@@ -118,8 +118,8 @@ public static class RoundLooks
                 DampingMax = 1,
                 // Thin where it leaves the nozzle, swelling quickly and then slowly as it thins out behind (user
                 // 2026-12-14: the even tube looked dull), and curling a little in the air.
-                ScaleMin = smoke * 1.5f,
-                ScaleMax = smoke * 2.1f,
+                ScaleMin = smoke * 1.3f,
+                ScaleMax = smoke * 2.7f,
                 ScaleCurve = Effects.Swell(0.22f),
                 TurbulenceEnabled = true,
                 TurbulenceNoiseStrength = 0.7f,
@@ -129,7 +129,7 @@ public static class RoundLooks
                 AngleMin = -180,
                 AngleMax = 180,
                 // Lit by the flame where it leaves the nozzle, then its trail's colour thinning into grey.
-                ColorRamp = Effects.Ramp(burn.Lerp(Colors.White, 0.5f) with { A = 0.95f }, new Color(0.74f, 0.73f, 0.72f, 0.75f).Lerp(tint with { A = 0.75f }, 0.45f), new Color(0.55f, 0.55f, 0.56f, 0), hold: 0.15f),
+                ColorRamp = Effects.Ramp(burn.Lerp(Colors.White, 0.5f) with { A = 0.95f }, new Color(0.78f, 0.77f, 0.76f, 0.9f).Lerp(tint with { A = 0.9f }, 0.6f), new Color(0.55f, 0.55f, 0.56f, 0), hold: 0.2f),
             },
         };
         trail.Position = tail - Vector3.Right * width * 2;
