@@ -81,22 +81,24 @@ public static class RoundLooks
         // The body's width: its fins make the bounds wider, so no more than a sixth of its length.
         var width = Mathf.Min(Mathf.Min(bounds.Size.Y, bounds.Size.Z), bounds.Size.X * 0.16f);
         var tail = new Vector3(bounds.Position.X, centre.Y, centre.Z);
-        var flame = FxShaders.NewStreak(burn, 6, width * 2, width * (clean ? 14 : 9), head: 1, taper: 0.3f, flicker: look is { Rotate: true } ? 0.6f : 0.35f, white: 0.3f);
+        // The flame is sized by the body but never a mere spark: the thin missiles' would hardly show.
+        var jet = Mathf.Max(width, 0.36f);
+        var flame = FxShaders.NewStreak(burn, 3.2f, jet * 2.4f, jet * (clean ? 20 : 13), head: 1, taper: 0.3f, flicker: look is { Rotate: true } ? 0.6f : 0.35f, white: 0.12f);
         flame.Basis = Backwards;
         flame.Position = tail;
         view.AddChild(flame);
         // A white-hot core in the flame, and the glow in the nozzle, which flickers in size as the original's flame does (named "Glow").
-        var core = FxShaders.NewStreak(burn.Lerp(Colors.White, 0.6f), 5, width * 0.9f, width * (clean ? 6 : 4.5f), head: 1, taper: 0.2f, flicker: 0.5f);
+        var core = FxShaders.NewStreak(burn.Lerp(Colors.White, 0.6f), 5, jet * 1.1f, jet * (clean ? 9 : 6.5f), head: 1, taper: 0.2f, flicker: 0.5f);
         core.Basis = Backwards;
         core.Position = tail;
         view.AddChild(core);
-        var glow = FxShaders.NewOrb(burn.Lerp(Colors.White, 0.25f), 3.5f, width * (clean ? 3.2f : 2.4f));
+        var glow = FxShaders.NewOrb(burn.Lerp(Colors.White, 0.25f), 3.5f, jet * (clean ? 3.6f : 3));
         glow.Name = "Glow";
         glow.Position = tail;
         view.AddChild(glow);
         if (clean)
             return;
-        var smoke = Mathf.Max(width * 7, 1.4f);
+        var smoke = Mathf.Max(jet * 6, 1.8f);
         var trail = new GpuParticles3D
         {
             Name = "Trail",
@@ -112,14 +114,14 @@ public static class RoundLooks
             {
                 Spread = 180,
                 InitialVelocityMin = 0,
-                InitialVelocityMax = 0.5f,
+                InitialVelocityMax = 1.3f,
                 Gravity = new Vector3(0, 0.4f, 0),
                 DampingMin = 0.5f,
                 DampingMax = 1,
                 // Thin where it leaves the nozzle, swelling quickly and then slowly as it thins out behind (user
                 // 2026-12-14: the even tube looked dull), and curling a little in the air.
-                ScaleMin = smoke * 1.3f,
-                ScaleMax = smoke * 2.7f,
+                ScaleMin = smoke * 1.1f,
+                ScaleMax = smoke * 3.1f,
                 ScaleCurve = Effects.Swell(0.22f),
                 TurbulenceEnabled = true,
                 TurbulenceNoiseStrength = 0.7f,
@@ -129,7 +131,7 @@ public static class RoundLooks
                 AngleMin = -180,
                 AngleMax = 180,
                 // Lit by the flame where it leaves the nozzle, then its trail's colour thinning into grey.
-                ColorRamp = Effects.Ramp(burn.Lerp(Colors.White, 0.5f) with { A = 0.95f }, new Color(0.78f, 0.77f, 0.76f, 0.9f).Lerp(tint with { A = 0.9f }, 0.6f), new Color(0.55f, 0.55f, 0.56f, 0), hold: 0.2f),
+                ColorRamp = Effects.Ramp(burn.Lerp(Colors.White, 0.5f) with { A = 0.95f }, new Color(0.8f, 0.79f, 0.78f, 0.92f).Lerp(tint.Lerp(Colors.White, 0.25f) with { A = 0.92f }, 0.7f), new Color(0.6f, 0.6f, 0.61f, 0), hold: 0.3f),
             },
         };
         trail.Position = tail - Vector3.Right * width * 2;

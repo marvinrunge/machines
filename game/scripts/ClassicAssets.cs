@@ -761,6 +761,27 @@ public sealed partial class ClassicAssets
     /// <summary>Whether a material is a glowing sprite's (a machine's eye glow, a flare), drawn by <see cref="GlowSpriteShader"/>.</summary>
     public static bool IsGlowSprite(Material material) => material is ShaderMaterial { Shader: var shader } && GlowSpriteShader.IsValueCreated && shader == GlowSpriteShader.Value;
 
+    /// <summary>
+    /// A glowing sprite painted over what is behind it rather than added to it, so that its colour holds against bright
+    /// ground (the remake's blue rings about the Ballista's missile, which light added to desert sand turns white).
+    /// </summary>
+    public static readonly Lazy<Shader> PaintedSpriteShader = new(() => new Shader
+    {
+        Code = $$"""
+            shader_type spatial;
+            render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
+            uniform sampler2D sprite : source_color, filter_linear_mipmap;
+            uniform vec3 colour = vec3(1.0);
+            uniform float opacity = 0.8;
+            {{SpriteVertex}}
+            void fragment() {
+                vec4 c = texture(sprite, UV);
+                ALBEDO = colour;
+                ALPHA = c.a * max(c.r, max(c.g, c.b)) * opacity;
+            }
+            """,
+    });
+
     private static readonly Lazy<Shader> GlowSpriteShader = new(() => new Shader
     {
         Code = $$"""

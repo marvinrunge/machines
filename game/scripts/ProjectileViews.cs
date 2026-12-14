@@ -246,6 +246,7 @@ public partial class ProjectileViews : Node3D
         for (var surface = 0; surface < copy.GetSurfaceCount(); surface++)
             if (copy.SurfaceGetMaterial(surface)?.Duplicate() is ShaderMaterial material)
             {
+                material.Shader = ClassicAssets.PaintedSpriteShader.Value;
                 material.SetShaderParameter("colour", new Vector3(colour.R, colour.G, colour.B));
                 copy.SurfaceSetMaterial(surface, material);
             }
@@ -297,7 +298,7 @@ public partial class ProjectileViews : Node3D
         // flickers and turns (MissileLook.Flick). The remake's exhaust stands in for it, but keeps the Ballista's rings.
         if (look is not null && Models.TryGetValue(name, out var body) && (!GraphicsSettings.Effects || name == "MULTI_LAUNCHER1")
             && _assets.EffectMesh(body + "flame") is { } flames)
-            view.AddChild(new MeshInstance3D { Name = "Flame", Mesh = GraphicsSettings.Effects ? _blueRings ??= Tinted(flames, look.Glow * 2.2f) : flames,
+            view.AddChild(new MeshInstance3D { Name = "Flame", Mesh = GraphicsSettings.Effects ? _blueRings ??= Tinted(flames, new Color(0.2f, 0.55f, 1.5f)) : flames,
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         if (IsMissile(name) && GraphicsSettings.Effects && view is MeshInstance3D { Mesh: { } model })
             RoundLooks.Exhaust(view, model, look);
