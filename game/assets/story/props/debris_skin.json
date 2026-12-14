@@ -1,0 +1,78 @@
+{
+  "name": "debris_skin",
+  "id": "P24",
+  "kind": "set",
+  "size_m": [
+    6,
+    6,
+    6
+  ],
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -2.682,
+      0.0,
+      -3.0
+    ],
+    "max": [
+      2.682,
+      5.489,
+      3.0
+    ]
+  },
+  "height": 5.489,
+  "tris": 516,
+  "footprint": [
+    [
+      -2.238,
+      1.299
+    ],
+    [
+      1.4,
+      2.305
+    ],
+    [
+      0.326,
+      2.879
+    ],
+    [
+      -0.12,
+      3.003
+    ],
+    [
+      -0.461,
+      2.975
+    ],
+    [
+      -1.262,
+      2.608
+    ],
+    [
+      -2.067,
+      1.997
+    ],
+    [
+      -2.535,
+      1.492
+    ]
+  ],
+  "footprint_below_m": 0.5,
+  "source": "Meshy meshy-t2.5 smart-topology, renders/meshy/props/debris_skin/model.glb",
+  "target_polycount": 500,
+  "tris_raw": 516,
+  "decimated_from": null,
+  "islands": 1,
+  "dropped_scraps": 0,
+  "yaw": 0,
+  "flip": false,
+  "fit": {
+    "scale": 6.2662
+  },
+  "textures": [
+    [
+      1024,
+      1024
+    ]
+  ],
+  "glb_bytes": 457804
+}

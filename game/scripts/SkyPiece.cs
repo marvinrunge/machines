@@ -24,6 +24,9 @@ public sealed partial class SkyPiece : Node3D
     /// <summary>How long it lies where it struck before it is cleared away, seconds.</summary>
     public const float LiesFor = 150;
 
+    /// <summary>The pieces of the hull it may be (user 2026-12-14: charred, their torn edges glowing; the frame, the girder, the skin and the engine bell of the approved sheet).</summary>
+    private static readonly string[] Models = ["debris_rib", "debris_girder", "debris_skin", "debris_nozzle"];
+
     private readonly Vector3 _target;
     private readonly float _seconds, _reach;
     private readonly Effects _effects;
@@ -59,7 +62,7 @@ public sealed partial class SkyPiece : Node3D
         AddChild(_chunk);
         _heat = new ShaderMaterial { Shader = FilmCamera.HeatShader.Value };
         _heat.SetShaderParameter("reach", _size * 1.5f);
-        if (Props.Get(dice.Randf() < 0.5f ? "debris_beam" : "debris_panel") is { } model)
+        if (Props.Get(Models[dice.RandiRange(0, Models.Length - 1)]) is { } model)
         {
             var scale = _size / Mathf.Max(Mathf.Max(model.Size.X, model.Size.Y), Mathf.Max(model.Size.Z, 0.5f));
             _chunk.AddChild(new MeshInstance3D

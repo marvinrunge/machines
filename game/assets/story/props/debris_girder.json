@@ -1,0 +1,74 @@
+{
+  "name": "debris_girder",
+  "id": "P23",
+  "kind": "set",
+  "size_m": [
+    6,
+    6,
+    6
+  ],
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -3.0,
+      0.0,
+      -0.699
+    ],
+    "max": [
+      3.0,
+      5.732,
+      0.699
+    ]
+  },
+  "height": 5.732,
+  "tris": 522,
+  "footprint": [
+    [
+      -2.291,
+      -0.693
+    ],
+    [
+      -1.823,
+      -0.678
+    ],
+    [
+      -1.808,
+      -0.106
+    ],
+    [
+      -1.863,
+      0.687
+    ],
+    [
+      -2.276,
+      0.669
+    ],
+    [
+      -2.492,
+      0.152
+    ],
+    [
+      -2.519,
+      -0.094
+    ]
+  ],
+  "footprint_below_m": 0.5,
+  "source": "Meshy meshy-t2.5 smart-topology, renders/meshy/props/debris_girder/model.glb",
+  "target_polycount": 500,
+  "tris_raw": 522,
+  "decimated_from": null,
+  "islands": 1,
+  "dropped_scraps": 0,
+  "yaw": 0,
+  "flip": false,
+  "fit": {
+    "scale": 6.2281
+  },
+  "textures": [
+    [
+      1024,
+      1024
+    ]
+  ],
+  "glb_bytes": 359908
+}
