@@ -83,17 +83,28 @@ public static class RoundLooks
         var tail = new Vector3(bounds.Position.X, centre.Y, centre.Z);
         // The flame is sized by the body but never a mere spark: the thin missiles' would hardly show.
         var jet = Mathf.Max(width, 0.36f);
-        var flame = FxShaders.NewStreak(burn, 3.2f, jet * 2.4f, jet * (clean ? 20 : 13), head: 1, taper: 0.3f, flicker: look is { Rotate: true } ? 0.6f : 0.35f, white: 0.12f);
+        // Its shape is the original's flame part's (MissileLook.Flame): a long cone, a short wide one, a thin streak, or none.
+        var (reach, girth) = look is null ? (jet * 13, jet * 2.4f) : (look.Flame.Length * 1.3f, Mathf.Min(look.Flame.Width * 1.5f, look.Flame.Length * 0.75f));
+        var flame = FxShaders.NewStreak(burn, 3.2f, Mathf.Max(girth, 0.01f), Mathf.Max(reach, 0.01f), head: 1, taper: 0.3f, flicker: look is { Rotate: true } ? 0.6f : 0.35f, white: 0.12f);
+        flame.Name = "Jet";
+        flame.SetMeta("reach", reach);
+        flame.Visible = reach > 0;
         flame.Basis = Backwards;
         flame.Position = tail;
         view.AddChild(flame);
         // A white-hot core in the flame, and the glow in the nozzle, which flickers in size as the original's flame does (named "Glow").
-        var core = FxShaders.NewStreak(burn.Lerp(Colors.White, clean ? 0.3f : 0.6f), clean ? 3 : 5, jet * 1.1f, jet * (clean ? 9 : 6.5f), head: 1, taper: 0.2f, flicker: 0.5f, white: clean ? 0.35f : 0.75f);
+        var core = FxShaders.NewStreak(burn.Lerp(Colors.White, clean ? 0.3f : 0.6f), clean ? 3 : 5, Mathf.Max(girth * 0.45f, 0.01f), Mathf.Max(reach * 0.5f, 0.01f), head: 1, taper: 0.2f, flicker: 0.5f, white: clean ? 0.35f : 0.75f);
+        core.Name = "JetCore";
+        core.SetMeta("reach", reach * 0.5f);
+        core.Visible = reach > 0;
         core.Basis = Backwards;
         core.Position = tail;
         view.AddChild(core);
-        var glow = FxShaders.NewOrb(burn.Lerp(Colors.White, 0.25f), 3.5f, jet * (clean ? 3.6f : 3));
+        // The light at the tail as large as the original's sprite reads, a star where the original's is one.
+        var size = look is null ? jet * 3 : look.Rays > 0 ? look.GlowSize * 0.8f : look.GlowSize * 0.5f;
+        var glow = look is { Rays: > 0 } ? FxShaders.NewFlash(burn.Lerp(Colors.White, 0.2f), 2.6f, size, look.Rays) : FxShaders.NewOrb(burn.Lerp(Colors.White, 0.25f), 3.5f, size);
         glow.Name = "Glow";
+        glow.SetMeta("size", size);
         glow.Position = tail;
         view.AddChild(glow);
         if (clean)
