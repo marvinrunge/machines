@@ -69,20 +69,33 @@ public static class RoundLooks
     /// as about five times its body is wide, a glow in its nozzle, and a smoke trail (named "Trail", which
     /// <see cref="ProjectileViews"/> leaves to drift when the missile is gone).
     /// </summary>
-    public static void Exhaust(Node3D view, Mesh model)
+    public static void Exhaust(Node3D view, Mesh model, MissileLook? look = null)
     {
+        // Each missile burns in the colour of its own light and trails smoke tinged with its trail's; the first
+        // launcher's, which has no trail, burns clean with a longer flame.
+        var burn = look?.Glow ?? new Color(1, 0.6f, 0.15f);
+        var clean = look is { Trail: null };
+        var tint = look?.Trail ?? new Color(1, 1, 1);
         var bounds = model.GetAabb();
         var centre = bounds.GetCenter();
         // The body's width: its fins make the bounds wider, so no more than a sixth of its length.
         var width = Mathf.Min(Mathf.Min(bounds.Size.Y, bounds.Size.Z), bounds.Size.X * 0.16f);
         var tail = new Vector3(bounds.Position.X, centre.Y, centre.Z);
-        var flame = FxShaders.NewStreak(new Color(1, 0.6f, 0.15f), 4, width * 1.6f, width * 5, head: 1, taper: 0.3f, flicker: 0.35f);
+        var flame = FxShaders.NewStreak(burn, 4.5f, width * 1.6f, width * (clean ? 9 : 5), head: 1, taper: 0.3f, flicker: look is { Rotate: true } ? 0.6f : 0.35f);
         flame.Basis = Backwards;
         flame.Position = tail;
         view.AddChild(flame);
-        var glow = FxShaders.NewOrb(new Color(1, 0.7f, 0.35f), 3, width * 2.2f);
+        // A white-hot core in the flame, and the glow in the nozzle, which flickers in size as the original's does (named "Flame").
+        var core = FxShaders.NewStreak(burn.Lerp(Colors.White, 0.7f), 5, width * 0.7f, width * (clean ? 4 : 2.5f), head: 1, taper: 0.2f, flicker: 0.5f);
+        core.Basis = Backwards;
+        core.Position = tail;
+        view.AddChild(core);
+        var glow = FxShaders.NewOrb(burn.Lerp(Colors.White, 0.25f), 3.5f, width * (clean ? 3.2f : 2.4f));
+        glow.Name = "Flame";
         glow.Position = tail;
         view.AddChild(glow);
+        if (clean)
+            return;
         var smoke = Mathf.Max(width * 7, 1.4f);
         var trail = new GpuParticles3D
         {
@@ -107,7 +120,8 @@ public static class RoundLooks
                 ScaleCurve = Effects.Grow(0.8f),
                 AngleMin = -180,
                 AngleMax = 180,
-                ColorRamp = Effects.Ramp(new Color(0.88f, 0.87f, 0.85f, 0.8f), new Color(0.72f, 0.71f, 0.7f, 0.5f), new Color(0.6f, 0.6f, 0.6f, 0)),
+                // Lit by the flame where it leaves the nozzle, then its trail's colour thinning into grey.
+                ColorRamp = Effects.Ramp(new Color(0.88f, 0.87f, 0.85f, 0.8f).Lerp(tint with { A = 0.8f }, 0.55f), new Color(0.72f, 0.71f, 0.7f, 0.5f).Lerp(tint with { A = 0.5f }, 0.3f), new Color(0.6f, 0.6f, 0.6f, 0)),
             },
         };
         trail.Position = tail - Vector3.Right * width * 2;

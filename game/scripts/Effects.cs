@@ -384,7 +384,13 @@ public partial class Effects : Node3D
     /// The vapour a missile leaves behind it (MachPhysVapourTrail: sixteen puffs of about 1.5 m), white turning
     /// grey as the puffs swell and thin out; set it emitting at the missile's tail.
     /// </summary>
-    public static GpuParticles3D VapourTrail() => new()
+    public static GpuParticles3D VapourTrail() => VapourTrail(new Color(1, 1, 1));
+
+    /// <summary>
+    /// The trail in the colour its weapon gives it (parmdata.dat's TRAIL lines): each puff a sprite of 1.5 m that swells
+    /// from half its size to five and a half times it (MachPhysVapourPuff::scalePlanPtr).
+    /// </summary>
+    public static GpuParticles3D VapourTrail(Color colour) => new()
     {
         Name = "Trail",
         Amount = 16,
@@ -398,10 +404,11 @@ public partial class Effects : Node3D
             InitialVelocityMin = 0,
             InitialVelocityMax = 0.4f,
             Gravity = new Vector3(0, 0.3f, 0),
-            ScaleMin = 1.2f,
-            ScaleMax = 1.8f,
-            ScaleCurve = Grow(0.4f),
-            ColorRamp = Ramp(new Color(0.9f, 0.9f, 0.88f, 0.6f), new Color(0.75f, 0.75f, 0.74f, 0.4f), new Color(0.6f, 0.6f, 0.6f, 0)),
+            ScaleMin = 7.4f,
+            ScaleMax = 8.25f,
+            ScaleCurve = Grow(0.09f),
+            ColorRamp = Ramp(new Color(0.9f * colour.R, 0.9f * colour.G, 0.9f * colour.B, 0.6f), new Color(0.75f * colour.R, 0.75f * colour.G, 0.75f * colour.B, 0.4f),
+                new Color(0.6f * colour.R, 0.6f * colour.G, 0.6f * colour.B, 0)),
         },
     };
 

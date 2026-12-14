@@ -1570,6 +1570,10 @@ public partial class Game : Node3D
         // MACHINES_SCREENSHOT_CHAT=<said>|<typed> in a multiplayer match: says one to everyone, then types the other.
         if (_runTime == 0 && Online && System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_CHAT")?.Split('|') is [var said, var typed])
             _hud.Chat.Automate(said, typed);
+        // MACHINES_SCREENSHOT_MISSILES=<seconds>: the launchers' missiles side by side where the camera looks, that far in.
+        if (double.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_MISSILES"), System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var missilesAt) && _runTime < missilesAt && _runTime + delta >= missilesAt)
+            _projectiles.ShowMissiles(Player, new Vector3(_rig.Position.X, (HeightField.Current?.At(_rig.Position.X, _rig.Position.Z) ?? 0) + 4, _rig.Position.Z), Vector3.Back);
         // MACHINES_SCREENSHOT_EXPLODE=<seconds>,<size>: something that size blows up where the camera looks, that far in.
         if (System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_EXPLODE")?.Split(',') is [var explodeAt, var explodeSize]
             && _runTime < double.Parse(explodeAt, System.Globalization.CultureInfo.InvariantCulture)
