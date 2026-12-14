@@ -88,7 +88,7 @@ public static class RoundLooks
         flame.Position = tail;
         view.AddChild(flame);
         // A white-hot core in the flame, and the glow in the nozzle, which flickers in size as the original's flame does (named "Glow").
-        var core = FxShaders.NewStreak(burn.Lerp(Colors.White, 0.6f), 5, jet * 1.1f, jet * (clean ? 9 : 6.5f), head: 1, taper: 0.2f, flicker: 0.5f);
+        var core = FxShaders.NewStreak(burn.Lerp(Colors.White, clean ? 0.3f : 0.6f), clean ? 3 : 5, jet * 1.1f, jet * (clean ? 9 : 6.5f), head: 1, taper: 0.2f, flicker: 0.5f, white: clean ? 0.35f : 0.75f);
         core.Basis = Backwards;
         core.Position = tail;
         view.AddChild(core);

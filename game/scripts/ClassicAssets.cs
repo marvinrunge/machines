@@ -762,22 +762,30 @@ public sealed partial class ClassicAssets
     public static bool IsGlowSprite(Material material) => material is ShaderMaterial { Shader: var shader } && GlowSpriteShader.IsValueCreated && shader == GlowSpriteShader.Value;
 
     /// <summary>
-    /// A glowing sprite painted over what is behind it rather than added to it, so that its colour holds against bright
-    /// ground (the remake's blue rings about the Ballista's missile, which light added to desert sand turns white).
+    /// A ring of light on a sprite's square, for the remake's rings about the Ballista's missile (after the painted
+    /// target the user liked, 2026-12-14): a thin white-hot line with a glow of its colour fading out to both sides and
+    /// a faint sheen within, shimmering. Laid over what is behind it with its own light on top, so that its colour
+    /// holds against bright ground, where light merely added to desert sand turns white.
     /// </summary>
     public static readonly Lazy<Shader> PaintedSpriteShader = new(() => new Shader
     {
         Code = $$"""
             shader_type spatial;
-            render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
+            render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never;
             uniform sampler2D sprite : source_color, filter_linear_mipmap;
             uniform vec3 colour = vec3(1.0);
-            uniform float opacity = 0.8;
             {{SpriteVertex}}
             void fragment() {
-                vec4 c = texture(sprite, UV);
-                ALBEDO = colour;
-                ALPHA = c.a * max(c.r, max(c.g, c.b)) * opacity;
+                vec2 p = UV * 2.0 - 1.0;
+                float r = length(p);
+                float d = (r - 0.66) / 0.34;
+                float shimmer = 0.85 + 0.15 * sin(TIME * 23.0 + atan(p.y, p.x) * 3.0);
+                float line = exp(-d * d * 160.0);
+                float glow = exp(-d * d * 7.0) * smoothstep(1.0, 0.75, r);
+                float sheen = smoothstep(0.66, 0.0, r) * 0.08;
+                vec3 hot = mix(colour, vec3(1.0), 0.8);
+                ALBEDO = (hot * line * 3.0 + colour * (glow * 1.6 + sheen)) * shimmer;
+                ALPHA = clamp(line + glow * 0.55 + sheen, 0.0, 1.0);
             }
             """,
     });
