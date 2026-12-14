@@ -145,7 +145,7 @@ public partial class Game
 
     private const string CraterCode = """
         shader_type spatial;
-        render_mode cull_back, diffuse_lambert, specular_disabled;
+        render_mode cull_back, diffuse_lambert, specular_disabled, depth_prepass_alpha;
         uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
         uniform sampler2D bumps : hint_normal, repeat_enable, filter_linear_mipmap;
         uniform vec3 sand : source_color = vec3(0.6, 0.36, 0.19);
@@ -163,8 +163,12 @@ public partial class Game
             // How much of it is there: all of it in the middle, ragged tongues and then single specks towards the feet.
             float there = COLOR.a + (fine - 0.5) * 0.7 * sin(COLOR.a * 3.14159);
             float speck = texture(grain, UV * 1.3).r * 0.6 + texture(grain, turned * 4.1).r * 0.4;
-            if (COLOR.a < 0.999 && there < clamp((speck - 0.25) / 0.5, 0.0, 1.0))
-                discard;
+            // Towards its feet it thins out softly into the ground under it (user 2026-12-14: its specks, each there or
+            // not, stood on the plain as hard brown blotches): the tongues fade over a wide band, and fine grains break it up.
+            float grains = texture(grain, turned * 9.0).r;
+            float cover = smoothstep(-0.3, 0.3, there - clamp((speck - 0.25) / 0.5, 0.0, 1.0)) * smoothstep(0.0, 0.3, COLOR.a);
+            cover *= mix(0.55 + 0.9 * grains, 1.0, cover);
+            ALPHA = COLOR.a >= 0.999 ? 1.0 : clamp(cover, 0.0, 1.0);
         }
         """;
 
