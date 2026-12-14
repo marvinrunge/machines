@@ -117,7 +117,7 @@ public partial class Game
         {
             drone.AddChild(new MeshInstance3D { Name = "Hull", Mesh = built.Mesh, Transform = new Transform3D(Basis.Identity, Vector3.Down * 0.3f) * Props.Place(built, Vector3.Zero, 0, Vector3.One) });
             // The eye (user 2026-12-14: "ein einfaches grunt auge an die kamera"): a Grunt's own eye box, taken from
-            // its model, 0.25 m wide, on the hull's front plate and looking the way the drone does (+x).
+            // its model, 0.25 m wide, on the hull's front plate.
             if (_assets.RigFor("AGGRESSOR_1_GRUNT_R_BOLTER", Machines.Import.Model.Race.Red) is { } grunt)
             {
                 var rig = RigView.Create(grunt);
@@ -129,9 +129,10 @@ public partial class Game
                         if (plate.GetSurfaceOverrideMaterial(surface) is { } own)
                             eye.SetSurfaceOverrideMaterial(surface, own);
                     var size = 0.25f / Mathf.Max(Mathf.Max(bounds.Size.X, bounds.Size.Z), 0.01f);
-                    // A machine looks along -z; the drone along +x.
+                    // On the bare front plate (the user's choice, 2026-12-14), which is the hull's +z end; a machine looks
+                    // along +x in its model, so the box is turned a quarter round.
                     var turned = new Basis(Vector3.Up, -Mathf.Pi / 2).Scaled(Vector3.One * size);
-                    eye.Transform = new Transform3D(turned, new Vector3(0.42f, 0.03f, 0) - turned * bounds.GetCenter());
+                    eye.Transform = new Transform3D(turned, new Vector3(0, 0.03f, Mathf.Min(built.Size.X, built.Size.Z) / 2 + 0.02f) - turned * bounds.GetCenter());
                     drone.AddChild(eye);
                 }
                 rig.Free();
@@ -166,6 +167,8 @@ public partial class Game
         {
             Mesh = new SphereMesh { Radius = 0.06f, Height = 0.12f, RadialSegments = 8, Rings = 4, Material = _storyDroneLamp },
             Position = new Vector3(-0.2f, 0.14f, 0),
+            // The hull's model has a lamp of its own; the light still blinks there.
+            Visible = !Props.Exists("drone_hull"),
         });
         _storyDroneLight = new OmniLight3D
         {
