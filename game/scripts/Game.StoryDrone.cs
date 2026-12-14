@@ -64,11 +64,37 @@ public partial class Game
             return;
         }
         _storyDrone ??= LyingDrone(spot.At);
+        ShowDroneIfAsked(_storyDrone);
         var lit = _runTime % DroneBlink < DroneLit;
         if (_storyDroneLight is { } light)
             light.LightEnergy = lit ? 2.2f : 0;
         if (_storyDroneLamp is { } lamp)
             lamp.EmissionEnergyMultiplier = lit ? 6 : 0.15f;
+    }
+
+    // MACHINES_SCREENSHOT_DRONE=<degrees>[,<degrees up>]: for pictures of the drone itself it stands upright half a metre over
+    // the sand, and a camera of its own looks at it from 2.2 m, that far round from its front and that far above level.
+    private static readonly (float Round, float Up)? DroneShot =
+        System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_DRONE")?.Split(',') is { Length: >= 1 } asked
+        && float.TryParse(asked[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var round)
+            ? (round, asked.Length > 1 && float.TryParse(asked[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var up) ? up : 20f) : null;
+
+    private Camera3D? _droneShotCamera;
+
+    private void ShowDroneIfAsked(Node3D drone)
+    {
+        if (DroneShot is not { } shot)
+            return;
+        if (_droneShotCamera is null)
+        {
+            drone.Transform = new Transform3D(Basis.Identity, drone.Position + Vector3.Up * 0.5f);
+            var (round, up) = (Mathf.DegToRad(shot.Round), Mathf.DegToRad(shot.Up));
+            _droneShotCamera = new Camera3D { Name = "DroneShot", Fov = 30 };
+            AddChild(_droneShotCamera);
+            _droneShotCamera.GlobalPosition = drone.GlobalPosition + new Vector3(Mathf.Cos(round) * Mathf.Cos(up), Mathf.Sin(up), Mathf.Sin(round) * Mathf.Cos(up)) * 2.2f;
+            _droneShotCamera.LookAt(drone.GlobalPosition);
+        }
+        _droneShotCamera.MakeCurrent();
     }
 
     private Node3D LyingDrone(System.Numerics.Vector2 place)
@@ -91,7 +117,7 @@ public partial class Game
         {
             drone.AddChild(new MeshInstance3D { Name = "Hull", Mesh = built.Mesh, Transform = new Transform3D(Basis.Identity, Vector3.Down * 0.3f) * Props.Place(built, Vector3.Zero, 0, Vector3.One) });
             // The eye (user 2026-12-14: "ein einfaches grunt auge an die kamera"): a Grunt's own eye box, taken from
-            // its model, 0.4 m wide, on the hull's front plate and looking the way the drone does (+x).
+            // its model, 0.25 m wide, on the hull's front plate and looking the way the drone does (+x).
             if (_assets.RigFor("AGGRESSOR_1_GRUNT_R_BOLTER", Machines.Import.Model.Race.Red) is { } grunt)
             {
                 var rig = RigView.Create(grunt);
@@ -102,7 +128,7 @@ public partial class Game
                     for (var surface = 0; surface < box.GetSurfaceCount(); surface++)
                         if (plate.GetSurfaceOverrideMaterial(surface) is { } own)
                             eye.SetSurfaceOverrideMaterial(surface, own);
-                    var size = 0.4f / Mathf.Max(Mathf.Max(bounds.Size.X, bounds.Size.Z), 0.01f);
+                    var size = 0.25f / Mathf.Max(Mathf.Max(bounds.Size.X, bounds.Size.Z), 0.01f);
                     // A machine looks along -z; the drone along +x.
                     var turned = new Basis(Vector3.Up, -Mathf.Pi / 2).Scaled(Vector3.One * size);
                     eye.Transform = new Transform3D(turned, new Vector3(0.42f, 0.03f, 0) - turned * bounds.GetCenter());
