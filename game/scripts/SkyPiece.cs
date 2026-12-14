@@ -35,7 +35,7 @@ public sealed partial class SkyPiece : Node3D
     private MeshInstance3D? _fire, _trail;
     private OmniLight3D? _light, _markLight;
     private Decal? _mark;
-    private ShaderMaterial? _heat;
+    private ShaderMaterial? _heat, _char;
     private float _size = 6;
     private Vector3 _spinAxis = Vector3.Right;
     private float _spin;
@@ -69,6 +69,7 @@ public sealed partial class SkyPiece : Node3D
             {
                 Mesh = model.Mesh,
                 Transform = Props.Place(model, Vector3.Zero, 0, Vector3.One * scale),
+                MaterialOverride = Charred(model.Mesh),
                 MaterialOverlay = _heat,
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             });
@@ -132,6 +133,7 @@ public sealed partial class SkyPiece : Node3D
         }
         var hot = Mathf.Max(0.1f, Mathf.Exp(-since / 7));
         _heat?.SetShaderParameter("heat", hot);
+        _char?.SetShaderParameter("glow", Mathf.Max(0.25f, Mathf.Exp(-since / 40)));
         if (_light is not null)
             _light.LightEnergy = hot * 2.5f;
         if (since > LiesFor)
@@ -194,6 +196,45 @@ public sealed partial class SkyPiece : Node3D
         CameraRig.Shake(_target, 5, 0.8f);
         StoryAudio.Play("pod_impact", _target, 0, 1.3f, -2);
     }
+
+    // The piece's own look (user 2026-12-14: darker, blacker, more charred): its colour map pressed down to soot, with a
+    // little of the steel's grey left on what faces up, and only what the map paints as glowing (red far above blue) lit
+    // of itself, which fades to embers over the minutes it lies there.
+    private ShaderMaterial? Charred(Mesh mesh)
+    {
+        if (mesh.GetSurfaceCount() == 0 || mesh.SurfaceGetMaterial(0) is not BaseMaterial3D { AlbedoTexture: { } map } made)
+            return null;
+        _char = new ShaderMaterial { Shader = CharShader.Value };
+        _char.SetShaderParameter("map", map);
+        if (made.NormalTexture is { } bumps)
+            _char.SetShaderParameter("bumps", bumps);
+        _char.SetShaderParameter("glow", 1f);
+        return _char;
+    }
+
+    private static readonly Lazy<Shader> CharShader = new(() => new Shader
+    {
+        Code = """
+            shader_type spatial;
+            render_mode cull_disabled;
+            uniform sampler2D map : source_color, filter_linear_mipmap;
+            uniform sampler2D bumps : hint_normal, filter_linear_mipmap;
+            uniform float glow = 1.0;
+            void fragment() {
+                vec3 c = texture(map, UV).rgb;
+                float grey = dot(c, vec3(0.3, 0.5, 0.2));
+                // What the map paints as glowing: bright, and red far above blue.
+                float ember = smoothstep(0.3, 0.6, c.r - c.b) * smoothstep(0.55, 0.85, c.r);
+                // Soot in patches, so it is not one flat black.
+                float patches = 0.6 + 0.4 * sin(UV.x * 37.0 + sin(UV.y * 23.0) * 3.0) * sin(UV.y * 41.0);
+                ALBEDO = mix(vec3(grey * grey) * 0.22 * patches, vec3(0.02, 0.012, 0.01), ember);
+                ROUGHNESS = 0.92;
+                METALLIC = 0.0;
+                NORMAL_MAP = texture(bumps, UV).rgb;
+                EMISSION = vec3(1.0, 0.24, 0.04) * ember * (0.2 + 0.9 * glow) * (0.85 + 0.15 * sin(TIME * 3.0 + UV.x * 40.0));
+            }
+            """,
+    });
 
     // The ball of fire: a quad turned to the camera, white-hot in the middle, orange out to its rim, unfogged, and never
     // smaller than a few pixels however far off.
