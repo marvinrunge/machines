@@ -665,6 +665,9 @@ public partial class RigView : Node3D
         ? _nodes[_rig.Faceplate].GlobalTransform * _rig.Eye
         : null;
 
+    /// <summary>The faceplate's own mesh (the eye box), where the look has it as one; for a thing that carries a machine's eye (the camera drone).</summary>
+    public MeshInstance3D? FaceplateMesh => _rig.Faceplate >= 0 && _rig.Faceplate < _nodes.Length ? _nodes[_rig.Faceplate].GetNodeOrNull<MeshInstance3D>("Mesh") : null;
+
     /// <summary>The middle of the faceplate's top and its width; a look without the plate as a mesh of its own gives the eye and a usual width.</summary>
     public (Vector3 Top, float Width)? FaceplateTop
     {

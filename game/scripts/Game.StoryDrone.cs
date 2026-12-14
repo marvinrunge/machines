@@ -90,10 +90,26 @@ public partial class Game
         if (Props.Get("drone_hull") is { } built)
         {
             drone.AddChild(new MeshInstance3D { Name = "Hull", Mesh = built.Mesh, Transform = new Transform3D(Basis.Identity, Vector3.Down * 0.3f) * Props.Place(built, Vector3.Zero, 0, Vector3.One) });
-            // The eye: a dark box with a lit window, as the machines carry theirs.
-            var window = new StandardMaterial3D { AlbedoColor = Colors.Black, EmissionEnabled = true, Emission = new Color(0.75f, 0.9f, 1f), EmissionEnergyMultiplier = 2.5f };
-            drone.AddChild(new MeshInstance3D { Name = "Eye", Mesh = new BoxMesh { Size = new Vector3(0.1f, 0.26f, 0.42f), Material = dark }, Position = new Vector3(0.42f, 0.02f, 0) });
-            drone.AddChild(new MeshInstance3D { Name = "EyeWindow", Mesh = new BoxMesh { Size = new Vector3(0.02f, 0.12f, 0.3f), Material = window }, Position = new Vector3(0.475f, 0.03f, 0) });
+            // The eye (user 2026-12-14: "ein einfaches grunt auge an die kamera"): a Grunt's own eye box, taken from
+            // its model, 0.4 m wide, on the hull's front plate and looking the way the drone does (+x).
+            if (_assets.RigFor("AGGRESSOR_1_GRUNT_R_BOLTER", Machines.Import.Model.Race.Red) is { } grunt)
+            {
+                var rig = RigView.Create(grunt);
+                if (rig.FaceplateMesh is { Mesh: { } box } plate)
+                {
+                    var bounds = box.GetAabb();
+                    var eye = new MeshInstance3D { Name = "Eye", Mesh = box };
+                    for (var surface = 0; surface < box.GetSurfaceCount(); surface++)
+                        if (plate.GetSurfaceOverrideMaterial(surface) is { } own)
+                            eye.SetSurfaceOverrideMaterial(surface, own);
+                    var size = 0.4f / Mathf.Max(Mathf.Max(bounds.Size.X, bounds.Size.Z), 0.01f);
+                    // A machine looks along -z; the drone along +x.
+                    var turned = new Basis(Vector3.Up, -Mathf.Pi / 2).Scaled(Vector3.One * size);
+                    eye.Transform = new Transform3D(turned, new Vector3(0.42f, 0.03f, 0) - turned * bounds.GetCenter());
+                    drone.AddChild(eye);
+                }
+                rig.Free();
+            }
         }
         else
         {
