@@ -84,28 +84,42 @@ public partial class Game
             Emission = new Color(1f, 0.16f, 0.08f),
             EmissionEnergyMultiplier = 0.15f,
         };
-        drone.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.9f, 0.22f, 0.6f), Material = hull } });
-        // Four rotor rings on short arms, at its corners.
-        foreach (var (x, z) in new[] { (-1, -1), (1, -1), (1, 1), (-1, 1) })
+        // Its hull (user 2026-12-14: the hull alone, without a camera of its own, and one of the machines' eyes on its bare
+        // front plate): the prop drone_hull, Meshy's from the approved sheet, whose fans stand out along z, so its front
+        // is +x here as the plain shapes' was; without the prop, those shapes.
+        if (Props.Get("drone_hull") is { } built)
         {
-            var corner = new Vector3(x * 0.62f, 0.04f, z * 0.5f);
+            drone.AddChild(new MeshInstance3D { Name = "Hull", Mesh = built.Mesh, Transform = new Transform3D(Basis.Identity, Vector3.Down * 0.3f) * Props.Place(built, Vector3.Zero, 0, Vector3.One) });
+            // The eye: a dark box with a lit window, as the machines carry theirs.
+            var window = new StandardMaterial3D { AlbedoColor = Colors.Black, EmissionEnabled = true, Emission = new Color(0.75f, 0.9f, 1f), EmissionEnergyMultiplier = 2.5f };
+            drone.AddChild(new MeshInstance3D { Name = "Eye", Mesh = new BoxMesh { Size = new Vector3(0.1f, 0.26f, 0.42f), Material = dark }, Position = new Vector3(0.42f, 0.02f, 0) });
+            drone.AddChild(new MeshInstance3D { Name = "EyeWindow", Mesh = new BoxMesh { Size = new Vector3(0.02f, 0.12f, 0.3f), Material = window }, Position = new Vector3(0.475f, 0.03f, 0) });
+        }
+        else
+        {
+            drone.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.9f, 0.22f, 0.6f), Material = hull } });
+            // Four rotor rings on short arms, at its corners.
+            foreach (var (x, z) in new[] { (-1, -1), (1, -1), (1, 1), (-1, 1) })
+            {
+                var corner = new Vector3(x * 0.62f, 0.04f, z * 0.5f);
+                drone.AddChild(new MeshInstance3D
+                {
+                    Mesh = new BoxMesh { Size = new Vector3(0.5f, 0.06f, 0.08f), Material = hull },
+                    Transform = new Transform3D(new Basis(Vector3.Up, -Mathf.Atan2(z * 0.5f, x * 0.62f)), corner / 2),
+                });
+                drone.AddChild(new MeshInstance3D
+                {
+                    Mesh = new TorusMesh { InnerRadius = 0.2f, OuterRadius = 0.27f, Rings = 16, RingSegments = 6, Material = dark },
+                    Position = corner,
+                });
+            }
             drone.AddChild(new MeshInstance3D
             {
-                Mesh = new BoxMesh { Size = new Vector3(0.5f, 0.06f, 0.08f), Material = hull },
-                Transform = new Transform3D(new Basis(Vector3.Up, -Mathf.Atan2(z * 0.5f, x * 0.62f)), corner / 2),
-            });
-            drone.AddChild(new MeshInstance3D
-            {
-                Mesh = new TorusMesh { InnerRadius = 0.2f, OuterRadius = 0.27f, Rings = 16, RingSegments = 6, Material = dark },
-                Position = corner,
+                Mesh = new SphereMesh { Radius = 0.13f, Height = 0.26f, RadialSegments = 12, Rings = 6, Material = dark },
+                Position = new Vector3(0.45f, -0.02f, 0),
             });
         }
-        // Its lens in front, and the lamp on its back.
-        drone.AddChild(new MeshInstance3D
-        {
-            Mesh = new SphereMesh { Radius = 0.13f, Height = 0.26f, RadialSegments = 12, Rings = 6, Material = dark },
-            Position = new Vector3(0.45f, -0.02f, 0),
-        });
+        // The lamp on its back.
         drone.AddChild(new MeshInstance3D
         {
             Mesh = new SphereMesh { Radius = 0.06f, Height = 0.12f, RadialSegments = 8, Rings = 4, Material = _storyDroneLamp },

@@ -968,6 +968,7 @@ public partial class Game : Node3D
         FollowStealth(delta);
         FollowEraser(delta);
         FollowAct1();
+        FollowStoryFuse();
         FollowStoryTravel();
         UpdateTowerMode();
         ShowFilmLook();
