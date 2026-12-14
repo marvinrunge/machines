@@ -6,6 +6,8 @@
     "exterior": {"tex": "2k"}
   },
   "props": {
+    "crate_large": {"yaw": 90, "tex": "2k", "note": "Tripo's crate lies with its long side along y"},
+    "crate_small": {"tex": "2k"},
     "kit_floor": {"tile": ["-x", "+x", "-y", "+y", "-z", "+z"]},
     "kit_floor_grate": {"tile": ["-x", "+x", "-y", "+y", "-z", "+z"], "dark_white": true,
                         "note": "Meshy made the grate as flat slabs with the bars only painted on and the white backdrop painted into the gaps (pink and cream cells); dark_white only blackens the whitest of them. It cannot be seen through: listed for a Blender rebuild."},

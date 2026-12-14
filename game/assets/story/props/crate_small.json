@@ -10,69 +10,69 @@
   "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
   "bounds": {
     "min": [
-      -0.713,
+      -0.727,
       0.0,
-      -0.719
+      -0.724
     ],
     "max": [
-      0.713,
+      0.727,
       1.5,
-      0.719
+      0.724
     ]
   },
   "height": 1.5,
-  "tris": 384,
+  "tris": 868,
   "footprint": [
     [
-      -0.713,
-      -0.659
+      -0.727,
+      -0.667
     ],
     [
-      -0.653,
-      -0.719
+      -0.669,
+      -0.724
     ],
     [
-      0.653,
-      -0.719
+      0.669,
+      -0.724
     ],
     [
-      0.713,
-      -0.657
+      0.727,
+      -0.667
     ],
     [
-      0.713,
-      0.659
+      0.727,
+      0.667
     ],
     [
-      0.653,
-      0.719
+      0.669,
+      0.724
     ],
     [
-      -0.653,
-      0.719
+      -0.669,
+      0.724
     ],
     [
-      -0.713,
-      0.659
+      -0.727,
+      0.667
     ]
   ],
   "footprint_below_m": 0.5,
   "source": "Meshy meshy-t2.5 smart-topology, renders/meshy/props/crate_small/model.glb",
-  "target_polycount": 400,
-  "tris_raw": 384,
+  "target_polycount": 900,
+  "tris_raw": 868,
   "decimated_from": null,
-  "islands": 11,
+  "islands": 13,
   "dropped_scraps": 0,
   "yaw": 0,
   "flip": false,
   "fit": {
-    "scale": 1.5738
+    "scale": 1.5007
   },
   "textures": [
     [
-      1024,
-      1024
+      2048,
+      2048
     ]
   ],
-  "glb_bytes": 579304
+  "glb_bytes": 1478096
 }
