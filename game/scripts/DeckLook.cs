@@ -19,7 +19,9 @@ namespace Machines.Game;
 /// emergency r g b [energy]     the wall lamps of a group on "emergency" (the ship's energy: 0.7)
 /// kit       name               the walls, floors and pillars from another kit: its props are <c>name_wall</c> and so on in
 ///                              place of <c>kit_wall</c> (Props.Get), the ship's where it has none, and no ceiling unless it has
-///                              one: <c>ctrl</c>, the original's "control" planet, open and black above (tools/blender/control_kit.py)
+///                              one (then the lamps hang on the walls, DeckLayout.Open): <c>ctrl</c>, the original's "control"
+///                              planet, open and black above (tools/blender/control_kit.py, its doors, lamps and dressing
+///                              tools/blender/control_props.py)
 /// </code>
 /// PlanetLook (the environment) and DeckView (the lamps) read <see cref="Current"/> (DeckLook.Game.cs), which
 /// Game.BuildGround sets for each match before either is made. This file knows nothing of Godot, so the tests read every

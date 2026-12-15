@@ -70,8 +70,9 @@ public static class Props
     /// </summary>
     public static (string Name, Model Model)? Frame(DeckFrame frame)
     {
+        // Under the kit's name too: a ship deck's frame and a ctrl deck's, alike in their fit, are not the same mesh.
         var name = string.Create(System.Globalization.CultureInfo.InvariantCulture,
-            $"kit_door_frame@{frame.Half:F2},{frame.Open:F2},{frame.Depth:F2},{frame.PostMinus:F3},{frame.PostPlus:F3},{frame.Lintel:F3}");
+            $"{DeckLook.Current.Kit}kit_door_frame@{frame.Half:F2},{frame.Open:F2},{frame.Depth:F2},{frame.PostMinus:F3},{frame.PostPlus:F3},{frame.Lintel:F3}");
         lock (Lock)
         {
             if (Loaded.TryGetValue(name, out var known))
@@ -151,7 +152,8 @@ public static class Props
             var mesh = Footless(Turned(imported), offset);
             if (name == "pod_cradle")
                 mesh = Opened(mesh, offset);
-            var jambs = name == "kit_door_frame" && Darken(mesh, JambFaces);
+            // Another kit's frame (ctrl_door_frame) has its jambs where the ship's has them, and they show as light.
+            var jambs = name.EndsWith("_door_frame", StringComparison.Ordinal) && Darken(mesh, JambFaces);
             for (var surface = 0; surface < mesh.GetSurfaceCount(); surface++)
                 if ((part.GetSurfaceOverrideMaterial(surface) ?? mesh.SurfaceGetMaterial(surface)) is BaseMaterial3D material)
                 {

@@ -1,0 +1,21 @@
+{
+  "name": "ctrl_door_leaf",
+  "kind": "prop",
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -1.75,
+      0.0,
+      -0.3
+    ],
+    "max": [
+      1.75,
+      7.0,
+      0.3
+    ]
+  },
+  "height": 7.0,
+  "tris": 202,
+  "source": "tools/blender/control_props.py: modelled, control's textures redrawn by Gemini",
+  "note": "in place of kit_door_leaf: rust_b slab, spine2_b border and ribs, spine_b hazard band"
+}

@@ -26,6 +26,9 @@ public partial class DeckView : Node3D
     /// <summary>Lamps further than this from the camera fade out (metres), and the fade's length.</summary>
     private const float LampFade = 72, LampFadeLength = 24;
 
+    /// <summary>How far above its foot the glow of a wall lamp on a deck without a ceiling lies in its housing (ctrl_lamp_wall), metres.</summary>
+    private const float OpenLampGlow = 0.35f;
+
     // The lamps' colours and strengths are the deck's (DeckLook): the ship's warm ceiling lamps and red emergency lamps
     // unless its look file says otherwise.
     private static Color LampColour => DeckLook.Colour(DeckLook.Current.Lamp);
@@ -53,7 +56,8 @@ public partial class DeckView : Node3D
     /// <summary>The view of <paramref name="deck"/>, laid out and put up.</summary>
     public static DeckView Build(Deck deck)
     {
-        var view = new DeckView { Name = "Deck", Layout = new DeckLayout(deck) };
+        // A deck built from a kit without a ceiling (Props.Get gives none) is laid out open above, its lamps on the walls.
+        var view = new DeckView { Name = "Deck", Layout = new DeckLayout(deck, open: Props.Get("kit_ceiling") is null) };
         view.PutUp();
         return view;
     }
@@ -371,7 +375,34 @@ public partial class DeckView : Node3D
                 };
             }
             var at = Props.World(lamp.Position);
-            if (lamp.Kind == DeckLampKind.Ceiling)
+            if (lamp.Kind == DeckLampKind.Ceiling && Layout.Open)
+            {
+                // A deck without a ceiling hangs its lamps on the walls (DeckLayout.Open): each shines into its room and
+                // down from a housing on a bracket (lamp_wall: control's ctrl_lamp_wall), its glow a strip along the wall in
+                // it, lit with its group as a ceiling lamp's fixture is.
+                var outward = new Vector3(Mathf.Cos(Mathf.DegToRad(lamp.Angle)), 0, Mathf.Sin(Mathf.DegToRad(lamp.Angle)));
+                var light = new SpotLight3D
+                {
+                    LightColor = LampColour,
+                    LightEnergy = LampEnergy,
+                    SpotRange = lamp.Range,
+                    SpotAngle = lamp.Spread,
+                    SpotAngleAttenuation = 0.6f,
+                    SpotAttenuation = 0.5f,
+                    Transform = new Transform3D(Basis.LookingAt((outward * 0.55f + Vector3.Down * 0.85f).Normalized(), Vector3.Up), at + outward * 0.2f),
+                    DistanceFadeEnabled = true,
+                    DistanceFadeBegin = LampFade,
+                    DistanceFadeLength = LampFadeLength,
+                    LightVolumetricFogEnergy = 0.6f,
+                };
+                lamps.AddChild(light);
+                group.Ceiling.Add(light);
+                Add("lamp_wall", lamp.Position - new NVector3(0, 0, OpenLampGlow), lamp.Angle, Vector3.One, shadow: false);
+                // The fixture's box (1.4 by 0.1 by 0.45 m) as a strip 1.1 m long and 0.12 m thick, along the wall.
+                var along = new Basis(Vector3.Up, Mathf.DegToRad(90 - lamp.Angle)) * Basis.FromScale(new Vector3(1.1f / 1.4f, 1.2f, 0.12f / 0.45f));
+                Fixture(fixtures, (lamp.Group, false), new Transform3D(along, at));
+            }
+            else if (lamp.Kind == DeckLampKind.Ceiling)
             {
                 // Straight down, as wide as it may open without falling on floor behind a wall (DeckLayout.ClearReach).
                 var light = new SpotLight3D

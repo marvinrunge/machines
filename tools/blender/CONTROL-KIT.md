@@ -97,5 +97,13 @@ the face, as if they ran into the next plate; the rail and plinth, painted on th
 
 Left out: the floors (flat, as planned; no grooves yet), rivet domes as geometry (too small for the budget).
 
-Still the ship's in the tomb: the door frames and leaves, the cover crates and the ceiling lamps, which hang in the air
-without a ceiling (the walls' emergency lamps fit control better).
+## Doors, lamps and dressing
+
+`tools/blender/control_props.py` writes control's own versions of what was still the ship's in the tomb, modelled and
+textured with the same redrawn textures, each in the frame and at the size of the ship's prop it replaces:
+`ctrl_door_frame` (DeckFrame's measures, so it bends to a slot as the ship's does), `ctrl_door_leaf`,
+`ctrl_lamp_emergency`, `ctrl_lamp_wall`, `ctrl_barrel`, `ctrl_generator`, `ctrl_pipe_run`, `ctrl_pa_speaker`,
+`ctrl_junction_box`. A deck without a ceiling (`DeckLayout.Open`) hangs its lamps on the walls, 5 m up under the pipe
+runs, and every wall lamp 0.45 m out from the wall's face (`DeckLayout.WallLampOut`), past the relief; their brackets
+reach back to the face. Left the ship's: the alarm beacons (a red dome on a base), the hack terminal (its screen is
+fitted to the ship's model, Props.AddScreen).

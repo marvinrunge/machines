@@ -1,0 +1,21 @@
+{
+  "name": "ctrl_lamp_wall",
+  "kind": "prop",
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -0.7,
+      0.08,
+      -0.48
+    ],
+    "max": [
+      0.7,
+      0.6,
+      0.26
+    ]
+  },
+  "height": 0.52,
+  "tris": 186,
+  "source": "tools/blender/control_props.py: modelled, control's textures redrawn by Gemini",
+  "note": "the housing of a wall lamp where a deck has no ceiling; glow strip by DeckView"
+}

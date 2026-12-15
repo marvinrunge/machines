@@ -162,9 +162,12 @@ public sealed partial class DeckLayout
 
     private readonly float[] _height;
 
-    public DeckLayout(Deck deck)
+    /// <param name="deck">The deck.</param>
+    /// <param name="open">Whether the deck is drawn without a ceiling (<see cref="Open"/>).</param>
+    public DeckLayout(Deck deck, bool open = false)
     {
         Deck = deck;
+        Open = open;
         _height = new float[deck.Width * deck.Depth];
         Openings = FindOpenings();
         Heights();
@@ -226,6 +229,13 @@ public sealed partial class DeckLayout
     public IReadOnlyList<DeckPiece> Beacons { get; }
 
     public Deck Deck { get; }
+
+    /// <summary>
+    /// Whether the deck is drawn open above, without a ceiling: built from a kit that has none (DeckLook.Kit, control's tomb,
+    /// black above as the original's planet is). Its lamps then hang on the walls, as there is nothing to hang them from
+    /// (they hung in the air before), and stand out from the walls past the machinery on them (<see cref="WallLampOut"/>).
+    /// </summary>
+    public bool Open { get; }
 
     /// <summary>The rooms (zones tagged <c>room</c>), in the deck's order.</summary>
     public IReadOnlyList<DeckZone> Rooms { get; }
@@ -694,6 +704,12 @@ public sealed partial class DeckLayout
             var height = ZoneHeight(zone) ?? Height((int)zone.Centre().X, (int)zone.Centre().Y);
             var (min, max) = (zone.Min, zone.Max);
             var size = max - min;
+            if (Open)
+            {
+                lamps.AddRange(OpenLamps(light.Name, zone, height));
+                lamps.AddRange(WallLamps(light.Name, zone, height));
+                continue;
+            }
             // Ceiling lamps hang under the ceiling, in tall rooms on drop cables at most 12 m up; they reach the floor.
             var nx = Math.Max(1, (int)MathF.Round(size.X / LampSpacing));
             var ny = Math.Max(1, (int)MathF.Round(size.Y / LampSpacing));
@@ -736,7 +752,7 @@ public sealed partial class DeckLayout
             for (var i = 0; i < count; i++)
                 if (OnWall(start, along, inward, (i + 0.5f) * length / count, length) is { } at)
                 {
-                    var lamp = at + inward * 0.12f;
+                    var lamp = at + inward * (Open ? WallLampOut : 0.12f);
                     // Shining into the room: only floor in front of its wall could be behind another.
                     var range = Math.Max(3, ClearReach(lamp, WallLampRange, inward));
                     yield return new DeckLamp(group, DeckLampKind.Wall, new Vector3(lamp, up), Degrees(inward), range, WallLampSpread, false);
@@ -744,8 +760,39 @@ public sealed partial class DeckLayout
         }
     }
 
+    /// <summary>
+    /// The lamps of a group on a deck without a ceiling (<see cref="Open"/>): on the zone's walls, about every
+    /// <see cref="LampSpacing"/> metres of each side where a wall is behind, <see cref="OpenLampHeight"/> up (lower in a low
+    /// room), shining into the room and down. They are its ceiling lamps all the same (<see cref="DeckLampKind.Ceiling"/>): lit
+    /// while the group is on.
+    /// </summary>
+    private IEnumerable<DeckLamp> OpenLamps(string group, DeckZone zone, float height)
+    {
+        var up = Math.Min(OpenLampHeight, height - 1.5f);
+        foreach (var (start, along, inward, length) in Sides(zone))
+        {
+            var count = Math.Max(1, (int)MathF.Round(length / LampSpacing));
+            for (var i = 0; i < count; i++)
+                if (OnWall(start, along, inward, (i + 0.5f) * length / count, length) is { } at)
+                {
+                    var lamp = at + inward * WallLampOut;
+                    var range = Math.Max(up + 2, ClearReach(lamp, OpenLampRange, inward));
+                    yield return new DeckLamp(group, DeckLampKind.Ceiling, new Vector3(lamp, up), Degrees(inward), range, OpenLampSpread, false);
+                }
+        }
+    }
+
     /// <summary>How wide the ceiling lamps' cones open at least and at most, the shadowed lamps' and the wall lamps' (half angles, degrees).</summary>
     public const float MinSpread = 25, MaxSpread = 70, ShadowedSpread = 65, WallLampSpread = 60;
+
+    /// <summary>
+    /// A deck without a ceiling (<see cref="Open"/>): how high its lamps hang on the walls (under the pipe runs along a room's
+    /// long walls, 5.5 m up in an 8 m room), how far they reach at most and how wide they open (half the angle, degrees),
+    /// metres; and how far out from a wall's face every lamp of it stands, past the
+    /// machinery control's walls carry up to 0.35 m proud (tools/blender/CONTROL-KIT.md), its bracket reaching back to the
+    /// face (tools/blender/control_props.py).
+    /// </summary>
+    public const float OpenLampHeight = 5, OpenLampRange = 20, OpenLampSpread = 62, WallLampOut = 0.45f;
 
     /// <summary>How far a wall lamp reaches at most, metres.</summary>
     public const float WallLampRange = 14;

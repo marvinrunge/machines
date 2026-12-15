@@ -1,0 +1,21 @@
+{
+  "name": "ctrl_junction_box",
+  "kind": "prop",
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -0.37,
+      0.0,
+      -0.467
+    ],
+    "max": [
+      0.37,
+      1.9,
+      0.24
+    ]
+  },
+  "height": 1.9,
+  "tris": 274,
+  "source": "tools/blender/control_props.py: modelled, control's textures redrawn by Gemini",
+  "note": "in place of junction_box: rust_b cabinet, spine2_b door, spine_b hazard band, stpip_b conduits"
+}

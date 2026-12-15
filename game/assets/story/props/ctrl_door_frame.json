@@ -1,0 +1,21 @@
+{
+  "name": "ctrl_door_frame",
+  "kind": "prop",
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -3.5,
+      0.0,
+      -1.037
+    ],
+    "max": [
+      3.5,
+      8.0,
+      1.037
+    ]
+  },
+  "height": 8.0,
+  "tris": 1046,
+  "source": "tools/blender/control_props.py: modelled, control's textures redrawn by Gemini",
+  "note": "in place of kit_door_frame: DeckFrame's measures; rust_b, spine2_b plate and pipe, spine_b hazard and brass bands"
+}
