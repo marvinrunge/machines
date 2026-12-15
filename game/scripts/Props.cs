@@ -662,55 +662,7 @@ public static class Props
         return wall;
     }
 
-    /// <summary>How deep a prop standing in the open sinks into the sand, metres of its own frame.</summary>
+    /// <summary>How deep a prop standing in the open sinks into the sand, metres of its own frame (user 2026-12-15: the crates stood clean on the ground, as if pasted in).</summary>
     public const float SandSink = 0.08f;
 
-    /// <summary>
-    /// Sets a prop standing in the open into the sand (user 2026-12-15: the crates stood clean on the ground, as if pasted in):
-    /// an overlay of the plain's sand over its foot, highest in drifts on the side the wind blew it against and fading out
-    /// unevenly some 30 to 90 cm up from the ground there (<paramref name="ground"/>, world height: many a map sinks its props
-    /// deep, so their own foot is under the sand; <paramref name="drift"/> scales how high, low for flat wreckage, which it
-    /// would bury whole), and a thin dust on what faces the sky. Sink it by <see cref="SandSink"/> as well.
-    /// </summary>
-    public static MeshInstance3D InSand(MeshInstance3D mesh, float ground, float drift = 1)
-    {
-        mesh.MaterialOverlay = TerrainMaterials.GroundCoat() ?? (SandCoat ??= new ShaderMaterial { Shader = new Shader { Code = SandCode } });
-        mesh.SetInstanceShaderParameter("ground", ground);
-        mesh.SetInstanceShaderParameter("drift_share", drift);
-        return mesh;
-    }
-
-    private static ShaderMaterial? SandCoat;
-
-    private const string SandCode = """
-        shader_type spatial;
-        render_mode blend_mix, depth_draw_never, cull_back, specular_disabled;
-        instance uniform float ground = 0.0;
-        instance uniform float drift_share = 1.0;
-        uniform vec3 sand : source_color = vec3(0.56, 0.36, 0.22);
-        uniform float rise = 0.6;
-        varying vec3 world;
-        varying float facing;
-        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-        float noise(vec2 p) {
-            vec2 i = floor(p), f = fract(p);
-            f = f * f * (3.0 - 2.0 * f);
-            return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
-        }
-        void vertex() {
-            world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-            facing = (MODEL_MATRIX * vec4(NORMAL, 0.0)).y;
-        }
-        void fragment() {
-            float up = world.y - ground;
-            vec2 along = world.xz + vec2(world.y * 0.7);
-            float drift = noise(along * 0.9) * 0.7 + noise(along * 4.0) * 0.3;
-            float grain = noise(along * 40.0);
-            float foot = 1.0 - smoothstep(0.05, rise * drift_share * (0.45 + 1.1 * drift), up + grain * 0.06);
-            float dust = smoothstep(0.55, 0.95, facing) * (0.18 + 0.25 * noise(along * 2.5));
-            ALPHA = clamp(max(foot, dust), 0.0, 1.0);
-            ALBEDO = sand * (0.82 + 0.3 * grain);
-            ROUGHNESS = 1.0;
-        }
-        """;
 }

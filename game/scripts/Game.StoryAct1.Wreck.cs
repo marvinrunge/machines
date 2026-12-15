@@ -203,7 +203,7 @@ public partial class Game
                 case "stern_charge" when Props.Get("crate_large") is { } crate:
                 {
                     var node = new Node3D { Name = "SternCharge", Position = at };
-                    node.AddChild(Props.InSand(new MeshInstance3D { Mesh = crate.Mesh, Transform = Props.Place(crate, new Vector3(-1.6f, -0.3f, -1.2f), turn, Vector3.One * 0.8f) }, at.Y));
+                    node.AddChild(new MeshInstance3D { Mesh = crate.Mesh, Transform = Props.Place(crate, new Vector3(-1.6f, -0.3f, -1.2f), turn, Vector3.One * 0.8f) });
                     AddChild(node);
                     _sternFinds[find.Name] = node;
                     var ground = new Node3D();

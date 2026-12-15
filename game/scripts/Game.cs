@@ -705,13 +705,15 @@ public partial class Game : Node3D
                     // Out on the plain a prop stands in the sand, not on it (user 2026-12-15: the crates looked pasted in).
                     if (prop.MaterialOverlay is null && placement.TypeName != "barricade")
                     {
-                        Props.InSand(prop, ground.Y, Props.Wreckage(placement.TypeName, ground) is null ? 1 : 0.35f);
                         prop.Position += Vector3.Down * Props.SandSink;
                         // Crates thrown out of the ship lie tipped, each its own way, and so does its wreckage.
                         if (placement.TypeName.StartsWith("crate_", StringComparison.Ordinal))
                             Props.Tip(prop, ground, 5, 16);
                         else if (Props.Wreckage(placement.TypeName, ground) is not null)
                             Props.Tip(prop, ground, 3, 10, sinkShare: 0.2f);
+                        // In a hollow of its own, with a low wall of sand round it.
+                        if (SandRim.Around(prop, ground.Y) is { } rim)
+                            root.AddChild(rim);
                     }
                     root.AddChild(prop);
                     _artefactModels[index] = prop;
