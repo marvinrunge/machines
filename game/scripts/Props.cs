@@ -534,10 +534,23 @@ public static class Props
         if (placement.TypeName.EndsWith("@old", StringComparison.Ordinal))
             turn = Lean(placement.Position.X, placement.Position.Y) * turn;
         var place = new Transform3D(turn * Basis.FromScale(scale), at) * model.Offset;
-        // A curved hull plate lies on its back, its belly sunk into the sand (user 2026-12-15: lying on its rims it floated,
-        // the ground showing under it): turned over about its length and lifted by four fifths of its height.
+        // A curved hull plate stands slanted, one long edge driven deep into the sand and the other up in the air (user
+        // 2026-12-15: lying on its rims it floated, the ground showing under it; on its back it did not convince either):
+        // turned about its length by 125 degrees, its hollow towards the sky, and let down so its lowest edge is a third of
+        // its slanted height under the ground.
         if (whole && name == "debris_hull_plate")
-            place = new Transform3D(turn * Basis.FromScale(scale), at) * new Transform3D(new Basis(Vector3.Right, Mathf.Pi), Vector3.Up * size.Y * 0.8f) * model.Offset;
+        {
+            var slant = new Basis(Vector3.Right, Mathf.DegToRad(125));
+            var bounds = model.Offset * model.Mesh.GetAabb();
+            float low = float.MaxValue, high = float.MinValue;
+            for (var i = 0; i < 8; i++)
+            {
+                var y = (slant * bounds.GetEndpoint(i)).Y;
+                low = Mathf.Min(low, y);
+                high = Mathf.Max(high, y);
+            }
+            place = new Transform3D(turn * Basis.FromScale(scale), at) * new Transform3D(slant, Vector3.Up * (-low - (high - low) / 3)) * model.Offset;
+        }
         var shown = new MeshInstance3D { Name = placement.TypeName, Mesh = model.Mesh, Transform = place };
         if (placement.TypeName == Machines.Sim.Story.StoryBarrels.Type)
             Hazard(shown);
