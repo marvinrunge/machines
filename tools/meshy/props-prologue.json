@@ -99,6 +99,18 @@
      "note": "Seen only from far in the Abwurf; size is a guess (about 1.2 km long), the board asset is a-mutterschiff."},
     {"id": "P23", "name": "pod_drop", "kind": "set", "size_m": [27, 27, 41.4], "target_polycount": 6300, "refs": [],
      "description": "The escape pod as it drops (the Abwurf cutscene): the player's own Meshy model (Crimson Spike Pod, 2026-11-23, FBX converted by Claude to model.glb), legs drawn in, four spikes on its dark cap.",
-     "note": "Not made from this plan: the player made it in Meshy. Size: the HD Pod 1 (the player's Crimson Spike Fortress in the rig) is 41.4 m tall with its spikes, and this one is drawn at the same scale."}
+     "note": "Not made from this plan: the player made it in Meshy. Size: the HD Pod 1 (the player's Crimson Spike Fortress in the rig) is 41.4 m tall with its spikes, and this one is drawn at the same scale."},
+    {"id": "P30", "name": "debris_hull_ribs", "kind": "set", "size_m": [12, 9, 3], "target_polycount": 1200, "sheet": "build/spieltest-shots/referenzen/8-truemmer-gross.png",
+     "description": "Act 1's plain (user 2026-12-15, in place of debris_panel and debris_beam there): long cooled and charred, a buckled outer hull plate with heavy ribs on its inside, one corner torn away."},
+    {"id": "P31", "name": "debris_hull_plate", "kind": "set", "size_m": [12, 9, 4], "target_polycount": 1000, "sheet": "build/spieltest-shots/referenzen/8-truemmer-gross.png",
+     "description": "Act 1's plain (user 2026-12-15, in place of debris_panel and debris_beam there): long cooled and charred, a curved armour section of riveted plates with a rest of red paint and a hole burnt through."},
+    {"id": "P32", "name": "debris_deck", "kind": "set", "size_m": [12, 9, 1.5], "target_polycount": 1400, "sheet": "build/spieltest-shots/referenzen/8-truemmer-gross.png",
+     "description": "Act 1's plain (user 2026-12-15, in place of debris_panel and debris_beam there): long cooled and charred, a flat deck section with a grating and the stumps of broken beams along its torn edge."},
+    {"id": "P33", "name": "debris_truss", "kind": "set", "size_m": [22, 3.6, 3.6], "target_polycount": 2000, "sheet": "build/spieltest-shots/referenzen/8-truemmer-gross.png",
+     "description": "Act 1's plain (user 2026-12-15, in place of debris_panel and debris_beam there): long cooled and charred, a twisted lattice truss girder bent in the middle, both ends torn."},
+    {"id": "P34", "name": "debris_boxbeam", "kind": "set", "size_m": [22, 3.6, 3.6], "target_polycount": 1000, "sheet": "build/spieltest-shots/referenzen/8-truemmer-gross.png",
+     "description": "Act 1's plain (user 2026-12-15, in place of debris_panel and debris_beam there): long cooled and charred, a long riveted box girder, crushed and folded at one end."},
+    {"id": "P35", "name": "debris_spine", "kind": "set", "size_m": [22, 3.6, 3.6], "target_polycount": 1400, "sheet": "build/spieltest-shots/referenzen/8-truemmer-gross.png",
+     "description": "Act 1's plain (user 2026-12-15, in place of debris_panel and debris_beam there): long cooled and charred, a long broken length of the ship's spine: a thick ribbed conduit with flanges and cable stumps."}
   ]
 }

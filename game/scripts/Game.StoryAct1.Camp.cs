@@ -135,6 +135,9 @@ public partial class Game
             {
                 Mesh = prop.Mesh, Transform = Props.Place(prop, Vector3.Down * Props.SandSink * piece.Size, piece.Turn, Vector3.One * piece.Size),
             }, at.Y));
+            // Stores the survivors dragged together still stand a little out of true.
+            if (piece.What.StartsWith("crate_", StringComparison.Ordinal) && node.GetChild(0) is MeshInstance3D crate)
+                Props.Tip(crate, Vector3.Zero, 2, 7, at);
             return node;
         }
         if (SceneModel(piece.What) is not { } model)

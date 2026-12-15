@@ -510,6 +510,12 @@ public static class Props
     {
         if (ForArtefact(placement.TypeName) is not { } name || Get(name) is not { } model)
             return null;
+        // On the crash's plain a wreck piece of its own (Wreckage) at its own proportions, as big as the box lets it be.
+        var whole = false;
+        if (Wreckage(placement.TypeName, at) is { } piece && Get(piece) is { } charred)
+        {
+            (name, model, whole) = (piece, charred, true);
+        }
         if (placement.TypeName == "barricade")
             return CrateWall(type, placement, at, model);
         var size = model.Size;
@@ -520,6 +526,8 @@ public static class Props
             var deep = box.Boundary.Max(p => p.Y) - box.Boundary.Min(p => p.Y);
             var thin = name is "kit_door_small" or "kit_door_leaf" or "kit_grate_wall" or "kit_vent_cover";
             scale = new Vector3(across / Mathf.Max(size.X, 0.01f), (type.Height ?? size.Y) / Mathf.Max(size.Y, 0.01f), thin ? 1 : deep / Mathf.Max(size.Z, 0.01f));
+            if (whole)
+                scale = Vector3.One * Mathf.Min(scale.X, scale.Z);
         }
         // The scenario turns an artefact by its orientation; the prop's own frame is then the artefact's.
         var turn = new Basis(Vector3.Up, -Mathf.DegToRad(placement.Orientation));
@@ -582,6 +590,47 @@ public static class Props
         return new Basis(new Vector3(Mathf.Cos(towards), 0, Mathf.Sin(towards)), by);
     }
 
+    /// <summary>The large charred wreck pieces that lie on the crash's plain (user 2026-12-15), flat ones and long ones.</summary>
+    private static readonly string[] WreckPlates = ["debris_hull_ribs", "debris_hull_plate", "debris_deck"];
+    private static readonly string[] WreckLongs = ["debris_truss", "debris_boxbeam", "debris_spine"];
+
+    /// <summary>
+    /// Which charred wreck piece lies where a map of the crash's plain sets a hull panel or a beam (debris_panel@…,
+    /// debris_beam@…, tools/planet-maker/wrackoede.py): one of three of the same build for each, picked by the place, the
+    /// same every match; null for any other artefact, and for the decks' plain panels and beams (no @size).
+    /// </summary>
+    public static string? Wreckage(string type, Vector3 at)
+    {
+        var pieces = type.StartsWith("debris_panel@", StringComparison.Ordinal) ? WreckPlates
+            : type.StartsWith("debris_beam@", StringComparison.Ordinal) ? WreckLongs : null;
+        if (pieces is null)
+            return null;
+        var seed = (uint)(Mathf.RoundToInt(at.X * 3) * 73856093 ^ Mathf.RoundToInt(at.Z * 3) * 19349663);
+        var name = pieces[(seed >> 7) % (uint)pieces.Length];
+        return Exists(name) ? name : null;
+    }
+
+    /// <summary>
+    /// Tips a prop standing on the plain as it lies where it was thrown (user 2026-12-15: the crates stood too straight in
+    /// the sand): by <paramref name="least"/> to <paramref name="most"/> degrees towards a side of its own, about the point
+    /// <paramref name="at"/> on the ground, the same every match, and sinks it by what its low side would lift off the
+    /// ground, so no edge hangs in the air (<paramref name="sinkShare"/> of that: a flat wide piece of wreckage would go under
+    /// whole, so it lies with one edge raised instead). The side and the slant follow <paramref name="seedAt"/> (else <paramref name="at"/>).
+    /// </summary>
+    public static void Tip(MeshInstance3D prop, Vector3 at, float least, float most, Vector3? seedAt = null, float sinkShare = 1)
+    {
+        var spot = seedAt ?? at;
+        var seed = (uint)(Mathf.RoundToInt(spot.X * 5) * 83492791 ^ Mathf.RoundToInt(spot.Z * 5) * 2654435761u);
+        float Share(int shift) => ((seed >> shift) & 0xFF) / 255f;
+        var towards = Share(3) * Mathf.Tau;
+        var by = Mathf.DegToRad(least + (most - least) * Share(13));
+        var tip = new Basis(new Vector3(Mathf.Cos(towards), 0, Mathf.Sin(towards)), by);
+        var placed = prop.Transform;
+        var reach = prop.Mesh is { } mesh ? (placed.Basis * mesh.GetAabb().Size).Abs() : Vector3.One;
+        var lift = Mathf.Sin(by) * Mathf.Max(reach.X, reach.Z) / 2 * sinkShare;
+        prop.Transform = new Transform3D(tip * placed.Basis, at + tip * (placed.Origin - at) + Vector3.Down * lift);
+    }
+
     /// <summary>
     /// A crate wall (the Kühlschlange's barricades): crates of their own size side by side across the artefact's box, two
     /// high, each a little turned and pushed out of line as stacked in a hurry (the same every match), rather than one
@@ -620,12 +669,14 @@ public static class Props
     /// Sets a prop standing in the open into the sand (user 2026-12-15: the crates stood clean on the ground, as if pasted in):
     /// an overlay of the plain's sand over its foot, highest in drifts on the side the wind blew it against and fading out
     /// unevenly some 30 to 90 cm up from the ground there (<paramref name="ground"/>, world height: many a map sinks its props
-    /// deep, so their own foot is under the sand), and a thin dust on what faces the sky. Sink it by <see cref="SandSink"/> as well.
+    /// deep, so their own foot is under the sand; <paramref name="drift"/> scales how high, low for flat wreckage, which it
+    /// would bury whole), and a thin dust on what faces the sky. Sink it by <see cref="SandSink"/> as well.
     /// </summary>
-    public static MeshInstance3D InSand(MeshInstance3D mesh, float ground)
+    public static MeshInstance3D InSand(MeshInstance3D mesh, float ground, float drift = 1)
     {
         mesh.MaterialOverlay = SandCoat ??= new ShaderMaterial { Shader = new Shader { Code = SandCode } };
         mesh.SetInstanceShaderParameter("ground", ground);
+        mesh.SetInstanceShaderParameter("drift_share", drift);
         return mesh;
     }
 
@@ -635,6 +686,7 @@ public static class Props
         shader_type spatial;
         render_mode blend_mix, depth_draw_never, cull_back, specular_disabled;
         instance uniform float ground = 0.0;
+        instance uniform float drift_share = 1.0;
         uniform vec3 sand : source_color = vec3(0.56, 0.36, 0.22);
         uniform float rise = 0.6;
         varying vec3 world;
@@ -654,7 +706,7 @@ public static class Props
             vec2 along = world.xz + vec2(world.y * 0.7);
             float drift = noise(along * 0.9) * 0.7 + noise(along * 4.0) * 0.3;
             float grain = noise(along * 40.0);
-            float foot = 1.0 - smoothstep(0.05, rise * (0.45 + 1.1 * drift), up + grain * 0.06);
+            float foot = 1.0 - smoothstep(0.05, rise * drift_share * (0.45 + 1.1 * drift), up + grain * 0.06);
             float dust = smoothstep(0.55, 0.95, facing) * (0.18 + 0.25 * noise(along * 2.5));
             ALPHA = clamp(max(foot, dust), 0.0, 1.0);
             ALBEDO = sand * (0.82 + 0.3 * grain);

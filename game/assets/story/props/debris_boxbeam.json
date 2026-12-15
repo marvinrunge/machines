@@ -1,0 +1,79 @@
+{
+  "name": "debris_boxbeam",
+  "id": "P34",
+  "kind": "set",
+  "size_m": [
+    22,
+    3.6,
+    3.6
+  ],
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -11.0,
+      0.0,
+      -2.038
+    ],
+    "max": [
+      11.0,
+      3.574,
+      2.038
+    ]
+  },
+  "height": 3.574,
+  "tris": 1034,
+  "footprint": [
+    [
+      -10.877,
+      -1.703
+    ],
+    [
+      -7.27,
+      -1.938
+    ],
+    [
+      -5.74,
+      -1.938
+    ],
+    [
+      11.0,
+      -1.647
+    ],
+    [
+      11.0,
+      1.614
+    ],
+    [
+      -7.27,
+      2.027
+    ],
+    [
+      -9.068,
+      1.893
+    ],
+    [
+      -10.877,
+      1.703
+    ]
+  ],
+  "footprint_below_m": 0.5,
+  "source": "Meshy meshy-t2.5 smart-topology, renders/meshy/props/debris_boxbeam/model.glb",
+  "target_polycount": 1000,
+  "tris_raw": 1034,
+  "decimated_from": null,
+  "islands": 1,
+  "dropped_scraps": 0,
+  "yaw": 0,
+  "flip": false,
+  "fit": {
+    "scale": 22.8711
+  },
+  "textures": [
+    [
+      2048,
+      2048
+    ]
+  ],
+  "glb_bytes": 1079072,
+  "note": "charred darker, the rust's red toned down (user 2026-12-15: verkohlt)"
+}

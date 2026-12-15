@@ -1,0 +1,79 @@
+{
+  "name": "debris_hull_plate",
+  "id": "P31",
+  "kind": "set",
+  "size_m": [
+    12,
+    9,
+    4
+  ],
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -6.0,
+      0.0,
+      -3.435
+    ],
+    "max": [
+      6.0,
+      3.22,
+      3.435
+    ]
+  },
+  "height": 3.22,
+  "tris": 1054,
+  "footprint": [
+    [
+      -5.109,
+      -3.158
+    ],
+    [
+      -4.962,
+      -3.386
+    ],
+    [
+      -4.347,
+      -3.435
+    ],
+    [
+      4.407,
+      3.047
+    ],
+    [
+      4.329,
+      3.324
+    ],
+    [
+      3.708,
+      3.367
+    ],
+    [
+      -4.961,
+      3.38
+    ],
+    [
+      -5.109,
+      3.152
+    ]
+  ],
+  "footprint_below_m": 0.5,
+  "source": "Meshy meshy-t2.5 smart-topology, renders/meshy/props/debris_hull_plate/model.glb",
+  "target_polycount": 1000,
+  "tris_raw": 1054,
+  "decimated_from": null,
+  "islands": 1,
+  "dropped_scraps": 0,
+  "yaw": 90,
+  "flip": false,
+  "fit": {
+    "scale": 12.5837
+  },
+  "textures": [
+    [
+      2048,
+      2048
+    ]
+  ],
+  "glb_bytes": 1443812,
+  "note": "charred darker, the rust's red toned down (user 2026-12-15: verkohlt)"
+}
