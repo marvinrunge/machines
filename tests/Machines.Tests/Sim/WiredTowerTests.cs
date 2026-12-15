@@ -146,10 +146,10 @@ public class WiredTowerTests
     // ---- which and how many -------------------------------------------------------------------------
 
     [Theory]
-    [InlineData("dozer1", new[] { "turret1", "turret2" })]
-    [InlineData("builder3", new[] { "turret1", "turret2", "turret3", "sentry3", "sentry4" })]
-    [InlineData("behemoth4", new[] { "turret1", "turret2", "turret3", "sentry3", "sentry4", "launcher4" })]
-    [InlineData("titan6", new[] { "turret1", "turret2", "turret3", "sentry3", "sentry4", "launcher4" })]
+    [InlineData("dozer1", new[] { "turret1", "turret2", "bolter2", "heavybolter2", "plasma2", "charge1" })]
+    [InlineData("builder3", new[] { "turret1", "turret2", "turret3", "sentry3", "sentry4", "bolter2", "heavybolter2", "plasma2", "charge1" })]
+    [InlineData("behemoth4", new[] { "turret1", "turret2", "turret3", "sentry3", "sentry4", "launcher4", "bolter2", "heavybolter2", "plasma2", "charge1" })]
+    [InlineData("titan6", new[] { "turret1", "turret2", "turret3", "sentry3", "sentry4", "launcher4", "bolter2", "heavybolter2", "plasma2", "charge1" })]
     [InlineData("grunt1", new string[0])]
     [InlineData("spy3", new string[0])]
     [InlineData("phantom6", new string[0])]
@@ -179,6 +179,10 @@ public class WiredTowerTests
     [InlineData("sentry3", "LR_MULTI_LAUNCHER5_X2")]
     [InlineData("sentry4", "LR_MULTI_LAUNCHER6_X2")]
     [InlineData("launcher4", "LR_LARGE_MISSILE_X2")]
+    [InlineData("bolter2", "LR_BOLTER_X2")]
+    [InlineData("heavybolter2", "LR_HEAVY_BOLTER1_X2")]
+    [InlineData("plasma2", "LR_PLASMA_RIFLE_X2")]
+    [InlineData("charge1", "T_ELECTRIC_CHARGE")]
     public void A_tower_is_the_original_s_emplacement_with_its_weapons(string tower, string combo)
     {
         var world = OutOn("titan6");
@@ -189,7 +193,7 @@ public class WiredTowerTests
         var kind = WiredCatalogue.FindTower(tower)!;
         Assert.True(site.IsType(WiredTower.Type, kind.SubType));
         Assert.Equal((Race.Red, kind.Level, combo, false), (site.Race, site.Stats.HardwareLevel, site.WeaponCombo, site.Complete));
-        Assert.NotEmpty(site.Weapons);
+        Assert.Equal(Machines.Sim.Combat.WeaponCombos.Split(combo).Select(w => w.Weapon), site.Weapons.Select(w => w.Spec.TypeName));
         Assert.Equal([site], world.TowersOf(Race.Red));
     }
 
@@ -237,8 +241,8 @@ public class WiredTowerTests
     // ---- the price ---------------------------------------------------------------------------------
 
     [Theory]
-    [InlineData(WiredDifficulty.Normal, new[] { 40, 80, 130, 200, 175, 400 })]
-    [InlineData(WiredDifficulty.Hard, new[] { 46, 92, 150, 230, 201, 460 })]
+    [InlineData(WiredDifficulty.Normal, new[] { 40, 80, 130, 200, 175, 400, 80, 80, 80, 40 })]
+    [InlineData(WiredDifficulty.Hard, new[] { 46, 92, 150, 230, 201, 460, 92, 92, 92, 46 })]
     public void A_tower_costs_the_original_s_price_with_the_difficulty_paid_in_full_when_placed(WiredDifficulty difficulty, int[] prices)
     {
         var world = OutOn("titan6", new WiredOptions { Difficulty = difficulty });
@@ -248,7 +252,8 @@ public class WiredTowerTests
         Assert.Equal(prices, WiredCatalogue.Towers.Select(t => world.TowerPrice(state, t)));
         Assert.Equal(prices, WiredCatalogue.Towers.Select(t => Data.Parm.Construction($"{WiredTower.Type} {t.SubType}").Level(t.Level).Cost)
             .Select(cost => WiredBalance.Priced(cost, difficulty)));
-        foreach (var (tower, price) in WiredCatalogue.Towers.Zip(prices))
+        // The original's six, each placed; the remake's own cost what their emplacements do (above).
+        foreach (var (tower, price) in WiredCatalogue.Towers.Zip(prices).Where(p => p.First.Combo is null))
         {
             var before = Bank(world);
             PlaceNear(world, tower.Id, 6, 22);
@@ -824,7 +829,7 @@ public class WiredTowerTests
         var kinds = world.TowerKinds(state);
         Assert.Equal(WiredCatalogue.Towers, kinds.Select(k => k.Tower));
         Assert.Equal(WiredCatalogue.Towers.Select(t => world.TowerPrice(state, t)), kinds.Select(k => k.Price));
-        Assert.Equal([null, null, "this chassis cannot build that", "this chassis cannot build that", "this chassis cannot build that", "this chassis cannot build that"],
+        Assert.Equal([null, null, "this chassis cannot build that", "this chassis cannot build that", "this chassis cannot build that", "this chassis cannot build that", null, null, null, null],
             kinds.Select(k => k.Why));
 
         PlaceNear(world, "turret1", 6, 9);

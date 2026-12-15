@@ -129,8 +129,12 @@ public sealed record WiredModule(string Id, string Name, int Load, int Power, IR
 /// </summary>
 public sealed record WiredAbility(string Id, string Name, string? Based, float Cooldown, int CooldownWaves, float Reach, int Power, int Price, int FromWave);
 
-/// <summary>A tower a constructor hero raises: a MISSILE_EMPLACEMENT of the original's, by its subtype and level.</summary>
-public sealed record WiredTower(string Id, string SubType, int Level)
+/// <summary>
+/// A tower a constructor hero raises: a MISSILE_EMPLACEMENT of the original's, by its subtype and level, with the weapons of
+/// its research item, or those of <paramref name="Combo"/> (the remake's own towers: an emplacement of the original's
+/// carrying other weapons, its model built by tools/wired-models).
+/// </summary>
+public sealed record WiredTower(string Id, string SubType, int Level, string? Combo = null)
 {
     /// <summary>The construction every tower is.</summary>
     public const string Type = "MISSILE_EMPLACEMENT";
@@ -227,6 +231,13 @@ public static class WiredCatalogue
         new("sentry3", "SENTRY", 3),
         new("sentry4", "SENTRY", 4),
         new("launcher4", "LAUNCHER", 4),
+        // The remake's own (user 2026-12-15: "einen Bolterturm, einen schweren Bolterturm, einen Plasmaturm und einen
+        // Elektroladungsturm"): the Gatling tower (Turret 2) with the bolter, the heavy bolter or the plasma rifle, the flame
+        // tower (Turret 1) with the electric charge. Each costs and stands what its emplacement does; only its weapons differ.
+        new("bolter2", "TURRET", 2, "LR_BOLTER_X2"),
+        new("heavybolter2", "TURRET", 2, "LR_HEAVY_BOLTER1_X2"),
+        new("plasma2", "TURRET", 2, "LR_PLASMA_RIFLE_X2"),
+        new("charge1", "TURRET", 1, "T_ELECTRIC_CHARGE"),
     ];
 
     public static readonly IReadOnlyList<WiredWeapon> Weapons =

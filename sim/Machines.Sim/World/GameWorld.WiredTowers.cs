@@ -110,7 +110,7 @@ public sealed partial class GameWorld
     /// </summary>
     private Construction RaiseTower(Race race, WiredTower tower, Vector2 position, int orientation, PlayerId? owner = null)
     {
-        var site = AddConstruction(race, position, WiredTower.Type, tower.SubType, tower.Level, orientation, complete: false, owner: owner);
+        var site = AddConstruction(race, position, WiredTower.Type, tower.SubType, tower.Level, orientation, complete: false, tower.Combo, owner);
         Raise(new GameEvent(GameEventKind.WiredTowerPlaced, site.Id, site.Position, Detail: tower.Id));
         return site;
     }

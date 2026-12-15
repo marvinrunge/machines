@@ -4303,6 +4303,9 @@ msgstr "Abreißen"
 msgid "from {0}"
 msgstr "ab {0}"
 
+msgid "{0} tower"
+msgstr "{0}-Turm"
+
 msgid "Wheel: choose"
 msgstr "Mausrad: wählen"
 

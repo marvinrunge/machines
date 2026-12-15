@@ -162,7 +162,11 @@ public partial class WiredHud
         DrawSetTransform(Vector2.Zero);
     }
 
-    /// <summary>A tower's name as the game shows its emplacement: Turret 1, Sentry 3, Launcher 4.</summary>
-    private static string TowerName(WiredTower tower) =>
-        $"{Lang.T(Studio.Names.GetValueOrDefault(tower.SubType, tower.SubType))} {tower.Level}";
+    /// <summary>
+    /// A tower's name as the game shows its emplacement: Turret 1, Sentry 3, Launcher 4; one of the remake's own by its
+    /// weapon: Bolter tower, Plasma rifle tower (the weapon's number left off: Heavy bolter tower).
+    /// </summary>
+    private static string TowerName(WiredTower tower) => tower.Combo is { } combo
+        ? Lang.T("{0} tower", System.Text.RegularExpressions.Regex.Replace(string.Join(", ", HangarText.Weapons(new Machines.Import.Model.ResearchKey(WiredTower.Type, tower.SubType, tower.Level, combo))), @" \d+$", ""))
+        : $"{Lang.T(Studio.Names.GetValueOrDefault(tower.SubType, tower.SubType))} {tower.Level}";
 }
