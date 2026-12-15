@@ -497,6 +497,7 @@ public static class TerrainMaterials
                 shader.SetShaderParameter("context_size", new Vector2(context.Columns * ContextCell, context.Rows * ContextCell));
             }
             terrain.SurfaceSetMaterial(s, shader);
+            Painted = shader;
         }
         var slots = family.Slots.Select(s => (Materials[s.Material].Grass, Materials[s.Material].Stones, Color.FromHtml(s.Colour))).ToArray();
         return new Ground([.. natural.Keys], weights, columns, rows, cell, slots, lights, lightColumns, lightRows,
@@ -1018,6 +1019,69 @@ public static class TerrainMaterials
     /// normal (deeper on rock), and the hollows of the height map darken the colour, most on rock. What no slot covers
     /// shows the old picture, as before. The map is looked up a little off true by a slow noise, so the borders wander.
     /// </summary>
+    /// <summary>A material the ground was last painted with (its maps, layers and lights, which all its parts share).</summary>
+    private static ShaderMaterial? Painted;
+
+    private static ShaderMaterial? _coat;
+    private static ShaderMaterial? _coatOf;
+
+    /// <summary>
+    /// The ground itself, to lay over a prop's foot (Props.InSand; user 2026-12-15: a flat sand colour looked cheap and
+    /// washed out, the ground's own sand should go on): the ground's shader, drawn on the prop where it meets the
+    /// ground, with the ground's material, relief and light at that very spot, bent by the prop's own surface, and
+    /// fading out unevenly upwards (instance uniforms <c>ground</c>, the ground's height there, and <c>drift_share</c>);
+    /// a thin dust of it on what faces the sky. Null before any ground is painted.
+    /// </summary>
+    public static ShaderMaterial? GroundCoat()
+    {
+        if (Painted is null)
+            return null;
+        if (_coat is null || _coatOf != Painted)
+        {
+            _coat = (ShaderMaterial)Painted.Duplicate();
+            _coat.Shader = CoatShader.Value;
+            _coatOf = Painted;
+        }
+        return _coat;
+    }
+
+    private static readonly Lazy<Shader> CoatShader = new(() =>
+    {
+        SkyView.EnsureGlobals();
+        var code = ShaderCode
+            .Replace("render_mode cull_disabled;", """
+                render_mode cull_disabled, depth_draw_opaque;
+                instance uniform float ground = 0.0;
+                instance uniform float drift_share = 1.0;
+                uniform float coat_rise = 0.6;
+                varying vec2 foot_xz;
+                """, StringComparison.Ordinal)
+            // The ground's look is chosen as the flat ground's there; the light falls on the prop's own face.
+            .Replace("vec3 n = normalize(world_normal) * (FRONT_FACING ? 1.0 : -1.0);",
+                "vec3 own = normalize(world_normal) * (FRONT_FACING ? 1.0 : -1.0);\n                vec3 n = vec3(0.0, 1.0, 0.0);\n                vec2 ground_uv = world_pos.xz / map_size;", StringComparison.Ordinal)
+            // The ground is read as if the prop's surface were laid flat outwards from its middle, higher points farther out
+            // (by the height, from 2 m below the ground), so it is not drawn out in streaks up a wall.
+            .Replace("world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);", "world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);\n                foot_xz = world_pos.xz;\n                world_pos.xz += normalize(world_pos.xz - MODEL_MATRIX[3].xz + vec2(1e-3)) * (world_pos.y - ground + 2.0);", StringComparison.Ordinal)
+            .Replace("vec3 surface = normalize(n + bent * near);", "vec3 surface = normalize(mix(own, vec3(0.0, 1.0, 0.0), 0.9) + bent * near);", StringComparison.Ordinal)
+            .Replace("AO_LIGHT_AFFECT = 0.0;", """
+                AO_LIGHT_AFFECT = 0.0;
+                                // Over the foot, as high as the sand drifted there, and as dust on what faces up.
+                                float up = world_pos.y - ground;
+                                float heap = 0.5 + 0.3 * sin(dot(foot_xz, vec2(1.3, 0.7))) + 0.2 * sin(dot(foot_xz, vec2(-0.9, 2.1)) + 1.7);
+                                float top = coat_rise * drift_share * (0.55 + 0.9 * heap);
+                                float foot = 1.0 - smoothstep(top * 0.3, top, up);
+                                float dust = smoothstep(0.55, 0.95, own.y) * (0.12 + 0.2 * texture(warp, foot_xz / 1.7).r);
+                                // Opaque, so it is shaded as the ground is (a transparent layer gets no screen-space shading and came out
+                                // lighter): its edge is cut along the sand's own grain heights, as sand lies against a wall.
+                                float grains = l0.albedo.a * b.x + l1.albedo.a * b.y + l2.albedo.a * b.z + l3.albedo.a * b.w;
+                                ALPHA = clamp(max(foot, dust) * 1.6 - 0.3 + (grains - 0.5) * 0.9, 0.0, 1.0);
+                                ALPHA_SCISSOR_THRESHOLD = 0.5;
+                """, StringComparison.Ordinal);
+        // The old picture's UVs are the ground's, not the prop's: read it where the prop stands.
+        code = System.Text.RegularExpressions.Regex.Replace(code, @"\bUV\b", "ground_uv");
+        return new Shader { Code = code };
+    });
+
     private static readonly Lazy<Shader> Shader = new(() =>
     {
         SkyView.EnsureGlobals();

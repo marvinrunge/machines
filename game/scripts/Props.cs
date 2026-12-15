@@ -674,7 +674,7 @@ public static class Props
     /// </summary>
     public static MeshInstance3D InSand(MeshInstance3D mesh, float ground, float drift = 1)
     {
-        mesh.MaterialOverlay = SandCoat ??= new ShaderMaterial { Shader = new Shader { Code = SandCode } };
+        mesh.MaterialOverlay = TerrainMaterials.GroundCoat() ?? (SandCoat ??= new ShaderMaterial { Shader = new Shader { Code = SandCode } });
         mesh.SetInstanceShaderParameter("ground", ground);
         mesh.SetInstanceShaderParameter("drift_share", drift);
         return mesh;
