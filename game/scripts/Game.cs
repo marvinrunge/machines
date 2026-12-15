@@ -3956,7 +3956,7 @@ public partial class Game : Node3D
     /// Where the line of sight through a point of the screen first meets a model (not the driven machine's) or the
     /// ground, at most <paramref name="range"/> metres from the camera, else where it ends in the air
     /// (MachPhys1stPersonDriver::aimData); with the actor it met, if any. In the dark of the fog it meets no actor.
-    /// Of the artefacts it meets the escape's crate walls only, which are there to be shot through (<see cref="CrateWallAt"/>).
+    /// Of the artefacts it meets those struck on their own ground only (Artefact.FillsOwnGround: the escape's crate walls, the bunker's door), which are there to be shot through (<see cref="CrateWallAt"/>).
     /// </summary>
     private (Vector3 Point, Actor? Actor) SightAt(Vector2 screen, float range)
     {

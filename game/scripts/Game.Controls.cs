@@ -21,7 +21,9 @@ public partial class Game
     private bool TakenInFirstPerson(Key key) => KeyMap.Taken(key, firstPerson: true, World.Wired is not null, WeaponButtons);
 
     // Space fires everything, held or not, as long as no action has it: in a run that is the dash.
-    private bool SpaceFires => Input.IsKeyPressed(Key.Space) && !TakenInFirstPerson(Key.Space);
+    // MACHINES_SCREENSHOT_FIRE=1 holds the trigger, for pictures of the hero shooting at what it faces.
+    private bool SpaceFires => Input.IsKeyPressed(Key.Space) && !TakenInFirstPerson(Key.Space) || ScreenshotFires;
+    private static readonly bool ScreenshotFires = System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_FIRE") == "1";
 
     private readonly TriggerHands _hands = new();
 

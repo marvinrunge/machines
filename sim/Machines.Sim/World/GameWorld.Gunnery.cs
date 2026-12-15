@@ -271,8 +271,8 @@ public sealed partial class GameWorld
         if (FittedBodyOf(actor) is { } body)
             return body.Bounds();
         var (ground, top) = (Terrain?.At(actor.Position) ?? 0, AimPoint(actor).Z);
-        // A crate wall of the escape fills the ground its crates stand on, no more (Artefact.IsCrateWall).
-        if (actor is Artefact { IsCrateWall: true } wall)
+        // A crate wall of the escape fills the ground its crates stand on, no more, and so do the bunker's parts (Artefact.FillsOwnGround).
+        if (actor is Artefact { FillsOwnGround: true } wall)
             return (new Vector3(wall.Ground.Min, ground), new Vector3(wall.Ground.Max, 2 * top - ground));
         if (actor is Construction building)
             return (new Vector3(building.Footprint.Min, ground), new Vector3(building.Footprint.Max, 2 * top - ground));

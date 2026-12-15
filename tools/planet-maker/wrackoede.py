@@ -968,7 +968,7 @@ def grave_bunker(h):
     # open (tools/blender/bunker_door.py; user 2026-12-15: "Ja, Tür abtrennen").
     at = f"AT {x:.1f} {y:.1f} {ground - 0.3:.2f} 0"
     return ["ACTIVE bunker_entry@grave COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 10.7 BOUNDARY 7.9 -11 7.9 1.7 -7.9 1.7 -7.9 -11", at,
-            "ACTIVE bunker_door@grave COST 0 HP 300 ARMOUR 20 IDS 0 HEIGHT 4.5 BOUNDARY 2.98 1.7 2.98 2.25 -2.97 2.25 -2.97 1.7", at]
+            "ACTIVE bunker_door@grave COST 0 HP 60 ARMOUR 0 IDS 0 HEIGHT 4.5 BOUNDARY 2.98 1.7 2.98 2.25 -2.97 2.25 -2.97 1.7", at]
 
 
 def scenario(h):

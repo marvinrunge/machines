@@ -113,7 +113,7 @@ public abstract class Actor
     public float DistanceTo(Actor other) => other switch
     {
         Construction building => building.DistanceFrom(Position),
-        Artefact { IsCrateWall: true } wall => wall.GroundDistanceFrom(Position),
+        Artefact { FillsOwnGround: true } wall => wall.GroundDistanceFrom(Position),
         _ => MathF.Max(0, Vector2.Distance(Position, other.Position) - other.Radius),
     };
 }
@@ -582,6 +582,7 @@ public sealed class Artefact : Actor
         MaxArmour = Armour = type.Armour ?? 0;
         Radius = boundary.Count > 0 ? MathF.Max(1, boundary.Max(p => Vector2.Distance(p, position))) : 1;
         IsCrateWall = type.Name == CrateWallType && boundary.Count >= 3;
+        FillsOwnGround = IsCrateWall || type.Name.StartsWith("bunker_", StringComparison.Ordinal) && boundary.Count >= 3;
         Ground = boundary.Count > 0 ? (boundary.Aggregate(Vector2.Min), boundary.Aggregate(Vector2.Max)) : (position, position);
     }
 
@@ -599,6 +600,14 @@ public sealed class Artefact : Actor
     /// The game's sight rests on its crates by the same rule (Game.CrateWallAt).
     /// </summary>
     public bool IsCrateWall { get; }
+
+    /// <summary>
+    /// Whether rounds strike it on its own ground (<see cref="Ground"/> up to its height) and nowhere else, as a crate wall: a
+    /// crate wall, and the graveyard bunker's entrance and its door, whose door stands before the entrance's body. With the
+    /// square round its farthest corner the entrance (13.5 m from its point to its back corners) took every round fired at
+    /// the door from its ramp (user 2026-12-15: "Schieß die Tür im Spiel auf").
+    /// </summary>
+    public bool FillsOwnGround { get; }
 
     /// <summary>The box along the map's axes round the ground it blocks (its place for one without a boundary): a crate wall's own ground.</summary>
     public (Vector2 Min, Vector2 Max) Ground { get; }

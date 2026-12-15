@@ -383,7 +383,7 @@ public partial class Game
         (Artefact Wall, float Distance)? met = null;
         foreach (var artefact in World.Artefacts)
         {
-            if (artefact.IsDead || !artefact.IsCrateWall || !_artefactModels.TryGetValue(artefact.Placement, out var model) || !IsInstanceValid(model))
+            if (artefact.IsDead || !artefact.FillsOwnGround || !_artefactModels.TryGetValue(artefact.Placement, out var model) || !IsInstanceValid(model))
                 continue;
             if (ActorView.PartsHit(model, from, direction) is { } distance && distance < nearest)
                 (nearest, met) = (distance, (artefact, distance));

@@ -378,6 +378,26 @@ public class Act1Tests
     }
 
     [Fact]
+    public void The_Locator_shoots_the_bunkers_door_open_from_its_ramp()
+    {
+        // 60 hit points: a Bolter's round does 4, about one a second, jams included.
+        var world = Act(checkpoint: 3);
+        Run(world, 1);
+        var locator = Hero(world, 0);
+        var door = world.Artefacts.Single(a => a.Type.Name == "bunker_door@grave");
+        var at = door.Position + new Vector2(0, 16);
+        var start = world.Time;
+        while (!door.IsDead && world.Time - start < 60)
+        {
+            (locator.Position, locator.Facing) = (at, -MathF.PI / 2);
+            world.Issue(new DriveCommand(Race.Red, locator.Id, Driving: true, Aim: door.Position + new Vector2(0, 2), AimHeight: 2.5f));
+            world.Step();
+        }
+        Assert.True(door.IsDead, $"the door stood with {door.HitPoints} hp after {world.Time - start:0} s");
+        Assert.True(world.Time - start < 40, $"{world.Time - start:0} s");
+    }
+
+    [Fact]
     public void A_hurt_Grunt_the_trio_cannot_pay_for_does_not_keep_the_Locator_from_the_pods_console()
     {
         // The first night as it is played: Bob put together stands at half, the trio has no BMU yet, and he stands beside
