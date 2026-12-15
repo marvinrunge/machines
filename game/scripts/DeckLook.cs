@@ -17,6 +17,9 @@ namespace Machines.Game;
 /// dark      r g b              what the far end of a corridor fades into (the ship's: black)
 /// lamp      r g b [energy]     the ceiling lamps of a group that is "on" (the ship's energy: 1.7)
 /// emergency r g b [energy]     the wall lamps of a group on "emergency" (the ship's energy: 0.7)
+/// kit       name               the walls, floors and pillars from another kit: its props are <c>name_wall</c> and so on in
+///                              place of <c>kit_wall</c> (Props.Get), the ship's where it has none, and no ceiling unless it has
+///                              one: <c>ctrl</c>, the original's "control" planet, open and black above (tools/blender/control_kit.py)
 /// </code>
 /// PlanetLook (the environment) and DeckView (the lamps) read <see cref="Current"/> (DeckLook.Game.cs), which
 /// Game.BuildGround sets for each match before either is made. This file knows nothing of Godot, so the tests read every
@@ -38,6 +41,9 @@ public sealed partial record DeckLook
     public Vector3 Emergency { get; init; } = new(1f, 0.12f, 0.07f);
     public float EmergencyEnergy { get; init; } = 0.7f;
 
+    /// <summary>The kit the deck is built from in place of the ship's (empty: the ship's).</summary>
+    public string Kit { get; init; } = "";
+
     /// <summary>The ship's light, the prologue's: what a deck without a look file has.</summary>
     public static DeckLook Ship { get; } = new();
 
@@ -54,6 +60,11 @@ public sealed partial record DeckLook
             var words = (comment < 0 ? raw : raw[..comment]).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
             if (words.Length == 0)
                 continue;
+            if (words is ["kit", var kit])
+            {
+                look = look with { Kit = kit };
+                continue;
+            }
             var values = new float[words.Length - 1];
             for (var i = 0; i < values.Length; i++)
             {
