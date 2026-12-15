@@ -319,6 +319,46 @@ public class Act1Tests
     }
 
     [Fact]
+    public void The_crash_sites_props_can_be_shot_to_pieces_and_crates_barrels_and_generators_leave_BMU()
+    {
+        // User 2026-12-15: "Alle Teile sollten kaputt machbar sein. Und einige davon sollen dann BMU droppen".
+        var world = Act(checkpoint: 3);
+        Run(world, 1);
+        var run = world.Story!;
+        var locator = Hero(world, 0);
+        Artefact Nearest(string type) => world.Artefacts.Where(a => a.Type.Name == type && !a.IsDead)
+            .MinBy(a => Vector2.Distance(a.Position, locator.Position))!;
+        var paid = new Dictionary<string, int>();
+        foreach (var type in new[] { "barrel@big", "crate_large@big", "generator@big", "debris_beam@big", "debris_panel@big", "pipe_run@big" })
+        {
+            var prop = Nearest(type);
+            var before = world.Debris.Count;
+            world.Damage(prop, prop.HitPoints + prop.Armour + 1, Race.Red, locator);
+            Run(world, 0.2f);
+            Assert.True(prop.IsDead, type);
+            var wreck = world.Debris.Skip(before).FirstOrDefault(d => Vector2.Distance(d.Position, prop.Position) < 1);
+            paid[type] = wreck?.Quantity ?? 0;
+            if (wreck is null)
+                continue;
+            // Its wreck is not the trio's, so the trio picks it up, its BMUs into the stock.
+            Assert.NotEqual(run.Options.Race, wreck.Race);
+            var scrap = run.Scrap;
+            Put(world, 1, wreck.Position + new Vector2(2, 0));
+            Run(world, 0.5f);
+            Assert.Null(world.FindDebris(wreck.Id));
+            Assert.Equal(scrap + wreck.Quantity, run.Scrap);
+        }
+        Assert.Equal(2, paid["barrel@big"]);
+        Assert.Equal(5, paid["crate_large@big"]);
+        Assert.Equal(8, paid["generator@big"]);
+        Assert.Equal(0, paid["debris_beam@big"] + paid["debris_panel@big"] + paid["pipe_run@big"]);
+        // The pod's walls and the mast stand whatever hits them.
+        var mast = Nearest("radio_mast");
+        world.Damage(mast, 1000, Race.Red, locator);
+        Assert.False(mast.IsDead);
+    }
+
+    [Fact]
     public void A_hurt_Grunt_the_trio_cannot_pay_for_does_not_keep_the_Locator_from_the_pods_console()
     {
         // The first night as it is played: Bob put together stands at half, the trio has no BMU yet, and he stands beside

@@ -252,8 +252,13 @@ public static partial class Act2
             run.Base.Lights.Add((site.Pool, LightRadius));
         else
         {
+            // The crash's crates can be shot to pieces for their BMUs (akt1.scn); a barricade's stand whatever hits them,
+            // as they did before, or one could be raised and shot down again for scrap.
             foreach (var crate in site.Crates)
-                world.PlaceArtefact(Crate, crate, site.Angle);
+            {
+                if (world.PlaceArtefact(Crate, crate, site.Angle) is { } placed)
+                    run.Director.Floors[placed.Id] = placed.MaxHitPoints;
+            }
         }
     }
 

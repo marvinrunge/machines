@@ -577,6 +577,30 @@ DEBRIS = [
 ACT1_KEEP = [(608, 2508), (608, 2478), (608, 2456), (705, 2425), (512, 2392), (772, 2548)]
 
 
+# What a prop of the plain takes and leaves (user 2026-12-15: "Alle Teile sollten kaputt machbar sein. Und einige davon
+# sollen dann BMU droppen ... die Kisten und Fässer ein bisschen was ... die Kisten ein bisschen mehr ... Generatoren
+# sollten auch was"): hit points and the BMUs its wreck pays the trio (GameWorld.DropDebris), by the prop's kind. A Grunt
+# has some 60 hit points and armour, its wreck pays 17. What is not listed (the pod's walls, the relics, the mast, the
+# console, the pit's rack and terminal) cannot be destroyed.
+WORTH = {
+    "barrel": (12, 2),
+    "crate_small": (20, 3),
+    "crate_large": (40, 5),
+    "generator": (80, 8),
+    "pipe_run": (60, 0),
+    "debris_panel": (120, 0),
+    "debris_beam": (120, 0),
+}
+
+
+def worth(name):
+    """The COST, HP and ARMOUR words of a prop's ACTIVE line."""
+    if (taken := WORTH.get(name.split("@")[0])) is None:
+        return "COST 0 HP 30000 ARMOUR 100"
+    hit_points, bmu = taken
+    return f"COST {bmu} HP {hit_points} ARMOUR 0"
+
+
 def debris_field(h, seed=11):
     """The crash's debris round the pod: pieces from 30 to 190 m off it, most towards the north-east (the way the ship
     came down), none on steep ground or closer than 9 m to another, sunk a little and turned at random; a few of them
@@ -588,7 +612,7 @@ def debris_field(h, seed=11):
     lines, placed, burning = [], [], []
     for name, _, across, deep, height, sink, count in DEBRIS:
         half_x, half_y = across / 2, deep / 2
-        lines.append(f"ACTIVE {name} COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT {height:g} BOUNDARY "
+        lines.append(f"ACTIVE {name} {worth(name)} IDS 0 HEIGHT {height:g} BOUNDARY "
                      f"{half_x:g} {-half_y:g} {half_x:g} {half_y:g} {-half_x:g} {half_y:g} {-half_x:g} {-half_y:g}")
         done = tries = 0
         while done < count and tries < 4000:
@@ -652,7 +676,7 @@ def graveyard_field(h, seed=23):
     lines, placed = [], []
     for name, across, deep, height, sink, count in RELICS:
         half_x, half_y = across / 2, deep / 2
-        lines.append(f"ACTIVE {name} COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT {height:g} BOUNDARY "
+        lines.append(f"ACTIVE {name} {worth(name)} IDS 0 HEIGHT {height:g} BOUNDARY "
                      f"{half_x:g} {-half_y:g} {half_x:g} {half_y:g} {-half_x:g} {half_y:g} {-half_x:g} {-half_y:g}")
         done = tries = 0
         while done < count and tries < 4000:
@@ -838,7 +862,7 @@ def stern_field(h, seed=31):
     lines = []
     for name, across, deep, height, sink, _ in STERN_DEBRIS:
         half_x, half_y = across / 2, deep / 2
-        lines.append(f"ACTIVE {name} COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT {height:g} BOUNDARY "
+        lines.append(f"ACTIVE {name} {worth(name)} IDS 0 HEIGHT {height:g} BOUNDARY "
                      f"{half_x:g} {-half_y:g} {half_x:g} {half_y:g} {-half_x:g} {half_y:g} {-half_x:g} {-half_y:g}")
         lines += at[name]
     if burning:
@@ -903,7 +927,7 @@ def pit_workshop(h, at=None, props=None):
         kind = "ACTIVE" if blocks else "DUMB"
         boundary = f"{half_x:g} {-half_y:g} {half_x:g} {half_y:g} {-half_x:g} {half_y:g} {-half_x:g} {-half_y:g}"
         # A DUMB artefact has no box: it shows its prop at the prop's own size (the across, deep and height given are those).
-        lines.append(f"{kind} {name} COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT {height:g} BOUNDARY {boundary}" if blocks else f"{kind} {name}")
+        lines.append(f"{kind} {name} {worth(name)} IDS 0 HEIGHT {height:g} BOUNDARY {boundary}" if blocks else f"{kind} {name}")
         for dx, dy, angle in places:
             x, y = wx + dx, wy + dy
             ground = float(h[int(round(y / SPACING)), int(round(x / SPACING))])
