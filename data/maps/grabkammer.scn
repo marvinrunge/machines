@@ -9,12 +9,12 @@ ENDRACES_DEFAULT
 
 ARTEFACTS
 MODELS models/planet/grabkammer/grabkammer.arf
-ACTIVE door_leaf_5 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 14 BOUNDARY 2.5 -1 2.5 1 -2.5 1 -2.5 -1
+ACTIVE door_leaf_5_8 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 8 BOUNDARY 2.5 -1 2.5 1 -2.5 1 -2.5 -1
 AT 65 48.5 0 90 ID 1000	// door W rubble_w (locked)
 AT 65 53.5 0 90 ID 1001	// door W rubble_w (locked)
 AT 95 48.5 0 90 ID 1010	// door O rubble_o (locked)
 AT 95 53.5 0 90 ID 1011	// door O rubble_o (locked)
-ACTIVE door_leaf_6 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 14 BOUNDARY 3 -1 3 1 -3 1 -3 -1
+ACTIVE door_leaf_6_8 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 8 BOUNDARY 3 -1 3 1 -3 1 -3 -1
 AT 77 97 0 0 ID 1020	// door I inner (locked)
 AT 83 97 0 0 ID 1021	// door I inner (locked)
 ACTIVE door_leaf_4 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 8 BOUNDARY 2 -1 2 1 -2 1 -2 -1

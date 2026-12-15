@@ -301,8 +301,10 @@ public sealed partial class DeckLayout
                 for (var k = 0; k < tiers; k++)
                 {
                     // Each tier a little in from the one below, turned now and then: stacked by hand, not cast in one piece.
-                    var shrink = 1 - 0.04f * k;
-                    var flip = Hash(stack.X0 + i, stack.Y0 + j, k) % 2 == 0 ? 0 : 180;
+                    // On an open deck (control's kit) the tiers are blocks of machinery, whose pipes must run on straight
+                    // up the stack: flush and all one way (user 2026-12-15: "nach oben hin nicht versetzt").
+                    var shrink = Open ? 1 : 1 - 0.04f * k;
+                    var flip = Open || Hash(stack.X0 + i, stack.Y0 + j, k) % 2 == 0 ? 0 : 180;
                     yield return new DeckPiece("crate_large", new Vector3(At((i + 0.5f) * tl, (j + 0.5f) * ta), k * th), facing + flip,
                         new Vector3(tl * shrink / 3f, th / 2.078f, ta * shrink / 2f));
                 }

@@ -254,11 +254,33 @@ const Last = ['fuel_barrel'];
 /** How tall a door's leaves stand for a door of this width: a Grunt's door 8 m, a Reaper's blast door or gate 14-16 m. */
 const DoorLeafHeight = (width) => (width <= 8 ? 8 : width <= 14 ? 14 : 16);
 
-/** The type of a door leaf of this width, made on first use. */
-function leafType(kind, width, leaf) {
-  const type = `${kind === 'gate' ? 'gate_leaf_' : 'door_leaf_'}${String(leaf).replace('.', '')}`;
-  Types[type] ??= { w: leaf, d: 2, h: DoorLeafHeight(width), hp: 30000, armour: 100 };
+/**
+ * The type of a door leaf of this width, made on first use. On a deck drawn without a ceiling (its .look names a kit, as
+ * the tomb's control kit) a leaf stands no taller than the higher of the rooms its door joins (zones with height=), so it
+ * does not rise out of the walls into the black above (user 2026-12-15: the tomb's 12 m blast doors stood 14 m in 8 m
+ * rooms); one cut down so is its own type (door_leaf_6_8). Under a ceiling the slab hides the rest, and leaves keep their
+ * heights (and their type names, which the sim knows: door_leaf_8).
+ */
+function leafType(kind, width, leaf, room = Infinity) {
+  const h = Math.min(DoorLeafHeight(width), room);
+  const type = `${kind === 'gate' ? 'gate_leaf_' : 'door_leaf_'}${String(leaf).replace('.', '')}${h < DoorLeafHeight(width) ? `_${String(h).replace('.', '')}` : ''}`;
+  Types[type] ??= { w: leaf, d: 2, h, hp: 30000, armour: 100 };
   return type;
+}
+
+/**
+ * The height of the highest room (a zone with height=) beside this door slot, so a duct beside a hall cuts nothing; Infinity
+ * where no zone says, or where the deck has a ceiling (no "kit" line in data/planets/<name>/<name>.look).
+ */
+function roomHeightAt(deck, r) {
+  let look = '';
+  try { look = readFileSync(join(repo, 'data', 'planets', deck.name, `${deck.name}.look`), 'utf8'); } catch { /* no look: the ship's kit */ }
+  if (!/^kit\s+\S+/m.test(look)) return Infinity;
+  const heights = deck.zones
+    .filter((z) => z.x0 <= r.x1 + 1 && z.x1 >= r.x0 - 1 && z.y0 <= r.y1 + 1 && z.y1 >= r.y0 - 1)
+    .map((z) => Number(z.tags.find((t) => t.startsWith('height='))?.slice(7)))
+    .filter((h) => h > 0);
+  return heights.length ? Math.max(...heights) : Infinity;
 }
 
 const fmt = (v) => String(Math.round(v * 1000) / 1000);
@@ -290,7 +312,7 @@ function doorArtefacts(deck, rects) {
     if (door.kind === 'vent') { out.push({ type: 'vent_cover', x: cx, y: cy, angle, id, door }); return; }
     if (width <= 4) { out.push({ type: 'door_small', x: cx, y: cy, angle, id, door }); return; }
     const leaf = width / 2;
-    const type = leafType(door.kind, width, leaf);
+    const type = leafType(door.kind, width, leaf, roomHeightAt(deck, r));
     for (const [k, side] of [[0, -1], [1, 1]]) {
       const off = side * leaf / 2;
       out.push({ type, x: alongX ? cx + off : cx, y: alongX ? cy : cy + off, angle, id: id + k, door });
