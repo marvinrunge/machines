@@ -487,7 +487,7 @@ module.exports = h => {
      * [the tower's weapon node, donor model, donor's mount, mounting, size]: the tower's weapon (its "gun", the Gatling's
      * barrels or the flame thrower) is emptied and the donor's weapon takes the room it had: the donor mount's mesh and what
      * hangs from it but the shoulders, as the hero rigs take a weapon (game/scripts/HeroParts.cs, RigGraft), centred where
-     * the old weapon was, its back where the old one's was, and grown to the old one's girth times `size`, and with `inset` pushed back that share of its length into the housing (user 2026-12-15: the twin towers' weapons half into the shoulder blocks), and with `lift` raised that share of its height (user 2026-12-15: the bolter up a quarter, the heavy bolter down a third). The housing it hangs from
+     * the old weapon was, its back where the old one's was, and grown to the old one's girth times `size`, and with `inset` pushed back that share of its length into the housing (user 2026-12-15: the twin towers' weapons half into the shoulder blocks), and with `lift` raised that share of its height (user 2026-12-15: the bolter up an eighth, the heavy bolter down a sixth, after a quarter and a third were too much). The housing it hangs from
      * (the Gatling's shoulder blocks, the flame tower's post) stays.
      */
     const rearmed = (colour, tower, slots) => {
@@ -561,13 +561,13 @@ module.exports = h => {
         // flame tower's with the electric charge. Their weapons grown to the tower's size.
         bolterTower: {
             line: "CONSTRUCTION MISSILE_EMPLACEMENT 2 TURRET LR_BOLTER_X2",
-            make: colour => rearmed(colour, GATLING, [["r_gun", "AGGRESSOR_1_GRUNT_R_BOLTER", "r_gun", "right", SIZE_BOLTER, INSET, 0.25],
-                ["l_gun", "AGGRESSOR_2_GRUNT_L_BOLTER", "l_gun", "left", SIZE_BOLTER, INSET, 0.25]]),
+            make: colour => rearmed(colour, GATLING, [["r_gun", "AGGRESSOR_1_GRUNT_R_BOLTER", "r_gun", "right", SIZE_BOLTER, INSET, 1 / 8],
+                ["l_gun", "AGGRESSOR_2_GRUNT_L_BOLTER", "l_gun", "left", SIZE_BOLTER, INSET, 1 / 8]]),
         },
         heavyBolterTower: {
             line: "CONSTRUCTION MISSILE_EMPLACEMENT 2 TURRET LR_HEAVY_BOLTER1_X2",
-            make: colour => rearmed(colour, GATLING, [["r_gun", "AGGRESSOR_3_GRUNT_LR_HEAVY_BOLTER1_X2", "r_gun", "right", SIZE_HEAVY, INSET, -1 / 3],
-                ["l_gun", "AGGRESSOR_3_GRUNT_LR_HEAVY_BOLTER1_X2", "l_gun", "left", SIZE_HEAVY, INSET, -1 / 3]]),
+            make: colour => rearmed(colour, GATLING, [["r_gun", "AGGRESSOR_3_GRUNT_LR_HEAVY_BOLTER1_X2", "r_gun", "right", SIZE_HEAVY, INSET, -1 / 6],
+                ["l_gun", "AGGRESSOR_3_GRUNT_LR_HEAVY_BOLTER1_X2", "l_gun", "left", SIZE_HEAVY, INSET, -1 / 6]]),
         },
         plasmaTower: {
             line: "CONSTRUCTION MISSILE_EMPLACEMENT 2 TURRET LR_PLASMA_RIFLE_X2",
