@@ -6,6 +6,7 @@
     "exterior": {"tex": "2k"}
   },
   "props": {
+    "bunker_entry": {"tex": "2k", "note": "Meshy T2.5 at 1500 triangles (user 2026-12-15: far fewer triangles do, the shape is simple); the 8000 run lies beside it as model-8000.glb"},
     "crate_large": {"yaw": 90, "tex": "2k", "grade": {"value": 0.78, "red": 1.35, "rough_min": 0.5}, "note": "Tripo's crate lies with its long side along y; graded for the desert (user 2026-12-15: pale there)"},
     "crate_small": {"tex": "2k", "grade": {"value": 0.78, "red": 1.35, "rough_min": 0.5}},
     "debris_hull_ribs": {"tex": "2k", "grade": {"value": 0.62, "red": 0.75, "rough_min": 0.55}, "note": "charred darker, the rust's red toned down (user 2026-12-15: verkohlt)"},

@@ -954,6 +954,19 @@ def grave_computer(h):
             f"AT {x:.1f} {y:.1f} {ground - 0.2:.2f} 180"]
 
 
+# The entrance of the old bunker under the graveyard (game/assets/story/props/bunker_entry.glb, user 2026-12-15: a new
+# building in the original's manner, variant A of its sheet): on the plain's north side, north of the old Locator's pod, its
+# door and ramp to the south (turn 0). A first placement to judge; the door to shoot open and the way in come later.
+BUNKER_AT = (1094, 1420)
+
+
+def grave_bunker(h):
+    x, y = BUNKER_AT
+    ground = float(h[int(round(y / SPACING)), int(round(x / SPACING))])
+    return ["ACTIVE bunker_entry@grave COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 10.7 BOUNDARY 7.9 -11 7.9 11 -7.9 11 -7.9 -11",
+            f"AT {x:.1f} {y:.1f} {ground - 0.3:.2f} 0"]
+
+
 def scenario(h):
     """A scenario to walk the planet: red with its pod where the plan has it, blue in the crater, ore by the pod."""
     def at(x, y):
@@ -977,6 +990,7 @@ def scenario(h):
     lines += pit_workshop(h)
     lines += pit_workshop(h, SHED_AT, SHED)
     lines += grave_computer(h)
+    lines += grave_bunker(h)
     lines += ["ENDARTEFACTS", "", "RACE RED none", f"CAMERA_POS {POD[0] * PX:.0f} {POD[1] * PX + 120:.0f} 80 -90 41 0 ZENITH", "CONSTRUCTIONS",
               f"POD 1 {at(*POD)} 0 T_ION_ORBITAL_CANNON", "MACHINES",
               f"GEO_LOCATOR 1 1 {at(POD[0] + 12, POD[1] - 10)} 45",

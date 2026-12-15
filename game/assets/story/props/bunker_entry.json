@@ -1,0 +1,79 @@
+{
+  "name": "bunker_entry",
+  "id": "P36",
+  "kind": "set",
+  "size_m": [
+    16,
+    22,
+    9
+  ],
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -7.886,
+      0.0,
+      -11.0
+    ],
+    "max": [
+      7.886,
+      10.699,
+      11.0
+    ]
+  },
+  "height": 10.699,
+  "tris": 1386,
+  "footprint": [
+    [
+      -7.864,
+      -10.966
+    ],
+    [
+      -7.841,
+      -10.989
+    ],
+    [
+      7.864,
+      -10.989
+    ],
+    [
+      7.886,
+      -10.966
+    ],
+    [
+      7.886,
+      4.093
+    ],
+    [
+      3.267,
+      11.0
+    ],
+    [
+      -3.244,
+      11.0
+    ],
+    [
+      -7.864,
+      4.093
+    ]
+  ],
+  "footprint_below_m": 0.5,
+  "source": "Meshy meshy-t2.5 smart-topology, renders/meshy/props/bunker_entry/model.glb",
+  "target_polycount": 1500,
+  "tris_raw": 1386,
+  "decimated_from": null,
+  "islands": 29,
+  "dropped_scraps": 0,
+  "yaw": 0,
+  "flip": false,
+  "fit": {
+    "scale": 23.1889
+  },
+  "textures": [
+    [
+      2048,
+      2048
+    ]
+  ],
+  "glb_bytes": 2141256,
+  "note": "Meshy T2.5 at 1500 triangles (user 2026-12-15: far fewer triangles do, the shape is simple); the 8000 run lies beside it as model-8000.glb"
+}

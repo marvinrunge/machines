@@ -111,6 +111,8 @@
     {"id": "P34", "name": "debris_boxbeam", "kind": "set", "size_m": [22, 3.6, 3.6], "target_polycount": 1000, "sheet": "build/spieltest-shots/referenzen/8-truemmer-gross.png",
      "description": "Act 1's plain (user 2026-12-15, in place of debris_panel and debris_beam there): long cooled and charred, a long riveted box girder, crushed and folded at one end."},
     {"id": "P35", "name": "debris_spine", "kind": "set", "size_m": [22, 3.6, 3.6], "target_polycount": 1400, "sheet": "build/spieltest-shots/referenzen/8-truemmer-gross.png",
-     "description": "Act 1's plain (user 2026-12-15, in place of debris_panel and debris_beam there): long cooled and charred, a long broken length of the ship's spine: a thick ribbed conduit with flanges and cable stumps."}
+     "description": "Act 1's plain (user 2026-12-15, in place of debris_panel and debris_beam there): long cooled and charred, a long broken length of the ship's spine: a thick ribbed conduit with flanges and cable stumps."},
+    {"id": "P36", "name": "bunker_entry", "kind": "set", "size_m": [16, 22, 9], "target_polycount": 1500, "rebuilt": "Tripo Smart Mesh Nexus v2 from one view of variant A of the bunker entrance sheet (user 2026-12-15: \"Nimm Variante A aus blatt 1\")", "refs": [],
+     "description": "Act 1's graveyard: the entrance of an old bunker, a new building in the manner of the original's (user 2026-12-15: \"ein neues Gebäude, aber in ähnlicher Art wie die Gebäude, die es bisher gibt in Machines\"): a squat truncated pyramid clad in riveted worn red plates with steel edge frames, a roof vent and antenna, a recessed blast door and a steel ramp down from it."}
   ]
 }
