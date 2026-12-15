@@ -14,7 +14,7 @@ The textures are control's own redrawn by Gemini from the originals (tools/blend
 2026-12-15: "dann mit Gemini neu malen und ersetzen"), each in the same layout; with --original the originals from the
 player's own copy of the game (classic/game_path.txt) instead, for comparison only, as they may not be shipped. Writes
 game/assets/story/props/ctrl_*.glb in the props' frame (metres, y up, the front +Z, the origin at the bottom centre;
-Blender's front is -Y)."""
+Blender's front is -Y). tools/blender/control_relief.py, run after this, gives the walls, pillar, columns and crate depth."""
 import json
 import sys
 from pathlib import Path

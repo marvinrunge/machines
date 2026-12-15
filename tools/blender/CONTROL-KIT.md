@@ -65,5 +65,37 @@ shape on the neighbour.
 3. The same frame and size as now, so DeckView places them unchanged; checked in the tomb from close by at the seams,
    corners and door frames.
 
+## What was built (2026-12-15): `tools/blender/control_relief.py`
+
+Run after `control_kit.py`; it overwrites the pieces below (GLB and JSON) and leaves the floors flat. Each textured face
+is a grid (1.25 cm cells on the walls, 0.5 to 1.5 cm elsewhere) sunk by a depth map written in the script from the
+texture's layout: the cylinders, pipes, flanges, rails and plinths placed by hand from the picture, the dark machinery
+between them sunk by its brightness. Decimated (Blender's collapse), then snapped back onto the box's edges and face
+plane; normals sharp above 38°. A normal map per texture (1024 px, the brightness's high-pass as height) carries the
+rivets and scratches the decimation drops (no bake: the fine detail is made from the texture directly).
+
+**Depth goes into the piece, not out of it.** DeckView sets a wall module with its box's front (max z) on the deck's
+face, and the machines' paths stop there: relief standing out would push the whole module back (its strips would no
+longer meet the door frames and corner columns) or into the machines' way. So the box's faces stay the outermost
+plane, the bounds and frame are the flat kit's, the crowns of the cylinders reach the face and the back lies behind
+it. The plan's "0.15 to 0.35 m proud" is the same relief measured from the back instead of the face.
+
+| piece | tris | relief (depth behind the face) |
+|---|---|---|
+| ctrl_wall (spine_b) | 3 609 | machinery field 0.22 to 0.42 m deep by its brightness, six cylinders round up to 0 to 0.05 m (the thin pipe 0.12), the big pipe across up to the face, rib band 0.04 to 0.15, dark band 0.16 to 0.32, rail in a 0.14 m slot, plinth at the face with 1.5 cm seams |
+| ctrl_wall_plain (spine2_b) | 2 410 | big pipe up to 0.03 m (back 0.42), its flange at the face, plate 0.06 with 1.2 cm seams, rail up to the face in a 0.10 slot, plinth at the face |
+| ctrl_wall_low (spine2_b, 4 m) | 2 009 | as ctrl_wall_plain, the texture over 4 m |
+| ctrl_wall_corner / _low_corner (rust_b) | 1 202 / 802 | the plates' seams as 1.2 cm grooves every 0.5 m (rivets in the normal map) |
+| ctrl_pillar (stpip_b) | 4 004 | plate 0.07 m deep, rails 0.04, the pipes round up to the face (the thin ones 0.02), flanges at the face; the texture shifted so that each face's corners fall on plate |
+| ctrl_crate_large (stpip_b sides) | 3 006 | plate 0.12 m deep, pipes and flanges up to the face; ends and top rust_b, flat |
+
+Contact strips at the face plane: 0.2 m at the walls' sides and foot (5 cm at their free top), 3 cm on the pillar's
+corners, 1.5 to 2 cm on the columns', 6 to 8 cm round the crate's sides; the depth fades to 0 over 3 cm inside them.
+Every module's edge profile is therefore the same flat one, so ctrl_wall and ctrl_wall_plain (laid in turn) and the
+columns, frames and pillars meet as before. The horizontal pipes and rails end in the side strips with their crown at
+the face, as if they ran into the next plate; the rail and plinth, painted on the strips too, read as continuous.
+
+Left out: the floors (flat, as planned; no grooves yet), rivet domes as geometry (too small for the budget).
+
 Still the ship's in the tomb: the door frames and leaves, the cover crates and the ceiling lamps, which hang in the air
 without a ceiling (the walls' emergency lamps fit control better).

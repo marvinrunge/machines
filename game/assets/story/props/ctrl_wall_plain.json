@@ -15,7 +15,7 @@
     ]
   },
   "height": 8.0,
-  "tris": 12,
-  "source": "tools/blender/control_kit.py: flat, control's textures redrawn by Gemini",
-  "note": "control's spine2_b"
+  "tris": 2410,
+  "source": "tools/blender/control_relief.py: control's textures redrawn by Gemini, the faces in relief (sunk into the box)",
+  "note": "control's spine2_b in relief: pipe, plate, rail, plinth"
 }
