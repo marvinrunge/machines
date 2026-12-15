@@ -487,7 +487,7 @@ module.exports = h => {
      * [the tower's weapon node, donor model, donor's mount, mounting, size]: the tower's weapon (its "gun", the Gatling's
      * barrels or the flame thrower) is emptied and the donor's weapon takes the room it had: the donor mount's mesh and what
      * hangs from it but the shoulders, as the hero rigs take a weapon (game/scripts/HeroParts.cs, RigGraft), centred where
-     * the old weapon was, its back where the old one's was, and grown to the old one's girth times `size`, and with `inset` pushed back that share of its length into the housing (user 2026-12-15: the twin towers' weapons half into the shoulder blocks). The housing it hangs from
+     * the old weapon was, its back where the old one's was, and grown to the old one's girth times `size`, and with `inset` pushed back that share of its length into the housing (user 2026-12-15: the twin towers' weapons half into the shoulder blocks), and with `lift` raised that share of its height (user 2026-12-15: the bolter up a quarter, the heavy bolter down a third). The housing it hangs from
      * (the Gatling's shoulder blocks, the flame tower's post) stays.
      */
     const rearmed = (colour, tower, slots) => {
@@ -497,7 +497,7 @@ module.exports = h => {
         const rotate = (t, v) => [0, 1, 2].map(r => t[r * 3] * v[0] + t[r * 3 + 1] * v[1] + t[r * 3 + 2] * v[2]);
         const used = new Set();
         m.rig.weapons = [];
-        for (const [target, donorId, donorMount, mounting, size = 1, inset = 0] of slots) {
+        for (const [target, donorId, donorMount, mounting, size = 1, inset = 0, lift = 0] of slots) {
             const at = m.rig.nodes.findIndex((n, i) => n.name === "gun" && !used.has(i) && (target === "gun" || m.rig.nodes[n.parent]?.name === target));
             used.add(at);
             const old = m.rig.nodes[at];
@@ -527,7 +527,7 @@ module.exports = h => {
                         bounds(dlo, dhi, rotate(frame.r, part.positions.slice(k, k + 3)).map((v, a) => v + frame.t[a]));
             const girth = Math.max(thi[1] - tlo[1], thi[2] - tlo[2]) / Math.max(dhi[1] - dlo[1], dhi[2] - dlo[2]);
             const k = girth * size;
-            const shift = [0, 1, 2].map(a => a === 0 ? tlo[0] - k * dlo[0] - inset * k * (dhi[0] - dlo[0]) : (tlo[a] + thi[a]) / 2 - k * (dlo[a] + dhi[a]) / 2);
+            const shift = [0, 1, 2].map(a => a === 0 ? tlo[0] - k * dlo[0] - inset * k * (dhi[0] - dlo[0]) : (tlo[a] + thi[a]) / 2 - k * (dlo[a] + dhi[a]) / 2 + (a === 2 ? lift * k * (dhi[2] - dlo[2]) : 0));
             const moved = v => v.map((x, a) => x * k + shift[a]);
             // Everything lands in the tower's weapon node, baked to its frame: the parts, glows and spinners of each node taken.
             Object.assign(old, { parts: [], sprites: [], spinners: [] });
@@ -561,13 +561,13 @@ module.exports = h => {
         // flame tower's with the electric charge. Their weapons grown to the tower's size.
         bolterTower: {
             line: "CONSTRUCTION MISSILE_EMPLACEMENT 2 TURRET LR_BOLTER_X2",
-            make: colour => rearmed(colour, GATLING, [["r_gun", "AGGRESSOR_1_GRUNT_R_BOLTER", "r_gun", "right", SIZE_BOLTER, INSET],
-                ["l_gun", "AGGRESSOR_2_GRUNT_L_BOLTER", "l_gun", "left", SIZE_BOLTER, INSET]]),
+            make: colour => rearmed(colour, GATLING, [["r_gun", "AGGRESSOR_1_GRUNT_R_BOLTER", "r_gun", "right", SIZE_BOLTER, INSET, 0.25],
+                ["l_gun", "AGGRESSOR_2_GRUNT_L_BOLTER", "l_gun", "left", SIZE_BOLTER, INSET, 0.25]]),
         },
         heavyBolterTower: {
             line: "CONSTRUCTION MISSILE_EMPLACEMENT 2 TURRET LR_HEAVY_BOLTER1_X2",
-            make: colour => rearmed(colour, GATLING, [["r_gun", "AGGRESSOR_3_GRUNT_LR_HEAVY_BOLTER1_X2", "r_gun", "right", SIZE_HEAVY, INSET],
-                ["l_gun", "AGGRESSOR_3_GRUNT_LR_HEAVY_BOLTER1_X2", "l_gun", "left", SIZE_HEAVY, INSET]]),
+            make: colour => rearmed(colour, GATLING, [["r_gun", "AGGRESSOR_3_GRUNT_LR_HEAVY_BOLTER1_X2", "r_gun", "right", SIZE_HEAVY, INSET, -1 / 3],
+                ["l_gun", "AGGRESSOR_3_GRUNT_LR_HEAVY_BOLTER1_X2", "l_gun", "left", SIZE_HEAVY, INSET, -1 / 3]]),
         },
         plasmaTower: {
             line: "CONSTRUCTION MISSILE_EMPLACEMENT 2 TURRET LR_PLASMA_RIFLE_X2",
