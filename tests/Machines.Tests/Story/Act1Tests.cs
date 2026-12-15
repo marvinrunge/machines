@@ -359,6 +359,25 @@ public class Act1Tests
     }
 
     [Fact]
+    public void The_graveyard_bunkers_door_can_be_shot_open_and_the_bunker_stands()
+    {
+        // User 2026-12-15: "Ja, Tür abtrennen": the entrance's two leaves are an artefact of their own before its doorway.
+        var world = Act(checkpoint: 3);
+        Run(world, 1);
+        var locator = Hero(world, 0);
+        var entry = world.Artefacts.Single(a => a.Type.Name == "bunker_entry@grave");
+        var door = world.Artefacts.Single(a => a.Type.Name == "bunker_door@grave");
+        Assert.Equal(entry.Position, door.Position);
+
+        world.Damage(entry, 1000, Race.Red, locator);
+        world.Damage(door, door.HitPoints + door.Armour + 1, Race.Red, locator);
+        Run(world, 0.2f);
+
+        Assert.False(entry.IsDead);
+        Assert.True(door.IsDead);
+    }
+
+    [Fact]
     public void A_hurt_Grunt_the_trio_cannot_pay_for_does_not_keep_the_Locator_from_the_pods_console()
     {
         // The first night as it is played: Bob put together stands at half, the trio has no BMU yet, and he stands beside

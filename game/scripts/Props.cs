@@ -502,6 +502,9 @@ public static class Props
         _ => Exists(type) ? type : null,
     };
 
+    /// <summary>Props shown at their own size, their boxes only what is hit (see <see cref="Artefact"/>).</summary>
+    private static readonly HashSet<string> OwnSize = ["bunker_entry", "bunker_door"];
+
     /// <summary>
     /// A deck's artefact as its prop, fitted to the artefact's box (BOUNDARY across and deep, HEIGHT up) and placed and turned as
     /// the scenario has it; doors, gates and vent covers keep their own thickness in their slots. Null when no prop shows it.
@@ -529,6 +532,10 @@ public static class Props
             if (whole)
                 scale = Vector3.One * Mathf.Min(scale.X, scale.Z);
         }
+        // Shown at their own size about their own origin, whatever their box: the bunker's entrance and its door, whose boxes
+        // cover only what is to be hit (the entrance's body without its ramp, the door before it; tools/blender/bunker_door.py).
+        if (OwnSize.Contains(name))
+            scale = Vector3.One;
         // The scenario turns an artefact by its orientation; the prop's own frame is then the artefact's.
         var turn = new Basis(Vector3.Up, -Mathf.DegToRad(placement.Orientation));
         if (placement.TypeName.EndsWith("@old", StringComparison.Ordinal))
