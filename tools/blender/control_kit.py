@@ -125,6 +125,11 @@ def main():
                                                                   "back": (rust, 1, 2), "rest": black}), "control's rust_b")
     export(box("ctrl_pillar", (-0.5, -0.5, 0), (0.5, 0.5, 8), {"front": (pipes, 1, 4), "back": (pipes, 1, 4), "left": (pipes, 1, 4),
                                                               "right": (pipes, 1, 4), "rest": black}), "control's stpip_b")
+    # In place of the ship's crates (user 2026-12-15: "Nutze nicht die neuen Kisten"): a block of control's machinery the
+    # size of crate_large (3 m along, 2.2 deep, 2.1 high), its pipes on the long sides, rusted plate on the ends and on top.
+    export(box("ctrl_crate_large", (-1.5, -1.1, 0), (1.5, 1.1, 2.1), {"front": (pipes, 3, 2.1), "back": (pipes, 3, 2.1),
+                                                                    "left": (rust, 2.2, 2.1), "right": (rust, 2.2, 2.1),
+                                                                    "top": (rust, 1.5, 1.1), "rest": black}), "control's stpip_b and rust_b")
     print("control kit written")
 
 

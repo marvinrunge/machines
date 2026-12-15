@@ -18,6 +18,10 @@ analysis of where Blender can give the walls more depth while their contact poin
 | ctrl_wall_low | 4 × 4 × 1 | spine2_b | |
 | ctrl_wall_corner, _low_corner | 0.54 × 0.54 | rust_b | |
 | ctrl_pillar | 1 × 1 × 8 | stpip_b | |
+| ctrl_crate_large | 3 × 2.2 × 2.1 | stpip_b, rust_b | in place of the ship's crates (cover) |
+
+stpip_b is no longer the original's: Gemini drew towers with railings into it (user: "sieht aus als wäre das so ein
+Geländer"), so it is now plain vertical pipes on a dark plate, free of the original, without pipes running across.
 
 ## Where the pieces meet
 

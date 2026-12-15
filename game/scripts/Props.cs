@@ -44,10 +44,11 @@ public static class Props
     /// <summary>The prop of that name, loaded once; null when there is none.</summary>
     public static Model? Get(string name)
     {
-        // A deck built from another kit (DeckLook.Kit) takes its pieces in place of the ship's, and its ceiling or none.
-        if (name.StartsWith("kit_", StringComparison.Ordinal) && DeckLook.Current.Kit is { Length: > 0 } kit)
+        // A deck built from another kit (DeckLook.Kit) takes its pieces in place of the ship's (kit_wall: ctrl_wall), and its own
+        // version of any other prop it has one of (crate_large: ctrl_crate_large); its ceiling or none.
+        if (DeckLook.Current.Kit is { Length: > 0 } kit)
         {
-            var own = kit + name["kit".Length..];
+            var own = kit + (name.StartsWith("kit_", StringComparison.Ordinal) ? name["kit".Length..] : "_" + name);
             if (Exists(own))
                 name = own;
             else if (name == "kit_ceiling")
