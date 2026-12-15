@@ -1059,9 +1059,7 @@ public static class TerrainMaterials
             // The ground's look is chosen as the flat ground's there; the light falls on the prop's own face.
             .Replace("vec3 n = normalize(world_normal) * (FRONT_FACING ? 1.0 : -1.0);",
                 "vec3 own = normalize(world_normal) * (FRONT_FACING ? 1.0 : -1.0);\n                vec3 n = vec3(0.0, 1.0, 0.0);\n                vec2 ground_uv = world_pos.xz / map_size;", StringComparison.Ordinal)
-            // The ground is read as if the prop's surface were laid flat outwards from its middle, higher points farther out
-            // (by the height, from 2 m below the ground), so it is not drawn out in streaks up a wall.
-            .Replace("world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);", "world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);\n                foot_xz = world_pos.xz;\n                world_pos.xz += normalize(world_pos.xz - MODEL_MATRIX[3].xz + vec2(1e-3)) * (world_pos.y - ground + 2.0);", StringComparison.Ordinal)
+            .Replace("world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);", "world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);\n                foot_xz = world_pos.xz;", StringComparison.Ordinal)
             .Replace("vec3 surface = normalize(n + bent * near);", "vec3 surface = normalize(mix(own, vec3(0.0, 1.0, 0.0), 0.9) + bent * near);", StringComparison.Ordinal)
             .Replace("AO_LIGHT_AFFECT = 0.0;", """
                 AO_LIGHT_AFFECT = 0.0;
@@ -1077,6 +1075,9 @@ public static class TerrainMaterials
                                 ALPHA = clamp(max(foot, dust) * 1.6 - 0.3 + (grains - 0.5) * 0.9, 0.0, 1.0);
                                 ALPHA_SCISSOR_THRESHOLD = 0.5;
                 """, StringComparison.Ordinal);
+        // The ground's maps are read along the prop's own faces (from above, or from the side on a wall, as the ground's
+        // cliffs are), so they keep their size and are not drawn out; which materials lie there is still the flat ground's.
+        code = System.Text.RegularExpressions.Regex.Replace(code, @"material\((\d), world_pos, n,", "material($1, world_pos, own,");
         // The old picture's UVs are the ground's, not the prop's: read it where the prop stands.
         code = System.Text.RegularExpressions.Regex.Replace(code, @"\bUV\b", "ground_uv");
         return new Shader { Code = code };
