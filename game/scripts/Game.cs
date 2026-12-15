@@ -3956,7 +3956,7 @@ public partial class Game : Node3D
     /// Where the line of sight through a point of the screen first meets a model (not the driven machine's) or the
     /// ground, at most <paramref name="range"/> metres from the camera, else where it ends in the air
     /// (MachPhys1stPersonDriver::aimData); with the actor it met, if any. In the dark of the fog it meets no actor.
-    /// Of the artefacts it meets those struck on their own ground only (Artefact.FillsOwnGround: the escape's crate walls, the bunker's door), which are there to be shot through (<see cref="CrateWallAt"/>).
+    /// Of the artefacts it meets, in a story, those that can be shot to pieces or are struck on their own ground only (the escape's crate walls, act 1's crates and wrecks, the bunker's door and entrance: <see cref="ShootableArtefactAt"/>).
     /// </summary>
     private (Vector3 Point, Actor? Actor) SightAt(Vector2 screen, float range)
     {
@@ -3973,7 +3973,7 @@ public partial class Game : Node3D
                 if (view.ActorId != _driven?.Id && view.Hit(from, direction) is { } distance && distance < nearest)
                     (nearest, met) = (distance, view);
             }
-            if (CrateWallAt(from, direction, nearest) is { } wall)
+            if (ShootableArtefactAt(from, direction, nearest) is { } wall)
                 return (from + direction * wall.Distance, wall.Wall);
         }
         return (from + direction * nearest, met is null ? null : World.Find(met.ActorId));

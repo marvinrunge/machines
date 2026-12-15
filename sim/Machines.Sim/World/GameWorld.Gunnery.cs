@@ -272,6 +272,7 @@ public sealed partial class GameWorld
             return body.Bounds();
         var (ground, top) = (Terrain?.At(actor.Position) ?? 0, AimPoint(actor).Z);
         // A crate wall of the escape fills the ground its crates stand on, no more, and so do the bunker's parts (Artefact.FillsOwnGround).
+        // Every other artefact is met on its own ground by FirstOnLine; its box here only gives its height and where it is aimed at.
         if (actor is Artefact { FillsOwnGround: true } wall)
             return (new Vector3(wall.Ground.Min, ground), new Vector3(wall.Ground.Max, 2 * top - ground));
         if (actor is Construction building)
@@ -453,9 +454,10 @@ public sealed partial class GameWorld
             {
                 var (min, max) = BoxOf(actor);
                 // An artefact meets a line where its own ground is (a wreck lying askew, a long rock): its box is a square
-                // round its farthest corner, and caught rounds metres off it. Not in a story: its fights were weighed with
-                // the boxes' cover (the prologue's escape gets past in six seeds of ten with it, and in four without).
-                entry = Story is null && actor is Artefact { Boundary.Count: >= 3 } artefact
+                // round its farthest corner, and caught rounds metres off it. In a story too since 2026-12-15 (user: every
+                // artefact struck on its real outline, the prologue's included); until then a story kept the squares, as its
+                // fights had been weighed with their cover.
+                entry = actor is Artefact { Boundary.Count: >= 3 } artefact
                     ? EntryIntoPrism(from, to, artefact.Boundary, min.Z, max.Z)
                     : EntryInto(from, to, min, max);
             }

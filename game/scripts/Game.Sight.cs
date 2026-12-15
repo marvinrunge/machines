@@ -361,7 +361,7 @@ public partial class Game
 
     /// <summary>
     /// Whether the sight shows an actor as something to shoot: an enemy, or an artefact, which is nobody's and may be shot
-    /// where the match lets artefacts be destroyed. The sight meets no artefact but the escape's crate walls (<see cref="CrateWallAt"/>).
+    /// where the match lets artefacts be destroyed. The sight meets only a story's artefacts that can be shot to pieces or are struck on their own ground (<see cref="ShootableArtefactAt"/>).
     /// </summary>
     private bool Foe(Actor actor) => actor is Artefact ? World.CanAttack(Player, actor) : World.AreEnemies(Player, actor.Race);
 

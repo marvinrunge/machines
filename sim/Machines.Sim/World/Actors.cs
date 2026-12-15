@@ -594,10 +594,11 @@ public sealed class Artefact : Actor
     /// struck where its crates are seen and nowhere else (play test 2026-12-12, P-16: "muss man genau auf eine Stelle zielen
     /// ... und selbst dann trifft man schlecht"): its space is the ground it stands on (its boundary, which lies along the
     /// map's axes) up to its height, so a round aimed at any of its crates strikes that crate, and it is as far off as those
-    /// crates are. Until then it had what every artefact of a story has, the square round its farthest corner
+    /// crates are. Until then it had what every artefact of a story had until 2026-12-15, the square round its farthest corner
     /// (GameWorld.FirstOnLine) and that corner's circle: 16 m by 16 m round a wall 2 m deep, so the trio's rounds burst in
     /// the air up to 7 m before the crates, and one fired into the floor anywhere in that square took its hit points too.
-    /// The game's sight rests on its crates by the same rule (Game.CrateWallAt).
+    /// Every artefact of a story is now struck on its own ground; a crate wall's box and distance are still its ground's.
+    /// The game's sight rests on its crates by the same rule (Game.ShootableArtefactAt).
     /// </summary>
     public bool IsCrateWall { get; }
 
@@ -608,6 +609,18 @@ public sealed class Artefact : Actor
     /// the door from its ramp (user 2026-12-15: "Schieß die Tür im Spiel auf").
     /// </summary>
     public bool FillsOwnGround { get; }
+
+    /// <summary>
+    /// The hit points a scenario gives what is to stand whatever hits it (a deck's door leaves, the prologue's containers, act 1's
+    /// mast and pod walls: HP 30000 with ARMOUR 100); what has fewer can be shot to pieces.
+    /// </summary>
+    public const int StandingHitPoints = 30000;
+
+    /// <summary>
+    /// Whether rounds can wear it down to nothing (fewer hit points than <see cref="StandingHitPoints"/>): a crate, a barrel, a
+    /// generator, a wreck's beam, the bunker's door. The game's sight rests on such a one in a story (Game.ShootableArtefactAt).
+    /// </summary>
+    public bool Breakable => MaxHitPoints < StandingHitPoints;
 
     /// <summary>The box along the map's axes round the ground it blocks (its place for one without a boundary): a crate wall's own ground.</summary>
     public (Vector2 Min, Vector2 Max) Ground { get; }

@@ -369,21 +369,36 @@ public partial class Game
     };
 
     /// <summary>
-    /// The crate wall of the escape that a line of sight meets within <paramref name="nearest"/> metres, and how far along
-    /// it: on any of its crates as they are drawn (each crate's own box), which is where the sim's rounds strike it
-    /// (Artefact.IsCrateWall). Until the play test of 2026-12-12 (P-15, P-16) the first-person sight met machines and
-    /// the ground only: it went through the crates, never showed them as a target, and sent the rounds to wherever it ended
-    /// behind them. Resting on a wall it shows it as an enemy with its hit points, from as far as the weapons reach
-    /// (Game.SightAt takes their range), so the sight also says when the trio is near enough to shoot.
+    /// The artefact of a story that can be shot to pieces (Artefact.Breakable: a crate wall of the escape, act 1's crates,
+    /// barrels and wrecks, the bunker's door) or is struck on its own ground only (Artefact.FillsOwnGround: the bunker's
+    /// entrance too) that a line of sight meets within <paramref name="nearest"/> metres, and how far along it: on any of
+    /// its parts as they are drawn (each part's own box), near where the sim's rounds strike it, its own ground
+    /// (GameWorld.FirstOnLine). Until the play test of 2026-12-12 (P-15, P-16) the first-person sight met machines and the
+    /// ground only: it went through the crates, never showed them as a target, and sent the rounds to wherever it ended
+    /// behind them; until 2026-12-15 it met the crate walls and the bunker's parts only. Resting on one it shows it as an
+    /// enemy with its hit points, from as far as the weapons reach (Game.SightAt takes their range), so the sight also says
+    /// when the trio is near enough to shoot. Only an artefact whose ground circle the line passes near is looked at part by
+    /// part, as this runs every frame while the trigger is held.
     /// </summary>
-    private (Artefact Wall, float Distance)? CrateWallAt(Vector3 from, Vector3 direction, float nearest)
+    private (Artefact Wall, float Distance)? ShootableArtefactAt(Vector3 from, Vector3 direction, float nearest)
     {
         if (World.Story is null)
             return null;
         (Artefact Wall, float Distance)? met = null;
+        var (start, flat) = (new Vector2(from.X, from.Z), new Vector2(direction.X, direction.Z));
+        var flatLength = flat.Length();
         foreach (var artefact in World.Artefacts)
         {
-            if (artefact.IsDead || !artefact.FillsOwnGround || !_artefactModels.TryGetValue(artefact.Placement, out var model) || !IsInstanceValid(model))
+            if (artefact.IsDead || !artefact.Breakable && !artefact.FillsOwnGround)
+                continue;
+            // Its drawn parts lie within a little of its ground circle: one the line passes wide of, or that lies beyond
+            // what it met already, is left alone.
+            var reach = artefact.Radius + 2;
+            var toward = new Vector2(artefact.Position.X, artefact.Position.Y) - start;
+            var along = flatLength > 1e-4f ? Mathf.Max(0, toward.Dot(flat) / flatLength) : 0;
+            if (along - reach > nearest * flatLength || (flatLength > 1e-4f ? Mathf.Abs(toward.Cross(flat)) / flatLength : toward.Length()) > reach)
+                continue;
+            if (!_artefactModels.TryGetValue(artefact.Placement, out var model) || !IsInstanceValid(model))
                 continue;
             if (ActorView.PartsHit(model, from, direction) is { } distance && distance < nearest)
                 (nearest, met) = (distance, (artefact, distance));
