@@ -294,7 +294,32 @@ def darken_white(img, level=0.8, chroma=0.22):
     return int(white.sum())
 
 
-def repack_textures(size, scratch, dark_white=False):
+def grade_image(img, grade, colour):
+    """A prop's "grade" (props-fit.json) for the desert's light: on the colour map "value" darkens and "red" saturates the reds
+    (Tripo's crates came out pale, their red guards weak, under the strong warm light outdoors); on the metal-roughness map
+    "rough_min" lifts the roughness (green) into rough_min..1 (their paint was glossy, about 0.2, and mirrored the sky)."""
+    w, h = img.size
+    px = np.empty(w * h * 4, dtype=np.float32)
+    img.pixels.foreach_get(px)
+    rgb = px.reshape(-1, 4)[:, :3]
+    if colour:
+        if grade.get("red", 1) != 1:
+            red = (rgb[:, 0] > rgb[:, 1] * 1.3) & (rgb[:, 0] > rgb[:, 2] * 1.3)
+            mean = rgb[red].mean(axis=1, keepdims=True)
+            rgb[red] = mean + (rgb[red] - mean) * grade["red"]
+        rgb *= grade.get("value", 1)
+    elif grade.get("rough_min"):
+        rgb[:, 1] = grade["rough_min"] + (1 - grade["rough_min"]) * rgb[:, 1]
+    np.clip(rgb, 0, 1, out=rgb)
+    img.pixels.foreach_set(px)
+    img.update()
+
+
+def is_normal_map(node):
+    return any(link.to_node.type == "NORMAL_MAP" for out in node.outputs for link in out.links)
+
+
+def repack_textures(size, scratch, dark_white=False, grade=None):
     """Scales every image to size and re-saves it (as JPEG, quality 88 for colour and 92 for the data maps) so the exporter embeds the new
     bytes: Blender does not mark a scaled packed image dirty and would otherwise export the old 2K picture."""
     scratch.mkdir(parents=True, exist_ok=True)
@@ -315,6 +340,8 @@ def repack_textures(size, scratch, dark_white=False):
                 img.scale(size, size)
             if dark_white and colour:
                 darken_white(img, *([] if dark_white is True else dark_white))
+            if grade and not is_normal_map(node):
+                grade_image(img, grade, colour)
             ext, fmt = ".jpg", "JPEG"  # Meshy sends every map as JPEG already: PNG would only grow the file
             path = scratch / f"{len(out)}{ext}"
             img.file_format = fmt
@@ -436,7 +463,7 @@ def pack(prop, cfg, scratch):
     ob.name = prop["name"]
     ob.data.name = prop["name"]
     size = TEX_BIG if cfg.get("tex") == "2k" else TEX_SMALL
-    texs = repack_textures(size, scratch / prop["name"], cfg.get("dark_white", False))
+    texs = repack_textures(size, scratch / prop["name"], cfg.get("dark_white", False), cfg.get("grade"))
     OUT.mkdir(parents=True, exist_ok=True)
     glb = OUT / f"{prop['name']}.glb"
     bpy.ops.export_scene.gltf(filepath=str(glb), export_format="GLB", use_selection=False, export_yup=True,

@@ -702,6 +702,12 @@ public partial class Game : Node3D
                     // A relic of a seeding centuries old (name@old, act 1's graveyard) is faded and dusted.
                     if (placement.TypeName.EndsWith("@old", StringComparison.Ordinal))
                         Weathered(prop);
+                    // Out on the plain a prop stands in the sand, not on it (user 2026-12-15: the crates looked pasted in).
+                    if (prop.MaterialOverlay is null && placement.TypeName != "barricade")
+                    {
+                        Props.InSand(prop, ground.Y);
+                        prop.Position += Vector3.Down * Props.SandSink;
+                    }
                     root.AddChild(prop);
                     _artefactModels[index] = prop;
                 }

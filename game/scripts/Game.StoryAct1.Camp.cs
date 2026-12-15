@@ -131,7 +131,10 @@ public partial class Game
         if (Props.Get(piece.What) is { } prop)
         {
             var node = new Node3D { Name = "Camp_" + piece.What, Position = at };
-            node.AddChild(new MeshInstance3D { Mesh = prop.Mesh, Transform = Props.Place(prop, Vector3.Zero, piece.Turn, Vector3.One * piece.Size) });
+            node.AddChild(Props.InSand(new MeshInstance3D
+            {
+                Mesh = prop.Mesh, Transform = Props.Place(prop, Vector3.Down * Props.SandSink * piece.Size, piece.Turn, Vector3.One * piece.Size),
+            }, at.Y));
             return node;
         }
         if (SceneModel(piece.What) is not { } model)
