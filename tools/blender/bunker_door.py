@@ -2,20 +2,16 @@
 
     blender -b --factory-startup --python tools/blender/bunker_door.py
 
-Run once after tools/blender/prop_pack.py has packed bunker_entry (a second run finds no leaves and stops) (user 2026-12-15: "Ja, Tür abtrennen"; Meshy T2.5 builds the
-leaves as loose parts of their own). Reads game/assets/story/props/bunker_entry.glb and writes:
+Run once after tools/blender/prop_pack.py has packed bunker_entry, a second run finds no leaves and stops (user
+2026-12-15: "Ja, Tür abtrennen"; Meshy T2.5 builds the leaves as loose parts of their own). Reads game/assets/story/props/bunker_entry.glb and writes:
   - bunker_door.glb: the two leaves and their badge, every loose part lying wholly inside the doorway's box, in the
     entrance's own frame (origin at the entrance's bottom centre), so the door artefact stands at the entrance's point;
   - bunker_entry.glb again: the rest, with a dark passage set into the doorway where the leaves were (the model is hollow
     behind them), floor, walls and ceiling going back into the body and a back wall, so an open door shows a way in.
-  - and mends a hole Meshy left: the front slope over the doorway has only its left half, a triangle of 8.7 m², so one
-    looked through to the hollow inside on the right (user 2026-12-15: "was ist das ???"); its mirror across the
-    middle fills the right, with the same texture.
 Both keep prop_pack's export settings. Blender's axes: x across, -y the front (the GLB's +z), z up."""
 import json
 from pathlib import Path
 
-import bmesh
 import bpy
 from mathutils import Vector
 
@@ -23,9 +19,9 @@ REPO = Path(__file__).resolve().parents[2]
 PROPS = REPO / "game" / "assets" / "story" / "props"
 # The doorway in the packed entrance (metres, Blender axes), measured from its loose parts: the leaves stand at y -2.57 to
 # -2.23, x -2.82 to 2.92, z 0.89 to 4.64; a part wholly inside this box is the door's.
-DOOR_BOX = (Vector((-3.0, -2.62, 0.85)), Vector((3.0, -2.18, 4.7)))
+DOOR_BOX = (Vector((-3.0, -2.25, 0.72)), Vector((3.0, -1.7, 4.55)))
 # The passage behind the door: as wide and high as the opening, back to this depth.
-PASSAGE = (Vector((-2.85, -2.25, 0.9)), Vector((2.95, 3.5, 4.65)))
+PASSAGE = (Vector((-2.95, -1.75, 0.75)), Vector((2.95, 3.5, 4.5)))
 
 
 def load():
@@ -83,29 +79,6 @@ def passage(material):
     return ob
 
 
-def mend_front_slope(ob):
-    """The front slope's missing right half: the left half's triangle mirrored across x = 0, wound the other way."""
-    bm = bmesh.new()
-    bm.from_mesh(ob.data)
-    uv = bm.loops.layers.uv.active
-    left = [f for f in bm.faces if f.calc_area() > 5 and f.normal.y < -0.8 and 0.3 < f.normal.z < 0.5
-            and f.calc_center_median().x < 0 and f.calc_center_median().z > 5]
-    if len(left) != 1:
-        raise SystemExit(f"found {len(left)} halves of the front slope")
-    face = left[0]
-    loops = list(reversed(face.loops))
-    verts = [bm.verts.new((l.vert.co.x * -1, l.vert.co.y, l.vert.co.z)) for l in loops]
-    new = bm.faces.new(verts)
-    new.material_index = face.material_index
-    for target, source in zip(new.loops, loops):
-        target[uv].uv = source[uv].uv
-    new.normal_update()
-    facing = tuple(new.normal)
-    bm.to_mesh(ob.data)
-    bm.free()
-    return facing
-
-
 def dark_steel():
     mat = bpy.data.materials.new("passage_steel")
     mat.use_nodes = True
@@ -151,7 +124,6 @@ def main():
         raise SystemExit(f"found {len(leaves)} door parts; is bunker_entry.glb prop_pack's?")
     door = join(leaves, "bunker_door")
     body = join(rest, "bunker_entry")
-    print("mended the front slope, facing", tuple(round(v, 2) for v in mend_front_slope(body)))
     way = passage(dark_steel())
     export("bunker_door", [door])
     lo, hi = sidecar("bunker_door", door, "the entrance's two door leaves (tools/blender/bunker_door.py), in the entrance's frame")

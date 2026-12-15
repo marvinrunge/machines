@@ -10,63 +10,63 @@
   "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
   "bounds": {
     "min": [
-      -7.886,
+      -7.856,
       0.0,
       -11.0
     ],
     "max": [
-      7.886,
-      10.699,
+      7.856,
+      10.327,
       11.0
     ]
   },
-  "height": 10.699,
-  "tris": 1386,
+  "height": 10.327,
+  "tris": 1402,
   "footprint": [
     [
-      -7.864,
-      -10.966
+      -7.856,
+      -11.0
     ],
     [
-      -7.841,
-      -10.989
+      7.856,
+      -11.0
     ],
     [
-      7.864,
-      -10.989
+      7.856,
+      4.032
     ],
     [
-      7.886,
-      -10.966
+      7.844,
+      4.066
     ],
     [
-      7.886,
-      4.093
-    ],
-    [
-      3.267,
+      3.365,
       11.0
     ],
     [
-      -3.244,
+      -3.342,
       11.0
     ],
     [
-      -7.864,
-      4.093
+      -7.844,
+      4.066
+    ],
+    [
+      -7.856,
+      4.021
     ]
   ],
   "footprint_below_m": 0.5,
   "source": "Meshy meshy-t2.5 smart-topology, renders/meshy/props/bunker_entry/model.glb",
   "target_polycount": 1500,
-  "tris_raw": 1386,
+  "tris_raw": 1402,
   "decimated_from": null,
-  "islands": 29,
+  "islands": 18,
   "dropped_scraps": 0,
   "yaw": 0,
   "flip": false,
   "fit": {
-    "scale": 23.1889
+    "scale": 23.165
   },
   "textures": [
     [
@@ -74,6 +74,6 @@
       2048
     ]
   ],
-  "glb_bytes": 2141256,
+  "glb_bytes": 2261884,
   "note": "Meshy T2.5 at 1500 triangles (user 2026-12-15: far fewer triangles do, the shape is simple); the 8000 run lies beside it as model-8000.glb"
 }

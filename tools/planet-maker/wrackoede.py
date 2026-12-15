@@ -964,11 +964,11 @@ def grave_bunker(h):
     x, y = BUNKER_AT
     ground = float(h[int(round(y / SPACING)), int(round(x / SPACING))])
     # Both are shown at their own size (game/scripts/Props.cs, OwnSize), their boxes only what is hit: the entrance's body
-    # back from its doorway (its ramp walked on), and the door, two leaves 2.2 to 2.6 m in front of the point, to be shot
+    # back from its doorway (its ramp walked on), and the door, two leaves 1.7 to 2.25 m in front of the point, to be shot
     # open (tools/blender/bunker_door.py; user 2026-12-15: "Ja, Tür abtrennen").
     at = f"AT {x:.1f} {y:.1f} {ground - 0.3:.2f} 0"
-    return ["ACTIVE bunker_entry@grave COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 10.7 BOUNDARY 7.9 -11 7.9 2.2 -7.9 2.2 -7.9 -11", at,
-            "ACTIVE bunker_door@grave COST 0 HP 300 ARMOUR 20 IDS 0 HEIGHT 4.64 BOUNDARY 2.92 2.2 2.92 2.6 -2.82 2.6 -2.82 2.2", at]
+    return ["ACTIVE bunker_entry@grave COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 10.7 BOUNDARY 7.9 -11 7.9 1.7 -7.9 1.7 -7.9 -11", at,
+            "ACTIVE bunker_door@grave COST 0 HP 300 ARMOUR 20 IDS 0 HEIGHT 4.5 BOUNDARY 2.98 1.7 2.98 2.25 -2.97 2.25 -2.97 1.7", at]
 
 
 def scenario(h):
