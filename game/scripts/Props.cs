@@ -535,9 +535,9 @@ public static class Props
             turn = Lean(placement.Position.X, placement.Position.Y) * turn;
         var place = new Transform3D(turn * Basis.FromScale(scale), at) * model.Offset;
         // A curved hull plate lies on its back, its belly sunk into the sand (user 2026-12-15: lying on its rims it floated,
-        // the ground showing under it): turned over about its length and lifted by a little over half its height.
+        // the ground showing under it): turned over about its length and lifted by four fifths of its height.
         if (whole && name == "debris_hull_plate")
-            place = new Transform3D(turn * Basis.FromScale(scale), at) * new Transform3D(new Basis(Vector3.Right, Mathf.Pi), Vector3.Up * size.Y * 0.55f) * model.Offset;
+            place = new Transform3D(turn * Basis.FromScale(scale), at) * new Transform3D(new Basis(Vector3.Right, Mathf.Pi), Vector3.Up * size.Y * 0.8f) * model.Offset;
         var shown = new MeshInstance3D { Name = placement.TypeName, Mesh = model.Mesh, Transform = place };
         if (placement.TypeName == Machines.Sim.Story.StoryBarrels.Type)
             Hazard(shown);
