@@ -649,9 +649,9 @@ def debris_field(h, seed=11):
 # the original's Dozer, Behemoth and Locator. Their footprint (across, deep) and height in metres, how deep they are sunk,
 # and how many. Each kind is placed in turn from the same draws, so the prototypes split what were 6 old Grunts and 3
 # Grunt 2s at the same spots: the walker's footprint is the Grunt 2's it took over, though it kneels wider.
-# Of the old pods only the first two are set down (user 2026-12-15: "Auf dem Friedhof sollten nicht so viele Pods sein. Nur
+# Of the old pods only the first is set down (user 2026-12-15: "Auf dem Friedhof sollten nicht so viele Pods sein. Nur
 # 1 oder maximal 2"); all six are still drawn, so the other relics lie where they lay, clear of where the rest stood.
-SHOWN_PODS = 2
+SHOWN_PODS = 1
 
 RELICS = [
     ("pod_drop@old", 22, 22, 34, 10.0, 6),
