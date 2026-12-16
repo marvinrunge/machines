@@ -108,6 +108,8 @@ public partial class Cutscene : FilmCamera
         GameAudio.Film = true;
         if (_script.World != 0)
             StoryAudio.FilmLevel(_script.World, 0.5f);
+        // With the world out altogether the cutscene's own sounds play beside it.
+        OwnSounds = _script.World <= -60;
         _stage.Rig.Active = false;
         _stage.ShowPanel(false);
         if (_stage.Look is { } look && !GameOptions.FilmLook)
@@ -149,7 +151,9 @@ public partial class Cutscene : FilmCamera
                     _escapeSince = null;
                 GetViewport().SetInputAsHandled();
                 return;
-            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right } when _time > 0.3:
+            // Not while a movie is being written: its window stands on the desktop for minutes, and a click meant for
+            // something else ended two recordings of the landing halfway.
+            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right } when _time > 0.3 && !OS.HasFeature("movie"):
                 Skip();
                 GetViewport().SetInputAsHandled();
                 return;

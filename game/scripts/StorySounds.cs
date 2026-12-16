@@ -96,6 +96,10 @@ public partial class StorySounds(StoryAudio audio) : Node
         LookThresher(listener, section);
         if (_pinned is not null)
             return;
+        // Off the ship there are no rooms and no sections of a deck: on act 1's planet the dark bay's hall and its
+        // ventilation hummed, a steady rush under everything. The planet is heard through its weather.
+        if (audio.Chapter == Machines.Sim.Story.StoryOptions.Act1)
+            return;
         var room = StorySoundscape.RoomAt(audio.Deck, new(listener.X, listener.Z));
         Room(room?.Name ?? $"section:{section}");
     }

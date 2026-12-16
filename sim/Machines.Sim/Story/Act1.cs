@@ -574,7 +574,7 @@ public static partial class Act1
         if (checkpoint == 0)
         {
             if (world.HeroOf(run.Seats[2]) is { } bob)
-                world.KnockDownForStory(bob.Id);
+                world.KnockDownForStory(bob.Id, quiet: true);
             return;
         }
         run.Flags.Add(Out);

@@ -85,6 +85,8 @@ public partial class Warmup : Node3D
     {
         _clock.Start();
         _steps = Steps().GetEnumerator();
+        // What is put up has its materials kept (Warmup.Materials.cs).
+        GetTree().NodeAdded += Keeping;
         // Started without the loading screen (an automated run): it comes up now, over the match it waits for.
         if (!LoadingScreen.Busy)
             LoadingScreen.Show(GetTree(), LoadingScreen.MapName(MatchRequest.Current), "", () => { });
@@ -141,6 +143,7 @@ public partial class Warmup : Node3D
     public override void _ExitTree()
     {
         Unease();
+        Unhook();
         if (!Done)
             AudioServer.SetBusMute(AudioServer.GetBusIndex(GameAudio.EffectsBus), _muted);
     }
@@ -245,9 +248,10 @@ public partial class Warmup : Node3D
             stage.AddChild(opening);
             opening.GlobalPosition = at + Vector3.Up * 0.5f;
         }
-        // Outside, what a story's cutscene on this map shows (the pod streaking in and landing).
-        else
-            FilmCamera.RehearseOutside(stage, at, MatchRequest.Current.Scenario);
+        // On the ground, what a story's cutscenes here show (the pod streaking in and landing): on a deck, their deck
+        // parts; outside, the chapter's and the planet's outside parts.
+        if (_world.Story is not null || _world.Deck is not null || MatchRequest.Current.Scenario.Contains('-'))
+            FilmCamera.RehearseGround(stage, at, MatchRequest.Current.Scenario, MatchRequest.Current.Planet, _world.Deck is not null);
 
         // Drawn until Godot has built every pipeline it needed: some frames in a row without a new one.
         var shown = Stopwatch.StartNew();
@@ -267,6 +271,7 @@ public partial class Warmup : Node3D
         while (!rehearsal.IsCompleted)
             yield return true;
         _report.Add($"rehearsed {rehearsal.Result:F1} s");
+        KeepMaterials();
         foreach (var screen in _screens)
             screen.Visible = false;
         _groups = [];

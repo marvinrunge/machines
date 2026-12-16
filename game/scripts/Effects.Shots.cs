@@ -21,9 +21,10 @@ public partial class Effects
 
     /// <summary>
     /// A shot from <paramref name="from"/> to <paramref name="to"/> at <paramref name="speed"/> m/s, or only its
-    /// muzzle flash when the two are the same (rounds that fly are drawn by <see cref="ProjectileViews"/>).
+    /// muzzle flash when the two are the same (rounds that fly are drawn by <see cref="ProjectileViews"/>). One that
+    /// <paramref name="fliesOff"/> meets nothing: it streaks on out of sight and lands nowhere.
     /// </summary>
-    public void Shot(Vector3 from, Vector3 to, string weapon, float speed, WeaponSpec? spec = null)
+    public void Shot(Vector3 from, Vector3 to, string weapon, float speed, WeaponSpec? spec = null, bool fliesOff = false)
     {
         if (!GraphicsSettings.Effects)
         {
@@ -39,7 +40,7 @@ public partial class Effects
         }
         MuzzleFlash(from, direction, weapon);
         if (direction is not null)
-            Tracer(from, to, weapon, speed);
+            Tracer(from, to, weapon, speed, fliesOff);
     }
 
     /// <summary>
@@ -184,13 +185,13 @@ public partial class Effects
     /// a few frames) and draws its tail in after it, the heavier guns' thicker. Where it lands, sparks off metal, or
     /// dust and a small burn on the ground.
     /// </summary>
-    private void Tracer(Vector3 from, Vector3 to, string weapon, float speed)
+    private void Tracer(Vector3 from, Vector3 to, string weapon, float speed, bool fliesOff = false)
     {
         var colour = WeaponColour(weapon);
         var round = new Round();
         _lastRound = (to, round);
         // Game aims at the middle of the machine; the tracer stops where it meets its hull.
-        var struck = Strike(from, to);
+        var struck = fliesOff ? null : Strike(from, to);
         var mark = struck?.Point ?? to;
         // A bolt at the hero the view looks out of met its hull a metre before the eye, on the line to the one firing, so
         // its head and its spark covered the middle of the screen in white: seen from the hull it ends a few metres out.
@@ -222,6 +223,8 @@ public partial class Effects
             if (gone < distance || landed)
                 return;
             landed = true;
+            if (fliesOff)
+                return;
             if (round.Ground)
                 GroundHit(mark, direction);
             else

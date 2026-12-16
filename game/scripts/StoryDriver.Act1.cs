@@ -54,6 +54,23 @@ public partial class StoryDriver
             _travelTold = Now;
             Tell(FormattableString.Invariant($"on '{leg}' at {game.World.Time:0} s: L-7 at {hero.Position.X:0},{hero.Position.Y:0} with {hero.HitPoints}/{hero.MaxHitPoints}, {NVector2.Distance(hero.Position, goal):0} m to go"));
         }
+        // Wreckage coming down on its way (StorySkyfall): it does what a player who looks up does. In a piece's reach it
+        // goes straight out of it; with one about to strike ahead it stands until that is down.
+        foreach (var piece in game.World.Story?.Skyfall.Falling ?? [])
+        {
+            var far = NVector2.Distance(hero.Position, piece.Target);
+            if (far < StorySkyfall.Reach + 4)
+            {
+                var away = far > 0.5f ? (hero.Position - piece.Target) / far : new NVector2(1, 0);
+                Steer(game, hero, piece.Target + away * (StorySkyfall.Reach + 12), 2);
+                return false;
+            }
+            if (far < StorySkyfall.Reach + 45)
+            {
+                Stop(hero);
+                return false;
+            }
+        }
         return Go(game, hero, leg, goal, near);
     }
 

@@ -41,6 +41,9 @@ public partial class Effects
     /// </summary>
     private void Shimmer(Vector3 at, float radius, float duration, float strength)
     {
+        // A copy of the screen and a pass over it: left out at the lowest graphics quality.
+        if (!QualityTiers.Extras)
+            return;
         var material = new ShaderMaterial { Shader = ShimmerShader.Value, RenderPriority = -100 };
         material.SetShaderParameter("strength", strength);
         // Set before it is tweened: a parameter never set is no property the tween could find.

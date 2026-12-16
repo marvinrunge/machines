@@ -672,7 +672,7 @@ public partial class Effects : Node3D
     });
 
     /// <summary>A burn mark: dark in the middle, ragged at the edge.</summary>
-    private static readonly Texture2D Burn = Generate(128, (x, y) =>
+    internal static readonly Texture2D Burn = Generate(128, (x, y) =>
     {
         var angle = Mathf.Atan2(y, x);
         var ragged = 0.78f + 0.06f * Mathf.Sin(angle * 5) + 0.04f * Mathf.Sin(angle * 11 + 1.3f) + 0.03f * Mathf.Sin(angle * 23 + 0.4f);

@@ -721,18 +721,19 @@ public sealed partial class GameWorld
 
     /// <summary>
     /// The director knocks a Grunt down (<see cref="Story.Then.KnockDown"/>): it lies downed as if a hit had destroyed it.
-    /// False when the machine is no Grunt of the trio standing up.
+    /// False when the machine is no Grunt of the trio standing up. <paramref name="quiet"/>: it says nothing as it falls
+    /// (act 1 begins with Bob down: he fell before the act, and his "Damage critical" spoke into the landing's film).
     /// </summary>
-    internal bool KnockDownForStory(int id)
+    internal bool KnockDownForStory(int id, bool quiet = false)
     {
         if (Story is not { } run || Find<Machine>(id) is not { IsDead: false } machine || CompanionSeat(machine) is not { } seat
             || CompanionDown(seat) || CompanionDormant(seat))
             return false;
-        LayDown(run, machine, seat);
+        LayDown(run, machine, seat, quiet);
         return true;
     }
 
-    private void LayDown(StoryRun run, Machine machine, PlayerId seat)
+    private void LayDown(StoryRun run, Machine machine, PlayerId seat, bool quiet = false)
     {
         machine.HitPoints = 1;
         machine.Armour = 0;
@@ -743,7 +744,8 @@ public sealed partial class GameWorld
         (downed.ReviveTicks, downed.RepairTicks) = (0, 0);
         StartAfresh(machine);
         HoldStill(machine.Id);
-        CompanionBark(run, seat, CompanionBarks.Cue.Down, urgent: true);
+        if (!quiet)
+            CompanionBark(run, seat, CompanionBarks.Cue.Down, urgent: true);
     }
 
     /// <summary>A downed Grunt is back: some of its hit points, its job and its order as they were before it fell (followed again).</summary>

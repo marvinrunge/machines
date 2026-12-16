@@ -53,7 +53,7 @@ public enum ModelLook
 public sealed record GraphicsParts(TerrainLook Terrain, ModelLook Models, bool Lighting, bool Effects, bool Weather, bool Scenery)
 {
     public static readonly GraphicsParts Classic = new(TerrainLook.Original, ModelLook.Original, false, false, false, false);
-    // The painted ground since 0.7.4 (the sharpened tiles looked flat); a look chosen before keeps its ground as saved.
+    // The painted ground since 0.7.4 (the sharpened tiles looked flat), for a look chosen before as well (see Read).
     public static readonly GraphicsParts Overhauled = new(TerrainLook.Painted, ModelLook.Overhauled, true, true, true, true);
     public static readonly GraphicsParts Hd = new(TerrainLook.Painted, ModelLook.Hd, true, true, true, true);
 
@@ -222,7 +222,9 @@ public static class GraphicsSettings
         var look = Enum.TryParse<Look>((string)config.GetValue("graphics", "look", ""), out var kept) ? kept
             : (bool)config.GetValue("graphics", "remake", true) ? Look.Overhauled : Look.Classic;
         var custom = Read(config, CustomSection, FirstCustom);
-        return Read(config, "graphics", GraphicsParts.Of(look, custom));
+        // A whole look is kept as that look has its parts now, whatever parts were saved with it: settings from before
+        // 0.7.4 kept the Overhauled look's sharpened ground, which would otherwise make it a custom look of its own.
+        return look == Look.Custom ? Read(config, "graphics", custom) : GraphicsParts.Of(look, custom);
     }
 
     /// <summary>The parts kept in <paramref name="section"/>, those not kept as <paramref name="from"/> has them.</summary>
@@ -268,6 +270,28 @@ public static class GraphicsSettings
             };
         }
         return parts;
+    }
+
+    private static GraphicsQuality? _quality;
+
+    /// <summary>
+    /// How much the remake's look may cost (<see cref="GraphicsQuality"/>), kept in the settings; MACHINES_QUALITY sets it
+    /// for one run (low, medium, high or ultra), unsaved. High until chosen.
+    /// </summary>
+    public static GraphicsQuality Quality
+    {
+        get => _quality ??= Enum.TryParse<GraphicsQuality>(System.Environment.GetEnvironmentVariable("MACHINES_QUALITY"), true, out var asked) ? asked
+            : new ConfigFile() is var config && config.Load(File) == Error.Ok
+              && Enum.TryParse<GraphicsQuality>((string)config.GetValue("graphics", "quality", ""), out var kept) ? kept
+            : GraphicsQuality.High;
+        set
+        {
+            _quality = value;
+            var config = new ConfigFile();
+            config.Load(File);
+            config.SetValue("graphics", "quality", value.ToString());
+            config.Save(File);
+        }
     }
 
     /// <summary>How the look is called in the menus.</summary>

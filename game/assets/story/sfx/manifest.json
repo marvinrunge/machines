@@ -1339,6 +1339,16 @@
    "gain_db": -0.3,
    "limited": true
   },
+  "pod_impact_hall": {
+   "file": "pod_impact_hall.ogg",
+   "loop": false,
+   "stereo": true,
+   "source": "user",
+   "note": "The user's own mix of pod_impact for the landing's film (REAPER, 2026-12-07): its hall and a lower layer are in the file. Not in sfx.json; encoded 1 dB under the mix, whose peak was at full scale.",
+   "seconds": 12.976,
+   "gain_db": -1.0,
+   "limited": false
+  },
   "rack_plough": {
    "file": "rack_plough.ogg",
    "loop": false,

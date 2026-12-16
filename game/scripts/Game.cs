@@ -477,6 +477,8 @@ public partial class Game : Node3D
         _seed = request.Seed ?? (Cinematic.Asked is not null ? 1 : (int)(Time.GetUnixTimeFromSystem() % int.MaxValue));
         // The world is built from exactly the players the match records, in their order (a replay or save from its rows).
         World = MatchSetup.Create(data, request.Scenario, request.Planet, request.Players, _seed, request.Options);
+        // The searches the next tick's commands need run between the ticks, on other threads, not in the tick's frame.
+        World.Nav.Ahead = true;
         GiftForChecks();
 
         // Every match runs through lockstep: alone with one tick of input delay, or played back from a replay, in turn mode,
@@ -835,6 +837,7 @@ public partial class Game : Node3D
         ReadNetwork();
         if (Warming || _reloading)
             return;
+        GarbagePacer.Pace();
         TakeCarry();
         if (_session.Mode == SessionMode.Bundles)
         {
@@ -850,6 +853,10 @@ public partial class Game : Node3D
             _accumulator += Math.Min(delta, 0.25);
             while (_accumulator >= GameWorld.Dt)
             {
+                // The searches the tick's commands need, made ahead on other threads (NavGrid.SearchAhead), may still be
+                // going: the tick waits for them a frame or two, up to three ticks behind, rather than hold the frame up.
+                if (World.Nav.AheadRunning && _accumulator < 4 * GameWorld.Dt)
+                    break;
                 _accumulator -= GameWorld.Dt;
                 // The clock: one tick per 50 ms of real time. A world that fell behind it (waiting for a
                 // player's turns) catches up a little faster, but never runs ahead of it.
@@ -858,7 +865,7 @@ public partial class Game : Node3D
                 UpdateDriving();
                 _session.Pump();
                 var stepped = 0;
-                while (stepped < 3 && World.Tick < _clockTick && _session.TryStep())
+                while (stepped < 3 && World.Tick < _clockTick && TryStep())
                 {
                     stepped++;
                     Stepped();
@@ -969,6 +976,17 @@ public partial class Game : Node3D
         _cursor.Kind = CursorKind();
         _hud.Refresh();
         TakeScreenshotIfAsked(delta);
+    }
+
+    /// <summary>Steps the world a tick, timed as the frame's "tick" while measuring (<see cref="PerfLog"/>).</summary>
+    private bool TryStep()
+    {
+        if (!PerfLog.On)
+            return _session.TryStep();
+        var start = System.Diagnostics.Stopwatch.GetTimestamp();
+        var stepped = _session.TryStep();
+        PerfLog.Add("tick", System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+        return stepped;
     }
 
     /// <summary>What a tick the frame shows was: the player's refusals, the world's events and views, and the automated checks' lines.</summary>
@@ -1772,7 +1790,7 @@ public partial class Game : Node3D
                         var lifted = e.Actor == _driven?.Id && (!World.HasYaw(e.Actor) || World.OnSight(e.Actor));
                         var mark = new Vector3(strayed.X, strayed.Z, strayed.Y) + (lifted ? _sightLift : Vector3.Zero);
                         var reach = NVector2.Distance(straying.Position, new NVector2(strayed.X, strayed.Y));
-                        Shot(muzzle, reach > stray.Range ? muzzle + (mark - muzzle) * (stray.Range / reach) : mark, e.Detail ?? "");
+                        ShotOn(muzzle, reach > stray.Range ? muzzle + (mark - muzzle) * (stray.Range / reach) : mark, e.Detail ?? "", stray.Range);
                     }
                     // Fired in first person at the point under the crosshair: to that point, as far as the weapon
                     // reaches along the line of sight (a hill in the way draws it with the Impact below).
@@ -2203,15 +2221,44 @@ public partial class Game : Node3D
         }
     }
 
-    private void Shot(Vector3 from, Vector3 to, string weapon)
+    private void Shot(Vector3 from, Vector3 to, string weapon, bool fliesOff = false)
     {
         var spec = World.Data.Parm.Weapons.FirstOrDefault(w => w.TypeName == weapon);
-        _effects.Shot(from, to, weapon, spec?.ProjectileSpeed ?? 80, spec);
+        _effects.Shot(from, to, weapon, spec?.ProjectileSpeed ?? 80, spec, fliesOff);
         if (GraphicsSettings.Effects)
             return;
         _support.BolterFlash(from, (to - from).Normalized(), weapon, spec is null ? 0.1f : Effects.RoundLit(spec));
         if (spec is not null && weapon.StartsWith("FLAME_THROWER", StringComparison.Ordinal))
             _support.FlameBalls(from, to, spec);
+    }
+
+    /// <summary>
+    /// A round that strayed to <paramref name="mark"/> (Wired's spread). The simulation ends it there, and where that is in
+    /// the air with nothing about it (a round that went past what it was aimed at) it would burst on nothing, as if
+    /// something unseen had stopped it: it is drawn flying on instead, into the ground ahead within its
+    /// <paramref name="range"/>, or out of sight at the range. Purely for the eye; what it hurts is the simulation's.
+    /// </summary>
+    private void ShotOn(Vector3 muzzle, Vector3 mark, string weapon, float range)
+    {
+        var way = mark - muzzle;
+        var length = way.Length();
+        // Sprays are thrown, not streaked: they go where they were sent.
+        if (length < 0.5f || weapon.StartsWith("FLAME_THROWER", StringComparison.Ordinal) || weapon == "ELECTRIC_CHARGE"
+            || HeightField.Current is not { } ground || mark.Y - ground.At(mark.X, mark.Z) < 1
+            || _views.Values.Any(view => view.Bounds.Grow(1).HasPoint(view.GlobalTransform.AffineInverse() * mark)))
+        {
+            Shot(muzzle, mark, weapon);
+            return;
+        }
+        var direction = way / length;
+        var reach = Mathf.Max(range, length);
+        if (ground.Hit(mark, direction, reach - length) is { } landed)
+        {
+            Shot(muzzle, landed, weapon);
+            _effects.Impact(landed);
+        }
+        else
+            Shot(muzzle, muzzle + direction * reach, weapon, fliesOff: true);
     }
 
     // ---- input ----------------------------------------------------------------------------------

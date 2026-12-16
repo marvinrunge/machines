@@ -9,7 +9,8 @@ namespace Machines.Game;
 /// the film playing. Under the picture's film the loading bar fills as the menus load (the original's ProgressIndicator
 /// of SDLApp::clientStartup: a pale yellow bar 441 by 5 pixels at 98,362, five pixels long at the start).
 /// Played straight from the player's own copy of the game; without it there is nothing to show.
-/// The remake's own trailer follows when it lies beside the game (<c>films/trailer.ogv</c>, Ogg Theora).
+/// When the remake's own trailer lies beside the game (<c>films/trailer.ogv</c>, Ogg Theora) the start shows it alone,
+/// in place of all of these.
 /// The main menu left alone brings the logos back, five seconds each, with the intro film after them (<see cref="Logos"/>).
 /// </summary>
 public partial class StartupFilms : Control
@@ -60,19 +61,30 @@ public partial class StartupFilms : Control
     /// </summary>
     public static StartupFilms? Create(string? gameFolder, Action done, Func<float>? loaded = null)
     {
-        if (_played || gameFolder is null || !File.Exists(System.IO.Path.Combine(gameFolder, "flics", "animatic.smk")))
+        if (_played)
+            return null;
+        // The remake's own trailer, when it lies beside the game, is all the start shows: the menus load behind it.
+        if (File.Exists(TrailerFile))
+        {
+            _played = true;
+            return new StartupFilms(gameFolder ?? "", done) { _trailerOnly = true };
+        }
+        if (gameFolder is null || !File.Exists(System.IO.Path.Combine(gameFolder, "flics", "animatic.smk")))
             return null;
         _played = true;
         return new StartupFilms(gameFolder, done, loaded: loaded);
     }
 
+    private bool _trailerOnly;
+
     /// <summary>
     /// The loading picture the films open on, when the game copy has what they show; null otherwise, and the films
-    /// begin with the intro on black.
+    /// begin with the intro on black. Null too when the trailer plays alone (<see cref="Create"/>): the start is black
+    /// until it plays.
     /// </summary>
     public static string? LoadingPicture(string? gameFolder)
     {
-        if (gameFolder is null || !File.Exists(System.IO.Path.Combine(gameFolder, "flics", "animatic.smk"))
+        if (gameFolder is null || File.Exists(TrailerFile) || !File.Exists(System.IO.Path.Combine(gameFolder, "flics", "animatic.smk"))
             || !File.Exists(System.IO.Path.Combine(gameFolder, "flics", "postload.smk")))
             return null;
         var picture = System.IO.Path.Combine(gameFolder, "gui", "menu", "wait.bmp");
@@ -108,6 +120,8 @@ public partial class StartupFilms : Control
             Input.MouseMode = Input.MouseModeEnum.Hidden;
             Logo("acclaim.bmp", () => Logo("charlogo.bmp", IntroFilm));
         }
+        else if (_trailerOnly)
+            Trailer();
         else
             LoadingFilm();
     }

@@ -54,7 +54,14 @@ public class Act1Tests
     public void The_act_starts_on_open_ground_in_the_dark_pod_at_night_with_Bob_broken()
     {
         var world = Act();
-        Run(world, 1);
+        // Bob fell before the act began: he does not say so now (his "Damage critical" spoke into the landing's film).
+        var barked = new List<string>();
+        for (var tick = 0; tick < GameWorld.TicksPerSecond; tick++)
+        {
+            world.Step();
+            barked.AddRange(world.Story!.Barks.Select(b => b.Line));
+        }
+        Assert.DoesNotContain("P_BOB_DOWN", barked);
         var run = world.Story!;
 
         Assert.Null(world.Deck);

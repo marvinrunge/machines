@@ -284,13 +284,15 @@ public class CutsceneScriptTests
         var script = Script("landung");
         Assert.Null(script.Part(onDeck: true));
         var outside = Assert.IsType<CutscenePart>(script.Part(onDeck: false));
-        // Seen from the ground, and for a moment riding beside the pod.
-        Assert.All(outside.Takes, t => Assert.True(t.Kind == "fixed" || (t.Kind == "chase" && t.Subject == "pod"), $"take {t.Name}"));
+        // Seen from the ground alone (the ride beside the pod is out: user 2026-12-07, no good).
+        Assert.All(outside.Takes, t => Assert.True(t.Kind == "fixed", $"take {t.Name}"));
         // The drop pod comes down where act 1's pod stands, from high up out of the wreck's way, and lands hard. Its way
         // has two legs (far off, then close by), changed on a cut.
         var legs = outside.Cues.Where(c => c.Kind == "prop").ToList();
         Assert.Equal(2, legs.Count);
         Assert.All(legs, leg => Assert.Equal("pod", leg.Args[0]));
+        // Its trail is a cloud of motes that scatter and go out, not a band (user 2026-12-07).
+        Assert.All(legs, leg => Assert.True(leg.Number("trail", 0) > 0 && leg.Number("motes", 0) > 0, "the pod's trail is a band"));
         var pod = legs[^1];
         var cutAt = 0f;
         Assert.Contains(outside.Takes, t => MathF.Abs((cutAt += t.Seconds) - pod.At) < 0.01f);
@@ -299,17 +301,54 @@ public class CutsceneScriptTests
         Assert.True(legs[0].At < 1, "the pod is in the sky from the start");
         var strike = pod.At + pod.Number(4);
         Assert.True(strike - legs[0].At >= 8, "the pod falls for eight seconds or more");
-        // It comes down as act 1's pod will stand (upright, leaning as its pad does, hardly sunk), so the pod the film
-        // leaves is the one the trio wakes in; and its bow goes on glowing.
+        // The long lens lets it run out of its picture at the end and lasts up to the strike's own cut, less than a
+        // second before the strike; the wind of a pod let go is not heard (user 2026-12-07); the camera stays on the
+        // strike for seven seconds.
+        var far = outside.Takes.Single(t => t.Name == "verfolgung");
+        Assert.InRange(far.Number("letgo", 0), 0.5f, far.Seconds - 0.5f);
+        Assert.True(far.Seconds >= 6, "the long lens is cut short");
+        Assert.InRange(strike - pod.At, 0.3f, 1f);
+        Assert.DoesNotContain(outside.Cues, c => c.Kind == "sound" && c.Args[0] == "pod_drop_wind");
+        Assert.True(outside.Takes.Single(t => t.Name == "einschlag").Seconds - (strike - pod.At) >= 7, "the strike is left too soon");
+        // Its music's great drum falls on the strike (user 2026-12-07: between the track's seconds 12 and 13), and the
+        // music is not faded out: it plays on into the play, there at the level the options give the music and nothing
+        // on top (user 2026-12-08), and the night's own music comes back when it is over. Nothing of the match is heard under the film (a constant rush of wind), no bed of noise is
+        // played, and no silence is cut into its end, which fell into a hole.
+        var music = outside.Cues.Single(c => c.Kind == "music");
+        Assert.True(File.Exists(Path.Combine(Repo, "game", "assets", music.Args[0] + ".ogg")), "the film's music is not there");
+        Assert.InRange(music.Number("beat", -1), 12f, 13f);
+        Assert.Equal(strike, music.Number("on", -1), 2);
+        Assert.True(music.Number("beat", -1) - (strike - music.At) >= 0, "the track is not that long before its beat");
+        Assert.NotNull(music.Text("after"));
+        Assert.Equal(0, music.Number("after", -99), 1);
+        Assert.True(music.Number("back", 0) > 0, "act 1 stays without its music once the film's is over");
+        Assert.True(script.World <= -60, "the match is heard under the film");
+        Assert.DoesNotContain(outside.Cues, c => c.Kind == "silence" || (c.Kind == "sound" && c.Args[0] == "amb_fire"));
+        // The strike's glare stands before the pod and outshines it (user 2026-12-07: not inside or behind it). Its
+        // sound is the user's own mix, hall and lower layer in the file: it plays once, as it is.
+        var glare = outside.Cues.Single(c => c.Kind == "flash" && Math.Abs(c.At - strike) < 0.01);
+        Assert.InRange(glare.Number("before", 0), 8, 30);
+        var blow = outside.Cues.Single(c => c.Kind == "sound" && Math.Abs(c.At - strike) < 0.01);
+        Assert.Equal("pod_impact_hall", blow.Args[0]);
+        Assert.Equal(1, blow.Number("pitch", 1));
+        Assert.True(File.Exists(Path.Combine(Repo, "game", "assets", "story", "sfx", "pod_impact_hall.ogg")), "the strike's sound is missing");
+        // It comes down as act 1's pod will stand (upright, leaning as its pad does), so the pod the film leaves is the
+        // one the trio wakes in, and along that axis (stand=1 takes its start's distance alone: its trail stands straight
+        // behind it, as far off its base leads along its way, nose=-y, not tipped by a guess). It drives into the ground
+        // (it hardly touched it, and seemed to hover) and throws up a wall of sand, which the game is told of at the
+        // strike; and its bow goes on glowing.
         Assert.True(pod.Number("stand", 0) > 0, "the pod does not stand as act 1's pod does");
         Assert.Equal(0, pod.Number("lean", 0));
-        Assert.True(pod.Number("sink", 0) <= 3, "the pod is buried, and act 1's pod is not");
+        Assert.Equal("-y", legs[0].Text("nose"));
+        Assert.Equal(0, legs[0].Number("lean", 0));
+        Assert.InRange(pod.Number("sink", 0), 5, 12);
+        Assert.Contains(outside.Cues, c => c.Kind == "event" && c.Args[0] == "crater" && MathF.Abs(c.At - (pod.At + pod.Number(4))) < 0.1f);
         Assert.True(pod.Number("heat", 0) > 0, "the pod's bow does not glow");
         var seconds = 0f;
         var watching = outside.Takes.First(t => (seconds += t.Seconds) > strike);
         Assert.Equal("fixed", watching.Kind);
         Assert.True(seconds - strike >= 4.5f, "the take of the strike is cut before the sand has come down");
-        Assert.Contains(outside.Cues, c => c.Kind == "sound" && c.Args[0] == "pod_impact" && MathF.Abs(c.At - strike) < 0.1f);
+        Assert.Contains(outside.Cues, c => c.Kind == "sound" && c.Args[0] == "pod_impact_hall" && MathF.Abs(c.At - strike) < 0.1f);
         Assert.Equal("pod_drop", pod.Args[1]);
         var (from, to) = (CutscenePoint.Parse(legs[0].Args[2])[0], CutscenePoint.Parse(pod.Args[3])[0]);
         Assert.Equal(Machines.Sim.Story.Act1.Pod.X, to.X, 0.5f);

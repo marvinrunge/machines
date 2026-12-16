@@ -63,6 +63,8 @@ public partial class Game
             UseSpecial();
         }
         FollowAct1Landing(story);
+        FollowAct1Crater();
+        ShootSkyfall();
         FollowAct1Graveyard(story);
         FollowAct1Wreck(story);
         FollowAct1Camp(story);
@@ -391,6 +393,9 @@ public partial class Game
                 : null;
             if (_act1Pod is { } pod)
                 pod.Visible = !_act1Filming;
+            // Nor is what stands in the pod: its console.
+            if (_act1Console is { } console)
+                console.Visible = !_act1Filming;
             foreach (var seat in story.Seats)
                 if (World.HeroOf(seat) is { } hero && _views.TryGetValue(hero.Id, out var view))
                     view.Visible = !_act1Filming;
@@ -474,7 +479,7 @@ public partial class Game
             return false;
         if (run.Options.Chapter == StoryOptions.Act2 && StoryCueAct2(words, at))
             return true;
-        if (StoryCueAct1Day(words, at) || StoryCueAct1Wreck(words, at) || StoryCueAct1Finale(words, at))
+        if (StoryCueAct1Day(words, at) || StoryCueAct1Wreck(words, at) || StoryCueAct1Finale(words, at) || StoryCueSkyfall(words, at))
             return true;
         switch (words)
         {

@@ -113,12 +113,18 @@ public abstract partial class FilmCamera
         Vector3? look = was is { Kind: "cockpit" } && now.Kind == "cockpit" && was.Subject == now.Subject && _followed.TryGetValue("look", out var l) ? l : null;
         _take = index;
         Cut();
+        (_letGoSeen, _letGoFrom, _letGoWay) = (null, null, Vector3.Zero);
         ShowSpace(now.Space);
         if (look is { } kept)
             _followed["look"] = kept;
     }
 
     // ---- the takes' cameras ------------------------------------------------------------------------
+
+    // letgo=: where what the take looks at was last seen while the camera kept up, how fast it went, and where it was
+    // when the camera let it go.
+    private Vector3? _letGoSeen, _letGoFrom;
+    private Vector3 _letGoWay;
 
     private Frame TakeFrame(CutsceneTake take, float u)
     {
@@ -190,6 +196,23 @@ public abstract partial class FilmCamera
         Vector3? looked = take.Text("look") is { } look && Point(look) is { } target ? target : null;
         if (looked is { } from && take.Text("lookto") is { } later && Point(later) is { } to)
             looked = from.Lerp(to, Ease(u));
+        // letgo=: over the take's last seconds the camera no longer keeps up with what it follows: its pan slows to a
+        // halt, and what it followed goes on out of the picture.
+        if (looked is { } seen && take.Number("letgo", 0) is var letGo and > 0)
+        {
+            var into = letGo - (1 - u) * take.Seconds;
+            if (into <= 0)
+            {
+                if (_letGoSeen is { } before && _step > 0)
+                    _letGoWay = (seen - before) / _step;
+                (_letGoSeen, _letGoFrom) = (seen, null);
+            }
+            else
+            {
+                _letGoFrom ??= _letGoSeen ?? seen;
+                looked = _letGoFrom.Value + _letGoWay * (into - into * into / (2 * letGo));
+            }
+        }
         var wanted = looked is { } aim && aim.DistanceSquaredTo(eye) > 0.01f
             ? (aim - eye).Normalized()
             : ahead;
@@ -309,9 +332,19 @@ public abstract partial class FilmCamera
         _sceneTime = time;
         _effects ??= GetParent()?.GetNodeOrNull<Effects>("Effects");
         while (_cue < _part.Cues.Count && _part.Cues[_cue].At <= time)
-            Fire(_part.Cues[_cue++]);
+        {
+            // A slow frame tells the cues that came in it, and what each took (MACHINES_HITCH).
+            var cue = _part.Cues[_cue++];
+            var since = HitchLog.Start;
+            Fire(cue);
+            HitchLog.Mark($"cue {cue.Kind} line {cue.Line}{HitchLog.Took(since)}");
+        }
+        KeepBeat(time);
+        var moving = HitchLog.Start;
         foreach (var prop in _props.Values)
             prop.Update(this, time);
+        if (HitchLog.Took(moving) is { Length: > 0 } took)
+            HitchLog.Mark($"props{took}");
         ScriptFade = Mathf.Clamp(_fade.At(time), 0, 1);
         if (Look is { } look)
             look.Glitch = Mathf.Clamp(_glitch.At(time), 0, 1);
@@ -353,8 +386,6 @@ public abstract partial class FilmCamera
 
     private void Fire(CutsceneCue cue)
     {
-        // A slow frame tells the cues that came in it (MACHINES_HITCH).
-        HitchLog.Mark($"cue {cue.Kind} line {cue.Line}");
         _inSpace = cue.Space && _space is not null;
         var stage = _inSpace ? _space!.Effects : _effects;
         var effects = GraphicsSettings.Effects ? stage : null;
@@ -407,11 +438,15 @@ public abstract partial class FilmCamera
                 Burn(stage, at, Carrier(cue.Args[0]), cue.Number(1), cue.Number(2), cue.Number("for", 0));
                 break;
             case "smoke" when Point(cue.Args[0]) is { } at:
-                Smoke(stage, at, Carrier(cue.Args[0]), cue.Number(1), cue.Number("rise", 14), cue.Number("early", 0), _inSpace);
+                var plume = Smoke(stage, at, Carrier(cue.Args[0]), cue.Number(1), cue.Number("rise", 14), cue.Number("early", 0), _inSpace);
+                // Smoke rising where a prop is (the pod once it is down) is that prop's and goes with it; smoke at a
+                // place of the map stays (the wreck burning far off).
+                if (plume is not null && _props.TryGetValue(cue.Args[0], out var smoking))
+                    smoking.Left(plume);
                 break;
             case "flash" when Point(cue.Args[0]) is { } at:
                 Flash(at, cue.Number(1), cue.Number("light", cue.Number(1) * 2), cue.Number("for", 1.2f),
-                    cue.Text("colour") is { } colour ? CutscenePoint.Parse(colour)[0] : null);
+                    cue.Text("colour") is { } colour ? CutscenePoint.Parse(colour)[0] : null, cue.Number("before", 0));
                 break;
             case "light" when Point(cue.Args[0]) is { } at:
                 Light(at, cue.Number(1), cue.Number("above", 10), cue.Number("energy", 6), cue.Number("angle", 35),
@@ -426,8 +461,21 @@ public abstract partial class FilmCamera
             case "silence":
                 Silence(cue.Number(0));
                 break;
+            case "music" when cue.Args[0] == "off":
+                MusicOff(cue.Number("fade", 4));
+                break;
             case "music":
-                Music(cue.Args[0], cue.Number("from", 0), cue.Number("fade", 2), cue.Number("db", 0));
+                // beat= on=: that second of the track is heard at that second of the part, so it starts as far into
+                // itself as the part is short of it.
+                var beat = cue.Number("beat", -1);
+                var on = cue.Number("on", cue.At);
+                Music(cue.Args[0], beat >= 0 ? Mathf.Max(0, beat - (on - _sceneTime)) : cue.Number("from", 0), cue.Number("fade", 2), cue.Number("db", 0));
+                (_beat, _beatOn) = beat >= 0 ? (beat, on) : (0, float.NaN);
+                // back=1: the story's own music comes back when the cutscene ends (a cutscene's music silences it for
+                // the rest of the chapter, which is right for a chapter's last cutscene and wrong for its first).
+                _musicBack = cue.Number("back", 0) > 0;
+                // after=: the track plays on when the cutscene is over, into the play, at that level (dB), to its end.
+                _musicAfter = cue.Text("after") is null ? null : cue.Number("after", 0);
                 break;
             case "dusk" when !_inSpace && PlanetLookNode() is { } planet:
                 _duskWas ??= planet.ForcedNight;
@@ -457,7 +505,7 @@ public abstract partial class FilmCamera
             GD.Print($"cutscene: no sound {path}");
             return;
         }
-        var bus = _silenced ? (StringName)"Master" : GameAudio.EffectsBus;
+        var bus = _silenced ? (StringName)"Master" : OwnSounds && AudioServer.GetBusIndex(StoryAudio.FilmBus) >= 0 ? StoryAudio.FilmBus : GameAudio.EffectsBus;
         Node player;
         if (at is { } where)
         {
@@ -487,12 +535,14 @@ public abstract partial class FilmCamera
     }
 
     // A sound coming in from silence to its loudness over seconds, evenly in what is heard (not in decibels).
-    private static void FadeIn(Node player, float db, float seconds)
+    private static Tween FadeIn(Node player, float db, float seconds)
     {
         player.Set("volume_db", -80f);
         var target = Mathf.DbToLinear(db);
-        player.CreateTween().TweenMethod(Callable.From<float>(share => player.Set("volume_db", Mathf.LinearToDb(Mathf.Max(share * target, 1e-4f)))),
+        var tween = player.CreateTween();
+        tween.TweenMethod(Callable.From<float>(share => player.Set("volume_db", Mathf.LinearToDb(Mathf.Max(share * target, 1e-4f)))),
             0f, 1f, seconds);
+        return tween;
     }
 
     // The cutscene's own music (game/assets/<name>.ogg): the story's music makes way, the track starts that many seconds in
@@ -506,17 +556,98 @@ public abstract partial class FilmCamera
             return;
         }
         StoryAudio.MusicOut(Mathf.Max(fade, 0.3f));
+        // A track an earlier cutscene left playing on makes way too.
+        if (_playingOn is not null && IsInstanceValid(_playingOn))
+            Hush(_playingOn, Mathf.Max(fade, 0.3f));
+        _playingOn = null;
         string bus = AudioServer.GetBusIndex(StoryAudio.MusicBus) >= 0 ? StoryAudio.MusicBus : "Master";
         var music = new AudioStreamPlayer { Stream = stream, Bus = bus, VolumeDb = -80, Name = "CutsceneMusic" };
         parent.AddChild(music);
         music.Finished += music.QueueFree;
         music.Play(from);
-        FadeIn(music, db, fade);
+        _musicTween?.Kill();
+        _musicTween = FadeIn(music, db, fade);
         _sounds.Add(music);
         _music = music;
+        (_musicSince, _musicLeaving, _musicTrim) = (_sceneTime, false, 0);
     }
 
+    /// <summary>
+    /// The cutscene's own sounds play beside the world's (StoryAudio.FilmBus), not among them: its script has taken the
+    /// world out (its <c>world</c> line), and they are to be heard all the same.
+    /// </summary>
+    protected bool OwnSounds { get; set; }
+
+    private const float PlayOnEase = 5;
     private AudioStreamPlayer? _music;
+    private Tween? _musicTween;
+    private float _musicSince, _musicTrim, _beat, _beatOn = float.NaN;
+    private bool _musicLeaving, _musicBack;
+    private float? _musicAfter;
+    // The track a cutscene left playing on into the play (a music cue's after=), until it is over or the next
+    // cutscene's music comes.
+    private static AudioStreamPlayer? _playingOn;
+
+    // `music off`: the cutscene's music goes slowly, over so many seconds, and a silence after this leaves it to go at
+    // its own pace. What is heard falls with the square of the time left: a straight line in decibels is as good as
+    // gone after a third of its time, a straight line in what the speaker does holds and then drops.
+    private void MusicOff(float seconds)
+    {
+        if (_music is not { } music || !IsInstanceValid(music))
+            return;
+        _musicLeaving = true;
+        _beatOn = float.NaN;
+        music.PitchScale = 1;
+        _musicTween?.Kill();
+        var from = Mathf.DbToLinear(music.VolumeDb - _musicTrim);
+        _musicTween = music.CreateTween();
+        _musicTween.TweenMethod(Callable.From<float>(left =>
+            music.VolumeDb = Mathf.LinearToDb(Mathf.Max(from * left * left, 1e-4f)) + _musicTrim), 1f, 0f, Mathf.Max(seconds, 0.05f));
+        _musicTween.TweenCallback(Callable.From(music.QueueFree));
+    }
+
+    // The music held to the picture until its beat has come (beat= on=). Both run by the clock, but the picture's stops
+    // for a frame that takes long (a shader built, a piece loaded) and the music's does not: more than a fortieth of a
+    // second apart it is played faster or slower until they agree, by as much as brings it right by the beat and by 6 %
+    // at the most (2 % while there is time); where that is not enough for more than a twelfth of a second, or they
+    // are half a second apart, it is set right at once.
+    private void KeepBeat(float time)
+    {
+        if (float.IsNaN(_beatOn) || _music is not { } music || !IsInstanceValid(music) || !music.Playing || time < _musicSince + 0.5f)
+            return;
+        var heard = music.GetPlaybackPosition() + (float)AudioServer.GetTimeSinceLastMix();
+        var late = _beat - (_beatOn - time) - heard;
+        if (time >= _beatOn)
+        {
+            GD.Print($"cutscene: the music's second {_beat:0.00} at {time:0.00} s, {late * 1000:+0;-0} ms behind the picture");
+            music.PitchScale = 1;
+            _beatOn = float.NaN;
+        }
+        else if (Mathf.Abs(late) > 0.5f || (Mathf.Abs(late) > 0.08f && Mathf.Abs(late) > 0.06f * (_beatOn - time)))
+        {
+            music.Seek(heard + late);
+            music.PitchScale = 1;
+        }
+        else if (Mathf.Abs(late) > 0.025f)
+        {
+            var needed = Mathf.Abs(late) / Mathf.Max(_beatOn - time, 0.05f);
+            music.PitchScale = 1 + Mathf.Sign(late) * Mathf.Clamp(needed, 0.02f, 0.06f);
+        }
+        else
+            music.PitchScale = 1;
+    }
+
+    // The leaving music taken off the music's bus and played straight out, as loud as it was heard through its buses:
+    // a silence turns every bus down, and it is to go on.
+    private void Unbus(AudioStreamPlayer music)
+    {
+        var through = 0f;
+        for (var bus = AudioServer.GetBusIndex(music.Bus); bus > 0; bus = AudioServer.GetBusIndex(AudioServer.GetBusSend(bus)))
+            through += AudioServer.GetBusVolumeDb(bus);
+        _musicTrim += through;
+        music.VolumeDb += through;
+        music.Bus = "Master";
+    }
 
     // A sound of the scene fading out and gone.
     private void Hush(Node player, float seconds)
@@ -533,9 +664,13 @@ public abstract partial class FilmCamera
     {
         _silenced = true;
         // The scene's own sounds (its music too) die away over the same seconds; cut off at once, they clicked.
-        foreach (var sound in _sounds.Where(IsInstanceValid))
+        // Music that is already going (music off) goes on at its own pace.
+        var going = _musicLeaving && _music is not null && IsInstanceValid(_music) ? _music : null;
+        foreach (var sound in _sounds.Where(s => IsInstanceValid(s) && s != going))
             Hush(sound, Mathf.Max(seconds, 0.05f));
         _sounds.Clear();
+        if (going is not null && going.Bus != "Master")
+            Unbus(going);
         if (AudioServer.BusCount < 2)
             return;
         var tween = CreateTween().SetParallel();
@@ -618,10 +753,10 @@ public abstract partial class FilmCamera
     }
 
     // A column of smoke left rising.
-    private static void Smoke(Effects? effects, Vector3 at, (Node3D, Vector3)? carrier, float size, float rise, float early = 0, bool space = false)
+    private static Node3D? Smoke(Effects? effects, Vector3 at, (Node3D, Vector3)? carrier, float size, float rise, float early = 0, bool space = false)
     {
         if (effects is null || !GraphicsSettings.Effects)
-            return;
+            return null;
         // In space, filmed wisps drifting out (nothing rises there); on a map, the rising column.
         var plume = space ? Effects.SpaceSmoke(size, rise) : Effects.Plume(8, rise, size * 6, size, new Color(0.16f, 0.15f, 0.14f, 0.85f));
         // Streaming from a moving ship it spreads far behind it: drawn while any of it is in view.
@@ -631,17 +766,20 @@ public abstract partial class FilmCamera
         // A column already burning when the take begins (early= seconds of it risen).
         plume.Preprocess = early;
         plume.Emitting = true;
+        return plume;
     }
 
     // Where a flash, a lamp or a model of the scene goes: on the space stage for a space cue, else beside the camera.
     private Node StageNode => _inSpace && _space is not null ? _space.Root : this;
 
     // A blinding flash, swelling and fading, and the light it throws.
-    private void Flash(Vector3 at, float size, float range, float seconds, CutscenePoint? rgb)
+    private void Flash(Vector3 at, float size, float range, float seconds, CutscenePoint? rgb, float before = 0)
     {
         var colour = rgb is { } c ? new Color(c.X, c.Y, c.Up) : new Color(1, 0.85f, 0.6f);
         var flash = FxShaders.NewFlash(colour, 6, size, 6);
         flash.SetInstanceShaderParameter("energy", 6f);
+        // before=: drawn so many metres nearer the camera, before what it goes off in.
+        flash.SetInstanceShaderParameter("nearer", before);
         StageNode.AddChild(flash);
         flash.GlobalPosition = at;
         var light = new OmniLight3D { LightColor = colour, LightEnergy = 12, OmniRange = range, OmniAttenuation = 0.6f, ShadowEnabled = false };
@@ -731,9 +869,32 @@ public abstract partial class FilmCamera
                 AudioServer.SetBusVolumeDb(bus, db);
         _hushed.Clear();
         _silenced = false;
-        if (_music is not null && IsInstanceValid(_music))
-            Hush(_music, 2f);
-        _music = null;
+        foreach (var prop in _props.Values)
+            prop.Leave();
+        _musicTween?.Kill();
+        if (_music is not null && IsInstanceValid(_music) && _music.Playing && _musicAfter is { } after && !_musicLeaving)
+        {
+            // It plays on into the play (after=), easing to the level it has there, evenly in what is heard; the story's
+            // own music, which it keeps silent, comes back when it is over (back=1).
+            var on = _music;
+            on.PitchScale = 1;
+            _sounds.Remove(on);
+            var (from, to) = (Mathf.DbToLinear(on.VolumeDb), Mathf.DbToLinear(after));
+            on.CreateTween().TweenMethod(Callable.From<float>(share =>
+                on.VolumeDb = Mathf.LinearToDb(Mathf.Max(Mathf.Lerp(from, to, share), 1e-4f))), 0f, 1f, PlayOnEase);
+            if (_musicBack)
+                on.Finished += () => StoryAudio.Cue(null);
+            _playingOn = on;
+            GD.Print($"cutscene: the music plays on at {after:0.#} dB, {on.Stream.GetLength() - on.GetPlaybackPosition():0} s of it left");
+        }
+        else
+        {
+            if (_music is not null && IsInstanceValid(_music))
+                Hush(_music, 2f);
+            if (_musicBack)
+                StoryAudio.Cue(null);
+        }
+        (_music, _musicTween, _beatOn, _musicLeaving, _musicBack, _musicAfter) = (null, null, float.NaN, false, false, null);
         foreach (var sound in _sounds.Where(s => IsInstanceValid(s) && s is AudioStreamPlayer { Stream: AudioStreamOggVorbis { Loop: true } }
             or AudioStreamPlayer3D { Stream: AudioStreamOggVorbis { Loop: true } }))
             Hush(sound, 0.8f);
@@ -768,7 +929,8 @@ public abstract partial class FilmCamera
         private readonly Vector3 _from, _to;
         private readonly float _start, _seconds, _until, _yaw, _land, _lean, _sink;
 
-        // stand=1: it stands as the ground lies under its goal, all the way down (it falls as it will lie).
+        // stand=1: it stands as the ground lies under its goal, all the way down, and falls along its own axis from as far
+        // off as the cue's start is (it falls as it will lie, its trail straight behind it).
         private readonly Basis? _stand;
 
         // heat=: its bow (its base, which meets the air) glows, white-hot in flight and cooling to a dull red once it has
@@ -779,11 +941,30 @@ public abstract partial class FilmCamera
         private readonly Vector3 _bow;
         private OmniLight3D? _heatLight;
         private GpuParticles3D? _heatEmbers;
+
+        // What a cue put into the match's own world at this prop's place (the smoke rising from it).
+        private readonly List<Node> _left = [];
+
+        public void Left(Node node) => _left.Add(node);
+
+        /// <summary>
+        /// The cutscene is over: what the prop left in the match's own world goes with it. The embers about a hull that
+        /// came down and the smoke rising from it are the world's, not the prop's, and went on where it had stood:
+        /// after the landing's film they drifted and stood in the pod the trio wakes in (user 2026-12-08).
+        /// </summary>
+        public void Leave()
+        {
+            foreach (var node in _left.Append(_heatEmbers).Where(n => n is not null && IsInstanceValid(n)))
+                node!.QueueFree();
+            _left.Clear();
+            _heatEmbers = null;
+        }
         private readonly string _ease;
         private readonly string? _nose;
         private readonly Effects? _effects;
         private readonly MeshInstance3D? _trail;
         private readonly float _trailWidth;
+        private readonly MoteTrail? _motes;
         private readonly List<Vector3> _past = [];
         private float _sampled = float.MinValue;
         private float? _landed;
@@ -821,6 +1002,8 @@ public abstract partial class FilmCamera
             _lean = Mathf.DegToRad(cue.Number("lean", 0));
             _sink = cue.Number("sink", 0);
             _stand = cue.Number("stand", 0) > 0 ? GroundLean(to) : null;
+            if (_stand is { } standing)
+                _from = to + standing.Y.Normalized() * from.DistanceTo(to);
             _ease = cue.Text("ease") ?? "linear";
             _nose = cue.Text("nose");
             _effects = effects;
@@ -844,20 +1027,28 @@ public abstract partial class FilmCamera
                 var (box, _) = Bounds();
                 _bow = new Vector3(box.GetCenter().X, box.Position.Y, box.GetCenter().Z);
                 _heatSkin = new ShaderMaterial { Shader = HeatShader.Value };
-                // The glow reaches up over the lower third of the hull.
-                _heatSkin.SetShaderParameter("reach", box.Size.Y * 0.34f);
+                // The glow reaches up over the lower third of the hull, and as much higher as half of what the ground swallows.
+                _heatSkin.SetShaderParameter("reach", box.Size.Y * 0.34f + _sink * 0.5f);
                 foreach (var mesh in node.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
                     if (mesh.Mesh is not null && mesh.MaterialOverride is null)
                         mesh.MaterialOverlay = _heatSkin;
                 _heatLight = new OmniLight3D
                 {
                     LightColor = new Color(1, 0.42f, 0.14f), LightEnergy = 0, OmniRange = Mathf.Max(box.Size.X, box.Size.Z) * 1.6f, OmniAttenuation = 1.4f,
-                    ShadowEnabled = false, Position = _bow + Vector3.Up * box.Size.Y * 0.08f, Name = "HeatLight",
+                    // Above what the ground swallows of it (sink=), or it would shine under the ground once it is down, and
+                    // high enough to light the ground round it and not only graze it.
+                    ShadowEnabled = false, Position = _bow + Vector3.Up * (box.Size.Y * 0.2f + _sink), Name = "HeatLight",
                 };
                 node.AddChild(_heatLight);
                 _heatRadius = Mathf.Max(box.Size.X, box.Size.Z) * 0.5f;
             }
-            if (cue.Number("trail", 0) is > 0 and var width)
+            if (cue.Number("trail", 0) is > 0 and var across && cue.Number("motes", 0) > 0)
+            {
+                // motes=1: the trail is a cloud of glowing motes in place of the band.
+                _motes = new MoteTrail(across);
+                node.AddChild(_motes.Node);
+            }
+            else if (cue.Number("trail", 0) is > 0 and var width)
             {
                 _trailWidth = width;
                 _trail = new MeshInstance3D { MaterialOverride = TrailMaterial.Value, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
@@ -1010,12 +1201,14 @@ public abstract partial class FilmCamera
                 _heatSkin.SetShaderParameter("axis", Node.GlobalBasis.Y.Normalized());
                 _heatSkin.SetShaderParameter("heat", hot);
                 if (_heatLight is not null)
-                    _heatLight.LightEnergy = hot * 5 * (0.9f + 0.1f * Mathf.Sin(time * 13));
+                    // Down, it lights the sand it threw up for as long as the film looks (its skin cools further than its light).
+                    _heatLight.LightEnergy = (_landed is null ? hot * 5 : Mathf.Max(hot, 0.55f) * 14) * (0.9f + 0.1f * Mathf.Sin(time * 13));
                 if (_heatEmbers is not null)
                     _heatEmbers.AmountRatio = Mathf.Clamp(hot * 1.4f, 0.25f, 1);
             }
             if (_trail is not null)
                 Trail(at, time);
+            _motes?.Update(at, time, _landed is not null);
             if (_shocked)
             {
                 var share = _shockEase <= 0 ? 1 : Mathf.Clamp((time - _shockStart) / _shockEase, 0, 1);
@@ -1116,13 +1309,24 @@ public abstract partial class FilmCamera
             _landed = time;
             if (GraphicsSettings.Effects && _effects is not null)
             {
-                _effects.Explosion(at, _land);
+                // A hull as wide as a house throws nothing up out of its middle (user 2026-12-07: the sand started inside
+                // the pod and came out through its walls): fire, sand and dust go up in a ring round it.
+                var (box, _) = Bounds();
+                var around = Mathf.Max(box.Size.X, box.Size.Z) * 0.5f * Node.Scale.X;
+                if (around < 3)
+                    around = 0;
+                if (camera is not null)
+                    GD.Print($"cutscene: a prop lands, {around:0.0} m from its middle to its wall");
+                if (around > 0)
+                    _effects.RimBlast(at, _land, around);
+                else
+                    _effects.Explosion(at, _land);
                 _effects.KickUp(at, new Vector2(_land * 3, _land * 3));
                 // The ground's sand: shot up over the strike and coming down again, and a cloud of it rolling out low
                 // all round, as dark as the night is.
                 var sand = new Color(0.62f, 0.47f, 0.32f);
-                _effects.SandFountain(at, _land * 14, sand);
-                _effects.DustBurst(at, _land * 12, (sand * Mathf.Lerp(1, 0.45f, PlanetLook.Night)) with { A = 1 });
+                _effects.SandFountain(at, _land * 14, sand, around);
+                _effects.DustBurst(at, _land * 12, (sand * Mathf.Lerp(1, 0.45f, PlanetLook.Night)) with { A = 1 }, around);
             }
             _effects?.Scorch(at, _land * 2);
             // What the heat left: embers drifting about the glowing bow, for as long as the film shows it.
@@ -1133,7 +1337,9 @@ public abstract partial class FilmCamera
                 _heatEmbers.GlobalPosition = at + Vector3.Up * 0.5f;
                 _heatEmbers.Emitting = true;
             }
-            CameraRig.Shake(at, 4 + _land, 0.9f);
+            // Not in the warm-up's rehearsal (FilmCamera.Rehearsal.cs), which has no camera and nothing to shake.
+            if (camera is not null)
+                CameraRig.Shake(at, 4 + _land, 0.9f);
         }
 
         // The trail: where the model has been, newest first, as a band that widens and cools to smoke.
@@ -1196,7 +1402,7 @@ public abstract partial class FilmCamera
     /// from white-hot at the very base through orange to a dull red where it ends, <c>reach</c> metres up the hull; its
     /// plates cool unevenly, and it flickers a little. <c>heat</c> 1 in flight, less as it cools.
     /// </summary>
-    private static readonly Lazy<Shader> HeatShader = new(() => new Shader
+    internal static readonly Lazy<Shader> HeatShader = new(() => new Shader
     {
         Code = """
             shader_type spatial;
@@ -1324,11 +1530,199 @@ public abstract partial class FilmCamera
     });
 
     /// <summary>
+    /// A trail of glowing motes (a prop's <c>trail=</c> with <c>motes=1</c>; user 2026-12-07: the trail as many particles
+    /// that dissolve more and more, where the band read as one straight stroke). They are shed along the head's way,
+    /// evenly between one frame and the next, as wide as the hull; each drifts outward and slows, cools from white
+    /// through orange to a dull red, swells a little and goes out: half of them within about half a second, two in five
+    /// after two, a quarter after five and one in ten after ten, those slower to cool and fade (user 2026-12-08: longer,
+    /// fewer and fewer towards its end but not all gone), so the trail is dense and bright at the head, thins and widens within the first hundred metres (all a
+    /// long lens shows of it) and runs on far behind in ever fewer single sparks. They are kept here, those alight
+    /// only, and drawn as one MultiMesh (their ways are a formula of their age, nothing is simulated), at most
+    /// <see cref="Most"/> of them. Once the head is down no more are shed and those in the air go out three times as fast.
+    /// </summary>
+    private sealed class MoteTrail
+    {
+        // Some 9000 are alight at once as the head flies; room for twice that.
+        private const int Most = 20000;
+        private const float PerSecond = 3600, Drag = 1.6f;
+
+        private struct Mote
+        {
+            public Vector3 At, Way;
+            public float Born, Life, Size, Bright;
+        }
+
+        public MultiMeshInstance3D Node { get; }
+
+        private readonly Mote[] _motes = new Mote[Most];
+        private readonly float[] _buffer = new float[Most * 16];
+        private readonly MultiMesh _mesh;
+        private readonly Random _random = new(11);
+        private readonly float _scale;
+        private int _held;
+        private Vector3? _was;
+        private float _wasTime, _owed;
+
+        public MoteTrail(float width)
+        {
+            _scale = width / 14f;
+            _mesh = new MultiMesh
+            {
+                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = MoteQuad.Value,
+                InstanceCount = Most, VisibleInstanceCount = 0,
+            };
+            // Its motes are the world's: the trail is not moved with the model.
+            Node = new MultiMeshInstance3D
+            {
+                Multimesh = _mesh, TopLevel = true, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Name = "Motes",
+            };
+        }
+
+        public void Update(Vector3 at, float time, bool down)
+        {
+            if (_was is not { } was)
+            {
+                (_was, _wasTime) = (at, time);
+                return;
+            }
+            var dt = time - _wasTime;
+            if (dt <= 0)
+                return;
+            var way = (at - was) / dt;
+            if (!down && way.LengthSquared() > 1)
+                Shed(was, at, _wasTime, time, way);
+            else if (down)
+                // Down: what is in the air goes out three times as fast (it stood on over the hull as a pillar of light).
+                for (var i = 0; i < _held; i++)
+                    _motes[i].Born -= dt * 2;
+            (_was, _wasTime) = (at, time);
+            Draw(time);
+        }
+
+        // New motes between where the head was and where it is, each at its own moment of the frame.
+        private void Shed(Vector3 from, Vector3 to, float since, float now, Vector3 way)
+        {
+            var along = way.Normalized();
+            var side = along.Cross(Mathf.Abs(along.Y) < 0.9f ? Vector3.Up : Vector3.Right).Normalized();
+            var up = along.Cross(side);
+            _owed += PerSecond * (now - since);
+            var count = (int)_owed;
+            _owed -= count;
+            for (var i = 0; i < count; i++)
+            {
+                var share = (i + (float)_random.NextDouble()) / count;
+                var angle = (float)_random.NextDouble() * Mathf.Tau;
+                var out_ = side * Mathf.Cos(angle) + up * Mathf.Sin(angle);
+                var far = Mathf.Sqrt((float)_random.NextDouble());
+                var small = (float)_random.NextDouble();
+                var long_ = (float)_random.NextDouble();
+                if (_held == Most)
+                    break;
+                var mote = new Mote
+                {
+                    At = from.Lerp(to, share) + out_ * (far * 5 * _scale),
+                    // A little of the head's way, which the air takes from them, and outward, the outer ones faster.
+                    Way = way * (0.02f + 0.05f * (float)_random.NextDouble())
+                        + out_ * ((4 + 20 * (float)_random.NextDouble()) * (0.4f + far) * _scale)
+                        + new Vector3((float)_random.NextDouble() - 0.5f, (float)_random.NextDouble() - 0.5f, (float)_random.NextDouble() - 0.5f) * (6 * _scale),
+                    Born = Mathf.Lerp(since, now, share),
+                    Life = 0.15f + 16f * long_ * long_ * long_ * long_,
+                    Size = (0.1f + 0.5f * small * small * small) * _scale,   // user 2026-12-08: "kleinere partikel"
+                    Bright = 0.45f + 0.55f * (float)_random.NextDouble(),
+                };
+                _motes[_held] = mote;
+                _held++;
+            }
+        }
+
+        // Every mote still alight, where its age has taken it, into the MultiMesh's buffer.
+        private void Draw(float time)
+        {
+            var shown = 0;
+            var (low, high) = (new Vector3(float.MaxValue, float.MaxValue, float.MaxValue), new Vector3(float.MinValue, float.MinValue, float.MinValue));
+            for (var i = 0; i < _held; i++)
+            {
+                ref var mote = ref _motes[i];
+                var age = time - mote.Born;
+                // One gone out leaves its place to the last.
+                while (age >= mote.Life && i < _held)
+                {
+                    _motes[i] = _motes[--_held];
+                    age = time - mote.Born;
+                }
+                if (i >= _held)
+                    break;
+                if (age < 0)
+                    continue;
+                var h = age / mote.Life;
+                // The long-lived, which make the far trail, cool more slowly and glimmer on until near their end.
+                var lasting = Mathf.Clamp((mote.Life - 0.5f) / 4, 0, 1);
+                var cooled = h * Mathf.Lerp(1, 0.55f, lasting);
+                var at = mote.At + mote.Way * ((1 - Mathf.Exp(-Drag * age)) / Drag);
+                var size = mote.Size * (0.8f + 0.8f * h);
+                // White-hot for a moment, orange, a dull red, out.
+                var colour = cooled < 0.07f
+                    ? new Vector3(3.2f, 2.5f, 1.6f).Lerp(new Vector3(2.3f, 0.95f, 0.26f), cooled / 0.07f)
+                    : new Vector3(2.3f, 0.95f, 0.26f).Lerp(new Vector3(0.8f, 0.14f, 0.03f), Mathf.Min((cooled - 0.07f) / 0.55f, 1));
+                colour *= mote.Bright * Mathf.Pow(1 - h, Mathf.Lerp(1.4f, 0.45f, lasting));
+                var o = shown++ * 16;
+                (_buffer[o], _buffer[o + 1], _buffer[o + 2], _buffer[o + 3]) = (size, 0, 0, at.X);
+                (_buffer[o + 4], _buffer[o + 5], _buffer[o + 6], _buffer[o + 7]) = (0, size, 0, at.Y);
+                (_buffer[o + 8], _buffer[o + 9], _buffer[o + 10], _buffer[o + 11]) = (0, 0, size, at.Z);
+                (_buffer[o + 12], _buffer[o + 13], _buffer[o + 14], _buffer[o + 15]) = (colour.X, colour.Y, colour.Z, 1);
+                low = low.Min(at);
+                high = high.Max(at);
+            }
+            _mesh.VisibleInstanceCount = shown;
+            Node.Visible = shown > 0;
+            if (shown == 0)
+                return;
+            _mesh.Buffer = _buffer;
+            Node.CustomAabb = new Aabb(low, high - low).Grow(8 * _scale);
+        }
+    }
+
+    // The quad a mote of a trail is drawn with: a round dot turned to the camera, its light added. Far off, where it
+    // would be less than two pixels across and flicker or vanish, it is drawn two pixels across and as much dimmer, so
+    // the trail seen from kilometres away is a fine line of the same light.
+    private static readonly Lazy<QuadMesh> MoteQuad = new(() => new QuadMesh
+    {
+        Size = Vector2.One,
+        Material = new ShaderMaterial
+        {
+            Shader = new Shader
+            {
+                Code = """
+                    shader_type spatial;
+                    render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+                    varying float dim;
+
+                    void vertex() {
+                        float size = max(length(MODEL_MATRIX[1].xyz), 0.0001);
+                        vec3 origin = MODEL_MATRIX[3].xyz;
+                        float far = distance(origin, CAMERA_POSITION_WORLD);
+                        float pixel = 2.0 * far / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);
+                        float drawn = max(size, 2.0 * pixel);
+                        dim = (size * size) / (drawn * drawn) * smoothstep(4.0, 10.0, far);
+                        vec3 world = origin + (INV_VIEW_MATRIX[0].xyz * VERTEX.x + INV_VIEW_MATRIX[1].xyz * VERTEX.y) * drawn;
+                        POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(world, 1.0);
+                    }
+
+                    void fragment() {
+                        float d = length(UV * 2.0 - 1.0);
+                        ALBEDO = COLOR.rgb * smoothstep(1.0, 0.55, d) * dim;
+                    }
+                    """,
+            },
+        },
+    });
+
+    /// <summary>
     /// A trail through the air, built of the points where its head has been (<see cref="FxShaders.RibbonMesh"/>): white-hot
     /// at the head, cooling through orange to grey smoke and widening as it goes, broken into soft billows with ragged edges,
     /// fading at its end.
     /// </summary>
-    private static readonly Lazy<ShaderMaterial> TrailMaterial = new(() => WithNoise(new ShaderMaterial
+    internal static readonly Lazy<ShaderMaterial> TrailMaterial = new(() => WithNoise(new ShaderMaterial
     {
         Shader = new Shader
         {

@@ -25,7 +25,7 @@ namespace Machines.Game;
 public partial class StoryAudio : Node
 {
     public const string MusicBus = "Music", WorldBus = "World", VoiceBus = "Voice", AnnouncerBus = "Announcer", RadioBus = "Radio",
-        ThresherBus = "Thresher", WarningBus = "Warning";
+        ThresherBus = "Thresher", WarningBus = "Warning", FilmBus = "Film";
 
     /// <summary>
     /// The trio's own speech, L-7's thoughts and Ike's and Bob's radio, into Voice: the only sound that ducks the music and the world
@@ -49,7 +49,7 @@ public partial class StoryAudio : Node
 
     // Left to right after Master; each sends to one on its left, and the ducking's sidechain (Voice) is mixed before the
     // buses it ducks (Godot mixes the buses from the last to the first).
-    private static readonly string[] Buses = [OutBus, MixBus, MusicBus, WorldBus, VoiceBus, TrioBus, AnnouncerBus, RadioBus, ThresherBus, WarningBus];
+    private static readonly string[] Buses = [OutBus, MixBus, MusicBus, WorldBus, VoiceBus, TrioBus, AnnouncerBus, RadioBus, ThresherBus, WarningBus, FilmBus];
 
     public const string SfxFolder = "res://assets/story/sfx", VoiceFolder = "res://assets/story/voice", MusicFolder = "res://assets/story/music";
 
@@ -305,6 +305,11 @@ public partial class StoryAudio : Node
         var warning = Index(WarningBus);
         AudioServer.SetBusSend(warning, MixBus);
         AudioServer.SetBusVolumeDb(warning, Mathf.LinearToDb(Mathf.Max(0.001f, GameAudio.SoundVolume)));
+        // The own sounds of a cutscene that takes the world out (its `world` line at -60 dB or lower): beside the world,
+        // at the sounds' volume, so that they are heard and nothing of the match is.
+        var film = Index(FilmBus);
+        AudioServer.SetBusSend(film, MixBus);
+        AudioServer.SetBusVolumeDb(film, Mathf.LinearToDb(Mathf.Max(0.001f, GameAudio.SoundVolume)));
     }
 
     // The story's buses go when the chapter ends: the game's effects send to Master again, as in every other match.

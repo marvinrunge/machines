@@ -67,6 +67,15 @@ public partial class HitchLog : Node
     /// <summary>A moment to measure a first load from (<see cref="Loaded"/>).</summary>
     public static long Start => On ? Stopwatch.GetTimestamp() : 0;
 
+    /// <summary>What was done since <paramref name="start"/> took, to tell with a <see cref="Mark"/>: " 12 ms", or nothing under 2 ms.</summary>
+    public static string Took(long start)
+    {
+        if (!On)
+            return "";
+        var milliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        return milliseconds >= 2 ? $" {milliseconds:F0} ms" : "";
+    }
+
     /// <summary>Notes that <paramref name="what"/> was loaded the first time, from <paramref name="start"/> until now.</summary>
     public static void Loaded(string what, long start)
     {

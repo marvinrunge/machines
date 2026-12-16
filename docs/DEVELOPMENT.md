@@ -208,7 +208,8 @@ Design doc: [Machines Remake — Game Design Document](https://claude.ai/artifac
   `import/Machines.Import/Video`): the loading and intro films before the main menu the first time, and the
   campaign's films in its menus and between its missions. `tools/film-upscale` makes HD versions of them from
   your copy (`classic/films`, never committed), which every look but the classic one plays. A trailer of the
-  remake's own, `films/trailer.ogv` beside the game (Ogg Theora), plays after the intro film when it is there.
+  remake's own, `films/trailer.ogv` beside the game (Ogg Theora), is all the start shows when it is there, in
+  place of the loading and intro films; the main menu left alone still brings the logos and the intro film.
 - **Models in motion:** the machines' glowing eyes and turn-to-face sprites, glowing parts such as the
   plasma weapons' green, rotors and turbines that spin, hips that bob and the bee bomber's energy ball, all
   as the original moved them. Hover machines keep their bodies level and swing their jets back as they speed
@@ -317,7 +318,8 @@ writes the same machines as one picture sheet per look (`Studio.Lineup.cs`).
 For automated checks, `MACHINES_MAP=<scenario>,<planet>` skips the menu, `MACHINES_SCREENSHOT=<file.png>`
 saves a screenshot and quits (without fog of war unless `MACHINES_FOG=1`),
 `MACHINES_LOOK=<look>[,terrain=original|sharpened|painted,models=original|overhauled|hd,lighting=on|off,effects=on|off,weather=on|off,scenery=on|off]`
-picks the look for one run without saving it, and `MACHINES_SCREENSHOT_PLAY=punchA,3` plays an animation 3 s in (see `Game.cs` and
+picks the look for one run without saving it, `MACHINES_QUALITY=low|medium|high|ultra` the graphics quality (see
+`GraphicsQuality.cs`), and `MACHINES_SCREENSHOT_PLAY=punchA,3` plays an animation 3 s in (see `Game.cs` and
 `MenuScreens.cs` for the other `MACHINES_*` switches; `MACHINES_MENU_SCREENSHOT=<file.png>,<page>,<W>x<H>` saves a
 menu page at any window size, and on the `models` page `MACHINES_MODEL=<id>[,hd,blue,forward,work,fire,punchA,...]`
 picks a model and sets it going, see `ModelsPage.cs`). `MACHINES_CAMPAIGN=<mission>` plays a campaign mission
@@ -336,7 +338,19 @@ story props named by a scenario's artefacts on them.
 `MACHINES_OPTIONS=gamma=1.8,reverse_keys=on,reverse_mouse=on,selection_2d=on,sound_3d=off,dof=strong,film=on` sets
 the options (see `GameOptions.cs`) for one run without saving them, `MACHINES_LANG=de` or `en` the language,
 and `MACHINES_AI=easy`, `normal` or `hard` how well the AIs of a `MACHINES_MAP` run play. `MACHINES_PERF=<seconds>`
-logs what each second's frames cost for that long, then sums it up and ends the game (see `PerfLog.cs`).
+logs what each second's frames cost for that long, then sums it up and ends the game (see `PerfLog.cs`); each
+second it also says what the slowest frame spent its time on (the tick, the collector's pause, path searches),
+`MACHINES_PERF_SIM=1` adds the parts of the tick, and `using var _ = PerfLog.Timed("...")` in a node times it too.
+A 10-against-10 battle of bots on High (`MACHINES_BATTLE=m_desert,team=10`) ran at 144 fps on average at
+1920×1080 (RTX 2070 Super) with no frame over 33 ms once the fight was on, where it had stopped for up to 350 ms:
+the path searches a tick's commands need run between the ticks on other threads (`NavGrid.SearchAhead`, exactly
+as the tick would, so no recording or golden sum moves), the radar no longer reads its blips' pictures back every
+frame, and the first generation of the garbage collector is gathered every 4 MiB (`GarbagePacer`).
+In a match a round meets an artefact (a wreck lying askew, a long rock) where its own outline stands, not in the square
+round its farthest corner (`GameWorld.EntryIntoPrism`); a story's fights keep the squares' cover they were weighed with
+(the prologue's escape needs it). What flies and what drives pass over and under each other (`GameWorld.Flies`), and a
+round of Wired's spread that went past everything is drawn flying on into the ground or out of sight instead of bursting
+in the air (`Game.ShotOn`).
 `MACHINES_STORY_ARMOURY_TEST=1` with `MACHINES_MAP=prolog` and `MACHINES_STORY=prolog,9` (or `,10`) runs through the
 armoury's view and sound once section 6 shows, by the view alone: the lockdown's klaxon, bolts and lamps dipping, a batch's
 doors, gate N, the workbench's strip, mount and mend held, a wreck with its gun stripped bare in sparks, Old Iron's motor,
@@ -377,20 +391,117 @@ away below its ceiling and draws the door leaves from inside too, so the world s
 pod's power its interior's lamps stay dark (`RigView.InteriorDark`).
 The act opens with the pod's landing (`data/planets/wrackoede/landung.cut`, the beat `landing` at checkpoint 0): the view
 plays it once the match shows, with the pod and the trio hidden, and lifts the black over the pod after it; a picture that
-sets the trio down (`MACHINES_SCREENSHOT_STORY`) goes without it. The pod falls for nine seconds and is in the picture
-all the way (a wide take from the ground, a long lens from its side, a `chase` take beside it), then strikes before a
-low camera 55 m off. A prop that lands (`land=`) throws the ground up (`Effects.SandFountain`): a column of sand about
-`land` times 14 m high with a crown round it, grains (`FxShaders.Grain`, streaks along their flight) and clods on their
+sets the trio down (`MACHINES_SCREENSHOT_STORY`) goes without it. The pod falls for ten seconds and is in the picture
+all the way: a wide take from the ground; a long lens from its side for seven seconds, which lets it go over its last
+two (`letgo=` on a take: the pan slows to a halt and what it followed runs out of the picture, here half a second
+before the cut); then it strikes before a low camera 40 m off, which stays for seven seconds, and is last seen from
+above. A ride beside the pod between the long lens and the strike is out again (user 2026-12-07; a `chase` take's
+`to=` on its offset, which let the pod come down past the camera, stays in the scripts' language). Close by it falls
+at 270 m/s. Its trail is a cloud of glowing motes (`motes=1` beside a prop's `trail=`, `FilmCamera.MoteTrail`), where
+a band (`TrailMaterial`, which the prologue's film and the falling wreckage keep) read as one straight stroke: 3600 a second are shed along
+its way, evenly between one frame and the next, each drifting outward and slowing, cooling from white through orange
+to red and going out, half of them within about half a second, a quarter after five and one in ten after ten seconds,
+the long-lived cooling and fading more slowly (user 2026-12-08: longer, fewer and fewer towards its end but not all
+gone, and smaller motes), so the trail is dense at the head, widens and thins within the hundred metres a long lens
+shows, and runs on far behind in ever fewer single sparks (the prologue's pod keeps its band: the motes in its entry,
+seen from beside it at 3 km/s, looked wrong to the user, 2026-12-08: "weglassen"). Only the motes
+still alight are kept, in the script's own list, and drawn as one MultiMesh; far off a mote is drawn two pixels across and as much
+dimmer, so the trail does not flicker out when seen from kilometres away. Before the strike the roar of re-entry is heard (`amb_reentry`, as beside the
+mothership in the prologue's film), not the wind of a pod let go. The film has its own music, Deep Sands, Deep Drums
+(`story/music/deep_sands_deep_drums`; Glass Ruin before it), placed so that its great drum, which comes in 12.48 s into it, falls on the strike: a `music` cue's
+`beat=` and `on=` name a second of the track and the second of the part it is to be heard at, the track starts as far
+into itself as the part is short of that, and until the beat has come `FilmCamera.KeepBeat` holds it to the picture
+(more than 25 ms apart it plays faster or slower, by 2 to 6 % as the time to the beat asks, and where that cannot
+bring it right, or half a second apart, it is set right at once; a frame that takes long stops the picture's clock
+and not the music's). In a recording the track is where it is planned to the sample, in
+the flash's frame, in play 7 to 16 ms off. The music is not faded out: a `music` cue's `after=` (dB) lets the track
+play on when the cutscene is over, into the play and to its end, eased to that level over five seconds, and with
+`back=1` the story's own music, which a cutscene's music silences, comes back when the track is over (without
+`after=`, when the cutscene ends). The landing's plays on at the level the options' music volume gives it and nothing on top
+(`after=0`, the user's choice; the film lifts it by 4 dB, and the file is 6 dB louder than the night's music). The next cutscene's music
+takes its place (`FilmCamera._playingOn`). While it plays, four and a half minutes, the night's and a fight's own
+music stay silent. `music off fade=` still lets a track go slowly (what is heard falls with the square of the time
+left; a `silence` after it would let it go on, taken off its bus and played straight out at the level it had).
+Nothing of the match is heard under the film (its script's
+`world -80`): a script that takes the world out, at -60 dB or lower, has its own sounds played beside the world's bus
+(`StoryAudio.FilmBus`, `FilmCamera.OwnSounds`), so the storm's wind, the trio's engines and Bob's fire in the pod on
+its pad are silent while the film shows that pod falling, and come back over 2.5 s after it. The film plays no bed of
+noise of its own (the far fire's crackle is gone, the pod's burn lies under the music), and no `silence` is cut into
+its end: with one, the sound fell into a hole, and the match's sounds burst back in on the last frame. The weather's
+wind and rain play on the effects' bus (played straight out, the wind blew on through every cutscene's silence). Act 1
+has none of the deck's ambience (`StorySounds.Look`): by its section number the dark bay's hall and ventilation
+hummed on the planet, a steady rush under the film and the play. Bob, who lies broken as the act begins, is knocked
+down without his bark (`KnockDownForStory(quiet: true)`): it spoke into the film. The strike's glare stands before the pod
+and outshines it (the `flash` cue's `before=14`: the flash is drawn so many metres nearer the camera at the size it
+has from there, the shader's `nearer`; it goes off in the pod's middle, and the hull cut a dark shape out of it). The
+strike's sound is the user's own mix of it (`pod_impact_hall`, made in REAPER from `pod_impact`, 13 s: its hall and
+its lower layer are in the file, so it plays once and as it is; `pod_impact` stays for the prologue's film and the
+wreckage). A hall in the game was tried first (a bus with a reverb, and the same sound at `pitch=0.5` under it) and
+is gone again; what it taught: Godot's reverb at RoomSize 1 hardly dies at all and piles a low sound up into a drone,
+half of what a layer an octave down carries lies below hearing (the strike's own weight is at 20-30 Hz), and in the
+strike's first second the output's limiter holds the strike and the music's drum at its ceiling together, so more
+level changes nothing there. The film's sounds for mixing outside the game (raw WAVs, the picture without sound, a
+list of each cue's time, level and pitch) are made by hand with ffmpeg from `game/assets/story/sfx` and the script.
+The embers that drift about the pod once it is down (`Effects.HeatEmbers`) and the smoke rising from it (the
+script's `smoke pod`) are the world's, not the prop's, and went on where it had stood when the film was over, through
+the inside of the pod the trio wakes in: a cutscene's end now takes away what its props left in the match's world
+(`SceneProp.Leave`; a `smoke` cue at a prop's name is that prop's). Smoke at a place of the map stays, as the wreck's
+column far off does. A click no longer skips a cutscene while a
+movie is written (`OS.HasFeature("movie")`): the recording's window stands on the desktop, and a click meant for
+something else ended two recordings halfway. The cameras of the strike stand where none of the wreckage round the
+pad lies before them (the ring of crates and hull panels 35 to 55 m off the pod is open to the north-west). A prop that lands (`land=`) throws the ground up (`Effects.SandFountain`), and when it is as large as a
+hull (3 m or more from its middle to its wall, measured from its model) it does so in a ring round itself, not out of
+its middle, where sand, dust and sparks came out through its walls: the fountain and the dust (`DustBurst`) take the
+hull's radius (`around`, `Effects.Ringed`: the particles start in a ring outside it and drift away from it), and in
+place of `Explosion` it sets off `RimBlast`, the blast's light, shock ring and sparks along the wall, without its
+balls of fire. The fountain is a column of sand about
+`land` times 14 m high with a crown round it (its clouds fade over a seventh of that height where they meet the
+ground, so those that come down again are not cut off along it; the clods fade out where they lie), grains (`FxShaders.GrainDot`: small round dots, thousands of them, the air tugging at them, gone where they land; as streaks they read as scratches, and so did the sparks and embers, now `SparkDot`) and clods on their
 own arcs under a gravity of 14 m/s², all of it turning over and coming down, then for some seconds a rain of grains and
 thin veils out of the air over the strike; lit by the strike's fire at first, else as dark as `PlanetLook.Night`
 makes it. The low ring of dust (`DustBurst`) rolls out under it. The pod's way has two legs, changed on a cut (a second
-`prop` cue of the same name replaces the first): far off it slants in base first, close by it falls steeply with
-`stand=1`, which holds a prop as the ground lies under its goal (`FilmCamera.GroundLean`, the same lean act 1's pod
-gets), so the pod the film leaves stands as the pod the trio wakes in. `heat=` makes a prop's bow glow and nothing
+`prop` cue of the same name replaces the first): far off it slants in with its base leading exactly along its way
+(`nose=-y`), close by it falls with `stand=1`, which holds a prop as the ground lies under its goal
+(`FilmCamera.GroundLean`, the same lean act 1's pod gets) and lets it fall along that axis from as far off as the
+cue's start is, so its trail stands straight behind it on both legs and the pod the film leaves stands as the pod the
+trio wakes in. It drives 8.5 m into the ground (`sink=`, up to where the capsule is widest) and throws up a wall of
+sand: the cue `event crater` at the strike tells the game (`Game.StoryAct1.Crater.cs`), which shows a rim of loose,
+burnt sand round the capsule, its crest a metre and a half off the hull and about 4.6 m high, and keeps a wider,
+lower one round act 1's pod from then on, open before its door, with a burn on the ground inside it; the ground itself
+is not dug (it is the sim's). The rim is a mesh over the planet's heights, uneven all round in its height, its crest
+and the reach of its tongues, floating a third of a metre over the ground (lying on it, it met the ground's triangles
+in a chequer of patches, and dipping under it, it ended in a hard line). It is drawn solid, so the glowing hull does
+not shine through it, and towards its feet the shader leaves more and more of it out in tongues and specks, as thrown
+sand thins out; its pattern and bumps come from a simplex noise texture (a hash per square metre showed as a
+chequerboard). While a film plays the pod's console is
+hidden with the pod. `heat=` makes a prop's bow glow and nothing
 else of it (`HeatShader`, a material overlay over the lower third of the hull): white-hot in flight, cooling within
-seconds of the landing to a dull red that stays, with a light on the ground about it and embers adrift in the hot air
-(`Effects.HeatEmbers`). The prologue has no film outside any more
+seconds of the landing to a dull red that stays, with a light on the ground about it (above what `sink=` buries, and
+kept bright enough to show the sand round the hull) and embers adrift in the hot air (`Effects.HeatEmbers`). The prologue has no film outside any more
 (`StoryFilm.Outside`): its card follows the black of "Abwurf" in the story's own match.
+By day wreckage comes down on act 1's plain (`StorySkyfall`, `GameWorld.StorySkyfall.cs`; not at night, not in act 2):
+from 45 s after the morning a piece is announced every 35 to 75 s, 5 s before it strikes (the cue
+`skyfall <number> <ticks> <reach> aimed|stray` at the place, then `skystrike <number>`). While the Locator travels
+(2.5 m/s or more over the last second), nobody of the ship hunts the trio and the piece's chance says so (0.6), it is
+aimed at where the Locator will be if it keeps going, up to 8 m off; else it is a stray 70 to 260 m from the Locator
+and no nearer than 45 m to any of the trio. None falls within 150 m of the pod or 30 m of a spot of the story (a
+find, a console; a place that fits neither is left out and the piece falls as a stray, or not at all after six tries).
+A strike takes 30 % of a machine's hit
+points within 6 m, falling to 6 % at its reach of 15 m, armour ignored (`HazardHit`), from the ship's machines as
+from the trio; the computer's Grunts and the squad's recruits lose 0.35 of that, and a machine that hangs in a
+maintenance clamp is spared. Its numbers come from a hash of the
+piece's number and the tick the morning came, not from the world's random stream, so nothing else in a run changes;
+its state goes into the checksum once the first piece is on the clock. The view shows each piece (`SkyPiece`): a
+glowing lump of the hull with the film's trail, falling at 230 m/s 36 degrees under the horizon the way the wreckage
+goes in the sky (from the north-west towards the crater, so it passes over a trio bound for the crater from behind),
+a soft ring of light on the ground, its band where the strike's reach ends, that beats faster as it nears (no sharp
+line in it: seen from a machine's height a hard rim read as a flat bar), the console's line "Wreckage coming
+down: n m" when it falls within 60 m of this screen's hero, the strike (`Explosion`, `SandFountain`, `DustBurst`,
+`Scorch`) and the lump left half buried for two and a half minutes. Its sounds are the landing film's
+(`pod_drop_wind`, `pod_impact`, pitched up). `MACHINES_SCREENSHOT_SKYFALL=<seconds>,<metres>` shows one coming down
+that far before the hero, the view's alone. The act 1 driver stands or backs off when one is announced near its way
+(`StoryDriver.Act1.cs`, `Travel`). In the sky a piece burns up every ten seconds or so on the crash planet
+(`AlienSky.MeteorEvery` 5, `MeteorChance` 0.5; it was one in thirty).
 Scene 3 (checkpoint 2, the power back) has the pod's hangar: its console (`Act1.Console`, a `StoryField` spot) opens the
 story's hangar over the match (`StoryDesk`/`StoryHangarHost` on the hangar's page; the Hangar key opens it again in the
 pod). It fits a hero of the trio out by `StoryRefitCommand` (chassis and a weapon per mounting) from the parts the trio
