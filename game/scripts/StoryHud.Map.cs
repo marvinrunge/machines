@@ -51,7 +51,8 @@ public partial class StoryHud
         if (!_mapHinted && Driving && now.Ending is null && run.Flags.Contains(StoryMarks.Daylight) && Shows(BootPart.Tracker))
         {
             _mapHinted = true;
-            Hint(MapHint);
+            if (!_game.PutBackFromSave)
+                Hint(MapHint);
         }
         if (!now.IsLocator || _demo is not null || _game.Watching)
             return;

@@ -258,6 +258,7 @@ public partial class Game
                     var progress = StoryProgress.Load();
                     if (progress.AddSalvaged(find))
                         progress.Save();
+                    SaveStorySoon();
                 }
                 return true;
             case ["fragment"]:

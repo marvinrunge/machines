@@ -138,10 +138,13 @@ public partial class Game
             return;
         }
         // A save from the ground stays there; one from the last moments of the down has the new body already, and it is driven.
-        if (!hero.DrivenByPlayer && MatchRequest.Current.Saved is not null && _newBody != hero.Id)
+        if (!hero.DrivenByPlayer && MatchRequest.Current.Saved is not null && !_putBack && _newBody != hero.Id)
             return;
         LookOnNoLonger();
         Drive(hero);
+        // A story's saved game looks where the view looked.
+        if (_putBack && MatchRequest.Current.Saved?.Look is [var yaw, var pitch])
+            (_aimYaw, _lookPitch) = (yaw, pitch);
         if (World.WiredPod(Me) is { } pod && NVector2.DistanceSquared(hero.Position, pod.Position) > 1 && MatchRequest.Current.Saved is null)
         {
             var away = hero.Position - pod.Position;

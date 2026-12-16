@@ -31,6 +31,22 @@ public sealed partial class GameWorld
             return "the Grunt is down";
         if ((StoryOptions.OnCrashPlanet(run.Options.Chapter) ? Act1.WhyNoRefit(run, own, hero) : "there is no hangar here") is { } closed)
             return closed;
+        if (WhyNotWorn(state, seat, refit) is { } misworn)
+            return misworn;
+        // The parts: what the others wear is not there for this hero; what it wears now is.
+        var free = StoryParts.Free(this, run, refit.Seat);
+        foreach (var part in StoryParts.Of(refit).GroupBy(p => p, StringComparer.Ordinal))
+        {
+            var have = free.GetValueOrDefault(part.Key);
+            if (have < part.Count())
+                return StoryParts.Owned(run).ContainsKey(part.Key) ? "the others wear every one there is of that" : "the trio has none of that";
+        }
+        return TooHeavy(RefitLoadout(state, refit));
+    }
+
+    /// <summary>Why a seat's hero cannot wear what a refit names, whoever owns it: no such part, not its kind, no mounting for it.</summary>
+    private static string? WhyNotWorn(WiredState state, int seat, StoryRefitCommand refit)
+    {
         if (WiredCatalogue.FindChassis(refit.Chassis) is not { } chassis)
             return "no such chassis";
         if (StoryParts.WhyNotSeat(seat, chassis) is { } kind)
@@ -45,15 +61,33 @@ public sealed partial class GameWorld
             if (loadout.WhyNotFit(new WiredItem(-100, WiredKind.Weapon, weapon), WiredSlot.Weapon(mounting)) is { } misfit)
                 return misfit;
         }
-        // The parts: what the others wear is not there for this hero; what it wears now is.
-        var free = StoryParts.Free(this, run, refit.Seat);
-        foreach (var part in StoryParts.Of(refit).GroupBy(p => p, StringComparer.Ordinal))
-        {
-            var have = free.GetValueOrDefault(part.Key);
-            if (have < part.Count())
-                return StoryParts.Owned(run).ContainsKey(part.Key) ? "the others wear every one there is of that" : "the trio has none of that";
-        }
-        return HeroBuild.Resolve(Data, loadout).LoadShare > WiredBalance.MostLoad ? "too heavy for this chassis" : null;
+        return null;
+    }
+
+    private string? TooHeavy(HeroLoadout loadout) =>
+        HeroBuild.Resolve(Data, loadout).LoadShare > WiredBalance.MostLoad ? "too heavy for this chassis" : null;
+
+    /// <summary>
+    /// A hero of the trio dressed as a chapter is set up (<see cref="StoryParts.Dress"/>): what it can wear, without asking
+    /// for a hangar or where the parts come from. Why not, or null when it wears it.
+    /// </summary>
+    internal string? DressForStory(StoryRefitCommand refit)
+    {
+        if (Wired!.Heroes.GetValueOrDefault(refit.Seat) is not { } state)
+            return "not one of the trio";
+        if ((WhyNotWorn(state, Story!.Seats.IndexOf(refit.Seat), refit) ?? TooHeavy(RefitLoadout(state, refit))) is { } why)
+            return why;
+        PutOn(state, refit);
+        return null;
+    }
+
+    /// <summary>Only what it wears is the hero's: the rest goes back to the trio's parts.</summary>
+    private HeroLoadout PutOn(WiredState state, StoryRefitCommand refit)
+    {
+        var loadout = RefitLoadout(state, refit, real: true);
+        state.Items.RemoveAll(i => !loadout.Holds(i.Id));
+        Wear(state, loadout);
+        return loadout;
     }
 
     /// <summary>A hero of the trio fitted out anew, as <see cref="WhyNotStoryRefit"/> allows.</summary>
@@ -63,10 +97,7 @@ public sealed partial class GameWorld
         if (WhyNotStoryRefit(player, refit) is { } why)
             return why;
         var state = Wired!.Heroes[refit.Seat];
-        var loadout = RefitLoadout(state, refit, real: true);
-        // Only what it wears is the hero's: the rest goes back to the trio's parts.
-        state.Items.RemoveAll(i => !loadout.Holds(i.Id));
-        Wear(state, loadout);
+        var loadout = PutOn(state, refit);
         if (HeroOf(state) is { } hero)
         {
             OutOfDoorTooSmall(hero);

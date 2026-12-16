@@ -133,7 +133,7 @@ public partial class StoryHud
             return;
         var open = now.IsLocator && Driving && now.Ending is null && run.Options.Chapter == Machines.Sim.Story.StoryOptions.Act1
             && run.Flags.Contains(Machines.Sim.Story.StoryMarks.Daylight) && !run.Flags.Contains(Machines.Sim.Story.Act1.Downloading) && Finds(run).Any();
-        if (_pulseReminder.Due(world.Time, open, now.Found, now.PulsedAt, atStart: run.Options.Checkpoint <= 3))
+        if (_pulseReminder.Due(world.Time, open, now.Found, now.PulsedAt, atStart: run.Options.Checkpoint <= 3 && !_game.PutBackFromSave))
             Hint(ScanHint);
     }
 

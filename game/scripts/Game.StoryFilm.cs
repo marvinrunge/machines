@@ -38,7 +38,7 @@ public partial class Game
                 progress.Reached(story.Options.Chapter, story.Checkpoint);
             else
                 progress.Finished(story.Options.Chapter);
-            progress.Scrap = story.Scrap;
+            progress.Carry(World, story);
             progress.Save();
         }
         var online = Online;

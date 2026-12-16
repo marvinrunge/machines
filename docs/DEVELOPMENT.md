@@ -727,6 +727,17 @@ until section 3 exists, ends again after those six seconds). Act 1's card leads 
 has `akt2`; "Act 2 follows: Continue on the Story page."). A chapter lost goes on from its checkpoint with what the story
 kept since the match began (`Game.FromCheckpoint` passes the run's salvage, not the options' first), so a recruit freed or
 lost before the Locator fell counts. No `NetJson.Protocol` change: the story relay offers the prologue only.
+
+Played alone, the story has saved games that restore the exact state (`Game.StorySave.cs`). `WorldState` (sim) writes the
+whole `GameWorld` by reflection, all but what it was built from (`Anchors`: data, planet, options, script) and fields
+marked `[Kept]`; it is loaded into a world freshly built from the same match, and the checksum must agree. A new field
+of the sim is saved without doing anything; one that only the view or a cache needs may be `[Kept]`. `Replay` carries it
+(`State`, with the `StoryProgress` in `Story`) in an ordinary `.msave`. A state that does not fit this version
+(`StateMismatchException`) goes on from the checkpoint it had reached. The view is told nothing: what it shows must be
+worked out from the world, or put right in `ShowPutBack`. The game saves by itself to `saves/Story Autosave.msave` (the
+one before: `Story Autosave 2`); `StoryProgress.LastSave` names the one Continue loads. For checks:
+`MACHINES_AUTOSAVE=<seconds>` saves that often, also while pictures are taken, and `MACHINES_SAVED=<file>` loads one.
+What the trio wears goes from level to level in `StoryOptions.Outfits` (`StoryParts.Dress`).
 The prologue's section 2 (the Thresher) has two switches of its own, with `MACHINES_STORY=prolog,<checkpoint>` and
 `MACHINES_MAP=prolog`. `MACHINES_STORY_STOMP_TEST=1` (offline) puts L-7 in the niche off deck A (`=x,y` elsewhere), its
 lamp off, unseen and unhurt, while the Thresher walks his round past it, and prints a line for each plant of his feet: the

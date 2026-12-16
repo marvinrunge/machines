@@ -130,12 +130,12 @@ public static partial class Act1
     ];
 
     /// <summary>
-    /// The trio on the crash planet carries the Bolters of the prologue's armoury: the Locator its own always, and each Grunt
-    /// the one it mounted there, unless it is <paramref name="grunts"/> false (refitted from the hangar instead).
+    /// The trio on the crash planet carries the Bolters of the prologue's armoury, until the hangar works
+    /// (<see cref="StoryParts.Dress"/> from then on).
     /// </summary>
-    internal static void PrologueBolters(GameWorld world, StoryRun run, bool grunts = true)
+    internal static void PrologueBolters(GameWorld world, StoryRun run)
     {
-        foreach (var seat in grunts ? run.Seats : run.Seats.Take(1))
+        foreach (var seat in run.Seats)
             world.MountBolter(seat);
     }
 
@@ -577,7 +577,8 @@ public static partial class Act1
         Walls(world);
         // The drive's limiter came off in the prologue: the trio sprints from the start.
         run.Flags.Add(StoryMarks.SprintFree);
-        PrologueBolters(world, run, grunts: checkpoint < 3);
+        if (checkpoint < 3)
+            PrologueBolters(world, run);
         if (checkpoint >= 3)
             Day(world, run);
         else
@@ -596,9 +597,8 @@ public static partial class Act1
             run.Flags.Add(HangarOn);
             run.Flags.Add(Fitted);
             run.Field.Spots[HangarSpot] = new StorySpot(Console, ConsoleSeconds);
-            // Fitted out as the night left them, in the pod where the trio starts, each Grunt as its own player would.
-            foreach (var seat in run.Seats.Skip(1))
-                world.StoryRefit(new StoryRefitCommand(run.Options.Race, seat, "grunt2", Left: KeptWeapon(world, run)) { Issuer = seat });
+            // Fitted out as they came, or as the night left them.
+            StoryParts.Dress(world, run);
             if (checkpoint >= 4)
                 AtTheRim(world, run);
             else if (run.Options.Entry == TombEntry)

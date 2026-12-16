@@ -70,6 +70,38 @@ public sealed partial class StoryProgress
     /// </summary>
     public string Seen { get; set; } = "";
 
+    /// <summary>What the trio wore when the progress was last noted (StoryOptions.Outfits): a chapter from act 1's morning on starts so.</summary>
+    public List<string> Outfits { get; set; } = [];
+
+    /// <summary>The saved game the story goes on from (its file's name in saves/), the last made or loaded; null once a chapter was started instead.</summary>
+    public string? LastSave { get; set; }
+
+    /// <summary>This progress as a saved game carries it.</summary>
+    public string ToJson() => System.Text.Json.JsonSerializer.Serialize(this);
+
+    /// <summary>
+    /// The progress a saved game carries, taken up again in place of <paramref name="now"/>: what was kept, gathered and worn
+    /// goes back to what it was then; the chapters once begun or done, the boot once seen and the difficulty chosen stay.
+    /// </summary>
+    public static StoryProgress TakenUp(string saved, StoryProgress now, string file)
+    {
+        var then = FromJson(saved) ?? now;
+        then.Begun = [.. then.Begun.Union(now.Begun)];
+        then.Done = [.. then.Done.Union(now.Done)];
+        then.BootSeen |= now.BootSeen;
+        then.Difficulty = now.Difficulty;
+        then.LastSave = file;
+        return then;
+    }
+
+    /// <summary>What a run carries besides its finds, noted: its BMUs, the map it uncovered and, once the hangar works, what the trio wears.</summary>
+    public void Carry(Machines.Sim.World.GameWorld world, StoryRun run)
+    {
+        (Scrap, Seen) = (run.Scrap, run.Seen);
+        if (run.Options.Chapter != StoryOptions.Prologue && (run.Options.Chapter != StoryOptions.Act1 || run.Checkpoint >= 3))
+            Outfits = [.. StoryParts.Outfits(world, run)];
+    }
+
     /// <summary>A find the story kept is gone again (act 2's recruit destroyed: it is kept lost instead). True when it was kept.</summary>
     public bool RemoveSalvaged(string id) => Salvaged.Remove(id);
 
@@ -135,7 +167,7 @@ public sealed partial class StoryProgress
             Begun.Add(chapter);
         if (!Done.Contains(chapter))
             Done.Add(chapter);
-        (Chapter, Checkpoint, Ended) = (chapter, 0, true);
+        (Chapter, Checkpoint, Ended, LastSave) = (chapter, 0, true, null);
     }
 
     /// <summary>A chapter is begun or reached a checkpoint: it is the one to continue, from there.</summary>
@@ -144,7 +176,7 @@ public sealed partial class StoryProgress
         (Chapter, Checkpoint) = (chapter, checkpoint);
         if (!Begun.Contains(chapter))
             Begun.Add(chapter);
-        // Played again from its start or a checkpoint: it is under way until it ends again.
+        // Played again from its start, a checkpoint or a save: it is under way until it ends again.
         Ended = false;
     }
 
@@ -160,6 +192,7 @@ public sealed partial class StoryProgress
             Salvage = chapter == StoryOptions.Prologue ? [] : [.. Salvaged],
             Scrap = chapter == StoryOptions.Prologue ? 0 : Scrap,
             Seen = chapter == StoryOptions.Prologue ? "" : Seen,
+            Outfits = chapter == StoryOptions.Prologue ? [] : [.. Outfits],
         };
 
     /// <summary>

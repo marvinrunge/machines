@@ -12,12 +12,35 @@ namespace Machines.Net;
 /// </summary>
 /// <param name="Format">The protocol the recording was saved with (<see cref="NetJson.Protocol"/>); a file from before
 /// <see cref="OldestFormat"/> does not load.</param>
-public sealed record Replay(MatchInfo Match, IReadOnlyList<Turn> Turns, long Ticks, IReadOnlyList<NetMessage>? Presence = null, int Format = 0)
+/// <param name="State">A saved game of the story: the world as it stood at <paramref name="Ticks"/> (<see cref="WorldState"/>,
+/// packed), in place of the turns that led there; null for a recording.</param>
+/// <param name="Look">With it, where the first-person view looked: its heading and pitch, radians.</param>
+/// <param name="Story">With it, the story's progress as it stood then (the game's StoryProgress).</param>
+public sealed record Replay(MatchInfo Match, IReadOnlyList<Turn> Turns, long Ticks, IReadOnlyList<NetMessage>? Presence = null, int Format = 0,
+    byte[]? State = null, string? Story = null, IReadOnlyList<float>? Look = null)
 {
     public const string Extension = ".mreplay";
 
     /// <summary>The oldest recordings that still play: those from 13 on, whose turns and comings and goings are by player.</summary>
     public const int OldestFormat = 13;
+
+    /// <summary>A world's state made small for <see cref="State"/>.</summary>
+    public static byte[] Pack(byte[] state)
+    {
+        using var packed = new MemoryStream();
+        using (var into = new System.IO.Compression.BrotliStream(packed, System.IO.Compression.CompressionLevel.Fastest))
+            into.Write(state);
+        return packed.ToArray();
+    }
+
+    /// <summary>The saved world's state as <see cref="WorldState.Load"/> takes it.</summary>
+    public byte[] UnpackedState()
+    {
+        using var from = new System.IO.Compression.BrotliStream(new MemoryStream(State ?? []), System.IO.Compression.CompressionMode.Decompress);
+        using var state = new MemoryStream();
+        from.CopyTo(state);
+        return state.ToArray();
+    }
 
     /// <summary>Writes the recording, stamped with today's protocol.</summary>
     public void Save(string path) => File.WriteAllBytes(path, JsonSerializer.SerializeToUtf8Bytes(this with { Format = NetJson.Protocol }, NetJson.Options));
@@ -109,10 +132,11 @@ public sealed record Replay(MatchInfo Match, IReadOnlyList<Turn> Turns, long Tic
 
     /// <summary>
     /// A saved game carried on: the recorded turns bring the world back to where it was saved, and from there the
-    /// local player plays on.
+    /// local player plays on. With a <see cref="State"/> nothing is played again: the world stands there already.
     /// </summary>
-    public LockstepSession Resume(GameWorld world, PlayerId local) =>
-        Fill(new LockstepSession(world, local, Match.InputDelay, firstLocalTurn: Ticks));
+    public LockstepSession Resume(GameWorld world, PlayerId local) => State is not null
+        ? new LockstepSession(world, local, Match.InputDelay, firstLocalTurn: Ticks)
+        : Fill(new LockstepSession(world, local, Match.InputDelay, firstLocalTurn: Ticks));
 
     private LockstepSession Fill(LockstepSession session)
     {

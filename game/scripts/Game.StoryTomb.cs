@@ -24,8 +24,7 @@ public partial class Game
         if (Me == story.Locator)
         {
             var progress = StoryProgress.Load();
-            progress.Scrap = story.Scrap;
-            progress.Seen = story.Seen;
+            progress.Carry(World, story);
             progress.Save();
         }
         if (Online)
@@ -42,6 +41,7 @@ public partial class Game
             Salvage = [.. story.Salvage],
             Scrap = story.Scrap,
             Seen = story.Seen,
+            Outfits = StoryParts.Outfits(World, story),
         });
     }
 
@@ -84,6 +84,7 @@ public partial class Game
                     var progress = StoryProgress.Load();
                     if (progress.AddSalvaged(find))
                         progress.Save();
+                    SaveStorySoon();
                 }
                 return true;
         }

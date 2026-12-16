@@ -915,7 +915,11 @@ public partial class MultiplayerPage(MenuScreens screens, Action? backTo = null)
     {
         var options = was.Options;
         if (_storyFrom is { } from && options.Story is { } story)
-            options = options with { Story = story with { Chapter = from.Chapter, Checkpoint = from.Checkpoint } };
+        {
+            // The host's story as it stands now: what was found, gathered and put on since the room was opened goes along.
+            var now = StoryProgress.Load().Options(from.Chapter, from.Checkpoint);
+            options = options with { Story = now with { Difficulty = story.Difficulty, Race = story.Race, Ship = story.Ship } };
+        }
         _storyFrom = null;
         if (was.HostId == NetLink.ClientId)
         {

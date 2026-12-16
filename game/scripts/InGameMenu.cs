@@ -109,13 +109,14 @@ public partial class InGameMenu(Game game, bool statistics = false, bool debrief
             Button(7304, "Briefing", ShowBriefing),
             Button(7307, "Save Game", ShowSave, game.CanSave),
             Button(7305, "Restart", () => _stage.Message("Start this match again from the beginning?",
-                ("Restart", () => LoadingScreen.Show(game.GetTree(), LoadingScreen.MapName(MatchRequest.Current), "RESTART", game.Restart)), ("Cancel", null)), game.CanSave),
+                ("Restart", () => LoadingScreen.Show(game.GetTree(), LoadingScreen.MapName(MatchRequest.Current), "RESTART", game.Restart)), ("Cancel", null)), game.CanRestart),
             Button(7310, "Load Game", ShowLoad, !game.Online),
             Button(7306, "Hot Keys", ShowHotkeys),
             Button(7303, "Exit Game", () => _stage.Message(
                 // A battle cannot be saved, and one left before its end is not counted.
                 game.World.Battle is { Over: false } ? "Leave the battle? It will not be counted."
-                : game.Online ? "Leave the match?" : "Leave the match? What is not saved is lost.",
+                : game.Online ? "Leave the match?"
+                : game.World.Story is not null && game.CanSave ? "Leave the story? It is saved where you are: Continue goes on right here." : "Leave the match? What is not saved is lost.",
                 ("Leave", Leave), ("Stay", null))),
         })
             grid.AddChild(button);

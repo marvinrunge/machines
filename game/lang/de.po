@@ -7265,3 +7265,15 @@ msgstr "Ein Generator, hier am Aufzug. Mit BMU brennt das Licht wieder."
 
 msgid "Light. Now we can see what sees us."
 msgstr "Licht. Jetzt sehen wir, was uns sieht."
+
+msgid "Load the last save ({0})"
+msgstr "Letzten Spielstand laden ({0})"
+
+msgid "Leave the story? It is saved where you are: Continue goes on right here."
+msgstr "Die Story verlassen? Sie wird hier gespeichert: Mit Fortsetzen geht es genau hier weiter."
+
+msgid "Start the prologue anew? The game saved by itself is replaced; your own saves stay."
+msgstr "Den Prolog neu beginnen? Der automatische Spielstand wird ersetzt, deine eigenen Spielstände bleiben."
+
+msgid "camera drone"
+msgstr "Kameradrohne"

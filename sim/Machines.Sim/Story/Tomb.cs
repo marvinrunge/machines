@@ -119,9 +119,7 @@ public static class Tomb
     internal static void SetUp(GameWorld world, StoryRun run, int checkpoint)
     {
         run.Flags.Add(StoryMarks.SprintFree);
-        Act1.PrologueBolters(world, run, grunts: false);
-        foreach (var seat in run.Seats.Skip(1))
-            world.StoryRefit(new StoryRefitCommand(run.Options.Race, seat, "grunt2", Left: Act1.KeptWeapon(world, run)) { Issuer = seat });
+        StoryParts.Dress(world, run);
         foreach (var seat in run.Seats)
         {
             if (world.HeroOf(seat) is { } hero)

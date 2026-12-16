@@ -118,13 +118,21 @@ public sealed record StoryOptions
     /// </summary>
     public string Seen { get; init; } = "";
 
-    // The list is compared by what it holds, not as the same list, so options that went through the net still equal the host's.
+    /// <summary>
+    /// What each of the trio wears as it comes in, in seat order (<see cref="StoryParts.Outfit"/>: chassis and the weapon on
+    /// each mounting): from another chapter's level or the host's save, so that nobody loses its kit on the way down into
+    /// the tomb or the bunker and out again (play test 2026-12-16). In the options for the same reason as
+    /// <see cref="Salvage"/>. Empty, and for a seat that has none: the chapter's own (<see cref="StoryParts.Dress"/>).
+    /// </summary>
+    public IReadOnlyList<string> Outfits { get; init; } = [];
+
+    // The lists are compared by what it holds, not as the same list, so options that went through the net still equal the host's.
     public bool Equals(StoryOptions? other) =>
         other is not null && Chapter == other.Chapter && Checkpoint == other.Checkpoint && Race == other.Race && Ship == other.Ship
         && Unscripted == other.Unscripted && Difficulty == other.Difficulty && Salvage.SequenceEqual(other.Salvage) && Scrap == other.Scrap
-        && Entry == other.Entry && Seen == other.Seen;
+        && Entry == other.Entry && Seen == other.Seen && Outfits.SequenceEqual(other.Outfits);
 
-    public override int GetHashCode() => HashCode.Combine(Chapter, Checkpoint, Race, Ship, Unscripted, HashCode.Combine(Difficulty, Salvage.Count, Scrap, Entry, Seen));
+    public override int GetHashCode() => HashCode.Combine(Chapter, Checkpoint, Race, Ship, Unscripted, HashCode.Combine(Difficulty, Salvage.Count, Scrap, Entry, Seen, Outfits.Count));
 }
 
 /// <summary>How hard a story chapter is (<see cref="StoryOptions.Difficulty"/>).</summary>

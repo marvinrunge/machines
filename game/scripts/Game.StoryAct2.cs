@@ -619,6 +619,7 @@ public partial class Game
         var progress = StoryProgress.Load();
         if (progress.AddSalvaged(find))
             progress.Save();
+        SaveStorySoon();
     }
 
     /// <summary>A recruit's kind as the HUD and the story page name it: its chassis' name (Grunt 1, Reaper 2).</summary>

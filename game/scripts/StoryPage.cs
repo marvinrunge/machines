@@ -4,8 +4,8 @@ using Machines.Sim.Story;
 namespace Machines.Game;
 
 /// <summary>
-/// The story's page in the menus: the chapter played last and the checkpoint reached in it, the difficulty, and Continue
-/// (from that checkpoint), New (the prologue from its start), Chapters (a chapter begun, from its start) and Back. The trio
+/// The story's page in the menus: the chapter played last and when it was saved, the difficulty, and Continue (the last
+/// saved game, exactly where it was left; without one the checkpoint reached), Load Game, New (the prologue from its start), Chapters (a chapter begun, from its start) and Back. The trio
 /// is always L-7, Ike and Bob: the page had a field for each Grunt's name until the play test of 2026-12-12 (G-01) asked
 /// for the names to be fixed. MACHINES_MENU_SCREENSHOT=&lt;png&gt;,story shows it.
 /// </summary>
@@ -25,6 +25,7 @@ public partial class StoryPage(MenuScreens screens) : MenuPage(screens.ShowSingl
         var chapter = _progress.Chapter ?? StoryOptions.Prologue;
         var about = new ChipPanel { SizeFlagsHorizontal = SizeFlags.ExpandFill, Padding = 28 };
         var status = _progress.Ended ? StoryDoneCard.Words(chapter).Title
+            : _progress.SavedGame is { } saved ? Lang.T("Saved: {0}", File.GetLastWriteTime(saved).ToString("d.M.yyyy, HH:mm", System.Globalization.CultureInfo.InvariantCulture))
             : _progress.CanContinue
             ? _progress.Checkpoint > 0 ? Lang.T("Last checkpoint reached: {0}", _progress.Checkpoint) : Lang.T("Begun, no checkpoint reached yet")
             : Lang.T("Not begun yet");
@@ -92,11 +93,18 @@ public partial class StoryPage(MenuScreens screens) : MenuPage(screens.ShowSingl
         return choice;
     }
 
-    /// <summary>The chapter played last, from the checkpoint reached.</summary>
+    /// <summary>The last saved game, exactly where it was left; without one the chapter played last, from the checkpoint reached.</summary>
     private void Continue()
     {
         if (!_progress.CanContinue)
             return;
+        if (_progress.SavedGame is { } saved)
+        {
+            Game.ResetStoryTimer();
+            if (FilesPage.OpenSaved(GetTree(), saved) is not { } why)
+                return;
+            GD.PushWarning($"story: the last save does not load: {why}");
+        }
         var (chapter, checkpoint) = _progress.Next;
         Play(chapter, checkpoint);
     }
@@ -104,8 +112,8 @@ public partial class StoryPage(MenuScreens screens) : MenuPage(screens.ShowSingl
     /// <summary>The prologue from its start; asked first when that gives up a checkpoint reached.</summary>
     private void New()
     {
-        if (_progress.CanContinue && _progress.Checkpoint > 0)
-            Stage.Message(Lang.T("Start the prologue anew? The checkpoint reached is given up."),
+        if (_progress.CanContinue && (_progress.Checkpoint > 0 || _progress.SavedGame is not null))
+            Stage.Message(Lang.T("Start the prologue anew? The game saved by itself is replaced; your own saves stay."),
                 (Lang.T("New"), () => Play(StoryOptions.Prologue, 0)), (Lang.T("Cancel"), null));
         else
             Play(StoryOptions.Prologue, 0);
@@ -133,6 +141,7 @@ public partial class StoryPage(MenuScreens screens) : MenuPage(screens.ShowSingl
         Machines.Sim.Story.StoryWaves.ElectricCharge => Lang.T("electric charge"),
         Machines.Sim.Story.Act1.Fragment => Lang.T("data fragment"),
         Machines.Sim.Story.Act1.MastKept => Lang.T("radio log"),
+        Machines.Sim.Story.Act1.DroneKept => Lang.T("camera drone"),
         Machines.Sim.Story.Act1.ProbeLog => Lang.T("probe's log"),
         Machines.Sim.Story.Act1.WalkerCore => Lang.T("old walker core"),
         Machines.Sim.Story.Tomb.Record => Lang.T("record of the recall"),

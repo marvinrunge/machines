@@ -98,6 +98,9 @@ public partial class Game
     {
         if (what == NotificationApplicationFocusOut || what == NotificationWMWindowFocusOut)
             _hands.LetGo();
+        // The window is closed: the story is saved where it stands, as on leaving for the menus.
+        if (what == NotificationWMCloseRequest && World is not null)
+            SaveStoryOnLeaving();
     }
 
     /// <summary>The keys of a run, driving or down: the squad's orders, the abilities, the dash, the chassis' special and the hangar.</summary>

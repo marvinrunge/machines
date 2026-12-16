@@ -79,14 +79,16 @@ public partial class StoryHud : Control
     {
         if (_checkpoint is { } last && now.Checkpoint > last && _demo is null && !_game.Watching)
         {
-            CheckpointReached();
+            if (_game.Online)
+                CheckpointReached();
+            else
+                _game.SaveStorySoon();
             if (now.IsLocator)
             {
                 var progress = StoryProgress.Load();
                 progress.Reached(now.Chapter, now.Checkpoint);
-                // The BMUs carried on from here (StoryOptions.Scrap).
-                if (_game.World?.Story is { } run)
-                    (progress.Scrap, progress.Seen) = (run.Scrap, run.Seen);
+                if (_game.World is { Story: { } run } world)
+                    progress.Carry(world, run);
                 progress.Save();
             }
         }
@@ -743,7 +745,7 @@ public partial class StoryHud : Control
     public static (string Title, string Line, string Prompt) EndWords(StoryEnding ending, bool online, bool host) => (
         ending == StoryEnding.Crashed ? Lang.T("Crashed") : Lang.T("{0} lost", StoryReadout.LocatorName),
         ending == StoryEnding.Crashed ? Lang.T("The ship went down before the pod was away.") : Lang.T("Without the Locator there is no way out."),
-        !online ? Lang.T("From the checkpoint ({0})", Lang.T("Space"))
+        !online ? Lang.T("Load the last save ({0})", Lang.T("Space"))
             : host ? Lang.T("To the room, on from the checkpoint ({0})", Lang.T("Space"))
             : Lang.T("To the room, the host goes on from the checkpoint ({0})", Lang.T("Space")));
 
@@ -760,7 +762,8 @@ public partial class StoryHud : Control
         _ink.Say(new Vector2(middle, box.Position.Y + 108 * _u), _ink.Fit(line, 22, 640), 22, MenuTheme.Text, 0.5f);
         var beat = 0.75f + 0.25f * MathF.Sin((float)_time * 4);
         _ink.Prompt(new Vector2(middle, box.Position.Y + 146 * _u), prompt, new Color(MenuTheme.Glow, beat), 24);
-        _ink.Say(new Vector2(middle, box.End.Y - 14 * _u), Lang.T("Checkpoint {0}", now.Checkpoint), 15, MenuTheme.Dim, 0.5f);
+        if (_game.Online)
+            _ink.Say(new Vector2(middle, box.End.Y - 14 * _u), Lang.T("Checkpoint {0}", now.Checkpoint), 15, MenuTheme.Dim, 0.5f);
     }
 
     public override void _Input(InputEvent @event)
@@ -775,7 +778,7 @@ public partial class StoryHud : Control
         if (@event is InputEventKey { Pressed: true, Echo: false } key && key.Keycode is Key.Space or Key.Enter or Key.KpEnter)
         {
             GetViewport().SetInputAsHandled();
-            _game.FromCheckpoint();
+            _game.FromLastSave();
         }
     }
 }

@@ -81,6 +81,23 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
     }
 
     /// <summary>
+    /// A saved game carried on by its first person. A story's brings the story's progress back to what it was with it, and is
+    /// the save the story goes on from now.
+    /// </summary>
+    public static MatchRequest ForSaved(string path)
+    {
+        var saved = Replay.Load(path);
+        if (saved is { Story: { } kept, Match.Options.Story: { } story })
+        {
+            var progress = StoryProgress.TakenUp(kept, StoryProgress.Load(), System.IO.Path.GetFileName(path));
+            progress.Save();
+            // At the difficulty chosen now: the world asks for it as it goes, it keeps nothing worked out from it.
+            saved = saved with { Match = saved.Match with { Options = saved.Match.Options with { Story = story with { Difficulty = progress.Difficulty } } } };
+        }
+        return FromMatch(saved.Match, clientId: -1) with { Saved = saved };
+    }
+
+    /// <summary>
     /// This match as the relay would describe it, for recording a replay or saving a single-player game, with the
     /// ground it is played on (<paramref name="terrain"/>, its fingerprint): a row for every player of <see cref="Players"/>
     /// in its order, each naming its player; the person at this computer under their name.
@@ -243,8 +260,7 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
         // MACHINES_SAVED=<file> goes on with a saved game, played by its first person.
         if (System.Environment.GetEnvironmentVariable("MACHINES_SAVED") is { Length: > 0 } file)
         {
-            var saved = Replay.Load(file);
-            return FromMatch(saved.Match, clientId: -1) with { Saved = saved };
+            return ForSaved(file);
         }
         // MACHINES_CAMPAIGN=<mission> plays a campaign mission (tut01, commsat ...) for the campaign's current player.
         if (System.Environment.GetEnvironmentVariable("MACHINES_CAMPAIGN") is { Length: > 0 } mission && Campaign.Entry(mission) is { } entry)

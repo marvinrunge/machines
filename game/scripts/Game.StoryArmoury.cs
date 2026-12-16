@@ -135,6 +135,7 @@ public partial class Game
                     var progress = StoryProgress.Load();
                     if (progress.AddSalvaged(part))
                         progress.Save();
+                    SaveStorySoon();
                 }
                 return true;
             case ["power", "dip"]:

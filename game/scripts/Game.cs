@@ -477,6 +477,12 @@ public partial class Game : Node3D
         _seed = request.Seed ?? (Cinematic.Asked is not null ? 1 : (int)(Time.GetUnixTimeFromSystem() % int.MaxValue));
         // The world is built from exactly the players the match records, in their order (a replay or save from its rows).
         World = MatchSetup.Create(data, request.Scenario, request.Planet, request.Players, _seed, request.Options);
+        // A story's saved game: the world as it stood then.
+        if (request.Saved is { State: not null } savedStory)
+            request = PutBack(request, savedStory);
+        // What the story's saves name rather than write is worked out here, behind the loading screen.
+        else if (World.Story is not null)
+            WorldState.Prepare(World);
         // The searches the next tick's commands need run between the ticks, on other threads, not in the tick's frame.
         World.Nav.Ahead = true;
         GiftForChecks();
@@ -535,6 +541,7 @@ public partial class Game : Node3D
         AddChild(BuildGround(request, map));
         if (data.LoadScenario(request.Scenario).Artefacts is { } artefacts)
             AddChild(Artefacts(_artefactSection = artefacts));
+        ShowPutBack();
         AddLighting();
         // The weather follows what the camera looks at (or the camera, driving), and its own time is the match's.
         // Act 1's first night blows a sandstorm while its director keeps the flag up, dying down as the dawn runs on.
@@ -983,6 +990,7 @@ public partial class Game : Node3D
         FollowAct1();
         FollowStoryFuse();
         FollowStoryTravel();
+        FollowStorySaves(delta);
         UpdateTowerMode();
         ShowFilmLook();
         ShowInteriors();
@@ -2696,7 +2704,8 @@ public partial class Game : Node3D
     /// </summary>
     private void SaveReplay()
     {
-        if (_replaySaved || Watching || World.Tick == 0)
+        // A match gone on from a saved state has no recording of what came before it.
+        if (_replaySaved || Watching || World.Tick == 0 || _putBack)
             return;
         _replaySaved = true;
         try
@@ -2779,8 +2788,11 @@ public partial class Game : Node3D
             Paused = _pausedBeforeMenu;
     }
 
-    /// <summary>Whether this match can be saved, restarted or swapped for a saved one: a game on this machine.</summary>
-    public bool CanSave => !Online && !Watching && World.Winner is null && World.Wired is not { Phase: Machines.Sim.Survival.WiredPhase.Ended } && World.Battle is null;
+    /// <summary>Whether this match can be restarted: a game on this machine, still going on.</summary>
+    public bool CanRestart => !Online && !Watching && World.Winner is null && World.Wired is not { Phase: Machines.Sim.Survival.WiredPhase.Ended } && World.Battle is null;
+
+    /// <summary>Whether it can be saved now; a story not under a film or once the chapter is over.</summary>
+    public bool CanSave => CanRestart && (World.Story is null || CanSaveStory);
 
     /// <summary>The match so far, saved under <paramref name="name"/>; null when it went well, otherwise why not.</summary>
     public string? SaveGame(string name)
@@ -2788,13 +2800,19 @@ public partial class Game : Node3D
         try
         {
             Directory.CreateDirectory(SaveFolder);
+            if (World.Story is not null)
+            {
+                var chosen = System.IO.Path.GetInvalidFileNameChars();
+                SaveStory(SaveFile(new string(name.Select(c => chosen.Contains(c) ? '_' : c).ToArray())), wait: true);
+                return null;
+            }
             var match = MatchRequest.Current.ToMatchInfo(_seed, _session.InputDelay, World.Terrain?.Fingerprint());
             var invalid = System.IO.Path.GetInvalidFileNameChars();
             var file = System.IO.Path.Combine(SaveFolder, new string(name.Select(c => invalid.Contains(c) ? '_' : c).ToArray()) + SaveExtension);
             new Replay(match, _session.Played, World.Tick, _session.Presence).Save(file);
             return null;
         }
-        catch (IOException exception)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException)
         {
             return exception.Message;
         }
@@ -2806,8 +2824,7 @@ public partial class Game : Node3D
         try
         {
             // The saved game's first person plays on.
-            var saved = Replay.Load(path);
-            MatchRequest.Current = MatchRequest.FromMatch(saved.Match, clientId: -1) with { Saved = saved };
+            MatchRequest.Current = MatchRequest.ForSaved(path);
             GetTree().ChangeSceneToFile("res://scenes/Main.tscn");
             return null;
         }
@@ -2830,6 +2847,7 @@ public partial class Game : Node3D
     /// <summary>The same, and with <paramref name="home"/> to the main page itself rather than where the match was set up.</summary>
     public void ExitToMenus(bool home)
     {
+        SaveStoryOnLeaving();
         SaveReplay();
         if (Online)
         {

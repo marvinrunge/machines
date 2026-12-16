@@ -51,6 +51,7 @@ public sealed partial class GameWorld
     public List<Ai.AiController> AiControllers { get; } = [];
 
     /// <summary>The AI that plays each race when no one does (its scenario's script), also for players' races.</summary>
+    [field: Kept]
     public Dictionary<Race, Func<Ai.AiController>> StandIns { get; } = [];
 
     /// <summary>The race's first player left (a network match): race form of <see cref="HandOverToAi(PlayerId)"/>.</summary>
@@ -221,6 +222,7 @@ public sealed partial class GameWorld
     }
 
     /// <summary>For profiling (tools/sim-bench): milliseconds spent in each part of the tick, summed, when set.</summary>
+    [field: Kept]
     public Dictionary<string, double>? Profile { get; set; }
 
     private void Timed(string part, Action action)

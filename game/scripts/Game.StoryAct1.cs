@@ -446,8 +446,9 @@ public partial class Game
         }
         if (_act1PowerAt < 0)
         {
-            // From checkpoint 2 on the power was back before the match began: the lamps burn steady and the door stands open.
-            var before = World.Story is { Options.Checkpoint: >= 2 } or { Options.Chapter: StoryOptions.Act2 };
+            // From checkpoint 2 on, and in a saved game with it, the power was back before the match began: the lamps burn steady
+            // and the door stands open.
+            var before = _putBack && _runTime < 1 || World.Story is { Options.Checkpoint: >= 2 } or { Options.Chapter: StoryOptions.Act2 };
             _act1PowerAt = before ? _runTime - 100 : _runTime;
             _act1DoorStep = before ? 2 : 0;
         }

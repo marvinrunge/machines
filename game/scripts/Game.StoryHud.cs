@@ -38,8 +38,7 @@ public partial class Game
         if (Me == story.Locator && !Watching && story.Options.Chapter != Machines.Sim.Story.StoryOptions.Prologue)
         {
             var progress = StoryProgress.Load();
-            progress.Scrap = story.Scrap;
-            progress.Seen = story.Seen;
+            progress.Carry(World, story);
             progress.Save();
         }
         StoryProgress.Play(GetTree(), story.Options with
@@ -49,6 +48,7 @@ public partial class Game
             Scrap = story.Options.Chapter == Machines.Sim.Story.StoryOptions.Prologue ? 0 : story.Scrap,
             // The map as far as it is uncovered now (StoryFog).
             Seen = story.Seen,
+            Outfits = Machines.Sim.Story.StoryParts.Outfits(World, story),
         });
     }
 

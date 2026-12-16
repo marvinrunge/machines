@@ -60,6 +60,7 @@ public sealed partial class GameWorld
     /// The ground's heights, when every player has the same (the original engine's, from the game copy); null
     /// leaves shots unhindered by hills.
     /// </summary>
+    [field: Kept]
     public TerrainHeights? Terrain { get; set; }
 
     /// <summary>

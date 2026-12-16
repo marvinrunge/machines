@@ -28,8 +28,39 @@ public static class StoryParts
     /// <summary>The part a kept find is: its name without the place it was found (<c>weapon:BOLTER@grave_bolter_a</c> is a Bolter).</summary>
     public static string Plain(string find) => find.IndexOf('@') is > 0 and var at ? find[..at] : find;
 
-    /// <summary>The chapter's own stock of parts: act 1's pod's, which act 2 still has; none elsewhere.</summary>
-    public static IReadOnlyList<string> Stock(string chapter) => StoryOptions.OnCrashPlanet(chapter) ? Act1.PodStock : [];
+    /// <summary>The chapter's own stock of parts: act 1's pod's, which its levels below ground and act 2 still have; none elsewhere.</summary>
+    public static IReadOnlyList<string> Stock(string chapter) =>
+        StoryOptions.OnCrashPlanet(chapter) || chapter is StoryOptions.Tomb or StoryOptions.Bunker ? Act1.PodStock : [];
+
+    /// <summary>What a hero wears as the options carry it (<see cref="StoryOptions.Outfits"/>): <c>chassis|left|right|top</c>, an empty mounting blank.</summary>
+    public static string Outfit(HeroLoadout loadout) =>
+        string.Join('|', Enum.GetValues<Combat.Mounting>().Select(m => loadout.Weapon(m)?.Catalogue ?? "").Prepend(loadout.Chassis.Catalogue));
+
+    /// <summary>What the trio wears now, in seat order; empty for a seat without a hero's state.</summary>
+    public static IReadOnlyList<string> Outfits(GameWorld world, StoryRun run) =>
+        run.Seats.Select(seat => world.Wired?.Heroes.GetValueOrDefault(seat) is { } state ? Outfit(state.Loadout) : "").ToList();
+
+    /// <summary>
+    /// The trio dressed for a chapter from act 1's morning on: each as it came in (<see cref="StoryOptions.Outfits"/>); a seat
+    /// that brings nothing, or what it cannot wear, as the first night left it: the Locator with its prologue Bolter, a Grunt
+    /// on the pod's Grunt 2 chassis with a light weapon the story kept. No hangar is asked for, as there is none below ground.
+    /// </summary>
+    internal static void Dress(GameWorld world, StoryRun run)
+    {
+        var came = run.Options.Outfits;
+        for (var i = 0; i < run.Seats.Count; i++)
+        {
+            var seat = run.Seats[i];
+            if (i < came.Count && came[i].Split('|') is [var chassis, var left, var right, var top]
+                && world.DressForStory(new StoryRefitCommand(run.Options.Race, seat, chassis, None(left), None(right), None(top))) is null)
+                continue;
+            if (i == 0)
+                world.MountBolter(seat);
+            else
+                world.DressForStory(new StoryRefitCommand(run.Options.Race, seat, "grunt2", Left: Act1.KeptWeapon(world, run)));
+        }
+        static string? None(string id) => id.Length == 0 ? null : id;
+    }
 
     /// <summary>How many of each part the trio owns.</summary>
     public static SortedDictionary<string, int> Owned(StoryRun run)
