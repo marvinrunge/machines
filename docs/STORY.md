@@ -493,6 +493,14 @@ absichtlich nicht beantwortet wurde, der erste harte Hinweis auf die Wachstumsdi
 **Der Rückweg:** Die Sprengung am Haupteingang ist laut, die Überlebenden hören sie. Kommt man nach dem Wächter wieder heraus,
 wartet am Ausgang des Canyons ein **Trupp Plünderer**, immer, auch wenn das Heckfeld schon gestürmt ist (dann kommen sie aus
 dem Lager). Solange sie da sind, geht der Rückweg zum Pod nicht (`Act1.NoRecall`): erst freikämpfen, dann nach Hause.
+**Der Bunker** (gebaut, `Act1.Bunker.cs`, `Bunker.cs`, Grundriss `tools/deck/bunker.py`; Entscheidungen 2026-12-15 und
+2026-12-16): Auf dem Friedhof steht der Eingang eines alten Bunkers. Seine Tür lässt sich aufschießen und bleibt danach offen.
+Dahinter liegt eine kleine, beleuchtete Aufzugkabine (`tools/blender/bunker_lift.py`), in die man hineinfährt und mit der
+Benutzen-Taste nach unten fährt. Unten ist ein eigenes Deck (`data/planets/bunker`, 136 × 96 m, Notlicht): den Vorraum hält
+ein **Feuerturm**, den Gang dahinter zwei **alte Grunts**, die Halle ein **Gatling-Turm** mit zwei weiteren. Die Grunts stehen
+auf Posten und greifen erst an, wenn jemand auf 34 m herankommt oder sie trifft. Ist die Halle frei, öffnen sich drei Kammern:
+der **Flugschreiber** der ersten Aussaat, eine **alte Gatling** für den Hangar und **60 BMU**. Was besiegt oder gefunden ist,
+bleibt so; der Aufzug bringt das Trio wieder vor den Eingang. Im Questlog ist der Bunker ein Nebenziel.
 **Der Rückweg zum Pod** (gebaut, `Act1.Recall.cs`; user 2026-12-01: „eine Schnelltaste für zurück zum Pod“): Die Karte ist
 groß, und wer bis ans Ende des Canyons fährt, soll nicht alles zurückfahren müssen. Der Locator hält **B** vier Sekunden, dann
 holt die Bake des Pods das Trio und den Trupp vor seine Tür. Das geht nur bei Tag und mit Strom im Pod, nicht vom Pod aus,

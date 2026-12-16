@@ -7184,3 +7184,72 @@ msgstr "Die Kameradrohne wartet vor dem Pod"
 
 msgid "A camera drone, and it still flies. With it I can see us from outside."
 msgstr "Eine Kameradrohne, und sie fliegt noch. Mit ihr sehe ich uns von außen."
+
+msgid "The Bunker"
+msgstr "Der Bunker"
+
+msgid "The bunker"
+msgstr "Der Bunker"
+
+msgid "flight recorder"
+msgstr "Flugschreiber"
+
+msgid "Read the flight recorder ({0})"
+msgstr "Den Flugschreiber auslesen ({0})"
+
+msgid "Take the old Gatling ({0})"
+msgstr "Die alte Gatling nehmen ({0})"
+
+msgid "Take the lift up ({0})"
+msgstr "Mit dem Aufzug nach oben ({0})"
+
+msgid "Take the lift down ({0})"
+msgstr "Mit dem Aufzug nach unten ({0})"
+
+msgid "Break the bunker's guard"
+msgstr "Die Bunkerwache ausschalten"
+
+msgid "Search the bunker's chambers"
+msgstr "Die Kammern des Bunkers durchsuchen"
+
+msgid "Take the lift back up"
+msgstr "Mit dem Aufzug zurück nach oben"
+
+msgid "Door shot open"
+msgstr "Tür aufgeschossen"
+
+msgid "Flame tower and the passage's old Grunts beaten"
+msgstr "Feuerturm und die alten Grunts im Gang besiegt"
+
+msgid "Gatling tower and the hall's old Grunts beaten"
+msgstr "Gatling-Turm und die alten Grunts in der Halle besiegt"
+
+msgid "Flight recorder read"
+msgstr "Flugschreiber ausgelesen"
+
+msgid "Old Gatling taken"
+msgstr "Alte Gatling genommen"
+
+msgid "BMU store emptied"
+msgstr "BMU-Lager geleert"
+
+msgid "A bunker. The door is old. A few hits and it falls."
+msgstr "Ein Bunker. Die Tür ist alt. Ein paar Treffer, und sie fällt."
+
+msgid "There's a lift behind it. It still has power."
+msgstr "Dahinter ist ein Aufzug. Er hat noch Strom."
+
+msgid "Emergency lights. Somebody still holds this post."
+msgstr "Notlicht. Jemand hält den Posten hier unten noch."
+
+msgid "The tower is down. The chambers are open."
+msgstr "Der Turm ist aus. Die Kammern sind offen."
+
+msgid "Flight recorder, first seeding: landed off course. Call sent. Waiting for an answer."
+msgstr "Flugschreiber, erste Aussaat: Landung abseits des Kurses. Funkspruch gesendet. Warten auf Antwort."
+
+msgid "The last word is waiting. They are still waiting today."
+msgstr "Das letzte Wort ist warten. Sie warten heute noch."
+
+msgid "An old Gatling! That's coming to the hangar with me."
+msgstr "Eine alte Gatling! Die nehme ich mit in den Hangar."

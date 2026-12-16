@@ -553,6 +553,7 @@ public static partial class Act1
         .. DroneBeats(Open, "explore"),
         // The tomb at the canyon's end: its entrance blown open with a big charge, the looters' small charges, the way out.
         .. TombBeats,
+        .. BunkerBeats,
         // The blueprint downloaded, the finale: to the crater's rim, the Löscher on the wreck's bow (the film), and the act's end.
         .. FinaleBeats,
 
@@ -602,6 +603,8 @@ public static partial class Act1
                 AtTheRim(world, run);
             else if (run.Options.Entry == TombEntry)
                 OutOfTheTomb(world, run);
+            else if (run.Options.Entry == BunkerEntry)
+                OutOfTheBunker(world, run);
             else
                 OutOfThePod(world, run);
             foreach (var goal in Goals.Where(g => Found(run, g.Flag)))

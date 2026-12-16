@@ -956,19 +956,24 @@ def grave_computer(h):
 
 # The entrance of the old bunker under the graveyard (game/assets/story/props/bunker_entry.glb, user 2026-12-15: a new
 # building in the original's manner, variant A of its sheet): on the plain's north side, north of the old Locator's pod, its
-# door and ramp to the south (turn 0). The way in comes later.
+# door and ramp to the south (turn 0). Behind the door stands a lift cabin (tools/blender/bunker_lift.py), which the trio
+# drives into and takes down (sim/Machines.Sim/Story/Act1.Bunker.cs).
 BUNKER_AT = (1094, 1420)
 
 
 def grave_bunker(h):
     x, y = BUNKER_AT
     ground = float(h[int(round(y / SPACING)), int(round(x / SPACING))])
-    # Both are shown at their own size (game/scripts/Props.cs, OwnSize), their boxes only what is hit: the entrance's body
-    # back from its doorway (its ramp walked on), and the door, two leaves 1.7 to 2.25 m in front of the point, to be shot
-    # open (tools/blender/bunker_door.py; user 2026-12-15: "Ja, Tür abtrennen").
-    at = f"AT {x:.1f} {y:.1f} {ground - 0.3:.2f} 0"
-    return ["ACTIVE bunker_entry@grave COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 10.7 BOUNDARY 7.9 -11 7.9 1.7 -7.9 1.7 -7.9 -11", at,
-            "ACTIVE bunker_door@grave COST 0 HP 60 ARMOUR 0 IDS 0 HEIGHT 4.5 BOUNDARY 2.98 1.7 2.98 2.25 -2.97 2.25 -2.97 1.7", at]
+    # The entrance and its door are shown at their own size (game/scripts/Props.cs, OwnSize), their boxes only what is hit:
+    # the entrance's body round the cabin behind its doorway, 5.9 m wide and 6.9 deep (its back, and two side pieces nothing
+    # shows), and the door, two leaves 1.7 to 2.25 m in front of the point, to be shot open (tools/blender/bunker_door.py;
+    # user 2026-12-15: "Ja, Tür abtrennen"). Set so deep that the doorway's sill and the cabin's floor lie on the ground.
+    at = f"AT {x:.1f} {y:.1f} {ground - 0.64:.2f} 0"
+    solid = "COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 10.7 BOUNDARY"
+    return [f"ACTIVE bunker_entry@grave {solid} 7.9 -11 7.9 -5.2 -7.9 -5.2 -7.9 -11", at,
+            "ACTIVE bunker_door@grave COST 0 HP 60 ARMOUR 0 IDS 0 HEIGHT 4.5 BOUNDARY 2.98 1.7 2.98 2.25 -2.97 2.25 -2.97 1.7", at,
+            f"ACTIVE bunker_side_e@grave {solid} 7.9 -5.2 7.9 1.7 2.95 1.7 2.95 -5.2", at,
+            f"ACTIVE bunker_side_w@grave {solid} -2.95 -5.2 -2.95 1.7 -7.9 1.7 -7.9 -5.2", at]
 
 
 def scenario(h):

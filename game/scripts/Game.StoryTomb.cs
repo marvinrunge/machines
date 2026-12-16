@@ -50,7 +50,8 @@ public partial class Game
     {
         if (World.Story is not { } run)
             return false;
-        var inside = run.Options.Chapter == StoryOptions.Tomb;
+        // The bunker under the graveyard is the same kind of level (Machines.Sim.Story.Bunker).
+        var inside = run.Options.Chapter is StoryOptions.Tomb or StoryOptions.Bunker;
         switch (words)
         {
             case ["travel", _]:
@@ -66,10 +67,13 @@ public partial class Game
             case ["charge", "set"]:
                 StoryAudio.Play("console_chirp", at);
                 return true;
+            case ["bunker"]:
+                GD.Print($"bunker: entered at {_runTime:0.0}");
+                return true;
             case ["tomb"]:
                 GD.Print($"tomb: entered at {_runTime:0.0}");
                 return true;
-            case ["spot", var spot] when inside && Tomb.IsTombSpot(spot):
+            case ["spot", var spot] when inside && (Tomb.IsTombSpot(spot) || Bunker.IsBunkerSpot(spot)):
                 _effects.SparkShower(at + Vector3.Up * 0.8f, Vector3.Up, spot == Tomb.GeneratorSpot ? 36 : 14);
                 return true;
             case ["kept", var find] when inside:

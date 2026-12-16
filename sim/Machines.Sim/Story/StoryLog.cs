@@ -46,6 +46,7 @@ public static class StoryLog
         StoryOptions.Act1 => OfAct1(run),
         StoryOptions.Act2 => OfAct2(run),
         StoryOptions.Tomb => [TombGoal(run, inside: true)],
+        StoryOptions.Bunker => [BunkerGoal(run, inside: true)],
         _ => [],
     };
 
@@ -97,6 +98,7 @@ public static class StoryLog
         ], Known: morning));
         goals.Add(Walker(run, morning));
         goals.Add(TombGoal(run, inside: false));
+        goals.Add(BunkerGoal(run, inside: false));
         // The camera drone in the debris before the pod (Act1.Drone.cs): there from the morning, for whoever looks.
         goals.Add(new StoryLogGoal("Camera drone", Act1.HasDrone(run),
         [
@@ -177,6 +179,25 @@ public static class StoryLog
             Step("Vault: the record read", record, known: guardian),
             Step("Vault: scanner booster taken", booster, known: guardian),
             Step("Looters at the canyon's mouth beaten", kept.Contains(Act1.AmbushDone), known: false),
+        ], Side: true, Known: known);
+    }
+
+    /// <summary>The bunker under the graveyard, a side goal: named once the trio has stood at its door.</summary>
+    private static StoryLogGoal BunkerGoal(StoryRun run, bool inside)
+    {
+        var kept = run.Salvage;
+        var open = inside || kept.Contains(Act1.BunkerOpen);
+        var hall = kept.Contains(Bunker.HallTaken);
+        var known = open || run.Director.Has("bunker_shut");
+        var (recorder, weapon, cache) = (kept.Contains(Bunker.Recorder), kept.Contains(Bunker.Weapon), kept.Contains(Bunker.Cache));
+        return new StoryLogGoal("The bunker", recorder && weapon && cache,
+        [
+            Step("Door shot open", open, known: known),
+            Step("Flame tower and the passage's old Grunts beaten", kept.Contains(Bunker.GateTaken), known: false),
+            Step("Gatling tower and the hall's old Grunts beaten", hall, known: false),
+            Step("Flight recorder read", recorder, known: hall),
+            Step("Old Gatling taken", weapon, known: hall),
+            Step("BMU store emptied", cache, known: hall),
         ], Side: true, Known: known);
     }
 

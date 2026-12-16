@@ -41,6 +41,8 @@ public partial class StoryPage(MenuScreens screens) : MenuPage(screens.ShowSingl
             || id.StartsWith(StoryUses.UsedKind, StringComparison.Ordinal) || id.StartsWith("mended:", StringComparison.Ordinal)
             // The tomb's marks of what was done there (Machines.Sim.Story.Tomb, Act1.Tomb.cs).
             || id.StartsWith("tomb:", StringComparison.Ordinal)
+            // And the bunker's (Machines.Sim.Story.Bunker, Act1.Bunker.cs).
+            || id.StartsWith("bunker:", StringComparison.Ordinal)
             // What stands of the base at the pod (act 2's Dozer, barricades and searchlights).
             || id.StartsWith(StoryBase.Kind, StringComparison.Ordinal);
         if (_progress.Salvaged.Where(id => !blueprint(id) && !squad(id)).ToList() is { Count: > 0 } kept)
@@ -135,6 +137,7 @@ public partial class StoryPage(MenuScreens screens) : MenuPage(screens.ShowSingl
         Machines.Sim.Story.Act1.WalkerCore => Lang.T("old walker core"),
         Machines.Sim.Story.Tomb.Record => Lang.T("record of the recall"),
         Machines.Sim.Story.Tomb.SideLore => Lang.T("old record"),
+        Machines.Sim.Story.Bunker.Recorder => Lang.T("flight recorder"),
         Machines.Sim.Story.Tomb.ScannerUpgrade => Lang.T("scanner booster"),
         _ when Machines.Sim.Story.StoryParts.Plain(id) == Machines.Sim.Story.Tomb.SmallCharge => Lang.T("small charge"),
         Machines.Sim.Story.Act1.Blueprint => Lang.T("Dozer"),

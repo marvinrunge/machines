@@ -65,8 +65,19 @@ public partial class StoryHud
             return name == Tomb.GeneratorSpot ? Lang.T("The generator takes {0} BMU", costly.Bmu.ToString("0"))
                 : name == Act2.GruntSpot ? Lang.T("A Grunt takes {0} BMU: take the foes' wrecks", costly.Bmu.ToString("0"))
                 : Lang.T("Mending it takes {0} BMU: take the foes' wrecks", costly.Bmu.ToString("0"));
+        if (run.Options.Chapter == StoryOptions.Bunker)
+        {
+            return name switch
+            {
+                Bunker.RecorderSpot => Lang.T("Read the flight recorder ({0})", key),
+                Bunker.WeaponSpot => Lang.T("Take the old Gatling ({0})", key),
+                Bunker.CacheSpot => Lang.T("Take the BMU ({0})", key),
+                _ => Lang.T("Take the lift up ({0})", key),
+            };
+        }
         return name switch
         {
+            Act1.LiftSpot => Lang.T("Take the lift down ({0})", key),
             Act1.PowerSpot => Lang.T("Put the cells in ({0})", key),
             Act1.HangarSpot => Lang.T("Open the hangar ({0})", key),
             Act1.FragmentSpot => Lang.T("Read the old Locator ({0})", key),

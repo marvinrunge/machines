@@ -587,6 +587,17 @@ public static class Props
         var shown = new MeshInstance3D { Name = placement.TypeName, Mesh = model.Mesh, Transform = place };
         if (placement.TypeName == Machines.Sim.Story.StoryBarrels.Type)
             Hazard(shown);
+        // The lift cabin behind the bunker's doorway is lit by the panel in its ceiling (tools/blender/bunker_lift.py), which
+        // only glows by itself; its shadows keep the light off the sand about the bunker.
+        if (name == "bunker_entry")
+        {
+            shown.AddChild(new OmniLight3D
+            {
+                Name = "lift_lamp", LightColor = new Color(1f, 0.82f, 0.6f), LightEnergy = 3, OmniRange = 8, OmniAttenuation = 1,
+                ShadowEnabled = true, DistanceFadeEnabled = true, DistanceFadeBegin = 70, DistanceFadeLength = 20, DistanceFadeShadow = 45,
+                Position = new Vector3(0, 4.1f, -1.7f),
+            });
+        }
         return shown;
     }
 

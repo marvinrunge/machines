@@ -39,6 +39,12 @@ public sealed record StoryOptions
     /// </summary>
     public const string Tomb = "grabkammer";
 
+    /// <summary>
+    /// The old bunker under the graveyard (Machines.Sim.Story.Bunker): the other enclosed level of act 1's, a deck of its own
+    /// (data/planets/bunker), entered by the lift behind the door that is shot open, and left back into act 1.
+    /// </summary>
+    public const string Bunker = "bunker";
+
     /// <summary>The planet a chapter is played on: the prologue on its deck of the same name, acts 1 and 2 on the crash planet.</summary>
     public static string PlanetOf(string chapter) => OnCrashPlanet(chapter) ? "wrackoede" : chapter;
 

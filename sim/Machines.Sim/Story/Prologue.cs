@@ -16,6 +16,7 @@ public static class StoryScripts
         StoryOptions.Act1 => Act1.Script,
         StoryOptions.Act2 => Act2.Script,
         StoryOptions.Tomb => Tomb.Script,
+        StoryOptions.Bunker => Bunker.Script,
         _ => [],
     };
 
@@ -30,6 +31,8 @@ public static class StoryScripts
             Act2.SetUp(world, run, run.Checkpoint);
         else if (run.Options.Chapter == StoryOptions.Tomb)
             Tomb.SetUp(world, run, run.Checkpoint);
+        else if (run.Options.Chapter == StoryOptions.Bunker)
+            Bunker.SetUp(world, run, run.Checkpoint);
         else if (Of(run.Options.Chapter).Count == 0 && world.Deck is { } deck)
         {
             // A chapter without a script yet is a greybox to be walked (tools/deck/build.mjs; MACHINES_STORY=<chapter>):

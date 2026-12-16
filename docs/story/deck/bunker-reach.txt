@@ -1,0 +1,32 @@
+Reachability on bunker.deck (tools/deck/deck.mjs). Rooms are the ZONES tagged room; 4-connected cells.
+
+## Doors as they start (only DOORS marked open)
+- Locator (A, crawls) from spawn_l7: reaches lift vorraum gang halle
+    not: kammer_a kammer_b kammer_c
+- Grunt (A, wheels) from spawn_ike: reaches lift vorraum gang halle
+    not: kammer_a kammer_b kammer_c
+- Reaper/Commander (B) from spawn_reaper_1: reaches nothing
+    not: lift vorraum gang halle kammer_a kammer_b kammer_c
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: lift vorraum gang halle kammer_a kammer_b kammer_c
+
+## Every door open
+- Locator (A, crawls) from spawn_l7: reaches lift vorraum gang halle kammer_a kammer_b kammer_c
+    not: -
+- Grunt (A, wheels) from spawn_ike: reaches lift vorraum gang halle kammer_a kammer_b kammer_c
+    not: -
+- Reaper/Commander (B) from spawn_reaper_1: reaches nothing
+    not: lift vorraum gang halle kammer_a kammer_b kammer_c
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: lift vorraum gang halle kammer_a kammer_b kammer_c
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, doors as they start
+- reaches lift vorraum gang halle
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, every door open
+- reaches lift vorraum gang halle kammer_a kammer_b kammer_c
+
+## Checks (every door open, unless they say otherwise)
+PASS the Locator reaches every room
+PASS Grunts reach no duct
+PASS Grunts reach every room but the ducts and the rooms tagged nogrunt

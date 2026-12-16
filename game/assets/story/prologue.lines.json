@@ -1526,6 +1526,48 @@
    "en": "Maintenance log: prototype 0 sealed. Guardian stays active. Nobody enters the chamber."
   },
   {
+   "id": "A1_L7_BUNKER_SHUT",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "A bunker. The door is old. A few hits and it falls."
+  },
+  {
+   "id": "A1_L7_BUNKER_LIFT",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "There's a lift behind it. It still has power."
+  },
+  {
+   "id": "A1_L7_BUNKER",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Emergency lights. Somebody still holds this post."
+  },
+  {
+   "id": "A1_L7_BUNKER_OPEN",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The tower is down. The chambers are open."
+  },
+  {
+   "id": "A1_HUD_BUNKER_RECORDER",
+   "speaker": "hud",
+   "channel": "thought",
+   "en": "Flight recorder, first seeding: landed off course. Call sent. Waiting for an answer."
+  },
+  {
+   "id": "A1_L7_BUNKER_RECORDER",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The last word is waiting. They are still waiting today."
+  },
+  {
+   "id": "A1_IKE_BUNKER_WEAPON",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "An old Gatling! That's coming to the hangar with me."
+  },
+  {
    "id": "A1_L7_DRONE",
    "speaker": "l7",
    "channel": "thought",
