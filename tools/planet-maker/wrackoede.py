@@ -978,12 +978,14 @@ def grave_bunker(h):
     # the entrance's body round the cabin behind its doorway, 5.9 m wide and 6.9 deep (its back, and two side pieces nothing
     # shows), and the door, two leaves 1.7 to 2.25 m in front of the point, to be shot open (tools/blender/bunker_door.py;
     # user 2026-12-15: "Ja, Tür abtrennen"). Set so deep that the doorway's sill and the cabin's floor lie on the ground.
+    # The side pieces reach 2.1 m out: the way's 4 m cells beside the door have their middles at 2 m, and with those free one
+    # slipped past the shut door aslant (play test 2026-12-16).
     at = f"AT {x:.1f} {y:.1f} {ground - 0.64:.2f} 0"
     solid = "COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 10.7 BOUNDARY"
     return [f"ACTIVE bunker_entry@grave {solid} 7.9 -11 7.9 -5.2 -7.9 -5.2 -7.9 -11", at,
-            "ACTIVE bunker_door@grave COST 0 HP 60 ARMOUR 0 IDS 0 HEIGHT 4.5 BOUNDARY 2.98 1.7 2.98 2.25 -2.97 2.25 -2.97 1.7", at,
-            f"ACTIVE bunker_side_e@grave {solid} 7.9 -5.2 7.9 1.7 2.95 1.7 2.95 -5.2", at,
-            f"ACTIVE bunker_side_w@grave {solid} -2.95 -5.2 -2.95 1.7 -7.9 1.7 -7.9 -5.2", at]
+            "ACTIVE bunker_door@grave COST 0 HP 30 ARMOUR 0 IDS 0 HEIGHT 4.5 BOUNDARY 2.98 1.7 2.98 2.25 -2.97 2.25 -2.97 1.7", at,
+            f"ACTIVE bunker_side_e@grave {solid} 7.9 -5.2 7.9 2.1 2.95 2.1 2.95 -5.2", at,
+            f"ACTIVE bunker_side_w@grave {solid} -2.95 -5.2 -2.95 2.1 -7.9 2.1 -7.9 -5.2", at]
 
 
 def scenario(h):

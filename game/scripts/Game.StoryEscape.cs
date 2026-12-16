@@ -400,7 +400,10 @@ public partial class Game
                 continue;
             if (!_artefactModels.TryGetValue(artefact.Placement, out var model) || !IsInstanceValid(model))
                 continue;
-            if (ActorView.PartsHit(model, from, direction) is { } distance && distance < nearest)
+            // The bunker's parts by what is drawn, not its box: the entrance's holds its ramp, and from on it the sight
+            // rested on the player's own nose and no round reached the door (play test 2026-12-16).
+            var hit = artefact.FillsOwnGround && !artefact.IsCrateWall ? ActorView.TrianglesHit(model, from, direction, nearest) : ActorView.PartsHit(model, from, direction);
+            if (hit is { } distance && distance < nearest)
                 (nearest, met) = (distance, (artefact, distance));
         }
         return met;

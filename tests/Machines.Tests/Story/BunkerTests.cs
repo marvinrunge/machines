@@ -81,6 +81,31 @@ public class BunkerTests
         Assert.Equal((StoryOptions.Bunker, 0, (string?)null), run.Travel);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(0.5f)]
+    [InlineData(1)]
+    public void Nobody_slips_past_the_shut_door(float strafe)
+    {
+        // Play test 2026-12-16: aslant beside the door one got into the cabin, where no lift waited.
+        var world = Chapter(StoryOptions.Act1, 3);
+        Run(world, 1);
+        var hero = Hero(world, 0);
+        foreach (var x in new[] { -3f, -1.5f, 0, 1.5f, 3 })
+            foreach (var degrees in new[] { -140f, -115, -90, -65, -40, 90 })
+            {
+                Put(world, 0, Act1.BunkerEntrance + new Vector2(x, 7));
+                for (var i = 0; i < 100; i++)
+                {
+                    hero.Facing = degrees * MathF.PI / 180;
+                    world.Issue(new DriveCommand(Race.Red, hero.Id, Driving: true, Forward: degrees > 0 ? -1 : 1, Strafe: i % 40 < 20 ? strafe : -strafe));
+                    world.Step();
+                    var at = hero.Position - Act1.BunkerEntrance;
+                    Assert.False(MathF.Abs(at.X) < 4 && at.Y is > -5 and < 2, $"in at {at} from {x}, {degrees} degrees");
+                }
+            }
+    }
+
     [Fact]
     public void Come_up_again_the_trio_stands_before_the_entrance_and_its_door_is_gone()
     {

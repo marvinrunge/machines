@@ -1024,6 +1024,28 @@ public partial class ActorView : Node3D
         }
     }
 
+    /// <summary>
+    /// How far along the ray, within <paramref name="reach"/> metres, it first meets the triangles of a mesh under
+    /// <paramref name="root"/>, or null: for what one stands in the box of without touching it (the bunker's ramp).
+    /// </summary>
+    public static float? TrianglesHit(Node root, Vector3 from, Vector3 direction, float reach)
+    {
+        float? nearest = null;
+        var to = from + direction * reach;
+        foreach (var mesh in root.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>().Append(root as MeshInstance3D).OfType<MeshInstance3D>())
+        {
+            if (mesh.Mesh is not { } shape || !mesh.IsVisibleInTree() || BoxHit(mesh.GlobalTransform, shape.GetAabb(), from, to - from) is not <= 1
+                || Triangles.GetValue(shape, made => made.GenerateTriangleMesh()) is not { } triangles)
+                continue;
+            var place = mesh.GlobalTransform;
+            var inverse = place.AffineInverse();
+            var hit = triangles.IntersectSegment(inverse * from, inverse * to);
+            if (hit.Count > 0 && from.DistanceTo(place * hit["position"].AsVector3()) is var distance && (nearest is null || distance < nearest))
+                nearest = distance;
+        }
+        return nearest;
+    }
+
     /// <summary>How far along the ray it first meets the box of a mesh under <paramref name="root"/>, or null.</summary>
     public static float? PartsHit(Node root, Vector3 from, Vector3 direction)
     {

@@ -380,7 +380,7 @@ public class Act1Tests
     [Fact]
     public void The_Locator_shoots_the_bunkers_door_open_from_its_ramp()
     {
-        // 60 hit points: a Bolter's round does 4, about one a second, jams included.
+        // 30 hit points: a Bolter's round does 4, about one a second, jams included.
         var world = Act(checkpoint: 3);
         Run(world, 1);
         var locator = Hero(world, 0);
@@ -394,7 +394,7 @@ public class Act1Tests
             world.Step();
         }
         Assert.True(door.IsDead, $"the door stood with {door.HitPoints} hp after {world.Time - start:0} s");
-        Assert.True(world.Time - start < 40, $"{world.Time - start:0} s");
+        Assert.True(world.Time - start < 15, $"{world.Time - start:0} s");
     }
 
     [Fact]
