@@ -85,11 +85,13 @@ public partial class Game
             pod.SetMeta("marker", marker.Name);
             PodLamps(_deckView, marker.Position);
         }
-        // The weapon on each rack (the markers pickup_<weapon>), until it is taken.
+        // The weapon on each rack (the markers pickup_<weapon>, or a find's tagged holds=<weapon>), until it is taken.
         _rackWeapons.Clear();
-        foreach (var marker in deck.Markers.Where(m => m.Tags.Contains("pickup") && m.Name.StartsWith("pickup_", StringComparison.Ordinal)))
+        foreach (var marker in deck.Markers)
         {
-            if (RackWeapon(marker) is not { } shown)
+            var held = marker.Tags.Contains("pickup") && marker.Name.StartsWith("pickup_", StringComparison.Ordinal) ? marker.Name["pickup_".Length..]
+                : marker.Tags.FirstOrDefault(t => t.StartsWith("holds=", StringComparison.Ordinal))?["holds=".Length..];
+            if (held is null || RackWeapon(marker, held.ToUpperInvariant()) is not { } shown)
                 continue;
             _deckView.AddChild(shown);
             _rackWeapons[marker.Name] = shown;
@@ -126,9 +128,8 @@ public partial class Game
     /// The weapon a rack holds, as the machines carry it (the mount of the model it is taken from, Wired's hangar pictures
     /// do the same), lying on the rack beside the marker with its barrel along the rack.
     /// </summary>
-    private Node3D? RackWeapon(Machines.Import.Model.DeckMarker marker)
+    private Node3D? RackWeapon(Machines.Import.Model.DeckMarker marker, string id)
     {
-        var id = marker.Name["pickup_".Length..].ToUpperInvariant();
         if ((HeroDonors.For(id, Machines.Sim.Combat.Mounting.Left) ?? HeroDonors.For(id, Machines.Sim.Combat.Mounting.Right)
                 ?? HeroDonors.For(id, Machines.Sim.Combat.Mounting.Top)) is not { } donor
             || _assets.RigFor(donor.Model, Look(Player)) is not { } rig || _deckView is null || Props.Get("weapon_rack") is not { } rackModel)

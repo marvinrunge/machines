@@ -388,6 +388,11 @@ def make(base_picture=None, base_metres=30.0, seed=7):
     level = float(h[beyond <= 0].mean())
     pad = smoothstep(14, 4, beyond)
     h = h * (1 - pad) + level * pad
+
+    # The bunker's entrance (grave_bunker): level at its point's height under the lift cabin behind its door, or the sand
+    # stands through the cabin's floor; blending into the plain within 10 m.
+    level = float(h[int(round(BUNKER_AT[1] / SPACING)), int(round(BUNKER_AT[0] / SPACING))])
+    h = h * (1 - bunker_pad(x_m, y_m)) + level * bunker_pad(x_m, y_m)
     return h.astype(np.float32), materials
 
 
@@ -959,6 +964,11 @@ def grave_computer(h):
 # door and ramp to the south (turn 0). Behind the door stands a lift cabin (tools/blender/bunker_lift.py), which the trio
 # drives into and takes down (sim/Machines.Sim/Story/Act1.Bunker.cs).
 BUNKER_AT = (1094, 1420)
+
+
+def bunker_pad(x_m, y_m):
+    beyond = np.maximum(np.abs(x_m - BUNKER_AT[0]) - 6, np.abs(y_m - (BUNKER_AT[1] - 2)) - 6)
+    return smoothstep(10, 2, beyond)
 
 
 def grave_bunker(h):

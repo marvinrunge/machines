@@ -890,6 +890,9 @@ public sealed partial class DeckLayout
         ["terminal"] = "clamp_terminal",
         ["hack"] = "core_console",
         ["pickup"] = "weapon_rack",
+        // A find's, with nothing for the sim to hack or take up by itself (the bunker's chambers).
+        ["console"] = "core_console",
+        ["shelf"] = "weapon_rack",
     };
 
     /// <summary>

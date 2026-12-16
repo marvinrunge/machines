@@ -36,7 +36,9 @@ DOORS = [
 ]
 PILLARS = [(88, 92, 36, 40), (88, 92, 52, 56), (110, 114, 36, 40)]
 # Low cover, 2 m.
-COVER = [(22, 28, 30, 33), (34, 37, 22, 28), (56, 60, 28, 31), (66, 70, 37, 40), (84, 87, 26, 32), (98, 104, 44, 47), (118, 121, 28, 34)]
+COVER = [(22, 28, 30, 33), (34, 37, 22, 28), (56, 60, 28, 31), (66, 70, 37, 40), (84, 87, 26, 32), (98, 104, 44, 47), (118, 121, 28, 34),
+         # The chambers' furniture: the archive's console, the armoury's rack, the store's crates.
+         (82, 86, 86, 88), (99, 103, 86, 88), (116, 120, 86, 88), (112, 114, 76, 80), (122, 124, 80, 84)]
 
 MARKERS = [
     # name, x, y, angle, tags
@@ -53,9 +55,9 @@ MARKERS = [
     ("grunt_c", 98, 34, 180, "enemy"),
     ("grunt_d", 100, 60, 225, "enemy"),
     # What lies in the chambers.
-    ("recorder", 84, 84, 270, "find"),
-    ("weapon", 101, 84, 270, "find"),
-    ("cache", 118, 84, 270, "find"),
+    ("recorder", 84, 84, 90, "find console"),
+    ("weapon", 101, 84, 90, "find shelf holds=auto_cannon"),
+    ("cache", 118, 84, 90, "find"),
 ]
 
 LIGHTS = [
