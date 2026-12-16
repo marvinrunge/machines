@@ -98,7 +98,6 @@ public partial class StoryHud : Control
         if (_size == Vector2.Zero || _now is not { } now)
             return;
         DrawBootView(now);
-        DrawDanger(now);
         DrawLabels(now);
         if (Shows(BootPart.Way))
         {
@@ -239,30 +238,6 @@ public partial class StoryHud : Control
     }
 
     // ---- over the view ------------------------------------------------------------------------------
-
-    private static readonly Lazy<Texture2D> Edge = new(() => new GradientTexture2D
-    {
-        Fill = GradientTexture2D.FillEnum.Radial,
-        FillFrom = new Vector2(0.5f, 0.5f),
-        FillTo = new Vector2(1.02f, 0.5f),
-        Width = 256,
-        Height = 256,
-        Gradient = new Gradient { Offsets = [0.55f, 1f], Colors = [new Color(1, 1, 1, 0), new Color(1, 1, 1, 1)] },
-    });
-
-    /// <summary>The red at the edges of a hero nearly gone, and red at the edges while a hunter sees the trio.</summary>
-    private void DrawDanger(StoryReadout now)
-    {
-        if (!Driving || now.Ending is not null)
-            return;
-        if (now.Health < 0.35f)
-        {
-            var beat = 0.65f + 0.35f * MathF.Sin((float)_time * (now.Health < 0.15f ? 9 : 5));
-            DrawTextureRect(Edge.Value, new Rect2(Vector2.Zero, _size), false, new Color(HudInk.Danger, (0.35f - now.Health) / 0.35f * 0.8f * beat));
-        }
-        else if (now.Spotted)
-            DrawTextureRect(Edge.Value, new Rect2(Vector2.Zero, _size), false, new Color(HudInk.Danger, 0.18f + 0.1f * MathF.Sin((float)_time * 6)));
-    }
 
     /// <summary>
     /// The way: the next waypoint marked where it lies and the objective once it is in sight, by an arrow at the edge when
