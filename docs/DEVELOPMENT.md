@@ -837,6 +837,17 @@ with the left button as the original did, a short right click deselects and a ri
 puts the original's layout on: the arrows, Delete, End, Page Up and Page Down move the camera, and S A D Q E P F W are commands
 as well.
 
+### The story props' textures and the graphics memory
+
+Godot takes the textures of `game/assets/story/props/*.glb` out of the models as it imports them, beside them and never
+committed. They are imported compressed for the graphics card (BC7, `[importer_defaults]` in `project.godot`): all of
+them take 1.3 GB there, uncompressed 5.4 GB, and the prologue's warm-up, which loads every prop, then fails on a card
+with 6 GB (thousands of `Couldn't create Vulkan image ... VkResult error -2` at about 56 % of the loading bar). The
+first import takes some 13 minutes for it. The default only counts for textures not imported before, so a checkout from
+before 2026-12-16 has to be switched once, in Git Bash, and imported again (`godot --headless --path game --import`):
+
+    sed -i 's/^compress\/mode=0/compress\/mode=2/; s/^compress\/high_quality=false/compress\/high_quality=true/' game/assets/story/props/*.jpg.import
+
 ## Wired
 
 **Wired** (Deutsch: *Überlebensmodus*) under Single Player in the main menu is a survival mode for one player, and the remake's own addition:

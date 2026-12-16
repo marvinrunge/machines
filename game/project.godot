@@ -31,6 +31,14 @@ project/solution_directory="../"
 
 window/size/enable_toggle_fullscreen_shortcut=false
 
+[importer_defaults]
+
+texture={
+"compress/high_quality": true,
+"compress/mode": 2,
+"mipmaps/generate": true
+}
+
 [rendering]
 
 textures/default_filters/anisotropic_filtering_level=4
