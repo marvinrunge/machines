@@ -14,54 +14,58 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 NAME = "bunker"
-WIDTH, DEPTH = 136, 96
+WIDTH, DEPTH = 272, 192
+# The rooms' height; twice the size it was first, like everything here (user 2026-12-16: "die ganze bunker map kann doppelt
+# so groß sein, einfach skalieren"). What has a real size kept it: the cover's height, the furniture, the reach of the guns.
+HEIGHT = 16
 
 # Open floor, [x0, x1) x [y0, y1), with each room's name (the deck's ZONES, tag room).
 ROOMS = [
-    ("lift", "Aufzug", 12, 24, 6, 18),
-    ("vorraum", "Vorraum", 6, 46, 18, 48),
-    ("gang", "Gang", 46, 76, 28, 40),
-    ("halle", "Halle", 76, 126, 20, 70),
-    ("kammer_a", "Archiv", 78, 90, 72, 88),
-    ("kammer_b", "Waffenkammer", 95, 107, 72, 88),
-    ("kammer_c", "Lager", 112, 124, 72, 88),
+    ("lift", "Aufzug", 24, 48, 12, 36),
+    ("vorraum", "Vorraum", 12, 92, 36, 96),
+    ("gang", "Gang", 92, 152, 56, 80),
+    ("halle", "Halle", 152, 252, 40, 140),
+    ("kammer_a", "Archiv", 156, 180, 142, 174),
+    ("kammer_b", "Waffenkammer", 190, 214, 142, 174),
+    ("kammer_c", "Lager", 224, 248, 142, 174),
 ]
 
-# Cells set on top of the floor: door slots (a letter across a way) and pillars (h, 8 m high).
+# Cells set on top of the floor: door slots (a letter across a way) and pillars (wall, up to the ceiling).
 DOORS = [
     # letter, name, kind, state, x0, x1, y0, y1
-    ("A", "archiv", "blast", "locked", 80, 88, 70, 72),
-    ("B", "waffen", "blast", "locked", 97, 105, 70, 72),
-    ("C", "lager", "blast", "locked", 114, 122, 70, 72),
+    ("A", "archiv", "blast", "locked", 160, 176, 140, 142),
+    ("B", "waffen", "blast", "locked", 194, 210, 140, 142),
+    ("C", "lager", "blast", "locked", 228, 244, 140, 142),
 ]
-PILLARS = [(88, 92, 36, 40), (88, 92, 52, 56), (110, 114, 36, 40)]
+PILLARS = [(176, 184, 72, 80), (176, 184, 104, 112), (220, 228, 72, 80)]
 # Low cover, 2 m.
-COVER = [(22, 28, 30, 33), (34, 37, 22, 28), (56, 60, 28, 31), (66, 70, 37, 40), (84, 87, 26, 32), (98, 104, 44, 47), (118, 121, 28, 34),
+COVER = [(44, 56, 60, 66), (68, 74, 44, 56), (112, 120, 56, 62), (132, 140, 74, 80), (168, 174, 52, 64), (196, 208, 88, 94), (236, 242, 56, 68),
          # The chambers' furniture: the archive's console, the armoury's rack, the store's crates.
-         (82, 86, 86, 88), (99, 103, 86, 88), (116, 120, 86, 88), (112, 114, 76, 80), (122, 124, 80, 84),
+         (166, 170, 172, 174), (200, 204, 172, 174), (234, 238, 172, 174), (224, 226, 152, 156), (246, 248, 160, 164), (224, 226, 162, 166),
          # The generator by the lift, against the entrance hall's west wall.
-         (6, 10, 20, 24)]
+         (12, 16, 42, 46)]
 
 MARKERS = [
     # name, x, y, angle, tags
-    ("spawn_l7", 18, 14, 90, "hero"),
-    ("spawn_ike", 15, 9, 90, "hero"),
-    ("spawn_bob", 21, 9, 90, "hero"),
+    ("spawn_l7", 36, 28, 90, "hero"),
+    ("spawn_ike", 31, 19, 90, "hero"),
+    ("spawn_bob", 41, 19, 90, "hero"),
     # The lift back up.
-    ("exit", 18, 8, 270, "exit"),
+    ("exit", 36, 15, 270, "exit"),
     # The generator, fed with BMU for light.
-    ("generator", 12, 22, 180, "engine"),
-    # The towers, and the old Grunts in the passage and the hall.
-    ("flame", 38, 41, 225, "tower"),
-    ("gatling", 112, 58, 225, "tower"),
-    ("grunt_a", 62, 34, 180, "enemy"),
-    ("grunt_b", 72, 34, 180, "enemy"),
-    ("grunt_c", 98, 34, 180, "enemy"),
-    ("grunt_d", 100, 60, 225, "enemy"),
+    ("generator", 18, 44, 180, "engine"),
+    # The towers, and the old Grunts in the passage and the hall. The flame reaches 18 m: its tower stands before the passage's
+    # mouth and covers all of it (who drives by fast at its edge still slips through).
+    ("flame", 82, 68, 180, "tower"),
+    ("gatling", 224, 116, 225, "tower"),
+    ("grunt_a", 124, 68, 180, "enemy"),
+    ("grunt_b", 142, 68, 180, "enemy"),
+    ("grunt_c", 196, 68, 180, "enemy"),
+    ("grunt_d", 200, 120, 225, "enemy"),
     # What lies in the chambers.
-    ("recorder", 84, 84, 90, "find console"),
-    ("weapon", 101, 84, 90, "find shelf holds=auto_cannon"),
-    ("cache", 118, 84, 90, "find"),
+    ("recorder", 168, 170, 90, "find console"),
+    ("weapon", 202, 170, 90, "find shelf holds=auto_cannon"),
+    ("cache", 236, 170, 90, "find"),
 ]
 
 LIGHTS = [
@@ -86,7 +90,7 @@ def grid():
     for _, _, x0, x1, y0, y1 in ROOMS:
         fill(x0, x1, y0, y1, ".")
     for x0, x1, y0, y1 in PILLARS:
-        fill(x0, x1, y0, y1, "h")
+        fill(x0, x1, y0, y1, "#")
     for x0, x1, y0, y1 in COVER:
         fill(x0, x1, y0, y1, "c")
     for letter, _, _, _, x0, x1, y0, y1 in DOORS:
@@ -99,7 +103,7 @@ def deck():
     lines = [
         "// The old bunker under the graveyard (docs/STORY.md, Akt 1 im Detail, \"Der Bunker\"): written by tools/deck/bunker.py;",
         "// edit that, not this. One plane, 1 m a character, x east, y north; the first row of the grid is the north edge.",
-        "// Legend as data/planets/prolog/prolog.deck: # wall (8 m)  . floor  c cover (2 m)  h high stack (8 m)  A-Z door slot.",
+        "// Legend as data/planets/prolog/prolog.deck: # wall  . floor  c cover (2 m)  A-Z door slot.",
         "",
         f"DECK {NAME} {WIDTH} {DEPTH} 2",
         "GRID",
@@ -118,7 +122,7 @@ def deck():
         "ENDPROPS",
         "",
         "ZONES",
-        *(f"{name} {x0} {y0} {x1} {y1} room height=8 title={title.replace(' ', '_')}" for name, title, x0, x1, y0, y1 in ROOMS),
+        *(f"{name} {x0} {y0} {x1} {y1} room height={HEIGHT} title={title.replace(' ', '_')}" for name, title, x0, x1, y0, y1 in ROOMS),
         "ENDZONES",
         "",
         "LIGHTS",

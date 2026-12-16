@@ -57,7 +57,7 @@ public partial class DeckView : Node3D
     public static DeckView Build(Deck deck)
     {
         // A deck built from a kit without a ceiling (Props.Get gives none) is laid out open above, its lamps on the walls.
-        var view = new DeckView { Name = "Deck", Layout = new DeckLayout(deck, open: Props.Get("kit_ceiling") is null || DeckLook.Current.Roof) };
+        var view = new DeckView { Name = "Deck", Layout = new DeckLayout(deck, open: Props.Get("kit_ceiling") is null || DeckLook.Current.Roof, roof: DeckLook.Current.Roof) };
         view.PutUp();
         return view;
     }
@@ -375,7 +375,7 @@ public partial class DeckView : Node3D
                 };
             }
             var at = Props.World(lamp.Position);
-            if (lamp.Kind == DeckLampKind.Ceiling && Layout.Open)
+            if (lamp.Kind == DeckLampKind.Ceiling && lamp.OnWall)
             {
                 // A deck without a ceiling hangs its lamps on the walls (DeckLayout.Open): each shines into its room and
                 // down from a housing on a bracket (lamp_wall: control's ctrl_lamp_wall), its glow a strip along the wall in

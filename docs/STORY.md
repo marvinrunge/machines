@@ -496,7 +496,7 @@ dem Lager). Solange sie da sind, geht der Rückweg zum Pod nicht (`Act1.NoRecall
 **Der Bunker** (gebaut, `Act1.Bunker.cs`, `Bunker.cs`, Grundriss `tools/deck/bunker.py`; Entscheidungen 2026-12-15 und
 2026-12-16): Auf dem Friedhof steht der Eingang eines alten Bunkers. Seine Tür lässt sich aufschießen und bleibt danach offen.
 Dahinter liegt eine kleine, beleuchtete Aufzugkabine (`tools/blender/bunker_lift.py`), in die man hineinfährt und mit der
-Benutzen-Taste nach unten fährt. Unten ist ein eigenes Deck (`data/planets/bunker`, 136 × 96 m, Notlicht): den Vorraum hält
+Benutzen-Taste nach unten fährt. Unten ist ein eigenes Deck (`data/planets/bunker`, 272 × 192 m, Räume 16 m hoch, Notlicht): den Vorraum hält
 ein **Feuerturm**, den Gang dahinter zwei **alte Grunts**, die Halle ein **Gatling-Turm** mit zwei weiteren. Die Grunts stehen
 auf Posten und greifen erst an, wenn jemand auf 34 m herankommt oder sie trifft. Ist die Halle frei, öffnen sich drei Kammern:
 der **Flugschreiber** der ersten Aussaat, eine **alte Gatling** für den Hangar und **60 BMU**. Der Bunker hat eine Decke

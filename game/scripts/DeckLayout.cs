@@ -137,7 +137,7 @@ public enum DeckLampKind
 /// room and down), and whether it casts shadows. Only a few do (in the tall rooms); the others would shine through walls, so
 /// each cone is kept narrow enough that it falls on no floor behind a wall (<see cref="DeckLayout.ClearReach"/>).
 /// </summary>
-public sealed record DeckLamp(string Group, DeckLampKind Kind, Vector3 Position, float Angle, float Range, float Spread, bool Shadowed);
+public sealed record DeckLamp(string Group, DeckLampKind Kind, Vector3 Position, float Angle, float Range, float Spread, bool Shadowed, bool OnWall = false);
 
 /// <summary>
 /// What the view of a ship deck (<see cref="Deck"/>) is built from: how high each open cell's ceiling is, the wall faces, the
@@ -164,10 +164,12 @@ public sealed partial class DeckLayout
 
     /// <param name="deck">The deck.</param>
     /// <param name="open">Whether the deck is drawn without a ceiling (<see cref="Open"/>).</param>
-    public DeckLayout(Deck deck, bool open = false)
+    /// <param name="roof">Whether an open deck has a ceiling all the same (DeckLook.Roof), which its big rooms' lamps hang from.</param>
+    public DeckLayout(Deck deck, bool open = false, bool roof = false)
     {
         Deck = deck;
         Open = open;
+        Roof = roof;
         _height = new float[deck.Width * deck.Depth];
         Openings = FindOpenings();
         Heights();
@@ -236,6 +238,12 @@ public sealed partial class DeckLayout
     /// (they hung in the air before), and stand out from the walls past the machinery on them (<see cref="WallLampOut"/>).
     /// </summary>
     public bool Open { get; }
+
+    /// <summary>
+    /// Whether an open deck's kit has a ceiling (the old bunker's). Lamps on the walls do not reach the middle of a room wider
+    /// than two of their reaches (<see cref="OpenLampRange"/>): under a ceiling such a room's hang from it, as on the ship.
+    /// </summary>
+    public bool Roof { get; }
 
     /// <summary>The rooms (zones tagged <c>room</c>), in the deck's order.</summary>
     public IReadOnlyList<DeckZone> Rooms { get; }
@@ -706,7 +714,7 @@ public sealed partial class DeckLayout
             var height = ZoneHeight(zone) ?? Height((int)zone.Centre().X, (int)zone.Centre().Y);
             var (min, max) = (zone.Min, zone.Max);
             var size = max - min;
-            if (Open)
+            if (Open && !(Roof && Math.Min(size.X, size.Y) > 2 * OpenLampRange))
             {
                 lamps.AddRange(OpenLamps(light.Name, zone, height));
                 lamps.AddRange(WallLamps(light.Name, zone, height));
@@ -779,7 +787,7 @@ public sealed partial class DeckLayout
                 {
                     var lamp = at + inward * WallLampOut;
                     var range = Math.Max(up + 2, ClearReach(lamp, OpenLampRange, inward));
-                    yield return new DeckLamp(group, DeckLampKind.Ceiling, new Vector3(lamp, up), Degrees(inward), range, OpenLampSpread, false);
+                    yield return new DeckLamp(group, DeckLampKind.Ceiling, new Vector3(lamp, up), Degrees(inward), range, OpenLampSpread, false, OnWall: true);
                 }
         }
     }
