@@ -106,6 +106,9 @@ public partial class Game
         return root;
     }
 
+    /// <summary>In the bunker under the graveyard, its generator fed.</summary>
+    private bool BunkerLit => World.Story is { } run && run.Options.Chapter == Machines.Sim.Story.StoryOptions.Bunker && run.Salvage.Contains(Machines.Sim.Story.Bunker.Lit);
+
     // How the sim had each light group when the view last followed it.
     private readonly Dictionary<string, string> _deckLights = new(StringComparer.Ordinal);
 
@@ -122,6 +125,9 @@ public partial class Game
         {
             if (World.StoryLightState(light.Name) is not { } state)
                 continue;
+            // The bunker's lamps, lit for BMU, burn in the view alone: no fight goes otherwise for them (Machines.Sim.Story.Bunker).
+            if (BunkerLit)
+                state = "on";
             if (!_deckLights.TryGetValue(light.Name, out var shown))
                 _deckLights[light.Name] = shown = light.State;
             if (shown == state)

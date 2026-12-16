@@ -59,14 +59,14 @@ public static class Props
     public static Model? Get(string name)
     {
         // A deck built from another kit (DeckLook.Kit) takes its pieces in place of the ship's (kit_wall: ctrl_wall), and its own
-        // version of any other prop it has one of (crate_large: ctrl_crate_large); its ceiling or none.
+        // version of any other prop it has one of (crate_large: ctrl_crate_large); its ceiling only if the deck is shut above (DeckLook.Roof).
         if (DeckLook.Current.Kit is { Length: > 0 } kit)
         {
             var own = kit + (name.StartsWith("kit_", StringComparison.Ordinal) ? name["kit".Length..] : "_" + name);
+            if (name == "kit_ceiling" && !(DeckLook.Current.Roof && Exists(own)))
+                return null;
             if (Exists(own))
                 name = own;
-            else if (name == "kit_ceiling")
-                return null;
         }
         lock (Lock)
         {

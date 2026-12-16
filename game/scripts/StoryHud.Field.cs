@@ -71,6 +71,7 @@ public partial class StoryHud
             {
                 Bunker.RecorderSpot => Lang.T("Read the flight recorder ({0})", key),
                 Bunker.WeaponSpot => Lang.T("Take the old Gatling ({0})", key),
+                Bunker.GeneratorSpot => Lang.T("Light the bunker ({0}) · {1} BMU", key, Bunker.LightBmu.ToString("0")),
                 Bunker.CacheSpot => Lang.T("Take the BMU ({0})", key),
                 _ => Lang.T("Take the lift up ({0})", key),
             };

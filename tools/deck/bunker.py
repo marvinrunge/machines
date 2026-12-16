@@ -38,7 +38,9 @@ PILLARS = [(88, 92, 36, 40), (88, 92, 52, 56), (110, 114, 36, 40)]
 # Low cover, 2 m.
 COVER = [(22, 28, 30, 33), (34, 37, 22, 28), (56, 60, 28, 31), (66, 70, 37, 40), (84, 87, 26, 32), (98, 104, 44, 47), (118, 121, 28, 34),
          # The chambers' furniture: the archive's console, the armoury's rack, the store's crates.
-         (82, 86, 86, 88), (99, 103, 86, 88), (116, 120, 86, 88), (112, 114, 76, 80), (122, 124, 80, 84)]
+         (82, 86, 86, 88), (99, 103, 86, 88), (116, 120, 86, 88), (112, 114, 76, 80), (122, 124, 80, 84),
+         # The generator by the lift, against the entrance hall's west wall.
+         (6, 10, 20, 24)]
 
 MARKERS = [
     # name, x, y, angle, tags
@@ -47,6 +49,8 @@ MARKERS = [
     ("spawn_bob", 21, 9, 90, "hero"),
     # The lift back up.
     ("exit", 18, 8, 270, "exit"),
+    # The generator, fed with BMU for light.
+    ("generator", 12, 22, 180, "engine"),
     # The towers, and the old Grunts in the passage and the hall.
     ("flame", 38, 41, 225, "tower"),
     ("gatling", 112, 58, 225, "tower"),
@@ -65,9 +69,9 @@ LIGHTS = [
     ("glow_vorraum", "vorraum", "emergency"),
     ("glow_gang", "gang", "emergency"),
     ("glow_halle", "halle", "emergency"),
-    ("lamps_a", "kammer_a", "on"),
-    ("lamps_b", "kammer_b", "on"),
-    ("lamps_c", "kammer_c", "on"),
+    ("lamps_a", "kammer_a", "emergency"),
+    ("lamps_b", "kammer_b", "emergency"),
+    ("lamps_c", "kammer_c", "emergency"),
 ]
 
 

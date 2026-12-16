@@ -485,7 +485,7 @@ public partial class PlanetLook : Node
             _environment.VolumetricFogDensity = DeckLook.Current.HazeDensity;
             _environment.VolumetricFogAlbedo = NightVision ? _nvgFog : DeckLook.Colour(DeckLook.Current.Haze);
             _environment.VolumetricFogEmission = DeckLook.Colour(DeckLook.Current.Glow);
-            _environment.VolumetricFogEmissionEnergy = NightVision ? 0 : DeckLook.Current.GlowEnergy;
+            _environment.VolumetricFogEmissionEnergy = NightVision ? 0 : Mathf.Min(Gloom, 1) * DeckLook.Current.GlowEnergy;
             _environment.VolumetricFogSkyAffect = 0;
         }
         if (_softShadows)

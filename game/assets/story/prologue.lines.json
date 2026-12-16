@@ -1544,6 +1544,18 @@
    "en": "Emergency lights. Somebody still holds this post."
   },
   {
+   "id": "A1_L7_BUNKER_GENERATOR",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "A generator, here by the lift. With BMU the lights would burn again."
+  },
+  {
+   "id": "A1_L7_BUNKER_LIGHT",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Light. Now we can see what sees us."
+  },
+  {
    "id": "A1_L7_BUNKER_OPEN",
    "speaker": "l7",
    "channel": "thought",

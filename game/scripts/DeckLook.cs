@@ -22,6 +22,7 @@ namespace Machines.Game;
 ///                              one (then the lamps hang on the walls, DeckLayout.Open): <c>ctrl</c>, the original's "control"
 ///                              planet, open and black above (tools/blender/control_kit.py, its doors, lamps and dressing
 ///                              tools/blender/control_props.py)
+/// roof                         a ceiling from that kit where it has one (ctrl_ceiling), its lamps still on the walls
 /// </code>
 /// PlanetLook (the environment) and DeckView (the lamps) read <see cref="Current"/> (DeckLook.Game.cs), which
 /// Game.BuildGround sets for each match before either is made. This file knows nothing of Godot, so the tests read every
@@ -46,6 +47,9 @@ public sealed partial record DeckLook
     /// <summary>The kit the deck is built from in place of the ship's (empty: the ship's).</summary>
     public string Kit { get; init; } = "";
 
+    /// <summary>Whether the deck is shut above with its kit's own ceiling (the ship's always is).</summary>
+    public bool Roof { get; init; }
+
     /// <summary>The ship's light, the prologue's: what a deck without a look file has.</summary>
     public static DeckLook Ship { get; } = new();
 
@@ -65,6 +69,11 @@ public sealed partial record DeckLook
             if (words is ["kit", var kit])
             {
                 look = look with { Kit = kit };
+                continue;
+            }
+            if (words is ["roof"])
+            {
+                look = look with { Roof = true };
                 continue;
             }
             var values = new float[words.Length - 1];

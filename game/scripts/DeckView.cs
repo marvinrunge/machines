@@ -57,7 +57,7 @@ public partial class DeckView : Node3D
     public static DeckView Build(Deck deck)
     {
         // A deck built from a kit without a ceiling (Props.Get gives none) is laid out open above, its lamps on the walls.
-        var view = new DeckView { Name = "Deck", Layout = new DeckLayout(deck, open: Props.Get("kit_ceiling") is null) };
+        var view = new DeckView { Name = "Deck", Layout = new DeckLayout(deck, open: Props.Get("kit_ceiling") is null || DeckLook.Current.Roof) };
         view.PutUp();
         return view;
     }
@@ -510,6 +510,7 @@ public partial class DeckView : Node3D
 
     /// <summary>
     /// The dark start's emergency lamps (the story's sections 1 and 2): their light and their glass at this share of full.
+    /// Over 1 the ceiling lamps burn that much brighter (the old bunker's, once its generator is fed).
     /// </summary>
     public void SetGloom(float share)
     {
@@ -520,7 +521,9 @@ public partial class DeckView : Node3D
         {
             foreach (var light in group.Wall)
                 light.LightEnergy = EmergencyEnergy * share;
-            group.Glass.EmissionEnergyMultiplier = 4 * Mathf.Max(share, 0.5f);
+            foreach (var light in group.Ceiling)
+                light.LightEnergy = LampEnergy * Mathf.Max(share, 1);
+            group.Glass.EmissionEnergyMultiplier = 4 * Mathf.Clamp(share, 0.5f, 1);
         }
     }
 

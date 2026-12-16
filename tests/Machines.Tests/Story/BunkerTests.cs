@@ -92,6 +92,31 @@ public class BunkerTests
     }
 
     [Fact]
+    public void The_generator_lights_the_bunker_for_BMU_and_changes_nothing_in_the_sims_light()
+    {
+        var world = Chapter(StoryOptions.Bunker, 0);
+        Run(world, 1);
+        var run = world.Story!;
+        var lights = world.Deck!.Lights.Select(l => world.StoryLightState(l.Name)).ToList();
+        // Driven, as its player has it: left alone it would go for the tower in the middle of its hold.
+        world.Issue(new DriveCommand(Race.Red, Hero(world, 0).Id, Driving: true));
+        Put(world, 0, run.Field.Spots[Bunker.GeneratorSpot].At);
+        // Not without the BMU.
+        run.Scrap = Bunker.LightBmu - 1;
+        Use(world, Bunker.GeneratorSpot, Bunker.LightSeconds);
+        Assert.DoesNotContain(Bunker.Lit, run.Salvage);
+        run.Scrap = Bunker.LightBmu + 5;
+        Use(world, Bunker.GeneratorSpot, Bunker.LightSeconds);
+        Assert.Contains(Bunker.Lit, run.Salvage);
+        Assert.Equal(5, run.Scrap);
+        Assert.Equal(lights, world.Deck.Lights.Select(l => world.StoryLightState(l.Name)));
+        // Come down again it burns and asks for nothing.
+        var again = Chapter(StoryOptions.Bunker, 0, [Bunker.Lit]);
+        Run(again, 1);
+        Assert.DoesNotContain(Bunker.GeneratorSpot, again.Story!.Field.Spots.Keys);
+    }
+
+    [Fact]
     public void Its_towers_fire_at_the_trio_and_once_the_guard_is_beaten_the_chambers_open_and_their_finds_are_kept()
     {
         var world = Chapter(StoryOptions.Bunker, 0);
@@ -143,6 +168,6 @@ public class BunkerTests
         var again = Chapter(StoryOptions.Bunker, 0, [.. run.Salvage]);
         Run(again, 1);
         Assert.Empty(again.Constructions);
-        Assert.Equal([Bunker.ExitSpot], again.Story!.Field.Spots.Keys);
+        Assert.Equal([Bunker.ExitSpot, Bunker.GeneratorSpot], again.Story!.Field.Spots.Keys.Order());
     }
 }

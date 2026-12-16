@@ -193,6 +193,7 @@ public static class StoryLog
         return new StoryLogGoal("The bunker", recorder && weapon && cache,
         [
             Step("Door shot open", open, known: known),
+            Step("Generator fed: the lamps burn (not needed)", kept.Contains(Bunker.Lit), known: inside),
             Step("Flame tower and the passage's old Grunts beaten", kept.Contains(Bunker.GateTaken), known: false),
             Step("Gatling tower and the hall's old Grunts beaten", hall, known: false),
             Step("Flight recorder read", recorder, known: hall),

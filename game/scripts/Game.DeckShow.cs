@@ -250,6 +250,9 @@ public partial class Game
     /// <summary>How much of the ambient and of the emergency lamps' light the dark start keeps.</summary>
     private const float GloomShare = 0.45f;
 
+    /// <summary>The same for the old bunker without its generator, and with it (its lamps then that much brighter too).</summary>
+    private const float BunkerGloom = 0.3f, BunkerLight = 3.4f;
+
     // Whether the gloom was set this match: at first it is set at once, after that it changes slowly.
     private bool _gloomKnown;
 
@@ -267,9 +270,11 @@ public partial class Game
             weapon.Visible = !story.Flags.Contains(StoryMarks.Done(marker));
         // The dark start (sections 1 and 2, the bays and the dark maintenance decks): the ambient lower and the emergency
         // lamps weaker, a few of them dead; it lifts over a few seconds once the trio is through to the core.
-        // The prologue's alone: a deck after it has its own light (DeckLook) from its start.
-        var gloom = story.Options.Chapter == StoryOptions.Prologue && story.Section <= 2 ? GloomShare : 1;
-        PlanetLook.Gloom = _gloomKnown ? Mathf.MoveToward(PlanetLook.Gloom, gloom, (float)delta * 0.2f) : gloom;
+        // The prologue's, and the old bunker's: any other deck has its own light (DeckLook) from its start.
+        var gloom = story.Options.Chapter == StoryOptions.Prologue && story.Section <= 2 ? GloomShare
+            // The old bunker is darker yet until its generator is fed (user 2026-12-16).
+            : story.Options.Chapter == StoryOptions.Bunker ? BunkerLit ? BunkerLight : BunkerGloom : 1;
+        PlanetLook.Gloom = _gloomKnown ? Mathf.MoveToward(PlanetLook.Gloom, gloom, (float)delta * (gloom > 1 ? 1.2f : 0.2f)) : gloom;
         _gloomKnown = true;
         _deckView.SetGloom(PlanetLook.Gloom);
         for (var i = 1; i < story.Seats.Count; i++)

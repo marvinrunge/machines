@@ -7253,3 +7253,15 @@ msgstr "Das letzte Wort ist warten. Sie warten heute noch."
 
 msgid "An old Gatling! That's coming to the hangar with me."
 msgstr "Eine alte Gatling! Die nehme ich mit in den Hangar."
+
+msgid "Light the bunker ({0}) · {1} BMU"
+msgstr "Licht im Bunker einschalten ({0}) · {1} BMU"
+
+msgid "Generator fed: the lamps burn (not needed)"
+msgstr "Generator gespeist: das Licht brennt (freiwillig)"
+
+msgid "A generator, here by the lift. With BMU the lights would burn again."
+msgstr "Ein Generator, hier am Aufzug. Mit BMU brennt das Licht wieder."
+
+msgid "Light. Now we can see what sees us."
+msgstr "Licht. Jetzt sehen wir, was uns sieht."

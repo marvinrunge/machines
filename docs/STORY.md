@@ -499,7 +499,10 @@ Dahinter liegt eine kleine, beleuchtete Aufzugkabine (`tools/blender/bunker_lift
 Benutzen-Taste nach unten fährt. Unten ist ein eigenes Deck (`data/planets/bunker`, 136 × 96 m, Notlicht): den Vorraum hält
 ein **Feuerturm**, den Gang dahinter zwei **alte Grunts**, die Halle ein **Gatling-Turm** mit zwei weiteren. Die Grunts stehen
 auf Posten und greifen erst an, wenn jemand auf 34 m herankommt oder sie trifft. Ist die Halle frei, öffnen sich drei Kammern:
-der **Flugschreiber** der ersten Aussaat, eine **alte Gatling** für den Hangar und **60 BMU**. Was besiegt oder gefunden ist,
+der **Flugschreiber** der ersten Aussaat, eine **alte Gatling** für den Hangar und **60 BMU**. Der Bunker hat eine Decke
+(`tools/blender/control_ceiling.py`, Zeile `roof` in `bunker.look`; die Grabkammer bleibt oben offen). Unten brennt nur das
+Notlicht, sehr schwach; wer dem **Generator** am Aufzug **40 BMU** gibt, bekommt auf Dauer Licht (user 2026-12-16). Das ist
+freiwillig und ändert nur, was man sieht: Am Kampf ändert es nichts. Was besiegt oder gefunden ist,
 bleibt so; der Aufzug bringt das Trio wieder vor den Eingang. Im Questlog ist der Bunker ein Nebenziel.
 **Der Rückweg zum Pod** (gebaut, `Act1.Recall.cs`; user 2026-12-01: „eine Schnelltaste für zurück zum Pod“): Die Karte ist
 groß, und wer bis ans Ende des Canyons fährt, soll nicht alles zurückfahren müssen. Der Locator hält **B** vier Sekunden, dann

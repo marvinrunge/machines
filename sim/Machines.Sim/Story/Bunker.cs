@@ -15,6 +15,9 @@ namespace Machines.Sim.Story;
 /// <item>The hall is held by the Gatling tower and two more old Grunts. With them gone the hall's lock falls, and the three
 /// chambers behind it open: the first seeding's flight recorder, an old Gatling for the hangar, BMU.</item>
 /// </list>
+/// Down there only the emergency lamps and the trio's own burn, unless it gives the generator by the lift <see cref="LightBmu"/>
+/// BMU (user 2026-12-16): then the lamps are lit for good. That is the view's alone (Game.FollowDeck): the sim's light groups
+/// stay as they are, so nobody sees, aims or hears better or worse for it (user: "kämpfen soll nicht beeinflusst werden").
 /// What is beaten or found is kept (<see cref="StoryRun.Salvage"/>). Seats: 0 the Locator, 1 Ike, 2 Bob.
 /// </summary>
 public static class Bunker
@@ -28,24 +31,28 @@ public static class Bunker
     /// <summary>What the store's cache gives, BMU.</summary>
     public const float CacheBmu = 60;
 
+    /// <summary>The generator fed, the lamps lit (kept); what it takes, BMU, and how long Use is held at it.</summary>
+    public const string Lit = "bunker:light";
+    public const float LightBmu = 40, LightSeconds = 3;
+
     /// <summary>The old Grunts of the passage and of the hall.</summary>
     public const string GateRole = "bunker_gate", HallRole = "bunker_hall";
 
     /// <summary>The towers, by the markers they stand at.</summary>
     public const string FlameMark = "flame", GatlingMark = "gatling";
 
-    /// <summary>The spots: the three finds and the lift up.</summary>
-    public const string RecorderSpot = "recorder", WeaponSpot = "weapon", CacheSpot = "cache", ExitSpot = "exit";
+    /// <summary>The spots: the three finds, the generator and the lift up.</summary>
+    public const string RecorderSpot = "recorder", WeaponSpot = "weapon", CacheSpot = "cache", GeneratorSpot = "generator", ExitSpot = "exit";
 
     /// <summary>The bunker's lines.</summary>
     public static class Lines
     {
         public const string Enter = "A1_L7_BUNKER", Open = "A1_L7_BUNKER_OPEN", Recorder = "A1_HUD_BUNKER_RECORDER", RecorderL7 = "A1_L7_BUNKER_RECORDER",
-            Weapon = "A1_IKE_BUNKER_WEAPON";
+            Weapon = "A1_IKE_BUNKER_WEAPON", Generator = "A1_L7_BUNKER_GENERATOR", Light = "A1_L7_BUNKER_LIGHT";
     }
 
     /// <summary>Whether a spot is one of the bunker's.</summary>
-    public static bool IsBunkerSpot(string name) => name is RecorderSpot or WeaponSpot or CacheSpot or ExitSpot;
+    public static bool IsBunkerSpot(string name) => name is RecorderSpot or WeaponSpot or CacheSpot or GeneratorSpot or ExitSpot;
 
     public static IReadOnlyList<StoryBeat> Script => ScriptOnce.Value;
 
@@ -53,8 +60,10 @@ public static class Bunker
     [
         new("enter", 0, new Always(), [new Run("the bunker manned", (world, run, director) => Man(world, run, director)), new Cue("bunker"),
             new Run("the squad", (world, run, _) => Act1.KeptPrototypes(world, run))]),
-        new("enter_line", 0, new Since("enter", 2), [new Say(Lines.Enter, StoryAudience.Inner, 0), new BunkerObjective()], ["enter"]),
+        new("enter_line", 0, new AllOf(new Since("enter", 2), new Not(new Act1.Kept(Lit))), [new Say(Lines.Enter, StoryAudience.Inner, 0), new BunkerObjective()], ["enter"]),
         new("objective", 0, new Always(), [new BunkerObjective()], ["enter"], Repeat: true, Every: 1),
+        new("generator_near", 0, new AllOf(new Since("enter_line", 4), new Not(new Act1.Kept(Lit))), [new Say(Lines.Generator, StoryAudience.Inner, 0)], ["enter_line"]),
+        new("light", 0, Taking(GeneratorSpot, Lit), [new Tomb.Keep(Lit), new Say(Lines.Light, StoryAudience.Inner, 0)], ["enter"]),
         new("guard_wakes", 0, new Always(), [new Run("the guard goes for the trio", (world, run, director) => Wake(world, run, director))], ["enter"], Repeat: true, Every: 0.5f),
         new("gate", 0, new AllOf(new Not(new Act1.Kept(GateTaken)), new TowerDown(FlameMark), new Gone(GateRole)), [new Tomb.Keep(GateTaken)], ["enter"]),
         new("hall", 0, new AllOf(new Not(new Act1.Kept(HallTaken)), new TowerDown(GatlingMark), new Gone(HallRole)), [new Tomb.Keep(HallTaken), new OpenDoors("ABC"),
@@ -86,6 +95,10 @@ public static class Bunker
     private static void Man(GameWorld world, StoryRun run, StoryDirector director)
     {
         run.Field.Spots[ExitSpot] = new StorySpot(At(world, ExitSpot), 1);
+        if (run.Salvage.Contains(Lit))
+            run.Flags.Add(StoryMarks.Done(GeneratorSpot));
+        else
+            run.Field.Spots[GeneratorSpot] = new StorySpot(At(world, GeneratorSpot), LightSeconds, Bmu: LightBmu);
         if (!run.Salvage.Contains(GateTaken))
         {
             Tower(world, run, director, FlameMark, 1);

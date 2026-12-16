@@ -893,6 +893,7 @@ public sealed partial class DeckLayout
         // A find's, with nothing for the sim to hack or take up by itself (the bunker's chambers).
         ["console"] = "core_console",
         ["shelf"] = "weapon_rack",
+        ["engine"] = "generator",
     };
 
     /// <summary>

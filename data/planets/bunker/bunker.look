@@ -1,6 +1,7 @@
 // The light of the old bunker under the graveyard (game/scripts/DeckLook.cs has the format): built from the kit in the style of the original's
-// "control" planet (tools/blender/control_kit.py), open and black above, rusted and dim, its emergency lamps still burning.
+// "control" planet (tools/blender/control_kit.py), rusted and dim, its emergency lamps still burning, but shut above.
 kit ctrl
+roof
 ambient 0.110 0.085 0.070 3.5
 haze 0.62 0.38 0.26 0.010
 glow 1.00 0.32 0.14 0.012
