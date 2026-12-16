@@ -1,0 +1,6 @@
+check: orange 0.20, yellow 0.25
+hull: The ochre panels low on its sides stay as two worn ochre inlay plates, crisp-edged; everything else that is ochre or orange is red armour.
+hull: The dark blue-striped upper sides and the two pointed shoulder wedges are dark gunmetal with recessed horizontal slats.
+weapon: The front box is a heavy twin muzzle block of dark gunmetal with two deep round bores, one above the other; the ribbed collar behind it and the ribbed post below are gunmetal too.
+tracks: The big round disc stays a round hub in the same place: a yellow crescent plate round a dark blue boss. The striped triangle before it is a recessed grille.
+tracks: The belt is plain dark steel links across the whole width.

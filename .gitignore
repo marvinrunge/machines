@@ -31,6 +31,11 @@ classic/*
 classic/meshy/*
 !classic/meshy/textures/
 classic/meshy/textures/*
+!classic/meshy/textures/aggressor-3-assassin-antenna/
+!classic/meshy/textures/aggressor-3-grunt-fplat/
+!classic/meshy/textures/aggressor-3-grunt-hull/
+!classic/meshy/textures/aggressor-3-grunt-r_gun/
+!classic/meshy/textures/aggressor-3-grunt-skirts/
 !classic/meshy/textures/faceplate-A/
 !classic/meshy/textures/faceplate-B/
 !classic/meshy/textures/faceplate-D/
@@ -48,6 +53,7 @@ classic/meshy/textures/*
 !classic/meshy/textures/grunt-2-rumpf-body/
 !classic/meshy/textures/grunt-2-rumpf-hip/
 !classic/meshy/textures/tread/
+!classic/meshy/textures/tread-plates/
 !classic/meshy/textures/wappen/
 !classic/meshy/textures/grunt-proto-meshy/
 !classic/meshy/textures/grunt-proto-quad-meshy/

@@ -95,3 +95,37 @@ und Rumpf zuerst bauen und am Reaper (`AGGRESSOR_3_ASSASSIN_LR_AUTO_CANNON_X2`) 
 - Die Dateien der Prolog-Sitzung und die rund 540 `.import`-Dateien, die sich nur in den Zeilenenden geändert haben,
   nicht committen.
 - Blender-Skripte mit `--python-exit-code 1` starten, sonst melden Skriptfehler trotzdem 0.
+
+## Grunt 3 (2026-12-16, im Spiel seit 2026-12-17)
+
+`AGGRESSOR_3_GRUNT_LR_HEAVY_BOLTER1_X2`, Regeln in `style/units/AGGRESSOR_3_GRUNT.txt`. Gezeichnet sind Rumpf (`gemini-3`),
+rechte Waffe (`gemini-2`), linke Waffe (Spiegelbild der rechten, dann `--fix` mit Schachbrett, `gemini-2`), Kette und
+Augenkasten (`gemini-2`). Die eigenen Zeichnungen von linker Waffe und Augenkasten sind hinfällig (siehe Tripo-Runde).
+
+- **Kette** (Nutzer: nur die Außentextur aus dem Bild, auf die bisherige überarbeitete Kette; dazu eine alternative
+  Bandtextur nach dem Bild): `belt_overhauled.py classic <id> 0.1`, dann `paint_skirts.py` (neu: legt die Seitenansicht
+  aus `l_tracks/chosen.png` auf die Bleche, Texturen `aggressor-3-grunt-skirts`).
+- **Zweites Band:** `tread_plates.py` (neu) baut aus `l_tracks/band/gemini-1.png` die Textur `tread-plates`: breite
+  Platten mit zwei Laschen, zwei statt vier Glieder je Kachel. Es passt auf jedes HD-Band; man tauscht nur den
+  Ordner `tread` in den `maps`.
+- Exporte: `renders/hd-parts/<id>/built-kette-a.json` (altes HD-Band) und `built-kette-b.json` (Platten). Beide sind
+  nicht in `classic/built`, dort lagen sie nur für die Studio-Bilder (`ketten-vergleich.jpg`).
+- **Tripo-Runde 2026-12-17** (Nutzer: Rumpf und rechte Waffe mit Tripo, links die rechte gespiegelt, Blech mit
+  PBR-Karten, Rumpf in der Mitte spiegeln, das Rot matt). Multiview HD v3.5, Modelle in `hull/tripo`, `r_gun/tripo`.
+  Reihenfolge: `classic/remake`-Export nach `classic/built/models/red` kopieren, `belt_overhauled.py classic <id> 0.1 0.3`
+  (neu: Schrittweite, 592 statt 4416 Dreiecke), `paint_skirts.py … aggressor-3-grunt-skirts <normal.png>` (Tripos
+  Normalen aus `l_tracks/pbr`), `tread/` durch `tread-plates/` ersetzen, `reduce_piece.py` (Rumpf 2600, Waffe 1500),
+  `mirror_middle.py` (neu, Rumpf), `fit_piece.py` für hull, r_gun (beide `--turn 270`; l_gun entsteht mit, weil
+  `pieces.json` dort `"same": "r_gun"` sagt) und fplat (Reaper-Kasten, `--turn 270 --name aggressor-3-grunt-fplat`),
+  `fin_spinners.py … 7 …-antenna --flip --original` (Werte wie beim Reaper), zuletzt `matt_paint.py` (neu) auf hull,
+  r_gun, fplat, skirts. Tripos Rauheit fürs Blech ist verworfen: glatt wie Glas und ohne Bezug zur Zeichnung.
+- **Außenblech als Form** (Nutzer 2026-12-17: „die Konturen der Außenkappe der Ketten etwas ins Mesh“):
+  `sculpt_skirts.py` (neu, nach `paint_skirts.py`) schneidet das Blech an den Konturen aus
+  `style/skirts/aggressor-3-grunt-skirts.json` (Pixel der Albedo) und gibt Radkranz, Schale, Scheibe, Nabe, Rippenfeld
+  und hinterem Blech eigene Höhen; nur außen, 18 → 636 Dreiecke je Blech. Letztes Argument 0.035 = beide Bleche ringsum 3,5 cm kleiner (Wunsch). Stand: `built-tripo-2.json`, 7968 Dreiecke.
+  Falle: das Spiel liest `positions` der Reihe nach und beachtet `indices` nicht, also jedes Dreieck mit eigenen Ecken.
+- **Im Spiel** (Nutzer 2026-12-17: „Ja, bring ihn in allen vier Rassenfarben ins Spiel“): `built-tripo-2.json` liegt als
+  `classic/built/models/red/<id>.json`, `race-recolour.ps1 -Only aggressor-3-grunt-hull,…-r_gun,…-fplat,…-skirts -Force`
+  und `race_built.py` sind gelaufen. Die Radscheiben hielt die Umfärbung für Warnstreifen und ließ sie gelb; die
+  Texturen `aggressor-3-grunt-*` stehen deshalb in `$noStripes`: Blau und Grün haben rote Scheiben, Gelb dunkelblaue.
+  Die ockerfarbenen Rumpfplatten bleiben in jeder Rasse ocker. Gesehen: Studio alle vier, Fahrt und ein Gefecht.
