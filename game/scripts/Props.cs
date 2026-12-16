@@ -41,6 +41,20 @@ public static class Props
             .Distinct()
             .Order(StringComparer.Ordinal);
 
+    /// <summary>
+    /// Whether the prop belongs to a deck kit other than the one in use (DeckLook.Kit): a kit is a prefix with a floor of its
+    /// own (ctrl_floor), the ship's kit_ excepted. The warm-up leaves those out: a ship deck never shows control's twenty
+    /// pieces, and each brings 2048 px textures of its own to the card.
+    /// </summary>
+    public static bool OfOtherKit(string name)
+    {
+        var cut = name.IndexOf('_');
+        if (cut <= 0)
+            return false;
+        var prefix = name[..cut];
+        return prefix != "kit" && prefix != DeckLook.Current.Kit && Exists(prefix + "_floor");
+    }
+
     /// <summary>The prop of that name, loaded once; null when there is none.</summary>
     public static Model? Get(string name)
     {
