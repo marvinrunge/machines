@@ -368,6 +368,7 @@ public partial class PlanetLook : Node
         _sun.AddChild(_sunDisc);
         _sun.ShadowBlur = 1.5f;
         // Screen-space contact shadows: the grass, the stones and the machines' feet, too small for the shadow map.
+        // Under a low sun they are off (ContactShadows below).
         _sun.ShadowContactShadowsAllow = QualityTiers.ContactShadows;
         // Sharp: their blur is noise, and without smoothing over the frames it laid a checkerboard along the edges.
         // How thick what they trace past counts is a project setting (surface_thickness, 0.005 against Godot's 0.01): at
@@ -841,6 +842,8 @@ public partial class PlanetLook : Node
         {
             _sunSet = shining;
             _sun.Basis = Basis.LookingAt(shining, Vector3.Up);
+            if (_softShadows)
+                ContactShadows(Mathf.RadToDeg(lit));
         }
         var direct = Forced(Table(_sunSatellite?.DirectionalColourTable, elevation, Colors.White), Moonlight);
         // The goggles turn every light into their own colour, as bright as its strongest part (EnvNVGLightTransform).
@@ -1047,6 +1050,25 @@ public partial class PlanetLook : Node
             // The table colours the picture as the original's material plan did; black would hide it.
             material.AlbedoColor = colour.R + colour.G + colour.B < 0.05f ? new Color(1, 1, 1, colour.A) : colour;        }
     }
+
+    /// <summary>
+    /// The contact shadows go off while the light stands low. They are traced on the screen by its depth alone, and over
+    /// ground that falls away almost along the light they took each flat face of it for shaded and left only the edges
+    /// between the faces lit: a grid over the crash planet's far slopes in the morning (user 2026-12-16), which neither
+    /// their thickness, their length nor the shadow map's biases took away. What they are for, the shadows of small
+    /// things, the shadow map draws itself under a low light, as they are long. Between the two angles they stay as
+    /// they are, so they do not flicker.
+    /// </summary>
+    private void ContactShadows(float height)
+    {
+        if (height < ContactShadowsOff)
+            _sun.ShadowContactShadowsAllow = false;
+        else if (height > ContactShadowsOn)
+            _sun.ShadowContactShadowsAllow = QualityTiers.ContactShadows;
+    }
+
+    /// <summary>The light's height in degrees under which there are no contact shadows, and over which there are again.</summary>
+    private const float ContactShadowsOff = 25, ContactShadowsOn = 28;
 
     private void UpdateShadowReach()
     {
