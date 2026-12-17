@@ -8,8 +8,8 @@ namespace Machines.Tests.Story;
 
 /// <summary>
 /// The old bunker under the graveyard (Machines.Sim.Story.Bunker) and its way in on the crash planet (Act1.Bunker.cs): the
-/// door shot open, the lift cabin behind it driven into and taken down, the towers and old Grunts beaten, the chambers'
-/// finds, and the lift back up.
+/// door shot open, the lift cabin behind it driven into and taken down, its three floors gone
+/// through from the weak doors to the armoury's ambush, and the lift back up.
 /// </summary>
 public class BunkerTests
 {
@@ -116,83 +116,232 @@ public class BunkerTests
         Assert.Contains(Act1.LiftSpot, world.Story!.Field.Spots.Keys);
     }
 
+    /// <summary>Whether a place lies in one of the ways that are too narrow for Ike and Bob.</summary>
+    private static bool Narrow(GameWorld world, Vector2 at) => world.Deck!.Zones.Any(z => z.Tags.Contains("nogrunt") && z.Contains(at));
+
+    /// <summary>Whether the Locator, and Ike where the ways are not too narrow for him, can drive from one place of the bunker to another as its doors stand now.</summary>
+    private static bool Way(GameWorld world, Vector2 from, Vector2 to) =>
+        new[] { Hero(world, 0), Hero(world, 1) }.Take(Narrow(world, from) || Narrow(world, to) ? 1 : 2).All(h => world.Nav.FindPath(from, to, GameWorld.MobilityOf(h), 400_000) is { Count: > 0 } path && Vector2.Distance(path[^1], to) < 2);
+
+    private static Vector2 Mark(GameWorld world, string name) => world.Deck!.Marker(name).Position;
+
+    private static string Shut(GameWorld world) => new([.. world.Deck!.Doors.Select(d => d.Letter).Where(world.DoorClosed).Order()]);
+
+    private static void Beat(GameWorld world, params string[] roles)
+    {
+        foreach (var id in roles.SelectMany(r => world.Story!.Director.Cast[r]).ToList())
+            if (world.Find<Actor>(id) is { IsDead: false } enemy)
+                world.Damage(enemy, 100_000, Race.Red, Hero(world, 0));
+        Run(world, 0.5f);
+    }
+
+    /// <summary>The trio kept whole, as the test is about the way and not the fight.</summary>
+    private static void Mend(GameWorld world)
+    {
+        foreach (var seat in Enumerable.Range(0, 3))
+            (Hero(world, seat).HitPoints, Hero(world, seat).Armour) = (Hero(world, seat).MaxHitPoints, Hero(world, seat).MaxArmour);
+    }
+
     [Fact]
-    public void The_generator_lights_the_bunker_for_BMU_and_changes_nothing_in_the_sims_light()
+    public void Its_floors_lie_at_three_heights_and_the_ramps_join_them()
+    {
+        var world = Chapter(StoryOptions.Bunker, 0);
+        var deck = world.Deck!;
+        Assert.Equal("bunker", deck.Name);
+        Assert.Equal(0, deck.FloorAt(Mark(world, "spawn_l7")));
+        Assert.Equal(-18, deck.FloorAt(Mark(world, Bunker.GeneratorSpot)));
+        Assert.Equal(-36, deck.FloorAt(Mark(world, Bunker.BolterSpot)));
+        Assert.Equal(-36, world.Terrain!.At(Mark(world, Bunker.BolterSpot)));
+        // No step anywhere where one can drive: from a cell's middle to the next the floor rises as much as its ramp does.
+        for (var y = 0; y < deck.Depth - 1; y++)
+            for (var x = 0; x < deck.Width - 1; x++)
+                foreach (var (nx, ny) in new[] { (x + 1, y), (x, y + 1) })
+                    if (deck.Cell(x, y) != DeckCell.Wall && deck.Cell(nx, ny) != DeckCell.Wall)
+                        Assert.True(MathF.Abs(deck.FloorAt(new(x + 0.5f, y + 0.5f)) - deck.FloorAt(new(nx + 0.5f, ny + 0.5f))) < 0.6f, $"a step at {x}, {y}");
+    }
+
+    [Fact]
+    public void The_generator_takes_BMU_then_its_console_lights_the_bunker_and_the_sims_light_stays()
     {
         var world = Chapter(StoryOptions.Bunker, 0);
         Run(world, 1);
         var run = world.Story!;
         var lights = world.Deck!.Lights.Select(l => world.StoryLightState(l.Name)).ToList();
-        // Driven, as its player has it: left alone it would go for the tower in the middle of its hold.
+        Beat(world, [.. Dungeon.Enemies(world.Deck).Select(m => m.Name)]);
+        // Driven, as its player has it.
         world.Issue(new DriveCommand(Race.Red, Hero(world, 0).Id, Driving: true));
         Put(world, 0, run.Field.Spots[Bunker.GeneratorSpot].At);
+        Assert.DoesNotContain(Bunker.LightTarget, run.Hacks.Registered.Keys);
         // Not without the BMU.
         run.Scrap = Bunker.LightBmu - 1;
         Use(world, Bunker.GeneratorSpot, Bunker.LightSeconds);
-        Assert.DoesNotContain(Bunker.Lit, run.Salvage);
+        Assert.DoesNotContain(Bunker.Fed, run.Salvage);
         run.Scrap = Bunker.LightBmu + 5;
         Use(world, Bunker.GeneratorSpot, Bunker.LightSeconds);
-        Assert.Contains(Bunker.Lit, run.Salvage);
+        Assert.Contains(Bunker.Fed, run.Salvage);
         Assert.Equal(5, run.Scrap);
+        Assert.DoesNotContain(Bunker.Lit, run.Salvage);
+        Assert.Contains(Bunker.LightTarget, run.Hacks.Registered.Keys);
+        run.Hacks.Done.Add(Bunker.LightTarget);
+        Run(world, 0.5f);
+        Assert.Contains(Bunker.Lit, run.Salvage);
         Assert.Equal(lights, world.Deck.Lights.Select(l => world.StoryLightState(l.Name)));
+        // The stores hold enough for it.
+        Assert.True(world.Deck.Markers.Where(m => Bunker.IsCache(m.Name)).Sum(m => int.Parse(Dungeon.Tag(m.Tags, "bmu")!)) >= Bunker.LightBmu);
         // Come down again it burns and asks for nothing.
-        var again = Chapter(StoryOptions.Bunker, 0, [Bunker.Lit]);
+        var again = Chapter(StoryOptions.Bunker, 0, [Bunker.Fed, Bunker.Lit]);
         Run(again, 1);
         Assert.DoesNotContain(Bunker.GeneratorSpot, again.Story!.Field.Spots.Keys);
+        Assert.DoesNotContain(Bunker.LightTarget, again.Story.Hacks.Registered.Keys);
     }
 
     [Fact]
-    public void Its_towers_fire_at_the_trio_and_once_the_guard_is_beaten_the_chambers_open_and_their_finds_are_kept()
+    public void The_way_through_the_whole_bunker_goes_as_it_was_drawn()
     {
         var world = Chapter(StoryOptions.Bunker, 0);
         Run(world, 1);
-        var run = world.Story!;
-        Assert.Equal("bunker", world.Deck!.Name);
-        Assert.Equal(2, world.Constructions.Count(c => c.Complete && c.Race == run.Options.Ship));
-        Assert.Equal(4, run.Director.Of(world, Bunker.GateRole).Concat(run.Director.Of(world, Bunker.HallRole)).Count());
-        Assert.DoesNotContain(Bunker.RecorderSpot, run.Field.Spots.Keys);
-        // Nothing reaches the trio in its lift.
-        Run(world, 10);
-        Assert.All(Enumerable.Range(0, 3), seat => Assert.Equal(Hero(world, seat).MaxHitPoints, Hero(world, seat).HitPoints));
-        foreach (var grunt in run.Director.Of(world, Bunker.GateRole).Concat(run.Director.Of(world, Bunker.HallRole)).ToList())
-            world.Damage(grunt, 10_000, Race.Red, Hero(world, 0));
-        // Each tower hurts who stands before it.
-        foreach (var mark in new[] { Bunker.FlameMark, Bunker.GatlingMark })
+        var (run, at, ike) = (world.Story!, Mark(world, "spawn_l7"), Mark(world, "spawn_l7"));
+        void Go(string spot)
         {
-            var ike = Hero(world, 1);
-            var hit = false;
-            for (var i = 0; i < 30 * GameWorld.TicksPerSecond && !hit; i++)
+            Assert.True(Way(world, at, Mark(world, spot)), $"no way to {spot}, shut: {Shut(world)}");
+            at = Mark(world, spot);
+            if (!Narrow(world, at))
             {
-                // He mends by himself, so a hit is a drop from one tick to the next.
-                var before = ike.HitPoints + ike.Armour;
-                Put(world, 1, world.Deck.Marker(mark).Position + new Vector2(-10, -6));
-                world.Step();
-                hit = ike.HitPoints + ike.Armour < before;
+                Assert.True(Way(world, ike, at), $"no way for Ike to {spot}, shut: {Shut(world)}");
+                ike = at;
             }
-            Assert.True(hit, $"{mark} did nothing");
-            Put(world, 1, world.Deck.Marker("spawn_ike").Position);
-            var tower = world.Constructions.OrderBy(c => Vector2.Distance(c.Position, world.Deck.Marker(mark).Position)).First();
-            world.Damage(tower, 10_000, Race.Red, Hero(world, 0));
+            Put(world, 0, at);
+            Mend(world);
+        }
+        void Take(string spot)
+        {
+            Go(spot);
+            world.Issue(new DriveCommand(Race.Red, Hero(world, 0).Id, Driving: true));
+            Use(world, spot, 2.5f);
+            Assert.True(run.Flags.Contains(StoryMarks.Done(spot)), $"{spot} not taken");
+        }
+        void Hack(string console)
+        {
+            Go(console);
+            Assert.Contains(console, run.Hacks.Registered.Keys);
+            run.Hacks.Done.Add(console);
             Run(world, 0.5f);
         }
-        Assert.Contains(Bunker.GateTaken, run.Salvage);
-        Assert.Contains(Bunker.HallTaken, run.Salvage);
-        Run(world, 3);
-        foreach (var (spot, kept) in new[] { (Bunker.RecorderSpot, Bunker.Recorder), (Bunker.WeaponSpot, Bunker.Weapon), (Bunker.CacheSpot, Bunker.Cache) })
+        void Shoot(char letter)
         {
-            Put(world, 0, run.Field.Spots[spot].At + new Vector2(0, -2));
-            Use(world, spot, 2);
-            Assert.Contains(kept, run.Salvage);
+            foreach (var leaf in world.DoorLeaves(letter).ToList())
+                world.Damage(leaf, 400, Race.Red, Hero(world, 0));
+            Run(world, 0.5f);
+            Assert.False(world.DoorClosed(letter), $"{letter} stands");
         }
-        Assert.True(run.Scrap >= Bunker.CacheBmu);
+
+        Assert.Equal("ABCDFGIJKLMNOPQ", Shut(world));
+        Assert.False(Way(world, at, Mark(world, "lever_35")));
+        // Down the first ramp, one of the two weak doors shot: the lowest floor with the lever, 20 BMU and the old Bolter.
+        Shoot('F');
+        Take("bolter");
+        Assert.Contains(Bunker.Bolter, run.Salvage);
+        Take("cache_20");
+        Assert.Equal(20, run.Scrap);
+        Take("lever_35");
+        Assert.False(world.DoorClosed('D'));
+        // The other weak door, and through the lever's the generator's room, where the two flame towers come out of the walls.
+        Shoot('G');
+        Assert.True(world.DoorClosed('J') && world.DoorClosed('K'));
+        Go(Bunker.GeneratorSpot);
+        Run(world, 1);
+        Assert.False(world.DoorClosed('J') || world.DoorClosed('K'));
+        Beat(world, "flame_25", "flame_28");
+        // Up the other ramp into the long passage: the ambush of the two Reapers.
+        var ambush = world.Deck!.Zone("reaper_ambush")!;
+        at = (ambush.Min + ambush.Max) / 2;
+        Assert.True(Way(world, Mark(world, Bunker.GeneratorSpot), at));
+        Put(world, 0, at);
+        Run(world, 1);
+        Assert.False(world.DoorClosed('P'));
+        Assert.Equal(DefCon.Low, run.Director.Of(world, "reaper2_272").Single().DefCon);
+        Beat(world, "reaper2_272", "reaper2_275", "grunt2f_2f73", "grunt1_174");
+        // The console behind it shuts its door, the way on stays.
+        Hack("console_78");
+        Run(world, 5);
+        Assert.True(world.DoorClosed('H'));
+        // The hall: its side walls open, the two levers open the archive and the store, the two consoles together the armoury.
+        foreach (var name in new[] { "trigger_60", "trigger_61" })
+        {
+            var zone = world.Deck.Zone(name)!;
+            Put(world, 0, (zone.Min + zone.Max) / 2);
+            Run(world, 1);
+        }
+        Assert.False(world.DoorClosed('L') || world.DoorClosed('M'));
+        Beat(world, "grunt1_155", "grunt1_156", "flame_17", "flame_41", "grunt1_118", "grunt1_119");
+        Take("lever_44");
+        Take("recorder");
+        Take("lever_43");
+        Take("cache_60");
+        Assert.True(run.Scrap >= 80);
+        Hack("console_53");
+        Assert.True(world.DoorClosed('B'));
+        Hack("console_54");
+        Assert.False(world.DoorClosed('B'));
+        // The armoury: the Gatling taken, the door shuts, the pulse towers come out, and it opens once both are down.
+        Take("cache_50");
+        Assert.True(world.DoorClosed('N') && world.DoorClosed('O') && !world.DoorClosed('E'));
+        Take("weapon");
+        // Two pulse towers are too much for a Locator that stands still.
+        for (var i = 0; i < 5 * GameWorld.TicksPerSecond; i++)
+        {
+            Mend(world);
+            world.Step();
+        }
+        Assert.True(world.DoorClosed('E'));
+        Assert.False(world.DoorClosed('N') || world.DoorClosed('O') || world.DoorClosed('H'));
+        Mend(world);
+        Beat(world, "pulse_65");
+        Assert.True(world.DoorClosed('E'));
+        Beat(world, "pulse_66");
+        Assert.False(world.DoorClosed('E'));
         Assert.True(StoryLog.Of(run).Single().Done);
-        Put(world, 0, run.Field.Spots[Bunker.ExitSpot].At + new Vector2(0, 2));
-        Use(world, Bunker.ExitSpot, 1);
+        Assert.True(run.Scrap >= 130);
+        // The short way back: the secret wall beside the first room, and the lift.
+        var shortcut = world.Deck.Zone("shortcut")!;
+        Assert.True(Way(world, at, (shortcut.Min + shortcut.Max) / 2));
+        Put(world, 0, (shortcut.Min + shortcut.Max) / 2);
+        Run(world, 1);
+        Assert.False(world.DoorClosed('Q'));
+        at = (shortcut.Min + shortcut.Max) / 2;
+        Take(Bunker.ExitSpot);
         Assert.Equal((StoryOptions.Act1, 3, (string?)Act1.BunkerEntry), run.Travel);
-        // Come down again: nobody stands there, the chambers are open and empty.
+        // Come down again: nobody stands there, what was opened is open, nothing that shut is shut; only the door that opens by itself and the generator are left.
         var again = Chapter(StoryOptions.Bunker, 0, [.. run.Salvage]);
         Run(again, 1);
         Assert.Empty(again.Constructions);
         Assert.Equal([Bunker.ExitSpot, Bunker.GeneratorSpot], again.Story!.Field.Spots.Keys.Order());
+        Assert.Equal("I", Shut(again));
+    }
+
+    [Theory]
+    [InlineData("flame_17", -4, -10)]
+    [InlineData("pulse_65", -14, -6)]
+    public void Its_towers_hurt_who_stands_before_them(string tower, float x, float y)
+    {
+        var world = Chapter(StoryOptions.Bunker, 0);
+        Run(world, 1);
+        // Nothing reaches the trio where it comes down.
+        Run(world, 10);
+        Assert.All(Enumerable.Range(0, 3), seat => Assert.Equal(Hero(world, seat).MaxHitPoints, Hero(world, seat).HitPoints));
+        world.OpenDoor('N', instant: true);
+        world.OpenDoor('O', instant: true);
+        Beat(world, [.. Dungeon.Enemies(world.Deck!).Select(m => m.Name).Where(n => n != tower)]);
+        var ike = Hero(world, 1);
+        var hit = false;
+        for (var i = 0; i < 30 * GameWorld.TicksPerSecond && !hit; i++)
+        {
+            // He mends by himself, so a hit is a drop from one tick to the next.
+            var before = ike.HitPoints + ike.Armour;
+            Put(world, 1, Mark(world, tower) + new Vector2(x, y));
+            world.Step();
+            hit = ike.HitPoints + ike.Armour < before;
+        }
+        Assert.True(hit, $"{tower} did nothing");
     }
 }

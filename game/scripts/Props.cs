@@ -509,6 +509,7 @@ public static class Props
     {
         "door_small" => "kit_door_small",
         "vent_cover" => "kit_vent_cover",
+        _ when type.StartsWith("secret_wall", StringComparison.Ordinal) => "kit_wall",
         _ when type.StartsWith("door_leaf", StringComparison.Ordinal) => "kit_door_leaf",
         _ when type.StartsWith("gate_leaf", StringComparison.Ordinal) => "kit_grate_wall",
         // The escape's hold (package E): the containers and the rack until their rails take them over (DeckView.Escape),
@@ -547,6 +548,8 @@ public static class Props
         }
         if (placement.TypeName == "barricade")
             return CrateWall(type, placement, at, model);
+        if (placement.TypeName.StartsWith("secret_wall", StringComparison.Ordinal))
+            return SecretWall(type, placement, at, model);
         var size = model.Size;
         var scale = Vector3.One;
         if (type is { Boundary.Count: > 0 } box)
@@ -599,6 +602,36 @@ public static class Props
             });
         }
         return shown;
+    }
+
+    /// <summary>
+    /// A secret wall (tools/dungeon): a block as deep as its slot, on its two long sides the wall modules the deck's walls
+    /// have, the vented and the plain in turn, flush with the wall beside it, so that nothing gives it away until it sinks.
+    /// </summary>
+    private static MeshInstance3D SecretWall(ArtefactType? type, ArtefactPlacement placement, Vector3 at, Model model)
+    {
+        var box = type!.Boundary;
+        var (across, deep, tall) = (box.Max(p => p.X) - box.Min(p => p.X), box.Max(p => p.Y) - box.Min(p => p.Y), type.Height ?? model.Size.Y);
+        var body = new MeshInstance3D
+        {
+            Name = placement.TypeName,
+            Mesh = new BoxMesh { Size = new Vector3(across - 0.04f, tall, MathF.Max(0.2f, deep - 2 * model.Size.Z - 0.02f)) },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.12f, 0.11f, 0.1f), Roughness = 0.8f, Metallic = 0.2f },
+            Transform = new Transform3D(new Basis(Vector3.Up, -Mathf.DegToRad(placement.Orientation)), at + Vector3.Up * tall / 2),
+        };
+        var count = Math.Max(1, (int)MathF.Round(across / DeckLayout.Module));
+        var rows = Math.Max(1, (int)MathF.Round(tall / model.Size.Y));
+        var scale = new Vector3(across / count / model.Size.X, tall / rows / model.Size.Y, 1);
+        var plain = Get("kit_wall_plain");
+        foreach (var side in new[] { 1, -1 })
+            for (var i = 0; i < count; i++)
+                for (var row = 0; row < rows; row++)
+                {
+                    var module = (i + row) % 2 == 1 && plain is not null ? plain : model;
+                    var place = new Vector3((i + 0.5f) * across / count - across / 2, row * tall / rows - tall / 2, side * (deep - module.Size.Z) / 2);
+                    body.AddChild(new MeshInstance3D { Mesh = module.Mesh, Transform = Place(module, place, side * 90, scale) });
+                }
+        return body;
     }
 
     /// <summary>

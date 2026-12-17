@@ -660,13 +660,12 @@ public partial class Game
             if (_artefactModels.Remove(leaf.Placement, out var old) && IsInstanceValid(old))
                 old.QueueFree();
             var placement = section.Placements[leaf.Placement];
-            if (Props.Artefact(types.GetValueOrDefault(placement.TypeName), placement, new Godot.Vector3(placement.Position.X, 0, placement.Position.Y)) is not { } model)
+            if (Props.Artefact(types.GetValueOrDefault(placement.TypeName), placement, new Godot.Vector3(placement.Position.X, deck.FloorAt(new(placement.Position.X, placement.Position.Y)), placement.Position.Y)) is not { } model)
                 continue;
             root.AddChild(model);
             _artefactModels[leaf.Placement] = model;
             var closed = model.Position;
-            var slide = Machines.Sim.World.GameWorld.LeafSlide(leaf, leaves);
-            model.Position = closed + new Godot.Vector3(slide.X, 0, slide.Y);
+            model.Position = closed + LeafWay(letter, Machines.Sim.World.GameWorld.LeafSlide(leaf, leaves));
             model.CreateTween().TweenProperty(model, "position", closed, seconds).SetTrans(Godot.Tween.TransitionType.Sine).SetEase(Godot.Tween.EaseType.InOut);
         }
         StoryAudio.Play("door_open", at);

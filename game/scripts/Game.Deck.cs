@@ -95,7 +95,7 @@ public partial class Game
             if (World.FindTarget(Machines.Sim.World.Artefact.IdBase + index) is not Machines.Sim.World.Artefact { IsDead: false } standing
                 || System.Numerics.Vector2.DistanceSquared(standing.Position, new(placement.Position.X, placement.Position.Y)) > 0.01f)
                 continue;
-            var at = new Vector3(placement.Position.X, 0, placement.Position.Y);
+            var at = new Vector3(placement.Position.X, World.Deck?.FloorAt(new(placement.Position.X, placement.Position.Y)) ?? 0, placement.Position.Y);
             if (Props.Artefact(types.GetValueOrDefault(placement.TypeName), placement, at) is not { } model)
                 continue;
             root.AddChild(model);
@@ -167,6 +167,17 @@ public partial class Game
         StoryAudio.Play("door_open", new Vector3(middle.X, 2, middle.Y), from, pitch, vary: false);
     }
 
+    /// <summary>
+    /// The way a leaf goes to stand open, in the view: into the wall beside its doorway as the sim has it, but a secret wall
+    /// (kind <c>secret</c>) sinks into the floor, as it is a piece of the wall from the floor to the ceiling.
+    /// </summary>
+    private Vector3 LeafWay(char letter, System.Numerics.Vector2 slide)
+    {
+        if (World.Deck is { } deck && deck.Door(letter) is { Kind: "secret" })
+            return Vector3.Down * ((_deckView?.Layout.Openings.FirstOrDefault(o => o.Letter == letter)?.Height ?? 16) + 0.5f);
+        return new Vector3(slide.X, 0, slide.Y);
+    }
+
     /// <summary>Each frame: the sliding leaves where the sim's slide has them now; one at rest in the wall is gone.</summary>
     private void SlideDoors()
     {
@@ -184,7 +195,7 @@ public partial class Game
                 _doorSlides.RemoveAt(i);
                 continue;
             }
-            model.Position = closed + new Vector3(swing.Slide.X, 0, swing.Slide.Y) * share;
+            model.Position = closed + LeafWay(swing.Letter, swing.Slide) * share;
         }
     }
 

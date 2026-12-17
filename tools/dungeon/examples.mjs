@@ -1,5 +1,5 @@
 // Writes the two dungeons the editor starts with (examples/*.json), in the format README.md describes: the act 1 bunker as
-// tools/deck/bunker.py builds it now, and an example made of corridors. `node tools/dungeon/examples.mjs`
+// tools/deck/bunker.py built it until 2026-12-17, and an example made of corridors. `node tools/dungeon/examples.mjs`
 import { writeFileSync } from 'node:fs';
 
 function dungeon(name, cols, rows, cell, height, drop, note, floors) {

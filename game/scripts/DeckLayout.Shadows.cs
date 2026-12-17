@@ -146,6 +146,8 @@ public sealed partial class DeckLayout
         const float solid = -1;
         var over = new float[parts * rows];
         var tallest = 0f;
+        // Which piece of floor a part lies over: a ceiling goes no further than its floor lies in one plane.
+        var ground = new DeckGround?[parts * rows];
         for (var y = 0; y < d; y++)
             for (var x = 0; x < w; x++)
             {
@@ -161,6 +163,7 @@ public sealed partial class DeckLayout
                                     if (IsOpen(x + dx, y + dy))
                                         height = Math.Max(height, Height(x + dx, y + dy));
                         over[(3 * y + j) * parts + 3 * x + i] = height;
+                        ground[(3 * y + j) * parts + 3 * x + i] = height == solid ? null : Deck.Ground(x, y);
                     }
             }
         // Where part number n begins along an axis, metres.
@@ -176,21 +179,22 @@ public sealed partial class DeckLayout
                 // Greedily, as Rects does: a run along x, grown north while the whole run goes on at the same height.
                 var height = over[y * parts + x];
                 var x1 = x + 1;
-                while (x1 < parts && !taken[y * parts + x1] && over[y * parts + x1] == height)
+                var level = ground[y * parts + x];
+                while (x1 < parts && !taken[y * parts + x1] && over[y * parts + x1] == height && ReferenceEquals(ground[y * parts + x1], level))
                     x1++;
                 var y1 = y + 1;
                 for (; y1 < rows; y1++)
                 {
                     var whole = true;
                     for (var a = x; a < x1 && whole; a++)
-                        whole = !taken[y1 * parts + a] && over[y1 * parts + a] == height;
+                        whole = !taken[y1 * parts + a] && over[y1 * parts + a] == height && ReferenceEquals(ground[y1 * parts + a], level);
                     if (!whole)
                         break;
                 }
                 for (var b = y; b < y1; b++)
                     Array.Fill(taken, true, b * parts + x, x1 - x);
                 if (height == solid)
-                    walls.Add(new DeckBox(Edge(x), Edge(y), Edge(x1), Edge(y1), -ShadowDepth, tallest + ShadowRise));
+                    walls.Add(new DeckBox(Edge(x), Edge(y), Edge(x1), Edge(y1), Deck.Lowest - ShadowDepth, Deck.Highest + tallest + ShadowRise) { Stands = true });
                 else
                     ceilings.Add(new DeckBox(Edge(x), Edge(y), Edge(x1), Edge(y1), height, height + CeilingPlate));
             }

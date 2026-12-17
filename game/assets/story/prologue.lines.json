@@ -1547,19 +1547,13 @@
    "id": "A1_L7_BUNKER_GENERATOR",
    "speaker": "l7",
    "channel": "thought",
-   "en": "A generator, here by the lift. With BMU the lights would burn again."
+   "en": "A generator. Fed with BMU, the light could be switched on again at its console."
   },
   {
    "id": "A1_L7_BUNKER_LIGHT",
    "speaker": "l7",
    "channel": "thought",
    "en": "Light. Now we can see what sees us."
-  },
-  {
-   "id": "A1_L7_BUNKER_OPEN",
-   "speaker": "l7",
-   "channel": "thought",
-   "en": "The tower is down. The chambers are open."
   },
   {
    "id": "A1_HUD_BUNKER_RECORDER",

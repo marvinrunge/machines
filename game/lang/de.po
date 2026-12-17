@@ -7206,11 +7206,8 @@ msgstr "Mit dem Aufzug nach oben ({0})"
 msgid "Take the lift down ({0})"
 msgstr "Mit dem Aufzug nach unten ({0})"
 
-msgid "Break the bunker's guard"
-msgstr "Die Bunkerwache ausschalten"
-
-msgid "Search the bunker's chambers"
-msgstr "Die Kammern des Bunkers durchsuchen"
+msgid "Search the old bunker"
+msgstr "Den alten Bunker durchsuchen"
 
 msgid "Take the lift back up"
 msgstr "Mit dem Aufzug zurück nach oben"
@@ -7218,20 +7215,26 @@ msgstr "Mit dem Aufzug zurück nach oben"
 msgid "Door shot open"
 msgstr "Tür aufgeschossen"
 
-msgid "Flame tower and the passage's old Grunts beaten"
-msgstr "Feuerturm und die alten Grunts im Gang besiegt"
-
-msgid "Gatling tower and the hall's old Grunts beaten"
-msgstr "Gatling-Turm und die alten Grunts in der Halle besiegt"
+msgid "Old Bolter taken"
+msgstr "Alter Bolter genommen"
 
 msgid "Flight recorder read"
 msgstr "Flugschreiber ausgelesen"
 
+msgid "Light switched on (not needed)"
+msgstr "Licht eingeschaltet (freiwillig)"
+
+msgid "Pull the lever ({0})"
+msgstr "Hebel umlegen ({0})"
+
+msgid "Hack the console ({0})"
+msgstr "Konsole hacken ({0})"
+
+msgid "Switch on the light: hack the console ({0})"
+msgstr "Licht einschalten: Konsole hacken ({0})"
+
 msgid "Old Gatling taken"
 msgstr "Alte Gatling genommen"
-
-msgid "BMU store emptied"
-msgstr "BMU-Lager geleert"
 
 msgid "A bunker. The door is old. A few hits and it falls."
 msgstr "Ein Bunker. Die Tür ist alt. Ein paar Treffer, und sie fällt."
@@ -7242,9 +7245,6 @@ msgstr "Dahinter ist ein Aufzug. Er hat noch Strom."
 msgid "Emergency lights. Somebody still holds this post."
 msgstr "Notlicht. Jemand hält den Posten hier unten noch."
 
-msgid "The tower is down. The chambers are open."
-msgstr "Der Turm ist aus. Die Kammern sind offen."
-
 msgid "Flight recorder, first seeding: landed off course. Call sent. Waiting for an answer."
 msgstr "Flugschreiber, erste Aussaat: Landung abseits des Kurses. Funkspruch gesendet. Warten auf Antwort."
 
@@ -7254,14 +7254,11 @@ msgstr "Das letzte Wort ist warten. Sie warten heute noch."
 msgid "An old Gatling! That's coming to the hangar with me."
 msgstr "Eine alte Gatling! Die nehme ich mit in den Hangar."
 
-msgid "Light the bunker ({0}) · {1} BMU"
-msgstr "Licht im Bunker einschalten ({0}) · {1} BMU"
+msgid "Generator fed: the light's console has power (not needed)"
+msgstr "Generator gespeist: die Licht-Konsole hat Strom (freiwillig)"
 
-msgid "Generator fed: the lamps burn (not needed)"
-msgstr "Generator gespeist: das Licht brennt (freiwillig)"
-
-msgid "A generator, here by the lift. With BMU the lights would burn again."
-msgstr "Ein Generator, hier am Aufzug. Mit BMU brennt das Licht wieder."
+msgid "A generator. Fed with BMU, the light could be switched on again at its console."
+msgstr "Ein Generator. Mit BMU gefüttert, ließe sich das Licht an der Konsole wieder einschalten."
 
 msgid "Light. Now we can see what sees us."
 msgstr "Licht. Jetzt sehen wir, was uns sieht."

@@ -65,6 +65,16 @@ public sealed class HeightField
         return new HeightField(heights, spacing, width, depth);
     }
 
+    /// <summary>A deck's floor with its levels and ramps (<see cref="Deck.Grounds"/>), a vertex every metre; its walls are not in it.</summary>
+    public static HeightField FromDeck(Deck deck)
+    {
+        var heights = new float[deck.Width + 1, deck.Depth + 1];
+        for (var y = 0; y <= deck.Depth; y++)
+            for (var x = 0; x <= deck.Width; x++)
+                heights[x, y] = deck.FloorVertex(new System.Numerics.Vector2(x, y));
+        return new HeightField(heights, 1, deck.Width, deck.Depth);
+    }
+
     /// <summary>The field of the match being played; flat until a match sets it.</summary>
     public static HeightField? Current { get; set; }
 

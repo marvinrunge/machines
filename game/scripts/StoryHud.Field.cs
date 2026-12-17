@@ -45,6 +45,7 @@ public partial class StoryHud
             : near == Act1.ComputerTarget ? Lang.T("Hack the old computer ({0})", KeyMap.Name(KeyMap.Act.Use))
             : near is not null && Act1.StandOf(near) is not null ? Lang.T("Wake the old Grunt ({0})", KeyMap.Name(KeyMap.Act.Use))
             : near is not null && Act2.ClampOf(near) is not null ? Lang.T("Hack the clamp ({0})", KeyMap.Name(KeyMap.Act.Use))
+            : near is not null && run.Options.Chapter == StoryOptions.Bunker ? Lang.T(near == Bunker.LightTarget ? "Switch on the light: hack the console ({0})" : "Hack the console ({0})", KeyMap.Name(KeyMap.Act.Use))
             : near == Tomb.InnerTarget ? Lang.T("Hack the inner door ({0})", KeyMap.Name(KeyMap.Act.Use))
             : near == Tomb.GuardianTarget ? Lang.T("Hack the guardian ({0})", KeyMap.Name(KeyMap.Act.Use)) : null;
     }
@@ -62,7 +63,7 @@ public partial class StoryHud
             return kind == Tomb.SmallCharge ? Lang.T("It takes a small charge: the looters carry them")
                 : Lang.T("Mending it takes an old Grunt's core: strip the graveyard's wrecks");
         if (run.Field.Spots.GetValueOrDefault(name) is { Bmu: > 0 } costly && costly.Bmu > run.Scrap)
-            return name == Tomb.GeneratorSpot ? Lang.T("The generator takes {0} BMU", costly.Bmu.ToString("0"))
+            return name is Tomb.GeneratorSpot or Bunker.GeneratorSpot ? Lang.T("The generator takes {0} BMU", costly.Bmu.ToString("0"))
                 : name == Act2.GruntSpot ? Lang.T("A Grunt takes {0} BMU: take the foes' wrecks", costly.Bmu.ToString("0"))
                 : Lang.T("Mending it takes {0} BMU: take the foes' wrecks", costly.Bmu.ToString("0"));
         if (run.Options.Chapter == StoryOptions.Bunker)
@@ -71,8 +72,10 @@ public partial class StoryHud
             {
                 Bunker.RecorderSpot => Lang.T("Read the flight recorder ({0})", key),
                 Bunker.WeaponSpot => Lang.T("Take the old Gatling ({0})", key),
-                Bunker.GeneratorSpot => Lang.T("Light the bunker ({0}) · {1} BMU", key, Bunker.LightBmu.ToString("0")),
-                Bunker.CacheSpot => Lang.T("Take the BMU ({0})", key),
+                Bunker.GeneratorSpot => Lang.T("Feed the generator ({0}) · {1} BMU", key, Bunker.LightBmu.ToString("0")),
+                Bunker.BolterSpot => Lang.T("Take the old Bolter ({0})", key),
+                _ when Bunker.IsCache(name) => Lang.T("Take the BMU ({0})", key),
+                _ when Bunker.IsLever(name) => Lang.T("Pull the lever ({0})", key),
                 _ => Lang.T("Take the lift up ({0})", key),
             };
         }

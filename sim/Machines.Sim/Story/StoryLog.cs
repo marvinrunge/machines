@@ -187,18 +187,16 @@ public static class StoryLog
     {
         var kept = run.Salvage;
         var open = inside || kept.Contains(Act1.BunkerOpen);
-        var hall = kept.Contains(Bunker.HallTaken);
         var known = open || run.Director.Has("bunker_shut");
-        var (recorder, weapon, cache) = (kept.Contains(Bunker.Recorder), kept.Contains(Bunker.Weapon), kept.Contains(Bunker.Cache));
-        return new StoryLogGoal("The bunker", recorder && weapon && cache,
+        var (recorder, weapon) = (kept.Contains(Bunker.Recorder), kept.Contains(Bunker.Weapon));
+        return new StoryLogGoal("The bunker", recorder && weapon,
         [
             Step("Door shot open", open, known: known),
-            Step("Generator fed: the lamps burn (not needed)", kept.Contains(Bunker.Lit), known: inside),
-            Step("Flame tower and the passage's old Grunts beaten", kept.Contains(Bunker.GateTaken), known: false),
-            Step("Gatling tower and the hall's old Grunts beaten", hall, known: false),
-            Step("Flight recorder read", recorder, known: hall),
-            Step("Old Gatling taken", weapon, known: hall),
-            Step("BMU store emptied", cache, known: hall),
+            Step("Flight recorder read", recorder, known: inside),
+            Step("Old Gatling taken", weapon, known: inside),
+            Step("Old Bolter taken", kept.Contains(Bunker.Bolter), known: false),
+            Step("Generator fed: the light's console has power (not needed)", kept.Contains(Bunker.Fed), known: false),
+            Step("Light switched on (not needed)", kept.Contains(Bunker.Lit), known: kept.Contains(Bunker.Fed)),
         ], Side: true, Known: known);
     }
 

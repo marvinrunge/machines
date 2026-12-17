@@ -28,6 +28,17 @@ eine 3D-Ansicht. Wunsch vom 2026-12-17, wiederverwendbar für jedes weitere Leve
 
 ## Ins Spiel
 
-Noch kein Umwandler. Eine Ebene passt auf das Deck-Format (`tools/deck/deck.mjs`): Türen, Marker und Zonen gibt es dort, eine
-Geheimwand wäre eine Tür, die `OpenDoors` öffnet. Mehrere Ebenen und Rampen kann ein Deck nicht, es ist eine einzige
-ebene Fläche; dafür müssen Simulation und Ansicht erst erweitert werden.
+`to-deck.mjs` macht aus einer Zeichnung ein Deck des Spiels (`data/planets/<name>`), `tools/deck/deck.mjs` daraus Karte und
+Szenario. Jedes Level hat ein kleines Skript und seine Zeichnung in `levels/`; beim Bunker:
+
+    node tools/dungeon/bunker.mjs
+    node tools/deck/deck.mjs data/planets/bunker/bunker.deck
+
+- **Ebenen:** Ein Deck ist ein einziger Grundriss. Liegt in der Zeichnung etwas übereinander, bricht `to-deck.mjs` ab und nennt
+  die Felder; das Skript des Levels schiebt sie dann auseinander (`Plan.move`, `mirror`, `dig`, `fill`, `ramp`). Die Höhen
+  stehen im Abschnitt `GROUND` des Decks, Simulation und Ansicht folgen ihnen.
+- **Ablauf:** Türen, Geheimwände, Auslöser, Hebel, Konsolen und Gegner stehen als Tags im Deck, `Dungeon.cs` spielt sie ab.
+  Funde, Licht und Texte gehören dem Level (`Bunker.cs`).
+- **Breite:** Wo nur ein Feld (4 m) frei ist, passen L-7 und alte Grunts durch, Ike und Bob nicht (Raum-Tag `nogrunt`).
+- **Decke:** 16 m, in Gängen bis 8 m Breite 8 m.
+- Zwei gleiche Dinge auf einem Feld: Das ohne Verbindung fällt weg.

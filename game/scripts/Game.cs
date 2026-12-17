@@ -516,7 +516,7 @@ public partial class Game : Node3D
         var surface = World.Planet.Surface;
         HeightField.Current = _assets.PlanetHeights(request.Planet) is { } heights
             ? HeightField.FromExport(heights, surface.Width, surface.Depth)
-            : new HeightField(surface);
+            : World.Deck is { Grounds.Count: > 0 } uneven ? HeightField.FromDeck(uneven) : new HeightField(surface);
         // How much sky each point of the painted ground sees, in the remake's light (SkyView).
         SkyView.Bake(GraphicsSettings.Lighting && GraphicsSettings.Terrain == TerrainLook.Painted ? HeightField.Current : null);
         // The simulation stops shots at the same ground, from the same game copy. A match played together, watched

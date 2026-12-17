@@ -493,17 +493,21 @@ absichtlich nicht beantwortet wurde, der erste harte Hinweis auf die Wachstumsdi
 **Der Rückweg:** Die Sprengung am Haupteingang ist laut, die Überlebenden hören sie. Kommt man nach dem Wächter wieder heraus,
 wartet am Ausgang des Canyons ein **Trupp Plünderer**, immer, auch wenn das Heckfeld schon gestürmt ist (dann kommen sie aus
 dem Lager). Solange sie da sind, geht der Rückweg zum Pod nicht (`Act1.NoRecall`): erst freikämpfen, dann nach Hause.
-**Der Bunker** (gebaut, `Act1.Bunker.cs`, `Bunker.cs`, Grundriss `tools/deck/bunker.py`; Entscheidungen 2026-12-15 und
-2026-12-16): Auf dem Friedhof steht der Eingang eines alten Bunkers. Seine Tür lässt sich aufschießen und bleibt danach offen.
-Dahinter liegt eine kleine, beleuchtete Aufzugkabine (`tools/blender/bunker_lift.py`), in die man hineinfährt und mit der
-Benutzen-Taste nach unten fährt. Unten ist ein eigenes Deck (`data/planets/bunker`, 272 × 192 m, Räume 16 m hoch, Notlicht): den Vorraum hält
-ein **Feuerturm**, den Gang dahinter zwei **alte Grunts**, die Halle ein **Gatling-Turm** mit zwei weiteren. Die Grunts stehen
-auf Posten und greifen erst an, wenn jemand auf 34 m herankommt oder sie trifft. Ist die Halle frei, öffnen sich drei Kammern:
-der **Flugschreiber** der ersten Aussaat, eine **alte Gatling** für den Hangar und **60 BMU**. Der Bunker hat eine Decke
-(`tools/blender/control_ceiling.py`, Zeile `roof` in `bunker.look`; die Grabkammer bleibt oben offen). Unten brennt nur das
-Notlicht, sehr schwach; wer dem **Generator** am Aufzug **40 BMU** gibt, bekommt auf Dauer Licht (user 2026-12-16). Das ist
-freiwillig und ändert nur, was man sieht: Am Kampf ändert es nichts. Was besiegt oder gefunden ist,
-bleibt so; der Aufzug bringt das Trio wieder vor den Eingang. Im Questlog ist der Bunker ein Nebenziel.
+**Der Bunker** (gebaut, `Act1.Bunker.cs`, `Bunker.cs`, `Dungeon.cs`; vom Spieler im Dungeon-Baukasten gezeichnet,
+`tools/dungeon/levels/bunker.json`, 2026-12-17): Auf dem Friedhof steht der Eingang eines alten Bunkers. Seine Tür lässt sich
+aufschießen und bleibt danach offen. Dahinter liegt eine kleine, beleuchtete Aufzugkabine (`tools/blender/bunker_lift.py`), in
+die man hineinfährt und mit der Benutzen-Taste nach unten fährt. Unten ist ein eigenes Deck (`data/planets/bunker`,
+344 × 224 m) mit drei Ebenen (0, −18 und −36 m) und vier Rampen. Der Weg: die Rampe hinunter, dort zwei schwache Türen zum
+Aufschießen. Die eine führt zur untersten Ebene (Hebel, 20 BMU, **alter Bolter**); der Hebel öffnet den Weg zum **Generator**,
+wo zwei Feuertürme hinter Geheimwänden warten. Eine Rampe führt wieder hinauf in den langen Gang, wo hinter einer Geheimwand zwei
+Reaper 2, ein Grunt 2 mit Flammenwerfer und ein alter Grunt lauern; am Ende kann eine Konsole die Tür hinter dem Trio schließen. In der Halle
+stehen zwei Feuertürme und vier alte Grunts, zwei davon hinter Geheimwänden; zwei Hebel öffnen Archiv (**Flugschreiber**) und
+Lager (60 BMU), zwei Konsolen zusammen die Waffentür. In der Waffenkammer (50 BMU) löst die **alte Gatling** die letzte Falle aus:
+Die Tür geht zu, zwei Pulstürme kommen aus den Wänden, und erst wenn beide fallen, geht sie wieder auf. Eine Geheimwand am
+Anfang kürzt den Rückweg zum Aufzug ab. Gänge von 4 m Breite (Aufzug, Hebel, Konsolen, Bolter) schafft nur L-7. Ohne Licht
+ist es sehr dunkel; wer dem Generator **100 BMU** gibt und danach die Licht-Konsole hackt, hat auf Dauer Licht. Das ist
+freiwillig und ändert nur, was man sieht, nie den Kampf. Was besiegt, geöffnet oder gefunden ist, bleibt so. Im Questlog ist
+der Bunker ein Nebenziel. Das Gleichgewicht ist nicht gespielt.
 **Der Rückweg zum Pod** (gebaut, `Act1.Recall.cs`; user 2026-12-01: „eine Schnelltaste für zurück zum Pod“): Die Karte ist
 groß, und wer bis ans Ende des Canyons fährt, soll nicht alles zurückfahren müssen. Der Locator hält **B** vier Sekunden, dann
 holt die Bake des Pods das Trio und den Trupp vor seine Tür. Das geht nur bei Tag und mit Strom im Pod, nicht vom Pod aus,

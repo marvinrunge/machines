@@ -29,6 +29,9 @@ public sealed record DeckFace(Vector2 From, Vector2 To, Vector2 Normal, float Bo
 /// </summary>
 public readonly record struct DeckBox(float X0, float Y0, float X1, float Y1, float Bottom, float Top)
 {
+    /// <summary>Whether its heights are the world's; else they are over the deck's floor there (a ceiling, a stack).</summary>
+    public bool Stands { get; init; }
+
     /// <summary>Whether a point of the deck's floor plan lies in the box or on its edge.</summary>
     public bool Covers(float x, float y) => x >= X0 && x <= X1 && y >= Y0 && y <= Y1;
 }
@@ -497,6 +500,8 @@ public sealed partial class DeckLayout
             {
                 "vent" => VentHeight,
                 "gate" => GateHeight,
+                // A secret wall is wall up to the ceiling.
+                "secret" => float.MaxValue,
                 "blast" => width >= 16 ? WideBlastHeight : BlastHeight,
                 _ => DoorHeight,
             };
@@ -1008,9 +1013,12 @@ public sealed partial class DeckLayout
     private List<DeckFrame> FindFrames()
     {
         var frames = new List<DeckFrame>();
-        foreach (var opening in Openings.Where(o => o.Kind is "blast" or "door" or "gate"))
+        foreach (var opening in Openings.Where(o => o.Kind is "blast" or "door" or "gate" or "shot"))
         {
             var rect = opening.Rect;
+            // A door as wide as the passage before and behind it has no wall for a frame: its posts would lie in the passage's sides.
+            if (Deck.GapScale == 1 && Snug(rect, opening.AlongX, -1) && Snug(rect, opening.AlongX, 1))
+                continue;
             var (thick, centre) = (opening.AlongX ? rect.Depth : rect.Width, rect.Centre);
             var room = Math.Min(Beside(rect, opening.AlongX, -1), Beside(rect, opening.AlongX, 1));
             var open = opening.Height - CeilingSlab(opening.Height) - DeckFrame.Gap;
@@ -1021,6 +1029,14 @@ public sealed partial class DeckLayout
                 Post(-1), Post(1), lintel));
         }
         return frames;
+    }
+
+    /// <summary>Whether the passage a slot leads into on one side of its way through is no wider than the slot: wall, or a secret one, to both sides.</summary>
+    private bool Snug(DeckRect rect, bool alongX, int side)
+    {
+        bool Wall(int x, int y) => !IsOpen(x, y) || Openings.Any(o => o.Kind == "secret" && x >= o.Rect.X0 && x < o.Rect.X1 && y >= o.Rect.Y0 && y < o.Rect.Y1);
+        var (x, y) = (side < 0 ? rect.X0 - 1 : rect.X1, side < 0 ? rect.Y0 - 1 : rect.Y1);
+        return alongX ? Wall(rect.X0 - 1, y) && Wall(rect.X1, y) : Wall(x, rect.Y0 - 1) && Wall(x, rect.Y1);
     }
 
     /// <summary>

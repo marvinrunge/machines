@@ -65,8 +65,28 @@ public partial class DeckView : Node3D
     // Instances of each prop by the square they stand in, and whether they cast shadows and lie on the ground's layer.
     private readonly Dictionary<(string Prop, int Square, bool Shadow, bool Ground), List<Transform3D>> _batches = [];
 
+    /// <summary>
+    /// A piece laid out for a floor at 0, set on the deck's floor where it stands (<see cref="Deck.Grounds"/>): raised or
+    /// lowered with it, and on a ramp sheared along it, its uprights upright, so that the modules of floor, walls and ceiling
+    /// meet on a slope as they do on the level.
+    /// </summary>
+    private Transform3D Lift(Transform3D place)
+    {
+        var o = place.Origin;
+        if (Layout.Deck.Ground((int)MathF.Floor(o.X), (int)MathF.Floor(o.Z)) is not { } ground)
+            return place;
+        var slope = ground.Slope;
+        Vector3 Shear(Vector3 v) => new(v.X, v.Y + slope.X * v.X + slope.Y * v.Z, v.Z);
+        var basis = slope == NVector2.Zero ? place.Basis : new Basis(Shear(place.Basis.X), Shear(place.Basis.Y), Shear(place.Basis.Z));
+        return new Transform3D(basis, o + Vector3.Up * ground.At(new NVector2(o.X, o.Z)));
+    }
+
+    /// <summary>A point laid out for a floor at 0, over the deck's floor there.</summary>
+    private Vector3 Lift(Vector3 at) => at + Vector3.Up * Layout.Deck.FloorAt(new NVector2(at.X, at.Z));
+
     private void Add(string prop, Transform3D place, bool shadow = true, bool ground = false)
     {
+        place = Lift(place);
         var square = (int)(place.Origin.X / Chunk) * 1000 + (int)(place.Origin.Z / Chunk);
         if (!_batches.TryGetValue((prop, square, shadow, ground), out var list))
             _batches[(prop, square, shadow, ground)] = list = [];
@@ -334,14 +354,14 @@ public partial class DeckView : Node3D
     }
 
     /// <summary>A switch's floor plate: a low steel plate with a yellow rim that glows faintly.</summary>
-    private static Node3D SwitchPlate(DeckPiece piece)
+    private Node3D SwitchPlate(DeckPiece piece)
     {
         var plate = new MeshInstance3D
         {
             Name = "SwitchPlate",
             Mesh = new BoxMesh { Size = new Vector3(piece.Scale.X, piece.Scale.Y, piece.Scale.Z) },
             MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.18f, 0.17f, 0.15f), Roughness = 0.6f, Metallic = 0.3f },
-            Position = Props.World(piece.Position) + new Vector3(0, piece.Scale.Y / 2, 0),
+            Position = Lift(Props.World(piece.Position)) + new Vector3(0, piece.Scale.Y / 2, 0),
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         };
         plate.AddChild(new MeshInstance3D
@@ -374,7 +394,7 @@ public partial class DeckView : Node3D
                     Glass = new StandardMaterial3D { AlbedoColor = (EmergencyColour * 0.25f) with { A = 1 }, Emission = EmergencyColour, EmissionEnergyMultiplier = 4 },
                 };
             }
-            var at = Props.World(lamp.Position);
+            var at = Lift(Props.World(lamp.Position));
             if (lamp.Kind == DeckLampKind.Ceiling && lamp.OnWall)
             {
                 // A deck without a ceiling hangs its lamps on the walls (DeckLayout.Open): each shines into its room and
@@ -535,7 +555,8 @@ public partial class DeckView : Node3D
     /// </summary>
     private OccluderInstance3D Occluder()
     {
-        const float inset = 0.3f, low = -0.5f, high = 24;
+        const float inset = 0.3f, high = 24;
+        var low = Layout.Deck.Lowest - 0.5f;
         var vertices = new List<Vector3>();
         var indices = new List<int>();
         foreach (var rect in Layout.Occluders)
@@ -589,14 +610,15 @@ public partial class DeckView : Node3D
     };
 
     /// <summary>A multimesh of a unit box stood where each of <paramref name="boxes"/> stands, at its size.</summary>
-    private static MultiMesh Boxes(IReadOnlyList<DeckBox> boxes)
+    private MultiMesh Boxes(IReadOnlyList<DeckBox> boxes)
     {
         var multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new BoxMesh(), InstanceCount = boxes.Count };
         for (var i = 0; i < boxes.Count; i++)
         {
             var box = boxes[i];
             var size = new Vector3(box.X1 - box.X0, box.Top - box.Bottom, box.Y1 - box.Y0);
-            multimesh.SetInstanceTransform(i, new Transform3D(Basis.FromScale(size), new Vector3((box.X0 + box.X1) / 2, (box.Bottom + box.Top) / 2, (box.Y0 + box.Y1) / 2)));
+            var place = new Transform3D(Basis.FromScale(size), new Vector3((box.X0 + box.X1) / 2, (box.Bottom + box.Top) / 2, (box.Y0 + box.Y1) / 2));
+            multimesh.SetInstanceTransform(i, box.Stands ? place : Lift(place));
         }
         return multimesh;
     }
@@ -608,13 +630,21 @@ public partial class DeckView : Node3D
     private void Colliders()
     {
         var deck = Layout.Deck;
-        AddChild(new GpuParticlesCollisionBox3D { Name = "FloorCollision", Size = new Vector3(deck.Width, 2, deck.Depth), Position = new Vector3(deck.Width / 2f, -1, deck.Depth / 2f) });
+        if (deck.Grounds.Count == 0)
+            AddChild(new GpuParticlesCollisionBox3D { Name = "FloorCollision", Size = new Vector3(deck.Width, 2, deck.Depth), Position = new Vector3(deck.Width / 2f, -1, deck.Depth / 2f) });
         foreach (var room in Layout.Rooms)
         {
             var height = DeckLayout.ZoneHeight(room) ?? DeckLayout.DefaultHeight;
             var size = room.Max - room.Min;
             var centre = room.Centre();
-            AddChild(new GpuParticlesCollisionBox3D { Name = $"{room.Name}Ceiling", Size = new Vector3(size.X, 2, size.Y), Position = new Vector3(centre.X, height + 1, centre.Y) });
+            var ground = deck.Ground((int)centre.X, (int)centre.Y);
+            // On a ramp the boxes lie along it.
+            var slope = ground?.Slope ?? NVector2.Zero;
+            var turn = new Basis(Vector3.Back, MathF.Atan(slope.X)) * new Basis(Vector3.Right, -MathF.Atan(slope.Y));
+            var floor = deck.FloorAt(centre);
+            AddChild(new GpuParticlesCollisionBox3D { Name = $"{room.Name}Ceiling", Size = new Vector3(size.X, 2, size.Y), Transform = new Transform3D(turn, new Vector3(centre.X, floor + height + 1, centre.Y)) });
+            if (deck.Grounds.Count > 0)
+                AddChild(new GpuParticlesCollisionBox3D { Name = $"{room.Name}Floor", Size = new Vector3(size.X, 2, size.Y), Transform = new Transform3D(turn, new Vector3(centre.X, floor - 1, centre.Y)) });
         }
     }
 }

@@ -40,7 +40,7 @@ function applyVariant(deck, variant) {
 
 function parseDeckAsDrawn(text) {
   const lines = text.split(/\r?\n/);
-  const deck = { name: '', width: 0, height: 0, rows: [], doors: [], markers: [], props: [], zones: [], lights: [], cams: [], rails: [], slides: [], variant: null };
+  const deck = { name: '', width: 0, height: 0, rows: [], doors: [], markers: [], props: [], zones: [], lights: [], cams: [], rails: [], slides: [], ground: [], scale: 1, variant: null };
   const fail = (i, why) => { throw new Error(`line ${i + 1}: ${why}`); };
   const words = (line) => line.replace(/\/\/.*$/, '').trim().split(/\s+/).filter(Boolean);
   const num = (i, w) => { const v = Number(w); if (!Number.isFinite(v)) fail(i, `'${w}' is no number`); return v; };
@@ -51,7 +51,7 @@ function parseDeckAsDrawn(text) {
     const [key] = head;
     if (key === 'DECK') {
       if (head.length !== 4 && head.length !== 5) fail(i, 'expected DECK name width depth [scale]');
-      [deck.name, deck.width, deck.height] = [head[1], num(i, head[2]), num(i, head[3])];
+      [deck.name, deck.width, deck.height, deck.scale] = [head[1], num(i, head[2]), num(i, head[3]), num(i, head[4] ?? String(GapScale))];
       continue;
     }
     if (key === 'GRID') {
@@ -63,7 +63,7 @@ function parseDeckAsDrawn(text) {
       if (deck.rows.length !== deck.height) fail(i, `the grid has ${deck.rows.length} rows, not ${deck.height}`);
       continue;
     }
-    const section = { DOORS: 'doors', MARKERS: 'markers', PROPS: 'props', ZONES: 'zones', LIGHTS: 'lights', CAMS: 'cams', RAILS: 'rails', SLIDES: 'slides' }[key];
+    const section = { DOORS: 'doors', MARKERS: 'markers', PROPS: 'props', ZONES: 'zones', LIGHTS: 'lights', CAMS: 'cams', RAILS: 'rails', SLIDES: 'slides', GROUND: 'ground' }[key];
     if (!section) fail(i, `unexpected '${key}'`);
     for (i++; i < lines.length && words(lines[i])[0] !== `END${key}`; i++) {
       const w = words(lines[i]);
@@ -83,6 +83,9 @@ function parseDeckAsDrawn(text) {
           deck.cams.push({ name: w[0], x: num(i, w[1]), y: num(i, w[2]), z: num(i, w[3]), yaw: num(i, w[4]), pitch: num(i, w[5]) }); break;
         case 'rails': if (w.length < 7 || (w.length - 1) % 3 !== 0) fail(i, 'expected name x y z x y z ...');
           deck.rails.push({ name: w[0], points: w.slice(1).map((v) => num(i, v)) }); break;
+        // The pieces of floor at other heights (DeckGround): the sim's and the view's; nothing here goes by them.
+        case 'ground': if (w.length !== 6 && w.length !== 8) fail(i, 'expected name x0 y0 x1 y1 height, or x|y low high');
+          deck.ground.push({ name: w[0], x0: num(i, w[1]), y0: num(i, w[2]), x1: num(i, w[3]), y1: num(i, w[4]) }); break;
         case 'slides': if (w.length < 6) fail(i, 'expected name prop x0 y0 x1 y1 [tags]');
           deck.slides.push({ name: w[0], prop: w[1], x0: num(i, w[2]), y0: num(i, w[3]), x1: num(i, w[4]), y1: num(i, w[5]), tags: w.slice(6) }); break;
       }
@@ -145,8 +148,12 @@ function check(deck, rects) {
 const DoorTagBase = 1000;
 const doorTag = (index) => DoorTagBase + 10 * index;
 
-/** The kinds a door may be: a shutter closes by itself and is held in its frame (the escape's X; its behaviour is the sim's). */
-const DoorKinds = ['door', 'blast', 'gate', 'vent', 'shutter'];
+/**
+ * The kinds a door may be: secret is a piece of the wall from floor to ceiling, as deep as its slot, that sinks into the
+ * floor; shot a door with few hit points, to be shot open; a shutter closes by itself and is held in its frame (the escape's X; its behaviour
+ * is the sim's).
+ */
+const DoorKinds = ['door', 'blast', 'gate', 'vent', 'shutter', 'secret', 'shot'];
 
 /** Artefact ids given twice in the scenario's pieces. */
 function duplicateIds(pieces) {
@@ -309,10 +316,21 @@ function doorArtefacts(deck, rects) {
     const [cx, cy] = [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2];
     const angle = alongX ? 0 : 90;
     const id = doorTag(index);
+    if (door.kind === 'secret') {
+      const room = roomHeightAt(deck, r), h = room === Infinity ? 16 : room, deep = alongX ? r.y1 - r.y0 : r.x1 - r.x0;
+      const type = `secret_wall_${width}_${deep}_${h}`;
+      Types[type] ??= { w: width, d: deep, h, hp: 30000, armour: 100 };
+      out.push({ type, x: cx, y: cy, angle, id, door });
+      return;
+    }
     if (door.kind === 'vent') { out.push({ type: 'vent_cover', x: cx, y: cy, angle, id, door }); return; }
     if (width <= 4) { out.push({ type: 'door_small', x: cx, y: cy, angle, id, door }); return; }
     const leaf = width / 2;
-    const type = leafType(door.kind, width, leaf, roomHeightAt(deck, r));
+    let type = leafType(door.kind, width, leaf, roomHeightAt(deck, r));
+    if (door.kind === 'shot') {
+      Types[`${type}_shot`] ??= { ...Types[type], hp: 300, armour: 5 };
+      type += '_shot';
+    }
     for (const [k, side] of [[0, -1], [1, 1]]) {
       const off = side * leaf / 2;
       out.push({ type, x: alongX ? cx + off : cx, y: alongX ? cy : cy + off, angle, id: id + k, door });
@@ -356,7 +374,8 @@ function scn(deck, rects) {
 // classes' gaps grow with it. A class that passed a gap of g m on the old deck passes (g x GapScale - 1) m now: Grunts 5,
 // Reapers and the Commander 9, the Thresher 13 (their drawn bodies are about 4.5-6.5, 10-11 and 15 m wide). The ducts kept
 // 3 m wide (play test 2026-11-24, narrowed from 4 so a Grunt plainly cannot fit), the crawling Locator's need of 1.5 m (a 3 m gap) exactly.
-// The deck says so on its DECK line (DECK prolog 630 420 2), which the sim reads (Deck.GapScale, NavGrid.Room).
+// The deck says so on its DECK line (DECK prolog 630 420 2), which the sim reads (Deck.GapScale, NavGrid.Room). On a deck of scale 1 (the
+// dungeon editor's) it goes by a machine's size class: a Grunt 2 (4.3 m wide) needs the same 2.5 m there, an old Grunt 1 (3.2 m) 1.5.
 export const GapScale = 2;
 const need = (gap) => (gap * GapScale - 1) / 2;
 const Classes = [
