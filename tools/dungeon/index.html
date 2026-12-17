@@ -80,7 +80,8 @@ dialog::backdrop{background:#0009}dialog label{display:block;margin-top:10px;col
 {
 const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+const localState=()=>store.set('dungeon-test',1)?'Nur in diesem Browser gespeichert':'Vorsicht: hier wird nichts gespeichert';
 
 /* ---------- what can be placed ---------- */
 // shape: 'p' = one cell, 'r' = a rectangle drawn by dragging. reach in metres, from the game's own weapon table.
@@ -438,13 +439,14 @@ function side(){
  const el=$('side');if(!D){el.innerHTML='';return}
  if(mode==='run')return sideRun();if(mode==='3d'){el.innerHTML='<h2>3D-Ansicht</h2><p>Ziehen dreht, zwei Finger oder Rechtsziehen verschiebt, Mausrad zoomt. Die Ebenen-Knöpfe blenden alles aus, was über der gewählten Ebene liegt.</p>';return}
  if(tool==='area')return sideArea();const o=it(sel);
- if(!o){const c=check();el.innerHTML=`<h2>Prüfung</h2>${c.way?`<p>Weg vom Start zum Ausgang: ${c.way} m</p>`:''}${c.length?`<ul class="list">${c.map((m,i)=>`<li><button class="bad" data-c="${i}" ${m.o?'':'disabled style="opacity:1"'}>${esc(m.t)}</button></li>`).join('')}</ul>`:'<p class="ok">Alles erreichbar, jeder Auslöser hat ein Ziel.</p>'}
+ if(!o){const c=check();el.innerHTML=`${found?`<button class="go" id="d-found" style="width:100%;margin-bottom:12px">${found===1?'Eine Sicherung':found+' Sicherungen'} in diesem Browser gefunden</button>`:''}<h2>Prüfung</h2>${c.way?`<p>Weg vom Start zum Ausgang: ${c.way} m</p>`:''}${c.length?`<ul class="list">${c.map((m,i)=>`<li><button class="bad" data-c="${i}" ${m.o?'':'disabled style="opacity:1"'}>${esc(m.t)}</button></li>`).join('')}</ul>`:'<p class="ok">Alles erreichbar, jeder Auslöser hat ein Ziel.</p>'}
   <label class="check"><input type="checkbox" id="reach" ${reach?'checked':''}>Schussfelder aller Gegner zeigen</label>
   <h2>Dungeon</h2>${field('d-name','Name',D.name)}<label>Notizen zum Level<textarea id="d-note">${esc(D.note)}</textarea></label>
   <div class="row">${field('d-cols','Breite',D.cols,'number','min="8" max="120"')}${field('d-rows','Tiefe',D.rows,'number','min="8" max="120"')}</div><p>${D.cols*D.cell} × ${D.rows*D.cell} m, ein Kästchen ist ${D.cell} m.</p>
   <div class="row">${field('d-height','Raumhöhe (m)',D.height,'number','min="4" max="30"')}${field('d-drop','Höhe je Ebene (m)',D.drop,'number','min="4" max="40"')}</div>
   <h2>Alles verschieben</h2><div class="row"><button data-s="2">West</button><button data-s="3">Nord</button><button data-s="1">Süd</button><button data-s="0">Ost</button></div>`;
   el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const q=c[b.dataset.c].o;if(q){sel=q.id;show(q);side()}});
+  if($('d-found'))$('d-found').onclick=()=>{found=0;side();dialog();$('n-copies')?.scrollIntoView()};
   $('reach').onchange=e=>{reach=e.target.checked;draw()};
   bind('d-name',e=>{D.name=e.value;all[id]=D;list()});bind('d-note',e=>D.note=e.value);
   bind('d-height',e=>{if(+e.value>=4)D.height=+e.value});bind('d-drop',e=>{if(+e.value>=4)D.drop=+e.value});
@@ -551,25 +553,33 @@ async function setMode(m){if(!D)return;if(m==='run'&&!startRun())return;const wa
 
 /* ---------- keeping: the shared database, else this browser ---------- */
 const plain=o=>JSON.parse(JSON.stringify(o));
-async function save(){if(!dirty||!id)return;if(saving){timer=setTimeout(save,400);return}dirty=false;all[id]=D;list();const me=id;
- if(!db){store.set('dungeons',all);$('state').textContent='Nur in diesem Browser gespeichert';return}
+/** Every save also leaves a copy in this browser; what differs from the database (or is missing there) can be brought back. */
+const same=d=>JSON.stringify(d,(k,v)=>k==='rev'?undefined:v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v);
+function keep(){const b=store.get('dungeon-safe')||{};b[id]={at:Date.now(),d:D};store.set('dungeon-safe',b)}
+function copies(){const out=[],seen=new Set(Object.values(all).map(same)),look=(i,d,at)=>{if(!good(d)||!(d.items.length||d.floors.some(f=>f.rows.some(r=>r.includes('.')))))return;const k=same(d);if(seen.has(k))return;seen.add(k);out.push({i,d,at})};
+ const a=store.get('dungeon-safe')||{},b=store.get('dungeons')||{};for(const i in a)look(i,a[i]?.d,a[i]?.at);for(const i in b)look(i,b[i],0);return out}
+function forget(i){for(const k of['dungeon-safe','dungeons']){const b=store.get(k);if(b&&b[i]){delete b[i];store.set(k,b)}}}
+let found=0;
+async function save(){if(!dirty||!id)return;keep();if(saving){timer=setTimeout(save,400);return}dirty=false;all[id]=D;list();const me=id;
+ if(!db){store.set('dungeons',all);$('state').textContent=localState();return}
  saving=true;rev=D.rev=Math.random().toString(36).slice(2);const doc=plain(D);
  try{await db.doc('dungeons/'+me).set(doc);if(!dirty)$('state').textContent='Gespeichert'}catch(e){dirty=true;store.set('dungeons',all);$('state').textContent='Nicht gespeichert, neuer Versuch …';timer=setTimeout(save,5000)}saving=false}
 function list(){const ks=Object.keys(all).sort((a,b)=>String(all[a].name).localeCompare(all[b].name));$('pick').innerHTML=ks.map(k=>`<option value="${esc(k)}" ${k===id?'selected':''}>${esc(all[k].name||'Ohne Namen')}</option>`).join('')}
-async function open(i){await save();id=i;D=plain(all[i]);D.items??=[];D.note??='';undo=[];redo=[];sel=null;area=null;fl=base();pick=false;if(T)T.for=null;store.set('dungeon-open',i);if(mode!=='build')await setMode('build');list();bar();floorsUi();side();fit();$('state').textContent=db?'Gespeichert':'Nur in diesem Browser gespeichert'}
+async function open(i){await save();id=i;D=plain(all[i]);D.items??=[];D.note??='';undo=[];redo=[];sel=null;area=null;fl=base();pick=false;if(T)T.for=null;store.set('dungeon-open',i);if(mode!=='build')await setMode('build');list();bar();floorsUi();side();fit();$('state').textContent=db?'Gespeichert':localState()}
 async function create(d){await save();const i='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);all[i]=d;await open(i);dirty=true;await save()}
 function good(d){return d&&d.floors?.length&&d.cols>0&&d.rows>0&&d.cols<=200&&d.rows<=200&&d.floors.every(f=>Array.isArray(f.rows)&&f.rows.length===d.rows&&f.rows.every(r=>typeof r==='string'&&r.length===d.cols))&&Array.isArray(d.items)&&d.items.every(o=>KINDS[o.k]&&d.floors[o.f])}
-function dialog(){const d=$('dlg'),n=Object.keys(all).length;d.innerHTML=`<h2>Neuer Dungeon</h2><label>Name<input id="n-name" value="Neuer Dungeon"></label><div class="row"><label>Breite<input id="n-c" type="number" value="34" min="8" max="120"></label><label>Tiefe<input id="n-r" type="number" value="24" min="8" max="120"></label><label>Kästchen<select id="n-cell"><option value="8">8 m</option><option value="4">4 m</option></select></label></div>
+function dialog(){const d=$('dlg'),n=Object.keys(all).length,cs=copies();d.innerHTML=`<h2>Neuer Dungeon</h2><label>Name<input id="n-name" value="Neuer Dungeon"></label><div class="row"><label>Breite<input id="n-c" type="number" value="34" min="8" max="120"></label><label>Tiefe<input id="n-r" type="number" value="24" min="8" max="120"></label><label>Kästchen<select id="n-cell"><option value="8">8 m</option><option value="4">4 m</option></select></label></div>
  <p>Mit 8 m ist ein Kästchen schon ein Gang, durch den Grunts passen.</p><div class="row"><button class="go" id="n-go">Anlegen</button></div>
  <h2 style="margin-top:18px">Dieser Dungeon</h2><div class="row"><button id="n-dup">Duplizieren</button><button id="n-del" ${n<2?'disabled':''}>Löschen</button></div>
- <label>Als Text sichern oder einfügen<textarea id="n-text"></textarea></label><div class="row"><button id="n-copy">Text kopieren</button><button id="n-in">Text einfügen als neuen Dungeon</button></div><p id="n-say" role="status"></p><div class="row"><button id="n-x">Schließen</button></div>`;
+ <label>Als Text sichern oder einfügen<textarea id="n-text"></textarea></label><div class="row"><button id="n-copy">Text kopieren</button><button id="n-in">Text einfügen als neuen Dungeon</button></div><p id="n-say" role="status"></p>${cs.length?`<h2 id="n-copies">Sicherungen in diesem Browser</h2><ul class="list">${cs.map((c,i)=>`<li><span>${esc(c.d.name||'Ohne Namen')}, ${c.at?esc(new Date(c.at).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})):'ohne Datum'}</span><button data-back="${i}">Wiederherstellen</button></li>`).join('')}</ul>`:''}<div class="row"><button id="n-x">Schließen</button></div>`;
  const num=(i,m)=>Math.max(8,Math.min(120,+$(i).value|0||m));
  $('n-go').onclick=()=>{const b=blank($('n-name').value.trim()||'Neuer Dungeon',num('n-c',34),num('n-r',24),+$('n-cell').value);d.close();create(b).then(()=>setTool('path'))};
  $('n-dup').onclick=()=>{const c=plain(D);c.name+=' Kopie';d.close();create(c)};
  $('n-del').onclick=async e=>{if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent=`„${D.name}“ wirklich löschen`;e.target.className='bad';return}
-  const i=id;clearTimeout(timer);dirty=false;try{if(db)await db.doc('dungeons/'+i).delete()}catch{$('n-say').textContent='Löschen hat nicht geklappt.';return}delete all[i];if(!db)store.set('dungeons',all);id=null;d.close();open(Object.keys(all)[0])};
+  const i=id;clearTimeout(timer);dirty=false;try{if(db)await db.doc('dungeons/'+i).delete()}catch{$('n-say').textContent='Löschen hat nicht geklappt.';return}delete all[i];forget(i);if(!db)store.set('dungeons',all);id=null;d.close();open(Object.keys(all)[0])};
  $('n-text').value='';$('n-copy').onclick=async()=>{const t=$('n-text');t.value=JSON.stringify(D);t.select();try{await navigator.clipboard.writeText(t.value);$('n-say').textContent='Kopiert.'}catch{$('n-say').textContent='Der Text ist markiert, bitte von Hand kopieren.'}};
  $('n-in').onclick=()=>{try{const t=JSON.parse($('n-text').value);if(!good(t))throw 0;d.close();create(t)}catch{$('n-say').textContent='Das ist kein gültiger Dungeon-Text.'}};
+ d.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{const c=plain(cs[b.dataset.back].d);c.name=(c.name||'Dungeon')+' (wiederhergestellt)';d.close();create(c)});
  $('n-x').onclick=()=>d.close();d.showModal()}
 
 $('pick').onchange=e=>open(e.target.value);$('menu').onclick=dialog;$('undo').onclick=()=>back(undo,redo);$('redo').onclick=()=>back(redo,undo);
@@ -584,7 +594,7 @@ function local(){if(db||D)return;const l=store.get('dungeons')||{};all={};for(co
 const wait=setTimeout(local,12000);
 const boot=(async()=>{const c=window.claude?.use?await window.claude.use('db').catch(()=>null):null;if(!c){clearTimeout(wait);local();return}
  c.collection('dungeons').onSnapshot(async s=>{
-  if(s.metadata?.fromCache&&!s.docs.length)return;const first=!db;clearTimeout(wait);db=c;
+  if(s.metadata?.fromCache&&!s.docs.length)return;const first=!db;clearTimeout(wait);db=c;if(first)setTimeout(()=>{found=copies().length;if(found&&mode==='build'&&!sel)side()},300);
   const got={};for(const q of s.docs){const v=plain(q.data());if(good(v))got[q.id]=v}
   // Edited in this browser before the database answered: kept as dungeons of their own.
   if(first&&D){const mine=all;all={...got};if(dirty||undo.length)all[id]=D;else if(!got[id]){D=null;id=null}if(id){dirty=true;save()}void mine}
