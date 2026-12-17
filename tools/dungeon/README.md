@@ -13,7 +13,8 @@ eine 3D-Ansicht. Wunsch vom 2026-12-17, wiederverwendbar für jedes weitere Leve
 
 `{ name, cols, rows, cell, height, drop, floors: [{ name, rows: ["##..#"] }], items: [...], note }`
 
-- `cell` Meter je Kästchen, `height` Raumhöhe, `drop` Höhe von Ebene zu Ebene. `floors[0]` liegt oben.
+- `cell` Meter je Kästchen, `height` Raumhöhe, `drop` Höhe von Ebene zu Ebene. `floors[0]` liegt oben. `base` (sonst 0) ist der
+  Index von „Ebene 0“: Ebenen darüber stehen davor.
 - Zeile 0 ist der Nordrand, x nach Osten. `#` Fels, `.` Boden.
 - Objekt: `id`, `k` Art (Tabelle `KINDS`), `f` Ebene, `x`, `y`, bei Flächen `w`, `h`, dazu `name`, `note`.
   - `a`: Blickrichtung in Grad, 0 Ost, 90 Nord. Bei Rampen die Richtung bergab: 0 Ost, 1 Süd, 2 West, 3 Nord.

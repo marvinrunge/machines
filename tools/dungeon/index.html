@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Dungeon-Baukasten</title>
-<meta name="claude:search" content="Raster-Editor für Dungeons und Innenlevel: Gänge, Räume, Rampen und mehrere Ebenen zusammenklicken, Türen, Geheimwände, Auslöser, Türme, Gegner und Questpunkte setzen. Mit Prüfung, Probelauf im Dunkeln und 3D-Ansicht. Auch bekannt als Level-Editor, Map-Editor oder Grundriss-Werkzeug.">
+<meta name="claude:search" content="Raster-Editor für Dungeons und Innenlevel: Gänge, Räume, Rampen und mehrere Ebenen zusammenklicken, Teile auf andere Ebenen verschieben, Türen, Geheimwände, Auslöser, Türme, Gegner und Questpunkte setzen. Mit Prüfung, Probelauf im Dunkeln und 3D-Ansicht. Auch bekannt als Level-Editor, Map-Editor oder Grundriss-Werkzeug.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&display=swap">
 <style>
@@ -96,18 +96,19 @@ const KINDS={
 };
 const TOWERS=['flame','gatling','pulse'];
 const GROUPS=[
- ['Grundriss',[['sel','Auswählen'],['path','Gang'],['room','Raum'],['erase','Radieren'],['ramp','Rampe']]],
+ ['Grundriss',[['sel','Auswählen'],['area','Bereich'],['path','Gang'],['room','Raum'],['erase','Radieren'],['ramp','Rampe']]],
  ['Türen und Fallen',['door','secret','trigger'].map(k=>[k,KINDS[k].n]).concat([['ambush','Hinterhalt']])],
  ['Questpunkte',Object.keys(KINDS).filter(k=>KINDS[k].g==='q').map(k=>[k,KINDS[k].n])],
  ['Gegner',Object.keys(KINDS).filter(k=>KINDS[k].g==='e').map(k=>[k,KINDS[k].n])],
  ['Ausstattung',['cover','lamp','label'].map(k=>[k,KINDS[k].n])]];
-const HINTS={sel:'Antippen wählt aus, ziehen verschiebt. Im Leeren ziehen bewegt die Karte.',path:'Ziehen zeichnet einen Gang. Mit Umschalt wird er gerade.',room:'Von Ecke zu Ecke ziehen.',erase:'Ziehen füllt wieder mit Fels.',
+const HINTS={area:'Ziehen wählt Boden aus, auch mehrmals. Danach bestimmst du, wohin er kommt.',sel:'Antippen wählt aus, ziehen verschiebt. Im Leeren ziehen bewegt die Karte.',path:'Ziehen zeichnet einen Gang. Mit Umschalt wird er gerade.',room:'Von Ecke zu Ecke ziehen.',erase:'Ziehen füllt wieder mit Fels.',
  ramp:'Von oben nach unten ziehen. Die Rampe endet eine Ebene tiefer.',door:'Über den Gang ziehen.',secret:'Über die Öffnung ziehen, die verborgen sein soll.',trigger:'Bereich aufziehen. Danach rechts „Ziel wählen“.',
  ambush:'Auf den Fels neben einem Gang tippen: Nische, Geheimwand, Turm und Auslöser entstehen zusammen.'};
 const DOORS={auto:'Öffnet beim Näherkommen',shot:'Muss zerschossen werden',locked:'Verschlossen, braucht Auslöser',open:'Steht offen'};
 const DIR=[[1,0],[0,1],[-1,0],[0,-1]], DN=['nach Osten','nach Süden','nach Westen','nach Norden'];
 
 /* ---------- state ---------- */
+let area=null, take=true, copy=false; // the cells picked with Bereich: {f, s: Set of 'x,y'}
 let D=null, id=null, all={}, fl=0, tool='sel', wide=1, sel=null, pick=false, mode='build', undo=[], redo=[], R=null, db=null, dirty=false, saving=false, timer=0, rev='', reach=false;
 let V={x:0,y:0,z:26};
 const cv=$('board'), g=cv.getContext('2d');
@@ -122,7 +123,7 @@ const nm=o=>o.name||KINDS[o.k]?.n||o.k;
 const rampAt=(f,x,y)=>D.items.find(o=>o.k==='ramp'&&(o.f===f||o.f===f-1)&&has(o,x,y));
 const wallAt=(f,x,y)=>D.items.find(o=>isW(o)&&o.f===f&&has(o,x,y));
 const add=(k,f,x,y,m={})=>{const o={id:k+D.n++,k,f,x,y,...m};D.items.push(o);return o};
-const floorName=f=>f===0?'Ebene 0':'Ebene −'+f;
+const base=()=>D.base||0, levelName=n=>'Ebene '+(n<0?'−'+-n:n), floorName=f=>levelName(base()-f);
 
 /* ---------- moving, seeing ---------- */
 const shut=(o,open)=>o&&!open.has(o.id)&&(o.k==='secret'||o.d==='locked');
@@ -217,8 +218,9 @@ function icon(c,k,z,a=0,ghost=false){ // centred on 0,0; z = cell size
  else if(k==='door')B(-13,-5,26,10,C.steel);
  else if(k==='secret'){B(-13,-6,26,12,C.secret);c.setLineDash([3,4]);c.beginPath();c.moveTo(0,-6);c.lineTo(0,6);c.stroke()}
  else if(k==='trigger'){c.fillStyle='#c8341c40';c.fillRect(-12,-12,24,24);c.strokeStyle=C.red;c.setLineDash([5,4]);c.strokeRect(-12,-12,24,24)}
- else if(k==='ramp'||k==='sel'||k==='path'||k==='room'||k==='erase'||k==='ambush'){
+ else if(k==='ramp'||k==='sel'||k==='area'||k==='path'||k==='room'||k==='erase'||k==='ambush'){
   if(k==='ramp'){B(-13,-9,26,18,C.floor);c.globalAlpha=.5;for(let i=0;i<4;i++){c.fillStyle=C.ink;c.globalAlpha=.12+.14*i;c.fillRect(-13+i*6.5,-9,6.5,18)}c.globalAlpha=1;c.beginPath();c.moveTo(-7,0);c.lineTo(6,0);c.moveTo(1,-5);c.lineTo(6,0);c.lineTo(1,5);c.stroke()}
+  if(k==='area'){c.fillStyle='#57c1e466';c.fillRect(-12,-10,24,20);c.strokeStyle='#57c1e4';c.setLineDash([5,4]);c.strokeRect(-12,-10,24,20);c.setLineDash([])}
   if(k==='sel')P([[-6,-11],[9,2],[1,3],[5,11],[1,12],[-2,5],[-7,9]],C.floor);
   if(k==='path')P([[-13,-9],[5,-9],[5,5],[13,5],[13,13],[-3,13],[-3,-1],[-13,-1]],C.floor);
   if(k==='room')B(-12,-10,24,20,C.floor);
@@ -247,8 +249,8 @@ function paint(){
  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(!solid(x,y)){const known=!lit||R.known.has(f+','+x+','+y);if(!known)continue;
   g.fillStyle=vis(x,y)?C.floor:'#54473f';g.fillRect(sx(x),sy(y),z+.5,z+.5)}
  if(!run){g.lineWidth=1;g.beginPath();g.strokeStyle='#00000026';if(z>=10)for(let x=x0;x<=x1;x++){g.moveTo(sx(x),sy(y0));g.lineTo(sx(x),sy(y1))}if(z>=10)for(let y=y0;y<=y1;y++){g.moveTo(sx(x0),sy(y));g.lineTo(sx(x1),sy(y))}g.stroke();
-  // The floor above, as an outline to line things up with.
-  if(f>0){g.strokeStyle='#8fc3d6';g.setLineDash([4,4]);g.beginPath();edges(f-1,x0,y0,x1,y1);g.stroke();g.setLineDash([])}}
+  // The floors above (blue) and below (brown), as outlines to line things up with.
+  for(const [n,c] of [[f+1,'#b98d6d'],[f-1,'#8fc3d6']])if(D.floors[n]){g.strokeStyle=c;g.setLineDash([4,4]);g.beginPath();edges(n,x0,y0,x1,y1);g.stroke();g.setLineDash([])}}
  g.strokeStyle=C.edge;g.lineWidth=Math.max(2,z*.12);g.lineCap='square';g.beginPath();
  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){if(solid(x,y)||(lit&&!R.known.has(f+','+x+','+y)))continue;
   const X=sx(x),Y=sy(y);if(solid(x,y-1)){g.moveTo(X,Y);g.lineTo(X+z,Y)}if(solid(x,y+1)){g.moveTo(X,Y+z);g.lineTo(X+z,Y+z)}if(solid(x-1,y)){g.moveTo(X,Y);g.lineTo(X,Y+z)}if(solid(x+1,y)){g.moveTo(X+z,Y);g.lineTo(X+z,Y+z)}}
@@ -281,6 +283,8 @@ function paint(){
  }
  if(!run)for(const o of here)for(const i of o.to||[]){const t=it(i);if(!t)continue;const hot=o.id===sel||t.id===sel;arrow(o,t,hot,t.f!==f)}
  const s=sel&&it(sel);if(!run&&s&&(s.f===f||(s.k==='ramp'&&s.f===f-1))){g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(sx(s.x)-2,sy(s.y)-2,W(s)*z+4,H(s)*z+4);g.strokeStyle=C.red;g.lineWidth=1.5;g.strokeRect(sx(s.x)-2,sy(s.y)-2,W(s)*z+4,H(s)*z+4)}
+ if(!run&&area&&area.f===f){g.fillStyle='#57c1e466';g.strokeStyle='#1d8fb8';g.lineWidth=3;g.beginPath();for(const k of area.s){const [x,y]=k.split(',').map(Number),X=sx(x),Y=sy(y);g.fillRect(X,Y,z,z);
+   if(!area.s.has(x+','+(y-1))){g.moveTo(X,Y);g.lineTo(X+z,Y)}if(!area.s.has(x+','+(y+1))){g.moveTo(X,Y+z);g.lineTo(X+z,Y+z)}if(!area.s.has((x-1)+','+y)){g.moveTo(X,Y);g.lineTo(X,Y+z)}if(!area.s.has((x+1)+','+y)){g.moveTo(X+z,Y);g.lineTo(X+z,Y+z)}}g.stroke()}
  if(drag?.box){const b=drag.box;g.strokeStyle='#fff';g.lineWidth=2;g.fillStyle='#ffffff33';g.fillRect(sx(b.x),sy(b.y),b.w*z,b.h*z);g.strokeRect(sx(b.x),sy(b.y),b.w*z,b.h*z);
   const t=`${b.w*D.cell} × ${b.h*D.cell} m`;g.font='600 14px Saira';g.textAlign='left';g.fillStyle='#fff';g.fillText(t,sx(b.x)+4,sy(b.y)-6)}
  if(run)paintRun(f,z);
@@ -295,7 +299,7 @@ const snap=()=>JSON.stringify(D);
 function mark(s=snap()){undo.push(s);if(undo.length>120)undo.shift();redo=[]}
 function changed(panel=true){dirty=true;bar();draw();if(panel)side();clearTimeout(timer);timer=setTimeout(save,700);$('state').textContent='Ungespeichert'}
 function edit(fn){mark();fn();changed()}
-function back(a,b){if(!a.length)return;b.push(snap());D=JSON.parse(a.pop());fl=Math.min(fl,D.floors.length-1);if(!it(sel))sel=null;floorsUi();changed()}
+function back(a,b){if(!a.length)return;b.push(snap());const n=base()-fl;D=JSON.parse(a.pop());fl=Math.max(0,Math.min(base()-n,D.floors.length-1));area=null;if(!it(sel))sel=null;floorsUi();changed()}
 function bar(){$('undo').disabled=!undo.length||mode!=='build';$('redo').disabled=!redo.length||mode!=='build'}
 function brush(x,y,c){const o=(wide-1)>>1;for(let j=0;j<wide;j++)for(let i=0;i<wide;i++){const X=x-o+i,Y=y-o+j;put(fl,X,Y,c);
  if(c==='#')D.items=D.items.filter(q=>!(q.f===fl&&has(q,X,Y)&&(KINDS[q.k].s==='p'||W(q)*H(q)<=wide*wide)))}
@@ -303,6 +307,40 @@ function brush(x,y,c){const o=(wide-1)>>1;for(let j=0;j<wide;j++)for(let i=0;i<w
 function clean(){const ids=new Set(D.items.map(o=>o.id));for(const o of D.items)if(o.to)o.to=o.to.filter(i=>ids.has(i));if(sel&&!ids.has(sel))sel=null}
 const fill=(f,b)=>{for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)put(f,x,y,'.')};
 function below(f){if(!D.floors[f+1])D.floors.push({name:floorName(f+1),rows:Array(D.rows).fill('#'.repeat(D.cols))})}
+function above(){D.floors.unshift({name:'',rows:Array(D.rows).fill('#'.repeat(D.cols))});D.base=base()+1;for(const o of D.items)o.f++;D.floors.forEach((f,i)=>f.name=floorName(i));fl++;if(area)area.f++}
+/** The floor with this level number (0, 1, −2 …), made where it is missing, with those between. */
+function level(n){while(base()-n<0)above();while(base()-n>=D.floors.length)below(D.floors.length-1);return base()-n}
+/** What stands in the picked cells: an object counts where its middle lies. */
+const inArea=()=>D.items.filter(o=>o.f===area.f&&area.s.has(Math.floor(o.x+(W(o)-1)/2)+','+Math.floor(o.y+(H(o)-1)/2)));
+const areaCells=()=>[...area.s].map(k=>k.split(',').map(Number)).filter(([x,y])=>cell(area.f,x,y)==='.');
+/** Moves (or copies) the picked cells with all that stands in them to a level, by dx, dy. */
+function carry(n,dx=0,dy=0,twin=false){
+ const pts=areaCells(),its=inArea();
+ if(!pts.length&&!its.length){hint('In der Auswahl ist nichts.');return false}
+ if(pts.some(([x,y])=>!inB(x+dx,y+dy))||its.some(o=>o.x+dx<0||o.y+dy<0||o.x+W(o)+dx>D.cols||o.y+H(o)+dy>D.rows)){hint('Dort ist der Rand des Rasters.');return false}
+ edit(()=>{const t=level(n),from=area.f;
+  if(!twin)for(const [x,y] of pts)put(from,x,y,'#');
+  for(const [x,y] of pts)put(t,x+dx,y+dy,'.');
+  const ids=new Map(),moved=twin?its.filter(o=>o.k!=='start').map(o=>{const c=JSON.parse(JSON.stringify(o));c.id=o.k+D.n++;ids.set(o.id,c.id);D.items.push(c);return c}):its;
+  for(const o of moved){o.f=t;o.x+=dx;o.y+=dy;if(twin&&o.to)o.to=o.to.map(i=>ids.get(i)||i)}
+  for(const o of moved)if(o.k==='ramp')landings(o);
+  area={f:t,s:new Set([...area.s].map(k=>{const [x,y]=k.split(',').map(Number);return(x+dx)+','+(y+dy)}))};fl=t});
+ floorsUi();return true}
+function wipe(){edit(()=>{const its=new Set(inArea());for(const [x,y] of areaCells())put(area.f,x,y,'#');D.items=D.items.filter(o=>!its.has(o));area=null;clean()})}
+function sideArea(){const el=$('side');
+ if(!area){el.innerHTML='<h2>Bereich</h2><p>Zieh auf der Karte einen Rahmen um den Teil, den du verschieben willst. Weitere Rahmen kommen dazu, so geht auch ein verwinkelter Gang.</p>';return}
+ const pts=areaCells(),its=inArea(),n0=base()-area.f,hi=base()+1,lo=base()-D.floors.length-1,b=[];
+ for(let n=hi;n>=lo;n--)if(n!==n0){const f=base()-n,has=f>=0&&f<D.floors.length,busy=has&&pts.some(([x,y])=>cell(f,x,y)==='.');b.push(`<li><button data-n="${n}">${levelName(n)}${has?busy?' (dort liegt schon Boden)':'':' (neu)'}</button></li>`)}
+ el.innerHTML=`<h2>Bereich auf ${levelName(n0)}</h2><p>${pts.length} Kästchen Boden${its.length?', dazu '+esc(its.map(nm).join(', ')):''}</p>
+  <h2>${copy?'Kopieren':'Verschieben'} auf</h2><ul class="list">${b.join('')}</ul>
+  <label class="check"><input type="checkbox" id="a-copy" ${copy?'checked':''}>Kopieren, das Original bleibt</label>
+  <h2>Nächster Rahmen</h2><div class="row"><button id="a-add" aria-pressed="${take}">Kommt dazu</button><button id="a-sub" aria-pressed="${!take}">Wird abgezogen</button></div>
+  <h2>Auf dieser Ebene schieben</h2><div class="row"><button data-s="2">West</button><button data-s="3">Nord</button><button data-s="1">Süd</button><button data-s="0">Ost</button></div>
+  <div class="row"><button id="a-none">Auswahl aufheben</button><button id="a-del">Löschen</button></div>`;
+ el.querySelectorAll('[data-n]').forEach(q=>q.onclick=()=>{const n=+q.dataset.n;if(carry(n,0,0,copy))hint(`Liegt jetzt auf ${levelName(n)}. Verbinde die Ebenen mit einer Rampe.`)});
+ el.querySelectorAll('[data-s]').forEach(q=>q.onclick=()=>carry(base()-area.f,...DIR[q.dataset.s]));
+ $('a-add').onclick=()=>{take=true;side()};$('a-sub').onclick=()=>{take=false;side()};$('a-copy').onchange=e=>{copy=e.target.checked;side()};
+ $('a-none').onclick=()=>{area=null;side();draw()};$('a-del').onclick=wipe}
 /** The landings before and after a ramp are dug free, on both its floors. */
 function landings(o){below(o.f);const [dx,dy]=DIR[o.a],w=W(o),h=H(o);
  const top=dx?{x:dx>0?o.x-1:o.x+w,y:o.y,w:1,h}:{x:o.x,y:dy>0?o.y-1:o.y+h,w,h:1}, end=dx?{x:dx>0?o.x+w:o.x-1,y:o.y,w:1,h}:{x:o.x,y:dy>0?o.y+h:o.y-1,w,h:1};
@@ -336,7 +374,7 @@ cv.addEventListener('pointerdown',e=>{
  if(!inB(c.x,c.y)){drag={k:'pan',p,x:V.x,y:V.y};return}
  if(tool==='path'||tool==='erase'){drag={k:'brush',c,l:c,was:snap()};brush(c.x,c.y,tool==='path'?'.':'#');draw();return}
  if(tool==='ambush'){ambush(c.x,c.y);return}
- if(tool==='room'||KINDS[tool]?.s==='r'){drag={k:'box',c,box:box(c,c),was:null};draw();return}
+ if(tool==='room'||tool==='area'||KINDS[tool]?.s==='r'){drag={k:'box',c,box:box(c,c),was:null};draw();return}
  const was=snap();if(tool==='start')D.items=D.items.filter(o=>o.k!=='start');
  const o=add(tool,fl,c.x,c.y,{a:tool==='start'||KINDS[tool].g==='e'?270:0});sel=o.id;drag={k:'turn',o:o.id,c,was,placed:true};draw();
 });
@@ -360,6 +398,7 @@ const up=e=>{
  else if(d.k==='move'){const o=it(d.o);if(d.moved){mark(d.was);if(o.k==='ramp')landings(o);changed()}else if(d.next){sel=d.next;side()}}
  else if(d.k==='pan'&&d.free&&!d.far){sel=null;side()}
  else if(d.k==='tap'&&!d.far)runTo(d.c);
+ else if(d.k==='box'&&tool==='area'){const b=d.box;if(!area||area.f!==fl)area={f:fl,s:new Set()};for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)area.s[take?'add':'delete'](x+','+y);if(!area.s.size)area=null;side()}
  else if(d.k==='box'){const b=d.box;edit(()=>{
    if(tool==='room')return fill(fl,b);
    if(tool==='ramp'){const c=d.e||d.c,dx=c.x-d.c.x,dy=c.y-d.c.y;let a=Math.abs(dx)>=Math.abs(dy)?(dx<0?2:0):(dy<0?3:1);
@@ -380,7 +419,7 @@ addEventListener('keydown',e=>{
  if(mode==='run'){const d={arrowright:0,d:0,arrowdown:1,s:1,arrowleft:2,a:2,arrowup:3,w:3}[k];if(d!=null){e.preventDefault();R.path=[];R.held=d;R.key=k;walk(d)}if(k==='e')use();return}
  if(mode!=='build')return;
  if(e.ctrlKey||e.metaKey){if(k==='z'){e.preventDefault();e.shiftKey?back(redo,undo):back(undo,redo)}if(k==='y'){e.preventDefault();back(redo,undo)}if(k==='d'){e.preventDefault();dupe()}return}
- if(k==='delete'||k==='backspace')remove();if(k==='r')turn();if(k==='escape'){pick=false;if(tool!=='sel')setTool('sel');else{sel=null;side()}draw()}
+ if(k==='delete'||k==='backspace')area?wipe():remove();if(k==='r')turn();if(k==='escape'){pick=false;if(area){area=null;side()}else if(tool!=='sel')setTool('sel');else{sel=null;side()}draw()}
 });
 addEventListener('keyup',e=>{if(e.key===' ')mods.space=false;if(R&&e.key.toLowerCase()===R.key)R.held=null});addEventListener('blur',()=>{if(R)R.held=null;mods.space=false});
 
@@ -389,16 +428,16 @@ function palette(){$('pal').innerHTML=GROUPS.map(([h,l])=>`<h2>${h}</h2>`+l.map(
  for(const b of $('pal').querySelectorAll('[data-t]')){const c=b.firstChild.getContext('2d');c.translate(30,30);icon(c,b.dataset.t,54,KINDS[b.dataset.t]?.g==='e'?0:b.dataset.t==='start'?90:0);b.onclick=()=>setTool(b.dataset.t)}
  for(const b of $('pal').querySelectorAll('[data-w]'))b.onclick=()=>{wide=+b.dataset.w;press('#wide button',x=>+x.dataset.w===wide)}}
 const press=(q,fn)=>document.querySelectorAll(q).forEach(b=>b.setAttribute('aria-pressed',fn(b)));
-function setTool(t){if(mode!=='build')setMode('build');tool=t;pick=false;press('#pal [data-t]',b=>b.dataset.t===t);cv.style.cursor=t==='sel'?'default':'crosshair';hint(HINTS[t]||'Antippen setzt, ziehen dreht.')}
+function setTool(t){if(mode!=='build')setMode('build');tool=t;pick=false;area=null;take=true;side();draw();press('#pal [data-t]',b=>b.dataset.t===t);cv.style.cursor=t==='sel'?'default':'crosshair';hint(HINTS[t]||'Antippen setzt, ziehen dreht.')}
 let ht=0;function hint(t){clearTimeout(ht);$('hint').innerHTML=t?`<span>${esc(t)}</span>`:'';if(t)ht=setTimeout(()=>$('hint').innerHTML='',6000)}
-function floorsUi(){if(!D)return;const n=mode==='run'?R.p.f:fl;$('floors').innerHTML=D.floors.map((_,i)=>`<button data-f="${i}" aria-pressed="${i===n}">${floorName(i)}</button>`).join('')+(mode==='build'&&D.floors.length<6?'<button data-f="+" title="Neue Ebene darunter">Ebene dazu</button>':'');
- for(const b of $('floors').children)b.onclick=()=>{if(mode==='run')return;if(b.dataset.f==='+'){edit(()=>{below(D.floors.length-1);fl=D.floors.length-1})}else fl=+b.dataset.f;if(mode==='3d')build3d();floorsUi();draw()}}
+function floorsUi(){if(!D)return;const n=mode==='run'?R.p.f:fl;$('floors').innerHTML=D.floors.map((_,i)=>`<button data-f="${i}" aria-pressed="${i===n}">${floorName(i)}</button>`).join('')+(mode==='build'&&D.floors.length<9?'<button data-f="+" title="Neue Ebene darunter">+ darunter</button>':'');if(mode==='build'&&D.floors.length<9)$('floors').insertAdjacentHTML('afterbegin','<button data-f="^" title="Neue Ebene darüber">+ darüber</button>');
+ for(const b of $('floors').children)b.onclick=()=>{if(mode==='run')return;if(b.dataset.f==='+'){edit(()=>{below(D.floors.length-1);fl=D.floors.length-1})}else if(b.dataset.f==='^'){edit(()=>{above();fl=0})}else fl=+b.dataset.f;if(area&&area.f!==fl){area=null;side()}if(mode==='3d')build3d();floorsUi();draw()}}
 const field=(i,l,v,t='text',x='')=>`<label>${l}<input id="${i}" type="${t}" value="${esc(v)}" ${x}></label>`;
 const bind=(i,fn,ev='input')=>{const e=$(i);if(!e)return;let was=null;e.addEventListener('focus',()=>was=snap());e.addEventListener(ev,()=>{const s=was??snap();fn(e);if(s!==snap()){if(was!==null||ev==='change'){mark(s);was=null}changed(false)}})};
 function side(){
  const el=$('side');if(!D){el.innerHTML='';return}
  if(mode==='run')return sideRun();if(mode==='3d'){el.innerHTML='<h2>3D-Ansicht</h2><p>Ziehen dreht, zwei Finger oder Rechtsziehen verschiebt, Mausrad zoomt. Die Ebenen-Knöpfe blenden alles aus, was über der gewählten Ebene liegt.</p>';return}
- const o=it(sel);
+ if(tool==='area')return sideArea();const o=it(sel);
  if(!o){const c=check();el.innerHTML=`<h2>Prüfung</h2>${c.way?`<p>Weg vom Start zum Ausgang: ${c.way} m</p>`:''}${c.length?`<ul class="list">${c.map((m,i)=>`<li><button class="bad" data-c="${i}" ${m.o?'':'disabled style="opacity:1"'}>${esc(m.t)}</button></li>`).join('')}</ul>`:'<p class="ok">Alles erreichbar, jeder Auslöser hat ein Ziel.</p>'}
   <label class="check"><input type="checkbox" id="reach" ${reach?'checked':''}>Schussfelder aller Gegner zeigen</label>
   <h2>Dungeon</h2>${field('d-name','Name',D.name)}<label>Notizen zum Level<textarea id="d-note">${esc(D.note)}</textarea></label>
@@ -433,8 +472,8 @@ function side(){
 }
 const o2=fn=>{const o=it(sel);if(o)fn(o)};
 function show(o){fl=o.f;const r=cv.getBoundingClientRect();V.x=o.x+W(o)/2-r.width/2/V.z;V.y=o.y+H(o)/2-r.height/2/V.z;floorsUi();draw()}
-function resize(c,r){for(const f of D.floors){f.rows=f.rows.map(s=>s.slice(0,c).padEnd(c,'#')).slice(0,r);while(f.rows.length<r)f.rows.push('#'.repeat(c))}D.cols=c;D.rows=r;D.items=D.items.filter(o=>o.x+W(o)<=c&&o.y+H(o)<=r);clean()}
-function shift(dx,dy){const free=D.items.every(o=>o.x+dx>=0&&o.y+dy>=0&&o.x+W(o)+dx<=D.cols&&o.y+H(o)+dy<=D.rows)&&D.floors.every(f=>f.rows.every((s,y)=>[...s].every((c,x)=>c==='#'||inB(x+dx,y+dy))));
+function resize(c,r){area=null;for(const f of D.floors){f.rows=f.rows.map(s=>s.slice(0,c).padEnd(c,'#')).slice(0,r);while(f.rows.length<r)f.rows.push('#'.repeat(c))}D.cols=c;D.rows=r;D.items=D.items.filter(o=>o.x+W(o)<=c&&o.y+H(o)<=r);clean()}
+function shift(dx,dy){area=null;const free=D.items.every(o=>o.x+dx>=0&&o.y+dy>=0&&o.x+W(o)+dx<=D.cols&&o.y+H(o)+dy<=D.rows)&&D.floors.every(f=>f.rows.every((s,y)=>[...s].every((c,x)=>c==='#'||inB(x+dx,y+dy))));
  if(!free){hint('Dort ist der Rand. Vergrößere erst das Raster.');return}
  for(const f of D.floors){const old=f.rows;f.rows=old.map((_,y)=>[...old[0]].map((_,x)=>old[y-dy]?.[x-dx]??'#').join(''))}for(const o of D.items){o.x+=dx;o.y+=dy}}
 
@@ -517,7 +556,7 @@ async function save(){if(!dirty||!id)return;if(saving){timer=setTimeout(save,400
  saving=true;rev=D.rev=Math.random().toString(36).slice(2);const doc=plain(D);
  try{await db.doc('dungeons/'+me).set(doc);if(!dirty)$('state').textContent='Gespeichert'}catch(e){dirty=true;store.set('dungeons',all);$('state').textContent='Nicht gespeichert, neuer Versuch …';timer=setTimeout(save,5000)}saving=false}
 function list(){const ks=Object.keys(all).sort((a,b)=>String(all[a].name).localeCompare(all[b].name));$('pick').innerHTML=ks.map(k=>`<option value="${esc(k)}" ${k===id?'selected':''}>${esc(all[k].name||'Ohne Namen')}</option>`).join('')}
-async function open(i){await save();id=i;D=plain(all[i]);D.items??=[];D.note??='';undo=[];redo=[];sel=null;fl=0;pick=false;if(T)T.for=null;store.set('dungeon-open',i);if(mode!=='build')await setMode('build');list();bar();floorsUi();side();fit();$('state').textContent=db?'Gespeichert':'Nur in diesem Browser gespeichert'}
+async function open(i){await save();id=i;D=plain(all[i]);D.items??=[];D.note??='';undo=[];redo=[];sel=null;area=null;fl=base();pick=false;if(T)T.for=null;store.set('dungeon-open',i);if(mode!=='build')await setMode('build');list();bar();floorsUi();side();fit();$('state').textContent=db?'Gespeichert':'Nur in diesem Browser gespeichert'}
 async function create(d){await save();const i='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);all[i]=d;await open(i);dirty=true;await save()}
 function good(d){return d&&d.floors?.length&&d.cols>0&&d.rows>0&&d.cols<=200&&d.rows<=200&&d.floors.every(f=>Array.isArray(f.rows)&&f.rows.length===d.rows&&f.rows.every(r=>typeof r==='string'&&r.length===d.cols))&&Array.isArray(d.items)&&d.items.every(o=>KINDS[o.k]&&d.floors[o.f])}
 function dialog(){const d=$('dlg'),n=Object.keys(all).length;d.innerHTML=`<h2>Neuer Dungeon</h2><label>Name<input id="n-name" value="Neuer Dungeon"></label><div class="row"><label>Breite<input id="n-c" type="number" value="34" min="8" max="120"></label><label>Tiefe<input id="n-r" type="number" value="24" min="8" max="120"></label><label>Kästchen<select id="n-cell"><option value="8">8 m</option><option value="4">4 m</option></select></label></div>
@@ -552,7 +591,7 @@ const boot=(async()=>{const c=window.claude?.use?await window.claude.use('db').c
   else{const keep=id&&(dirty||saving)?D:null;all=got;if(keep)all[id]=keep}
   if(!Object.keys(all).length){if(!D)create(blank('Neuer Dungeon',34,24,8));return}
   if(!D||!all[id]){const o=store.get('dungeon-open');id=null;dirty=false;open(all[o]?o:Object.keys(all)[0])}
-  else if(!dirty&&!saving&&all[id].rev!==rev&&JSON.stringify(all[id])!==JSON.stringify(D)&&mode==='build'&&!drag&&!$('side').contains(document.activeElement)){D=plain(all[id]);rev=D.rev;fl=Math.min(fl,D.floors.length-1);if(!it(sel))sel=null;floorsUi();side();draw();list()}
+  else if(!dirty&&!saving&&all[id].rev!==rev&&JSON.stringify(all[id])!==JSON.stringify(D)&&mode==='build'&&!drag&&!$('side').contains(document.activeElement)){area=null;D=plain(all[id]);rev=D.rev;fl=Math.min(fl,D.floors.length-1);if(!it(sel))sel=null;floorsUi();side();draw();list()}
   else list();
  },()=>{clearTimeout(wait);local()})})();
 window.claude?.hot?.snapshot?.(()=>{if(dirty)save();return{id}});
