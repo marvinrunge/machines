@@ -32,6 +32,11 @@ classic/meshy/*
 !classic/meshy/textures/
 classic/meshy/textures/*
 !classic/meshy/textures/aggressor-3-assassin-antenna/
+!classic/meshy/textures/aggressor-3-assassin-fplat/
+!classic/meshy/textures/aggressor-3-assassin-gatling/
+!classic/meshy/textures/aggressor-3-assassin-hull/
+!classic/meshy/textures/aggressor-3-assassin-l1t/
+!classic/meshy/textures/aggressor-3-assassin-pelvis/
 !classic/meshy/textures/aggressor-3-grunt-fplat/
 !classic/meshy/textures/aggressor-3-grunt-hull/
 !classic/meshy/textures/aggressor-3-grunt-r_gun/

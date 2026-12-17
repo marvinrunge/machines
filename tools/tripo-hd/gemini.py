@@ -43,7 +43,7 @@ def main():
     parts.append({"text": prompt})
     body = {"contents": [{"role": "user", "parts": parts}],
             "generationConfig": {"responseModalities": ["TEXT", "IMAGE"], "candidateCount": 1,
-                                 "imageConfig": {"aspectRatio": "1:1", "imageSize": "2K"}},
+                                 "imageConfig": {"aspectRatio": os.environ.get("GEMINI_ASPECT", "1:1"), "imageSize": os.environ.get("GEMINI_SIZE", "2K")}},
             "safetySettings": SAFETY}
     start = time.time()
     answer = None

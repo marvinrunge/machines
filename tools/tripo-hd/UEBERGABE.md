@@ -129,3 +129,30 @@ Augenkasten (`gemini-2`). Die eigenen Zeichnungen von linker Waffe und Augenkast
   und `race_built.py` sind gelaufen. Die Radscheiben hielt die Umfärbung für Warnstreifen und ließ sie gelb; die
   Texturen `aggressor-3-grunt-*` stehen deshalb in `$noStripes`: Blau und Grün haben rote Scheiben, Gelb dunkelblaue.
   Die ockerfarbenen Rumpfplatten bleiben in jeder Rasse ocker. Gesehen: Studio alle vier, Fahrt und ein Gefecht.
+
+## Reaper 3: neue Farbaufteilung und sechseckiges Becken (2026-12-17)
+
+- Nutzer: „die Textur ist mir noch ein wenig zu überladen mit Rot, lass uns die Sekundärfarben und Schwarz etwas mit
+  einfließen lassen“ und „der Reaper-Rumpf sollte eigentlich 6eckig sein“ (gelesen als: die Platte unter dem Hals, im
+  Original ein Sechseck, bei Tripo ein Viereck).
+- Neu: `repaint_views.py` (sechs Ansichten des fertigen Stücks, Gemini färbt um, zurück auf dieselbe Textur; Netz und
+  Relief bleiben) und `hex_pelvis.py` (Platte und Pyramide mit den Maßen des Originals). `gemini.py` nimmt dafür
+  `GEMINI_ASPECT=3:2` und `GEMINI_SIZE=4K` (0,25 $ je Bild).
+- Alles liegt in `renders/hd-parts/AGGRESSOR_3_ASSASSIN_LR_AUTO_CANNON_X2/repaint/`: `neu/` (fertige Karten und roter
+  Export), `before/` (alter Stand, alle Rassen), die Vorlagen und Prompts.
+- Zum Einbauen: `neu/` nach `classic` kopieren, `.dds` daneben löschen, `race-recolour.ps1 -Only aggressor-3-assassin
+  -Force`, `race_built.py`.
+
+**Zweite Runde am selben Tag:** „Reaperbein in der Mitte spiegeln, sodass dieselbe Textur auf beiden Seiten ist, Rumpf
+auch“; „die Gatling sieht mir noch zu platt aus, der Zylinder in der Mitte soll auch weg und die Läufe ein bisschen
+weniger kantig“. 7.977 Dreiecke, steht und läuft im Studio, nur Rot.
+- `mirror_thin.py <neu/red-vor-dem-spiegeln.json> <aus.json> aggressor-3-assassin-hull:-:0.905
+  hip=aggressor-3-assassin-hull:+:0.8 aggressor-3-assassin-l1t:+:0.755 aggressor-3-assassin-pelvis:-:1` spiegelt direkt im
+  Export und dünnt die Hälfte vorher aus. Der Hals braucht die +-Hälfte, die andere ist fast leer.
+- `gatling_built.py` baut die Waffe in beide `gun`-Knoten (12 runde Seiten je Lauf, keine Nabe, gestufte Trommel, hohle
+  Rückseite, 1.278 Dreiecke); dann `repaint_views.py sheet`, Gemini (`repaint/gatling/prompt.txt`, gewählt `paint-2`),
+  `repaint_views.py lay` und `gatling_paint.py` (Läufe rundum aus einem Viertel, Relief, ORM).
+- **Eingebaut am 2026-12-17** (Nutzer: „Sieht super aus“) in allen vier Rassen. Nach jedem Umbau an den
+  Knoten `flat_parts.py <built.json>` laufen lassen, sonst bleibt die flache Teileliste (`parts`) die alte; dann
+  `race-recolour.ps1 -Only aggressor-3-assassin-hull,aggressor-3-assassin-l1t,aggressor-3-assassin-pelvis -Force` und
+  `race_built.py`. Die Gatling ist in allen Rassen dieselbe.
