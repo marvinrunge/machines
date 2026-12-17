@@ -127,7 +127,8 @@ const add=(k,f,x,y,m={})=>{const o={id:k+D.n++,k,f,x,y,...m};D.items.push(o);ret
 const base=()=>D.base||0, levelName=n=>'Ebene '+(n<0?'−'+-n:n), floorName=f=>levelName(base()-f);
 
 /* ---------- moving, seeing ---------- */
-const shut=(o,open)=>o&&!open.has(o.id)&&(o.k==='secret'||o.d==='locked');
+/** In an "open" set an id stands for a wall or door that was opened, '!' + id for one that was closed for good. */
+const shut=(o,open)=>o&&(open.has('!'+o.id)||!open.has(o.id)&&(o.k==='secret'||o.d==='locked'));
 /** One step over the grid, up and down ramps; null where something stands. */
 function step(p,d,open){
  const [dx,dy]=DIR[d], x=p.x+dx, y=p.y+dy, r=p.r?it(p.r):null;
@@ -154,12 +155,13 @@ function sees(f,x0,y0,x1,y1,open){
   const x=Math.round(x0+(x1-x0)*i/n),y=Math.round(y0+(y1-y0)*i/n);
   if((x===x0&&y===y0)||(x===x1&&y===y1))continue;
   if(cell(f,x,y)!=='.'&&!rampAt(f,x,y))return false;
-  const w=wallAt(f,x,y);if(w&&!open.has(w.id)&&w.d!=='open')return false;
+  const w=wallAt(f,x,y);if(w&&(open.has('!'+w.id)||!open.has(w.id)&&w.d!=='open'))return false;
  }
  return true;
 }
 const reachOf=o=>(o.reach||KINDS[o.k].reach||0)/D.cell;
-const sources=o=>D.items.filter(s=>(s.to||[]).includes(o.id));
+const closes=(s,t)=>isW(t)&&(s.act?.[t.id]?s.act[t.id]==='shut':t.d==='open'&&!isE(s));
+const linked=o=>D.items.filter(s=>(s.to||[]).includes(o.id)), sources=o=>linked(o).filter(s=>!closes(s,o)), closers=o=>linked(o).filter(s=>closes(s,o));
 const everyWall=()=>new Set(D.items.filter(isW).map(o=>o.id));
 
 /* ---------- the check: can it be played through? ---------- */
@@ -185,6 +187,10 @@ function check(){
    for(const o of D.items)if((o.to||[]).length&&!fired.has(o.id)&&touched(o,seen)){fired.add(o.id);more=true}
    for(const o of D.items)if(isW(o)&&!open.has(o.id)){const q=sources(o);if(q.length&&(o.all?q.every(z=>fired.has(z.id)):q.some(z=>fired.has(z.id)))){open.add(o.id);more=true}}}
   for(const o of D.items)if((isE(o)||isQ(o)||o.k==='trigger')&&o!==s&&cell(o.f,o.x,o.y)==='.'&&!touched(o,seen))say(`${nm(o)} ist nie erreichbar.`,o);
+  const ways=D.items.find(o=>o.k==='exit');
+  if(ways)for(const o of D.items)if(isW(o))for(const c of closers(o)){if(!seen.has(key(c)))continue;
+   const cut=everyWall();cut.delete(o.id);cut.add('!'+o.id);const on=flood({f:c.f,x:c.x,y:c.y,r:null},cut);
+   if(!touched(ways,on)&&!sources(o).some(q=>touched(q,on)))say(`${nm(o)} schließt sich durch ${nm(c)}. Danach führt kein Weg mehr zum Ausgang, und nichts öffnet sie wieder.`,o)}
   const far=flood({f:s.f,x:s.x,y:s.y,r:null},everyWall());let lost=0;
   D.floors.forEach((_,f)=>{for(let y=0;y<D.rows;y++)for(let x=0;x<D.cols;x++)if(cell(f,x,y)==='.'&&!rampAt(f,x,y)&&!far.has(f+','+x+','+y))lost++});
   if(lost)say(`${lost} Kästchen Boden hängen mit dem Start nicht zusammen.`);
@@ -273,16 +279,16 @@ function paint(){
   else if(o.k==='trigger'){g.fillStyle='#c8341c30';g.fillRect(X,Y,w,h);g.strokeStyle=C.red;g.lineWidth=2;g.setLineDash([6,4]);g.strokeRect(X+1,Y+1,w-2,h-2);g.setLineDash([])}
   else if(isW(o)){const k=run?slide(o):0,al=w>h||(w===h&&cell(f,o.x-1,o.y)!=='.');
    const hid=run&&o.k==='secret'&&k===0,th=hid?1:.5,tw=al?w*(1-k):w*th,tt=al?h*th:h*(1-k);
-   if(k<1&&!(o.d==='open')){g.fillStyle=hid?(lit?'#1f1614':'#2b1f1b'):o.k==='secret'?C.secret:C.steel;const ox=al?X:X+(w-tw)/2,oy=al?Y+(h-tt)/2:Y;g.fillRect(ox,oy,tw,tt);
+   const again=run&&open.has('!'+o.id);if(k<1&&(o.d!=='open'||again)){g.fillStyle=hid?(lit?'#1f1614':'#2b1f1b'):o.k==='secret'?C.secret:C.steel;const ox=al?X:X+(w-tw)/2,oy=al?Y+(h-tt)/2:Y;g.fillRect(ox,oy,tw,tt);
     if(!hid){g.strokeStyle=C.ink;g.lineWidth=2;g.strokeRect(ox,oy,tw,tt);if(o.k==='secret'&&!run){g.setLineDash([3,4]);g.strokeStyle='#fff';g.strokeRect(ox+3,oy+3,tw-6,tt-6);g.setLineDash([])}
-     if(o.d==='locked'&&!run||o.d==='locked'&&!open.has(o.id)){g.fillStyle=C.red;g.fillRect(X+w/2-z*.1,Y+h/2-z*.1,z*.2,z*.2)}
+     if(again||o.d==='locked'&&!open.has(o.id)){g.fillStyle=C.red;g.fillRect(X+w/2-z*.1,Y+h/2-z*.1,z*.2,z*.2)}
      if(o.d==='shot'){g.strokeStyle='#fff';g.beginPath();g.moveTo(X+w/2-z*.15,Y+h/2-z*.15);g.lineTo(X+w/2+z*.15,Y+h/2+z*.15);g.moveTo(X+w/2+z*.15,Y+h/2-z*.15);g.lineTo(X+w/2-z*.15,Y+h/2+z*.15);g.stroke()}}}
    else if(o.d==='open'){g.strokeStyle=C.steel;g.lineWidth=3;g.strokeRect(X+2,Y+2,w-4,h-4)}}
   else if(o.k==='label'){{g.fillStyle=vis(o.x,o.y)?C.ink:'#f5ede2';g.font=`600 ${Math.max(13,Math.min(20,z*.55))}px Saira`;g.textAlign='left';const ly=Y+Math.max(13,z*.65);if(vis(o.x,o.y)){g.lineWidth=4;g.lineJoin='round';g.strokeStyle=C.floor;g.strokeText(nm(o),X+3,ly)}g.fillText(nm(o),X+3,ly)}}
   else{g.save();g.translate(X+z/2,Y+z/2);icon(g,o.k,z*.95,o.a||0,run&&(R.taken.has(o.id)));g.restore();
    if(o.name&&z>=18){g.font='600 13px Saira';g.textAlign='center';g.lineWidth=3;g.strokeStyle=C.floor;g.strokeText(o.name,X+z/2,Y+z+11);g.fillStyle=C.ink;g.fillText(o.name,X+z/2,Y+z+11)}}
  }
- if(!run)for(const o of here)for(const i of o.to||[]){const t=it(i);if(!t)continue;const hot=o.id===sel||t.id===sel;arrow(o,t,hot,t.f!==f)}
+ if(!run)for(const o of here)for(const i of o.to||[]){const t=it(i);if(!t)continue;const hot=o.id===sel||t.id===sel;arrow(o,t,hot,t.f!==f,closes(o,t))}
  const s=sel&&it(sel);if(!run&&s&&(s.f===f||(s.k==='ramp'&&s.f===f-1))){g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(sx(s.x)-2,sy(s.y)-2,W(s)*z+4,H(s)*z+4);g.strokeStyle=C.red;g.lineWidth=1.5;g.strokeRect(sx(s.x)-2,sy(s.y)-2,W(s)*z+4,H(s)*z+4)}
  if(!run&&area&&area.f===f){g.fillStyle='#57c1e466';g.strokeStyle='#1d8fb8';g.lineWidth=3;g.beginPath();for(const k of area.s){const [x,y]=k.split(',').map(Number),X=sx(x),Y=sy(y);g.fillRect(X,Y,z,z);
    if(!area.s.has(x+','+(y-1))){g.moveTo(X,Y);g.lineTo(X+z,Y)}if(!area.s.has(x+','+(y+1))){g.moveTo(X,Y+z);g.lineTo(X+z,Y+z)}if(!area.s.has((x-1)+','+y)){g.moveTo(X,Y);g.lineTo(X,Y+z)}if(!area.s.has((x+1)+','+y)){g.moveTo(X+z,Y);g.lineTo(X+z,Y+z)}}g.stroke()}
@@ -292,8 +298,8 @@ function paint(){
 }
 const anyCell=(o,fn)=>{for(let y=o.y;y<o.y+H(o);y++)for(let x=o.x;x<o.x+W(o);x++)if(fn(x,y))return true;return false};
 function edges(f,x0,y0,x1,y1){const z=V.z;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(cell(f,x,y)==='.'){const X=sx(x),Y=sy(y);if(cell(f,x,y-1)!=='.'){g.moveTo(X,Y);g.lineTo(X+z,Y)}if(cell(f,x,y+1)!=='.'){g.moveTo(X,Y+z);g.lineTo(X+z,Y+z)}if(cell(f,x-1,y)!=='.'){g.moveTo(X,Y);g.lineTo(X,Y+z)}if(cell(f,x+1,y)!=='.'){g.moveTo(X+z,Y);g.lineTo(X+z,Y+z)}}}
-function arrow(a,b,hot,away){const ax=sx(a.x+W(a)/2),ay=sy(a.y+H(a)/2),bx=sx(b.x+W(b)/2),by=sy(b.y+H(b)/2),l=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/l,uy=(by-ay)/l;
- g.strokeStyle=g.fillStyle=hot?'#ff6f47':'#c8341caa';g.lineWidth=hot?3:1.5;g.setLineDash(away?[3,5]:[]);g.beginPath();g.moveTo(ax,ay);g.lineTo(bx-ux*8,by-uy*8);g.stroke();g.setLineDash([]);g.beginPath();g.moveTo(bx,by);g.lineTo(bx-ux*10-uy*5,by-uy*10+ux*5);g.lineTo(bx-ux*10+uy*5,by-uy*10-ux*5);g.fill()}
+function arrow(a,b,hot,away,shuts){const ax=sx(a.x+W(a)/2),ay=sy(a.y+H(a)/2),bx=sx(b.x+W(b)/2),by=sy(b.y+H(b)/2),l=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/l,uy=(by-ay)/l;
+ g.strokeStyle=g.fillStyle=shuts?(hot?'#57c1e4':'#2b86abcc'):hot?'#ff6f47':'#c8341caa';g.lineWidth=hot?3:1.5;g.setLineDash(away?[3,5]:[]);g.beginPath();g.moveTo(ax,ay);g.lineTo(bx-ux*8,by-uy*8);g.stroke();g.setLineDash([]);g.beginPath();g.moveTo(bx,by);g.lineTo(bx-ux*10-uy*5,by-uy*10+ux*5);g.lineTo(bx-ux*10+uy*5,by-uy*10-ux*5);g.fill()}
 
 /* ---------- editing ---------- */
 const snap=()=>JSON.stringify(D);
@@ -305,7 +311,7 @@ function bar(){$('undo').disabled=!undo.length||mode!=='build';$('redo').disable
 function brush(x,y,c){const o=(wide-1)>>1;for(let j=0;j<wide;j++)for(let i=0;i<wide;i++){const X=x-o+i,Y=y-o+j;put(fl,X,Y,c);
  if(c==='#')D.items=D.items.filter(q=>!(q.f===fl&&has(q,X,Y)&&(KINDS[q.k].s==='p'||W(q)*H(q)<=wide*wide)))}
  if(c==='#')clean()}
-function clean(){const ids=new Set(D.items.map(o=>o.id));for(const o of D.items)if(o.to)o.to=o.to.filter(i=>ids.has(i));if(sel&&!ids.has(sel))sel=null}
+function clean(){const ids=new Set(D.items.map(o=>o.id));for(const o of D.items)if(o.to)o.to=o.to.filter(i=>ids.has(i));if(o.act)for(const i in o.act)if(!o.to?.includes(i))delete o.act[i];if(sel&&!ids.has(sel))sel=null}
 const fill=(f,b)=>{for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)put(f,x,y,'.')};
 function below(f){if(!D.floors[f+1])D.floors.push({name:floorName(f+1),rows:Array(D.rows).fill('#'.repeat(D.cols))})}
 function above(){D.floors.unshift({name:'',rows:Array(D.rows).fill('#'.repeat(D.cols))});D.base=base()+1;for(const o of D.items)o.f++;D.floors.forEach((f,i)=>f.name=floorName(i));fl++;if(area)area.f++}
@@ -323,7 +329,7 @@ function carry(n,dx=0,dy=0,twin=false){
   if(!twin)for(const [x,y] of pts)put(from,x,y,'#');
   for(const [x,y] of pts)put(t,x+dx,y+dy,'.');
   const ids=new Map(),moved=twin?its.filter(o=>o.k!=='start').map(o=>{const c=JSON.parse(JSON.stringify(o));c.id=o.k+D.n++;ids.set(o.id,c.id);D.items.push(c);return c}):its;
-  for(const o of moved){o.f=t;o.x+=dx;o.y+=dy;if(twin&&o.to)o.to=o.to.map(i=>ids.get(i)||i)}
+  for(const o of moved){o.f=t;o.x+=dx;o.y+=dy;if(twin&&o.to)o.to=o.to.map(i=>ids.get(i)||i);if(twin&&o.act)o.act=Object.fromEntries(Object.entries(o.act).map(([i,v])=>[ids.get(i)||i,v]))}
   for(const o of moved)if(o.k==='ramp')landings(o);
   area={f:t,s:new Set([...area.s].map(k=>{const [x,y]=k.split(',').map(Number);return(x+dx)+','+(y+dy)}))};fl=t});
  floorsUi();return true}
@@ -368,7 +374,7 @@ cv.addEventListener('pointerdown',e=>{
  const c=toCell(p);
  if(e.button===1||e.button===2||mods.space){drag={k:'pan',p,x:V.x,y:V.y};return}
  if(mode==='run'){drag={k:'tap',p,x:V.x,y:V.y,c};return}
- if(pick){const s=it(sel),t=hit(c).find(o=>o!==s&&(isW(o)||isE(o)));if(t&&s)edit(()=>{s.to=s.to||[];s.to.includes(t.id)?s.to=s.to.filter(i=>i!==t.id):s.to.push(t.id)});else{drag={k:'pan',p,x:V.x,y:V.y}}return}
+ if(pick){const s=it(sel),t=hit(c).find(o=>o!==s&&(isW(o)||isE(o)));if(t&&s)edit(()=>{s.to=s.to||[];if(s.to.includes(t.id)){s.to=s.to.filter(i=>i!==t.id);if(s.act)delete s.act[t.id]}else s.to.push(t.id)});else{drag={k:'pan',p,x:V.x,y:V.y}}return}
  if(tool==='sel'){const h=hit(c);let o=h[0];const i=h.findIndex(q=>q.id===sel);if(i>=0)o=h[i];
   drag=o?{k:'move',o:o.id,c,ox:o.x,oy:o.y,next:i>=0&&h.length>1?h[(i+1)%h.length].id:null,was:snap(),moved:false}:{k:'pan',p,x:V.x,y:V.y,free:true};
   if(o&&o.id!==sel){sel=o.id;side()}draw();return}
@@ -458,17 +464,19 @@ function side(){
   ${o.k==='door'?`<label>Zustand<select id="o-door">${Object.entries(DOORS).map(([k,n])=>`<option value="${k}" ${k===o.d?'selected':''}>${n}</option>`).join('')}</select></label>`:''}
   ${isE(o)?`${field('o-reach','Reichweite (m)',o.reach||KINDS[o.k].reach,'number','min="5" max="200"')}<p>${src.length?'Wartet, bis ein Auslöser ihn weckt.':'Greift an, sobald er das Trio sieht.'}</p>`:''}
   ${KINDS[o.k].s==='r'?`<div class="row">${field('o-w','Breite',W(o),'number','min="1" max="60"')}${field('o-h','Tiefe',H(o),'number','min="1" max="60"')}</div><p>${W(o)*D.cell} × ${H(o)*D.cell} m${o.k==='ramp'?`, fällt ${DN[o.a]}, ${Math.round(Math.atan2(D.drop,(o.a%2?H(o):W(o))*D.cell)*57.3)}° steil`:''}</p>`:''}
-  ${links?`<h2>${o.k==='trigger'?'Beim Betreten':isE(o)?'Wenn besiegt':'Beim Benutzen'}</h2><ul class="list">${(o.to||[]).map(i=>{const t=it(i);return`<li><button data-go="${esc(i)}">${esc(nm(t))} ${isW(t)?'öffnet sich':'greift an'}</button><button data-cut="${esc(i)}" aria-label="Verbindung lösen">Lösen</button></li>`}).join('')}</ul><button id="o-pick" aria-pressed="${pick}" style="width:100%">${pick?'Fertig':'Ziel wählen'}</button>`:''}
-  ${o.k==='trigger'?field('o-wait','Verzögerung (s)',o.wait||0,'number','min="0" max="60" step="0.5"'):''}
+  ${links?`<h2>${o.k==='trigger'?'Beim Betreten':isE(o)?'Wenn besiegt':'Beim Benutzen'}</h2><ul class="list">${(o.to||[]).map(i=>{const t=it(i);return`<li><button data-go="${esc(i)}">${esc(nm(t))}${isW(t)?'':' greift an'}</button>${isW(t)?`<button data-flip="${esc(i)}" title="Umschalten">${closes(o,t)?'schließt':'öffnet'}</button>`:''}<button data-cut="${esc(i)}" aria-label="Verbindung lösen" title="Verbindung lösen">×</button></li>`}).join('')}</ul>${(o.to||[]).some(i=>isW(it(i)))?'<p>Tippe auf „öffnet“ oder „schließt“, um es umzudrehen.</p>':''}<button id="o-pick" aria-pressed="${pick}" style="width:100%">${pick?'Fertig':'Ziel wählen'}</button>`:''}
+  ${o.k==='trigger'?field('o-wait','Verzögerung (s)',o.wait||0,'number','min="0" max="60" step="0.5"')+`<label class="check"><input type="checkbox" id="o-again" ${o.again?'checked':''}>Bei jedem Betreten, nicht nur einmal</label>`:''}
+  ${isW(o)&&closers(o).length?`<h2>Geschlossen durch</h2><ul class="list">${closers(o).map(s=>`<li><button data-go="${esc(s.id)}">${esc(nm(s))}</button></li>`).join('')}</ul>`:''}
   ${isW(o)&&src.length?`<h2>Geöffnet durch</h2><ul class="list">${src.map(s=>`<li><button data-go="${esc(s.id)}">${esc(nm(s))}</button></li>`).join('')}</ul>${src.length>1?`<label class="check"><input type="checkbox" id="o-all" ${o.all?'checked':''}>Alle zusammen nötig</label>`:''}`:''}
   <label>Notiz<textarea id="o-note">${esc(o.note)}</textarea></label>
   <div class="row"><button id="o-turn">Drehen</button><button id="o-dupe">Kopieren</button><button id="o-del">Löschen</button></div>`;
  bind('o-name',e=>o2(q=>q.name=e.value));bind('o-note',e=>o2(q=>q.note=e.value));
  bind('o-kind',e=>{o2(q=>{q.k=e.value;delete q.reach});side()},'change');bind('o-door',e=>{o2(q=>q.d=e.value);side()},'change');bind('o-reach',e=>{if(+e.value)o2(q=>q.reach=+e.value)});bind('o-wait',e=>o2(q=>q.wait=+e.value));
- bind('o-all',e=>o2(q=>q.all=e.checked),'change');
+ bind('o-again',e=>o2(q=>q.again=e.checked),'change');bind('o-all',e=>o2(q=>q.all=e.checked),'change');
  for(const q of['w','h'])bind('o-'+q,e=>{o2(z=>{z[q]=Math.max(1,Math.min((q==='w'?D.cols-z.x:D.rows-z.y),+e.value|0));if(isW(z))fill(z.f,{x:z.x,y:z.y,w:W(z),h:H(z)});if(z.k==='ramp')landings(z)});side()},'change');
  el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const t=it(b.dataset.go);pick=false;sel=t.id;show(t);side()});
- el.querySelectorAll('[data-cut]').forEach(b=>b.onclick=()=>edit(()=>{const q=it(sel);q.to=q.to.filter(i=>i!==b.dataset.cut)}));
+ el.querySelectorAll('[data-cut]').forEach(b=>b.onclick=()=>edit(()=>{const q=it(sel);q.to=q.to.filter(i=>i!==b.dataset.cut);if(q.act)delete q.act[b.dataset.cut]}));
+ el.querySelectorAll('[data-flip]').forEach(b=>b.onclick=()=>edit(()=>{const q=it(sel),t=it(b.dataset.flip);q.act={...q.act,[t.id]:closes(q,t)?'open':'shut'}}));
  if($('o-pick'))$('o-pick').onclick=()=>{pick=!pick;side();hint(pick?'Tippe Geheimwände, Türen oder Gegner an. Die Ebene kannst du dabei wechseln.':'')};
  $('o-turn').onclick=turn;$('o-dupe').onclick=dupe;$('o-del').onclick=remove;
 }
@@ -482,18 +490,19 @@ function shift(dx,dy){area=null;const free=D.items.every(o=>o.x+dx>=0&&o.y+dy>=0
 /* ---------- trial run ---------- */
 function startRun(){const s=D.items.find(o=>o.k==='start');if(!s||cell(s.f,s.x,s.y)!=='.'){hint('Setz zuerst einen Start auf den Boden.');return false}
  R={p:{f:s.f,x:s.x,y:s.y,r:null},q:null,t0:0,a:s.a||0,open:new Set(),at:{},fired:new Set(),awake:new Set(),gone:new Set(),taken:new Set(),known:new Set(),lit:new Set(),path:[],m:0,log:[],fog:R?.fog??true,show:R?.show??false,fire:[],n:(R?.n||0)+1};arrive();return true}
-const slide=o=>R.open.has(o.id)?(calm?1:Math.min(1,(performance.now()-(R.at[o.id]||0))/700)):0;
+const slide=o=>{const k=calm||R.at[o.id]==null?1:Math.min(1,(performance.now()-R.at[o.id])/700);return R.open.has('!'+o.id)?1-k:R.open.has(o.id)?k:o.d==='open'?1:0};
 function say(t){R.log.unshift(t);if(R.log.length>12)R.log.pop()}
-function fire(o){if(R.fired.has(o.id))return;R.fired.add(o.id);const n=R.n,go=()=>{if(R.n!==n||mode!=='run')return;
- for(const i of o.to||[]){const t=it(i);if(!t)continue;if(isW(t)){const q=sources(t);if(!t.all||q.every(s=>R.fired.has(s.id))){if(!R.open.has(t.id)){R.open.add(t.id);R.at[t.id]=performance.now();say(`${nm(t)} öffnet sich.`)}}}
+function fire(o){if(R.fired.has(o.id)&&!o.again)return;R.fired.add(o.id);const n=R.n,go=()=>{if(R.n!==n||mode!=='run')return;
+ for(const i of o.to||[]){const t=it(i);if(!t)continue;if(isW(t)&&closes(o,t)){if(!R.open.has('!'+t.id)&&!(shut(t,R.open))){R.open.delete(t.id);R.open.add('!'+t.id);R.at[t.id]=performance.now();say(`${nm(t)} schließt sich.`)}}
+  else if(isW(t)){const q=sources(t);if(!t.all||q.every(s=>R.fired.has(s.id))){if(!R.open.has(t.id)){R.open.delete('!'+t.id);R.open.add(t.id);R.at[t.id]=performance.now();say(`${nm(t)} öffnet sich.`)}}}
   else if(!R.awake.has(t.id)){R.awake.add(t.id);say(`${nm(t)} wacht auf.`)}}look();sideRun();spin()};
  o.wait&&!isE(o)?setTimeout(go,o.wait*1000):go()}
 function look(){const p=R.p;R.lit=new Set();const r=Math.ceil(48/D.cell),fs=p.r?[p.f,p.f+1]:[p.f];
  for(const f of fs)for(let y=p.y-r;y<=p.y+r;y++)for(let x=p.x-r;x<=p.x+r;x++)if(Math.hypot(x-p.x,y-p.y)<=r&&(cell(f,x,y)==='.'||rampAt(f,x,y))&&sees(f,p.x,p.y,x,y,R.open)){R.lit.add(f+','+x+','+y);R.known.add(f+','+x+','+y)}
  R.fire=[];for(const o of D.items)if(isE(o)&&o.f===p.f&&!R.gone.has(o.id)){const d=Math.hypot(o.x-p.x,o.y-p.y);if(!sees(p.f,o.x,o.y,p.x,p.y,R.open)||d>reachOf(o))continue;
   if(!R.awake.has(o.id)&&sources(o).length&&!sources(o).some(s=>R.fired.has(s.id)))continue;if(!R.awake.has(o.id)){R.awake.add(o.id);say(`${nm(o)} greift an.`)}R.fire.push(o.id)}}
-function arrive(){const p=R.p;for(const o of D.items){if(o.f!==p.f||!has(o,p.x,p.y))continue;if(o.k==='trigger'&&!R.fired.has(o.id)){say(`${nm(o)} ausgelöst.`);fire(o)}
-  if(isW(o)&&o.d!=='open'&&!R.open.has(o.id)){R.open.add(o.id);R.at[o.id]=performance.now()}}look();if(mode==='run'){sideRun();floorsUi()}}
+function arrive(){const p=R.p;for(const o of D.items){if(o.f!==p.f||!has(o,p.x,p.y))continue;if(o.k==='trigger'&&(!R.fired.has(o.id)||o.again)&&!(R.was?.f===p.f&&has(o,R.was.x,R.was.y))){say(`${nm(o)} ausgelöst.`);fire(o)}
+  if(isW(o)&&o.d!=='open'&&!R.open.has(o.id)){R.open.add(o.id);R.at[o.id]=performance.now()}}R.was=p;look();if(mode==='run'){sideRun();floorsUi()}}
 function walk(d){if(R.q)return;const n=step(R.p,d,R.open);R.a=[0,270,180,90][d];if(!n){draw();return}R.q=n;R.t0=performance.now();R.m+=D.cell;spin()}
 function spin(){if(mode!=='run')return;const t=performance.now();if(R.q&&(calm||t-R.t0>150)){R.p=R.q;R.q=null;arrive();if(R.path.length){const n=R.path.shift(),d=DIR.findIndex(([x,y])=>R.p.x+x===n.x&&R.p.y+y===n.y);if(d>=0)walk(d);else R.path=[]}else if(R.held!=null)walk(R.held)}
  paint();if(R.q||Object.values(R.at).some(a=>t-a<800))requestAnimationFrame(spin)}
@@ -565,7 +574,7 @@ async function save(){if(!dirty||!id)return;keep();if(saving){timer=setTimeout(s
  saving=true;rev=D.rev=Math.random().toString(36).slice(2);const doc=plain(D);
  try{await db.doc('dungeons/'+me).set(doc);if(!dirty)$('state').textContent='Gespeichert'}catch(e){dirty=true;store.set('dungeons',all);$('state').textContent='Nicht gespeichert, neuer Versuch …';timer=setTimeout(save,5000)}saving=false}
 function list(){const ks=Object.keys(all).sort((a,b)=>String(all[a].name).localeCompare(all[b].name));$('pick').innerHTML=ks.map(k=>`<option value="${esc(k)}" ${k===id?'selected':''}>${esc(all[k].name||'Ohne Namen')}</option>`).join('')}
-async function open(i){await save();id=i;D=plain(all[i]);D.items??=[];D.note??='';undo=[];redo=[];sel=null;area=null;fl=base();pick=false;if(T)T.for=null;store.set('dungeon-open',i);if(mode!=='build')await setMode('build');list();bar();floorsUi();side();fit();$('state').textContent=db?'Gespeichert':localState()}
+async function open(i){await save();id=i;D=plain(all[i]);D.items??=[];D.note??='';undo=[];redo=[];sel=null;area=null;fl=base();const old=store.get('dungeon-view');pick=false;if(T)T.for=null;store.set('dungeon-open',i);if(mode!=='build')await setMode('build');list();bar();if(old?.id===i&&old.n!=null&&D.floors[base()-old.n]){fl=base()-old.n;floorsUi();side();fit();if(old.V?.z>0)V=old.V;draw()}else{floorsUi();side();fit()}$('state').textContent=db?'Gespeichert':localState()}
 async function create(d){await save();const i='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);all[i]=d;await open(i);dirty=true;await save()}
 function good(d){return d&&d.floors?.length&&d.cols>0&&d.rows>0&&d.cols<=200&&d.rows<=200&&d.floors.every(f=>Array.isArray(f.rows)&&f.rows.length===d.rows&&f.rows.every(r=>typeof r==='string'&&r.length===d.cols))&&Array.isArray(d.items)&&d.items.every(o=>KINDS[o.k]&&d.floors[o.f])}
 function dialog(){const d=$('dlg'),n=Object.keys(all).length,cs=copies();d.innerHTML=`<h2>Neuer Dungeon</h2><label>Name<input id="n-name" value="Neuer Dungeon"></label><div class="row"><label>Breite<input id="n-c" type="number" value="34" min="8" max="120"></label><label>Tiefe<input id="n-r" type="number" value="24" min="8" max="120"></label><label>Kästchen<select id="n-cell"><option value="8">8 m</option><option value="4">4 m</option></select></label></div>
@@ -588,7 +597,8 @@ $('z-in').onclick=()=>zoom(1.25);$('z-out').onclick=()=>zoom(.8);$('z-fit').oncl
 palette();setTool('sel');hint('');
 const ro=new ResizeObserver(()=>{size();if(mode==='3d'&&T)show3()});ro.observe($('mid'));
 document.fonts?.ready.then(()=>{palette();draw()});
-addEventListener('pagehide',()=>{if(dirty)save()});
+const stay=()=>{if(D)store.set('dungeon-view',{id,n:base()-(mode==='run'?R.p.f:fl),V});if(dirty)save()};
+addEventListener('pagehide',stay);
 
 function local(){if(db||D)return;const l=store.get('dungeons')||{};all={};for(const k in l)if(good(l[k]))all[k]=l[k];if(!Object.keys(all).length)all.neu=blank('Neuer Dungeon',34,24,8);const o=store.get('dungeon-open');open(all[o]?o:Object.keys(all)[0])}
 const wait=setTimeout(local,12000);
@@ -604,7 +614,7 @@ const boot=(async()=>{const c=window.claude?.use?await window.claude.use('db').c
   else if(!dirty&&!saving&&all[id].rev!==rev&&JSON.stringify(all[id])!==JSON.stringify(D)&&mode==='build'&&!drag&&!$('side').contains(document.activeElement)){area=null;D=plain(all[id]);rev=D.rev;fl=Math.min(fl,D.floors.length-1);if(!it(sel))sel=null;floorsUi();side();draw();list()}
   else list();
  },()=>{clearTimeout(wait);local()})})();
-window.claude?.hot?.snapshot?.(()=>{if(dirty)save();return{id}});
+window.claude?.hot?.snapshot?.(()=>{stay();return{id}});
 window.dungeon={get d(){return D},check,open,create,blank}; // for the tests
 }
 </script>

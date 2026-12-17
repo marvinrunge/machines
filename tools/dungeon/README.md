@@ -21,6 +21,8 @@ eine 3D-Ansicht. Wunsch vom 2026-12-17, wiederverwendbar für jedes weitere Leve
     Eine Rampe liegt auf `f` und `f + 1` zugleich.
   - `to`: was es auslöst. Auslöser beim Betreten (`wait` Sekunden später), Questpunkte beim Benutzen, Gegner, wenn sie
     besiegt sind. Wände und Türen öffnen sich, Gegner wachen auf; ein Gegner ohne Auslöser greift an, sobald er sieht.
+  - `act`: je Ziel `open` oder `shut`. Fehlt es, schließt die Verbindung eine Tür, die offen steht (`d: open`; nicht bei Gegnern), und öffnet
+    alles andere. Geschlossen heißt zu, bis ein anderer Auslöser öffnet. `again`: Auslöser gilt bei jedem Betreten.
   - `d` bei Türen: `auto`, `shot`, `locked`, `open`. `all`: alle Auslöser zusammen nötig.
   - `reach`: Reichweite in Metern, wenn sie von der Art abweicht.
 
