@@ -65,6 +65,7 @@ public partial class Game
         }
         FollowAct1Landing(story);
         FollowAct1Crater();
+        _act1Rockfall ??= Act1Rockfall();
         ShootSkyfall();
         FollowAct1Graveyard(story);
         FollowAct1Wreck(story);
