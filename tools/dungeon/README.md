@@ -44,3 +44,12 @@ Szenario. Jedes Level hat ein kleines Skript und seine Zeichnung in `levels/`; b
 - **Breite:** Wo nur ein Feld (4 m) frei ist, passen L-7 und alte Grunts durch, Ike und Bob nicht (Raum-Tag `nogrunt`).
 - **Decke:** 16 m, in Gängen bis 8 m Breite 8 m.
 - Zwei gleiche Dinge auf einem Feld: Das ohne Verbindung fällt weg.
+
+## Aus dem Spiel
+
+`from-deck.mjs` macht es umgekehrt: aus einem Deck des Spiels eine Zeichnung, um ein Level anzusehen, das nicht im Editor
+gezeichnet wurde (Wunsch vom 2026-12-18). Räume, Wände, Pfeiler, Türen, Deckung, Marker und Notlampen kommen mit; was das
+Skript des Levels mit ihnen macht, nur so weit `HINTS` es sagt. `examples/grabkammer.json` ist die Grabkammer, in der
+Datenbank als `grabkammer-spiel`.
+
+    node tools/dungeon/from-deck.mjs data/planets/grabkammer/grabkammer.deck tools/dungeon/examples/grabkammer.json
