@@ -1,8 +1,12 @@
 #!/bin/bash
-# Builds classic_export with MSYS2 MinGW64; ENet and the static ALURE come from the engine source (windows/):
+# Builds classic_export with MSYS2 (UCRT64, or MinGW64 where it is still installed); ENet and the static ALURE
+# come from the engine source (windows/):
 #   C:\msys64\usr\bin\bash.exe -lc "/c/Projekte/machines/tools/classic-export/build.sh /c/Projekte/nightdivestudio/machines"
 set -e
-export PATH=/mingw64/bin:$PATH
+# The MSYS2 tree: UCRT64 if its gcc is installed, else MinGW64. MSYS2 dropped SDL2_image from MinGW64 in
+# December 2026, so new setups (and CI) use UCRT64; an older MinGW64 install that still has it keeps working.
+TREE=/ucrt64; [ -x $TREE/bin/gcc.exe ] || TREE=/mingw64
+export PATH=$TREE/bin:$PATH
 SOURCE="${1:?path to the original engine source}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$HERE/build"

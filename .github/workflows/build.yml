@@ -54,13 +54,14 @@ jobs:
           lfs: true
       - uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          # UCRT64: MSYS2 dropped SDL2_image from MINGW64 in December 2026 (v0.9.3's run failed on it).
+          msystem: UCRT64
           update: true
           install: >-
-            mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja
-            mingw-w64-x86_64-SDL2 mingw-w64-x86_64-SDL2_image mingw-w64-x86_64-openal
-            mingw-w64-x86_64-glew mingw-w64-x86_64-glm
-            mingw-w64-x86_64-freetype mingw-w64-ucrt-x86_64-enet
+            mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-sdl2-compat mingw-w64-ucrt-x86_64-sdl2-image mingw-w64-ucrt-x86_64-openal
+            mingw-w64-ucrt-x86_64-glew mingw-w64-ucrt-x86_64-glm
+            mingw-w64-ucrt-x86_64-freetype mingw-w64-ucrt-x86_64-enet
       - name: Build the classic exporter
         run: |
           tools/classic-export/build.sh "$(pwd)/engine"
