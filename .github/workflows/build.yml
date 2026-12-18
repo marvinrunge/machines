@@ -1,6 +1,11 @@
-# Tests every push and pull request, builds the Windows test build, and publishes it as a pre-release
-# when a version tag (v0.1.0, ...) is pushed. The build contains no original game assets: players import
-# them from their own copy with the bundled classic exporter.
+# Tests every push and pull request and builds the game archives of the standard variant for Windows and Linux (the
+# Linux one is exported on the same Windows runner). On a version tag (v0.9.3, ...), or when started by hand with a
+# version, it puts the archives on Cloudflare R2 for the website (tools/release/publish-game.sh: downloads/standard/ and
+# its latest.json) and creates the GitHub release with the notes, without files: the archives are on R2, and the game
+# downloads its sealed assets itself at the first start (game/scripts/AssetDownload.cs). The assets are sealed and put
+# on R2 locally (tools/release/seal-pack.sh, publish-pack.sh), never here: they are made from the original game.
+# Publishing needs the repository secrets R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY and the variables R2_ACCOUNT_ID,
+# R2_BUCKET and R2_PUBLIC_URL; without them (a fork) the archives are only kept as the run's artifacts.
 name: Build
 
 on:
@@ -9,6 +14,11 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to build and publish to R2, e.g. 0.9.3 (empty: a test build, not published)"
+        required: false
+        default: ""
 
 env:
   GODOT_VERSION: "4.8"
@@ -28,6 +38,7 @@ jobs:
       - name: Test
         run: dotnet test Machines.sln -c Release
 
+  # The classic exporter for developers' own imports (tools/classic-export); the released game does not carry it.
   exporter:
     runs-on: windows-latest
     defaults:
@@ -61,27 +72,26 @@ jobs:
           name: classic-exporter
           path: exporter-package
 
-  windows:
-    needs: [test, exporter]
+  game:
+    needs: test
     runs-on: windows-latest
     defaults:
       run:
         shell: bash
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.version.outputs.publish }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - uses: actions/download-artifact@v4
-        with:
-          name: classic-exporter
-          path: exporter-package
       - name: Cache Godot
         id: godot-cache
         uses: actions/cache@v4
         with:
           path: godot
-          key: godot-${{ env.GODOT_VERSION }}-mono-win64-templates
+          key: godot-${{ env.GODOT_VERSION }}-mono-win64-templates-windows-linux
       - name: Download Godot and its export templates
         if: steps.godot-cache.outputs.cache-hit != 'true'
         run: |
@@ -90,8 +100,8 @@ jobs:
           curl -sSL -o godot/editor.zip "$base/Godot_v${GODOT_VERSION}-stable_mono_win64.zip"
           curl -sSL -o godot/templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_mono_export_templates.tpz"
           7z x -bd -ogodot godot/editor.zip > /dev/null
-          # Only the Windows templates are needed.
-          7z x -bd -ogodot godot/templates.tpz "templates/version.txt" "templates/windows_*" > /dev/null
+          # Only the Windows and Linux templates are needed.
+          7z x -bd -ogodot godot/templates.tpz "templates/version.txt" "templates/windows_*" "templates/linux_*" > /dev/null
           rm godot/editor.zip godot/templates.tpz
       - name: Install the export templates
         run: |
@@ -100,45 +110,66 @@ jobs:
           cp godot/templates/* "$target/"
       - name: Version
         id: version
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then v="${GITHUB_REF#refs/tags/v}"; else v="0.0.0-${GITHUB_SHA::7}"; fi
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then v="${GITHUB_REF#refs/tags/v}"; publish=true
+          elif [ -n "$INPUT_VERSION" ]; then v="$INPUT_VERSION"; publish=true
+          else v="0.0.0-${GITHUB_SHA::7}"; publish=false; fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
-      - name: Install Inno Setup for the installer
-        run: |
-          [ -f "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" ] || choco install innosetup -y --no-progress
-      - name: Build the release zip and installer
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+      - name: Build the Windows and Linux archives
         run: |
           godot_exe="$(pwd)/godot/Godot_v${GODOT_VERSION}-stable_mono_win64/Godot_v${GODOT_VERSION}-stable_mono_win64_console.exe"
           # A failure's last lines become an annotation, which the run's page and the API show without signing in.
-          tools/release/build-windows.sh "$godot_exe" "${{ steps.version.outputs.version }}" "$(pwd)/exporter-package" 2>&1 | tee build.log || {
-            echo "::error title=build-windows.sh failed::$(tail -n 40 build.log | sed -e 's/\x1b\[[0-9;]*m//g' -e 's/\r//g' -e 's/%/%25/g' | cut -c1-200 | sed ':a;N;$!ba;s/\n/%0A/g')"
+          fail() {
+            echo "::error title=$1 failed::$(tail -n 40 build.log | sed -e 's/\x1b\[[0-9;]*m//g' -e 's/\r//g' -e 's/%/%25/g' | cut -c1-200 | sed ':a;N;$!ba;s/\n/%0A/g')"
             exit 1
           }
-          [ -f "build/Machines-Remake-${{ steps.version.outputs.version }}-setup.exe" ]
+          # The tests ran in their own job.
+          TESTS=0 tools/release/build-windows.sh "$godot_exe" "${{ steps.version.outputs.version }}" standard 2>&1 | tee build.log || fail build-windows.sh
+          TESTS=0 tools/release/build-linux.sh "$godot_exe" "${{ steps.version.outputs.version }}" standard 2>&1 | tee build.log || fail build-linux.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: Machines-Remake-${{ steps.version.outputs.version }}-windows
+          name: Machines-Remake-${{ steps.version.outputs.version }}-standard
           path: |
             build/*.zip
-            build/*-setup.exe
+            build/*.tar.gz
+
+  publish:
+    if: needs.game.outputs.publish == 'true'
+    needs: game
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Machines-Remake-${{ needs.game.outputs.version }}-standard
+          path: dist
+      - name: Put the archives on R2 for the website
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_PUBLIC_URL: ${{ vars.R2_PUBLIC_URL }}
+        run: |
+          if [ -z "$R2_ACCESS_KEY_ID" ] || [ -z "$R2_SECRET_ACCESS_KEY" ] || [ -z "$R2_ACCOUNT_ID" ] || [ -z "$R2_BUCKET" ]; then
+            echo "::notice title=Not published::The R2 secrets or variables are missing (R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ACCOUNT_ID, R2_BUCKET): the archives are only this run's artifacts."
+            exit 0
+          fi
+          bash tools/release/publish-game.sh standard "${{ needs.game.outputs.version }}" dist/*.zip dist/*.tar.gz
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: windows
+    needs: publish
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: Machines-Remake-*-windows
-          merge-multiple: true
-          path: dist
+      # The notes only: the archives are on R2 and the website offers them (NOTES.md says so).
       - uses: softprops/action-gh-release@v2
         with:
           prerelease: true
-          files: |
-            dist/*.zip
-            dist/*-setup.exe
           body_path: tools/release/NOTES.md
