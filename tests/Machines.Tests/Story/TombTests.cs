@@ -209,12 +209,76 @@ public class TombTests
         var nav = world.Nav;
         var start = nav.Cell(Act1.Spawns[0].At);
         var home = nav.Region(start.X, start.Y, false);
-        var places = new List<(string, Vector2)> { ("shed", Act1.Shed), ("entrance", Act1.TombEntrance), ("outside", Act1.TombOutside) };
+        var places = new List<(string, Vector2)> { ("shed", Act1.Shed), ("entrance", Act1.TombEntrance), ("outside", Act1.TombOutside),
+            ("outpost", Act1.Outpost), ("old probe", Act1.Probe) };
         places.AddRange(Act1.AmbushPlaces.Select(p => ("ambush " + p, Act1.Place(p))));
         Assert.All(places, place =>
         {
             var cell = nav.Cell(place.Item2);
             Assert.True(nav.IsFree(cell.X, cell.Y, false) && nav.Region(cell.X, cell.Y, false) == home, $"{place.Item1} is cut off");
         });
+    }
+
+    [Fact]
+    public void The_tomb_workshop_opens_the_hangar_and_puts_prototype_0_on_the_locator()
+    {
+        var world = Chapter(StoryOptions.Tomb, 0, [Tomb.Spider]);
+        Run(world, 1);
+        var run = world.Story!;
+        var station = world.Deck!.Marker(Workshop.Spot).Position;
+        var spider = new StoryRefitCommand(Race.Red, run.Seats[0], "geo_spider");
+        Assert.Equal("only at the workshop", world.WhyNotStoryRefit(run.Locator, spider));
+        Assert.False(Act1.HangarFor(world, run, run.Locator));
+
+        var cues = Use(world, Workshop.Spot, Workshop.Seconds).Where(e => e.Kind == GameEventKind.StoryCue).Select(e => e.Detail).ToList();
+        Assert.Contains("hangar", cues);
+        Assert.True(run.Field.Spots.ContainsKey(Workshop.Spot), "the station stays to use again");
+        Assert.True(Act1.HangarFor(world, run, run.Locator));
+        Assert.Null(world.WhyNotStoryRefit(run.Locator, spider));
+        world.Issue(spider);
+        Run(world, 0.5f);
+        Assert.Equal("geo_spider", world.Wired!.Heroes[run.Seats[0]].Loadout.Chassis.Catalogue);
+        Assert.True(Vector2.Distance(Hero(world, 0).Position, station) <= Workshop.Reach);
+    }
+
+    [Fact]
+    public void The_bunker_has_its_workshop_in_the_armoury()
+    {
+        var world = Chapter(StoryOptions.Bunker, 0);
+        Run(world, 1);
+        Assert.NotNull(Workshop.Where(world, world.Story!));
+        Assert.True(world.Story!.Field.Spots.ContainsKey(Workshop.Spot));
+    }
+
+    [Fact]
+    public void The_canyon_has_the_looters_outpost_and_the_old_tower_on_its_rockfall()
+    {
+        var world = Chapter(StoryOptions.Act1, 3, entry: Act1.TombEntry);
+        Run(world, 2);
+        var run = world.Story!;
+        Assert.True(Vector2.Distance(Hero(world, 0).Position, Act1.TombOutside) < 12, $"came out at {Hero(world, 0).Position}");
+        Assert.True(world.Artefacts.Count(a => a.Type.Name.StartsWith("relic@") && Vector2.Distance(a.Position, Act1.Probe) < 120) >= 6, "the way of the dead machines");
+        Assert.Equal(Act1.OutpostPlaces.Count, run.Director.Of(world, Act1.OutpostRole).Count());
+        var tower = world.Find<Construction>(run.Director.Cast[Act1.CanyonTowerRole][0])!;
+        Assert.True(Vector2.Distance(tower.Position, Act1.CanyonTower) < 4);
+
+        var scrap = run.Scrap;
+        Use(world, Act1.OutpostSpot, 2);
+        Assert.Contains(Act1.OutpostStore, run.Salvage);
+        Assert.Equal(scrap + Act1.OutpostBmu, run.Scrap, 1);
+
+        foreach (var looter in run.Director.Of(world, Act1.OutpostRole).ToList())
+            world.Damage(looter, 50000, Race.Red, Hero(world, 0));
+        world.Damage(tower, 500000, Race.Red, Hero(world, 0));
+        Run(world, 2);
+        Assert.Contains(Act1.OutpostDone, run.Salvage);
+        Assert.Contains(Act1.CanyonTowerDown, run.Salvage);
+
+        // Come again: nobody stands there any more, and the store is empty.
+        var again = Chapter(StoryOptions.Act1, 3, [.. run.Salvage]);
+        Run(again, 2);
+        Assert.Empty(again.Story!.Director.Of(again, Act1.OutpostRole));
+        Assert.False(again.Story!.Director.Cast.ContainsKey(Act1.CanyonTowerRole));
+        Assert.False(again.Story!.Field.Spots.ContainsKey(Act1.OutpostSpot));
     }
 }

@@ -181,6 +181,8 @@ inner_panel 70 93 90 terminal
 guardian 80 122 270 guardian
 record 80 144 270 find
 upgrade 74 140 270 find
+spider 86 140 200 find
+workshop 53 126 0 repair
 ENDMARKERS
 
 PROPS

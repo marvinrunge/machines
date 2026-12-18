@@ -39,6 +39,8 @@ Szenario. Jedes Level hat ein kleines Skript und seine Zeichnung in `levels/`; b
   stehen im Abschnitt `GROUND` des Decks, Simulation und Ansicht folgen ihnen.
 - **Ablauf:** Türen, Geheimwände, Auslöser, Hebel, Konsolen und Gegner stehen als Tags im Deck, `Dungeon.cs` spielt sie ab.
   Funde, Licht und Texte gehören dem Level (`Bunker.cs`).
+- **Werkstatt** (Art `workshop`): die Reparaturstation aus dem Prolog. Benutzen öffnet den Hangar; anlegen geht nur in 14 m
+  Umkreis (`Machines.Sim.Story.Workshop`). Wunsch vom 2026-12-18.
 - **Breite:** Wo nur ein Feld (4 m) frei ist, passen L-7 und alte Grunts durch, Ike und Bob nicht (Raum-Tag `nogrunt`).
 - **Decke:** 16 m, in Gängen bis 8 m Breite 8 m.
 - Zwei gleiche Dinge auf einem Feld: Das ohne Verbindung fällt weg.

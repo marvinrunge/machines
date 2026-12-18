@@ -87,7 +87,7 @@ const localState=()=>store.set('dungeon-test',1)?'Nur in diesem Browser gespeich
 // shape: 'p' = one cell, 'r' = a rectangle drawn by dragging. reach in metres, from the game's own weapon table.
 const KINDS={
  start:{n:'Start',g:'q',s:'p'}, exit:{n:'Ausgang',g:'q',s:'p'},
- quest:{n:'Questpunkt',g:'q',s:'p'}, find:{n:'Fund',g:'q',s:'p'}, bmu:{n:'BMU-Lager',g:'q',s:'p'}, weapon:{n:'Waffe',g:'q',s:'p'},
+ quest:{n:'Questpunkt',g:'q',s:'p'}, workshop:{n:'Werkstatt',g:'q',s:'p'}, find:{n:'Fund',g:'q',s:'p'}, bmu:{n:'BMU-Lager',g:'q',s:'p'}, weapon:{n:'Waffe',g:'q',s:'p'},
  console:{n:'Konsole',g:'q',s:'p'}, generator:{n:'Generator',g:'q',s:'p'}, lever:{n:'Schalter',g:'q',s:'p'},
  flame:{n:'Flammenturm',g:'e',s:'p',reach:18}, gatling:{n:'Gatling-Turm',g:'e',s:'p',reach:45}, pulse:{n:'Pulsturm',g:'e',s:'p',reach:95},
  grunt1:{n:'Alter Grunt',g:'e',s:'p',reach:35}, grunt2:{n:'Grunt 2',g:'e',s:'p',reach:35}, grunt2f:{n:'Grunt 2 Flamme',g:'e',s:'p',reach:18},
@@ -216,6 +216,7 @@ function icon(c,k,z,a=0,ghost=false){ // centred on 0,0; z = cell size
  else if(k==='start'){c.rotate(t);P([[14,0],[-9,-11],[-4,0],[-9,11]],'#3fa3c4')}
  else if(k==='exit'){badge();c.beginPath();c.moveTo(0,7);c.lineTo(0,-7);c.moveTo(-5,-2);c.lineTo(0,-7);c.lineTo(5,-2);c.stroke()}
  else if(k==='quest'){badge();c.fillRect(-1.8,-8,3.6,10);c.fillRect(-1.8,4.5,3.6,3.6)}
+ else if(k==='workshop'){badge();c.lineWidth=3.2;c.beginPath();c.moveTo(-6,6);c.lineTo(3,-3);c.stroke();c.beginPath();c.arc(4,-4,4.5,-2.4,2.0);c.stroke()}
  else if(k==='find'){badge();c.strokeRect(-6,-5,12,10);c.beginPath();c.moveTo(-6,-1);c.lineTo(6,-1);c.stroke()}
  else if(k==='bmu'){badge();c.font='700 10px Saira';c.textAlign='center';c.fillText('BMU',0,4)}
  else if(k==='weapon'){badge();c.fillRect(-8,-4,15,4);c.fillRect(-6,0,4,6)}

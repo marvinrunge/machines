@@ -58,6 +58,7 @@ public static class Bunker
             new Run("the squad", (world, run, _) => Act1.KeptPrototypes(world, run))]),
         new("enter_line", 0, new AllOf(new Since("enter", 2), new Not(new Act1.Kept(Lit))), [new Say(Lines.Enter, StoryAudience.Inner, 0), new BunkerObjective()], ["enter"]),
         new("objective", 0, new Always(), [new BunkerObjective()], ["enter"], Repeat: true, Every: 1),
+        Workshop.Beat(["enter"]),
         new("dungeon", 0, new Always(), [new Run("what the trio sets off", (world, run, director) => Dungeon.Step(world, run, director, Level))], ["enter"], Repeat: true, Every: 0.1f),
         new("generator_near", 0, new AllOf(new Near(GeneratorSpot, 16), new Not(new Act1.Kept(Fed))), [new Say(Lines.Generator, StoryAudience.Inner, 0)], ["enter_line"]),
         new("fed", 0, Taking(GeneratorSpot, Fed), [new Tomb.Keep(Fed), new Run("the light's console lives", (world, run, _) => Desk(world, run))], ["enter"]),
@@ -95,6 +96,7 @@ public static class Bunker
         }
 
         run.Field.Spots[ExitSpot] = new StorySpot(world.Deck!.Marker(ExitSpot).Position, 1);
+        Workshop.Offer(world, run);
         Offer(GeneratorSpot, Fed, LightSeconds, LightBmu);
         Offer(RecorderSpot, Recorder, 2);
         Offer(WeaponSpot, Weapon, 2);

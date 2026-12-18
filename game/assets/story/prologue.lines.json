@@ -1520,6 +1520,12 @@
    "en": "A booster for my scanner. Now I can hear further."
   },
   {
+   "id": "A1_L7_SPIDER",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Prototype 0. A locator like me, only bigger. Its chassis still holds. At the pod I can put it on."
+  },
+  {
    "id": "A1_HUD_TOMB_LORE",
    "speaker": "hud",
    "channel": "thought",

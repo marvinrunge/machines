@@ -211,6 +211,8 @@ export function toDeck(plan, { name, title, names = {}, corridor = 8 }) {
         markers.push(`${n} ${mid[0] + f[0] * along + side[0] * across} ${mid[1] + f[1] * along + side[1] * across} ${a} hero`));
     } else if (Enemies.includes(o.k)) put(o, ...mid, a, ['enemy', `unit=${o.k}`, asleep.has(o.id) && 'asleep', ...links(o)]);
     else if (o.k === 'exit') put(o, ...mid, a, ['exit']);
+    // The workshop: the prologue's repair station on the floor, which opens the hangar (Machines.Sim.Story.Workshop).
+    else if (o.k === 'workshop') put(o, ...mid, a, ['repair']);
     else if (o.k === 'cover') {
       // The side the crates stand on: a, 0 east and 90 north.
       const e = [{ x0: b.x1 - 2 }, { y0: b.y1 - 2 }, { x1: b.x0 + 2 }, { y1: b.y0 + 2 }][((a / 90) | 0) & 3];

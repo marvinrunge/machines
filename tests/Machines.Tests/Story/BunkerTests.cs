@@ -311,11 +311,11 @@ public class BunkerTests
         at = (shortcut.Min + shortcut.Max) / 2;
         Take(Bunker.ExitSpot);
         Assert.Equal((StoryOptions.Act1, 3, (string?)Act1.BunkerEntry), run.Travel);
-        // Come down again: nobody stands there, what was opened is open, nothing that shut is shut; only the door that opens by itself and the generator are left.
+        // Come down again: nobody stands there, what was opened is open, nothing that shut is shut; only the door that opens by itself, the generator and the workshop are left.
         var again = Chapter(StoryOptions.Bunker, 0, [.. run.Salvage]);
         Run(again, 1);
         Assert.Empty(again.Constructions);
-        Assert.Equal([Bunker.ExitSpot, Bunker.GeneratorSpot], again.Story!.Field.Spots.Keys.Order());
+        Assert.Equal([Bunker.ExitSpot, Bunker.GeneratorSpot, Workshop.Spot], again.Story!.Field.Spots.Keys.Order());
         Assert.Equal("I", Shut(again));
     }
 

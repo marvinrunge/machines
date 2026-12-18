@@ -652,9 +652,14 @@ public partial class Game : Node3D
     private FilmLook? _filmLook;
     private ProjectileViews _projectiles = null!;
 
+    // The driver's focus so far, metres from its camera (0 until the first look), and how far it looks for something to focus on.
+    private float _focusNow;
+    private const float FocusReach = 800;
+
     /// <summary>
     /// The options' film look and depth of field on the camera in use: the strategy camera sharp around the ground it
-    /// looks at, the first-person view sharp up to the middle distance.
+    /// looks at, the driver's view sharp on what its crosshair rests on and blurred behind it (user 2026-12-18: "dass man
+    /// immer das Ziel, was man anvisiert, scharf sieht").
     /// </summary>
     private void ShowFilmLook()
     {
@@ -663,7 +668,17 @@ public partial class Game : Node3D
         _filmLook.Visible = GameOptions.FilmLook;
         var blur = (float)GameOptions.DepthOfField;
         if (_driven is not null)
-            FilmLook.Focus(_firstPersonCamera, 45, blur, near: false);
+        {
+            if (blur > 0)
+            {
+                // The point under the crosshair (a model, a wall or the ground, else far off in the air); the focus follows it
+                // quickly but not in one frame, so a sweep across near and far ground does not flicker.
+                var (point, _) = SightAt(GunSightAt, FocusReach);
+                var wanted = Mathf.Clamp(_firstPersonCamera.GlobalPosition.DistanceTo(point), 2, FocusReach);
+                _focusNow = _focusNow <= 0 ? wanted : Mathf.Lerp(_focusNow, wanted, 1 - Mathf.Exp(-10 * (float)GetProcessDeltaTime()));
+            }
+            FilmLook.Focus(_firstPersonCamera, _focusNow > 0 ? _focusNow : 45, blur, near: false, behind: true);
+        }
         else
             FilmLook.Focus(_rig.Camera, _rig.Distance, blur);
     }
@@ -988,6 +1003,7 @@ public partial class Game : Node3D
         FollowStealth(delta);
         FollowEraser(delta);
         FollowAct1();
+        FollowTombSpider();
         FollowStoryFuse();
         FollowStoryTravel();
         FollowStorySaves(delta);

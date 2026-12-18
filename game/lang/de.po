@@ -6335,6 +6335,9 @@ msgstr "Wartungsprotokoll: Prototyp 0 versiegelt. Wächter bleibt aktiv. Niemand
 msgid "A booster for my scanner. Now I can hear further."
 msgstr "Ein Verstärker für meinen Scanner. Jetzt höre ich weiter."
 
+msgid "Prototype 0. A locator like me, only bigger. Its chassis still holds. At the pod I can put it on."
+msgstr "Prototyp 0. Ein Locator wie ich, nur größer. Sein Fahrgestell trägt noch. Am Pod kann ich es anlegen."
+
 msgid "They heard the call. And didn't answer."
 msgstr "Sie haben den Ruf gehört. Und nicht geantwortet."
 
@@ -6436,6 +6439,9 @@ msgstr "Der Bauplan des Läufers. Aber ohne seinen Kern ist er nichts wert. Der 
 
 msgid "Old Grunt"
 msgstr "Alter Grunt"
+
+msgid "Locator spider"
+msgstr "Locator-Spinne"
 
 msgid "data fragment"
 msgstr "Datenfragment"

@@ -17,6 +17,10 @@ const plan = new Plan(JSON.parse(readFileSync(new URL('levels/bunker.json', impo
 // Under the first ramp's top the floor below goes on as drawn; nobody can get there.
 plan.fill(1, 6, 39, 6, 2);
 
+// The workshop (user 2026-12-18): the prologue's repair station in the armoury, in front of the Gatling's shelf, where the
+// hangar opens to put on what was found (Machines.Sim.Story.Workshop). Not in the drawing; the editor has the kind now.
+plan.d.items.push({ id: "workshop90", k: "workshop", f: 1, x: 51, y: 5, a: 270, name: "Werkstatt" });
+
 // The armoury and its ramp, 5 squares north.
 plan.move(1, { x: 41, y: 0, w: 20, h: 10 }, 0, -5);
 plan.fill(1, 49, 10, 4, 10);
@@ -38,7 +42,7 @@ for (const id of ['pulse65', 'pulse66']) Object.assign(plan.item(id), { to: ['do
 toDeck(plan, {
   name: 'bunker', title: 'The old bunker under the graveyard',
   names: {
-    exit12: 'exit', find20: 'recorder', weapon21: 'weapon', weapon37: 'bolter', generator30: 'generator', console40: 'light_desk',
+    exit12: 'exit', workshop90: 'workshop', find20: 'recorder', weapon21: 'weapon', weapon37: 'bolter', generator30: 'generator', console40: 'light_desk',
     bmu22: 'cache_60', bmu36: 'cache_20', bmu62: 'cache_50', trigger76: 'reaper_ambush', trigger84: 'shortcut', trigger31: 'flame_ambush',
   },
 });

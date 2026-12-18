@@ -54,6 +54,8 @@ public partial class Game
             "dozer" => _assets.RigFor("CONSTRUCTOR_1_DOZER", race),
             "behemoth" => _assets.RigFor("CONSTRUCTOR_4_BEHEMOTH", race),
             "locator" => _assets.RigFor("GEO_LOCATOR_1", race),
+            // Prototype 0 in the tomb's vault (Tomb.Spider): L-7's bigger spider, without a weapon.
+            "spider" => HeroRig.Compose(_assets, race, "geo_spider", [null, null, null]),
             _ => null,
         };
         if (rig is null)

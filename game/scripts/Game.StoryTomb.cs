@@ -45,6 +45,33 @@ public partial class Game
         });
     }
 
+    private Node3D? _tombSpider;
+    private bool _tombSpiderLaid;
+
+    /// <summary>
+    /// Prototype 0 in the tomb's vault (Tomb.Spider): the old Locator spider lying weathered at its find, once, while it is
+    /// not taken; taken, it is gone (L-7 puts it on at the pod's hangar).
+    /// </summary>
+    private void FollowTombSpider()
+    {
+        if (World.Story is not { } run || run.Options.Chapter != StoryOptions.Tomb || World.Deck is not { } deck)
+            return;
+        var taken = run.Salvage.Contains(Tomb.Spider);
+        if (!_tombSpiderLaid)
+        {
+            _tombSpiderLaid = true;
+            if (!taken)
+                _tombSpider = GraveFind("spider", deck.Marker(Tomb.SpiderSpot).Position, 0.15f);
+            GD.Print($"tomb: prototype 0 {(taken ? "taken already" : _tombSpider is { } laid ? $"laid at {laid.GlobalPosition}" : "has no model")}");
+        }
+        if (taken && _tombSpider is { } body)
+        {
+            _effects.SparkShower(body.GlobalPosition + Vector3.Up * 0.8f, Vector3.Up, 20);
+            body.QueueFree();
+            _tombSpider = null;
+        }
+    }
+
     /// <summary>The tomb's cues, inside it and on its way in on the crash planet.</summary>
     private bool StoryCueTomb(string[] words, Vector3 at)
     {
@@ -69,6 +96,12 @@ public partial class Game
                 return true;
             case ["bunker"]:
                 GD.Print($"bunker: entered at {_runTime:0.0}");
+                return true;
+            // The workshop's station used (Machines.Sim.Story.Workshop): the hangar on the Locator's screen.
+            case ["hangar"] when inside:
+                StoryAudio.Play("console_chirp", at);
+                if (run.Locator == Me && !Watching)
+                    OpenStoryHangar();
                 return true;
             case ["tomb"]:
                 GD.Print($"tomb: entered at {_runTime:0.0}");

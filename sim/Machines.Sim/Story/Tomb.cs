@@ -40,6 +40,13 @@ public static class Tomb
     /// <summary>The vault's finds: the record of the unanswered recall, and the scanner's booster.</summary>
     public const string Record = "lore:tomb_record", ScannerUpgrade = "upgrade:scanner";
 
+    /// <summary>
+    /// Prototype 0, whom the tomb was sealed for: the first seeding's Locator spider, its chassis whole (user 2026-12-18: the
+    /// spider is one of the old chassis, found only on the desert planet, "in der Grabkammer"). Taken, it is the trio's part
+    /// (WiredCatalogue.StoryChassis geo_spider), which L-7 puts on at the pod's hangar.
+    /// </summary>
+    public const string Spider = StoryParts.ChassisKind + "geo_spider";
+
     /// <summary>The guardian hacked into the squad (a recruit as act 2's), and lost again.</summary>
     public const string GuardianKept = StorySquad.RecruitKind + "knight3@tomb", GuardianLost = StorySquad.LostKind + "tomb";
 
@@ -64,19 +71,19 @@ public static class Tomb
 
     /// <summary>The spots: the two charges, the chambers' finds, the generator, the vault's finds, and the way out.</summary>
     public const string ChargeW = "charge_w", ChargeO = "charge_o", CacheSpot = "cache_w", LoreSpot = "lore_w", PartSpot = "part_o",
-        GeneratorSpot = "generator", RecordSpot = "record", UpgradeSpot = "upgrade", ExitSpot = "exit";
+        GeneratorSpot = "generator", RecordSpot = "record", UpgradeSpot = "upgrade", SpiderSpot = "spider", ExitSpot = "exit";
 
     /// <summary>The tomb's lines.</summary>
     public static class Lines
     {
         public const string Enter = "A1_L7_TOMB", Power = "A1_L7_TOMB_POWER", Guardian = "A1_HUD_GUARDIAN", GuardianDown = "A1_L7_GUARDIAN_DOWN",
-            GuardianJoins = "A1_L7_GUARDIAN_JOINS", Record = "A1_HUD_RECORD", RecordL7 = "A1_L7_RECORD", Upgrade = "A1_L7_UPGRADE",
+            GuardianJoins = "A1_L7_GUARDIAN_JOINS", Record = "A1_HUD_RECORD", RecordL7 = "A1_L7_RECORD", Upgrade = "A1_L7_UPGRADE", Spider = "A1_L7_SPIDER",
             SideLore = "A1_HUD_TOMB_LORE";
     }
 
     /// <summary>Whether a spot is one of the tomb's.</summary>
     public static bool IsTombSpot(string name) =>
-        name is ChargeW or ChargeO or CacheSpot or LoreSpot or PartSpot or GeneratorSpot or RecordSpot or UpgradeSpot or ExitSpot;
+        name is ChargeW or ChargeO or CacheSpot or LoreSpot or PartSpot or GeneratorSpot or RecordSpot or UpgradeSpot or SpiderSpot or ExitSpot;
 
     private static Vector2 At(GameWorld world, string marker) => world.Deck!.Marker(marker).Position;
 
@@ -90,6 +97,7 @@ public static class Tomb
             new Run("the squad", (world, run, _) => Act1.KeptPrototypes(world, run))]),
         new("enter_line", 0, new Since("enter", 2), [new Say(Lines.Enter, StoryAudience.Inner, 0), new TombObjective()], ["enter"]),
         new("objective", 0, new Always(), [new TombObjective()], ["enter"], Repeat: true, Every: 1),
+        Workshop.Beat(["enter"]),
         // The side passages: a small charge set, the rubble blown.
         new("rubble_w", 0, Taking(ChargeW, RubbleW), [new Keep(RubbleW), new BlowDoor('W'), new Blast("charge_w", 6, 0, 2)], ["enter"]),
         new("rubble_o", 0, Taking(ChargeO, RubbleO), [new Keep(RubbleO), new BlowDoor('O'), new Blast("charge_o", 6, 0, 2)], ["enter"]),
@@ -108,6 +116,7 @@ public static class Tomb
             new Say(Lines.GuardianJoins, StoryAudience.Inner, 0)], ["enter"]),
         new("record", 0, Taking(RecordSpot, Record), [new Keep(Record), new Say(Lines.Record), new Say(Lines.RecordL7, StoryAudience.Inner, 0)], ["enter"]),
         new("upgrade", 0, Taking(UpgradeSpot, ScannerUpgrade), [new Keep(ScannerUpgrade), new Say(Lines.Upgrade, StoryAudience.Inner, 0)], ["enter"]),
+        new("spider", 0, Taking(SpiderSpot, Spider), [new Keep(Spider), new Say(Lines.Spider, StoryAudience.Inner, 0)], ["enter"]),
         // Out again: act 1 goes on before the entrance (and, the guardian down, the looters who heard the blast wait there).
         new("leave", 0, new Flagged(StoryMarks.Done(ExitSpot)), [new Travel(StoryOptions.Act1, 3, "tomb")], ["enter"]),
     ]);
@@ -147,7 +156,9 @@ public static class Tomb
         Offer(GeneratorSpot, Powered, PowerSeconds, bmu: PowerBmu);
         Offer(RecordSpot, Record, 2);
         Offer(UpgradeSpot, ScannerUpgrade, 2);
+        Offer(SpiderSpot, Spider, 4);
         run.Field.Spots[ExitSpot] = new StorySpot(At(world, ExitSpot), 1);
+        Workshop.Offer(world, run);
         if (run.Salvage.Contains(RubbleW))
             new BlowDoor('W').Do(world, run, run.Director);
         if (run.Salvage.Contains(RubbleO))
@@ -171,6 +182,7 @@ public static class Tomb
         {
             run.Field.Spots.Remove(RecordSpot);
             run.Field.Spots.Remove(UpgradeSpot);
+            run.Field.Spots.Remove(SpiderSpot);
         }
     }
 
@@ -210,6 +222,8 @@ public static class Tomb
             run.Field.Spots[RecordSpot] = new StorySpot(At(world, RecordSpot), 2);
         if (!run.Salvage.Contains(ScannerUpgrade))
             run.Field.Spots[UpgradeSpot] = new StorySpot(At(world, UpgradeSpot), 2);
+        if (!run.Salvage.Contains(Spider))
+            run.Field.Spots[SpiderSpot] = new StorySpot(At(world, SpiderSpot), 4);
     }
 
     /// <summary>Hacked: its old order overwritten, it rises as a recruit of the squad, kept (it comes again at every checkpoint).</summary>
@@ -258,7 +272,7 @@ public static class Tomb
             var text = !run.Salvage.Contains(Powered) ? "Get the inner door power: feed the generator with BMU"
                 : !run.Salvage.Contains(GuardianDown) && !run.Hacks.Done.Contains(InnerTarget) ? "Hack the inner door"
                 : !run.Salvage.Contains(GuardianDown) ? "Defeat the guardian"
-                : !run.Salvage.Contains(Record) || !run.Salvage.Contains(ScannerUpgrade) ? "Search the vault"
+                : !run.Salvage.Contains(Record) || !run.Salvage.Contains(ScannerUpgrade) || !run.Salvage.Contains(Spider) ? "Search the vault"
                 : "Leave the tomb";
             if (StoryMarks.Objective(run)?.Text != text)
                 new Objective(text).Do(world, run, director);

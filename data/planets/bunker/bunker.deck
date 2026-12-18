@@ -282,6 +282,7 @@ grunt2f_2f73 186 158 270 enemy unit=grunt2f asleep
 grunt1_174 190 158 270 enemy unit=grunt1 asleep
 reaper2_275 194 178 270 enemy unit=reaper2 asleep
 console_78 202 21.5 90 console use=console shut=H
+workshop 286 198 270 repair
 ENDMARKERS
 
 PROPS

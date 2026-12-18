@@ -417,10 +417,13 @@ public static partial class Act1
         !run.Flags.Contains(HangarOn) ? "the pod's hangar is not open"
         : !InPod(own.Position) || !InPod(hero.Position) ? "only in the pod" : null;
 
-    /// <summary>Whether a player may open the pod's hangar now: once the console has opened it, their hero in the pod (acts 1 and 2).</summary>
+    /// <summary>
+    /// Whether a player may open the hangar now: once the console has opened it, their hero in the pod (acts 1 and 2); in the
+    /// tomb and the bunker, their hero at the level's workshop (<see cref="Story.Workshop"/>).
+    /// </summary>
     public static bool HangarFor(GameWorld world, StoryRun run, PlayerId player) =>
-        StoryOptions.OnCrashPlanet(run.Options.Chapter) && !run.Over && run.Flags.Contains(HangarOn)
-        && world.HeroOf(player) is { } hero && InPod(hero.Position);
+        !run.Over && world.HeroOf(player) is { } hero
+        && (StoryOptions.OnCrashPlanet(run.Options.Chapter) ? run.Flags.Contains(HangarOn) && InPod(hero.Position) : Story.Workshop.At(world, run, hero.Position));
 
     /// <summary>Whether a machine is the Schlepper of this run.</summary>
     public static bool IsSchlepper(StoryRun run, int id) =>
@@ -551,6 +554,8 @@ public static partial class Act1
         .. CapsuleBeats,
         // The camera drone in the debris before the pod, from the morning on (Act1.Drone.cs).
         .. DroneBeats(Open, "explore"),
+        // The canyon on the way: the looters' outpost, the rockfall with its old tower (Act1.Canyon.cs).
+        .. CanyonBeats,
         // The tomb at the canyon's end: its entrance blown open with a big charge, the looters' small charges, the way out.
         .. TombBeats,
         .. BunkerBeats,
