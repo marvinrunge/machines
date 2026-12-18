@@ -51,6 +51,8 @@ classic/meshy/textures/*
 !classic/meshy/textures/wappen/
 !classic/meshy/textures/grunt-proto-meshy/
 !classic/meshy/textures/grunt-proto-quad-meshy/
+# L-7's spider (classic/built GEO_LOCATOR_2_SPIDER_WIRED): torso, hips, leg, blade, eye box and antennas.
+!classic/meshy/textures/l7-spider-*/
 # The story's old Grunts (tools/blender/recipes/grunt_proto_meshy.py): the player's Meshy hulls to build them from, the
 # models every race wears, their layout .blends and the Blender-built models they started from.
 !classic/meshy/sources/
