@@ -302,7 +302,7 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
 
         var gamma = Slider(GameOptions.Gamma, value => GameOptions.Gamma = value, GameOptions.GammaLowest, GameOptions.GammaHighest);
         var picture = new ClassicAssets(Paths.Root).GameFolder is { } game
-            && System.IO.Path.Combine(game, "gui", "menu", "gammacal.bmp") is var file && File.Exists(file)
+            && CaseFiles.Resolve(System.IO.Path.Combine(game, "gui", "menu", "gammacal.bmp")) is var file && File.Exists(file)
             && ClassicAssets.DecodeBmp(File.ReadAllBytes(file)) is { } image
             ? new TextureRect { Texture = ImageTexture.CreateFromImage(image), CustomMinimumSize = new Vector2(image.GetWidth(), image.GetHeight()) * 1.5f, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, TextureFilter = CanvasItem.TextureFilterEnum.Nearest }
             : null;
@@ -361,6 +361,16 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
     private ChipPanel Import()
     {
         var chip = new ChipPanel { SizeFlagsHorizontal = SizeFlags.ExpandFill, Padding = 8 };
+        // A download with the asset pack imports nothing: the CD opened the pack before the menus (DiscGate).
+        if (ClassicImport.Packed)
+        {
+            var packed = Column(6, MenuTheme.Label("ORIGINAL MODELS AND TERRAIN", 24, MenuTheme.Bright), MenuTheme.Paragraph(
+                "They come with this download, locked, and your Machines CD 1 opened them. Keep the CD in the drive, or its disc image mounted, whenever you start the game.",
+                22, MenuTheme.Text));
+            packed.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            chip.AddChild(packed);
+            return chip;
+        }
         var status = MenuTheme.Paragraph(ClassicImport.Imported && ClassicImport.PackWaiting
                 ? "This version brings new assets for the looks. Import again to unlock them."
                 : ClassicImport.Outdated

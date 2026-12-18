@@ -139,7 +139,7 @@ public static class Campaign
     {
         if (gameFolder is null || string.IsNullOrEmpty(relative))
             return null;
-        var path = System.IO.Path.Combine(gameFolder, relative.Replace('\\', '/'));
+        var path = CaseFiles.Resolve(System.IO.Path.Combine(gameFolder, relative.Replace('\\', '/')));
         if (File.Exists(path))
             return path;
         // The game copy spells some names otherwise (VicTut.BMP for victut.bmp): match regardless of case.

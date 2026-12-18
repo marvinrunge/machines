@@ -20,6 +20,8 @@ namespace Machines.Game;
 /// menu to that page as a click would (after that many seconds), with the transition (main stays there, to wait for the logos).
 /// MACHINES_WIRED_DRIVE plays a whole Wired run from the main menu on (see <see cref="WiredDriver"/>), MACHINES_BATTLE_DRIVE a
 /// whole battle (see <see cref="BattleDriver"/>).
+/// A download with the asset pack asks for the Machines CD before anything else at every start (<see cref="DiscGate"/>,
+/// <see cref="DiscGatePage"/>; MACHINES_NO_CD_CHECK=1 skips it, MACHINES_MENU_SCREENSHOT=&lt;png&gt;,cd shows its page).
 /// </summary>
 public partial class MenuScreens : Control
 {
@@ -90,6 +92,12 @@ public partial class MenuScreens : Control
             return;
         }
 
+        // A packaged game starts only with the Machines CD in a drive; the first time the CD opens the pack.
+        if (!DiscGate.Passed && (shot is [_, "cd", ..] || (DiscGate.Decide(ClassicImport.Packed, DiscGate.Skipped, true, true) != DiscGate.Verdict.Open && shot[0].Length == 0)))
+        {
+            ShowGate(shot[0].Length > 0 ? shot[0] : null);
+            return;
+        }
         _assets = new ClassicAssets(Paths.Root);
         var stringsPath = System.IO.Path.Combine(Paths.OriginalData, "machstrg.xml");
         _strings = File.Exists(stringsPath) ? StringTableParser.Load(stringsPath) : null;
@@ -131,12 +139,31 @@ public partial class MenuScreens : Control
             Begin(page);
     }
 
+    /// <summary>
+    /// The page that waits for the Machines CD (<see cref="DiscGatePage"/>), alone on the screen; once the CD is there (and
+    /// the pack opened with it) the menus start again from the beginning. With <paramref name="shot"/> it is saved there.
+    /// </summary>
+    private void ShowGate(string? shot)
+    {
+        OptionsPage.ApplyWindow();
+        _host = this;
+        _stage = new MenuStage();
+        AddChild(_stage);
+        _stage.Show(new DiscGatePage(() =>
+        {
+            DiscGate.Passed = true;
+            GetTree().ReloadCurrentScene();
+        }));
+        if (shot is not null)
+            _shotPath = shot;
+    }
+
     private void Begin(string page)
     {
         Music.Menu(this);
-        // The first start asks its few questions before the main menu.
-        // An update that brought a new asset pack asks for the import again, which opens it with the copy imported before.
-        Open(page == "main" && _shotPath is null && (!SetupPage.Done || ClassicImport.PackWaiting) ? "setup" : page);
+        // The first start asks its few questions before the main menu (a packaged game has opened its pack with the CD
+        // before it came here).
+        Open(page == "main" && _shotPath is null && !SetupPage.Done ? "setup" : page);
         _begun = true;
         if (!_wentAhead && Setting("MACHINES_MENU_GO")?.Split(',', StringSplitOptions.TrimEntries) is [var go, .. var after])
         {

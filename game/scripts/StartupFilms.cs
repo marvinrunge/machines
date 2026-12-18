@@ -69,7 +69,7 @@ public partial class StartupFilms : Control
             _played = true;
             return new StartupFilms(gameFolder ?? "", done) { _trailerOnly = true };
         }
-        if (gameFolder is null || !File.Exists(System.IO.Path.Combine(gameFolder, "flics", "animatic.smk")))
+        if (gameFolder is null || !File.Exists(CaseFiles.Resolve(System.IO.Path.Combine(gameFolder, "flics", "animatic.smk"))))
             return null;
         _played = true;
         return new StartupFilms(gameFolder, done, loaded: loaded);
@@ -84,10 +84,10 @@ public partial class StartupFilms : Control
     /// </summary>
     public static string? LoadingPicture(string? gameFolder)
     {
-        if (gameFolder is null || File.Exists(TrailerFile) || !File.Exists(System.IO.Path.Combine(gameFolder, "flics", "animatic.smk"))
-            || !File.Exists(System.IO.Path.Combine(gameFolder, "flics", "postload.smk")))
+        if (gameFolder is null || File.Exists(TrailerFile) || !File.Exists(CaseFiles.Resolve(System.IO.Path.Combine(gameFolder, "flics", "animatic.smk")))
+            || !File.Exists(CaseFiles.Resolve(System.IO.Path.Combine(gameFolder, "flics", "postload.smk"))))
             return null;
-        var picture = System.IO.Path.Combine(gameFolder, "gui", "menu", "wait.bmp");
+        var picture = CaseFiles.Resolve(System.IO.Path.Combine(gameFolder, "gui", "menu", "wait.bmp"));
         return File.Exists(picture) ? picture : null;
     }
 
@@ -106,7 +106,7 @@ public partial class StartupFilms : Control
 
     /// <summary>The logos and the intro film, for the main menu left alone; null when the game copy has no intro.</summary>
     public static StartupFilms? Logos(string? gameFolder, Action done) =>
-        gameFolder is null || !File.Exists(System.IO.Path.Combine(gameFolder, "flics", "animatic.smk")) ? null : new StartupFilms(gameFolder, done, logos: true);
+        gameFolder is null || !File.Exists(CaseFiles.Resolve(System.IO.Path.Combine(gameFolder, "flics", "animatic.smk"))) ? null : new StartupFilms(gameFolder, done, logos: true);
 
     public override void _Ready()
     {
@@ -211,8 +211,8 @@ public partial class StartupFilms : Control
     /// <summary>The loading picture, with the film after loading played on it.</summary>
     private void LoadingFilm()
     {
-        var picture = System.IO.Path.Combine(_gameFolder, "gui", "menu", "wait.bmp");
-        var film = System.IO.Path.Combine(_gameFolder, "flics", "postload.smk");
+        var picture = CaseFiles.Resolve(System.IO.Path.Combine(_gameFolder, "gui", "menu", "wait.bmp"));
+        var film = CaseFiles.Resolve(System.IO.Path.Combine(_gameFolder, "flics", "postload.smk"));
         if (!File.Exists(picture) || !File.Exists(film) || ClassicAssets.DecodeBmp(File.ReadAllBytes(picture)) is not { } image)
         {
             IntroFilm();
@@ -257,7 +257,7 @@ public partial class StartupFilms : Control
         _frame?.QueueFree();
         _frame = null;
         _bar = null;
-        var view = Play(new SmackerView(System.IO.Path.Combine(_gameFolder, "flics", "animatic.smk")), _logos ? Finish : Trailer);
+        var view = Play(new SmackerView(CaseFiles.Resolve(System.IO.Path.Combine(_gameFolder, "flics", "animatic.smk"))), _logos ? Finish : Trailer);
         AddChild(view);
         view.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         // The film has its own sound: the menus start with the menu tune, not the intro's.

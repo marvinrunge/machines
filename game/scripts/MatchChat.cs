@@ -181,7 +181,7 @@ public partial class MatchChat(Game game, ClassicPanel panel) : Control
     {
         if (_standardMessages is null)
         {
-            var file = new ClassicAssets(Paths.Root).GameFolder is { } folder ? System.IO.Path.Combine(folder, "data", "chatmsgs.txt") : null;
+            var file = new ClassicAssets(Paths.Root).GameFolder is { } folder ? CaseFiles.Resolve(System.IO.Path.Combine(folder, "data", "chatmsgs.txt")) : null;
             _standardMessages = file is not null && System.IO.File.Exists(file)
                 ? System.IO.File.ReadAllLines(file).Select(l => l.Trim()).Where(l => l.Length > 0).ToList()
                 : [];
