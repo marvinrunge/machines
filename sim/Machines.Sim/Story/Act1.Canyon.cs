@@ -27,6 +27,11 @@ public static partial class Act1
     /// <summary>The BMU in the looters' store.</summary>
     public const float OutpostBmu = 40;
 
+    /// <summary>The middle of the rockfall's heap (tools/planet-maker/wrackoede.py, ROCKFALL: plan pixels times 3.04) and its radius, metres.</summary>
+    public static readonly Vector2 Rockfall = new(772, 967);
+
+    public const float RockfallRadius = 24;
+
     /// <summary>The old tower on the rockfall in the canyon's middle, and it brought down (kept).</summary>
     public static readonly Vector2 CanyonTower = new(776, 966);
 

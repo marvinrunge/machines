@@ -66,7 +66,8 @@ UPLAND = [(60, 85), (530, 75), (575, 170), (490, 320), (430, 392), (220, 398), (
 CANYON = [(300, 425), (288, 392), (262, 355), (252, 315), (265, 280), (285, 262), (290, 245)]
 CAVE = (291, 237)
 # The canyon's middle (act 1, Act1.Canyon.cs): a rockfall across it, leaving a narrow way along its west wall (plan pixels:
-# the heap's centre, its radius and height in metres), an old tower on top of it.
+# the heap's centre, its radius and height in metres), an old tower on top of it. Act1.Rockfall keeps its middle in metres,
+# for the blocks the game lays on it (Game.StoryAct1.Rockfall.cs).
 ROCKFALL = (254, 318, 24, 11)
 CRATER = (760, 250, 160)                                 # centre, radius
 # The one way down into the crater (act 1, the wreck): a cut from the plain south of the rim, through the rim (the breach),
