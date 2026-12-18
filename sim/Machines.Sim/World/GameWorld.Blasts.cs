@@ -25,6 +25,12 @@ public sealed partial class GameWorld
     /// <summary>The research item that gives every pod of a race its ion cannon.</summary>
     public static readonly ResearchKey IonCannonResearch = new("POD", null, 1, "T_ION_ORBITAL_CANNON");
 
+    /// <summary>Whether a research item is a superweapon (<see cref="MatchOptions.Superweapons"/>): the pod's ion cannon or the nuclear silo.</summary>
+    public static bool IsSuperweapon(ResearchKey key) => key == IonCannonResearch || IsSilo(key.Type, key.SubType);
+
+    /// <summary>Whether a building is the nuclear silo, the one superweapon a constructor builds.</summary>
+    public static bool IsSilo(string type, string? subType) => type == "MISSILE_EMPLACEMENT" && subType == "ICBM";
+
     /// <summary>An area weapon goes off now; <paramref name="owner"/> is the player who set it off, credited with what it hurts.</summary>
     public Blast StartBlast(WeaponSpec weapon, Vector2 position, Race? by, Vector2 direction = default, int? shooter = null, PlayerId? owner = null)
     {
@@ -128,6 +134,9 @@ public sealed partial class GameWorld
     /// </summary>
     private void ArmPods()
     {
+        // A match without superweapons (MatchOptions.Superweapons) arms no pod, whatever a scenario or a capture brings.
+        if (!Options.Superweapons)
+            return;
         foreach (var pod in Constructions.Where(c => c.IsType("POD") && c.Complete && c.Weapons.Count == 0))
         {
             if (!pod.IonCannonGranted && !Races[pod.Race].Researched.Contains(IonCannonResearch))

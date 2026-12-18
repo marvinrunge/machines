@@ -325,7 +325,8 @@ public sealed partial class AiController
     /// </summary>
     private void PlanSilo(GameWorld world, List<Planned> plans, IReadOnlyList<ConstructionOrderEntry> buildable)
     {
-        if (world.Time < StrikeFrom(world, nuke: true) || _silo is not null && plans.Contains(_silo)
+        // A match without superweapons has no silo to build (MatchOptions.Superweapons).
+        if (!world.Options.Superweapons || world.Time < StrikeFrom(world, nuke: true) || _silo is not null && plans.Contains(_silo)
             || world.Constructions.Any(c => c.Race == Race && c.IsType("MISSILE_EMPLACEMENT", "ICBM"))
             || Pod(world) is not { } pod)
             return;

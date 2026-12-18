@@ -83,6 +83,7 @@ public static class RoomOptions
         AiLevel = chosen.AiLevel,
         OriginalAi = chosen.OriginalAi,
         FogOfWar = chosen.FogOfWar,
+        Superweapons = chosen.Superweapons,
         BroadcastAlliances = chosen.BroadcastAlliances,
         DisableFirstPerson = chosen.DisableFirstPerson,
     };

@@ -290,6 +290,11 @@ Design doc: [Machines Remake — Game Design Document](https://claude.ai/artifac
   two), the factory or technician a squad's machines need comes before the scenario's plans, a bank full for a minute
   buys another factory, a lab of level 3 and technicians for its stations, and a squad told to use the ion cannon or
   nukes gets them 20 minutes before it sets out. The plan and the measurements are in `docs/SKIRMISH-KI.md`.
+- **Superweapons** (the remake's own, a 0.9.2 tester's wish): skirmishes and rooms switch them off for everyone,
+  the computers included (`MatchOptions.Superweapons`, `GameWorld.IsSuperweapon`): the pod's ion cannon and the
+  nuclear silo, the two the original warned every race of, are then not offered to any lab, no constructor builds a
+  silo, a map's own silos and silo plans are left out and its pods get no cannon. On at first; recordings and saves
+  that do not name it have them. It came with protocol 28.
 - **German:** the options and the first start choose English or Deutsch (at first the system's). The German
   is in `game/lang/de.po`, keyed by the English; the original's own texts come from your game copy, in its
   language.

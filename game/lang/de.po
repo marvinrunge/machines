@@ -2074,6 +2074,12 @@ msgstr "Standard"
 msgid "Fog of war"
 msgstr "Kriegsnebel"
 
+msgid "Superweapons"
+msgstr "Superwaffen"
+
+msgid "Off: nobody, the computers included, can research the ion cannon or build the nuclear silo."
+msgstr "Aus: Niemand, auch kein Computer, kann die Ionenkanone erforschen oder das Atomsilo bauen."
+
 msgid "Broadcast alliances"
 msgstr "Bündnisse bekanntgeben"
 

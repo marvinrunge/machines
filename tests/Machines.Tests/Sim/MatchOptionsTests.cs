@@ -135,4 +135,42 @@ public class MatchOptionsTests
         Assert.Equal(1.5f * normal, Mined(AiLevel.Hard, Race.Blue), 1.5f * normal * 0.05f);
         Assert.Equal(Mined(AiLevel.Normal, Race.Red), Mined(AiLevel.Hard, Race.Red));
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Without_superweapons_no_race_can_research_or_build_the_ion_cannon_or_the_nuclear_silo(bool superweapons)
+    {
+        // fortmult plans a silo for every race and arms its pods with the ion cannon's research; on high tech the labs offer both.
+        var races = new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Yellow] = Controller.Ai, [Race.Blue] = Controller.Ai, [Race.Green] = Controller.Ai };
+        var world = MatchSetup.Create(DataLoader.Value, "fortmult", "fortmult", races, seed: 3,
+            new MatchOptions { TechLevel = TechLevel.High, Superweapons = superweapons });
+        var silo = world.Data.ConstructionOrder.Entries.ToList().FindIndex(e => GameWorld.IsSilo(e.Type, e.SubType));
+        Assert.True(silo >= 0);
+
+        Assert.Equal(superweapons, world.Races.Values.Any(s => s.Available.Any(GameWorld.IsSuperweapon)));
+        Assert.Equal(superweapons, world.BuildingPlans.Values.Any(plans => plans.Any(p => GameWorld.IsSilo(p.Type, p.SubType))));
+        Assert.DoesNotContain(world.Constructions, c => !superweapons && GameWorld.IsSilo(c.Spec.Type, c.Spec.SubType));
+        // A race whose constructors reach the silo can place it only with superweapons; no lab takes the research without.
+        var red = world.Races[Race.Red];
+        red.ConstructionsReached = silo;
+        Assert.Equal(superweapons, world.Buildable(Race.Red).Any(e => GameWorld.IsSilo(e.Type, e.SubType)));
+        var lab = world.AddConstruction(Race.Red, world.Constructions.First(c => c.Race == Race.Red && c.IsType("POD")).Position + new System.Numerics.Vector2(60, 0),
+            "HARDWARE_LAB", "MILITARY", 1, 0, complete: true);
+        Assert.Equal(superweapons, world.WhyCannotResearch(Race.Red, GameWorld.IonCannonResearch, lab) != "not available in this scenario");
+
+        // Researched however it came, the ion cannon still arms no pod without superweapons.
+        red.Researched.Add(GameWorld.IonCannonResearch);
+        world.Step();
+        Assert.Equal(superweapons, world.Constructions.Any(c => c.Race == Race.Red && c.IsType("POD") && c.Weapons.Count > 0));
+    }
+
+    [Fact]
+    public void A_match_that_does_not_name_the_superweapons_has_them()
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(new MatchOptions { Superweapons = false });
+        Assert.Contains("\"Superweapons\":false", json, StringComparison.Ordinal);
+        var old = System.Text.Json.JsonSerializer.Deserialize<MatchOptions>(json.Replace(",\"Superweapons\":false", "", StringComparison.Ordinal).Replace("\"Superweapons\":false,", "", StringComparison.Ordinal))!;
+        Assert.True(old.Superweapons);
+    }
 }
