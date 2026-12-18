@@ -236,14 +236,14 @@ public sealed partial class DeckLayout
     public Deck Deck { get; }
 
     /// <summary>
-    /// Whether the deck is drawn open above, without a ceiling: built from a kit that has none (DeckLook.Kit, control's tomb,
+    /// Whether the deck is drawn open above, without a ceiling: built from a kit that has none (DeckLook.Kit, control's,
     /// black above as the original's planet is). Its lamps then hang on the walls, as there is nothing to hang them from
     /// (they hung in the air before), and stand out from the walls past the machinery on them (<see cref="WallLampOut"/>).
     /// </summary>
     public bool Open { get; }
 
     /// <summary>
-    /// Whether an open deck's kit has a ceiling (the old bunker's). Lamps on the walls do not reach the middle of a room wider
+    /// Whether an open deck's kit has a ceiling (the old bunker's and the tomb's). Lamps on the walls do not reach the middle of a room wider
     /// than two of their reaches (<see cref="OpenLampRange"/>): under a ceiling such a room's hang from it, as on the ship.
     /// </summary>
     public bool Roof { get; }
