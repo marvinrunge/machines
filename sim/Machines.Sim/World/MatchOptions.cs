@@ -120,6 +120,15 @@ public sealed record MatchOptions
     public bool OriginalBank { get; init; } = true;
 
     /// <summary>
+    /// Whether a carrier puts down only whole ore, as much as the bank has room for, as the original's bank of whole BMUs
+    /// took it (MachLogRaces::smartAddBMUs). Before 0.9.3 a carrier waiting at a full bank topped up each tick's sliver of
+    /// room the factories and labs drew, while only whole BMUs came off its cargo, so the bank stood full on nothing for as
+    /// long as one waited there (a tester: "getting max and than never drop down"). Recordings and saved games made before
+    /// say nothing and play without it.
+    /// </summary>
+    public bool WholeOre { get; init; } = true;
+
+    /// <summary>
     /// Whether the scenario's RESTRICT_CONSTRUCTION lines keep their building from a race, as in the original
     /// (MachLogScenario::parseRestrictConstruction, MachLogConstructionItem::activationLocked): neither its
     /// constructors' menu nor its AI offers it. Recordings made before say false, so they play back as they were played.

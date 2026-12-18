@@ -283,8 +283,23 @@ public sealed partial class GameWorld
         // with it until there is room (MachLogPutDownOperation).
         // An AI's ore is worth more or less as its level says (MatchOptions.AiLevel).
         var worth = OreWorth(carrier.Race);
-        var added = AddBmu(carrier.Race, carrier.Ore * worth);
-        carrier.Ore -= worth == 1 ? (int)added : Math.Min(carrier.Ore, (int)MathF.Round(added / worth));
+        float added;
+        if (Options.WholeOre)
+        {
+            // Only whole ore goes in, as much as the room takes: the original's bank counted whole BMUs (smartAddBMUs), the
+            // remake's is drawn on in slivers each tick, and topping up a sliver for ore never taken off the carrier kept a
+            // bank full on nothing as long as one stood waiting (MatchOptions.WholeOre). Called with nothing too: a full
+            // bank's mail asks for smelters.
+            var room = MathF.Max(0, BmuCapacity(carrier.Race) - Races[carrier.Race].Bmu);
+            var ore = Math.Min(carrier.Ore, (int)MathF.Floor(room / worth + 0.0001f));
+            added = AddBmu(carrier.Race, ore * worth);
+            carrier.Ore -= ore;
+        }
+        else
+        {
+            added = AddBmu(carrier.Race, carrier.Ore * worth);
+            carrier.Ore -= worth == 1 ? (int)added : Math.Min(carrier.Ore, (int)MathF.Round(added / worth));
+        }
         if (added > 0)
             smelter.OreDroppedTick = Tick;
         if (carrier.Ore <= 0)

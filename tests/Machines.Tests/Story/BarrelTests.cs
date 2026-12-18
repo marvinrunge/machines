@@ -408,6 +408,6 @@ public sealed class BarrelTests(ITestOutputHelper output)
         var json = JsonSerializer.Serialize(sent, NetJson.Options);
         Assert.Contains("Distract", json, StringComparison.Ordinal);
         Assert.Equal(sent, JsonSerializer.Deserialize<Command>(json, NetJson.Options));
-        Assert.Equal(27, NetJson.Protocol);
+        Assert.Equal(28, NetJson.Protocol);
     }
 }

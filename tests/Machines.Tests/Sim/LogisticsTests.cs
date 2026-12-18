@@ -709,6 +709,64 @@ public class LogisticsTests
     }
 
     [Fact]
+    public void A_carrier_waiting_at_a_full_bank_gives_whole_bmus_and_none_for_nothing()
+    {
+        // A tester (v0.9.2): the bank "gets to max and then never drops down". A carrier waiting at a full bank topped up
+        // each tick's sliver of room as the factory drew on it, but was charged only the whole BMUs of it, so the bank
+        // stood full on nothing and its cargo never went down. The original's bank counts whole BMUs (smartAddBMUs).
+        var world = NewMatch();
+        var at = Open(world);
+        var smelter = Smelter(world, at);
+        var mine = Mine(world, at + new Vector2(80, 0), ore: 0);
+        var carrier = Carrier(world, at + new Vector2(40, 0));
+        var factory = world.AddConstruction(Race.Red, at + new Vector2(0, 140), "FACTORY", "CIVILIAN", 1, 0, complete: true);
+        var key = world.Data.FactoryOffer("CIVILIAN", 1).First();
+        world.Races[Race.Red].Researched.Add(key);
+        var state = world.Races[Race.Red];
+        state.Bmu = world.BmuCapacity(Race.Red);
+        foreach (var site in world.Sites)
+            site.Ore = 0;
+        carrier.Ore = carrier.Stats.Capacity!.Value;
+        world.Issue(new TransportCommand(Race.Red, [carrier.Id], mine.Id, smelter.Id));
+        Run(world, 60);
+        Assert.Equal(carrier.Stats.Capacity!.Value, carrier.Ore);
+        for (var i = 0; i < 30; i++)
+            world.Issue(new BuildMachineCommand(Race.Red, factory.Id, key));
+
+        float Held() => state.Bmu + carrier.Ore;
+        var before = Held();
+        var spent = factory.ProductionSpent;
+        Run(world, 60);
+        // What the factory drew came out of the bank and the cargo, less the pod's trickle.
+        var drawn = factory.ProductionSpent - spent + (30 - factory.ProductionQueue.Count) * ResearchTree.FactoryPrice(world.Data.ResearchTree.Get(key), world.Data.Parm);
+        Assert.InRange(drawn, 75 - 3, 75 + 3);
+        Assert.InRange(before - Held(), 75 - 15, 75 + 3);
+        Assert.True(carrier.Ore < carrier.Stats.Capacity!.Value, "the cargo went into the bank");
+    }
+
+    [Fact]
+    public void A_recording_from_before_whole_ore_plays_back_with_the_old_put_down()
+    {
+        var match = new GoldenMatch(GoldenCase.SkirmishWarFourWay with { Match = GoldenCase.SkirmishWarFourWay.Match with { Options = new MatchOptions() } }, DataLoader.Value);
+        match.PlayTo(10);
+        var path = Path.Combine(Path.GetTempPath(), $"whole-ore-{Guid.NewGuid():N}{Machines.Net.Replay.Extension}");
+        try
+        {
+            match.Recording.Save(path);
+            Assert.True(Machines.Net.Replay.Load(path).Match.Options.WholeOre);
+            var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+            Assert.True(json["Match"]!["Options"]!.AsObject().Remove(nameof(MatchOptions.WholeOre)));
+            File.WriteAllText(path, json.ToJsonString());
+
+            Assert.False(Machines.Net.Replay.Load(path).Match.Options.WholeOre);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public void A_new_machine_comes_out_on_full_alert()
     {
         var world = NewMatch();

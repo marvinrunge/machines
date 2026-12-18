@@ -40,8 +40,10 @@ public static class NetJson
     /// the factories they need), so a client of 24 would play the computers without it. 26: the hard computers' war (the options' SkirmishWar: one army,
     /// bands that win, a base defended, more factories), so a client of 25 would play them without it.
     /// 27: the Demon Warlord and what his virus does (the options' DemonWarlord), so a client of 26 could not build him.
+    /// 28: carriers put down whole ore (the options' WholeOre: a carrier waiting at a full bank no longer keeps it full on
+    /// nothing), so a client of 27 would play another economy.
     /// </summary>
-    public const int Protocol = 27;
+    public const int Protocol = 28;
 
     public static readonly JsonSerializerOptions Options = Create();
 
