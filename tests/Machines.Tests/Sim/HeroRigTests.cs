@@ -36,7 +36,10 @@ public class HeroRigTests
     // A rig as seats are worked out from it: as HeroRig has it from the Godot meshes, the exporter's y and z swapped.
     private static RigShape[] Shape(string look, string model) => Shapes.GetOrAdd((look, model), _ =>
     {
-        var file = Looks[look].Select(folder => Path.Combine(Exports, folder, "red", model + ".json")).First(File.Exists);
+        // A model whose file exists only in classic/built (L-7's spider) is loaded by its own name in every look, as
+        // ClassicAssets.ModelPath does.
+        var file = Looks[look].Concat(Looks["Hd"]).Select(folder => Path.Combine(Exports, folder, "red", model + ".json"))
+            .First(File.Exists);
         using var json = JsonDocument.Parse(File.ReadAllBytes(file));
         return json.RootElement.GetProperty("rig").GetProperty("nodes").EnumerateArray().Select(n =>
         {
