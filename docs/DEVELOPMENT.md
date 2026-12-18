@@ -997,7 +997,7 @@ variant's archives for Windows and Linux (the Linux one is exported on the same 
 `windows_*` and `linux_*`). A tag such as `v0.9.3`, or a run started by hand with a version, puts them on R2 with
 `tools/release/publish-game.sh standard <version>` and creates the GitHub release with `tools/release/NOTES.md` as its
 text and no files (the website offers the archives from R2). Publishing needs the repository **secrets**
-`R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` and the **variables** `R2_ACCOUNT_ID`, `R2_BUCKET` and `R2_PUBLIC_URL`;
+`R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` and the **variables** `R2_ACCOUNT_ID`, `R2_BUCKET` and `R2_PUBLIC_URL` (secrets of these names work as well);
 without them (a fork) the job says so in a notice and the archives stay the run's artifacts. The classic exporter is
 still built there as an artifact for developers' own imports (`tools/classic-export/run.sh`); no release carries it.
 
