@@ -225,6 +225,11 @@ public sealed partial class ClassicAssets
         if (_modelFolder is null)
             return null;
         var colour = race.ToString().ToLowerInvariant();
+        // A model that was only ever built (L-7's spider, GEO_LOCATOR_2_SPIDER_WIRED) has no export of its own to stand
+        // in for: without this, FindModel took the original's Geo Locator 2, a tank, by its type and level.
+        var own = Path.Combine(_modelFolder, "..", "built", "models", colour, id + ".json");
+        if (Wired(colour, id) is null && !File.Exists(Path.Combine(_modelFolder, colour, id + ".json")) && File.Exists(own))
+            return own;
         if ((Wired(colour, id) ?? FindModel(Path.Combine(_modelFolder, colour), id)) is not { } path)
             return null;
         // The HD look shows the machines rebuilt by hand where they have been (classic/built: Grunt 1 and 2 with the bolter
