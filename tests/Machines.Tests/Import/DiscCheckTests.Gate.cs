@@ -4,8 +4,8 @@ namespace Machines.Tests.Import;
 
 /// <summary>
 /// The CD gate of the packaged game (<see cref="DiscGate"/>): the key comes from CD 1's cabinet as it comes from a copy
-/// installed from it, only CD 1 (never an installed copy) passes the gate and opens both parts of the pack, an update's
-/// new pack is opened again, and the original's files are found on Linux whatever the case of their names. The CDs are
+/// installed from it, only CD 1 (never an installed copy) passes the gate and opens both parts of the downloaded pack,
+/// and the original's files are found on Linux whatever the case of their names. The CDs are
 /// made up, as in the rest of these tests.
 /// </summary>
 public partial class DiscCheckTests
@@ -32,10 +32,12 @@ public partial class DiscCheckTests
             Assert.NotEqual(key, AssetPack.Key(forged));
     }
 
-    /// <summary>A download beside its pack: the remake's assets and the original's files sealed with the copy's key.</summary>
-    private string Download(string copy)
+    /// <summary>
+    /// A bucket in a folder, laid out as R2's (<see cref="AssetDownload.FolderSource"/>): the remake's assets and the
+    /// original's files sealed with the copy's key, and the standard list of them.
+    /// </summary>
+    private string Bucket(string copy)
     {
-        var root = Place("game");
         var classic = Place("made/classic");
         Write(classic, @"models\red\GRUNT_1.json", Bytes(300, 11));
         Write(classic, @"films\Dogbar.ogv", Bytes(900, 12));
@@ -43,29 +45,40 @@ public partial class DiscCheckTests
         Write(copy, @"models\texture4\FPAD_B.BMP", Bytes(500, 14));
         Write(copy, "machines.exe", Bytes(100, 15));
         var key = AssetPack.Key(copy);
-        AssetPack.Build(classic, DiscGate.PartFolder(root, AssetPack.ClassicPart), key, (_, _) => { });
-        AssetPack.Build(copy, DiscGate.PartFolder(root, AssetPack.OriginalPart), key, (_, _) => { }, AssetPack.OriginalNeeded);
-        return root;
+        var packs = Place("packs");
+        var parts = new Dictionary<string, AssetPack.Manifest>
+        {
+            [AssetPack.ClassicPart] = AssetPack.Build(classic, Path.Combine(packs, "classic"), key, (_, _) => { }),
+            [AssetPack.OriginalPart] = AssetPack.Build(copy, Path.Combine(packs, "original"), key, (_, _) => { }, AssetPack.OriginalNeeded),
+        };
+        var remote = AssetDownload.Make("standard", DateTime.UtcNow, parts);
+        var bucket = Place("bucket");
+        Write(bucket, @"packs\standard.json", AssetDownload.Serialize(remote));
+        foreach (var file in remote.Files)
+            Write(bucket, AssetDownload.ObjectKey(file.Object), File.ReadAllBytes(Path.Combine(packs, file.Part, file.Path)));
+        return bucket;
     }
 
     [Fact]
-    public void Cd_one_passes_the_gate_and_opens_both_parts_of_the_pack()
+    public void Cd_one_passes_the_gate_and_opens_both_parts_of_the_download()
     {
-        var root = Download(InstalledCopy("installed", GameFiles));
-        Assert.True(DiscGate.Packed(root));
-        Assert.False(DiscGate.Unpacked(root));
+        var bucket = Bucket(InstalledCopy("installed", GameFiles));
+        var root = Place("game");
+        File.WriteAllText(Path.Combine(root, AssetDownload.VariantName), "standard");
+        Assert.True(DiscGate.Packaged(root));
+        Assert.Null(DiscGate.KnownCheck(root));
 
         var cdTwo = Place("cd2");
         Write(cdTwo, @"flics\podland.smk", Bytes(1_000, 8));
         var cdOne = CdOne("cd1");
-        var found = DiscGate.Find(root, [Path.Combine(_root, "missing"), cdTwo, cdOne]);
+        // Before the first list any CD 1 is taken; the list then tells whether it opens it.
+        var found = DiscGate.Find([Path.Combine(_root, "missing"), cdTwo, cdOne], DiscGate.KnownCheck(root));
         Assert.Equal(cdOne, found.Place);
         Assert.NotNull(found.Key);
 
-        var last = (0, 0);
-        DiscGate.Unlock(root, found.Key!, (done, total) => last = (done, total));
-        Assert.True(DiscGate.Unpacked(root));
-        Assert.Equal((4, 4), last);
+        AssetDownload.UpdateWith(root, "standard", found.Key!, AssetDownload.Source(bucket), _ => { });
+        Assert.True(AssetDownload.Playable(root, "standard"));
+        Assert.NotNull(DiscGate.KnownCheck(root));
         Assert.True(File.Exists(Path.Combine(root, "classic", "models", "red", "GRUNT_1.json")));
         Assert.True(File.Exists(Path.Combine(root, "classic", "films", "Dogbar.ogv")));
         Assert.True(File.Exists(Path.Combine(root, DiscGate.CopyFolder, "flics", "Dogbar.smk")));
@@ -74,55 +87,44 @@ public partial class DiscCheckTests
         Assert.False(File.Exists(Path.Combine(root, DiscGate.CopyFolder, "machines.exe")));
         Assert.False(File.Exists(Path.Combine(root, DiscGate.CopyFolder, "models.bin")));
         Assert.False(Directory.Exists(Path.Combine(root, DiscGate.CopyFolder, "pdata")));
+        // Once the list is kept, CD 1 is found by its check.
+        Assert.Equal(cdOne, DiscGate.Find([cdOne], DiscGate.KnownCheck(root)).Place);
     }
 
     [Fact]
     public void An_installed_copy_does_not_pass_the_gate_and_another_cd_is_told()
     {
         var copy = InstalledCopy("installed", GameFiles);
-        var root = Download(copy);
-        var found = DiscGate.Find(root, [copy]);
+        var check = AssetPack.Check(AssetPack.Key(copy));
+        var found = DiscGate.Find([copy], check);
         Assert.Null(found.Key);
         Assert.False(found.OtherDisc);
-        Assert.Throws<InvalidDataException>(() => DiscGate.UnlockFrom(root, copy, (_, _) => { }));
 
         var other = GameFiles.Select(file => (file.Path, file.Path == "models.bin" ? Bytes(70_000, 5) : file.Bytes, true));
-        found = DiscGate.Find(root, [CdOne("forged", other)]);
+        found = DiscGate.Find([CdOne("forged", other)], check);
         Assert.Null(found.Key);
         Assert.True(found.OtherDisc);
     }
 
     [Fact]
-    public void A_new_pack_after_an_update_is_opened_again()
-    {
-        var copy = InstalledCopy("installed", GameFiles);
-        var root = Download(copy);
-        DiscGate.UnlockFrom(root, CdOne("cd1"), (_, _) => { });
-        Assert.True(DiscGate.Unpacked(root));
-        Write(copy, @"flics\Dogbar.smk", Bytes(800, 99));
-        AssetPack.Build(copy, DiscGate.PartFolder(root, AssetPack.OriginalPart), AssetPack.Key(copy), (_, _) => { }, AssetPack.OriginalNeeded);
-        Assert.False(DiscGate.Unpacked(root));
-    }
-
-    [Fact]
-    public void Without_a_pack_there_is_no_gate()
+    public void Without_a_variant_there_is_no_gate()
     {
         var root = Place("plain");
-        Assert.False(DiscGate.Packed(root));
-        Assert.True(DiscGate.Unpacked(root));
-        Assert.Equal(DiscGate.Verdict.Open, DiscGate.Decide(packed: false, skipped: false, discFound: false, unpacked: false));
+        Assert.False(DiscGate.Packaged(root));
+        Assert.Throws<InvalidDataException>(() => DiscGate.UpdateFrom(root, CdOne("cd1"), _ => { }));
+        Assert.Equal(DiscGate.Verdict.Open, DiscGate.Decide(packaged: false, skipped: false, discFound: false, current: false));
     }
 
     [Theory]
     [InlineData(true, false, false, false, DiscGate.Verdict.Insert)]
     [InlineData(true, false, false, true, DiscGate.Verdict.Insert)]
-    [InlineData(true, false, true, false, DiscGate.Verdict.Unlock)]
+    [InlineData(true, false, true, false, DiscGate.Verdict.Update)]
     [InlineData(true, false, true, true, DiscGate.Verdict.Play)]
     [InlineData(true, true, false, false, DiscGate.Verdict.Open)]
     [InlineData(false, false, true, true, DiscGate.Verdict.Open)]
-    public void The_gate_asks_for_the_cd_until_it_is_there(bool packed, bool skipped, bool disc, bool unpacked, DiscGate.Verdict verdict)
+    public void The_gate_asks_for_the_cd_until_it_is_there(bool packaged, bool skipped, bool disc, bool current, DiscGate.Verdict verdict)
     {
-        Assert.Equal(verdict, DiscGate.Decide(packed, skipped, disc, unpacked));
+        Assert.Equal(verdict, DiscGate.Decide(packaged, skipped, disc, current));
     }
 
     [Fact]

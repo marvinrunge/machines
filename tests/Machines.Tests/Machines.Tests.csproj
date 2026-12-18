@@ -57,6 +57,7 @@
     <Compile Include="..\..\game\scripts\GameDisc.cs" Link="Import\GameDisc.cs" />
     <Compile Include="..\..\game\scripts\AssetPack.cs" Link="Import\AssetPack.cs" />
     <Compile Include="..\..\game\scripts\DiscGate.cs" Link="Import\DiscGate.cs" />
+    <Compile Include="..\..\game\scripts\AssetDownload.cs" Link="Import\AssetDownload.cs" />
     <Compile Include="..\..\game\scripts\CaseFiles.cs" Link="Import\CaseFiles.cs" />
     <Compile Include="..\..\game\scripts\Soundtrack.cs" Link="Audio\Soundtrack.cs" />
     <Compile Include="..\..\game\scripts\SoundVariation.cs" Link="Audio\SoundVariation.cs" />

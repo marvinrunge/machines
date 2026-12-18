@@ -4,9 +4,9 @@ namespace Machines.Game;
 /// The packaged game starts only with the Machines CD: CD 1 in a drive, or a disc image of it mounted as one (Windows
 /// opens an <c>.iso</c> as a drive with a double click, Linux desktops mount it with their disc image mounter). A copy of
 /// the game installed on a hard disk does not count. Nothing is imported from the CD: everything the game reads comes
-/// from the asset pack beside it (<see cref="AssetPack"/>); the CD is the key that opens the pack the first time, and
-/// the check at every start after. A download without the pack (a checkout, the plain release) has no gate.
-/// MACHINES_NO_CD_CHECK=1 skips the gate for automated runs and tests. The page the player sees is
+/// from the sealed asset pack, which the game downloads itself (<see cref="AssetDownload"/>); the CD is the key that
+/// opens what is downloaded, and the check at every start. A build without <c>variant.txt</c> (a checkout, the editor)
+/// has no gate. MACHINES_NO_CD_CHECK=1 skips the gate for automated runs and tests. The page the player sees is
 /// <see cref="DiscGatePage"/>; what is decided here needs no Godot, so the tests run it.
 /// </summary>
 public static class DiscGate
@@ -14,25 +14,25 @@ public static class DiscGate
     /// <summary>What the start does.</summary>
     public enum Verdict
     {
-        /// <summary>No gate: the download has no pack, or the gate is skipped.</summary>
+        /// <summary>No gate: the build is no packaged one, or the gate is skipped.</summary>
         Open,
 
         /// <summary>No CD 1 found: the player is asked to put it in.</summary>
         Insert,
 
-        /// <summary>The CD is there and the pack not yet opened (a first start, or an update that brought a new pack).</summary>
-        Unlock,
+        /// <summary>The CD is there and the assets are not all there as the server lists them: they are downloaded.</summary>
+        Update,
 
-        /// <summary>The CD is there and the pack opened: the game goes on to its menus.</summary>
+        /// <summary>The CD is there and the assets are current: the game goes on to its menus.</summary>
         Play,
     }
 
     /// <summary>The start's verdict from what is there.</summary>
-    public static Verdict Decide(bool packed, bool skipped, bool discFound, bool unpacked) =>
-        !packed || skipped ? Verdict.Open
+    public static Verdict Decide(bool packaged, bool skipped, bool discFound, bool current) =>
+        !packaged || skipped ? Verdict.Open
         : !discFound ? Verdict.Insert
-        : unpacked ? Verdict.Play
-        : Verdict.Unlock;
+        : current ? Verdict.Play
+        : Verdict.Update;
 
     /// <summary>MACHINES_NO_CD_CHECK=1: no gate, for automated runs and tests.</summary>
     public static bool Skipped => Environment.GetEnvironmentVariable("MACHINES_NO_CD_CHECK") == "1";
@@ -40,8 +40,8 @@ public static class DiscGate
     /// <summary>The gate has been passed in this run of the game (it is asked once per start).</summary>
     public static bool Passed { get; set; }
 
-    /// <summary>The folder of a part of the pack beside the game in <paramref name="root"/>.</summary>
-    public static string PartFolder(string root, string part) => Path.Combine(root, AssetPack.FolderName, part);
+    /// <summary>The build in <paramref name="root"/> is a packaged one: it names its variant (<see cref="AssetDownload.Variant"/>).</summary>
+    public static bool Packaged(string root) => AssetDownload.Variant(root) is not null;
 
     /// <summary>Where a part of the pack opens to: <c>classic/</c> and <c>game-copy/</c> beside the game.</summary>
     public static string Target(string root, string part) =>
@@ -50,26 +50,17 @@ public static class DiscGate
     /// <summary>The folder the original's files open into, beside the game.</summary>
     public const string CopyFolder = "game-copy";
 
-    private static readonly string[] Parts = [AssetPack.ClassicPart, AssetPack.OriginalPart];
-
-    /// <summary>The download in <paramref name="root"/> carries the pack (at least its part of the remake's assets).</summary>
-    public static bool Packed(string root) => File.Exists(Path.Combine(PartFolder(root, AssetPack.ClassicPart), AssetPack.ManifestName));
-
-    /// <summary>Every part of the pack there is has been opened, as it is now (an update brings a new one to open).</summary>
-    public static bool Unpacked(string root) =>
-        Parts.All(part => AssetPack.Read(PartFolder(root, part)) is not { } manifest || AssetPack.Opened(Target(root, part)) == manifest.Id);
-
-    /// <summary>The first of <paramref name="places"/> that is CD 1 and opens the pack, with its key; or why none did.</summary>
+    /// <summary>The first of the places that is CD 1 and opens the pack, with its key; or why none did.</summary>
     public sealed record Found(string? Place, byte[]? Key, bool OtherDisc);
 
     /// <summary>
     /// Looks for CD 1 in <paramref name="places"/> (drives' roots, folders or disc images; see <see cref="GameDisc.Drives"/>)
-    /// whose files open the pack in <paramref name="root"/>. <see cref="Found.OtherDisc"/> tells that a Machines CD 1 was
-    /// there but its files did not open it (another edition, a broken disc).
+    /// whose key gives <paramref name="check"/> (<see cref="AssetPack.Check"/>; any CD 1 where it is not known yet, before
+    /// the first list came). <see cref="Found.OtherDisc"/> tells that a Machines CD 1 was there but its files did not
+    /// give the key (another edition, a broken disc).
     /// </summary>
-    public static Found Find(string root, IEnumerable<string> places)
+    public static Found Find(IEnumerable<string> places, string? check)
     {
-        var manifest = AssetPack.Read(PartFolder(root, AssetPack.ClassicPart));
         var other = false;
         foreach (var place in places)
         {
@@ -79,7 +70,7 @@ public static class DiscGate
                 if (disc is null || GameDisc.Which(disc) != GameDisc.Kind.One)
                     continue;
                 var key = AssetPack.Key(disc);
-                if (manifest is not null && AssetPack.Opens(manifest, key))
+                if (check is null || AssetPack.Check(key) == check)
                     return new Found(place, key, false);
                 other = true;
             }
@@ -91,39 +82,24 @@ public static class DiscGate
         return new Found(null, null, other);
     }
 
-    /// <summary>
-    /// Opens every part of the pack in <paramref name="root"/> with <paramref name="key"/> into its folder, telling how
-    /// many files of all are done. Throws <see cref="InvalidDataException"/> where the key does not open it or a file is
-    /// not as its manifest says, and the errors of a full or locked disk.
-    /// </summary>
-    public static void Unlock(string root, byte[] key, Action<int, int> progress)
-    {
-        var parts = Parts.Select(part => (Part: part, Manifest: AssetPack.Read(PartFolder(root, part)))).Where(each => each.Manifest is not null).ToList();
-        var total = parts.Sum(each => each.Manifest!.Files.Count);
-        var before = 0;
-        foreach (var (part, manifest) in parts)
-        {
-            var target = Target(root, part);
-            Directory.CreateDirectory(target);
-            var offset = before;
-            AssetPack.Install(PartFolder(root, part), target, key, (done, _) => progress(offset + done, total));
-            before += manifest!.Files.Count;
-        }
-        CaseFiles.Forget();
-    }
+    /// <summary>The key's check of the assets downloaded before (their kept list), or null before the first download.</summary>
+    public static string? KnownCheck(string root) =>
+        AssetDownload.Variant(root) is { } variant ? AssetDownload.Kept(root, variant)?.Remote.Check : null;
 
     /// <summary>
-    /// Opens the pack with CD 1 at <paramref name="source"/> (a drive, a folder of what is on it or a disc image), as
-    /// MACHINES_IMPORT asks for; an installed copy does not open it. Throws <see cref="InvalidDataException"/> where
-    /// <paramref name="source"/> is not CD 1 or does not open the pack.
+    /// Downloads and opens the assets with CD 1 at <paramref name="source"/> (a drive, a folder of what is on it or a
+    /// disc image), as MACHINES_IMPORT asks for; an installed copy does not open them. Throws
+    /// <see cref="InvalidDataException"/> where <paramref name="source"/> is not CD 1 or does not open them, and
+    /// <see cref="AssetDownload.DownloadException"/> where the download fails.
     /// </summary>
-    public static void UnlockFrom(string root, string source, Action<int, int> progress)
+    public static void UpdateFrom(string root, string source, Action<string> say)
     {
-        var found = Find(root, [source]);
+        var variant = AssetDownload.Variant(root) ?? throw new InvalidDataException("This build names no variant (variant.txt).");
+        var found = Find([source], KnownCheck(root));
         if (found.Key is null)
             throw new InvalidDataException(found.OtherDisc
                 ? "That CD's files are not those of the Machines CD this version was made with."
                 : "That is not the first Machines CD, nor a disc image of it.");
-        Unlock(root, found.Key, progress);
+        AssetDownload.UpdateWith(root, variant, found.Key, AssetDownload.Source(AssetDownload.Address), say);
     }
 }

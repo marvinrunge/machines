@@ -13,6 +13,7 @@
     <Compile Include="..\..\game\scripts\GameDisc.cs" Link="GameDisc.cs" />
     <Compile Include="..\..\game\scripts\GameLocator.cs" Link="GameLocator.cs" />
     <Compile Include="..\..\game\scripts\DiscGate.cs" Link="DiscGate.cs" />
+    <Compile Include="..\..\game\scripts\AssetDownload.cs" Link="AssetDownload.cs" />
     <Compile Include="..\..\game\scripts\CaseFiles.cs" Link="CaseFiles.cs" />
   </ItemGroup>
 
