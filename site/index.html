@@ -305,13 +305,6 @@
   }
   .scenes button[aria-pressed="true"] { color: var(--bright); border-color: var(--edge); }
   .scenes button:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
-  .step {
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    color: var(--glow);
-    margin-bottom: 4px;
-  }
   code, .field {
     font-family: "Saira", ui-monospace, monospace;
     font-weight: 500;
@@ -346,9 +339,6 @@
   .hdlists li { break-inside: avoid; color: #b9c8ad; }
   .hdlists li.made { color: var(--glow); }
   .hdlists li small { color: var(--dim); }
-  .row.steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  @media (max-width: 960px) { .row.steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 520px) { .row.steps { grid-template-columns: minmax(0, 1fr); } }
 
   footer {
     margin: 8px 9px 0;
@@ -441,32 +431,6 @@
           <details class="parts"><summary data-t="hdList">Which machines have an HD model</summary><div class="hdlists" id="hd-lists"></div></details>
         </div>
       </div>
-    </div>
-    <div class="row steps">
-      <div class="chip card">
-        <div class="step">01</div>
-        <h4 data-t="s1">Download</h4>
-        <p data-t="s1p">Pick a version and your system: one archive with the game. The remake's assets come later, from the game itself.</p>
-      </div>
-      <div class="chip card">
-        <div class="step">02</div>
-        <h4 data-t="s2">Extract</h4>
-        <p data-t="s2p">Extract it anywhere. Windows: right click, Extract All. Linux: tar xzf. The folder in it is the game, with your saves; nothing is installed.</p>
-      </div>
-      <div class="chip card">
-        <div class="step">03</div>
-        <h4 data-t="s3">CD 1</h4>
-        <p data-t="s3p">Put your Machines CD 1 in the drive, or mount its disc image (.iso): on Windows a double click on it. The game needs it at every start; a copy installed on the hard disk does not count.</p>
-      </div>
-      <div class="chip card">
-        <div class="step">04</div>
-        <h4 data-t="s4">Start</h4>
-        <p data-t="s4p">Run Machines.exe, or Machines.x86_64 on Linux. The first start downloads the remake's assets, locked, and opens them with the CD; later starts download only what an update changed. If Windows warns about an unknown publisher: More info, then Run anyway.</p>
-      </div>
-    </div>
-    <div class="chip card">
-      <h4 data-t="faq">Zip or installer?</h4>
-      <p data-t="faqp">There is no installer any more. Each download is one archive, a zip for Windows and a tar.gz for Linux, and the folder in it is the game, with your saves in it. Earlier test builds came as an installer or a zip and made their assets from the CD on your computer; now the game downloads them ready made at its first start and needs the CD only as the key. To update, extract the new version over the old folder (it has the same name): the game keeps its assets and downloads only what changed.</p>
     </div>
   </section>
 
@@ -566,12 +530,6 @@
       exp3: "Mehr Assets, die der erste Start herunterlädt",
       win: "Windows 10/11, 64 Bit", lin: "64 Bit, Vulkan",
       hdList: "Welche Maschinen ein HD-Modell haben",
-      s1: "Herunterladen", s1p: "Wähle eine Version und dein System: ein Archiv mit dem Spiel. Die Assets des Remakes kommen später, vom Spiel selbst.",
-      s2: "Entpacken", s2p: "Entpacke es irgendwohin. Windows: Rechtsklick, Alle extrahieren. Linux: tar xzf. Der Ordner darin ist das Spiel, mit deinen Spielständen; installiert wird nichts.",
-      s3: "CD 1", s3p: "Leg deine Machines-CD 1 ein oder binde ihr Abbild (.iso) ein, unter Windows mit einem Doppelklick darauf. Das Spiel braucht sie bei jedem Start; eine auf der Festplatte installierte Kopie zählt nicht.",
-      s4: "Starten", s4p: "Starte Machines.exe, unter Linux Machines.x86_64. Der erste Start lädt die Assets des Remakes verschlossen herunter und schließt sie mit der CD auf; spätere Starts laden nur, was ein Update geändert hat. Warnt Windows vor einem unbekannten Herausgeber: Weitere Informationen, dann Trotzdem ausführen.",
-      faq: "Zip oder Installer?",
-      faqp: "Einen Installer gibt es nicht mehr. Jeder Download ist ein Archiv, ein Zip für Windows und ein tar.gz für Linux, und der Ordner darin ist das Spiel, mit deinen Spielständen darin. Frühere Testversionen kamen als Installer oder Zip und machten ihre Assets auf deinem Rechner aus der CD; jetzt lädt das Spiel sie beim ersten Start fertig herunter und braucht die CD nur als Schlüssel. Zum Aktualisieren entpackst du die neue Version über den alten Ordner (er heißt gleich): Das Spiel behält seine Assets und lädt nur, was sich geändert hat.",
       modes: "Spielen",
       m1: "Kampagne", m1p: "Die Missionen des Originals, mit Einsatzbesprechungen und Filmen.",
       m2: "Gefecht", m2p: "Alle 32 Karten gegen die KI des Originals, allein oder mit Freunden.",
