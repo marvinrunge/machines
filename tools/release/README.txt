@@ -56,6 +56,8 @@ CONTROLS
   W A S D, Q / E, wheel  pan, rotate, zoom
   F                      drive the selected machine in first person: W/S drive, Q/E turn, A/D step
                          sideways or turn, the mouse looks and the machine follows, left mouse fires
+  M                      in first and third person: the mouse look off (the cursor is free, the keys turn)
+                         and on again; "Mouse look" in the options
   P                      pause (not online)
   F10 or Esc             the menus: continue, briefing, save, load, options, hot keys, leave
   N                      night vision in first person, on machines that have it

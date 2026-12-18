@@ -2748,7 +2748,9 @@ public partial class Game : Node3D
         _menu.GetParent().QueueFree();
         _menu = null;
         _rig.Active = _driven is null && !_heroDown && _watched is null;
-        if (_driven is not null || _heroDown || _watched is not null)
+        if (_driven is not null && !_heroDown && _watched is null)
+            CaptureDrivingMouse();
+        else if (_heroDown || _watched is not null)
             Input.MouseMode = Input.MouseModeEnum.Captured;
         if (!Online)
             Paused = _pausedBeforeMenu;
@@ -3545,7 +3547,7 @@ public partial class Game : Node3D
         _firstPersonCamera.Current = true;
         _lookPitch = 0;
         _headTarget = 0;
-        Input.MouseMode = Input.MouseModeEnum.Captured;
+        CaptureDrivingMouse();
         _weaponSelect = int.MaxValue;
         // A panel button keeping the focus would take Tab for moving the focus on.
         GetViewport().GuiReleaseFocus();
@@ -3715,6 +3717,12 @@ public partial class Game : Node3D
                 break;
             case InputEventMouseButton { Pressed: true } wheel when ChaseWheel(wheel):
                 break;
+            case var pressed when World.Story is null && KeyMap.Is(pressed, KeyMap.Act.MouseLook):
+                ToggleMouseLook();
+                break;
+            // With the mouse look off the mouse neither looks nor turns: the cursor is free.
+            case InputEventMouseMotion when !MouseLooks:
+                break;
             case InputEventMouseMotion motion when FreeLook:
                 _aimYaw = Mathf.Wrap(_aimYaw + motion.Relative.X * LookPerPixel, -Mathf.Pi, Mathf.Pi);
                 LookUpDown(motion);
@@ -3747,6 +3755,34 @@ public partial class Game : Node3D
                 RunInput(@event);
                 break;
         }
+    }
+
+    /// <summary>
+    /// Whether the mouse turns the driven machine's view (the options' Mouse look, <see cref="GameOptions.MouseLook"/>): a
+    /// story always looks with it.
+    /// </summary>
+    private bool MouseLooks => GameOptions.MouseLook || World.Story is not null;
+
+    /// <summary>
+    /// With the modern keys, whether the keys turn the view and the machine follows it, its upper body at once and its hull at
+    /// its rate, as for a machine without an upper body: the story's Locator (HullFollowsView), and any machine while the
+    /// mouse look is off, which would otherwise leave an upper body's view where it stood.
+    /// </summary>
+    private bool ViewOnKeys(Machine machine) => HullFollowsView(machine) || !MouseLooks;
+
+    /// <summary>The mouse as driving wants it: held for looking, or free with the mouse look off.</summary>
+    private void CaptureDrivingMouse() =>
+        Input.MouseMode = MouseLooks ? Input.MouseModeEnum.Captured : Input.MouseModeEnum.Visible;
+
+    /// <summary>The mouse look's key: off, the cursor comes free and the view stays where it is; on, the mouse looks again.</summary>
+    private void ToggleMouseLook()
+    {
+        GameOptions.MouseLook = !GameOptions.MouseLook;
+        _mouseTurn = 0;
+        CaptureDrivingMouse();
+        _hud.Message(GameOptions.MouseLook
+            ? Lang.T("Mouse look on ({0} frees the cursor)", KeyMap.Name(KeyMap.Act.MouseLook))
+            : Lang.T("Mouse look off: the keys turn ({0} looks again)", KeyMap.Name(KeyMap.Act.MouseLook)));
     }
 
     // The mouse looks down as it comes back, up with the options' Reverse F.P. Mouse (MachGuiFirstPerson).
@@ -3831,10 +3867,10 @@ public partial class Game : Node3D
             // Modern: Q and E turn; A and D step sideways where the machine can (legs, hover, flight), else turn too.
             if (machine.CanStrafe)
                 strafe = keys;
-            if (machine.CanTurnUpperBody && HullFollowsView(machine))
+            if (machine.CanTurnUpperBody && ViewOnKeys(machine))
             {
-                // The story's Locator: its head looks where the view looks at once, and its legs turn after it as a hull
-                // without an upper body does (user 2026-12-03: the turret's own keys felt wholly changed).
+                // The story's Locator, and any machine while the mouse look is off: its head looks where the view looks at once,
+                // and its legs or hull turn after it as a hull without an upper body does (user 2026-12-03: the turret's own keys felt wholly changed).
                 turn = FollowTurn(machine, out _);
                 _headTarget = Mathf.Wrap(_aimYaw - machine.Facing, -Mathf.Pi, Mathf.Pi);
             }
@@ -4007,7 +4043,7 @@ public partial class Game : Node3D
             LookWithKeys();
         // With the modern keys a machine without an upper body turns its view with the keys, smoothly, and the hull
         // follows it at the same rate.
-        if (FreeLook && (!machine.CanTurnUpperBody || HullFollowsView(machine)) && (!Paused || Online) && !ScreenOver && !InCutscene)
+        if (FreeLook && (!machine.CanTurnUpperBody || ViewOnKeys(machine)) && (!Paused || Online) && !ScreenOver && !InCutscene)
             _aimYaw = Mathf.Wrap(_aimYaw - KeyTurn(machine) * HullTurnRate(machine, SlowHeld()) * (float)GetProcessDeltaTime(),
                 -Mathf.Pi, Mathf.Pi);
         // A sighted driver's gun as it will stand, and where its sight is drawn; the upper body points there at once.

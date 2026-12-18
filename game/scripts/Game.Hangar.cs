@@ -164,7 +164,7 @@ public partial class Game
         (_hangar, _storyHangar) = (null, null);
         _rig.Active = _driven is null;
         if (_driven is not null)
-            Input.MouseMode = Input.MouseModeEnum.Captured;
+            CaptureDrivingMouse();
         GetViewport().GuiReleaseFocus();
     }
 

@@ -4404,6 +4404,21 @@ msgstr "eine Batterie braucht einen Waffenslot"
 msgid "Fire waits for the gun"
 msgstr "Feuer wartet auf die Kanone"
 
+msgid "Mouse look"
+msgstr "Maussicht"
+
+msgid "Mouse look on/off"
+msgstr "Maussicht an/aus"
+
+msgid "In first and third person the mouse turns the view. Off, the cursor is free and the keys turn the machine. {0} switches it while driving."
+msgstr "In der Ego- und Verfolgerperspektive dreht die Maus die Sicht. Aus: Der Mauszeiger ist frei, und die Tasten drehen die Maschine. {0} schaltet sie beim Fahren um."
+
+msgid "Mouse look on ({0} frees the cursor)"
+msgstr "Maussicht an ({0} gibt den Mauszeiger frei)"
+
+msgid "Mouse look off: the keys turn ({0} looks again)"
+msgstr "Maussicht aus: Die Tasten drehen ({0} schaltet sie wieder an)"
+
 msgid "This recording is from an older version of the game and can no longer be played."
 msgstr "Diese Aufnahme stammt aus einer älteren Version des Spiels und lässt sich nicht mehr abspielen."
 

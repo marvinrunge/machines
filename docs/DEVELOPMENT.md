@@ -820,7 +820,7 @@ that its script decides it as its plan says. The story itself (hero, sight, comp
 | Ctrl + right click | Attack-move |
 | Shift + a target | More points or targets, one after the other |
 | Build buttons (constructors selected) | Place a building: R rotates, right click cancels, Shift keeps placing |
-| Factory / lab selected | Buttons to build machines or start research |
+| Factory / lab selected | Buttons to build machines or start research; the button top right of its picture selects the machines inside (technicians), as the original's did |
 | W A S D, edges, Q / E, wheel | Pan, rotate, zoom |
 | F | Drive the selected machine in first person: W/S drive, Q/E turn, A/D step sideways where the machine can, else turn (always turn with the options' classic keys), the mouse looks and the machine follows, left mouse fires |
 | Ctrl+S, P, Esc | Stop, pause (not online), give up what is in hand or open the menus |
@@ -831,6 +831,7 @@ that its script decides it as its plan says. The story itself (hero, sight, comp
 | Ctrl+F5 to F8, F5 to F8 | Keep the camera's place, go back to it; Shift+H the start, Ctrl+Shift+H the last place |
 | Backspace, Ctrl+Shift+Backspace | Cancel what is marked in a queue (a click marks); self-destruct |
 | Space, 0 and 2 on the pad, right double click | In first person: fire; back to the ground or zenith camera; leave |
+| M | In first and third person: the mouse look off and on again (the options' Mouse look, kept as last used); off, the cursor is free and the keys turn the view and the machine follows |
 
 These are the first keys; **Change keys** in the options moves them. **Classic Mouse** in the options gives every order
 with the left button as the original did, a short right click deselects and a right drag moves the camera. **Classic Keys**

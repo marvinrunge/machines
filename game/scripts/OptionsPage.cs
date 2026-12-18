@@ -312,7 +312,11 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
 
         // Side by side, or Back would leave the screen.
         var reverseMouse = Setting(Text(6994, "Reverse F.P. Mouse"), Switch(GameOptions.ReverseMouse, on => GameOptions.ReverseMouse = on), 0);
-        rows.AddChild(Setting(Text(6995, "Reverse Up/Down Keys"), Line(28, Switch(GameOptions.ReverseKeys, on => GameOptions.ReverseKeys = on), reverseMouse), 260));
+        // Whether the mouse turns a driven machine's view (the remake's own; a 0.9.2 tester's wish): its key switches it in the
+        // match too, and it is kept as last used, so the switch shows what the key left.
+        var mouseLook = Setting("Mouse look", Switch(GameOptions.MouseLook, on => GameOptions.MouseLook = on), 0);
+        mouseLook.TooltipText = Lang.T("In first and third person the mouse turns the view. Off, the cursor is free and the keys turn the machine. {0} switches it while driving.", KeyMap.Name(KeyMap.Act.MouseLook));
+        rows.AddChild(Setting(Text(6995, "Reverse Up/Down Keys"), Line(28, Switch(GameOptions.ReverseKeys, on => GameOptions.ReverseKeys = on), reverseMouse, mouseLook), 260));
         // The HUD's size shares the mouse speed's row: one more would push Back off the screen.
         var mouseSpeed = Slider(GameOptions.MouseSpeed, value => GameOptions.MouseSpeed = value, GameOptions.MouseSpeedLowest, GameOptions.MouseSpeedHighest);
         rows.AddChild(Setting("F.P. Mouse Speed", Line(28, mouseSpeed, hudSize), 260));

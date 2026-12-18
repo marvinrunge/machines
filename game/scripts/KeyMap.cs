@@ -63,6 +63,7 @@ public static class KeyMap
         Map,
         GruntCarry,
         DroneView,
+        MouseLook,
     }
 
     /// <summary>Where an action's key works. Two actions that work in the same place cannot share a key.</summary>
@@ -159,6 +160,10 @@ public static class KeyMap
         // drone's view behind the hero and back, once it is found. U, which nothing in first person has; a run's key for
         // the same view (ChaseView) is F, the story's Hack / use.
         [Act.DroneView] = new("Camera drone", Key.U, Where.FirstPerson | Where.Story),
+        // The mouse's look switched off and on again in first and third person (GameOptions.MouseLook; a 0.9.2 tester's wish).
+        // M for mouse, which first person had no use for; it came after the players' own choices, so one of theirs on M
+        // stands and this moves to a spare key (Later).
+        [Act.MouseLook] = new("Mouse look on/off", Key.M, Where.FirstPerson),
     };
 
     /// <summary>
@@ -202,6 +207,12 @@ public static class KeyMap
 
     /// <summary>What works only in a story chapter.</summary>
     public static bool IsStory(Act act) => (Entries[act].Where & Where.Story) != 0;
+
+    /// <summary>
+    /// What came after the players' own choices of keys: a run's and the story's actions, and the mouse look's switch. A key
+    /// a player gave one of the first actions stands, and one of these on it moves to a spare key (<see cref="MakeWay"/>).
+    /// </summary>
+    private static bool Later(Act act) => IsRun(act) || act == Act.MouseLook;
 
     /// <summary>A mouse button as the map keeps it.</summary>
     public static Key Mouse(MouseButton button) => (Key)(MouseKeys + (long)button);
@@ -368,9 +379,9 @@ public static class KeyMap
     /// </summary>
     private static void MakeWay(Dictionary<Act, Key> keys)
     {
-        foreach (var act in All.Where(IsRun))
+        foreach (var act in All.Where(Later))
         {
-            if (!All.Any(other => !IsRun(other) && Standing(other, keys) == keys[act] && Crosses(other, act)))
+            if (!All.Any(other => !Later(other) && Standing(other, keys) == keys[act] && Crosses(other, act)))
                 continue;
             if (Spare.Where(key => !keys.ContainsValue(key)).Select(key => (Key?)key).FirstOrDefault() is { } free)
             {
@@ -381,7 +392,7 @@ public static class KeyMap
     }
 
     /// <summary>What was there before Wired: a key it shares with what came later does not count against a player's old choice.</summary>
-    private static bool Overlap(Act a, Act b) => !IsRun(a) && !IsRun(b) && (Entries[a].Where & Entries[b].Where) != 0;
+    private static bool Overlap(Act a, Act b) => !Later(a) && !Later(b) && (Entries[a].Where & Entries[b].Where) != 0;
 
     // The views an action's key works in; the hangar's in both.
     private static Where Views(Act act) => (Entries[act].Where & Where.Both) is var views && views != 0 ? views : Where.Both;
@@ -431,7 +442,7 @@ public static class KeyMap
             // leave only a run's actions on their first keys.
             if (All.Any(a => All.Any(b => a < b && chosen[a] == chosen[b] && Overlap(a, b))))
                 return _keys;
-            var run = All.Where(IsRun).ToList();
+            var run = All.Where(Later).ToList();
             if (!KeyClash.Settle(chosen, run, named, Crosses, Spare, _gaveWay))
             {
                 _gaveWay.Clear();
