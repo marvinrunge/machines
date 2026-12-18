@@ -759,7 +759,11 @@ public static class AssetDownload
     /// The whole update with CD 1's <paramref name="key"/>, as MACHINES_IMPORT asks for and <c>tools/asset-pack
     /// download</c> does: the list, what is to do, the download. <paramref name="say"/> gets a line now and then.
     /// </summary>
-    public static Plan UpdateWith(string root, string variant, byte[] key, ISource source, Action<string> say)
+    public static Plan UpdateWith(string root, string variant, byte[] key, ISource source, Action<string> say) =>
+        // On the thread pool: blocking on the awaits from Godot's main thread (its synchronisation context) would hang.
+        Task.Run(() => UpdateBlocking(root, variant, key, source, say)).GetAwaiter().GetResult();
+
+    private static Plan UpdateBlocking(string root, string variant, byte[] key, ISource source, Action<string> say)
     {
         var status = Check(root, variant, source).GetAwaiter().GetResult();
         var plan = status.Plan;
