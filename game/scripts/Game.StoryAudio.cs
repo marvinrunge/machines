@@ -28,7 +28,6 @@ public partial class Game
             Booting = () => World.Story?.Flags.Contains(Machines.Sim.Story.StoryMarks.Boot) == true,
             Daylight = () => World.Story?.Flags.Contains(Machines.Sim.Story.StoryMarks.Daylight) == true,
             Fighting = StoryFight,
-            LocatorHealth = () => World.HeroOf(locator) is { MaxHitPoints: > 0 } hero ? (float)hero.HitPoints / hero.MaxHitPoints : 1,
             Shown = () => !Hidden,
             Over = () => World.Story?.Over ?? true,
             Chapter = story.Options.Chapter,

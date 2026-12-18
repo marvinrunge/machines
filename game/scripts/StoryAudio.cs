@@ -10,7 +10,7 @@ namespace Machines.Game;
 /// it through the static calls (<see cref="Say"/>, <see cref="Play"/>, <see cref="SetAmbience"/>, <see cref="SetThreat"/>
 /// ...), which do nothing outside a story, so its events can be routed here as they come.
 /// <para>Buses, made when the chapter starts and taken away when it ends, right after Master so that each sends to one on
-/// its left: <c>Music</c> (ducked under speech), <c>World</c> (the room's reverb, a low-pass when hiding, damaged or the
+/// its left: <c>Music</c> (ducked under speech), <c>World</c> (the room's reverb, a low-pass when hiding or the
 /// update intrudes, ducked under speech; the game's <c>Effects</c> bus sends into it meanwhile), <c>Voice</c> (speech),
 /// <c>Trio</c> (L-7's thoughts and the radio, into Voice: the ducking's sidechain), <c>Announcer</c> (the PA: band-pass and hall, into Voice) and <c>Radio</c> (band-pass and
 /// lo-fi, into Trio); stage 7 adds <c>Thresher</c> (his steps and voice, a long metallic reverb, into StoryMix, package S
@@ -69,8 +69,8 @@ public partial class StoryAudio : Node
     private static StorySfxManifest? _sfx;
     private static StoryVoiceManifest? _voices;
 
-    // What the view hands in (Game.SetUpStoryAudio): where the Thresher is, how suspected the trio is, the section, the
-    // Locator's health (0 to 1), whether the chapter is shown yet and whether it is over.
+    // What the view hands in (Game.SetUpStoryAudio): where the Thresher is, how suspected the trio is, the section,
+    // whether the chapter is shown yet and whether it is over.
     public Deck? Deck { get; init; }
     public Func<Vector3, float?> ThresherDistance { get; init; } = _ => null;
     public Func<float> Suspicion { get; init; } = () => 0;
@@ -80,7 +80,6 @@ public partial class StoryAudio : Node
     /// <summary>Act 1: whether the morning has come (the day's music); whether a foe attacks the trio near where the story is heard (the fight's).</summary>
     public Func<bool> Daylight { get; init; } = () => false;
     public Func<bool> Fighting { get; init; } = () => false;
-    public Func<float> LocatorHealth { get; init; } = () => 1;
     public Func<bool> Shown { get; init; } = () => true;
     public Func<bool> Over { get; init; } = () => false;
 
@@ -158,7 +157,6 @@ public partial class StoryAudio : Node
         var listener = Listener;
         _music.Look(ThresherDistance(listener), Suspicion(), Section(), CountdownLeft());
         _sounds.Look(listener, Section());
-        SetMuffledHere("damaged", LocatorHealth() < 0.25f);
     }
 
     /// <summary>Where the story is heard from: the camera.</summary>
@@ -168,6 +166,9 @@ public partial class StoryAudio : Node
 
     /// <summary>Speaks a line of the line table (tools/voice/lines.json) by its id, in its turn; without its voice file only its subtitle comes.</summary>
     public static void Say(string lineId) => Current?._voice.Say(lineId);
+
+    /// <summary>Whether one of the story's lines is being said (the original's near-death warning waits for none and keeps quiet then).</summary>
+    public static bool Speaking => Current?._voice.Speaking == true;
 
     /// <summary>Plays a story sound effect by its id (game/assets/story/sfx), at a point of the world or, without one, not placed.</summary>
     public static void Play(string sfxId, Vector3? at = null) => Current?._sounds.Play(sfxId, at);
@@ -209,7 +210,7 @@ public partial class StoryAudio : Node
     /// </summary>
     public static void FilmLevel(float db, float seconds) => Current?.FilmLevelHere(db, seconds);
 
-    /// <summary>The world heard as through a wall (hiding, damaged, the update intruding): on while any reason holds.</summary>
+    /// <summary>The world heard as through a wall (hiding, the update intruding; no longer for low health, user 2026-12-18): on while any reason holds.</summary>
     public static void SetMuffled(string reason, bool on) => Current?.SetMuffledHere(reason, on);
 
     /// <summary>

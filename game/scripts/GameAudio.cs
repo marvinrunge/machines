@@ -355,14 +355,15 @@ public partial class GameAudio : Node
     /// arrives while another is playing is dropped, as the original's voice-mail queue did for minor ones; with
     /// <paramref name="queue"/> it waits its turn instead, as the mission scripts' mails did (MachLogVoiceMailManager
     /// keeps every mail of the full-function kind). <paramref name="speaker"/> is the machine reporting, if one is.
+    /// With <paramref name="story"/> it speaks in a story too: the hero's near-death warning (Machines.Sim.Story.StoryReports).
     /// </summary>
-    public void Say(string id, bool queue = false, int speaker = 0)
+    public void Say(string id, bool queue = false, int speaker = 0, bool story = false)
     {
         // A film (Cinematic) has the battle and the music, no one talking: the reports and the base's mails ("BMUs
         // low", the machines reporting in) spoke over the trailer's first shots.
         // The story has its own voices (StoryAudio): the original's reports (a Grunt or the Locator damaged, selected,
-        // moving) do not speak there (play test 2026-11-24).
-        if (Film || MatchRequest.Current.Options.Story is not null || _voice.Playing && !queue)
+        // moving) do not speak there (play test 2026-11-24), all but the hero's near-death warning.
+        if (Film || MatchRequest.Current.Options.Story is not null && !story || _voice.Playing && !queue)
             return;
         var variants = _voiceMail.Keys.Where(k => k == id || k.Length == id.Length + 1 && k.StartsWith(id, StringComparison.Ordinal) && char.IsDigit(k[^1])).ToList();
         if (variants.Count == 0)

@@ -2040,6 +2040,11 @@ public partial class Game : Node3D
                     _hud.Message("Mineral site found");
                     _audio.Say("VID_GEO_MINERAL_LOCATED");
                     break;
+                // In a story only the hero's near-death warning is spoken (Machines.Sim.Story.StoryReports), and not over a story line.
+                case GameEventKind.VoiceMail when World.Story is not null:
+                    if (Machines.Sim.Story.StoryReports.Heard(World, Me, e) && !StoryAudio.Speaking)
+                        _audio.Say(e.Detail!, speaker: e.Actor, story: true);
+                    break;
                 case GameEventKind.VoiceMail when e.Other == (int)Player && e.Detail is { } mail:
                     // The mission script's mails wait their turn rather than being dropped.
                     _audio.Say(mail, queue: true, speaker: e.Actor);

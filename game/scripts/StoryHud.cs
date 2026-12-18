@@ -149,12 +149,14 @@ public partial class StoryHud : Control
     {
         var at = new Vector2(Left + 16 * _u, 6 * _u);
         var box = new Rect2(at, new Vector2(300, 52) * _u);
-        var hurt = now.Health < 0.3f;
-        _ink.Plate(box, HudInk.Plating, hurt ? HudInk.Danger : MenuTheme.Edge, 8);
-        _ink.Glyph(HangarGlyphs.All.GetValueOrDefault(now.IsLocator ? "GEO_LOCATOR" : "GRUNT"), new Rect2(at + new Vector2(8, 6) * _u, new Vector2(40, 40) * _u), hurt ? HudInk.Danger : MenuTheme.Glow);
+        // Low health is not signalled: the plate and the glyph keep their colours (user 2026-12-18: "keine warnung bei wenig
+        // leben"); only the original's near-death report is heard (Machines.Sim.Story.StoryReports). The bar is coloured by
+        // its level as the original's health bars were.
+        _ink.Plate(box, HudInk.Plating, MenuTheme.Edge, 8);
+        _ink.Glyph(HangarGlyphs.All.GetValueOrDefault(now.IsLocator ? "GEO_LOCATOR" : "GRUNT"), new Rect2(at + new Vector2(8, 6) * _u, new Vector2(40, 40) * _u), MenuTheme.Glow);
         _ink.Say(at + new Vector2(56, 23) * _u, _ink.Fit(now.HeroName.Caps(), 21, 230), 21, MenuTheme.Text);
         var health = new Rect2(at + new Vector2(56, 31) * _u, new Vector2(228, 8) * _u);
-        _ink.Bar(health, now.Health, hurt ? HudInk.Danger : now.Health < 0.6f ? HudInk.Warning : MenuTheme.Glow);
+        _ink.Bar(health, now.Health, now.Health < 0.3f ? HudInk.Danger : now.Health < 0.6f ? HudInk.Warning : MenuTheme.Glow);
         _ink.Thin(new Rect2(at + new Vector2(56, 43) * _u, new Vector2(228, 3) * _u), now.Armour, HudInk.Ice);
         DrawDrive(now, at + new Vector2(308, 0) * _u);
         if (_game.World.Story is { } run && GameWorld.ScrapCounts(run))
