@@ -1,9 +1,9 @@
 {
  "generated": "2026-12-18",
- "source": "tester/v092-feedback e11ec0b0",
+ "source": "tester/v092-feedback 2669a7b8",
  "rule": "hd: the HD look shows a model from classic/built; machines without one show their overhauled model. meshy: a Meshy remake exists (no look shows it by itself).",
  "count": {
-  "with": 3,
+  "with": 8,
   "all": 64
  },
  "entries": [
@@ -17,7 +17,7 @@
      "id": "APC_2",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -32,7 +32,7 @@
      "id": "APC_4",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -47,7 +47,7 @@
      "id": "APC_5",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -62,13 +62,13 @@
      "id": "AGGRESSOR_3_BALLISTA_T_MULTI_LAUNCHER1",
      "weapons": "Multi Launcher",
      "hd": false,
-     "meshy": false
+     "meshy": true
     },
     {
      "id": "AGGRESSOR_3_BALLISTA_T_VORTEX",
      "weapons": "Vortex",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -83,7 +83,7 @@
      "id": "AGGRESSOR_4_BALLISTA_LR_MULTI_LAUNCHER2_X2",
      "weapons": "Multi Launcher ×2",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -98,7 +98,7 @@
      "id": "CONSTRUCTOR_4_BEHEMOTH",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -113,7 +113,7 @@
      "id": "CONSTRUCTOR_5_BEHEMOTH",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -128,13 +128,13 @@
      "id": "ADMINISTRATOR_1_BOSS_T_WASP_LIGHT_STING",
      "weapons": "Wasp Light Sting",
      "hd": false,
-     "meshy": false
+     "meshy": true
     },
     {
      "id": "ADMINISTRATOR_1_BOSS_T_WASP_METAL_STING",
      "weapons": "Wasp Metal Sting",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -149,7 +149,7 @@
      "id": "ADMINISTRATOR_2_BOSS_T_BEE_BOMB",
      "weapons": "Bee Bomb",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -164,7 +164,7 @@
      "id": "TECHNICIAN_5_BRAIN_BOX",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -179,7 +179,7 @@
      "id": "CONSTRUCTOR_3_BUILDER",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -194,19 +194,19 @@
      "id": "ADMINISTRATOR_4_COMMANDER_LR_MULTI_LAUNCHER5_X2",
      "weapons": "Multi Launcher ×2",
      "hd": false,
-     "meshy": false
+     "meshy": true
     },
     {
      "id": "ADMINISTRATOR_4_COMMANDER_L_MULTI_LAUNCHER5_R_SUPERCHARGE_SUPER",
      "weapons": "Multi Launcher + Supercharge Super",
      "hd": false,
-     "meshy": false
+     "meshy": true
     },
     {
      "id": "ADMINISTRATOR_4_COMMANDER_L_MULTI_LAUNCHER5_R_TREACHERY",
      "weapons": "Multi Launcher + Treachery",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -220,17 +220,17 @@
     {
      "id": "ADMINISTRATOR_5_COMMANDER_LR_PULSE_CANNON_X2",
      "weapons": "Pulse Cannon ×2",
-     "hd": false,
-     "meshy": false
+     "hd": true,
+     "meshy": true
     },
     {
      "id": "ADMINISTRATOR_5_COMMANDER_L_PULSE_CANNON_R_SUPERCHARGE_SUPER",
      "weapons": "Pulse Cannon + Supercharge Super",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
-   "hd": "none"
+   "hd": "some"
   },
   {
    "name": "Dozer 1",
@@ -241,11 +241,11 @@
     {
      "id": "CONSTRUCTOR_1_DOZER",
      "weapons": "",
-     "hd": false,
-     "meshy": false
+     "hd": true,
+     "meshy": true
     }
    ],
-   "hd": "none"
+   "hd": "all"
   },
   {
    "name": "Engineer 3",
@@ -257,7 +257,7 @@
      "id": "TECHNICIAN_3_TECH_BOY",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -272,7 +272,7 @@
      "id": "GEO_LOCATOR_1",
      "weapons": "",
      "hd": true,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "all"
@@ -287,7 +287,7 @@
      "id": "GEO_LOCATOR_2",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -302,7 +302,7 @@
      "id": "GEO_LOCATOR_3",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -317,7 +317,7 @@
      "id": "AGGRESSOR_5_NINJA_L_MULTI_LAUNCHER7_T_GORILLA_PUNCH_R_MULTI_LAUNCHER7",
      "weapons": "Multi Launcher + Gorilla Punch + Multi Launcher",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -332,13 +332,13 @@
      "id": "AGGRESSOR_1_GRUNT_R_BOLTER",
      "weapons": "Bolter",
      "hd": true,
-     "meshy": false
+     "meshy": true
     },
     {
      "id": "AGGRESSOR_1_GRUNT_R_ELECTRIC_CHARGE",
      "weapons": "Electric Charge",
      "hd": true,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "all"
@@ -353,19 +353,19 @@
      "id": "AGGRESSOR_2_GRUNT_L_BOLTER",
      "weapons": "Bolter",
      "hd": true,
-     "meshy": false
+     "meshy": true
     },
     {
      "id": "AGGRESSOR_2_GRUNT_L_ELECTRIC_CHARGE",
      "weapons": "Electric Charge",
      "hd": true,
-     "meshy": false
+     "meshy": true
     },
     {
      "id": "AGGRESSOR_2_GRUNT_L_FLAME_THROWER2",
      "weapons": "Flame Thrower",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "some"
@@ -379,11 +379,11 @@
     {
      "id": "AGGRESSOR_3_GRUNT_LR_HEAVY_BOLTER1_X2",
      "weapons": "Heavy Bolter ×2",
-     "hd": false,
-     "meshy": false
+     "hd": true,
+     "meshy": true
     }
    ],
-   "hd": "none"
+   "hd": "all"
   },
   {
    "name": "Knight 3",
@@ -395,13 +395,13 @@
      "id": "AGGRESSOR_3_KNIGHT_LR_HEAVY_BOLTER2_X2",
      "weapons": "Heavy Bolter ×2",
      "hd": false,
-     "meshy": false
+     "meshy": true
     },
     {
      "id": "AGGRESSOR_3_KNIGHT_LR_PLASMA_CANNON1_X2",
      "weapons": "Plasma Cannon ×2",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -416,13 +416,13 @@
      "id": "AGGRESSOR_4_KNIGHT_LR_PLASMA_CANNON2_X2",
      "weapons": "Plasma Cannon ×2",
      "hd": false,
-     "meshy": false
+     "meshy": true
     },
     {
      "id": "AGGRESSOR_4_KNIGHT_LR_MULTI_LAUNCHER3_X2",
      "weapons": "Multi Launcher ×2",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -437,13 +437,13 @@
      "id": "AGGRESSOR_5_KNIGHT_LRT_MULTI_LAUNCHER4_X3",
      "weapons": "Multi Launcher ×3",
      "hd": false,
-     "meshy": false
+     "meshy": true
     },
     {
      "id": "AGGRESSOR_5_KNIGHT_LRT_PLASMA_CANNON2_X3",
      "weapons": "Plasma Cannon ×3",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -458,7 +458,7 @@
      "id": "TECHNICIAN_2_LAB_TECH",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -473,13 +473,13 @@
      "id": "ADMINISTRATOR_2_OVERSEER_LR_PULSE_RIFLE_X2",
      "weapons": "Pulse Rifle ×2",
      "hd": false,
-     "meshy": false
+     "meshy": true
     },
     {
      "id": "ADMINISTRATOR_2_OVERSEER_L_PULSE_RIFLE_R_SUPERCHARGE_ADVANCED",
      "weapons": "Pulse Rifle + Supercharge Advanced",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -494,13 +494,13 @@
      "id": "ADMINISTRATOR_3_OVERSEER_LR_PULSE_RIFLE_X2",
      "weapons": "Pulse Rifle ×2",
      "hd": false,
-     "meshy": false
+     "meshy": true
     },
     {
      "id": "ADMINISTRATOR_3_OVERSEER_L_PULSE_RIFLE_R_SUPERCHARGE_ADVANCED",
      "weapons": "Pulse Rifle + Supercharge Advanced",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -515,16 +515,16 @@
      "id": "AGGRESSOR_2_ASSASSIN_L_PLASMA_RIFLE",
      "weapons": "Plasma Rifle",
      "hd": false,
-     "meshy": false
+     "meshy": true
     },
     {
      "id": "AGGRESSOR_2_ASSASSIN_L_AUTO_CANNON",
      "weapons": "Auto Cannon",
-     "hd": false,
-     "meshy": false
+     "hd": true,
+     "meshy": true
     }
    ],
-   "hd": "none"
+   "hd": "some"
   },
   {
    "name": "Reaper 3",
@@ -536,16 +536,16 @@
      "id": "AGGRESSOR_3_ASSASSIN_LR_PLASMA_RIFLE_X2",
      "weapons": "Plasma Rifle ×2",
      "hd": false,
-     "meshy": false
+     "meshy": true
     },
     {
      "id": "AGGRESSOR_3_ASSASSIN_LR_AUTO_CANNON_X2",
      "weapons": "Auto Cannon ×2",
-     "hd": false,
-     "meshy": false
+     "hd": true,
+     "meshy": true
     }
    ],
-   "hd": "none"
+   "hd": "some"
   },
   {
    "name": "Resource Carrier 1",
@@ -557,7 +557,7 @@
      "id": "RESOURCE_CARRIER_1",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -572,7 +572,7 @@
      "id": "RESOURCE_CARRIER_2",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -587,7 +587,7 @@
      "id": "RESOURCE_CARRIER_3",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -602,7 +602,7 @@
      "id": "RESOURCE_CARRIER_4",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -617,7 +617,7 @@
      "id": "RESOURCE_CARRIER_5",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -632,7 +632,7 @@
      "id": "SPY_LOCATOR_3",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -647,7 +647,7 @@
      "id": "SPY_LOCATOR_5",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -662,7 +662,7 @@
      "id": "BEACON_1",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -677,7 +677,7 @@
      "id": "BEACON_3",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -692,7 +692,7 @@
      "id": "FACTORY_1_CIVILIAN",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -707,7 +707,7 @@
      "id": "FACTORY_3_CIVILIAN",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -722,7 +722,7 @@
      "id": "FACTORY_5_CIVILIAN",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -737,7 +737,7 @@
      "id": "HARDWARE_LAB_1_CIVILIAN",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -752,7 +752,7 @@
      "id": "HARDWARE_LAB_3_CIVILIAN",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -767,7 +767,7 @@
      "id": "GARRISON_1",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -782,7 +782,7 @@
      "id": "MISSILE_EMPLACEMENT_5_ICBM_T_NUCLEAR_MISSILE",
      "weapons": "Nuclear Missile",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -797,7 +797,7 @@
      "id": "MISSILE_EMPLACEMENT_4_LAUNCHER_LR_LARGE_MISSILE_X2",
      "weapons": "Large Missile ×2",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -812,7 +812,7 @@
      "id": "FACTORY_1_MILITARY",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -827,7 +827,7 @@
      "id": "FACTORY_3_MILITARY",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -842,7 +842,7 @@
      "id": "FACTORY_4_MILITARY",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -857,7 +857,7 @@
      "id": "FACTORY_5_MILITARY",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -872,7 +872,7 @@
      "id": "HARDWARE_LAB_1_MILITARY",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -887,7 +887,7 @@
      "id": "HARDWARE_LAB_3_MILITARY",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -902,7 +902,7 @@
      "id": "MINE_1",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -917,7 +917,7 @@
      "id": "MINE_3",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -932,7 +932,7 @@
      "id": "MINE_5",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -947,7 +947,7 @@
      "id": "POD_1_T_ION_ORBITAL_CANNON",
      "weapons": "Ion Orbital Cannon",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -962,7 +962,7 @@
      "id": "MISSILE_EMPLACEMENT_3_SENTRY_LR_MULTI_LAUNCHER5_X2",
      "weapons": "Multi Launcher ×2",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -977,7 +977,7 @@
      "id": "MISSILE_EMPLACEMENT_4_SENTRY_LR_MULTI_LAUNCHER6_X2",
      "weapons": "Multi Launcher ×2",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -992,7 +992,7 @@
      "id": "SMELTER_1",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -1007,7 +1007,7 @@
      "id": "SMELTER_3",
      "weapons": "",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -1022,7 +1022,7 @@
      "id": "MISSILE_EMPLACEMENT_1_TURRET_T_FLAME_THROWER1",
      "weapons": "Flame Thrower",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -1037,7 +1037,7 @@
      "id": "MISSILE_EMPLACEMENT_2_TURRET_LR_AUTO_CANNON_X2",
      "weapons": "Auto Cannon ×2",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
@@ -1052,7 +1052,7 @@
      "id": "MISSILE_EMPLACEMENT_3_TURRET_LR_PULSE_RIFLE_X2",
      "weapons": "Pulse Rifle ×2",
      "hd": false,
-     "meshy": false
+     "meshy": true
     }
    ],
    "hd": "none"
