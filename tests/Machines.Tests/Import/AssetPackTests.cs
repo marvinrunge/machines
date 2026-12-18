@@ -116,6 +116,71 @@ public class AssetPackTests : IDisposable
     }
 
     [Fact]
+    public void Sealing_is_the_same_for_the_same_file_at_the_same_path()
+    {
+        var key = AssetPack.Key(Copy("copy"));
+        var plain = Encoding.UTF8.GetBytes("the grunt's tyres");
+        const string path = "remake/models/red/GRUNT_1.json";
+        Assert.Equal(AssetPack.Seal(plain, path, key), AssetPack.Seal(plain, path, key));
+        // Other bytes or another path: another nonce (bytes 4 to 16), so no nonce is ever used for two files.
+        static byte[] Nonce(byte[] sealedBytes) => sealedBytes[4..16];
+        var nonce = Nonce(AssetPack.Seal(plain, path, key));
+        Assert.NotEqual(nonce, Nonce(AssetPack.Seal(Encoding.UTF8.GetBytes("the grunt's tyreS"), path, key)));
+        Assert.NotEqual(nonce, Nonce(AssetPack.Seal(plain, "remake/models/red/GRUNT_2.json", key)));
+        Assert.NotEqual(nonce, Nonce(AssetPack.Seal(plain, path, AssetPack.Key(Copy("other", "!")))));
+        Assert.Equal(AssetPack.Nonce(key, path, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(plain))), nonce);
+    }
+
+    [Fact]
+    public void A_file_sealed_with_a_drawn_nonce_still_opens()
+    {
+        // As packs before version 2 sealed: the mark, a random nonce, the tag, the sealed bytes, the path bound in.
+        var key = AssetPack.Key(Copy("copy"));
+        var plain = Encoding.UTF8.GetBytes("sealed by 0.9.3's first packs");
+        const string path = "films/Dogbar.ogv";
+        var old = new byte[4 + 12 + 16 + plain.Length];
+        "MPK1"u8.CopyTo(old);
+        System.Security.Cryptography.RandomNumberGenerator.Fill(old.AsSpan(4, 12));
+        using (var aes = new System.Security.Cryptography.AesGcm(key, 16))
+            aes.Encrypt(old.AsSpan(4, 12), plain, old.AsSpan(32), old.AsSpan(16, 16), Encoding.UTF8.GetBytes(path));
+        Assert.Equal(plain, AssetPack.Open(old, path, key));
+    }
+
+    [Fact]
+    public void Two_packs_of_the_same_files_are_the_same_bytes_and_list_them()
+    {
+        var classic = Classic();
+        var key = AssetPack.Key(Copy("copy"));
+        var one = AssetPack.Build(classic, Path.Combine(_root, "one"), key, (_, _) => { });
+        var two = AssetPack.Build(classic, Path.Combine(_root, "two"), key, (_, _) => { });
+        Assert.Equal(AssetPack.Version, one.Version);
+        foreach (var path in Assets)
+        {
+            var bytes = File.ReadAllBytes(Path.Combine(_root, "one", path));
+            Assert.Equal(bytes, File.ReadAllBytes(Path.Combine(_root, "two", path)));
+            Assert.Equal(AssetPack.Fingerprint(bytes), one.Sealed![path]);
+            Assert.Equal(one.Sealed[path], two.Sealed![path]);
+        }
+        // Built again over itself, the sealed files' list is kept as it was.
+        Assert.Equal(one.Sealed, AssetPack.Build(classic, Path.Combine(_root, "one"), key, (_, _) => { }).Sealed);
+    }
+
+    [Fact]
+    public void A_pack_of_drawn_nonces_is_sealed_anew()
+    {
+        var classic = Classic();
+        var key = AssetPack.Key(Copy("copy"));
+        var pack = Path.Combine(_root, "pack");
+        var manifest = AssetPack.Build(classic, pack, key, (_, _) => { });
+        // Made a version-1 pack: same files, other (drawn) nonces, no list of the sealed files.
+        File.WriteAllBytes(Path.Combine(pack, "format.txt"), [.. File.ReadAllBytes(Path.Combine(pack, "format.txt")).Select((b, i) => i is >= 4 and < 16 ? (byte)(b ^ 0x5A) : b)]);
+        File.WriteAllText(Path.Combine(pack, AssetPack.ManifestName), System.Text.Json.JsonSerializer.Serialize(manifest with { Version = 1, Sealed = null }));
+        var again = AssetPack.Build(classic, pack, key, (_, _) => { });
+        Assert.Equal(manifest.Sealed!["format.txt"], again.Sealed!["format.txt"]);
+        Assert.Equal(AssetPack.Fingerprint(File.ReadAllBytes(Path.Combine(pack, "format.txt"))), again.Sealed["format.txt"]);
+    }
+
+    [Fact]
     public void A_file_changed_in_the_pack_stops_the_opening()
     {
         var copy = Copy("copy");
