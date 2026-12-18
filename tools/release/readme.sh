@@ -18,7 +18,8 @@ if [ -z "$ASSETS" ]; then
 import json, os, sys, urllib.request
 local, remote = sys.argv[1], sys.argv[2]
 try:
-    data = open(local, "rb").read() if os.path.exists(local) else urllib.request.urlopen(remote, timeout=30).read()
+    # r2.dev turns away Python's own User-Agent (403).
+    data = open(local, "rb").read() if os.path.exists(local) else urllib.request.urlopen(urllib.request.Request(remote, headers={"User-Agent": "MachinesRemake-release/1"}), timeout=30).read()
     files = json.loads(data)["files"]
     size = sum({f["object"]: f["sealedSize"] for f in files}.values())
     print(f"{size / 1024 ** 3:.1f} GB")

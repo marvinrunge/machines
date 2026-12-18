@@ -23,7 +23,9 @@ echo "building $NAME"
 
 rm -rf "$OUT" "$REPO/build/$NAME.tar.gz"
 mkdir -p "$OUT"
-# Godot builds the C# assemblies itself; --import first so a fresh checkout has its import cache.
+# Godot builds the C# assemblies itself; --import first so a fresh checkout has its import cache. No MSBuild nodes or
+# compiler server that outlive the build: they keep the Godot console open for minutes after the export.
+export MSBUILDDISABLENODEREUSE=1 DOTNET_CLI_USE_MSBUILD_SERVER=0 UseSharedCompilation=false
 "$GODOT" --headless --path "$REPO/game" --import
 "$GODOT" --headless --path "$REPO/game" --export-release "Linux" "$OUT/Machines.x86_64"
 # MSBuild's and the compiler's servers keep the console open for minutes after the export: end them.

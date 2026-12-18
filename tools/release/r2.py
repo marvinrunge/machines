@@ -260,7 +260,9 @@ def assets_size(bucket, variant):
     if not bucket.public:
         return 0
     try:
-        with urllib.request.urlopen(f"{bucket.public}/packs/{variant}.json", timeout=60) as answer:
+        # r2.dev turns away Python's own User-Agent (403).
+        request = urllib.request.Request(f"{bucket.public}/packs/{variant}.json", headers={"User-Agent": "MachinesRemake-release/1"})
+        with urllib.request.urlopen(request, timeout=60) as answer:
             remote = json.loads(answer.read())
     except (urllib.error.URLError, ValueError):
         return 0
