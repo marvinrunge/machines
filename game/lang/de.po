@@ -1734,6 +1734,9 @@ msgstr "Techniker {0}/{1}"
 msgid "Let the {0} machines inside out"
 msgstr "Die {0} Maschinen darin aussteigen lassen"
 
+msgid "Select the machines inside"
+msgstr "Die Maschinen darin auswählen"
+
 msgid "Lay land mines (Shift for more points): {0} carried"
 msgstr "Landminen legen (Umschalt für mehr Punkte): {0} an Bord"
 
