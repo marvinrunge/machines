@@ -6086,11 +6086,8 @@ msgstr "Dein Exemplar wurde auf diesem Computer gefunden. Der Import schließt d
 msgid "That copy's files are not those of the Machines CD, so it cannot open the remake's assets."
 msgstr "Die Dateien dieses Exemplars sind nicht die der Machines-CD, daher kann es die Assets des Remakes nicht öffnen."
 
-msgid "Unlocking the remake's assets: {0} of {1}"
-msgstr "Schließe die Assets des Remakes auf: {0} von {1}"
-
-msgid "Unlocking the remake's assets failed: {0}"
-msgstr "Das Aufschließen der Assets des Remakes ist fehlgeschlagen: {0}"
+msgid "Downloading the remake's assets failed: {0}"
+msgstr "Das Herunterladen der Assets des Remakes ist fehlgeschlagen: {0}"
 
 msgid "Pick the CD's drive, or the folder Machines is installed in"
 msgstr "Wähle das Laufwerk der CD oder den Ordner, in dem Machines installiert ist"
@@ -7314,8 +7311,8 @@ msgstr "Machines Remake startet mit deiner Machines-CD: Leg CD 1 ins Laufwerk od
 msgid "On Windows a double click on the .iso mounts it as a drive. On Linux open it with the desktop's disc image mounter, or mount it with mount -o loop."
 msgstr "Unter Windows bindet ein Doppelklick auf die .iso sie als Laufwerk ein. Unter Linux öffne sie mit dem Abbild-Einbinder deines Desktops oder binde sie mit mount -o loop ein."
 
-msgid "The game goes on by itself once the CD is found. Nothing is copied from it: the first start unlocks the remake's assets that came with this download, which takes a few minutes. After that the CD only has to be there."
-msgstr "Sobald die CD gefunden ist, geht es von selbst weiter. Von ihr wird nichts kopiert: Der erste Start schließt die Assets des Remakes auf, die mit diesem Download gekommen sind, das dauert ein paar Minuten. Danach muss die CD nur da sein."
+msgid "The game goes on by itself once the CD is found. Nothing is copied from it: the first start downloads the remake's assets, locked, and opens them with the CD; later starts download only what an update changed. After that the CD only has to be there."
+msgstr "Sobald die CD gefunden ist, geht es von selbst weiter. Von ihr wird nichts kopiert: Der erste Start lädt die Assets des Remakes verschlossen herunter und schließt sie mit der CD auf; spätere Starts laden nur, was ein Update geändert hat. Danach muss die CD nur da sein."
 
 msgid "Looking for the CD…"
 msgstr "Suche die CD …"
@@ -7335,5 +7332,44 @@ msgstr "Die Dateien dieser CD sind nicht die der Machines-CD, mit der diese Vers
 msgid "That is not the first Machines CD, nor a disc image of it."
 msgstr "Das ist weder die erste Machines-CD noch ein Abbild davon."
 
-msgid "They come with this download, locked, and your Machines CD 1 opened them. Keep the CD in the drive, or its disc image mounted, whenever you start the game."
-msgstr "Sie kommen verschlossen mit diesem Download, deine Machines-CD 1 hat sie aufgeschlossen. Lass die CD bei jedem Start im Laufwerk oder ihr Abbild eingebunden."
+msgid "The game downloaded them, locked, and your Machines CD 1 opened them; it brings them up to date by itself. Keep the CD in the drive, or its disc image mounted, whenever you start the game."
+msgstr "Das Spiel hat sie verschlossen heruntergeladen, deine Machines-CD 1 hat sie aufgeschlossen; es hält sie von selbst aktuell. Lass die CD bei jedem Start im Laufwerk oder ihr Abbild eingebunden."
+
+msgid "Play without update"
+msgstr "Ohne Update spielen"
+
+msgid "Asking the server whether the assets changed…"
+msgstr "Frage den Server, ob sich die Assets geändert haben …"
+
+msgid "Downloading the remake's assets (first start)."
+msgstr "Lade die Assets des Remakes herunter (erster Start)."
+
+msgid "Downloading what the update changed."
+msgstr "Lade herunter, was das Update geändert hat."
+
+msgid "{0} of {1} MB{2} · {3} files left"
+msgstr "{0} von {1} MB{2} · noch {3} Dateien"
+
+msgid "The download server is not reached: is this computer online? The remake's assets are downloaded at the first start and after updates."
+msgstr "Der Download-Server ist nicht erreichbar: Ist dieser Computer online? Die Assets des Remakes werden beim ersten Start und nach Updates heruntergeladen."
+
+msgid "The download server answered with an error ({0}). Try again in a while."
+msgstr "Der Download-Server hat mit einem Fehler geantwortet ({0}). Versuch es in einer Weile noch einmal."
+
+msgid "The assets on the server changed while downloading. Try again."
+msgstr "Die Assets auf dem Server haben sich während des Herunterladens geändert. Versuch es noch einmal."
+
+msgid "Not enough room on the disk: the assets need {0}, {1} are free. Make room and try again."
+msgstr "Nicht genug Platz auf der Festplatte: Die Assets brauchen {0}, frei sind {1}. Schaff Platz und versuch es noch einmal."
+
+msgid "The disk is full. Make room and try again."
+msgstr "Die Festplatte ist voll. Schaff Platz und versuch es noch einmal."
+
+msgid "The assets on the server are for a newer version of the game: download the new version from the website."
+msgstr "Die Assets auf dem Server sind für eine neuere Version des Spiels: Lade die neue Version von der Website herunter."
+
+msgid "The assets of the last time are complete: Play without update starts with them."
+msgstr "Die Assets vom letzten Mal sind vollständig: „Ohne Update spielen“ startet mit ihnen."
+
+msgid "This build names no variant (variant.txt)."
+msgstr "Dieser Build nennt keine Variante (variant.txt)."

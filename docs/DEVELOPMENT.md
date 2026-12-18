@@ -264,8 +264,8 @@ Design doc: [Machines Remake — Game Design Document](https://claude.ai/artifac
   It is your view only: the AI never had it, in the original either.
 - **First start:** the game asks its few questions before the main menu: the game copy to import from
   (`GameLocator` finds it in Steam's libraries, GOG's games, Windows' list of programs and the usual folders,
-  and offers it with one button; otherwise the player picks its folder; the complete packages import nothing:
-  they start only with CD 1 in a drive and open their sealed asset pack with it, see "The complete packages"
+  and offers it with one button; otherwise the player picks its folder; packaged builds import nothing:
+  they start only with CD 1 in a drive, download their sealed assets and open them with it, see "Two variants"
   under Releases), the look (Classic or Overhauled, the default, each shown on the same machines turning side by
   side) and the soundtrack's folder. Each can be left for later; the options change every answer.
 - **Keys:** **Change keys** in the options moves the camera's and first person's moves and the commands
@@ -316,10 +316,10 @@ Design doc: [Machines Remake — Game Design Document](https://claude.ai/artifac
 | `game/` | The Godot 4 client: terrain, units, RTS camera, selection and orders, build menus, HUD, minimap, first person |
 | `tools/classic-export` | Exports the original models from your own copy of the game (see its README) |
 | `tools/sim-bench` | The performance gate: four players with 200 machines each, timed tick by tick (`dotnet run -c Release --project tools/sim-bench`) |
-| `tools/asset-pack` | Seals `classic/` and the original's files the game reads into the complete package's asset pack, opens it, and compares installations byte for byte (the release check; see Releases) |
+| `tools/asset-pack` | Seals `classic/` and the original's files the game reads into the asset pack, makes its list for R2, downloads and opens it as the game does, and compares installations byte for byte (the release check; see Releases) |
 | `tools/cinematic` | Records the trailer as an MP4 (`render.sh`, needs the ffmpeg of `tools/film-upscale`) |
 | `data/original` | Original design data, copied unchanged (see `data/README.md`) |
-| `classic/` | Local-only (git-ignored): models and planet terrain exported from your game copy, and every look made from them; the complete packages carry it sealed (`pack/classic`) |
+| `classic/` | Local-only (git-ignored): models and planet terrain exported from your game copy, and every look made from them; the packaged game downloads it sealed from R2 (see Releases) |
 | `references/` | Local-only (git-ignored): OpenMachines mod, fan Blender models, screenshots, manual scans |
 
 ## Requirements
@@ -1009,13 +1009,19 @@ same lines for comparison (options in `game/scripts/WiredDriver.cs`).
 
 ## Releases
 
-GitHub Actions (`.github/workflows/build.yml`) runs the tests on every push and pull request, builds the
-classic exporter against the original engine, and exports a Windows build. Pushing a tag such as `v0.1.0`
-publishes that build as a pre-release (notes in `tools/release/NOTES.md`).
+Since 0.9.3 the download is only the game: one archive per system and variant, which players extract and start with
+CD 1 in a drive. The game downloads its assets itself, sealed, from Cloudflare R2 at its first start and after updates,
+and opens them with the CD (`game/scripts/AssetDownload.cs`). Nothing of the original game is in the archive, in the
+repository or in CI.
 
-The zip holds the game, `data/original` and the exporter with its DLLs, but nothing from the original game.
-Players who own it press **Import from your game copy…** in the menu; the import writes `classic/` next
-to `Machines.exe`, as `tools/classic-export/run.sh` does in the repository.
+GitHub Actions (`.github/workflows/build.yml`) runs the tests on every push and pull request and builds the standard
+variant's archives for Windows and Linux (the Linux one is exported on the same Windows runner; the 4.8 .NET templates'
+`windows_*` and `linux_*`). A tag such as `v0.9.3`, or a run started by hand with a version, puts them on R2 with
+`tools/release/publish-game.sh standard <version>` and creates the GitHub release with `tools/release/NOTES.md` as its
+text and no files (the website offers the archives from R2). Publishing needs the repository **secrets**
+`R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` and the **variables** `R2_ACCOUNT_ID`, `R2_BUCKET` and `R2_PUBLIC_URL`;
+without them (a fork) the job says so in a notice and the archives stay the run's artifacts. The classic exporter is
+still built there as an artifact for developers' own imports (`tools/classic-export/run.sh`); no release carries it.
 
 The released game has no story for now (since 0.9.2): the export preset carries the feature `no_story`
 (`custom_features` in `game/export_presets.cfg`), which closes `StoryGate` and with it the Story button, the lobby's
@@ -1023,23 +1029,7 @@ story rooms, the story's keys page and its rows in the options. A run from the e
 `MACHINES_STORY=1` opens it in a released build, `MACHINES_STORY=0` closes it anywhere. To release the story again, take
 `no_story` out of the preset.
 
-Beside the zip comes `Machines-Remake-<version>-setup.exe`, an Inno Setup installer of the same folder
-(`tools/release/setup.iss`). It installs per user without administrator rights into
-`%LOCALAPPDATA%\Programs\Machines Remake`, since the game writes its import, saves and replays next to
-`Machines.exe`, adds the start menu entry and an uninstaller that asks before it removes the import.
-
-A local build needs the Godot 4.8 .NET export templates, and for the installer Inno Setup 6
-(`winget install JRSoftware.InnoSetup`; without it the build makes the zip alone):
-
-```bash
-tools/release/build-windows.sh <Godot console exe> 0.1.0 <folder made by tools/classic-export/package.sh>
-```
-
-### The complete packages: standard and experimental (for players who own the CD)
-
-Since 0.9.3 the downloads are complete packages, each for Windows and for Linux: the exported game with the asset
-pack beside it (`pack/`, `game/scripts/AssetPack.cs`), which carries everything the game shows and plays from the
-original, sealed. There are two:
+### Two variants: standard and experimental (for players who own the CD)
 
 - **standard**, built from main (no story: the preset's `no_story`): all of `classic/` but the HD models
   (`classic/built`, `classic/meshy`), so the Classic and Overhauled looks with the upscaled originals; much smaller.
@@ -1047,72 +1037,117 @@ original, sealed. There are two:
   `classic/built` and `classic/meshy` no look offers the HD models (`GraphicsSettings.HdSetThere`), and a machine without
   an HD model shows its overhauled one in any case.
 
-The pack has two parts, each a folder with its manifest: `pack/classic` (all of `classic/` the download carries, opened
-into `classic/`) and `pack/original` (the original's own files the running game reads, `AssetPack.OriginalNeeded`: its
+A packaged build names its variant in `variant.txt` beside the program, which `build-windows.sh` and `build-linux.sh`
+write (their third argument, by default `standard` where the export preset has `no_story`, else `experimental`). A
+file rather than an export feature, so that one export preset and one set of scripts serve both branches, and a
+build without it (the editor, a checkout, a plain export) simply has no download and no CD gate.
+
+**The asset pack** (`game/scripts/AssetPack.cs`) has two parts, each a folder with its manifest:
+`build/asset-pack/<variant>/classic` (all of `classic/` the variant carries, opened into `classic/`) and
+`build/asset-pack/original` (the original's own files the running game reads, `AssetPack.OriginalNeeded`: its
 textures, interface pictures, sounds, films with CD 2's, data and campaign texts; not its programs, libraries, help,
 installer files, saved games, `models.bin` or the planets' `.psb`; opened into `game-copy/`, which the game then reads
 instead of `classic/game_path.txt`). Every file is AES-256-GCM-sealed with its path bound in, under a key that only the
 game's own files give: SHA-256 over a label and the length and bytes of `models.bin`, `pdata\m_green.psb` and
 `pdata\roller.psb` (`GameDisc.Known`), which CD 1 packs in its InstallShield cabinet (`data1.hdr`, `data1.cab`). The key
 is the same unpacked from CD 1's cabinet as read from a copy its setup installed (`AssetPack.Key(IDiscFiles)`); the
-key's files are not in the pack, and their published fingerprints do not give it.
+key's files are not in the pack, and their published fingerprints do not give it. Sealing is deterministic since
+manifest version 2: the nonce is the first 12 bytes of an HMAC-SHA256 (with a key derived from the pack's key) over the
+path and the plain SHA-256, so the same file at the same path always seals to the same bytes (and two different files
+never share a nonce). The standard and the experimental pack therefore share every file they have alike, and sealing
+again changes nothing on R2. Files sealed with drawn nonces still open (the nonce is stored in each file); a pack of
+version 1 is sealed anew as a whole.
 
-**The CD gate** (`game/scripts/DiscGate.cs`, the page `DiscGatePage.cs`): a game with the pack imports nothing and
-starts only with CD 1 in a drive: on Windows a drive of type CD-ROM (a mounted `.iso` is one), on Linux a mount of an
-ISO 9660 or UDF file system (`/proc/self/mounts`; a drive's CD or a disc image mounted under `/media`, `/run/media/<user>`
-or `/mnt`). A copy installed on a hard disk does not count. Before the menus the gate looks every two seconds for a
-CD 1 whose key opens the pack (Try again, Quit; English and German); the first time, or after an update brought a new
-pack (`DiscGate.Unpacked`: `classic/pack.txt` and `game-copy/pack.txt` name the manifests they were opened from), it
-opens both parts with the CD's key, its progress shown. No exporter, no upscaler. The setup's import step and the
-options' import buttons are left out of a packaged game. `MACHINES_NO_CD_CHECK=1` skips the gate for automated runs
-and tests; `MACHINES_IMPORT=<CD 1 .iso, drive or folder of the CD>` opens the pack with it before the menus (an
-installed copy does not open it); `MACHINES_MENU_SCREENSHOT=<png>,cd` saves the gate's page. On Linux the original's
-files keep the case Windows gave them; the game finds them regardless (`CaseFiles.Resolve`).
+**On R2** (bucket over the S3 API, public read at `AssetDownload.PublicUrl`):
 
-Sealing lowers the risk but is no licence: the pack is made from the original's assets, which belong to Night Dive
-Studios, and is meant only for players who own the game. `build-complete.sh` refuses to run in CI.
+- `objects/<ab>/<sha256>`: a sealed file, named by the SHA-256 of its sealed bytes (shared by both variants);
+- `packs/<variant>.json`: the variant's list (`AssetDownload.Remote`: format, variant, created, the key's `check`, an
+  `id` that changes with any file, the parts' manifest ids, and per file part, path, size, plain SHA-256, time, object
+  and sealed size), written last, so that a half-finished upload never shows;
+- `downloads/<variant>/`: the newest game archives and `latest.json` (version, date, commit, per file system, name,
+  address, size and SHA-256, and `assetsSize`, what the first start downloads), which the website reads. CORS lets
+  `https://marvinrunge.github.io` read them (`tools/release/r2-cors.sh`, once; it needs an Admin Read & Write token,
+  else it prints the policy to paste into the bucket's settings).
+
+Only the newest pack and archives of each variant are kept (the free tier is 10 GB). The access for the scripts comes
+from the environment or `~/.machines-r2` (lines `R2_ACCOUNT_ID=`, `R2_ACCESS_KEY_ID=`, `R2_SECRET_ACCESS_KEY=`,
+`R2_BUCKET=`, `R2_PUBLIC_URL=`; the environment wins); `tools/release/r2.py` signs its requests itself (SigV4) and
+never prints the keys.
 
 ```bash
-tools/release/build-windows.sh <Godot console exe> 0.9.3 <exporter folder>   # the base: build/Machines-Remake-0.9.3
-tools/release/build-linux.sh <Godot console exe> 0.9.3                       # the base: build/Machines-Remake-0.9.3-linux
-tools/release/build-complete.sh 0.9.3 standard windows                       # -> build/Machines-Remake-0.9.3-standard-windows
-tools/release/build-complete.sh 0.9.3 standard linux                         #    and its downloads (-game, -assets-1 ...)
-tools/release/check-install.sh build/Machines-Remake-0.9.3-standard-windows "<CD 1 .iso>"
-tools/release/upload-release.sh v0.9.3 build/Machines-Remake-0.9.3-standard-*-{game,assets-*}.* --body-file tools/release/NOTES.md
+tools/release/seal-pack.sh standard                     # seals build/asset-pack/standard/classic and original (never in CI)
+tools/release/publish-pack.sh standard [--dry-run]      # uploads what R2 lacks, then packs/standard.json, then deletes unused objects
+tools/release/build-windows.sh <Godot console exe> 0.9.3 [standard]   # build/Machines-Remake-0.9.3-standard-windows.zip
+TESTS=0 tools/release/build-linux.sh <Godot console exe> 0.9.3        # build/Machines-Remake-0.9.3-standard-linux.tar.gz
+tools/release/check-install.sh build/windows/Machines-Remake-standard "<CD 1 .iso>"
+tools/release/publish-game.sh standard 0.9.3 build/Machines-Remake-0.9.3-standard-* --dry-run   # CI does it for real
 # the experimental one, from the story branch's checkout:
-tools/release/build-complete.sh 0.9.3 experimental windows
-tools/release/upload-release.sh experimental-0.9.3 build/Machines-Remake-0.9.3-experimental-*-{game,assets-*}.* --prerelease
-uv run --no-project python tools/release/hd-models.py                          # site/hd-models.json, from the story branch
+tools/release/seal-pack.sh experimental && tools/release/publish-pack.sh experimental
+tools/release/build-windows.sh <Godot console exe> 0.9.3 experimental
+TESTS=0 tools/release/build-linux.sh <Godot console exe> 0.9.3 experimental
+tools/release/publish-game.sh experimental 0.9.3 build/Machines-Remake-0.9.3-experimental-*
+uv run --no-project python tools/release/hd-models.py   # site/hd-models.json, from the story branch
 ```
 
-`build-complete.sh <version> <standard|experimental> [windows|linux]` seals `classic/` of the main checkout (or
-`CLASSIC=<folder>`) and the original's files of the copy `classic/game_path.txt` names (or `COPY=<folder>`, an installed
-copy with CD 2's films in `flics/`), refusing an import whose format (`ClassicImport.Format`) or HD textures
-(`HdTextures.Format`) are older than the build's, or that lacks a folder the download carries. The packs are kept in
-`build/asset-pack/<variant>/classic` and `build/asset-pack/original`, and only changed files are sealed again; logs,
-`hd-work`, half-written caches and `classic/shelved` stay out. It compares the pack with the checkout, drops the
-importer and upscaler from the base, writes the download's README (`tools/release/readme.sh` from `README.txt` and
-`README-package.txt`) and packs it with `package-parts.sh`: `Machines-Remake-<version>-<variant>-<os>-game.zip|tar.gz`
-and `-assets-1`, `-assets-2` ..., each under 1.9 GiB (GitHub takes up to 2 GiB a release asset), split by whole files,
-every one opening on its own into the same folder and carrying `README-PARTS.txt`; the Linux ones keep the programs'
-execute bit. `TRAILER=<file>` adds the trailer, `LINK=1` hardlinks instead of copying, `ZIP=0` leaves the downloads out,
-`PARTS=models,remake,...` seals only those folders (for a quick test). The Godot console may stay open for minutes after
-`--export-release` while MSBuild's servers run; the build scripts end them (`dotnet build-server shutdown`).
+`seal-pack.sh <standard|experimental>` seals `classic/` of the main checkout (or `CLASSIC=<folder>`) and the original's
+files of the copy `classic/game_path.txt` names (or `COPY=<folder>`, an installed copy with CD 2's films in `flics/`),
+refusing an import whose format (`ClassicImport.Format`) or HD textures (`HdTextures.Format`) are older than the
+build's, or that lacks a folder the variant carries; only changed files are sealed again; logs, `hd-work`,
+half-written caches and `classic/shelved` stay out (the compressed `.dds` caches go in). It compares the pack with the
+checkout and writes the list (`build/asset-pack/<variant>.json`). `PARTS=models,remake,...` seals only those folders
+(for a quick test). Sealing lowers the risk but is no licence: the pack is made from the original's assets, which
+belong to Night Dive Studios, and is meant only for players who own the game; `seal-pack.sh` and `publish-pack.sh`
+refuse to run in CI. `publish-pack.sh` makes the list anew from the sealed parts, uploads the objects R2 does not have
+(six at a time, each checked against its name), writes the list unless it lists the same files, and deletes every
+object no list in `packs/` names (reading the other variant's list for that).
 
-`upload-release.sh <tag> <file>... [--name] [--body-file] [--prerelease] [--target] [--replace] [--dry-run]` uploads
-the parts to a GitHub release through the REST API, creating it where it is missing, with the token git's credential
-helper keeps for github.com (never printed). The website takes the newest release tagged `v*` (one that is not a
-pre-release first) as the standard download and the newest pre-release tagged `experimental-*` as the experimental one,
-by the parts' names, and lists the HD models from `site/hd-models.json` (`tools/release/hd-models.py`, run in the story
-branch's checkout: `classic/built` is what the HD look shows).
+`build-windows.sh` and `build-linux.sh` export the game (no exporter, no upscaler, no installer) with the remake's
+data, ground textures, trees and rocks (`release-files.sh`), `variant.txt` and the README (`readme.sh` from
+`README.txt` and `README-package.txt`, with the size of the first download). The archive holds the folder
+`Machines-Remake-<variant>`, the same for every version, so a new version extracts over the old one and keeps its
+assets. The Godot console may stay open for minutes after `--export-release` while MSBuild's servers run; the build
+scripts end them (`dotnet build-server shutdown`).
 
-`check-install.sh` is the release check: it installs the Windows package into a throwaway folder, opens the pack with
-CD 1 using the real game (`MACHINES_NO_CD_CHECK=1 MACHINES_IMPORT=<CD 1>`, a fresh user folder) and compares every asset
-of the installation byte for byte: `classic/` with the checkout (without the HD models for a standard package),
-`game-copy/` with the pack's list, `textures/polyhaven`, `textures/ambientcg` and `models/nature` with the checkout,
-listing what is missing or different; it fails on any. `tools/asset-pack` does the work (`dotnet run --project
-tools/asset-pack -- pack|pack-original|unpack|scan|compare ...`; `pack` takes `-meshy,-built` to leave folders out) and
-can compare any two folders, packs or lists. `AssetPackTests` and `DiscCheckTests` check sealing, opening, the key from
-the cabinet, the gate's decisions, Linux mount tables and case-blind file lookup on made-up copies and CDs; with
-`MACHINES_DISC_ISO="<CD 1 .iso>;<CD 2 .iso>"` and `MACHINES_DISC_COPY=<installed copy>` the real ones are checked too
-(the CD's key and the installed copy's are the same).
+**The CD gate and the download** (`game/scripts/DiscGate.cs`, `AssetDownload.cs`, the page `DiscGatePage.cs`): a
+packaged build imports nothing and starts only with CD 1 in a drive: on Windows a drive of type CD-ROM (a mounted
+`.iso` is one), on Linux a mount of an ISO 9660 or UDF file system (`/proc/self/mounts`; a drive's CD or a disc image
+mounted under `/media`, `/run/media/<user>` or `/mnt`). A copy installed on a hard disk does not count. Before the menus
+the page looks every two seconds for CD 1 (whose key's check must be the list's), then asks R2 for
+`packs/<variant>.json` with the ETag of the list it has (`If-None-Match`: a 304 when nothing changed) and compares it
+with what is there. `assets.json` beside the program records every file the downloads opened with its length, time
+and SHA-256; a file is taken as it is where length and time are as recorded, and hashed only where they differ (the
+first start after an older version hashes once), so a normal start reads no assets. What is missing or different is
+downloaded five at a time into `assets-download/` (kept after an interruption and resumed with HTTP ranges, a stalled
+connection given up after 30 seconds and retried), checked against its sealed SHA-256, opened with the CD's key
+straight into place, checked against its plain SHA-256 and given its time (the `.dds` caches are read only while not
+older than their pictures). Files the list no longer has are deleted, but only those `assets.json` names: never saves,
+settings or caches the game made. The room is checked before (the opened files plus five downloads). The page shows
+a bar with MB done of all, the speed and the files left; it tells no internet, a server error, a list that changed
+while downloading and a full disk apart, with Try again, and Play without update where the assets there are still
+complete as their kept list (`assets-list.json`) has them. Without internet a complete set plays at once. The setup's
+import step and the options' import buttons are left out of a packaged game.
+
+Switches: `MACHINES_NO_CD_CHECK=1` skips the gate for automated runs and tests (the assets must be there);
+`MACHINES_IMPORT=<CD 1 .iso, drive or folder of the CD>` downloads and opens the assets with it before the menus, and
+with `MACHINES_IMPORT_QUIT=1` quits after that (exit code 1 on a failure; the release check runs it with `--headless`);
+`MACHINES_ASSETS_URL=<url or folder>` takes the assets from another server or from a folder laid out as the bucket
+(offline or private use); `MACHINES_MENU_SCREENSHOT=<png>,cd` saves the gate's page, `<png>,cd-download` with a
+made-up download under way. On Linux the original's files keep the case Windows gave them; the game finds them
+regardless (`CaseFiles.Resolve`).
+
+`check-install.sh <release folder> <CD 1>` is the release check: it copies the Windows build into a throwaway folder,
+lets the real game download and open the assets from R2 headless, compares `classic/` byte for byte with the checkout
+(without the HD models for standard) and `game-copy/` with the sealed original part's list, and starts it again, which
+must download nothing. `tools/asset-pack` does the work (`dotnet run --project tools/asset-pack --
+pack|pack-original|unpack|scan|compare|remote|download ...`; `pack` takes `-meshy,-built` to leave folders out;
+`download <variant> <folder> <CD 1> [<url or folder>]` downloads and opens as the game does, without Godot) and can
+compare any two folders, packs or lists. `AssetPackTests`, `AssetDownloadTests` and `DiscCheckTests` check sealing
+(and that it is deterministic), opening, the key from the cabinet, the download against a made-up server (first start,
+the 304, an update that fetches only what changed and deletes only what it put there, the skip logic, resuming with a
+range, broken files, offline play, server errors, a folder as the bucket), the gate's decisions, Linux mount tables and
+case-blind file lookup on made-up copies and CDs; with `MACHINES_DISC_ISO="<CD 1 .iso>;<CD 2 .iso>"` and
+`MACHINES_DISC_COPY=<installed copy>` the real ones are checked too (the CD's key and the installed copy's are the
+same). The website (`site/index.html`) reads both variants' `latest.json` (`?mock=<folder>` reads
+`<folder>/downloads/<variant>/latest.json` instead, to check the page without the bucket) and lists the HD models from
+`site/hd-models.json` (`tools/release/hd-models.py`, run in the story branch's checkout: `classic/built` is what the HD
+look shows).

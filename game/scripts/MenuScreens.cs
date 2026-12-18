@@ -9,7 +9,8 @@ namespace Machines.Game;
 /// multiplayer, saved games, replays, the model viewer and options, on a <see cref="MenuStage"/>.
 ///
 /// Automated runs skip them: MACHINES_MAP and MACHINES_SCREENSHOT start the match straight away, MACHINES_IMPORT
-/// imports from a game copy first, MACHINES_HD makes the HD textures and quits, MACHINES_MP opens the multiplayer page
+/// imports from a game copy first (in a packaged build: downloads the assets and opens them with that CD 1;
+/// MACHINES_IMPORT_QUIT=1 quits after it, with exit code 1 where it failed), MACHINES_HD makes the HD textures and quits, MACHINES_MP opens the multiplayer page
 /// and drives the lobby (see <see cref="MultiplayerPage"/>), MACHINES_MENU_SELECT=&lt;scenario&gt;,&lt;planet&gt; picks a
 /// map and MACHINES_MENU_START=1 starts it from the skirmish page (MACHINES_LOADING_SCREENSHOT, see
 /// <see cref="LoadingScreen"/>). MACHINES_MENU_SCREENSHOT=&lt;png&gt;[,page[,WxH]] saves a page (main, skirmish, room,
@@ -20,8 +21,10 @@ namespace Machines.Game;
 /// menu to that page as a click would (after that many seconds), with the transition (main stays there, to wait for the logos).
 /// MACHINES_WIRED_DRIVE plays a whole Wired run from the main menu on (see <see cref="WiredDriver"/>), MACHINES_BATTLE_DRIVE a
 /// whole battle (see <see cref="BattleDriver"/>).
-/// A download with the asset pack asks for the Machines CD before anything else at every start (<see cref="DiscGate"/>,
-/// <see cref="DiscGatePage"/>; MACHINES_NO_CD_CHECK=1 skips it, MACHINES_MENU_SCREENSHOT=&lt;png&gt;,cd shows its page).
+/// A packaged build asks for the Machines CD before anything else at every start and brings its downloaded assets up to date
+/// (<see cref="DiscGate"/>, <see cref="AssetDownload"/>, <see cref="DiscGatePage"/>; MACHINES_NO_CD_CHECK=1 skips it,
+/// MACHINES_MENU_SCREENSHOT=&lt;png&gt;,cd shows its page, &lt;png&gt;,cd-download it
+/// with a made-up download).
 /// </summary>
 public partial class MenuScreens : Control
 {
@@ -65,7 +68,15 @@ public partial class MenuScreens : Control
         }
         // For automated checks: MACHINES_IMPORT=<game folder, CD drive or disc image> imports from it before the menus open.
         if (Setting("MACHINES_IMPORT") is { } importFrom && ClassicImport.Available)
-            GD.Print(ClassicImport.FromSource(importFrom, line => GD.Print(line)) ?? "import finished");
+        {
+            var importError = ClassicImport.FromSource(importFrom, line => GD.Print(line));
+            GD.Print(importError ?? "import finished");
+            if (Setting("MACHINES_IMPORT_QUIT") == "1")
+            {
+                GetTree().Quit(importError is null ? 0 : 1);
+                return;
+            }
+        }
         // MACHINES_HD=<game folder> makes only the HD textures (see HdTextures) and quits.
         if (Setting("MACHINES_HD") is { } hdFrom && ClassicImport.Imported)
         {
@@ -92,10 +103,10 @@ public partial class MenuScreens : Control
             return;
         }
 
-        // A packaged game starts only with the Machines CD in a drive; the first time the CD opens the pack.
-        if (!DiscGate.Passed && (shot is [_, "cd", ..] || (DiscGate.Decide(ClassicImport.Packed, DiscGate.Skipped, true, true) != DiscGate.Verdict.Open && shot[0].Length == 0)))
+        // A packaged game starts only with the Machines CD in a drive, and brings its downloaded assets up to date first.
+        if (!DiscGate.Passed && (shot is [_, "cd" or "cd-download", ..] || (DiscGate.Decide(ClassicImport.Packed, DiscGate.Skipped, true, true) != DiscGate.Verdict.Open && shot[0].Length == 0)))
         {
-            ShowGate(shot[0].Length > 0 ? shot[0] : null);
+            ShowGate(shot[0].Length > 0 ? shot[0] : null, sample: shot is [_, "cd-download", ..]);
             return;
         }
         _assets = new ClassicAssets(Paths.Root);
@@ -141,9 +152,10 @@ public partial class MenuScreens : Control
 
     /// <summary>
     /// The page that waits for the Machines CD (<see cref="DiscGatePage"/>), alone on the screen; once the CD is there (and
-    /// the pack opened with it) the menus start again from the beginning. With <paramref name="shot"/> it is saved there.
+    /// the assets downloaded and opened with it) the menus start again from the beginning. With <paramref name="shot"/>
+    /// it is saved there, with <paramref name="sample"/> showing a made-up download.
     /// </summary>
-    private void ShowGate(string? shot)
+    private void ShowGate(string? shot, bool sample = false)
     {
         OptionsPage.ApplyWindow();
         _host = this;
@@ -153,7 +165,7 @@ public partial class MenuScreens : Control
         {
             DiscGate.Passed = true;
             GetTree().ReloadCurrentScene();
-        }));
+        }, sample));
         if (shot is not null)
             _shotPath = shot;
     }

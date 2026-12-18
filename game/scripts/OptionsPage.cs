@@ -361,19 +361,17 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
     private ChipPanel Import()
     {
         var chip = new ChipPanel { SizeFlagsHorizontal = SizeFlags.ExpandFill, Padding = 8 };
-        // A download with the asset pack imports nothing: the CD opened the pack before the menus (DiscGate).
+        // A packaged build imports nothing: it downloaded the pack and the CD opened it before the menus (DiscGate).
         if (ClassicImport.Packed)
         {
             var packed = Column(6, MenuTheme.Label("ORIGINAL MODELS AND TERRAIN", 24, MenuTheme.Bright), MenuTheme.Paragraph(
-                "They come with this download, locked, and your Machines CD 1 opened them. Keep the CD in the drive, or its disc image mounted, whenever you start the game.",
+                "The game downloaded them, locked, and your Machines CD 1 opened them; it brings them up to date by itself. Keep the CD in the drive, or its disc image mounted, whenever you start the game.",
                 22, MenuTheme.Text));
             packed.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             chip.AddChild(packed);
             return chip;
         }
-        var status = MenuTheme.Paragraph(ClassicImport.Imported && ClassicImport.PackWaiting
-                ? "This version brings new assets for the looks. Import again to unlock them."
-                : ClassicImport.Outdated
+        var status = MenuTheme.Paragraph(ClassicImport.Outdated
                 ? "Imported by an older version. Import again for the right lighting."
                 : ClassicImport.Imported && !HdTextures.Made
                     ? "Imported. Import again for the remake's sharper textures."

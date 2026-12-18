@@ -2,13 +2,17 @@ using System.Text.Json;
 using Machines.Game;
 
 // The asset pack (game/scripts/AssetPack.cs) from the command line, and the release check. A pack has two parts, each
-// a folder with its manifest: pack/classic (the remake's assets, opened into classic/) and pack/original (the original's
-// files the game reads, opened into game-copy/).
+// a folder with its manifest (build/asset-pack/<variant>/classic: the remake's assets, opened into classic/; build/asset-pack/original: the original's
+// files the game reads, opened into game-copy/), which the packaged game downloads from R2 (AssetDownload).
 //   pack <classic folder> <game copy> <part folder> [<part>,...]  seals classic/ (or only those top folders; -name leaves one out) with the copy's key
 //   pack-original <game copy> <part folder>                       seals the original's files the game reads (AssetPack.OriginalNeeded)
 //   unpack <part folder> <game copy or CD 1> <target folder>      opens a part, as the game does with the CD
 //   scan <folder> <list.json>                                      lists a folder's asset files with length, SHA-256 and time
 //   compare <wanted> <installed> [<part>,...]                     folders, packs or lists: what the installation lacks or has otherwise
+//   remote <variant> <pack root> <list.json>                       the variant's list for R2 (AssetDownload.Remote) from
+//                                                                  <pack root>/<variant>/classic and <pack root>/original
+//   download <variant> <game folder> <CD 1> [<url or folder>]      downloads and opens the assets as the packaged game does
+//                                                                  (AssetDownload; default the public R2 bucket)
 // compare exits with 1 where anything is missing or different, so a release build can stop on it. The key is made from
 // models.bin, pdata/m_green.psb and pdata/roller.psb (GameDisc.Known), read from an installed copy or unpacked from CD 1.
 return args switch
@@ -18,13 +22,52 @@ return args switch
     ["unpack", var pack, var copy, var target] => Unpack(pack, copy, target),
     ["scan", var folder, var list] => Scan(folder, list),
     ["compare", var wanted, var installed, .. var only] => Compare(wanted, installed, only.FirstOrDefault()),
+    ["remote", var variant, var packs, var list] => Remote(variant, packs, list),
+    ["download", var variant, var game, var cd, .. var from] => Download(variant, game, cd, from.FirstOrDefault()),
     _ => Usage(),
 };
 
 static int Usage()
 {
-    Console.Error.WriteLine("asset-pack pack <classic> <game copy> <part> [parts] | pack-original <game copy> <part> | unpack <part> <game copy or CD 1> <target> | scan <folder> <list.json> | compare <wanted> <installed> [parts]");
+    Console.Error.WriteLine("asset-pack pack <classic> <game copy> <part> [parts] | pack-original <game copy> <part> | unpack <part> <game copy or CD 1> <target> | scan <folder> <list.json> | compare <wanted> <installed> [parts] | remote <variant> <pack root> <list.json> | download <variant> <game folder> <CD 1> [<url or folder>]");
     return 2;
+}
+
+static int Remote(string variant, string packs, string list)
+{
+    var parts = new Dictionary<string, AssetPack.Manifest>();
+    foreach (var (part, folder) in new[] { (AssetPack.ClassicPart, Path.Combine(packs, variant, "classic")), (AssetPack.OriginalPart, Path.Combine(packs, "original")) })
+    {
+        if (AssetPack.Read(folder) is not { } manifest)
+        {
+            Console.Error.WriteLine($"{folder} has no manifest: seal it first (tools/release/seal-pack.sh)");
+            return 1;
+        }
+        parts[part] = manifest;
+    }
+    var remote = AssetDownload.Make(variant, DateTime.UtcNow, parts);
+    File.WriteAllBytes(list, AssetDownload.Serialize(remote));
+    Console.WriteLine($"{variant} {remote.Id}: {remote.Files.Count} files, {remote.Files.Sum(file => file.Size) / 1048576} MiB opened, {remote.SealedSize / 1048576} MiB to download");
+    return 0;
+}
+
+static int Download(string variant, string game, string cd, string? from)
+{
+    if (KeyOf(cd) is not { } key)
+        return 1;
+    Directory.CreateDirectory(game);
+    var started = DateTime.UtcNow;
+    try
+    {
+        var plan = AssetDownload.UpdateWith(game, variant, key, AssetDownload.Source(from ?? AssetDownload.Address), Console.WriteLine);
+        Console.WriteLine($"done in {(DateTime.UtcNow - started).TotalSeconds:F0} s: {plan.Fetch.Count} files downloaded ({plan.Bytes / 1048576.0:F1} MiB)");
+        return 0;
+    }
+    catch (AssetDownload.DownloadException exception)
+    {
+        Console.Error.WriteLine($"{exception.Kind}: {exception.Message}");
+        return 1;
+    }
 }
 
 static byte[]? KeyOf(string copy)
