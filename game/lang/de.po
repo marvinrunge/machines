@@ -1734,6 +1734,9 @@ msgstr "Techniker {0}/{1}"
 msgid "Let the {0} machines inside out"
 msgstr "Die {0} Maschinen darin aussteigen lassen"
 
+msgid "Select the machines inside"
+msgstr "Die Maschinen darin auswählen"
+
 msgid "Lay land mines (Shift for more points): {0} carried"
 msgstr "Landminen legen (Umschalt für mehr Punkte): {0} an Bord"
 
@@ -2070,6 +2073,12 @@ msgstr "Standard"
 
 msgid "Fog of war"
 msgstr "Kriegsnebel"
+
+msgid "Superweapons"
+msgstr "Superwaffen"
+
+msgid "Off: nobody, the computers included, can research the ion cannon or build the nuclear silo."
+msgstr "Aus: Niemand, auch kein Computer, kann die Ionenkanone erforschen oder das Atomsilo bauen."
 
 msgid "Broadcast alliances"
 msgstr "Bündnisse bekanntgeben"
@@ -4403,6 +4412,21 @@ msgstr "eine Batterie braucht einen Waffenslot"
 
 msgid "Fire waits for the gun"
 msgstr "Feuer wartet auf die Kanone"
+
+msgid "Mouse look"
+msgstr "Maussicht"
+
+msgid "Mouse look on/off"
+msgstr "Maussicht an/aus"
+
+msgid "In first and third person the mouse turns the view. Off, the cursor is free and the keys turn the machine. {0} switches it while driving."
+msgstr "In der Ego- und Verfolgerperspektive dreht die Maus die Sicht. Aus: Der Mauszeiger ist frei, und die Tasten drehen die Maschine. {0} schaltet sie beim Fahren um."
+
+msgid "Mouse look on ({0} frees the cursor)"
+msgstr "Maussicht an ({0} gibt den Mauszeiger frei)"
+
+msgid "Mouse look off: the keys turn ({0} looks again)"
+msgstr "Maussicht aus: Die Tasten drehen ({0} schaltet sie wieder an)"
 
 msgid "This recording is from an older version of the game and can no longer be played."
 msgstr "Diese Aufnahme stammt aus einer älteren Version des Spiels und lässt sich nicht mehr abspielen."
@@ -7280,3 +7304,36 @@ msgstr "Den Prolog neu beginnen? Der automatische Spielstand wird ersetzt, deine
 
 msgid "camera drone"
 msgstr "Kameradrohne"
+# The CD gate of the packaged game (DiscGatePage, DiscGate) and the options without the import.
+msgid "Machines CD"
+msgstr "Machines-CD"
+
+msgid "Machines Remake starts with your Machines CD: put CD 1 in the drive, or mount a disc image of it (.iso)."
+msgstr "Machines Remake startet mit deiner Machines-CD: Leg CD 1 ins Laufwerk oder binde ein Abbild davon (.iso) ein."
+
+msgid "On Windows a double click on the .iso mounts it as a drive. On Linux open it with the desktop's disc image mounter, or mount it with mount -o loop."
+msgstr "Unter Windows bindet ein Doppelklick auf die .iso sie als Laufwerk ein. Unter Linux öffne sie mit dem Abbild-Einbinder deines Desktops oder binde sie mit mount -o loop ein."
+
+msgid "The game goes on by itself once the CD is found. Nothing is copied from it: the first start unlocks the remake's assets that came with this download, which takes a few minutes. After that the CD only has to be there."
+msgstr "Sobald die CD gefunden ist, geht es von selbst weiter. Von ihr wird nichts kopiert: Der erste Start schließt die Assets des Remakes auf, die mit diesem Download gekommen sind, das dauert ein paar Minuten. Danach muss die CD nur da sein."
+
+msgid "Looking for the CD…"
+msgstr "Suche die CD …"
+
+msgid "No Machines CD 1 found yet."
+msgstr "Noch keine Machines-CD 1 gefunden."
+
+msgid "The CD found is not the Machines CD 1 this version was made with."
+msgstr "Die gefundene CD ist nicht die Machines-CD 1, mit der diese Version gemacht wurde."
+
+msgid "Try again"
+msgstr "Erneut versuchen"
+
+msgid "That CD's files are not those of the Machines CD this version was made with."
+msgstr "Die Dateien dieser CD sind nicht die der Machines-CD, mit der diese Version gemacht wurde."
+
+msgid "That is not the first Machines CD, nor a disc image of it."
+msgstr "Das ist weder die erste Machines-CD noch ein Abbild davon."
+
+msgid "They come with this download, locked, and your Machines CD 1 opened them. Keep the CD in the drive, or its disc image mounted, whenever you start the game."
+msgstr "Sie kommen verschlossen mit diesem Download, deine Machines-CD 1 hat sie aufgeschlossen. Lass die CD bei jedem Start im Laufwerk oder ihr Abbild eingebunden."

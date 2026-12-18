@@ -5,21 +5,31 @@ using System.Text.Json;
 namespace Machines.Game;
 
 /// <summary>
-/// The remake's assets of every look, made from the original's (the exported models and terrain, the overhauled and HD
-/// models, the HD textures with their compressed caches, the Wired machines, the HD films and the minimaps: all of
-/// <c>classic/</c>), carried in the download locked, so that every installation has them byte for byte as they were
-/// made, and none of them is of use without the game. Each file is sealed with AES-256-GCM under a key that only the
-/// game's own files give (<see cref="Key"/>: <c>models.bin</c> and two planets' terrain, as CD 1 packs them and its
-/// setup installs them), with its path bound in. The import unpacks the CD as before and then opens the pack into
-/// <c>classic/</c> (<see cref="Install"/>) instead of exporting and upscaling. The original's files themselves are not
-/// in the pack. <see cref="Scan"/> and <see cref="Compare"/> are the release check: they list every asset file with
-/// its length, time and SHA-256, and tell what an installation lacks or has otherwise than the one it was made from.
-/// Nothing here needs Godot, so the tests and <c>tools/asset-pack</c> run it.
+/// Everything the packaged game shows and plays, carried in the download locked, so that every installation has it
+/// byte for byte as it was made, and none of it is of use without the game's CD. The pack has two parts, each a folder
+/// of its own with its manifest: <see cref="ClassicPart"/>, the remake's assets of every look made from the original's
+/// (the exported models and terrain, the overhauled models and, in the experimental download, the HD models, the HD
+/// textures with their compressed caches, the Wired machines, the HD films and the minimaps: <c>classic/</c>), opened
+/// into <c>classic/</c>; and <see cref="OriginalPart"/>, the original's own files the running game reads (its textures,
+/// interface pictures, sounds, films and campaign texts: <see cref="OriginalNeeded"/>), opened into <c>game-copy/</c>.
+/// Each file is sealed with AES-256-GCM under a key that only the game's own files give (<see cref="Key(IDiscFiles)"/>:
+/// <c>models.bin</c> and two planets' terrain, as CD 1 packs them in its cabinet and its setup installs them), with its
+/// path bound in; the key's files are not in the pack. The packaged game opens it with CD 1 in a drive
+/// (<see cref="DiscGate"/>), without exporting or upscaling anything. <see cref="Scan"/> and <see cref="Compare"/> are
+/// the release check: they list every asset file with its length, time and SHA-256, and tell what an installation lacks
+/// or has otherwise than the one it was made from. Nothing here needs Godot, so the tests and <c>tools/asset-pack</c>
+/// run it.
 /// </summary>
 public static class AssetPack
 {
-    /// <summary>The pack's folder beside the game, and its list of files in it.</summary>
+    /// <summary>The pack's folder beside the game; each part is a folder in it with its list of files.</summary>
     public const string FolderName = "pack";
+
+    /// <summary>The part of the pack that opens into <c>classic/</c>: the remake's assets of every look.</summary>
+    public const string ClassicPart = "classic";
+
+    /// <summary>The part of the pack that opens into <c>game-copy/</c>: the original's files the game reads.</summary>
+    public const string OriginalPart = "original";
 
     public const string ManifestName = "manifest.json";
 
@@ -46,25 +56,77 @@ public static class AssetPack
     }
 
     /// <summary>
-    /// The key, from the game's own files in <paramref name="copy"/> (a copy unpacked from CD 1 or installed by its
-    /// setup): SHA-256 over a label and the files' bytes. It is not their published fingerprints
-    /// (<see cref="GameDisc.Known"/>), so it cannot be made without the files.
+    /// The key, from the game's own files in <paramref name="copy"/> (a copy installed from CD 1, or a folder of what is
+    /// on CD 1): see <see cref="Key(IDiscFiles)"/>.
     /// </summary>
     public static byte[] Key(string copy)
     {
         using var disc = new FolderDisc(copy);
+        return Key(disc);
+    }
+
+    /// <summary>
+    /// The key, from the game's own files (<see cref="GameDisc.Known"/>: <c>models.bin</c>, <c>pdata\m_green.psb</c> and
+    /// <c>pdata\roller.psb</c>): SHA-256 over a label and each file's length and bytes. On CD 1 (a drive, a disc image or
+    /// a folder of what is on it) they are unpacked from its cabinet as they are read; from a copy installed from it they
+    /// are read as they lie. Both give the same key. It is not their published fingerprints, so it cannot be made without
+    /// the files.
+    /// </summary>
+    public static byte[] Key(IDiscFiles disc)
+    {
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         hash.AppendData("Machines Remake asset pack 1\0"u8);
-        foreach (var print in GameDisc.Known)
+        InstallShieldCabinet? cabinet = null;
+        Stream? data = null;
+        try
         {
-            using var file = disc.Open(print.Path);
-            hash.AppendData(BitConverter.GetBytes(file.Length));
-            var buffer = new byte[1 << 16];
-            int read;
-            while ((read = file.Read(buffer)) > 0)
-                hash.AppendData(buffer, 0, read);
+            if (GameDisc.Which(disc) == GameDisc.Kind.One)
+            {
+                using (var header = disc.Open("data1.hdr"))
+                    cabinet = InstallShieldCabinet.Read(header);
+                data = disc.Open("data1.cab");
+            }
+            foreach (var print in GameDisc.Known)
+            {
+                var packed = cabinet?.Files.FirstOrDefault(entry => entry.Packed && entry.Path.Equals(print.Path, StringComparison.OrdinalIgnoreCase));
+                if (packed is not null)
+                {
+                    hash.AppendData(BitConverter.GetBytes(packed.Size));
+                    using var sink = new HashSink(hash);
+                    cabinet!.Extract(packed, data!, sink);
+                    continue;
+                }
+                using var file = disc.Open(print.Path);
+                hash.AppendData(BitConverter.GetBytes(file.Length));
+                var buffer = new byte[1 << 16];
+                int read;
+                while ((read = file.Read(buffer)) > 0)
+                    hash.AppendData(buffer, 0, read);
+            }
+        }
+        finally
+        {
+            data?.Dispose();
         }
         return hash.GetHashAndReset();
+    }
+
+    /// <summary>
+    /// The original's files the running game reads, by their path in a copy of the game: its textures, interface
+    /// pictures, sounds, films, data and campaign texts; not its programs and libraries, its help and installer files,
+    /// its saved games, nor the files the remake's assets were exported from (<c>models.bin</c> and the planets'
+    /// <c>.psb</c>, the key's files among them).
+    /// </summary>
+    public static bool OriginalNeeded(string path)
+    {
+        var parts = path.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0 || parts[0].Equals("savegame", StringComparison.OrdinalIgnoreCase) || parts[0].Equals("Directx6", StringComparison.OrdinalIgnoreCase))
+            return false;
+        var name = parts[^1];
+        if (name.Equals("models.bin", StringComparison.OrdinalIgnoreCase) || name.Equals("profiler.dat", StringComparison.OrdinalIgnoreCase))
+            return false;
+        return System.IO.Path.GetExtension(name).ToLowerInvariant()
+            is not (".exe" or ".dll" or ".isu" or ".hlp" or ".rtf" or ".met" or ".cap" or ".psb" or ".avi" or ".inf" or ".ini");
     }
 
     /// <summary>The files of the assets: none of the logs, work folders and half-written files the making leaves, nor the copy's path.</summary>
@@ -243,6 +305,39 @@ public static class AssetPack
             throw new InvalidDataException($"{path} does not open with this key.");
         }
         return plain;
+    }
+
+    /// <summary>A stream that adds what is written to it to a hash, and keeps only how much.</summary>
+    private sealed class HashSink(IncrementalHash hash) : Stream
+    {
+        private long _length;
+
+        public override bool CanRead => false;
+        public override bool CanSeek => false;
+        public override bool CanWrite => true;
+        public override long Length => _length;
+
+        public override long Position
+        {
+            get => _length;
+            set => throw new NotSupportedException();
+        }
+
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            hash.AppendData(buffer, offset, count);
+            _length += count;
+        }
+
+        public override void Flush()
+        {
+        }
+
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
     }
 
     /// <summary>

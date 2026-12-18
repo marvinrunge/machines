@@ -23,7 +23,7 @@ public static class GameOptions
     /// <summary>The third-person camera's distance's range, times its standard arm.</summary>
     public const float ChaseDistanceLowest = 0.7f, ChaseDistanceHighest = 1.5f;
 
-    private static bool _read, _reverseKeys, _reverseMouse, _selection2d, _sound3d = true, _classicDriving, _filmLook, _classicMouse, _classicKeys, _weaponButtons, _transitions = true, _fireWaits = true, _softScares;
+    private static bool _read, _reverseKeys, _reverseMouse, _selection2d, _sound3d = true, _classicDriving, _filmLook, _classicMouse, _classicKeys, _weaponButtons, _transitions = true, _fireWaits = true, _softScares, _mouseLook = true;
     private static Captions _subtitles = Captions.Normal;
     private static float _gamma = 1, _mouseSpeed = 1, _hudSize = 1, _crosshairOpacity = Machines.Game.CrosshairOpacity.Default, _chaseDistance = 1;
     private static bool _thirdPerson = true;
@@ -160,6 +160,18 @@ public static class GameOptions
     {
         get { Read(); return _reverseMouse; }
         set => Keep(ref _reverseMouse, value, "controls", "reverse_mouse");
+    }
+
+    /// <summary>
+    /// Whether the mouse turns the view of a machine driven in first or third person (Mouse look, not in the original): on at
+    /// first, as ever. Off, the cursor is free and the view stays, and the keys that turn the machine turn the view with it.
+    /// Switched in the match with its key (<see cref="KeyMap.Act.MouseLook"/>) and kept as last used; a 0.9.2 tester asked
+    /// for camera turning they could switch off. A story always looks with the mouse. Kept as <c>mouse_look</c>.
+    /// </summary>
+    public static bool MouseLook
+    {
+        get { Read(); return _mouseLook; }
+        set => Keep(ref _mouseLook, value, "controls", "mouse_look");
     }
 
     /// <summary>
@@ -379,6 +391,7 @@ public static class GameOptions
             _classicKeys = (bool)config.GetValue("controls", "classic_keys", false);
             _weaponButtons = (bool)config.GetValue("controls", "weapon_buttons", false);
             _fireWaits = (bool)config.GetValue("controls", "fire_waits_for_gun", true);
+            _mouseLook = (bool)config.GetValue("controls", "mouse_look", true);
             _thirdPerson = (string)config.GetValue("controls", "hero_view", "third") != "first";
             _storyDrone = (string)config.GetValue("controls", "story_view", "first") == "drone";
             _chaseDistance = Mathf.Clamp((float)(double)config.GetValue("controls", "chase_distance", 1.0), ChaseDistanceLowest, ChaseDistanceHighest);
@@ -410,6 +423,7 @@ public static class GameOptions
                 case "classic_keys": _classicKeys = on; break;
                 case "weapon_buttons": _weaponButtons = on; break;
                 case "fire_waits": _fireWaits = on; break;
+                case "mouse_look": _mouseLook = on; break;
                 case "soft_scares": _softScares = on; break;
                 case "soft_list": _softList = on; break;
                 case "subtitles" when Enum.TryParse<Captions>(value, true, out var shown): _subtitles = shown; break;

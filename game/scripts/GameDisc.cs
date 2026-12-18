@@ -61,28 +61,80 @@ public static class GameDisc
         return found;
     }
 
-    /// <summary>The CD and DVD drives that hold one of the game's CDs.</summary>
+    /// <summary>
+    /// The CD and DVD drives that hold one of the game's CDs: on Windows the drives of that type (a disc image opened in
+    /// Windows is one), on Linux the places a CD or a disc image is mounted at (<see cref="DiscMounts"/>). A copy of the
+    /// game on a hard disk is none of them.
+    /// </summary>
     public static IEnumerable<string> Drives()
     {
-        if (!OperatingSystem.IsWindows())
-            yield break;
-        foreach (var drive in DriveInfo.GetDrives())
+        foreach (var root in DiscRoots())
         {
-            bool held;
+            using var disc = Open(root);
+            if (disc is not null)
+                yield return root;
+        }
+    }
+
+    /// <summary>Where a disc may be: the ready CD and DVD drives, and on Linux every disc mounted.</summary>
+    private static IEnumerable<string> DiscRoots()
+    {
+        var roots = new List<string>();
+        if (OperatingSystem.IsWindows() || OperatingSystem.IsLinux())
+        {
+            DriveInfo[] drives;
             try
             {
-                held = drive.DriveType == DriveType.CDRom && drive.IsReady;
+                drives = DriveInfo.GetDrives();
             }
-            catch (IOException)
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                continue;
+                drives = [];
             }
-            if (!held)
-                continue;
-            using var disc = Open(drive.RootDirectory.FullName);
-            if (disc is not null)
-                yield return drive.RootDirectory.FullName;
+            foreach (var drive in drives)
+            {
+                try
+                {
+                    if (drive.DriveType == DriveType.CDRom && drive.IsReady)
+                        roots.Add(drive.RootDirectory.FullName);
+                }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                {
+                }
+            }
         }
+        if (OperatingSystem.IsLinux())
+        {
+            try
+            {
+                roots.AddRange(DiscMounts(File.ReadAllText("/proc/self/mounts")));
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+            }
+        }
+        return roots.Distinct(StringComparer.Ordinal);
+    }
+
+    /// <summary>
+    /// The mount points of discs in a Linux mount table (<c>/proc/self/mounts</c>): those of a CD's file systems
+    /// (ISO 9660 or UDF, as a drive's CD and a disc image mounted by the desktop or <c>mount -o loop</c> have them, or a
+    /// FUSE mounter of disc images), wherever they are mounted (<c>/media</c>, <c>/run/media/&lt;user&gt;</c>,
+    /// <c>/mnt</c>). The table writes a space in a path as <c>\040</c>.
+    /// </summary>
+    public static IReadOnlyList<string> DiscMounts(string table)
+    {
+        var mounts = new List<string>();
+        foreach (var line in table.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var fields = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (fields.Length < 3)
+                continue;
+            var type = fields[2].ToLowerInvariant();
+            if (type is "iso9660" or "udf" || (type.StartsWith("fuse", StringComparison.Ordinal) && type.Contains("iso", StringComparison.Ordinal)))
+                mounts.Add(System.Text.RegularExpressions.Regex.Replace(fields[1], @"\\([0-7]{3})", match => ((char)Convert.ToInt32(match.Groups[1].Value, 8)).ToString()));
+        }
+        return mounts;
     }
 
     /// <summary>A drive holding the game's CD 1, if one does.</summary>

@@ -26,7 +26,7 @@ public partial class SkirmishPage(MenuScreens screens, bool forRoom = false, Roo
 
     // The last settings, kept while the game runs so returning to the menu shows them again.
     private static (string Scenario, string Planet)? _lastMap;
-    private static int _lastPlayers = 2, _lastColour, _lastStarts = 1, _lastBmu, _lastResources = 2, _lastTech, _lastVictory, _lastFill, _lastAi = (int)AiLevel.Normal, _lastOpponent, _lastFog, _lastBroadcast, _lastNoFirstPerson;
+    private static int _lastPlayers = 2, _lastColour, _lastStarts = 1, _lastBmu, _lastResources = 2, _lastTech, _lastVictory, _lastFill, _lastAi = (int)AiLevel.Normal, _lastOpponent, _lastFog, _lastSuperweapons, _lastBroadcast, _lastNoFirstPerson;
 
     // A room's mode (0 normal, 1 battle) and a battle's settings; tier 0 until chosen, then the pod's hero sets it. A normal
     // room's commanders per side and a battle's team size, by their place in RoomOptions' lists.
@@ -132,6 +132,10 @@ public partial class SkirmishPage(MenuScreens screens, bool forRoom = false, Roo
         opponent.TooltipText = Lang.T("Remake AI: the computers pay for everything, as you do. Original AI: as in 1999, their factories go on building slowly when they have no BMUs left.");
         rows.AddChild(Setting("Opponent", opponent, 180));
         rows.AddChild(Setting("Fog of war", Choice(["On", "Off"], _lastFog, i => _lastFog = i), 180));
+        // The ion cannon and the nuclear silo, for everyone or for nobody, the computers included (MatchOptions.Superweapons; a 0.9.2 tester's wish).
+        var superweapons = Choice(["On", "Off"], _lastSuperweapons, i => _lastSuperweapons = i);
+        superweapons.TooltipText = Lang.T("Off: nobody, the computers included, can research the ion cannon or build the nuclear silo.");
+        rows.AddChild(Setting("Superweapons", superweapons, 180));
         if (forRoom)
         {
             rows.AddChild(Setting("Commanders per side", Choice(RoomOptions.CommandersPerSide.Select(n => n.ToString()), _lastCommanders, i => _lastCommanders = i), 180));
@@ -505,6 +509,7 @@ public partial class SkirmishPage(MenuScreens screens, bool forRoom = false, Roo
             AiLevel = (AiLevel)_lastAi,
             OriginalAi = _lastOpponent == 1,
             FogOfWar = _lastFog == 0,
+            Superweapons = _lastSuperweapons == 0,
             BroadcastAlliances = network && _lastBroadcast == 1,
             DisableFirstPerson = network && _lastNoFirstPerson == 1,
         });
@@ -536,6 +541,7 @@ public partial class SkirmishPage(MenuScreens screens, bool forRoom = false, Roo
         };
         _lastFill = room.FillWithAi ? 0 : 1;
         _lastFog = options.FogOfWar ? 0 : 1;
+        _lastSuperweapons = options.Superweapons ? 0 : 1;
         _lastBroadcast = options.BroadcastAlliances ? 1 : 0;
         _lastNoFirstPerson = options.DisableFirstPerson ? 1 : 0;
     }
@@ -570,6 +576,7 @@ public partial class SkirmishPage(MenuScreens screens, bool forRoom = false, Roo
             Item("AI", options.AiLevel.ToString()),
             Item("Opponent", Opponents[options.OriginalAi ? 1 : 0]),
             Switch("Fog of war", options.FogOfWar),
+            Switch("Superweapons", options.Superweapons),
             Switch("Broadcast alliances", options.BroadcastAlliances),
             Switch("Disable first person", options.DisableFirstPerson)]));
     }

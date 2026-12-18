@@ -1,0 +1,1061 @@
+{
+ "generated": "2026-12-18",
+ "source": "tester/v092-feedback e11ec0b0",
+ "rule": "hd: the HD look shows a model from classic/built; machines without one show their overhauled model. meshy: a Meshy remake exists (no look shows it by itself).",
+ "count": {
+  "with": 3,
+  "all": 64
+ },
+ "entries": [
+  {
+   "name": "APC 2",
+   "name_de": "APC 2",
+   "kind": "machine",
+   "level": 2,
+   "models": [
+    {
+     "id": "APC_2",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "APC 4",
+   "name_de": "APC 4",
+   "kind": "machine",
+   "level": 4,
+   "models": [
+    {
+     "id": "APC_4",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "APC 5",
+   "name_de": "APC 5",
+   "kind": "machine",
+   "level": 5,
+   "models": [
+    {
+     "id": "APC_5",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Ballista 3",
+   "name_de": "Ballista 3",
+   "kind": "machine",
+   "level": 3,
+   "models": [
+    {
+     "id": "AGGRESSOR_3_BALLISTA_T_MULTI_LAUNCHER1",
+     "weapons": "Multi Launcher",
+     "hd": false,
+     "meshy": false
+    },
+    {
+     "id": "AGGRESSOR_3_BALLISTA_T_VORTEX",
+     "weapons": "Vortex",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Ballista 4",
+   "name_de": "Ballista 4",
+   "kind": "machine",
+   "level": 4,
+   "models": [
+    {
+     "id": "AGGRESSOR_4_BALLISTA_LR_MULTI_LAUNCHER2_X2",
+     "weapons": "Multi Launcher ×2",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Behemoth 4",
+   "name_de": "Behemoth 4",
+   "kind": "machine",
+   "level": 4,
+   "models": [
+    {
+     "id": "CONSTRUCTOR_4_BEHEMOTH",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Behemoth 5",
+   "name_de": "Behemoth 5",
+   "kind": "machine",
+   "level": 5,
+   "models": [
+    {
+     "id": "CONSTRUCTOR_5_BEHEMOTH",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Boss 1",
+   "name_de": "Boss 1",
+   "kind": "machine",
+   "level": 1,
+   "models": [
+    {
+     "id": "ADMINISTRATOR_1_BOSS_T_WASP_LIGHT_STING",
+     "weapons": "Wasp Light Sting",
+     "hd": false,
+     "meshy": false
+    },
+    {
+     "id": "ADMINISTRATOR_1_BOSS_T_WASP_METAL_STING",
+     "weapons": "Wasp Metal Sting",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Boss 2",
+   "name_de": "Boss 2",
+   "kind": "machine",
+   "level": 2,
+   "models": [
+    {
+     "id": "ADMINISTRATOR_2_BOSS_T_BEE_BOMB",
+     "weapons": "Bee Bomb",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Brainbox 5",
+   "name_de": "Brainbox 5",
+   "kind": "machine",
+   "level": 5,
+   "models": [
+    {
+     "id": "TECHNICIAN_5_BRAIN_BOX",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Builder 3",
+   "name_de": "Builder 3",
+   "kind": "machine",
+   "level": 3,
+   "models": [
+    {
+     "id": "CONSTRUCTOR_3_BUILDER",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Commander 4",
+   "name_de": "Commander 4",
+   "kind": "machine",
+   "level": 4,
+   "models": [
+    {
+     "id": "ADMINISTRATOR_4_COMMANDER_LR_MULTI_LAUNCHER5_X2",
+     "weapons": "Multi Launcher ×2",
+     "hd": false,
+     "meshy": false
+    },
+    {
+     "id": "ADMINISTRATOR_4_COMMANDER_L_MULTI_LAUNCHER5_R_SUPERCHARGE_SUPER",
+     "weapons": "Multi Launcher + Supercharge Super",
+     "hd": false,
+     "meshy": false
+    },
+    {
+     "id": "ADMINISTRATOR_4_COMMANDER_L_MULTI_LAUNCHER5_R_TREACHERY",
+     "weapons": "Multi Launcher + Treachery",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Commander 5",
+   "name_de": "Commander 5",
+   "kind": "machine",
+   "level": 5,
+   "models": [
+    {
+     "id": "ADMINISTRATOR_5_COMMANDER_LR_PULSE_CANNON_X2",
+     "weapons": "Pulse Cannon ×2",
+     "hd": false,
+     "meshy": false
+    },
+    {
+     "id": "ADMINISTRATOR_5_COMMANDER_L_PULSE_CANNON_R_SUPERCHARGE_SUPER",
+     "weapons": "Pulse Cannon + Supercharge Super",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Dozer 1",
+   "name_de": "Dozer 1",
+   "kind": "machine",
+   "level": 1,
+   "models": [
+    {
+     "id": "CONSTRUCTOR_1_DOZER",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Engineer 3",
+   "name_de": "Engineer 3",
+   "kind": "machine",
+   "level": 3,
+   "models": [
+    {
+     "id": "TECHNICIAN_3_TECH_BOY",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Geo Locator 1",
+   "name_de": "Geo Locator 1",
+   "kind": "machine",
+   "level": 1,
+   "models": [
+    {
+     "id": "GEO_LOCATOR_1",
+     "weapons": "",
+     "hd": true,
+     "meshy": false
+    }
+   ],
+   "hd": "all"
+  },
+  {
+   "name": "Geo Locator 2",
+   "name_de": "Geo Locator 2",
+   "kind": "machine",
+   "level": 2,
+   "models": [
+    {
+     "id": "GEO_LOCATOR_2",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Geo Locator 3",
+   "name_de": "Geo Locator 3",
+   "kind": "machine",
+   "level": 3,
+   "models": [
+    {
+     "id": "GEO_LOCATOR_3",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Gorilla 5",
+   "name_de": "Gorilla 5",
+   "kind": "machine",
+   "level": 5,
+   "models": [
+    {
+     "id": "AGGRESSOR_5_NINJA_L_MULTI_LAUNCHER7_T_GORILLA_PUNCH_R_MULTI_LAUNCHER7",
+     "weapons": "Multi Launcher + Gorilla Punch + Multi Launcher",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Grunt 1",
+   "name_de": "Grunt 1",
+   "kind": "machine",
+   "level": 1,
+   "models": [
+    {
+     "id": "AGGRESSOR_1_GRUNT_R_BOLTER",
+     "weapons": "Bolter",
+     "hd": true,
+     "meshy": false
+    },
+    {
+     "id": "AGGRESSOR_1_GRUNT_R_ELECTRIC_CHARGE",
+     "weapons": "Electric Charge",
+     "hd": true,
+     "meshy": false
+    }
+   ],
+   "hd": "all"
+  },
+  {
+   "name": "Grunt 2",
+   "name_de": "Grunt 2",
+   "kind": "machine",
+   "level": 2,
+   "models": [
+    {
+     "id": "AGGRESSOR_2_GRUNT_L_BOLTER",
+     "weapons": "Bolter",
+     "hd": true,
+     "meshy": false
+    },
+    {
+     "id": "AGGRESSOR_2_GRUNT_L_ELECTRIC_CHARGE",
+     "weapons": "Electric Charge",
+     "hd": true,
+     "meshy": false
+    },
+    {
+     "id": "AGGRESSOR_2_GRUNT_L_FLAME_THROWER2",
+     "weapons": "Flame Thrower",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "some"
+  },
+  {
+   "name": "Grunt 3",
+   "name_de": "Grunt 3",
+   "kind": "machine",
+   "level": 3,
+   "models": [
+    {
+     "id": "AGGRESSOR_3_GRUNT_LR_HEAVY_BOLTER1_X2",
+     "weapons": "Heavy Bolter ×2",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Knight 3",
+   "name_de": "Knight 3",
+   "kind": "machine",
+   "level": 3,
+   "models": [
+    {
+     "id": "AGGRESSOR_3_KNIGHT_LR_HEAVY_BOLTER2_X2",
+     "weapons": "Heavy Bolter ×2",
+     "hd": false,
+     "meshy": false
+    },
+    {
+     "id": "AGGRESSOR_3_KNIGHT_LR_PLASMA_CANNON1_X2",
+     "weapons": "Plasma Cannon ×2",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Knight 4",
+   "name_de": "Knight 4",
+   "kind": "machine",
+   "level": 4,
+   "models": [
+    {
+     "id": "AGGRESSOR_4_KNIGHT_LR_PLASMA_CANNON2_X2",
+     "weapons": "Plasma Cannon ×2",
+     "hd": false,
+     "meshy": false
+    },
+    {
+     "id": "AGGRESSOR_4_KNIGHT_LR_MULTI_LAUNCHER3_X2",
+     "weapons": "Multi Launcher ×2",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Knight 5",
+   "name_de": "Knight 5",
+   "kind": "machine",
+   "level": 5,
+   "models": [
+    {
+     "id": "AGGRESSOR_5_KNIGHT_LRT_MULTI_LAUNCHER4_X3",
+     "weapons": "Multi Launcher ×3",
+     "hd": false,
+     "meshy": false
+    },
+    {
+     "id": "AGGRESSOR_5_KNIGHT_LRT_PLASMA_CANNON2_X3",
+     "weapons": "Plasma Cannon ×3",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Lab Tech 2",
+   "name_de": "Lab Tech 2",
+   "kind": "machine",
+   "level": 2,
+   "models": [
+    {
+     "id": "TECHNICIAN_2_LAB_TECH",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Overseer 2",
+   "name_de": "Overseer 2",
+   "kind": "machine",
+   "level": 2,
+   "models": [
+    {
+     "id": "ADMINISTRATOR_2_OVERSEER_LR_PULSE_RIFLE_X2",
+     "weapons": "Pulse Rifle ×2",
+     "hd": false,
+     "meshy": false
+    },
+    {
+     "id": "ADMINISTRATOR_2_OVERSEER_L_PULSE_RIFLE_R_SUPERCHARGE_ADVANCED",
+     "weapons": "Pulse Rifle + Supercharge Advanced",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Overseer 3",
+   "name_de": "Overseer 3",
+   "kind": "machine",
+   "level": 3,
+   "models": [
+    {
+     "id": "ADMINISTRATOR_3_OVERSEER_LR_PULSE_RIFLE_X2",
+     "weapons": "Pulse Rifle ×2",
+     "hd": false,
+     "meshy": false
+    },
+    {
+     "id": "ADMINISTRATOR_3_OVERSEER_L_PULSE_RIFLE_R_SUPERCHARGE_ADVANCED",
+     "weapons": "Pulse Rifle + Supercharge Advanced",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Reaper 2",
+   "name_de": "Reaper 2",
+   "kind": "machine",
+   "level": 2,
+   "models": [
+    {
+     "id": "AGGRESSOR_2_ASSASSIN_L_PLASMA_RIFLE",
+     "weapons": "Plasma Rifle",
+     "hd": false,
+     "meshy": false
+    },
+    {
+     "id": "AGGRESSOR_2_ASSASSIN_L_AUTO_CANNON",
+     "weapons": "Auto Cannon",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Reaper 3",
+   "name_de": "Reaper 3",
+   "kind": "machine",
+   "level": 3,
+   "models": [
+    {
+     "id": "AGGRESSOR_3_ASSASSIN_LR_PLASMA_RIFLE_X2",
+     "weapons": "Plasma Rifle ×2",
+     "hd": false,
+     "meshy": false
+    },
+    {
+     "id": "AGGRESSOR_3_ASSASSIN_LR_AUTO_CANNON_X2",
+     "weapons": "Auto Cannon ×2",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Resource Carrier 1",
+   "name_de": "Resource Carrier 1",
+   "kind": "machine",
+   "level": 1,
+   "models": [
+    {
+     "id": "RESOURCE_CARRIER_1",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Resource Carrier 2",
+   "name_de": "Resource Carrier 2",
+   "kind": "machine",
+   "level": 2,
+   "models": [
+    {
+     "id": "RESOURCE_CARRIER_2",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Resource Carrier 3",
+   "name_de": "Resource Carrier 3",
+   "kind": "machine",
+   "level": 3,
+   "models": [
+    {
+     "id": "RESOURCE_CARRIER_3",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Resource Carrier 4",
+   "name_de": "Resource Carrier 4",
+   "kind": "machine",
+   "level": 4,
+   "models": [
+    {
+     "id": "RESOURCE_CARRIER_4",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Resource Carrier 5",
+   "name_de": "Resource Carrier 5",
+   "kind": "machine",
+   "level": 5,
+   "models": [
+    {
+     "id": "RESOURCE_CARRIER_5",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Spy Locator 3",
+   "name_de": "Spy Locator 3",
+   "kind": "machine",
+   "level": 3,
+   "models": [
+    {
+     "id": "SPY_LOCATOR_3",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Spy Locator 5",
+   "name_de": "Spy Locator 5",
+   "kind": "machine",
+   "level": 5,
+   "models": [
+    {
+     "id": "SPY_LOCATOR_5",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Beacon 1",
+   "name_de": "Beacon 1",
+   "kind": "building",
+   "level": 1,
+   "models": [
+    {
+     "id": "BEACON_1",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Beacon 3",
+   "name_de": "Beacon 3",
+   "kind": "building",
+   "level": 3,
+   "models": [
+    {
+     "id": "BEACON_3",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Civilian Factory 1",
+   "name_de": "Civilian Factory 1",
+   "kind": "building",
+   "level": 1,
+   "models": [
+    {
+     "id": "FACTORY_1_CIVILIAN",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Civilian Factory 3",
+   "name_de": "Civilian Factory 3",
+   "kind": "building",
+   "level": 3,
+   "models": [
+    {
+     "id": "FACTORY_3_CIVILIAN",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Civilian Factory 5",
+   "name_de": "Civilian Factory 5",
+   "kind": "building",
+   "level": 5,
+   "models": [
+    {
+     "id": "FACTORY_5_CIVILIAN",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Civilian Lab 1",
+   "name_de": "Civilian Lab 1",
+   "kind": "building",
+   "level": 1,
+   "models": [
+    {
+     "id": "HARDWARE_LAB_1_CIVILIAN",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Civilian Lab 3",
+   "name_de": "Civilian Lab 3",
+   "kind": "building",
+   "level": 3,
+   "models": [
+    {
+     "id": "HARDWARE_LAB_3_CIVILIAN",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Garrison 1",
+   "name_de": "Garrison 1",
+   "kind": "building",
+   "level": 1,
+   "models": [
+    {
+     "id": "GARRISON_1",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "ICBM 5",
+   "name_de": "ICBM 5",
+   "kind": "building",
+   "level": 5,
+   "models": [
+    {
+     "id": "MISSILE_EMPLACEMENT_5_ICBM_T_NUCLEAR_MISSILE",
+     "weapons": "Nuclear Missile",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Launcher 4",
+   "name_de": "Raketenwerfer 4",
+   "kind": "building",
+   "level": 4,
+   "models": [
+    {
+     "id": "MISSILE_EMPLACEMENT_4_LAUNCHER_LR_LARGE_MISSILE_X2",
+     "weapons": "Large Missile ×2",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Military Factory 1",
+   "name_de": "Military Factory 1",
+   "kind": "building",
+   "level": 1,
+   "models": [
+    {
+     "id": "FACTORY_1_MILITARY",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Military Factory 3",
+   "name_de": "Military Factory 3",
+   "kind": "building",
+   "level": 3,
+   "models": [
+    {
+     "id": "FACTORY_3_MILITARY",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Military Factory 4",
+   "name_de": "Military Factory 4",
+   "kind": "building",
+   "level": 4,
+   "models": [
+    {
+     "id": "FACTORY_4_MILITARY",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Military Factory 5",
+   "name_de": "Military Factory 5",
+   "kind": "building",
+   "level": 5,
+   "models": [
+    {
+     "id": "FACTORY_5_MILITARY",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Military Lab 1",
+   "name_de": "Military Lab 1",
+   "kind": "building",
+   "level": 1,
+   "models": [
+    {
+     "id": "HARDWARE_LAB_1_MILITARY",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Military Lab 3",
+   "name_de": "Military Lab 3",
+   "kind": "building",
+   "level": 3,
+   "models": [
+    {
+     "id": "HARDWARE_LAB_3_MILITARY",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Mine 1",
+   "name_de": "Mine 1",
+   "kind": "building",
+   "level": 1,
+   "models": [
+    {
+     "id": "MINE_1",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Mine 3",
+   "name_de": "Mine 3",
+   "kind": "building",
+   "level": 3,
+   "models": [
+    {
+     "id": "MINE_3",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Mine 5",
+   "name_de": "Mine 5",
+   "kind": "building",
+   "level": 5,
+   "models": [
+    {
+     "id": "MINE_5",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Pod 1",
+   "name_de": "Pod 1",
+   "kind": "building",
+   "level": 1,
+   "models": [
+    {
+     "id": "POD_1_T_ION_ORBITAL_CANNON",
+     "weapons": "Ion Orbital Cannon",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Sentry 3",
+   "name_de": "Wachturm 3",
+   "kind": "building",
+   "level": 3,
+   "models": [
+    {
+     "id": "MISSILE_EMPLACEMENT_3_SENTRY_LR_MULTI_LAUNCHER5_X2",
+     "weapons": "Multi Launcher ×2",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Sentry 4",
+   "name_de": "Wachturm 4",
+   "kind": "building",
+   "level": 4,
+   "models": [
+    {
+     "id": "MISSILE_EMPLACEMENT_4_SENTRY_LR_MULTI_LAUNCHER6_X2",
+     "weapons": "Multi Launcher ×2",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Smelter 1",
+   "name_de": "Smelter 1",
+   "kind": "building",
+   "level": 1,
+   "models": [
+    {
+     "id": "SMELTER_1",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Smelter 3",
+   "name_de": "Smelter 3",
+   "kind": "building",
+   "level": 3,
+   "models": [
+    {
+     "id": "SMELTER_3",
+     "weapons": "",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Turret 1",
+   "name_de": "Geschützturm 1",
+   "kind": "building",
+   "level": 1,
+   "models": [
+    {
+     "id": "MISSILE_EMPLACEMENT_1_TURRET_T_FLAME_THROWER1",
+     "weapons": "Flame Thrower",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Turret 2",
+   "name_de": "Geschützturm 2",
+   "kind": "building",
+   "level": 2,
+   "models": [
+    {
+     "id": "MISSILE_EMPLACEMENT_2_TURRET_LR_AUTO_CANNON_X2",
+     "weapons": "Auto Cannon ×2",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  },
+  {
+   "name": "Turret 3",
+   "name_de": "Geschützturm 3",
+   "kind": "building",
+   "level": 3,
+   "models": [
+    {
+     "id": "MISSILE_EMPLACEMENT_3_TURRET_LR_PULSE_RIFLE_X2",
+     "weapons": "Pulse Rifle ×2",
+     "hd": false,
+     "meshy": false
+    }
+   ],
+   "hd": "none"
+  }
+ ]
+}

@@ -321,6 +321,36 @@
     white-space: nowrap;
   }
 
+  /* The two downloads: a card each, its systems' buttons, its parts, and the HD models of the experimental one. */
+  .row.variants { grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); align-items: start; }
+  .variant { display: grid; gap: 14px; align-content: start; }
+  .variant h4 { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 0; }
+  .variant h4 .tagname { font-size: 14px; font-weight: 600; letter-spacing: 0.1em; color: var(--glow); }
+  .variant.experimental h4 .tagname { color: var(--bright); }
+  .variant ul { margin: 0; padding-left: 20px; color: #b9c8ad; font-size: 16px; }
+  .variant ul li::marker { color: var(--dim); }
+  .systems { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+  .systems .button { margin-inline: 9px; font-size: 18px; padding: 12px 14px; }
+  .systems .button.missing { opacity: 0.55; }
+  .parts { font-size: 15px; color: var(--dim); }
+  .parts summary { cursor: pointer; color: var(--text); }
+  .parts summary:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+  .parts ol { margin: 8px 0 0; padding-left: 22px; }
+  .parts a { color: var(--text); }
+  .parts .os { margin-top: 8px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; font-size: 13px; color: var(--dim); }
+  .hd { border-top: 1px solid var(--edge); padding-top: 12px; display: grid; gap: 8px; }
+  .hd .count { color: var(--text); }
+  .hd .count b { color: var(--bright); font-weight: 600; }
+  .hdlists { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 6px 20px; font-size: 15px; }
+  .hdlists h5 { margin: 6px 0 2px; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); font-weight: 600; }
+  .hdlists ul { list-style: none; padding: 0; margin: 0; columns: 2 150px; column-gap: 16px; }
+  .hdlists li { break-inside: avoid; color: #b9c8ad; }
+  .hdlists li.made { color: var(--glow); }
+  .hdlists li small { color: var(--dim); }
+  .row.steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 960px) { .row.steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .row.steps { grid-template-columns: minmax(0, 1fr); } }
+
   footer {
     margin: 8px 9px 0;
     font-size: 14px;
@@ -361,8 +391,7 @@
       <p data-t="intro">A fan remake of the 1999 real-time strategy game, made from the ground up in Godot 4. Command from above or drive any machine yourself, alone, against the AI or online.</p>
     </div>
     <nav class="menu" aria-label="Downloads">
-      <a class="chip button lit" id="setup" href="https://github.com/marvinrunge/machines/releases"><span data-t="download">Download</span><small id="setup-note" data-t="setupNote">Windows installer</small></a>
-      <a class="chip button" id="zip" href="https://github.com/marvinrunge/machines/releases"><span data-t="zip">Zip</span><small id="zip-note" data-t="zipNote">No installer</small></a>
+      <a class="chip button lit" href="#download"><span data-t="download">Download</span><small data-t="downloadNote">Windows and Linux</small></a>
       <a class="chip button" id="notes" href="https://github.com/marvinrunge/machines/releases"><span data-t="notes">Release notes</span></a>
       <a class="chip button" href="https://github.com/marvinrunge/machines"><span data-t="source">Source code</span></a>
     </nav>
@@ -378,24 +407,67 @@
     </div>
   </section>
 
-  <section aria-labelledby="install">
-    <h3 id="install" data-t="install">Install</h3>
-    <div class="row">
+  <section aria-labelledby="download">
+    <h3 id="download" data-t="downloads">Download</h3>
+    <div class="row variants">
+      <div class="chip card variant standard">
+        <h4><span data-t="std">Standard</span> <span class="tagname" id="std-tag"></span></h4>
+        <p data-t="stdp">The stable test version. Smaller download.</p>
+        <ul>
+          <li data-t="std1">Campaign, skirmish, Wired, Battle and online play</li>
+          <li data-t="std2">Classic and Overhauled look: the original's machines with sharpened textures</li>
+          <li data-t="std3">No story chapters and no HD remade machines</li>
+        </ul>
+        <div class="systems">
+          <a class="chip button lit" id="standard-windows" href="https://github.com/marvinrunge/machines/releases"><span>Windows</span><small data-t="win">Windows 10/11, 64-bit</small></a>
+          <a class="chip button" id="standard-linux" href="https://github.com/marvinrunge/machines/releases"><span>Linux</span><small data-t="lin">64-bit, Vulkan</small></a>
+        </div>
+        <details class="parts" id="standard-parts"><summary data-t="partsAll">The parts: download all of one system</summary><div></div></details>
+      </div>
+      <div class="chip card variant experimental">
+        <h4><span data-t="exp">Experimental</span> <span class="tagname" id="exp-tag"></span></h4>
+        <p data-t="expp">Everything of the standard version, and what is being made. Not final: expect rough edges.</p>
+        <ul>
+          <li data-t="exp1">The story chapters made so far, unfinished and changing from version to version</li>
+          <li data-t="exp2">The HD look: machines remade in HD where they are done, the others overhauled</li>
+          <li data-t="exp3">A much larger download</li>
+        </ul>
+        <div class="systems">
+          <a class="chip button" id="experimental-windows" href="https://github.com/marvinrunge/machines/releases"><span>Windows</span><small data-t="win">Windows 10/11, 64-bit</small></a>
+          <a class="chip button" id="experimental-linux" href="https://github.com/marvinrunge/machines/releases"><span>Linux</span><small data-t="lin">64-bit, Vulkan</small></a>
+        </div>
+        <details class="parts" id="experimental-parts"><summary data-t="partsAll">The parts: download all of one system</summary><div></div></details>
+        <div class="hd" id="hd" hidden>
+          <div class="count" id="hd-count"></div>
+          <details class="parts"><summary data-t="hdList">Which machines have an HD model</summary><div class="hdlists" id="hd-lists"></div></details>
+        </div>
+      </div>
+    </div>
+    <div class="row steps">
       <div class="chip card">
         <div class="step">01</div>
         <h4 data-t="s1">Download</h4>
-        <p data-t="s1p">Get the setup for Windows 10 or 11 (64-bit) above.</p>
+        <p data-t="s1p">Pick a version and your system, and download all its parts: the game and every assets part. GitHub takes files of up to 2 GB, so the download comes in pieces.</p>
       </div>
       <div class="chip card">
         <div class="step">02</div>
-        <h4 data-t="s2">Install</h4>
-        <p data-t="s2p">Run it. No administrator rights needed. If Windows warns about an unknown publisher: More info, then Run anyway.</p>
+        <h4 data-t="s2">Extract</h4>
+        <p data-t="s2p">Extract every part into the same folder. Windows: right click, Extract All, the same target each time. Linux: tar xzf each one. The folder is the game; nothing is installed.</p>
       </div>
       <div class="chip card">
         <div class="step">03</div>
-        <h4 data-t="s3">Import</h4>
-        <p data-t="s3p">Put CD 1 in the drive, or keep its disc image (.iso) in Downloads, or have the game installed: the first start finds it, press Import. It takes a few minutes.</p>
+        <h4 data-t="s3">CD 1</h4>
+        <p data-t="s3p">Put your Machines CD 1 in the drive, or mount its disc image (.iso): on Windows a double click on it. The game needs it at every start; a copy installed on the hard disk does not count.</p>
       </div>
+      <div class="chip card">
+        <div class="step">04</div>
+        <h4 data-t="s4">Start</h4>
+        <p data-t="s4p">Run Machines.exe, or Machines.x86_64 on Linux. The first start unlocks the assets with the CD, which takes a few minutes; nothing is copied from the CD. If Windows warns about an unknown publisher: More info, then Run anyway.</p>
+      </div>
+    </div>
+    <div class="chip card">
+      <h4 data-t="faq">Zip or installer?</h4>
+      <p data-t="faqp">There is no installer any more. Each download is a set of archives, zip for Windows and tar.gz for Linux, that you extract into one folder, and that folder is the game, with your saves in it. Earlier test builds came as an installer or a zip and made their assets from the CD on your computer; these downloads bring them ready made and only need the CD as the key. To update, extract the new version into a folder of its own.</p>
     </div>
   </section>
 
@@ -469,7 +541,7 @@
   </section>
 
   <footer>
-    <p data-t="legal">A fan project, not affiliated with Night Dive Studios. You need your own copy of Machines: Wired for War; this build contains none of its art, sound or films. The pictures show them as imported from a copy. Free software under the GPLv3.</p>
+    <p data-t="legal">A fan project, not affiliated with Night Dive Studios. You need your own Machines: Wired for War CD 1: the downloads carry the assets made from it locked, and only the CD opens them. Free software under the GPLv3.</p>
     <p><a href="https://github.com/marvinrunge/machines/issues" data-t="issues">Report a problem</a></p>
   </footer>
 
@@ -481,13 +553,27 @@
       build: "Testversion",
       headline: "Machines: Wired for War, neu gebaut.",
       intro: "Ein Fan-Remake des Echtzeit-Strategiespiels von 1999, von Grund auf neu in Godot 4. Befiehl von oben oder steuere jede Maschine selbst, allein, gegen die KI oder online.",
-      download: "Herunterladen", setupNote: "Windows-Installer", zip: "Zip", zipNote: "Ohne Installer",
+      download: "Herunterladen", downloadNote: "Windows und Linux",
       notes: "Neuerungen", source: "Quellcode",
       trailer: "Trailer", trailerp: "Im Spiel aufgenommen, im überarbeiteten Look, zur Intro-Musik des Originals.",
-      install: "Installieren",
-      s1: "Herunterladen", s1p: "Hol dir oben das Setup für Windows 10 oder 11 (64 Bit).",
-      s2: "Installieren", s2p: "Starte es, Administratorrechte braucht es nicht. Warnt Windows vor einem unbekannten Herausgeber: Weitere Informationen, dann Trotzdem ausführen.",
-      s3: "Importieren", s3p: "Leg CD 1 ein, lass ihr Abbild (.iso) in den Downloads liegen oder installier das Spiel: der erste Start findet es, drück Importieren. Das dauert ein paar Minuten.",
+      downloads: "Herunterladen",
+      std: "Standard", stdp: "Die stabile Testversion. Der kleinere Download.",
+      std1: "Kampagne, Gefecht, Überlebensmodus, Schlacht und Online-Spiel",
+      std2: "Look Klassisch und Überarbeitet: die Maschinen des Originals mit geschärften Texturen",
+      std3: "Ohne Story-Kapitel und ohne in HD neu gebaute Maschinen",
+      exp: "Experimentell", expp: "Alles aus der Standardversion und dazu, woran gerade gebaut wird. Nicht fertig: rechne mit Ecken und Kanten.",
+      exp1: "Die bisher gebauten Story-Kapitel, unfertig und von Version zu Version anders",
+      exp2: "Der HD-Look: in HD neu gebaute Maschinen, wo sie fertig sind, die übrigen überarbeitet",
+      exp3: "Ein viel größerer Download",
+      win: "Windows 10/11, 64 Bit", lin: "64 Bit, Vulkan",
+      partsAll: "Die Teile: lade alle für ein System herunter",
+      hdList: "Welche Maschinen ein HD-Modell haben",
+      s1: "Herunterladen", s1p: "Wähle eine Version und dein System und lade alle Teile herunter: das Spiel und jeden Asset-Teil. GitHub nimmt Dateien bis 2 GB, darum kommt der Download in Stücken.",
+      s2: "Entpacken", s2p: "Entpacke jeden Teil in denselben Ordner. Windows: Rechtsklick, Alle extrahieren, jedes Mal dasselbe Ziel. Linux: tar xzf für jeden. Der Ordner ist das Spiel, installiert wird nichts.",
+      s3: "CD 1", s3p: "Leg deine Machines-CD 1 ein oder binde ihr Abbild (.iso) ein, unter Windows mit einem Doppelklick darauf. Das Spiel braucht sie bei jedem Start; eine auf der Festplatte installierte Kopie zählt nicht.",
+      s4: "Starten", s4p: "Starte Machines.exe, unter Linux Machines.x86_64. Der erste Start schließt die Assets mit der CD auf, das dauert ein paar Minuten; von der CD wird nichts kopiert. Warnt Windows vor einem unbekannten Herausgeber: Weitere Informationen, dann Trotzdem ausführen.",
+      faq: "Zip oder Installer?",
+      faqp: "Einen Installer gibt es nicht mehr. Jeder Download ist ein Satz Archive, zip für Windows und tar.gz für Linux, die du in einen Ordner entpackst, und dieser Ordner ist das Spiel, mit deinen Spielständen darin. Frühere Testversionen kamen als Installer oder Zip und machten ihre Assets auf deinem Rechner aus der CD; diese Downloads bringen sie fertig mit und brauchen die CD nur als Schlüssel. Zum Aktualisieren entpackst du die neue Version in einen eigenen Ordner.",
       modes: "Spielen",
       m1: "Kampagne", m1p: "Die Missionen des Originals, mit Einsatzbesprechungen und Filmen.",
       m2: "Gefecht", m2p: "Alle 32 Karten gegen die KI des Originals, allein oder mit Freunden.",
@@ -502,7 +588,7 @@
       h2: "Der Chassis-Pfad", h2p: "Sammle Erfahrung in der Schlacht und erforsche das nächste Chassis, über acht Stufen.",
       online: "Online",
       onlinep: "Öffne Mehrspieler, gib einen Namen ein und drück Verbinden: Das öffentliche Relay ist schon eingetragen, niemand muss einen Port öffnen. Tritt einem Raum bei oder eröffne einen. Alle brauchen dieselbe Version.",
-      legal: "Ein Fan-Projekt, nicht verbunden mit Night Dive Studios. Du brauchst deine eigene Kopie von Machines: Wired for War; diese Version enthält keine Grafik, keinen Ton und keine Filme daraus. Die Bilder zeigen sie aus einer importierten Kopie. Freie Software unter der GPLv3.",
+      legal: "Ein Fan-Projekt, nicht verbunden mit Night Dive Studios. Du brauchst deine eigene CD 1 von Machines: Wired for War: Die Downloads bringen die daraus gemachten Assets verschlossen mit, und nur die CD schließt sie auf. Freie Software unter der GPLv3.",
       issues: "Problem melden"
     }
   };
@@ -556,38 +642,133 @@
   });
   setLanguage(lang);
 
-  // The newest release (test builds are pre-releases, which /releases/latest skips).
-  fetch("https://api.github.com/repos/marvinrunge/machines/releases?per_page=10")
+  // The two downloads, from the releases: the standard one is the newest release tagged v* (one that is not a
+  // pre-release first), the experimental one the newest pre-release tagged experimental-*. Each system's download is
+  // the game and its assets parts (tools/release/package-parts.sh):
+  // Machines-Remake-<version>-<standard|experimental>-<windows|linux>-game.zip|tar.gz and ...-assets-<n>.zip|tar.gz.
+  var words = {
+    en: { parts: "parts", part: "part", soon: "not out yet", all: "All releases", none: "This version is not out yet: see all releases.", game: "game", assets: "assets" },
+    de: { parts: "Teile", part: "Teil", soon: "noch nicht da", all: "Alle Versionen", none: "Diese Version ist noch nicht erschienen: siehe alle Versionen.", game: "Spiel", assets: "Assets" }
+  };
+  function word(key) { return (words[document.documentElement.lang] || words.en)[key]; }
+  var NAME = /^Machines-Remake-(.+)-(standard|experimental)-(windows|linux)-(game|assets-(\d+))\.(zip|tar\.gz)$/;
+  var downloads = { standard: null, experimental: null };
+  function filesOf(release, variant, system) {
+    return (release && release.assets || []).map(function (a) { return { asset: a, m: NAME.exec(a.name) }; })
+      .filter(function (x) { return x.m && x.m[2] === variant && x.m[3] === system; })
+      .sort(function (a, b) { return (a.m[5] ? +a.m[5] : 0) - (b.m[5] ? +b.m[5] : 0); })
+      .map(function (x) { return x.asset; });
+  }
+  function megabytes(n) { return n >= 1073741824 ? (n / 1073741824).toFixed(1) + " GB" : Math.round(n / 1048576) + " MB"; }
+  function renderDownloads() {
+    ["standard", "experimental"].forEach(function (variant) {
+      var release = downloads[variant];
+      document.getElementById(variant === "standard" ? "std-tag" : "exp-tag").textContent = release ? release.tag_name : "";
+      var list = document.querySelector("#" + variant + "-parts div");
+      list.textContent = "";
+      ["windows", "linux"].forEach(function (system) {
+        var files = filesOf(release, variant, system);
+        var link = document.getElementById(variant + "-" + system);
+        var note = link.querySelector("small");
+        note.dataset.fixed = "1";
+        var base = (text[document.documentElement.lang] || english)[note.dataset.t];
+        if (!files.length) {
+          link.href = release ? release.html_url : "https://github.com/marvinrunge/machines/releases";
+          link.classList.add("missing");
+          note.textContent = base + " · " + word("soon");
+          return;
+        }
+        link.classList.remove("missing");
+        // The button takes the first part; the list below has them all.
+        link.href = files[0].browser_download_url;
+        var total = files.reduce(function (sum, a) { return sum + a.size; }, 0);
+        note.textContent = base + " · " + files.length + " " + word(files.length === 1 ? "part" : "parts") + ", " + megabytes(total);
+        var head = document.createElement("div");
+        head.className = "os";
+        head.textContent = system === "windows" ? "Windows" : "Linux";
+        var ol = document.createElement("ol");
+        files.forEach(function (a) {
+          var li = document.createElement("li");
+          var to = document.createElement("a");
+          to.href = a.browser_download_url;
+          to.textContent = a.name;
+          li.appendChild(to);
+          li.appendChild(document.createTextNode(" · " + megabytes(a.size)));
+          ol.appendChild(li);
+        });
+        list.appendChild(head);
+        list.appendChild(ol);
+      });
+      if (!list.childNodes.length) {
+        var none = document.createElement("p");
+        none.textContent = word("none");
+        list.appendChild(none);
+      }
+    });
+  }
+  fetch("https://api.github.com/repos/marvinrunge/machines/releases?per_page=40")
     .then(function (r) { return r.ok ? r.json() : []; })
     .then(function (releases) {
-      var release = releases.filter(function (r) { return !r.draft; })[0];
-      if (!release) return;
-      document.getElementById("version").textContent = release.tag_name;
-      document.getElementById("notes").href = release.html_url;
-      function asset(id, ending) {
-        var a = (release.assets || []).filter(function (x) { return x.name.slice(-ending.length) === ending; })[0];
-        if (!a) return;
-        var link = document.getElementById(id);
-        link.href = a.browser_download_url;
-        var note = document.getElementById(id + "-note");
-        var mb = Math.round(a.size / 1048576) + " MB";
-        note.dataset.fixed = "1";
-        note.textContent = (text[document.documentElement.lang] || english)[note.dataset.t] + " · " + mb;
-        note.dataset.mb = mb;
+      releases = releases.filter(function (r) { return !r.draft; });
+      var tagged = releases.filter(function (r) { return /^v\d/.test(r.tag_name); });
+      var packaged = tagged.filter(function (r) { return filesOf(r, "standard", "windows").length || filesOf(r, "standard", "linux").length; });
+      downloads.standard = packaged.filter(function (r) { return !r.prerelease; })[0] || packaged[0] || tagged[0] || null;
+      downloads.experimental = releases.filter(function (r) { return r.prerelease && r.tag_name.indexOf("experimental-") === 0; })[0] || null;
+      if (downloads.standard) {
+        document.getElementById("version").textContent = downloads.standard.tag_name;
+        document.getElementById("notes").href = downloads.standard.html_url;
       }
-      asset("setup", "-setup.exe");
-      asset("zip", "-windows.zip");
+      renderDownloads();
     })
+    .catch(function () { renderDownloads(); });
+
+  // Which machines have an HD model (tools/release/hd-models.py writes hd-models.json from the experimental branch).
+  var hd = null;
+  function renderHd() {
+    if (!hd) return;
+    var de = document.documentElement.lang === "de";
+    document.getElementById("hd").hidden = false;
+    document.getElementById("hd-count").innerHTML = "";
+    var count = document.getElementById("hd-count");
+    var b = document.createElement("b");
+    b.textContent = hd.count.with + (de ? " von " : " of ") + hd.count.all;
+    count.appendChild(b);
+    count.appendChild(document.createTextNode(de
+      ? " Maschinen und Gebäuden haben schon ein HD-Modell. Die übrigen zeigen im HD-Look ihr überarbeitetes Modell."
+      : " machines and buildings have an HD model so far. The others show their overhauled model in the HD look."));
+    var lists = document.getElementById("hd-lists");
+    lists.textContent = "";
+    [["made", de ? "Mit HD-Modell" : "With an HD model"], ["open", de ? "Noch ohne" : "Not yet"]].forEach(function (group) {
+      var box = document.createElement("div");
+      var h = document.createElement("h5");
+      h.textContent = group[1];
+      box.appendChild(h);
+      var ul = document.createElement("ul");
+      hd.entries.filter(function (e) { return (e.hd !== "none") === (group[0] === "made"); }).forEach(function (e) {
+        var li = document.createElement("li");
+        if (group[0] === "made") li.className = "made";
+        li.textContent = de ? e.name_de : e.name;
+        var made = e.models.filter(function (m) { return m.hd; });
+        li.title = e.models.map(function (m) { return (m.weapons || e.name) + (m.hd ? " ✓" : ""); }).join("\n");
+        if (e.hd === "some") {
+          var small = document.createElement("small");
+          small.textContent = " (" + made.length + (de ? " von " : " of ") + e.models.length + ")";
+          li.appendChild(small);
+        }
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      lists.appendChild(box);
+    });
+  }
+  fetch("hd-models.json")
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) { hd = data; renderHd(); })
     .catch(function () {});
 
-  // Keep the size behind the note when the language changes.
+  // The notes with sizes and the HD list follow the language.
   document.querySelectorAll(".lang button").forEach(function (b) {
-    b.addEventListener("click", function () {
-      ["setup-note", "zip-note"].forEach(function (id) {
-        var note = document.getElementById(id);
-        if (note.dataset.mb) note.textContent = (text[b.dataset.lang] || english)[note.dataset.t] + " · " + note.dataset.mb;
-      });
-    });
+    b.addEventListener("click", function () { renderDownloads(); renderHd(); });
   });
 })();
 </script>

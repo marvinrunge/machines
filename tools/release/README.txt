@@ -56,11 +56,15 @@ CONTROLS
   W A S D, Q / E, wheel  pan, rotate, zoom
   F                      drive the selected machine in first person: W/S drive, Q/E turn, A/D step
                          sideways or turn, the mouse looks and the machine follows, left mouse fires
+  M                      in first and third person: the mouse look off (the cursor is free, the keys turn)
+                         and on again; "Mouse look" in the options
   P                      pause (not online)
   F10 or Esc             the menus: continue, briefing, save, load, options, hot keys, leave
   N                      night vision in first person, on machines that have it
   F5 to F8               go to a camera place, with Ctrl keep one
   Alt                    with a click: Follow a machine, recycle, the other order
+  Machines in a building select the building (a lab, say), then the button top right of its picture
+                         selects the machines inside, technicians too (Ctrl adds them)
   These are the first keys: "Change keys" in the options moves them.
   The options' Classic Mouse gives every order with the left button, and the right one deselects and
   moves the camera. Classic Keys puts every command on its letter and the camera on the arrows. The hot

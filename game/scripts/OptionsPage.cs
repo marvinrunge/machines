@@ -302,7 +302,7 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
 
         var gamma = Slider(GameOptions.Gamma, value => GameOptions.Gamma = value, GameOptions.GammaLowest, GameOptions.GammaHighest);
         var picture = new ClassicAssets(Paths.Root).GameFolder is { } game
-            && System.IO.Path.Combine(game, "gui", "menu", "gammacal.bmp") is var file && File.Exists(file)
+            && CaseFiles.Resolve(System.IO.Path.Combine(game, "gui", "menu", "gammacal.bmp")) is var file && File.Exists(file)
             && ClassicAssets.DecodeBmp(File.ReadAllBytes(file)) is { } image
             ? new TextureRect { Texture = ImageTexture.CreateFromImage(image), CustomMinimumSize = new Vector2(image.GetWidth(), image.GetHeight()) * 1.5f, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, TextureFilter = CanvasItem.TextureFilterEnum.Nearest }
             : null;
@@ -312,7 +312,11 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
 
         // Side by side, or Back would leave the screen.
         var reverseMouse = Setting(Text(6994, "Reverse F.P. Mouse"), Switch(GameOptions.ReverseMouse, on => GameOptions.ReverseMouse = on), 0);
-        rows.AddChild(Setting(Text(6995, "Reverse Up/Down Keys"), Line(28, Switch(GameOptions.ReverseKeys, on => GameOptions.ReverseKeys = on), reverseMouse), 260));
+        // Whether the mouse turns a driven machine's view (the remake's own; a 0.9.2 tester's wish): its key switches it in the
+        // match too, and it is kept as last used, so the switch shows what the key left.
+        var mouseLook = Setting("Mouse look", Switch(GameOptions.MouseLook, on => GameOptions.MouseLook = on), 0);
+        mouseLook.TooltipText = Lang.T("In first and third person the mouse turns the view. Off, the cursor is free and the keys turn the machine. {0} switches it while driving.", KeyMap.Name(KeyMap.Act.MouseLook));
+        rows.AddChild(Setting(Text(6995, "Reverse Up/Down Keys"), Line(28, Switch(GameOptions.ReverseKeys, on => GameOptions.ReverseKeys = on), reverseMouse, mouseLook), 260));
         // The HUD's size shares the mouse speed's row: one more would push Back off the screen.
         var mouseSpeed = Slider(GameOptions.MouseSpeed, value => GameOptions.MouseSpeed = value, GameOptions.MouseSpeedLowest, GameOptions.MouseSpeedHighest);
         rows.AddChild(Setting("F.P. Mouse Speed", Line(28, mouseSpeed, hudSize), 260));
@@ -357,6 +361,16 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
     private ChipPanel Import()
     {
         var chip = new ChipPanel { SizeFlagsHorizontal = SizeFlags.ExpandFill, Padding = 8 };
+        // A download with the asset pack imports nothing: the CD opened the pack before the menus (DiscGate).
+        if (ClassicImport.Packed)
+        {
+            var packed = Column(6, MenuTheme.Label("ORIGINAL MODELS AND TERRAIN", 24, MenuTheme.Bright), MenuTheme.Paragraph(
+                "They come with this download, locked, and your Machines CD 1 opened them. Keep the CD in the drive, or its disc image mounted, whenever you start the game.",
+                22, MenuTheme.Text));
+            packed.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            chip.AddChild(packed);
+            return chip;
+        }
         var status = MenuTheme.Paragraph(ClassicImport.Imported && ClassicImport.PackWaiting
                 ? "This version brings new assets for the looks. Import again to unlock them."
                 : ClassicImport.Outdated

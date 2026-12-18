@@ -482,7 +482,7 @@ public partial class GameAudio : Node
     public IEnumerable<string> Files()
     {
         var files = _sounds.Values.Select(s => s.File).Concat(_voiceMail.Values.Select(m => m.File));
-        if (_gameFolder is not null && System.IO.Path.Combine(_gameFolder, "gui", "sounds") is var gui && Directory.Exists(gui))
+        if (_gameFolder is not null && CaseFiles.Resolve(System.IO.Path.Combine(_gameFolder, "gui", "sounds")) is var gui && Directory.Exists(gui))
             files = files.Concat(Directory.GetFiles(gui, "*.wav").Select(f => "gui/sounds/" + System.IO.Path.GetFileName(f)));
         return files.Distinct(StringComparer.OrdinalIgnoreCase);
     }
@@ -503,7 +503,7 @@ public partial class GameAudio : Node
             stream = ResourceLoader.Exists(file) ? GD.Load<AudioStream>(file) : null;
         else if (_gameFolder is not null)
         {
-            var path = System.IO.Path.Combine(_gameFolder, file.Replace('\\', '/'));
+            var path = CaseFiles.Resolve(System.IO.Path.Combine(_gameFolder, file.Replace('\\', '/')));
             // The game ships Waypoint.wav beside waypoint names in the code: match regardless of case.
             if (!File.Exists(path) && System.IO.Path.GetDirectoryName(path) is { } folder && Directory.Exists(folder))
                 path = Directory.EnumerateFiles(folder).FirstOrDefault(f => System.IO.Path.GetFileName(f).Equals(System.IO.Path.GetFileName(path), StringComparison.OrdinalIgnoreCase)) ?? path;

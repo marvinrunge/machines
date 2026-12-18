@@ -16,7 +16,7 @@ public static class ClassicGui
     /// <summary>Points the loader at a game copy; null leaves the interface without original bitmaps.</summary>
     public static void Use(string? gameFolder)
     {
-        var root = gameFolder is null ? null : Path.Combine(gameFolder, "gui");
+        var root = gameFolder is null ? null : CaseFiles.Resolve(Path.Combine(gameFolder, "gui"));
         if (root == _root)
             return;
         _root = root is not null && Directory.Exists(root) ? root : null;

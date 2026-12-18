@@ -592,6 +592,9 @@ public sealed partial class GameWorld
         var entries = Data.ConstructionOrder.Entries.Take(best + 1);
         if (Options.RestrictConstruction && state?.Locked.Count > 0)
             entries = entries.Where(e => !state.Locked.Contains(e));
+        // Without superweapons nobody builds a nuclear silo (MatchOptions.Superweapons).
+        if (!Options.Superweapons)
+            entries = entries.Where(e => !IsSilo(e.Type, e.SubType));
         return entries.ToList();
     }
 

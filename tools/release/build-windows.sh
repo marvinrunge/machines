@@ -18,6 +18,8 @@ mkdir -p "$OUT"
 # Godot builds the C# assemblies itself; --import first so a fresh checkout has its import cache.
 "$GODOT" --headless --path "$REPO/game" --import
 "$GODOT" --headless --path "$REPO/game" --export-release "Windows Desktop" "$OUT/Machines.exe"
+# MSBuild's and the compiler's servers keep the console open for minutes after the export: end them.
+dotnet build-server shutdown > /dev/null 2>&1 || true
 [ -f "$OUT/Machines.exe" ] || { echo "Godot export failed"; exit 1; }
 
 mkdir -p "$OUT/data"

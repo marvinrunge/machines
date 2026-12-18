@@ -25,6 +25,7 @@ public class BattleRoomOptionsTests
         AiLevel = AiLevel.Hard,
         OriginalAi = true,
         FogOfWar = false,
+        Superweapons = false,
         BroadcastAlliances = true,
         DisableFirstPerson = true,
     };
@@ -48,6 +49,8 @@ public class BattleRoomOptionsTests
             (changed.StartingBmu, changed.Resources, changed.TechLevel, changed.Victory, changed.AiLevel));
         Assert.Equal((false, true, true), (changed.FogOfWar, changed.BroadcastAlliances, changed.DisableFirstPerson));
         Assert.True(changed.OriginalAi);
+        // A host who switched the superweapons off has them off for everyone in the room.
+        Assert.False(changed.Superweapons);
     }
 
     [Fact]

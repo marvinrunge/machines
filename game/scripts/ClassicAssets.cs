@@ -43,15 +43,9 @@ public sealed partial class ClassicAssets
         var planets = Path.Combine(repositoryFolder, "classic", "planets");
         _planetFolder = Directory.Exists(planets) ? planets : null;
         _ownPlanetFolder = Path.Combine(repositoryFolder, "data", "planets");
-        var gamePath = Path.Combine(repositoryFolder, "classic", "game_path.txt");
-        if (File.Exists(gamePath))
-        {
-            // A relative path starts at the game's own folder, so a game packed with its copy can move whole.
-            var folder = File.ReadAllText(gamePath).Trim();
-            if (!Path.IsPathRooted(folder))
-                folder = Path.GetFullPath(Path.Combine(repositoryFolder, folder));
-            _gameFolder = Directory.Exists(folder) ? folder : null;
-        }
+        // The copy imported from (a relative path starts at the game's own folder, so a game packed with its copy can
+        // move whole), or with the asset pack the original's files it opened.
+        _gameFolder = ClassicImport.CopyIn(repositoryFolder);
     }
 
     public bool HasClassicModels => _modelFolder is not null;
@@ -72,7 +66,7 @@ public sealed partial class ClassicAssets
     {
         if (_gameFolder is null)
             return null;
-        var path = Path.Combine(_gameFolder, "models", "planet", planet, "map.BMP");
+        var path = CaseFiles.Resolve(Path.Combine(_gameFolder, "models", "planet", planet, "map.BMP"));
         return File.Exists(path) ? LoadBmp(path) : null;
     }
 
@@ -85,7 +79,7 @@ public sealed partial class ClassicAssets
     {
         if (_gameFolder is null || textFile is null)
             return null;
-        var path = Path.Combine(_gameFolder, "pdata", Path.ChangeExtension(textFile, "bin"));
+        var path = CaseFiles.Resolve(Path.Combine(_gameFolder, "pdata", Path.ChangeExtension(textFile, "bin")));
         try
         {
             return File.Exists(path) ? Machines.Import.Text.ScenarioTextParser.Load(path) : null;
@@ -551,7 +545,7 @@ public sealed partial class ClassicAssets
         if (!RaceTextures.Value.TryGetValue(file, out var variant) || _gameFolder is null)
             return texture;
         var swapped = Path.Combine(Path.GetDirectoryName(texture) ?? "", $"{variant.Root}{(int)race + 1}{variant.Extension}").Replace('\\', '/');
-        return File.Exists(Path.Combine(_gameFolder, swapped)) ? swapped : texture;
+        return File.Exists(CaseFiles.Resolve(Path.Combine(_gameFolder, swapped))) ? swapped : texture;
     }
 
     /// <summary>Every race's version of a race-coloured texture (see <see cref="RaceTexture"/>); none for others.</summary>
@@ -1400,9 +1394,12 @@ public sealed partial class ClassicAssets
         var path = (relative.StartsWith("wired/") || relative.StartsWith("meshy/")) && _modelFolder is not null
             ? Path.Combine(_modelFolder, "..", relative)
             : Path.Combine(_gameFolder, relative);
+        // On Linux the game's files keep the case Windows gave their names; the models name them in lower case.
+        var asked = path;
+        path = CaseFiles.Resolve(path);
         var name = Path.GetFileName(relative).ToLowerInvariant();
         var transparent = name.EndsWith("_t.bmp") || name.EndsWith("_bt.bmp");
-        string Sibling(char letter) => path[..^5] + letter + path[^4..];
+        string Sibling(char letter) => CaseFiles.Resolve(asked[..^5] + letter + asked[^4..]);
         var colourPath = Sibling('c');
         var alphaPath = Sibling('a');
 

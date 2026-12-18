@@ -1,8 +1,19 @@
-A **test build** of the Machines: Wired for War remake, for Windows 10/11 (64-bit). Website: https://marvinrunge.github.io/machines/
+A **test build** of the Machines: Wired for War remake, for Windows 10/11 and Linux (64-bit). Website: https://marvinrunge.github.io/machines/
 
-**Download** the `setup.exe` below and run it, or the `windows.zip`, unzip it anywhere and run `Machines.exe`. `README.txt` lists the controls.
+**Download** every part for your system below (`...-game` and each `...-assets-N`), extract them all into the same folder and run `Machines.exe` (or `Machines.x86_64` on Linux) with your **Machines CD 1** in the drive or its disc image mounted. `README.txt` lists the controls.
 
-**New in 0.9.2: the Demon Warlord, more music, and shadows that touch the ground.**
+**New in 0.9.3: two downloads, the CD as the key, and Linux.**
+- **Two downloads, each ready made.** **Standard** is the stable test version: campaign, skirmish, Wired, Battle and online play in the Classic and the Overhauled look, without the story and without the HD remade machines, and much the smaller download. **Experimental** has everything, with the story chapters being made and the machines remade in HD so far; neither is finished, and the website lists which machines have an HD model yet. Both bring the remake's looks and the original's textures, sounds and films they need ready made and locked: nothing is exported or sharpened on your computer any more.
+- **The game starts with your CD.** Put Machines CD 1 in the drive or mount a disc image of it (on Windows, double-click the `.iso`); a copy installed on the hard disk does not count. Without the CD the game says what to do and goes on by itself once it is there. The first start unlocks the assets with the CD, which takes a few minutes; nothing is copied from it, and after that it only has to be there.
+- **Linux.** Both downloads come for 64-bit Linux too, as `.tar.gz` parts. Mount the `.iso` with your desktop or `mount -o loop`.
+- **No installer.** The downloads come in parts of under 2 GB, as GitHub wants: zips on Windows, which Explorer extracts one by one into the same folder. That folder is the game, with your saves in it.
+- **A full bank goes down again.** A carrier waiting at a full smelter kept the bank pinned at its limit while factories and labs drew on it ("getting max and then never drop down"). Carriers now put down whole BMUs, as much as there is room for, as in the original.
+- **Select the machines inside a building.** A selected lab, factory or other building with your machines inside shows the original's contents button top right of its picture: a click selects them, technicians at work in a lab among them (**Ctrl** adds them).
+- **M switches the mouse look off and on** in first and third person (also **Mouse look** in the options). Off, the cursor is free and the turn keys turn the view with the machine.
+- **Superweapons on or off.** Skirmish and multiplayer rooms have a **Superweapons** row: switched off, nobody can have the ion cannon or the nuclear silo, the computers included. On by default.
+- **Online: 0.9.3 plays only with 0.9.3.** The public relay now speaks the new version, so update before you play together.
+
+**From 0.9.2: the Demon Warlord, more music, and shadows that touch the ground.**
 - **The story takes a break.** The prologue and act 1 are switched off in this version while they are worked on: **Single Player** begins with the campaign, and the lobby opens no story rooms. Your story progress stays on your computer and is there again when the story comes back.
 - **The Demon Warlord and his virus,** the weapon the original never finished. In a skirmish, research him after the level 5 Commander with a Brainbox and build him in the level 3 military factory. His virus drains a machine over ten seconds, armour first, then jumps to the nearest enemy, up to five machines in a row. About every third computer commander on Normal and Hard is one. In Survival and Battle the spies carry the virus from wave 12.
 - **More music.** Sixteen new tracks play in matches, four tunes take turns over the menus, a short tune ends a match won or lost, and the bosses of Survival's boss waves bring their own.
