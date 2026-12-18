@@ -24,6 +24,8 @@ public partial class ActorView
         var share = hero ? WiredMachines.GaitShare(machine.Spec.TypeName, machine.Stats.HardwareLevel) : 1;
         _maxSpeed = machine.Stats.Speed * share;
         _fastestWalk = share < 1 ? 2 * RigView.FastestWalk : RigView.FastestWalk;
+        if (_rigView is not null)
+            _rigView.RunAbove = RigView.RunTop / share;
     }
 
     /// <summary>

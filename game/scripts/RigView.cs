@@ -774,7 +774,7 @@ public partial class RigView : Node3D
                         _blend[track.Node] = (shown.TryGetValue(track.Node, out var last) ? last.Shown : now, now, now);
                     }
         _blendTime = 0;
-        _blendFor = _cycle is "walk" or "startWalking" && next is not "walk" ? SettleTime : BlendTime;
+        _blendFor = _cycle is "walk" or "startWalking" or "run" && next is not "walk" ? SettleTime : BlendTime;
     }
 
     // Before the frame's motions: the parts as the cycle had them, without last frame's blend.
@@ -807,6 +807,17 @@ public partial class RigView : Node3D
 
     /// <summary>The fastest a walk cycle runs, as a share of its own pace, unless the caller allows more.</summary>
     public const float FastestWalk = 1.5f;
+
+    /// <summary>
+    /// The pace (speed over the top speed given to <see cref="Animate"/>) from which legs with a "run" cycle play it
+    /// instead of the walk: L-7's spider leaps in great bounds at a sprint, as the original's Reaper walks (user
+    /// 2026-12-18: "große Sätze"). A hero's walk is clocked by a share of its top speed (ActorView.Gait), so it sets this
+    /// to the same share of its real one. A run once begun goes on down to <see cref="RunLeave"/> of it.
+    /// </summary>
+    public float RunAbove { get; set; } = RunTop;
+
+    /// <summary>The share of the top speed from which a run is played, and the share of that it goes on down to.</summary>
+    public const float RunTop = 0.6f, RunLeave = 0.8f;
 
     /// <summary>
     /// Moves the parts for one frame. <paramref name="speed"/> is metres per second forwards (negative backwards),
@@ -870,9 +881,12 @@ public partial class RigView : Node3D
         {
             // A constructor at work plays its building cycle (MachPhysConstructor::startConstructing) instead, a
             // technician at work in a lab its research (MachPhysTechnician::research).
+            // Legs that have a run of their own leap at a sprint's pace instead of walking faster (Runs).
+            var pace = Mathf.Sqrt(speed * speed + sideways * sideways) / Mathf.Max(1, maxSpeed);
+            var running = moving && _rig.Animations.ContainsKey("run") && (pace >= RunAbove || _cycle == "run" && pace >= RunLeave * RunAbove);
             var cycle = Constructing && _rig.Animations.ContainsKey("construct") ? "construct"
                 : Working && _rig.Animations.ContainsKey("research") ? "research"
-                : moving ? "walk" : turning ? (turnRate > 0 ? "turnLeft" : "turnRight") : "rest";
+                : running ? "run" : moving ? "walk" : turning ? (turnRate > 0 ? "turnLeft" : "turnRight") : "rest";
             cycle = Stepping(cycle);
             if (cycle != _cycle)
             {
@@ -888,7 +902,9 @@ public partial class RigView : Node3D
             if (_rig.Animations.TryGetValue(_cycle, out var animation) && animation.Duration > 0)
             {
                 // Legs keep pace with the ground: the walk cycle runs at the machine's share of its top speed.
-                var rate = moving && _cycle == "walk" ? Mathf.Clamp(Mathf.Sqrt(speed * speed + sideways * sideways) / Mathf.Max(1, maxSpeed), SlowestWalk, fastest) : 1;
+                // A run keeps its own beat, a little quicker or slower about the machine's top speed.
+                var rate = moving && _cycle == "walk" ? Mathf.Clamp(pace, SlowestWalk, fastest)
+                    : moving && _cycle == "run" ? Mathf.Clamp(pace * RunTop / RunAbove, 0.8f, 1.15f) : 1;
                 _phase += delta * rate / animation.Duration;
                 // The resting plan is played once when the legs stop, "so we don't carry on waggling on the spot"
                 // (MachPhysSpiderLegs::moveAnimations, nRepetitions 0); looped, an Assassin seemed to breathe.

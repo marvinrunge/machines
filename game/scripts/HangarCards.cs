@@ -29,6 +29,7 @@ public static partial class HangarText
     private static readonly Dictionary<string, string> StoryChassisNames = new()
     {
         ["grunt_proto"] = "Old Grunt", ["grunt_proto_quad"] = "Flat old Grunt", ["walker_proto"] = "Old walker",
+        ["geo_spider"] = "Locator spider",
     };
 
     /// <summary>A word that means something else here than in the menus, where Load is a button: de.po has it under the context hangar.</summary>

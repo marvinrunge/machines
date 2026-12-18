@@ -217,6 +217,12 @@ public static class WiredCatalogue
     public static readonly IReadOnlyList<WiredChassis> StoryChassis =
     [
         new("grunt_proto", "AGGRESSOR", "GRUNT", 1, [Right(L)], 1, 7, 6, 0, [], int.MaxValue, HitPointShare: 1.5f, SpeedShare: 0.75f),
+        // L-7's bigger spider (user 2026-12-17: "ein neues Chassis … spinnen … einfach alles etwas größer und kräftiger"; never
+        // the flying Geo Locator 3): the Geo Locator 1 as body, a model of its own (GEO_LOCATOR_2_SPIDER_WIRED), a medium
+        // mounting on its side for the Heavy Bolter, more load and modules, nearly twice the hits and a little slower. It
+        // keeps the crab's size for passages and ducts for now. A first guess, unbalanced.
+        new("geo_spider", "GEO_LOCATOR", null, 1, [Top(M)], 2, 10, 9, 0, [], int.MaxValue, Special: ChassisSpecial.Locate,
+            HitPointShare: 1.8f, SpeedShare: 0.9f),
     ];
 
     /// <summary>The chassis that need none before them, in catalogue order: those a hero may start on with nothing owned.</summary>

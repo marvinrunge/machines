@@ -201,7 +201,11 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
         var entry = parts.FirstOrDefault(p => p.StartsWith("at=", StringComparison.Ordinal))?[3..] ?? "";
         var salvage = (System.Environment.GetEnvironmentVariable("MACHINES_STORY_SALVAGE") ?? "")
             .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-        return ForStory(new StoryOptions { Chapter = chapter, Checkpoint = checkpoint, Unscripted = unscripted, Entry = entry, Salvage = salvage });
+        // MACHINES_STORY_OUTFITS=<chassis|left|right|top>;...: what the trio comes in wearing, in seat order (StoryOptions.Outfits),
+        // e.g. geo_spider|||HEAVY_BOLTER1 for L-7 on its spider; from act 1's morning on, where StoryParts.Dress reads it.
+        var outfits = (System.Environment.GetEnvironmentVariable("MACHINES_STORY_OUTFITS") ?? "")
+            .Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        return ForStory(new StoryOptions { Chapter = chapter, Checkpoint = checkpoint, Unscripted = unscripted, Entry = entry, Salvage = salvage, Outfits = outfits });
     }
 
     /// <summary>

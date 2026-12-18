@@ -61,6 +61,9 @@ public static class HeroDonors
         // The locators, crab and glider: the original's Geo Locator 1 and 3 with a top mount each (tools/wired-models).
         ["geo1"] = "GEO_LOCATOR_1_WIRED",
         ["geo3"] = "GEO_LOCATOR_3_WIRED",
+        // The story's spider for L-7 (renders/l7-spinne: Tripo pieces on the crab's rig, the Reaper 2's HD eye box, a leaping
+        // "run" cycle for the sprint). Only the red one is made; the others fall back to the original's model.
+        ["geo_spider"] = "GEO_LOCATOR_2_SPIDER_WIRED",
     };
 
     /// <summary>The chassis of the catalogue a machine of Wired's own is, by its type and level; null for the original's.</summary>
@@ -124,7 +127,7 @@ public static class HeroDonors
     /// on its turret's right side (tools/wired-models; user 2026-12-01: "Bolter an die Seite"), where the seat's fit would
     /// draw it in over the roof and into the antennas.
     /// </summary>
-    public static bool Hangs(string chassis) => chassis == "geo1";
+    public static bool Hangs(string chassis) => chassis is "geo1" or "geo_spider";
 
     /// <summary>Whether a chassis' mount hangs under its body: the Bee's holds a bomb, anything else rides on its back, where it shows.</summary>
     public static bool Rides(string chassis) => chassis == "boss2";
