@@ -132,10 +132,40 @@ class Bucket:
                 return found
             token = root.findtext(f"{space}NextContinuationToken")
 
+    PART = 64 * 1024 * 1024
+
     def put(self, key, body, kind="application/octet-stream", extra=None):
         headers = {"content-type": kind}
         headers.update(extra or {})
+        if len(body) > self.PART:
+            return self.put_parts(key, body, headers)
         self.ok(self.request("PUT", key, body=body, headers=headers), f"upload {key}")
+
+    def put_parts(self, key, body, headers):
+        """A big file (a game archive) as a multipart upload of 64 MiB parts, each retried on its own: one PUT of a
+        gigabyte over a home line runs into the socket's timeout and starts over from nothing."""
+        import xml.etree.ElementTree as tree
+        _, _, text = self.ok(self.request("POST", key, query={"uploads": ""}, headers=headers), f"start {key}")
+        root = tree.fromstring(text)
+        space = root.tag[: root.tag.index("}") + 1] if root.tag.startswith("{") else ""
+        upload = root.findtext(f"{space}UploadId")
+        tags = []
+        try:
+            for number, start in enumerate(range(0, len(body), self.PART), 1):
+                _, answer, _ = self.ok(self.request("PUT", key, query={"partNumber": number, "uploadId": upload},
+                                                    body=body[start:start + self.PART], tries=6),
+                                       f"upload {key} part {number}")
+                tags.append((number, next(v for n, v in answer.items() if n.lower() == "etag")))
+                print(f"  {key}: {min(start + self.PART, len(body)) // (1024 * 1024)} of "
+                      f"{len(body) // (1024 * 1024)} MiB", flush=True)
+            done = "<CompleteMultipartUpload>" + "".join(
+                f"<Part><PartNumber>{n}</PartNumber><ETag>{t}</ETag></Part>" for n, t in tags) + \
+                "</CompleteMultipartUpload>"
+            self.ok(self.request("POST", key, query={"uploadId": upload}, body=done.encode(),
+                                 headers={"content-type": "application/xml"}), f"finish {key}")
+        except BaseException:
+            self.request("DELETE", key, query={"uploadId": upload}, tries=1)
+            raise
 
     def get(self, key):
         status, _, text = self.request("GET", key)
