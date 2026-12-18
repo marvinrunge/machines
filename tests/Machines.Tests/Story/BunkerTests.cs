@@ -344,4 +344,101 @@ public class BunkerTests
         }
         Assert.True(hit, $"{tower} did nothing");
     }
+
+    /// <summary>
+    /// What the trio did in the bunker survives a saved game (WorldState) and the way up and down again: the doors it shot
+    /// and opened, the towers it beat, the finds and BMU it took, the generator fed and the light hacked, where it stands. And
+    /// act 1's own finds go down with it and come up again.
+    /// </summary>
+    [Fact]
+    public void What_was_done_in_the_bunker_is_kept_by_a_save_and_by_the_way_up_and_down()
+    {
+        var world = MatchSetup.Create(DataLoader.Value, StoryOptions.ScenarioOf(StoryOptions.Bunker), StoryOptions.PlanetOf(StoryOptions.Bunker),
+            new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = Controller.Ai }, 5,
+            new MatchOptions { Story = new StoryOptions { Chapter = StoryOptions.Bunker, Salvage = [Act1.BunkerOpen, Act1.OutpostStore], Scrap = 100 }, FogOfWar = false });
+        Run(world, 1);
+        var run = world.Story!;
+        void Take(string spot)
+        {
+            Put(world, 0, Mark(world, spot));
+            Mend(world);
+            world.Issue(new DriveCommand(Race.Red, Hero(world, 0).Id, Driving: true));
+            Use(world, spot, 3.5f);
+            Assert.True(run.Flags.Contains(StoryMarks.Done(spot)), $"{spot} not taken");
+        }
+        foreach (var letter in "FG")
+        {
+            foreach (var leaf in world.DoorLeaves(letter).ToList())
+                world.Damage(leaf, 400, Race.Red, Hero(world, 0));
+            Run(world, 0.5f);
+        }
+        Take("bolter");
+        Take("cache_20");
+        Take("lever_35");
+        Put(world, 0, Mark(world, Bunker.GeneratorSpot));
+        Run(world, 1);
+        Beat(world, "flame_25", "flame_28");
+        Take(Bunker.GeneratorSpot);
+        run.Hacks.Done.Add(Bunker.LightTarget);
+        Run(world, 0.5f);
+        Put(world, 0, Mark(world, Bunker.GeneratorSpot) + new Vector2(2, 1));
+        Mend(world);
+        Run(world, 0.5f);
+        string[] did = [Bunker.Bolter, Bunker.CacheKept("cache_20"), Bunker.Fed, Bunker.Lit, Dungeon.Fired(Bunker.Level, "lever_35"), Dungeon.Fired(Bunker.Level, "flame_25")];
+        Assert.All(did, kept => Assert.Contains(kept, run.Salvage));
+        var shut = Shut(world);
+        Assert.DoesNotContain('D', shut);
+        Assert.DoesNotContain('F', shut);
+        Assert.DoesNotContain('G', shut);
+
+        // Saved and put back into a bunker built anew, as Continue does.
+        var back = MatchSetup.Create(DataLoader.Value, StoryOptions.ScenarioOf(StoryOptions.Bunker), StoryOptions.PlanetOf(StoryOptions.Bunker),
+            new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = Controller.Ai }, 5,
+            new MatchOptions { Story = run.Options, FogOfWar = false });
+        WorldState.Load(back, WorldState.Save(world));
+        var again = back.Story!;
+        Assert.Equal(world.Checksum(), back.Checksum());
+        Assert.Equal(shut, Shut(back));
+        Assert.Equal(run.Salvage, again.Salvage);
+        Assert.Equal(run.Scrap, again.Scrap);
+        Assert.Equal(run.Hacks.Done.Order(), again.Hacks.Done.Order());
+        Assert.Equal(run.Field.Spots.Keys.Order(), again.Field.Spots.Keys.Order());
+        Assert.Equal(Hero(world, 0).Position, Hero(back, 0).Position);
+        // The two flame towers beaten stay beaten.
+        var fresh = Chapter(StoryOptions.Bunker, 0);
+        Run(fresh, 1);
+        Assert.Equal(fresh.Constructions.Count(c => !c.IsDead) - 2, back.Constructions.Count(c => !c.IsDead));
+        for (var i = 0; i < 30; i++)
+        {
+            Run(world, 0.2f);
+            Run(back, 0.2f);
+            Assert.True(world.Checksum() == back.Checksum(), $"apart after {(i + 1) * 0.2f:0.0} s");
+        }
+
+        // Up the lift: act 1 before the entrance, with its own finds and the bunker's.
+        Put(back, 0, Mark(back, Bunker.ExitSpot));
+        back.Issue(new DriveCommand(Race.Red, Hero(back, 0).Id, Driving: true));
+        Use(back, Bunker.ExitSpot, 1);
+        Assert.Equal((StoryOptions.Act1, 3, (string?)Act1.BunkerEntry), again.Travel);
+        var travel = again.Travel!.Value;
+        var up = MatchSetup.Create(DataLoader.Value, StoryOptions.ScenarioOf(travel.Chapter), StoryOptions.PlanetOf(travel.Chapter),
+            new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = Controller.Ai }, 5,
+            new MatchOptions { Story = again.Options with { Chapter = travel.Chapter, Checkpoint = travel.Checkpoint, Entry = travel.Entry ?? "", Salvage = [.. again.Salvage], Scrap = again.Scrap, Seen = again.Seen, Outfits = StoryParts.Outfits(back, again) }, FogOfWar = false });
+        Run(up, 1);
+        Assert.True(Vector2.Distance(Hero(up, 0).Position, Act1.BunkerOutside) < 3);
+        Assert.Contains(Act1.OutpostStore, up.Story!.Salvage);
+        Assert.All(did, kept => Assert.Contains(kept, up.Story.Salvage));
+        Assert.Equal(again.Scrap, up.Story.Scrap);
+        Assert.DoesNotContain(up.Artefacts, a => a.Type.Name == Act1.BunkerDoor);
+
+        // And down again: the doors stand open, the beaten towers are gone, the finds and the light are not offered again.
+        var down = Chapter(StoryOptions.Bunker, 0, [.. up.Story.Salvage]);
+        Run(down, 1);
+        Assert.Equal(shut, Shut(down));
+        Assert.DoesNotContain("flame_25", down.Story!.Director.Cast.Keys);
+        Assert.DoesNotContain("flame_28", down.Story.Director.Cast.Keys);
+        foreach (var spot in new[] { "bolter", "cache_20", "lever_35", Bunker.GeneratorSpot })
+            Assert.DoesNotContain(spot, down.Story.Field.Spots.Keys);
+        Assert.Contains(Bunker.LightTarget, down.Story.Hacks.Done);
+    }
 }
