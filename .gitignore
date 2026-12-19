@@ -41,6 +41,13 @@ classic/meshy/textures/*
 !classic/meshy/textures/aggressor-3-grunt-hull/
 !classic/meshy/textures/aggressor-3-grunt-r_gun/
 !classic/meshy/textures/aggressor-3-grunt-skirts/
+!classic/meshy/textures/constructor-1-dozer-fplat/
+!classic/meshy/textures/constructor-1-dozer-hull/
+!classic/meshy/textures/constructor-1-dozer-l_arm01/
+!classic/meshy/textures/constructor-1-dozer-r_arm01/
+!classic/meshy/textures/constructor-3-builder-fplat/
+!classic/meshy/textures/constructor-3-builder-hull/
+!classic/meshy/textures/constructor-3-builder-l_arm01/
 !classic/meshy/textures/faceplate-A/
 !classic/meshy/textures/faceplate-B/
 !classic/meshy/textures/faceplate-D/
@@ -62,6 +69,7 @@ classic/meshy/textures/*
 !classic/meshy/textures/wappen/
 !classic/meshy/textures/grunt-proto-meshy/
 !classic/meshy/textures/grunt-proto-quad-meshy/
+!classic/meshy/textures/skirts-co256/
 # The story's old Grunts (tools/blender/recipes/grunt_proto_meshy.py): the player's Meshy hulls to build them from, the
 # models every race wears, their layout .blends and the Blender-built models they started from.
 !classic/meshy/sources/

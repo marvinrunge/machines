@@ -1,0 +1,29 @@
+{
+ "about": "Fields of the co256 track plate's drawing (Grunt 2, Dozer 1, Geo Locator 2; the Dozer's redraw 2026-12-18), in pixels of its 1024x512 albedo, heights in metres over the plate; see sculpt_fields.py",
+ "fields": [
+  {"name": "left panel", "rect": [97, 86, 404, 468], "height": 0.012},
+  {"name": "middle panel", "rect": [406, 104, 642, 342], "height": 0.018},
+  {"name": "right panel", "rect": [798, 76, 942, 468], "height": 0.012},
+  {"name": "top vent strip", "poly": [[190, 28], [488, 28], [478, 82], [200, 82]], "height": 0.006},
+  {"name": "top vent 1", "rect": [207, 44, 281, 72], "height": -0.04},
+  {"name": "top vent 2", "rect": [299, 44, 374, 72], "height": -0.04},
+  {"name": "top vent 3", "rect": [393, 44, 469, 72], "height": -0.04},
+  {"name": "corner vent", "rect": [862, 36, 932, 60], "height": -0.04},
+  {"name": "yellow bar top", "rect": [406, 116, 640, 154], "height": 0.045},
+  {"name": "yellow bar short", "rect": [540, 166, 640, 204], "height": 0.045},
+  {"name": "slot", "rect": [416, 170, 534, 200], "height": -0.035},
+  {"name": "middle grille", "rect": [418, 216, 588, 276], "height": -0.04,
+   "slats": {"count": 5, "along": "x", "width": 5, "height": -0.022}},
+  {"name": "orange bar", "rect": [460, 290, 640, 330], "height": 0.045},
+  {"name": "tall grille frame", "rect": [662, 108, 780, 388], "height": 0.02},
+  {"name": "tall grille", "rect": [679, 134, 764, 364], "height": -0.045,
+   "slats": {"count": 6, "along": "x", "width": 8, "height": -0.022}},
+  {"name": "low grille frame", "poly": [[418, 342], [565, 342], [610, 452], [418, 452]], "height": 0.008},
+  {"name": "low grille", "poly": [[436, 352], [558, 352], [592, 438], [436, 438]], "height": -0.04},
+  {"name": "low slats", "rect": [440, 356, 556, 436], "height": -0.04,
+   "slats": {"count": 6, "along": "x", "width": 5, "height": -0.022}},
+  {"name": "yellow hook", "poly": [[218, 332], [219, 298], [284, 216], [370, 214], [372, 282], [290, 282], [242, 332]], "height": 0.05},
+  {"name": "orange post", "rect": [294, 282, 372, 470], "height": 0.042},
+  {"name": "right bracket", "rect": [824, 210, 918, 336], "height": 0.05}
+ ]
+}
