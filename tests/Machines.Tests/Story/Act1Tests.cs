@@ -75,7 +75,9 @@ public class Act1Tests
         Assert.Equal("wrackoede", world.Planet.Name);
         for (var seat = 0; seat < 3; seat++)
             Assert.True(Vector2.Distance(Hero(world, seat).Position, Act1.Spawns[seat].At) < 3 && Act1.InPod(Hero(world, seat).Position), $"seat {seat} not at its spawn in the pod");
-        Assert.Equal(Act1.Midnight, world.HeldHour);
+        // The sky runs from midnight, a third as fast as the game (Act1.SkyRate), held nowhere.
+        Assert.Null(world.HeldHour);
+        Assert.InRange(world.SkyTime, Act1.Midnight, Act1.Midnight + 1);
         Assert.True(world.Darkness > 0.9f, $"the night is {world.Darkness} dark");
         Assert.Contains(StoryMarks.Stealth, run.Flags);
         Assert.Contains(Act1.Storm, run.Flags);
@@ -217,47 +219,69 @@ public class Act1Tests
         Run(world, 0.5f);
         Assert.Equal("grunt2", Chassis(world, 2));
         Assert.Contains(Act1.Fitted, run.Flags);
-        // The trio waits for the day, and the objective says so (StoryGuidanceTests holds it through the dawn).
-        Assert.Equal(Act1.UntilMorning, StoryMarks.Objective(run)?.Text);
+        // Fitted out, the open middle opens five seconds on, by night: checkpoint 3, with no waiting for the day.
         Assert.Null(run.Ending);
-        // Five seconds on the dawn begins, without a cut: the held hour runs on, the storm dies down by half of it.
-        cues = Cues(world, Act1.FittedSeconds + 0.5f);
-        Assert.Contains("dawn", cues);
-        Assert.Equal(2, run.Checkpoint);
         var stand = Enumerable.Range(0, 3).Select(seat => Hero(world, seat).Position).ToList();
-        Run(world, Act1.DawnSeconds * 0.25f);
-        Assert.InRange(world.HeldHour!.Value, Act1.Midnight + 1, Act1.StormEnds);
-        Assert.Contains(Act1.Storm, run.Flags);
-        Assert.Contains(StoryMarks.Stealth, run.Flags);
-        Run(world, Act1.DawnSeconds * 0.3f);
-        Assert.DoesNotContain(Act1.Storm, run.Flags);
-        Assert.Equal(2, run.Checkpoint);
-        // With the sun at the horizon it is day: checkpoint 3, L-7 says so, the act goes on.
-        cues = Cues(world, Act1.DawnSeconds * 0.15f);
+        cues = Cues(world, Act1.FittedSeconds + 0.5f);
         Assert.Contains("morning", cues);
         Assert.Equal(3, run.Checkpoint);
-        Assert.DoesNotContain(StoryMarks.Stealth, run.Flags);
-        Assert.Contains(StoryMarks.Daylight, run.Flags);
-        Assert.Null(run.Ending);
-        // Nobody was moved: the trio stands where the night left it, in the pod.
+        Assert.True(world.Darkness > 0.9f, $"it is {world.Darkness} dark");
+        Assert.DoesNotContain(StoryMarks.Daylight, run.Flags);
+        Assert.Contains(StoryMarks.Stealth, run.Flags);
+        Run(world, 1.5f);
+        Assert.Equal(ToTheWreck, StoryMarks.Objective(run)?.Text);
+        // Nobody was set down elsewhere: the trio stands about where the night left it, in the pod.
         for (var seat = 0; seat < 3; seat++)
-            Assert.True(Vector2.Distance(Hero(world, seat).Position, stand[seat]) < 1, $"seat {seat} was moved");
-        Run(world, Act1.DawnSeconds * 0.35f);
-        AssertMorning(world, beforeTheDoor: false);
+            Assert.True(Vector2.Distance(Hero(world, seat).Position, stand[seat]) < 4 && Act1.InPod(Hero(world, seat).Position), $"seat {seat} was moved");
         // The refit kept: the Grunts go out on their Grunt 2 chassis.
         Assert.Equal("grunt2", Chassis(world, 1));
         Assert.Equal("grunt2", Chassis(world, 2));
     }
 
+    [Fact]
+    public void The_sky_runs_from_midnight_a_third_as_fast_and_the_sun_comes_up_whatever_the_trio_does()
+    {
+        var world = Act(checkpoint: 1);
+        Run(world, 1);
+        var run = world.Story!;
+        NoNightWatch(world, run);
+        // No cell taken: the sky does not wait for the story.
+        var stormOver = (Act1.StormEnds - Act1.Midnight) / Act1.SkyRate;
+        Run(world, stormOver - 5);
+        Assert.Contains(Act1.Storm, run.Flags);
+        Assert.Contains(StoryMarks.Stealth, run.Flags);
+        Run(world, 10);
+        Assert.DoesNotContain(Act1.Storm, run.Flags);
+        Assert.InRange(world.SkyTime, Act1.StormEnds, Act1.StormEnds + 10 * Act1.SkyRate);
+        // The sunrise comes with the light, not with the hour the sun stands at the horizon: then it is still dark.
+        Run(world, (Act1.Sunrise - world.SkyTime) / Act1.SkyRate + 1);
+        Assert.True(world.Darkness > 0.9f, $"it is {world.Darkness} dark at the sun's rise");
+        Assert.DoesNotContain(StoryMarks.Daylight, run.Flags);
+        var cues = Cues(world, 240);
+        Assert.Contains("sunrise", cues);
+        Assert.True(world.Darkness < 0.5f, $"it is {world.Darkness} dark after the sunrise");
+        Assert.Contains(StoryMarks.Daylight, run.Flags);
+        Assert.DoesNotContain(StoryMarks.Stealth, run.Flags);
+        // Day, but the night's work still to do: the cells stay, the morning (checkpoint 3) waits for the Grunts fitted out.
+        Assert.Equal(1, run.Checkpoint);
+        Assert.All(Act1.Cells, c => Assert.Contains(c.Name, run.Field.Spots.Keys));
+    }
+
     /// <summary>The morning as checkpoint 3 has it, however it was reached; the trio before the pod's door when it starts there.</summary>
-    private static void AssertMorning(GameWorld world, bool beforeTheDoor = true)
+    private static void AssertMorning(GameWorld world, bool beforeTheDoor = true, bool day = true)
     {
         var run = world.Story!;
-        Assert.Equal(Act1.Morning, world.HeldHour);
-        Assert.True(world.Darkness < 0.5f, $"the morning is {world.Darkness} dark");
-        Assert.DoesNotContain(Act1.Storm, run.Flags);
-        Assert.DoesNotContain(StoryMarks.Stealth, run.Flags);
-        Assert.Empty(Act1.NightWatch(world, run));
+        Assert.Equal(3, run.Checkpoint);
+        if (day)
+        {
+            // A start from checkpoint 3 sets the sky running from the morning's hour.
+            Assert.Null(world.HeldHour);
+            Assert.InRange(world.SkyTime, Act1.Morning, Act1.Morning + 5);
+            Assert.True(world.Darkness < 0.5f, $"the morning is {world.Darkness} dark");
+            Assert.DoesNotContain(Act1.Storm, run.Flags);
+            Assert.DoesNotContain(StoryMarks.Stealth, run.Flags);
+            Assert.Empty(Act1.NightWatch(world, run));
+        }
         for (var seat = 0; seat < 3 && beforeTheDoor; seat++)
         {
             var at = Hero(world, seat).Position;
@@ -293,9 +317,8 @@ public class Act1Tests
         Hold(world, StoryField.Target + Act1.HangarSpot, Act1.ConsoleSeconds + 0.5f);
         world.Issue(Refit(world, 1, "grunt2"));
         world.Issue(Refit(world, 2, "grunt2"));
-        Run(world, Act1.FittedSeconds + Act1.DawnSeconds + 2);
-        Assert.Equal(3, run.Checkpoint);
-        AssertMorning(world, beforeTheDoor: false);
+        Run(world, Act1.FittedSeconds + 2);
+        AssertMorning(world, beforeTheDoor: false, day: false);
     }
 
     [Fact]
@@ -498,26 +521,21 @@ public class Act1Tests
     }
 
     [Fact]
-    public void At_dawn_the_night_watch_drives_off_blind_and_is_gone_once_far()
+    public void At_sunrise_the_night_watch_drives_off_blind_and_is_gone_once_far()
     {
         var world = Act(checkpoint: 1);
         Run(world, 1);
         var run = world.Story!;
         var reaper = Assert.Single(run.Director.Of(world, "night_reaper"));
-        // The night done as a played one would leave it, the Reaper near the pod, the rest of the watch away.
+        // The Reaper near the pod, the rest of the watch away; the night run down to just before sunrise.
         foreach (var other in Act1.NightWatch(world, run).Where(m => m != reaper).ToList())
             world.WithdrawForStory(other.Id);
-        foreach (var (name, _) in Act1.Cells)
-            run.Flags.Add(StoryMarks.Done(name));
-        run.Flags.Add(StoryMarks.Done(Act1.PowerSpot));
-        Run(world, Act1.PowerSeconds + 1);
-        Put(world, 0, Act1.Console + new Vector2(1.5f, 0));
-        Hold(world, StoryField.Target + Act1.HangarSpot, Act1.ConsoleSeconds + 0.5f);
-        world.Issue(Refit(world, 1, "grunt2"));
-        world.Issue(Refit(world, 2, "grunt2"));
-        reaper.Position = Act1.Pod + new Vector2(60, -60);
-        Run(world, Act1.FittedSeconds + 1);
-        Assert.Contains(Act1.Dawning, run.Flags);
+        while (!run.Flags.Contains(StoryMarks.Daylight) && world.Time < 1200)
+        {
+            reaper.Position = Act1.Pod + new Vector2(60, -60);
+            Run(world, 1);
+        }
+        Assert.Contains(StoryMarks.Daylight, run.Flags);
         // It drives off towards the crater, seeing nothing.
         Assert.True(world.StorySeekerOf(reaper.Id)!.Blind);
         var from = reaper.Position;
@@ -536,7 +554,7 @@ public class Act1Tests
         var cues = Cues(world, 1);
         var run = world.Story!;
         Assert.DoesNotContain("landing", cues);
-        Assert.DoesNotContain("dawn", cues);
+        Assert.DoesNotContain("sunrise", cues);
         AssertMorning(world);
         Assert.Equal("grunt2", Chassis(world, 1));
         Assert.Equal("grunt2", Chassis(world, 2));
@@ -1488,7 +1506,7 @@ public class Act1Tests
         Assert.DoesNotContain("rim", cues);
         Assert.DoesNotContain("goal graveyard", cues);
         Assert.Equal(4, run.Checkpoint);
-        Assert.Equal(Act1.Morning, world.HeldHour);
+        Assert.InRange(world.SkyTime, Act1.Morning, Act1.Morning + 5);
         for (var seat = 0; seat < 3; seat++)
             Assert.True(Vector2.Distance(Hero(world, seat).Position, Act1.RimSpawns[seat].At) < 3, $"seat {seat} is not at the rim but at {Hero(world, seat).Position}");
         Assert.Contains(Act1.GraveyardDone, run.Flags);

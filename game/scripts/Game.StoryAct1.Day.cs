@@ -203,9 +203,9 @@ public partial class Game
     {
         switch (words)
         {
-            // The night's end has no cut any more: the sky, the storm and the night watch follow the dawn (Act1.Dawn) as it runs.
-            case ["dawn"]:
-                GD.Print($"act 1: the dawn begins at {_runTime:0.0}");
+            // The night's end has no cut: the sky runs on by itself (Act1.SkyRate), and the night watch drives off at sunrise.
+            case ["sunrise"]:
+                GD.Print($"act 1: sunrise at {_runTime:0.0}");
                 return true;
             case ["morning"]:
                 GD.Print($"act 1: the morning at {_runTime:0.0}");

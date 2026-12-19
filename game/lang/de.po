@@ -6164,9 +6164,6 @@ msgstr "Den Hangar des Pods öffnen"
 msgid "Fit out Bob and Ike"
 msgstr "Bob und Ike umrüsten"
 
-msgid "Hold out at the pod until morning"
-msgstr "Bis zum Morgen am Pod bleiben"
-
 msgid "Open the hangar ({0})"
 msgstr "Hangar öffnen ({0})"
 
@@ -7099,9 +7096,6 @@ msgstr "Hangar des Pods geöffnet"
 
 msgid "Bob and Ike fitted out"
 msgstr "Bob und Ike ausgerüstet"
-
-msgid "Held out until morning"
-msgstr "Bis zum Morgen durchgehalten"
 
 msgid "The old walker"
 msgstr "Der alte Läufer"

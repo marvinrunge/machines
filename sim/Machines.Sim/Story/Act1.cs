@@ -157,30 +157,22 @@ public static partial class Act1
     /// <summary>Both Grunts are fitted out (each on a chassis above Grunt 1).</summary>
     public const string Fitted = "fitted_out";
 
-    /// <summary>How long after the Grunts are fitted out the dawn begins (the beat <c>dawn</c>).</summary>
-    public const float FittedSeconds = 5;
+    /// <summary>How long after the Grunts are fitted out the open middle begins (the beat <c>morning</c>, checkpoint 3).</summary>
+    public const float FittedSeconds = 1;
 
     /// <summary>
-    /// The objective from the Grunts fitted out until the morning (English, the HUD translates it): the trio waits for the
-    /// day at the pod, <see cref="FittedSeconds"/> and the dawn up to its sunrise, some 145 s. It names no place: the trio
-    /// stands in the pod it speaks of.
+    /// How fast act 1's sky runs, a share of the game's time (user 2026-12-19: an ordinary day and night as in a skirmish,
+    /// starting at midnight, a third as fast): the crash planet's day of 2400 s takes two hours, and from midnight it stays
+    /// dark some 14 minutes (<see cref="Light"/>; the sun at the horizon after 11.6, <see cref="Sunrise"/>). The story's steps do not wait for
+    /// the sky nor the sky for them: the sun comes up wherever the trio is (the beat <c>sunrise</c>), and the open middle
+    /// opens once the Grunts are fitted out, by night or by day.
     /// </summary>
-    public const string UntilMorning = "Hold out at the pod until morning";
-
-    /// <summary>
-    /// How long the dawn takes, seconds: the held hour runs on from <see cref="Midnight"/> to <see cref="Morning"/> in a
-    /// time-lapse (machines do not sleep; play test 2026-11-30: the sunrise may well take longer). The sun is at the
-    /// horizon two thirds of the way (<see cref="Sunrise"/>): then the morning comes (the beat <c>morning</c>).
-    /// </summary>
-    public const float DawnSeconds = 210;
-
-    /// <summary>The dawn is running (the held hour moving on, <see cref="DawnSeconds"/>); cleared once it is the morning's hour.</summary>
-    public const string Dawning = "dawning";
+    public const float SkyRate = 1 / 3f;
 
     // ---- the morning and the open middle ------------------------------------------------------------------------
 
     /// <summary>
-    /// The first morning's hour, held: the sun six degrees over the horizon and rising, low and warm (the sun's day of
+    /// The first morning's hour, where a start from checkpoint 3 sets the sky running: the sun six degrees over the horizon and rising, low and warm (the sun's day of
     /// 2400 s rises from -12 to 50 degrees over its first half, starting at 1781 of it: 348 s into it), in game seconds.
     /// </summary>
     public const float Morning = 2400 + 348 - 1781;
@@ -188,7 +180,7 @@ public static partial class Act1
     /// <summary>The hour the sun stands at the horizon on the first morning (from 12 degrees under it to 6 over: two thirds of the way).</summary>
     public const float Sunrise = Midnight + (Morning - Midnight) * 2 / 3;
 
-    /// <summary>The hour the dawn's storm has died down by (half the way from midnight to the morning).</summary>
+    /// <summary>The hour the night's storm has died down by (half the way from midnight to the morning; the beat <c>storm_over</c>).</summary>
     public const float StormEnds = Midnight + (Morning - Midnight) / 2;
 
     /// <summary>How much of the night's storm is left at the hour the sky shows: whole at midnight, none from <see cref="StormEnds"/>.</summary>
@@ -443,7 +435,7 @@ public static partial class Act1
             new CellsObjective(),
             new Cue("night watch"),
         ], ["dark"]),
-        new("storm_remark", 1, new Since("night", 2), [new Say(Lines.IkeStorm, StoryAudience.Companion, 1)], ["night"]),
+        new("storm_remark", 1, new AllOf(new Since("night", 2), new Flagged(Storm)), [new Say(Lines.IkeStorm, StoryAudience.Companion, 1)], ["night"]),
         .. NightBeats,
         .. Enumerable.Range(1, Cells.Count - 1).Select(i => new StoryBeat($"cell_{i}", 1, new CellsTaken(i), [new CellsObjective()], [i == 1 ? "night" : $"cell_{i - 1}"])),
         new("cells", 1, new CellsTaken(Cells.Count), [
@@ -464,15 +456,17 @@ public static partial class Act1
         // Fitted out, the trio waits for the day; the objective says so until the morning's own takes its place (the beat
         // "explore"). It was taken away here, and for the dawn's two minutes and more nothing stood at the top of the
         // screen (play test 2026-12-12, A1-04: "ein bisschen lost").
-        new("fitted", 2, new GruntsFitted(), [new Flag(Fitted), new Objective(UntilMorning), new Cue("fitted"), new Say(Lines.BobFitted, StoryAudience.Companion, 2)],
+        new("fitted", 2, new GruntsFitted(), [new Flag(Fitted), new Cue("fitted"), new Say(Lines.BobFitted, StoryAudience.Companion, 2)],
             ["hangar"]),
 
-        // Scene 4, the morning, without a cut: the held hour runs on to the morning (the dawn), the storm dies down, the
-        // night watch drives off towards the crater; with the sun at the horizon it is day (L-7 says so): checkpoint 3.
-        new("dawn", 2, new Since("fitted", FittedSeconds), [new Flag(Dawning), new Cue("dawn"), .. NightWatchOff], ["fitted"]),
-        new("dawning", 2, new Flagged(Dawning), [new Run("the dawn", (world, run, director) => Dawn(world, run, director))], ["dawn"], Repeat: true, Every: 0.25f),
-        new("morning", 2, new Sunup(), [new Run("the morning", (world, run, _) => Daylight(world, run)), new Say(Lines.Dawn, StoryAudience.Inner, 0),
-            new Cue("morning"), new Checkpoint(3)], ["dawn"]),
+        // The sky runs on as in a skirmish, a third as fast, whatever the trio does (SkyRate): the storm dies down, and with the
+        // sun at the horizon it is day (L-7 says so) and the night watch drives off blind towards the crater, the cells
+        // gathered or not. Span 2: a start from the morning (checkpoint 3) has it.
+        new("storm_over", 2, new SkyPast(StormEnds), [new Flag(Storm, false)], ["dark"]),
+        new("sunrise", 2, new Light(), [new Run("the day", (world, run, _) => Daylight(world, run)), new Flag(Storm, false),
+            new Say(Lines.Dawn, StoryAudience.Inner, 0), new Cue("sunrise"), .. NightWatchOff], ["night"]),
+        // Scene 4, the open middle: the Grunts fitted out, by night or by day (checkpoint 3).
+        new("morning", 2, new Since("fitted", FittedSeconds), [new Cue("morning"), new Checkpoint(3)], ["fitted"]),
         // Why the stern field, and why not at once: said in the morning it comes with (a start from checkpoint 3 has heard it).
         new("plan", 2, new Since("morning", 4), [new Say(Lines.Plan, StoryAudience.Inner, 0)], ["morning"]),
         new("plan_remark", 2, new Since("plan", 6), [new Say(Lines.IkePlan, StoryAudience.Companion, 1)], ["plan"]),
@@ -577,23 +571,6 @@ public static partial class Act1
     }
 
     /// <summary>
-    /// The dawn, a step of it: the held hour moved on as far as the time since the beat <c>dawn</c> brings it (a straight
-    /// line from midnight to the morning over <see cref="DawnSeconds"/>); the storm gone once it has died down; at the
-    /// morning's hour the dawn is over.
-    /// </summary>
-    private static void Dawn(GameWorld world, StoryRun run, StoryDirector director)
-    {
-        if (!director.Fired.TryGetValue("dawn", out var began))
-            return;
-        var share = Math.Clamp((world.Time - began) / DawnSeconds, 0, 1);
-        world.HeldHour = Midnight + (Morning - Midnight) * share;
-        if (world.HeldHour >= StormEnds)
-            run.Flags.Remove(Storm);
-        if (share >= 1)
-            run.Flags.Remove(Dawning);
-    }
-
-    /// <summary>
     /// Each use of the hangar's console (<see cref="HangarSpot"/>) opens the hangar on the Locator's screen (the view's cue
     /// "hangar"), and the console stays: the spot's use is taken back and the spot put there again. It repeats, so a
     /// checkpoint never counts it as fired. Act 2, whose pod has the hangar open from its start, keeps it: without it the
@@ -628,10 +605,21 @@ public static partial class Act1
             hero.ArmourRegen += hero.MaxArmour * PodMendRate * 0.25f;
     }
 
-    /// <summary>The sun at the horizon on the first morning, the dawn running (<see cref="Sunrise"/>).</summary>
-    public sealed record Sunup : StoryTrigger
+    /// <summary>
+    /// It is light: the planet's darkness under half (GameWorld.DarknessAt at the hour the sky shows), past midnight. On the
+    /// crash planet that is some 50 game seconds of sky after the sun stands at the horizon (<see cref="Sunrise"/>): by the
+    /// hour alone L-7 spoke of the sunrise some three minutes before the dark lifted.
+    /// </summary>
+    public sealed record Light : StoryTrigger
     {
-        internal override bool Holds(GameWorld world, StoryRun run, StoryDirector director) => world.SkyTime >= Sunrise;
+        internal override bool Holds(GameWorld world, StoryRun run, StoryDirector director) =>
+            world.SkyTime > Midnight && GameWorld.DarknessAt(world.Planet.Environment, world.SkyTime) < 0.5f;
+    }
+
+    /// <summary>The sky past an hour (act 1's running day: <see cref="StormEnds"/>).</summary>
+    public sealed record SkyPast(float Hour) : StoryTrigger
+    {
+        internal override bool Holds(GameWorld world, StoryRun run, StoryDirector director) => world.SkyTime >= Hour;
     }
 
     /// <summary>The trio set down before the pod's door, looking towards the graveyard (<see cref="MorningSpawns"/>).</summary>
@@ -644,10 +632,10 @@ public static partial class Act1
         }
     }
 
-    /// <summary>The morning's light, held (<see cref="Morning"/>), the storm gone and the sneaking over; the trio's lamps off by day.</summary>
+    /// <summary>The morning's light (<see cref="Morning"/>), the sky running on from it, the storm gone and the sneaking over; the trio's lamps off by day.</summary>
     private static void Day(GameWorld world, StoryRun run)
     {
-        world.HeldHour = Morning;
+        world.RunSky(Morning, SkyRate);
         run.Flags.Remove(Storm);
         Daylight(world, run);
     }
@@ -717,7 +705,7 @@ public static partial class Act1
     }
 
     /// <summary>
-    /// The first night's hour, held: midnight on the crash planet (its sun lowest, 12 degrees under the horizon; its moon
+    /// The first night's hour, where act 1's sky starts running (<see cref="SkyRate"/>): midnight on the crash planet (its sun lowest, 12 degrees under the horizon; its moon
     /// highest), in the game seconds its orbits count from (data/planets/wrackoede/wrackoede.env: the sun's day 2400 s,
     /// starting at 1781 of it).
     /// </summary>
@@ -725,7 +713,7 @@ public static partial class Act1
 
     private static void Night(GameWorld world, StoryRun run)
     {
-        world.HeldHour = Midnight;
+        world.RunSky(Midnight, SkyRate);
         run.Flags.Add(StoryMarks.Stealth);
         run.Flags.Add(Storm);
     }

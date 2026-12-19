@@ -54,15 +54,15 @@ public static partial class Act1
             new Lamp(g.Role, true),
             new Round(g.Role, g.Round, g.From, Now: true)]);
 
-    /// <summary>At dawn: the night watch blind and on its way off towards the crater.</summary>
+    /// <summary>At sunrise: the night watch blind and on its way off towards the crater.</summary>
     private static IEnumerable<StoryAction> NightWatchOff => NightPatrols.Select(g => (StoryAction)new Withdraw(g.Role, NightOff));
 
     /// <summary>The night watch's beats beside its setting down and its going: kept near its rounds, and taken off once gone.</summary>
     private static StoryBeat[] NightBeats =>
     [
-        new("night_home", 1, new Not(new Flagged(Dawning)), [new Run("the night watch keeps to its rounds", (world, _, director) =>
+        new("night_home", 1, new Not(new Flagged(StoryMarks.Daylight)), [new Run("the night watch keeps to its rounds", (world, _, director) =>
             KeepToRounds(world, director, NightPatrols, NightLeash))], ["night"], Repeat: true, Every: 1),
-        new("night_off", 2, new Always(), [new Run("the night watch gone", (world, run, director) => NightAway(world, run, director))], ["dawn"],
+        new("night_off", 2, new Always(), [new Run("the night watch gone", (world, run, director) => NightAway(world, run, director))], ["sunrise"],
             Repeat: true, Every: 1),
     ];
 
@@ -72,7 +72,7 @@ public static partial class Act1
     /// </summary>
     private static void NightAway(GameWorld world, StoryRun run, StoryDirector director)
     {
-        var late = director.Fired.TryGetValue("morning", out var morning) && world.Time - morning >= 90;
+        var late = director.Fired.TryGetValue("sunrise", out var sunrise) && world.Time - sunrise >= 90;
         foreach (var machine in NightWatch(world, run).ToList())
         {
             var far = run.Seats.Select(world.HeroOf).OfType<Machine>().All(h => Vector2.Distance(h.Position, machine.Position) >= NightGone);

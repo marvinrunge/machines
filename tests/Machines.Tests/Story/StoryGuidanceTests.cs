@@ -122,23 +122,11 @@ public class StoryGuidanceTests
         void Asked() => Assert.True(StoryMarks.Objective(run) is not null, $"nothing is asked at tick {world.Tick} ({world.Time:0.0} s)");
         PlayTheNight(world, Asked);
 
-        // Fitted out, the trio waits for the day: the objective says so, with no place, through the five seconds before
-        // the dawn and the dawn itself, until the sun is up. That is the stretch that stood empty (some 145 s).
-        var waited = 0;
-        Run(world, Act1.FittedSeconds + Act1.DawnSeconds, () =>
-        {
-            Asked();
-            if (run.Checkpoint >= 3)
-                return;
-            waited++;
-            Assert.Equal(Act1.UntilMorning, StoryMarks.Objective(run)?.Text);
-            Assert.Null(StoryMarks.Objective(run)?.Place);
-        });
-        Assert.InRange(waited / (float)GameWorld.TicksPerSecond, 140, 150);
-        // The morning's own objective took its place on the tick the sun came up.
+        // Fitted out, the open middle comes a moment later, by night (act 1's sky runs on by itself): the objective of the
+        // fitting stays until the morning's own takes its place, so nothing stands empty between them.
+        Run(world, Act1.FittedSeconds + 2, Asked);
         Assert.Equal(3, run.Checkpoint);
         Assert.Equal("Get to the wreck's stern field", StoryMarks.Objective(run)?.Text);
-        Assert.Contains(Act1.UntilMorning, German());
     }
 
     // ---- what the wrecks are for (A1-05) ------------------------------------------------------------------
@@ -233,7 +221,7 @@ public class StoryGuidanceTests
             Assert.Equal(StoryMarks.Goals(run).Select(g => (g.Name, StoryMarks.Locate(null, g.Place)!.Value)).ToList(), now.Goals.ToList());
         }
         PlayTheNight(world, Marked);
-        Run(world, Act1.FittedSeconds + Act1.DawnSeconds, Marked);
+        Run(world, Act1.FittedSeconds + 2, Marked);
         // The night's objectives with a place were among them: the cells, the pod's power bay, the hangar's console.
         Assert.Contains(placed, text => text.StartsWith("Find the power cells in the debris", StringComparison.Ordinal));
         Assert.Contains("Put the cells into the pod", placed);
@@ -260,7 +248,7 @@ public class StoryGuidanceTests
                     asked.Add(text);
             }
             PlayTheNight(world, Look);
-            Run(world, Act1.FittedSeconds + Act1.DawnSeconds, Look);
+            Run(world, Act1.FittedSeconds + 2, Look);
             return asked;
         }
 
@@ -273,7 +261,6 @@ public class StoryGuidanceTests
             Assert.Empty(now.Goals);
         });
         Assert.Equal(Asked(Act(checkpoint: 1, StoryDifficulty.Normal), _ => { }), words);
-        Assert.Contains(Act1.UntilMorning, words);
         // The director sets the places all the same (the sim plays alike on every difficulty); only the HUD leaves them out.
         Assert.Single(StoryMarks.Goals(hard.Story!));
         Assert.Empty(Readout(hard, 1).Goals);

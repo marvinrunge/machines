@@ -33,7 +33,7 @@ public partial class StoryDriver
     private (NVector2 At, float Reach)? _shun;
 
     /// <summary>The beats that fire again and again: not told.</summary>
-    private static readonly HashSet<string> Act1Quiet = ["dawning", "goals", "guards_home", "roamers_home", "night_home", "night_off", "pod_mends", "recall",
+    private static readonly HashSet<string> Act1Quiet = ["goals", "guards_home", "roamers_home", "night_home", "night_off", "pod_mends", "recall",
         "download", "console_used"];
 
     /// <summary>
@@ -94,7 +94,8 @@ public partial class StoryDriver
             Accompany(game, story, hero);
             return;
         }
-        if (story.Flags.Contains(StoryMarks.Daylight))
+        // The open middle (checkpoint 3), by night or by day: act 1's sky runs on by itself (Act1.SkyRate).
+        if (story.Director.Has("morning"))
             await Day(game, story, hero);
         else
             await Night(game, story, hero);

@@ -246,6 +246,13 @@ public sealed partial class GameWorld
         // Only once held, so every match that never holds it keeps its checksum.
         if (HeldHour is { } held)
             hash = hash * 31 + BitConverter.SingleToInt32Bits(held);
+        // Likewise only once let run another way (act 1's slow day from midnight).
+        if (SkyRate != 1 || SkyHour != 0)
+        {
+            hash = hash * 31 + BitConverter.SingleToInt32Bits(SkyHour);
+            hash = hash * 31 + BitConverter.SingleToInt32Bits(SkyFrom);
+            hash = hash * 31 + BitConverter.SingleToInt32Bits(SkyRate);
+        }
         return hash;
     }
 

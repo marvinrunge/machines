@@ -289,7 +289,7 @@ rieselt sekundenlang wieder herunter. Nur der Bug des Pods glüht, im Fall weiß
 Glutfunken treiben in der heißen Luft um ihn. Die letzte Einstellung sieht von oben auf den Pod in seinem Sandwall.
 Ein Ticken abkühlenden Metalls, Schwarz, und aus dem Schwarz wacht die Truppe im Pod auf. Die Musik des Films (Deep Sands, Deep Drums, ihr großer Trommelschlag liegt auf dem Einschlag) wird nicht ausgeblendet: Sie läuft ins Spiel weiter bis zu ihrem Ende, erst danach kommt die Musik der Nacht. Die Konsole und der
 Boden des Pods sind im Film nicht zu sehen. Um den Pod des Spiels liegt danach derselbe Wall, weiter und flacher, vor
-der Tür offen (ein kleiner Krater; der Boden selbst ist nicht ausgehoben). Mitternacht mit Mondlicht steht still (`GameWorld.HeldHour`), dazu Sandsturm. Bob liegt
+der Tür offen (ein kleiner Krater; der Boden selbst ist nicht ausgehoben). Es ist Mitternacht mit Mondlicht, dazu Sandsturm. Die Uhr läuft von da an wie in einem Skirmish, nur dreimal so langsam (seit 2026-12-19, `Act1.SkyRate`, `GameWorld.RunSky`): Ein Tag dauert zwei Stunden, ab Mitternacht bleibt es gut 14 Minuten dunkel. Bob liegt
 zerbrochen im Pod, der Locator setzt ihn zusammen. Der Pod ist der Spiel-Pod aus der Bucht des Prologs, nicht die
 geschlossene Abwurfkapsel: Er liegt leicht schief auf einem geneigten Stück Boden (4° zur Seite, 1,5° zur Tür), ohne Strom
 ist er dunkel, und seine Tür steht offen. Die Truppe startet drinnen; draußen vor der Tür ist Checkpoint 1. Sechs
@@ -308,13 +308,15 @@ denen es kam, der Bestand des Pods (zwei Grunt-2-Chassis, `Act1.PodStock`) und w
 Wrack markierten Teile aus `saves/story.json`, über die Optionen in den Lauf). Der Locator bleibt ein Locator, ein Grunt
 wird keiner. Im Koop rüstet ein Spieler seinen eigenen Grunt um, der Locator die Grunts des Computers; die Taste für den
 Hangar öffnet ihn im Pod wieder.
-Szene 4, **der Morgen**, ohne Schnitt (Maschinen schlafen nicht): Sobald Bob und Ike beide auf einem Chassis über Grunt 1
-stehen, beginnt nach fünf Sekunden die Dämmerung. Die gehaltene Stunde läuft im Zeitraffer von Mitternacht bis zum Morgen
-(`Act1.DawnSeconds`, dreieinhalb Minuten): Der Himmel wird heller, der Mond verblasst, der Sturm legt sich nach und nach und
-ist zur Hälfte vorbei, und die Nachtwache fährt blind Richtung Krater davon; weit genug weg ist sie fort. Niemand wird versetzt, man kann in der Dämmerung schon losfahren, schleichen
-muss man noch. Steht die Sonne am Horizont (nach etwa zwei Minuten zwanzig), ist es Tag: Das Schleichen ist vorbei, L-7
-sagt „Die Sonne kommt. Der Sturm hat sich gelegt.“, und das ist Checkpoint 3; die Sonne steigt noch bis 6° über den
-Horizont (`Act1.Morning`, warmes, staubiges Licht). Wer an Checkpoint 3 neu beginnt, steht vor der Tür des Pods. Ab hier
+**Der Himmel wartet nicht auf die Geschichte** und die Geschichte nicht auf ihn (2026-12-19): Nach knapp neun Minuten
+legt sich der Sturm. Wird es hell (gut 14 Minuten nach Mitternacht), ist es Tag, egal wie weit das Trio ist: Das
+Schleichen ist vorbei, L-7 sagt „Die Sonne kommt. Der Sturm hat sich gelegt.“, und die Nachtwache fährt blind Richtung
+Krater davon; weit genug weg ist sie fort. Was von der Nacht noch fehlt (Zellen, Strom, Hangar), macht man dann bei Tag.
+Szene 4, **der Morgen**: Sobald Bob und Ike beide auf einem Chassis über Grunt 1 stehen, öffnet sich eine Sekunde später
+der offene Teil, bei Nacht oder bei Tag. Das ist Checkpoint 3; es gibt kein Ziel „Bis zum Morgen durchhalten“ mehr. Wer an
+Checkpoint 3 neu beginnt, steht vor der Tür des Pods, und die Uhr läuft ab dem Morgen (die Sonne 6° über dem Horizont,
+`Act1.Morning`, warmes, staubiges Licht). Die nächste Nacht kommt nach etwa eineinhalb Stunden Spielzeit; sie verdunkelt
+nur die Sicht (halbe Scannerreichweite), die Nachtwache kommt nicht zurück. Ab hier
 ist der Akt offen, mit **einem Ziel, das zählt** (entschieden 2026-12-01: „die letzte Aufgabe ... am Wrack die Leute zu
 verkloppen und sich dann einen Dozer-Bauplan zu holen“): Das Ziel heißt „Das Heckfeld stürmen. Vorbereiten: Friedhof,
 Funkmast, Werkstatt (0/3)“. Die drei Vorbereitungen gehen in beliebiger Reihenfolge, keine ist Pflicht, aber jede macht den

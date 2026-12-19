@@ -140,7 +140,6 @@ public static class StoryLog
             Step("Cells put into the pod", power, known: outside),
             Step("Pod's hangar opened", hangar, known: power),
             Step("Bob and Ike fitted out", fitted, known: hangar),
-            Step("Held out until morning", morning, known: fitted),
         ]);
     }
 

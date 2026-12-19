@@ -559,15 +559,18 @@ bench, a Grunt fitted out with Grunt 2 (`both`: Ike, then Bob, then Done, and se
 `act 1 hangar: ...` lines; from checkpoint 3 `bolter` puts an old Bolter on Ike and `old` puts Bob on the old Grunt with
 one and closes the hangar four seconds later, given the finds by `MACHINES_STORY_SALVAGE=<find>,...` (a chapter after the prologue starts with these as if the save
 had kept them, e.g. `weapon:BOLTER@grave_bolter_a,chassis:grunt_proto@grave_chassis_a`).
-Scene 4: both Grunts above Grunt 1, five seconds later the beat `dawn`, with no cut: the flag `dawning` set, the beat
-`dawning` moves the held hour from `Act1.Midnight` to `Act1.Morning` over `Act1.DawnSeconds` (210 s, every quarter of a
-second), the storm flag goes at `Act1.StormEnds` and the view's storm dies down before it (`Act1.StormLeft`, Weather.Asked),
-and the night watch (`Act1.NightPatrols` in `Act1.Night.cs`: two Grunt 1 on the debris field's north round, one on its
+Act 1's sky runs (user 2026-12-19): `GameWorld.RunSky(hour, rate)` lets the sky go from an hour at a share of the game's
+time (`SkyTime = SkyHour + (Time - SkyFrom) * SkyRate`, saved and checksummed like the rest; `HeldHour` still wins where
+set, as in act 2). `Act1.Night` runs it from `Act1.Midnight` at `Act1.SkyRate` (a third), `Act1.Day` (checkpoints 3 and
+4) from `Act1.Morning`. The beat `storm_over` drops the storm flag at `Act1.StormEnds` (the view's storm dies down before
+it, `Act1.StormLeft`, Weather.Asked); the beat `sunrise` fires on `Act1.Light` (the planet's darkness under half, some
+14 minutes after midnight; `Act1.Sunrise`, the sun at the horizon, comes 2.5 minutes earlier and is still pitch dark):
+the stealth flag goes, daylight comes, L-7 says `A1_L7_DAWN`, and the night watch (`Act1.NightPatrols` in `Act1.Night.cs`: two Grunt 1 on the debris field's north round, one on its
 south round, a Reaper 2 with a plasma rifle on the wide round, searchlights on, kept to their rounds by `night_home`; the
 Schlepper's place until 2026-12-19) is sent off blind (`Withdraw` to `Act1.NightOff`) and taken off the map once 220 m
-from all the trio or 90 s after the morning (`night_off`). At `Act1.Sunrise` (the sun at the horizon) the beat `morning`: the stealth
-flag goes, daylight comes, L-7 says `A1_L7_DAWN`, checkpoint 3; nobody is moved. `SetUp` for checkpoint 3 holds the hour
-at `Act1.Morning` and sets the trio before the pod's door (`Act1.MorningSpawns`), with the hangar's console open and both Grunts on the pod's Grunt 2. The open middle's three
+from all the trio or 90 s after sunrise (`night_off`), whatever the night's progress. Scene 4: both Grunts above Grunt 1,
+`Act1.FittedSeconds` (1 s) later the beat `morning`, by night or by day: checkpoint 3; nobody is moved. `SetUp` for checkpoint 3 runs the sky
+from `Act1.Morning` and sets the trio before the pod's door (`Act1.MorningSpawns`), with the hangar's console open and both Grunts on the pod's Grunt 2. The open middle's three
 goals stand at once (`Act1.Goals`: graveyard, radio mast, wreck, each with its done flag `graveyard_done`, `mast_done`,
 `wreck_done`); the objective "Explore: ... (n/3)" has no place of its own but goals (`StoryMarks.SetGoals`/`Goals`, flags
 `goal:<n>:<name>@<place>` cleared with the objective), which the HUD marks each by name in the view and as gold notches on
