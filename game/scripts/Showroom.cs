@@ -13,22 +13,31 @@ namespace Machines.Game;
 /// Right mouse button held: look round. WASD: fly, Space/E up, Q/Ctrl down, Shift faster, the wheel sets the speed.
 /// N / P (or PageDown / PageUp): the next or the previous machine; 1, 2, 3: close up to its original, overhauled or HD
 /// look; T: turn them all slowly round; F: the eyes' close up (the faceplate) of the look in front; Esc: quit.
+/// G: the part editor for a built HD model (Showroom.Editor: move the eye box or the weapons and save them).
+/// M: the next motion for all machines (user 2026-12-19: "alle Animationen in einer Testszene"): rest, driving forwards
+/// and backwards on the spot, turning left and right, building (a constructor's arms) and firing with the upper body
+/// swinging; B: the machine in front plays its next named plan once (the original's own animations), its name shown.
+/// MACHINES_SHOWROOM_BUILDINGS=1 makes it the building hall: every building, each kind at each level, instead of the machines.
 /// MACHINES_SHOWROOM=&lt;text&gt; keeps only the machines whose name or id contains it (e.g. GRUNT).
 /// For checks: MACHINES_SCREENSHOT=&lt;png&gt; saves a picture once all are in and quits, with
 /// MACHINES_SHOWROOM_AT=&lt;row&gt;[,1|2|3|f1|f2|f3[,&lt;degrees&gt;]] the view (a row from 1, then a look's close up or its eyes',
-/// then the machines turned by so many degrees).
+/// then the machines turned by so many degrees). MACHINES_SHOWROOM_EDIT=&lt;part&gt;,&lt;ahead&gt;,&lt;up&gt;,&lt;left&gt;[,save] moves a part of
+/// that row's HD look in metres first (and writes it, see Showroom.Editor).
 /// </summary>
 public partial class Showroom : Node3D
 {
     private static readonly (string Name, ModelLook Look)[] Looks =
         [("Original", ModelLook.Original), ("Overhauled", ModelLook.Overhauled), ("HD", ModelLook.Hd)];
 
-    private const float Column = 10;
+    // The looks' columns apart: 10 m for the machines, 32 m in the building hall.
+    private static float Column = 10;
     private const float RowGap = 9;
 
     private sealed class Row
     {
         public required string Label { get; init; }
+        public required string Id { get; init; }
+        public readonly Rig?[] Rigs = new Rig?[Looks.Length];
         public float Z;
         public float Size;
         public readonly RigView?[] Views = new RigView?[Looks.Length];
@@ -46,14 +55,27 @@ public partial class Showroom : Node3D
     private bool _turning;
     private float _turn;
 
+    // The motion all machines play (M) and the named plan the machine in front played last (B).
+    private static readonly string[] Motions = ["rest", "driving", "backwards", "turning left", "turning right", "building", "firing"];
+    private int _motion;
+    private float _motionTime, _nextRound;
+    private int _plan = -1;
+    private string _planShown = "";
+
     public override void _Ready()
     {
         // The HD look is offered outside the editor only with this (GraphicsSettings.HdModels).
         System.Environment.SetEnvironmentVariable("MACHINES_HD_MODELS", "1");
         _assets = Looks.Select(l => new ClassicAssets(Paths.Root, l.Look)).ToArray();
         var only = System.Environment.GetEnvironmentVariable("MACHINES_SHOWROOM");
-        _pending.AddRange(Studio.LineupExports().Where(e => only is not { Length: > 0 }
+        var buildings = System.Environment.GetEnvironmentVariable("MACHINES_SHOWROOM_BUILDINGS") == "1";
+        if (buildings)
+            Column = 32;
+        _pending.AddRange(Studio.LineupExports(buildings).Where(e => only is not { Length: > 0 }
             || e.Label.Contains(only, StringComparison.OrdinalIgnoreCase) || e.Export.Id.Contains(only, StringComparison.OrdinalIgnoreCase)));
+        // For checks: MACHINES_SHOWROOM_MOTION=<n> starts with that motion (0 rest … 6 firing).
+        if (int.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_SHOWROOM_MOTION"), out var motion))
+            _motion = Math.Clamp(motion, 0, Motions.Length - 1);
         BuildHall();
         _camera = new Camera3D { Fov = 60, Near = 0.05f, Far = 2000, Current = true };
         AddChild(_camera);
@@ -143,18 +165,38 @@ public partial class Showroom : Node3D
         }
         if (_turning)
             _turn += dt * 0.4f;
+        _motionTime += dt;
+        var (speed, turnRate, aim) = Motions[_motion] switch
+        {
+            "driving" => (1f, 0f, 0f),
+            "backwards" => (-1f, 0f, 0f),
+            "turning left" => (0f, 1.2f, 0f),
+            "turning right" => (0f, -1.2f, 0f),
+            "firing" => (0f, 0f, 0.6f * Mathf.Sin(_motionTime * 0.8f)),
+            _ => (0f, 0f, 0f),
+        };
+        var round = Motions[_motion] == "firing" && _motionTime >= _nextRound;
+        if (round)
+            _nextRound = _motionTime + 0.6f;
         foreach (var row in _rows)
             foreach (var view in row.Views.OfType<RigView>())
             {
-                view.Animate(dt, 0, 0, 1, 0);
+                view.Constructing = Motions[_motion] == "building";
+                if (round)
+                    foreach (var side in new[] { "left", "right", "top" })
+                        view.Fire(side, 0.08f, 0.05f, 0.2f, 0.6f, turn: false);
+                view.Animate(dt, speed, turnRate, 1, aim);
                 if (_turning)
                     view.Rotation = new Vector3(0, Facing + _turn, 0);
             }
+        ShowEdits();
         Fly(dt);
         var at = _rows.Count == 0 ? "" : $"{_current + 1}/{_rows.Count + _pending.Count}: {_rows[Math.Clamp(_current, 0, _rows.Count - 1)].Label}";
         _hud.Text = $"{at}{(_pending.Count > 0 ? $"   (loading, {_pending.Count} to go)" : "")}\n"
             + "RMB look · WASD fly · Space/Q up/down · Shift fast · wheel speed " + _speed.ToString("0") + " m/s\n"
-            + "N/P next/previous · 1/2/3 original/overhauled/HD · F eyes · T turn · Esc quit";
+            + "N/P next/previous · 1/2/3 original/overhauled/HD · F eyes · T turn · Esc quit\n"
+            + $"M motion: {Motions[_motion]} · B next plan{(_planShown.Length > 0 ? ": " + _planShown : "")}"
+            + EditorHud();
     }
 
     private static readonly string? Shot = System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT") is { Length: > 0 } s ? s : null;
@@ -170,6 +212,7 @@ public partial class Showroom : Node3D
         if (at.Length > 2 && float.TryParse(at[2], System.Globalization.CultureInfo.InvariantCulture, out var degrees))
             foreach (var view in _rows.SelectMany(r => r.Views).OfType<RigView>())
                 view.Rotation = new Vector3(0, Facing + Mathf.DegToRad(degrees), 0);
+        EditForShot();
     }
 
     /// <summary>The machines face the aisle's start (+z), turned a little to show their left side.</summary>
@@ -177,7 +220,7 @@ public partial class Showroom : Node3D
 
     private void AddRow(Studio.Export export, string label)
     {
-        var row = new Row { Label = label };
+        var row = new Row { Label = label, Id = export.Id };
         var size = 2f;
         for (var k = 0; k < Looks.Length; k++)
         {
@@ -187,6 +230,7 @@ public partial class Showroom : Node3D
             AddChild(view);
             view.Rotation = new Vector3(0, Facing, 0);
             row.Views[k] = view;
+            row.Rigs[k] = rig;
             var box = Bounds(view);
             size = Mathf.Max(size, Mathf.Max(box.Size.X, box.Size.Z));
             if (rig.Faceplate >= 0 && view.FindChild($"Part{rig.Faceplate}", true, false) is Node3D face)
@@ -277,7 +321,7 @@ public partial class Showroom : Node3D
         if (Input.IsKeyPressed(Key.S)) move += Vector3.Back;
         if (Input.IsKeyPressed(Key.A)) move += Vector3.Left;
         if (Input.IsKeyPressed(Key.D)) move += Vector3.Right;
-        var up = (Input.IsKeyPressed(Key.Space) || Input.IsKeyPressed(Key.E) ? 1 : 0) - (Input.IsKeyPressed(Key.Q) || Input.IsKeyPressed(Key.Ctrl) ? 1 : 0);
+        var up = (Input.IsKeyPressed(Key.Space) || Input.IsKeyPressed(Key.E) ? 1 : 0) - (Input.IsKeyPressed(Key.Q) || (!_editing && Input.IsKeyPressed(Key.Ctrl)) ? 1 : 0);
         var speed = _speed * (Input.IsKeyPressed(Key.Shift) ? 4 : 1);
         var flat = new Basis(Vector3.Up, _yaw) * new Basis(Vector3.Right, _pitch);
         _camera.Position += (flat * move.Normalized() + Vector3.Up * up) * speed * dt;
@@ -301,9 +345,17 @@ public partial class Showroom : Node3D
                 _pitch = Mathf.Clamp(_pitch - m.Relative.Y * 0.003f, -1.5f, 1.5f);
                 ApplyLook();
                 break;
+            case InputEventKey { Pressed: true } edit when EditKey(edit):
+                break;
             case InputEventKey { Pressed: true, Echo: false } k:
                 switch (k.Keycode)
                 {
+                    case Key.G: ToggleEditor(); break;
+                    case Key.M:
+                        _motion = (_motion + 1) % Motions.Length;
+                        _motionTime = _nextRound = 0;
+                        break;
+                    case Key.B: NextPlan(); break;
                     case Key.N or Key.Pagedown: Jump(_current + 1); break;
                     case Key.P or Key.Pageup: Jump(_current - 1); break;
                     case Key.Key1: CloseUp(0, false); break;
@@ -321,6 +373,26 @@ public partial class Showroom : Node3D
                 }
                 break;
         }
+    }
+
+    /// <summary>
+    /// The machine in front plays its next named plan once in all its looks: the names of all its looks' rigs in turn,
+    /// each look playing it where it has it.
+    /// </summary>
+    private void NextPlan()
+    {
+        if (_rows.Count == 0)
+            return;
+        var row = _rows[Math.Clamp(_current, 0, _rows.Count - 1)];
+        var names = row.Views.OfType<RigView>().SelectMany(v => v.Rig.Animations.Keys).Distinct().Order().ToList();
+        if (names.Count == 0)
+        {
+            _planShown = "(none)";
+            return;
+        }
+        _plan = (_plan + 1) % names.Count;
+        var played = row.Views.OfType<RigView>().Count(v => v.Play(names[_plan]));
+        _planShown = $"{names[_plan]} ({_plan + 1}/{names.Count}, {played} of the looks)";
     }
 
     /// <summary>The look whose column the camera is nearest.</summary>

@@ -8,7 +8,9 @@ are rebuilt; rerun race_built.py after it.
 With <round> (metres, e.g. 0.1) every bend edge of the track (the six corners of the side plates' outline) becomes three:
 the corner is cut <round> back along both edges and a point halfway round the curve between is added; the plates are
 rebuilt on that outline (fanned from their bulging middle, paint mapped as before) and the belt runs along it.
-    python belt_overhauled.py <classic> <id> [round]"""
+<step> (metres, 0.03) is how finely the straight runs are cut; they are flat, so 0.3 looks the same with far fewer
+triangles (the Grunt 3's belts: 592 instead of 4,416).
+    python belt_overhauled.py <classic> <id> [round] [step]"""
 import json, os, sys
 import numpy as np
 
@@ -16,7 +18,7 @@ classic, model_id = sys.argv[1:3]
 ROUND = float(sys.argv[3]) if len(sys.argv) > 3 else 0.0
 BELT_THICKNESS, BELT_MARGIN, BELT_PITCH, TREAD_LINKS = 0.08, 0.012, 0.16, 4  # as meshy_rig.py
 TREAD_MAPS = {k: f"meshy/textures/tread/{k}.png" for k in ("albedo", "normal", "orm")}
-STEP = 0.03  # resampling of the outline, metres
+STEP = float(sys.argv[4]) if len(sys.argv) > 4 else 0.03  # resampling of the outline, metres
 INSET = 0.004  # the belt's sides stand this far inside the side plates, so they do not flicker against them
 
 path = os.path.join(classic, "built", "models", "red", model_id + ".json")
