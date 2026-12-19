@@ -41,9 +41,12 @@ public class StoryLogTests
         Assert.Equal((2, 4, StoryLogState.Open), (cores.Have, cores.Of, cores.State));
         Assert.True(Step(run, "Graveyard", "Old computer").Done);
         Assert.True(Step(run, "Graveyard", "Old Locator").Done);
-        // The other preparations stand open, each step named.
-        Assert.False(Goal(run, "Radio mast").Done);
-        Assert.All(Goal(run, "Workshop").Steps, s => Assert.Equal(StoryLogState.Open, s.State));
+        // The mast is not named before the trio came upon it; the cores name the workshop, but its old Grunts' waking only
+        // once one is mended (user 2026-12-19: a step at a time).
+        Assert.False(Goal(run, "Radio mast").Known);
+        Assert.True(Goal(run, "Workshop").Known);
+        Assert.Equal(StoryLogState.Open, Step(run, "Workshop", "Old Grunts mended").State);
+        Assert.Equal(StoryLogState.Unknown, Step(run, "Workshop", "Old Grunts woken").State);
         // All four cores: nothing is left of it.
         var all = Run(StoryOptions.Act1, 3, [.. Act1.OldBlueprints, .. Act1.GraveWrecks.Select(w => w.Kept), Act1.Fragment]);
         Assert.True(Goal(all, "Graveyard").Complete);
@@ -53,11 +56,26 @@ public class StoryLogTests
     public void What_is_not_found_out_yet_shows_as_unknown()
     {
         var fresh = Run(StoryOptions.Act1, 3);
-        // The buried capsule and the tomb are not given away, nor the stern field's parts.
+        // The buried capsule and the tomb are not given away, nor the stern field's parts, nor the preparations: the main
+        // task names only its next step (user 2026-12-19).
         Assert.False(Goal(fresh, "The old walker").Known);
         Assert.False(Goal(fresh, "The tomb").Known);
-        Assert.Equal(StoryLogState.Unknown, Step(fresh, "Wreck: the stern field", "Electric charge").State);
-        Assert.Equal(StoryLogState.Open, Step(fresh, "Wreck: the stern field", "Dozer's blueprint").State);
+        Assert.False(Goal(fresh, "The stern field's finds").Known);
+        foreach (var side in new[] { "Graveyard", "Radio mast", "Workshop", "Camera drone" })
+            Assert.False(Goal(fresh, side).Known, side);
+        Assert.Equal(StoryLogState.Open, Step(fresh, "The wreck", "Get to the wreck's stern field").State);
+        Assert.Equal(StoryLogState.Unknown, Step(fresh, "The wreck", "Dozer's blueprint").State);
+        // At the top of the way the next step is named; come upon, a stern field's find is named, the other not.
+        var down = Run(StoryOptions.Act1, 3, Act1.RimReached, Act1.SeenMark("stern_charge"));
+        Assert.Equal(StoryLogState.Open, Step(down, "The wreck", "Dozer's blueprint").State);
+        Assert.Equal(StoryLogState.Unknown, Step(down, "The wreck", "At the crater's rim").State);
+        Assert.Equal(StoryLogState.Open, Step(down, "The stern field's finds", "Electric charge").State);
+        Assert.Equal(StoryLogState.Unknown, Step(down, "The stern field's finds", "Grunt 3").State);
+        // The graveyard come upon: named, but only the steps whose things were come upon.
+        var graveyard = Run(StoryOptions.Act1, 3, Act1.SeenMark("graveyard"), Act1.SeenMark("grave_core"));
+        Assert.True(Goal(graveyard, "Graveyard").Known);
+        Assert.Equal(StoryLogState.Open, Step(graveyard, "Graveyard", "Old Grunts' cores").State);
+        Assert.Equal(StoryLogState.Unknown, Step(graveyard, "Graveyard", "Old computer").State);
 
         // The graveyard's computer gave the walker's blueprint: L-7 says its core is missing, and the log names the capsule.
         var blueprints = Run(StoryOptions.Act1, 3, [.. Act1.OldBlueprints]);
@@ -97,7 +115,9 @@ public class StoryLogTests
 
         var morning = Run(StoryOptions.Act1, 3);
         Assert.True(Goal(morning, "The first night").Complete);
-        Assert.True(Goal(morning, "Graveyard").Known);
+        Assert.True(Goal(morning, "The wreck").Known);
+        // The graveyard is not an order of the morning: it is named once the trio comes upon it.
+        Assert.False(Goal(morning, "Graveyard").Known);
     }
 
     [Fact]

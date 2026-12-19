@@ -7376,3 +7376,18 @@ msgstr "Die Assets vom letzten Mal sind vollständig: „Ohne Update spielen“ 
 
 msgid "This build names no variant (variant.txt)."
 msgstr "Dieser Build nennt keine Variante (variant.txt)."
+
+msgid "Main task"
+msgstr "Hauptaufgabe"
+
+msgid "Side tasks"
+msgstr "Nebenaufgaben"
+
+msgid "Get to the wreck's stern field"
+msgstr "Zum Heckfeld des Wracks"
+
+msgid "Download the Dozer's blueprint in the stern field"
+msgstr "Im Heckfeld den Bauplan des Dozers herunterladen"
+
+msgid "The stern field's finds"
+msgstr "Funde im Heckfeld"

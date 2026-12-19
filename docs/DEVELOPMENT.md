@@ -749,6 +749,10 @@ way between act 1 and the bunker or tomb; what act 1 keeps of itself goes along 
 cue, so they are no finds of `StoryProgress.Salvaged` (`Act1.Beaten.cs`): `beaten:<role>#<n>` for each roamer and stern
 guard gone (set down that many fewer), and `act1:rim` once the way's top was reached (`Then.Travel` brings the trio up
 at checkpoint 4, still before the way out it came by).
+The quest log (`StoryLog`, drawn by `StoryHud.Log.cs`) names only the main task's next step and a side goal or step
+once the trio has come upon it (silent `seen:<name>` marks, `Act1.Seen.cs`); the rules are the skill
+`.claude/skills/quest-log`. `MACHINES_STORY_LOG=1` opens the log at the start, for pictures (with
+`MACHINES_STORY_SALVAGE=seen:graveyard,...` for what was come upon).
 The prologue's section 2 (the Thresher) has two switches of its own, with `MACHINES_STORY=prolog,<checkpoint>` and
 `MACHINES_MAP=prolog`. `MACHINES_STORY_STOMP_TEST=1` (offline) puts L-7 in the niche off deck A (`=x,y` elsewhere), its
 lamp off, unseen and unhurt, while the Thresher walks his round past it, and prints a line for each plant of his feet: the

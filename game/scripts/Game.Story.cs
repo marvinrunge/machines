@@ -366,7 +366,8 @@ public partial class Game
                 case GameEventKind.StoryObjective when e.Detail is { Length: > 0 } text:
                     // The same objective set again (a beat that only moves its place) is not called out a second time.
                     if (text != _calledObjective.Text || !ReferenceEquals(World, _calledObjective.World))
-                        _hud.Story?.Announce(Lang.T("Objective").Caps(), Lang.T(text), MenuTheme.Glow, 2.5f);
+                        // Small (user 2026-12-19: the morning's call was too loud); the bar at the top holds it.
+                        _hud.Story?.Announce(Lang.T("Objective").Caps(), Lang.T(text), MenuTheme.Glow, 2.5f, small: true);
                     _calledObjective = (text, World);
                     break;
                 case GameEventKind.StoryAlarm:

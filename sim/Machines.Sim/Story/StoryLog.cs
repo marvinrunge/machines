@@ -36,7 +36,9 @@ public sealed record StoryLogGoal(string Title, bool Done, IReadOnlyList<StoryLo
 /// for acts 1 and 2 (and the tomb between) each goal with its steps and whether each is done. It is read from what a run
 /// starts with again after a reload: the checkpoint (and the beats that count as played before it), the flags a checkpoint
 /// sets, and above all what the story kept (<see cref="StoryRun.Salvage"/>, the host's save). Nothing of it is remembered
-/// by the view. What the trio has not found out yet shows as "?" (the buried capsule, the tomb, the stern field's parts).
+/// by the view. What the trio has not found out yet is Unknown, and the view leaves it out (user 2026-12-19: the log must
+/// not give the act away; the principle is the skill .claude/skills/quest-log): the main task shows its next step, a side
+/// goal is named once the trio has come upon it (Act1.Seen.cs), each of its steps once its thing was come upon.
 /// </summary>
 public static class StoryLog
 {
@@ -64,46 +66,60 @@ public static class StoryLog
     {
         var kept = run.Salvage;
         var morning = Reached(run, 3, "morning");
-        var goals = new List<StoryLogGoal> { Night(run, morning) };
-        // The open middle's goals are named in the morning (L-7's plan); before it the log holds them back.
+        var seen = (string name) => Act1.HasSeen(run, name);
+        // The main task (user 2026-12-19: only ever its next step): the night, then the wreck a step at a time.
+        var rim = kept.Contains(Act1.RimReached) || run.Checkpoint >= 4 || run.Director.Has("rim");
+        var blueprint = kept.Contains(Act1.Blueprint);
+        var goals = new List<StoryLogGoal>
+        {
+            Night(run, morning),
+            new("The wreck", blueprint,
+            [
+                Step("Get to the wreck's stern field", rim || blueprint),
+                Step("Dozer's blueprint downloaded", blueprint, known: rim || blueprint),
+                Step("At the crater's rim", run.Director.Has("crater_rim"), known: blueprint),
+            ], Known: morning),
+        };
+        // The side goals are named only once the trio has come upon them or holds something of them, and each step only
+        // once its thing was come upon (Act1.Seen.cs; the skill quest-log).
         var cores = Act1.GraveWrecks.Count(w => kept.Contains(w.Kept));
+        var blueprints = Act1.OldBlueprints.All(kept.Contains);
+        var fragment = kept.Contains(Act1.Fragment);
         goals.Add(new StoryLogGoal("Graveyard", Act1.Found(run, Act1.GraveyardDone),
         [
-            Count("Old Grunts' cores taken", cores, Act1.GraveWrecks.Count),
-            Step("Old computer hacked: the old chassis' blueprints", Act1.OldBlueprints.All(kept.Contains)),
-            Step("Old Locator's data fragment read", kept.Contains(Act1.Fragment)),
-        ], Known: morning));
+            Count("Old Grunts' cores taken", cores, Act1.GraveWrecks.Count, known: cores > 0 || seen("grave_core")),
+            Step("Old computer hacked: the old chassis' blueprints", blueprints, known: seen("grave_computer")),
+            Step("Old Locator's data fragment read", fragment, known: seen("grave_locator")),
+        ], Side: true, Known: seen("graveyard") || cores > 0 || blueprints || fragment));
+        var mast = kept.Contains(Act1.MastKept);
         goals.Add(new StoryLogGoal("Radio mast", Act1.Found(run, Act1.MastDone),
         [
-            Step("Radio mast hacked: the survivors' radio heard", kept.Contains(Act1.MastKept)),
-        ], Known: morning));
+            Step("Radio mast hacked: the survivors' radio heard", mast),
+        ], Side: true, Known: seen("mast") || mast));
         var mended = Act1.Stands.Count(s => kept.Contains(s.Mended) || kept.Contains(s.Kept) || kept.Contains(s.Lost));
         var woken = Act1.Stands.Count(s => kept.Contains(s.Kept) || kept.Contains(s.Lost));
+        // The cores tell of the old Grunts they fit, and the fragment of the workshop: either names it.
         goals.Add(new StoryLogGoal("Workshop", Act1.Found(run, Act1.WorkshopDone),
         [
             Count("Old Grunts mended", mended, Act1.Stands.Count),
-            Count("Old Grunts woken", woken, Act1.Stands.Count),
-        ], Known: morning));
+            Count("Old Grunts woken", woken, Act1.Stands.Count, known: mended > 0),
+        ], Side: true, Known: seen("workshop") || cores > 0 || fragment || mended > 0));
         var charge = Act1.SternFinds.First(f => f.Name == "stern_charge");
         var chassis = Act1.SternFinds.First(f => f.Name == "stern_chassis");
-        var blueprint = kept.Contains(Act1.Blueprint);
-        goals.Add(new StoryLogGoal("Wreck: the stern field", blueprint,
+        var (chargeKept, chassisKept) = (kept.Contains(charge.Kept), kept.Contains(chassis.Kept));
+        goals.Add(new StoryLogGoal("The stern field's finds", chargeKept && chassisKept,
         [
-            Step("Top of the way into the crater reached", Reached(run, 4, "rim") || blueprint),
-            Step("Dozer's blueprint downloaded", blueprint),
-            // The field's other finds lie there unannounced.
-            Step("Electric charge taken", kept.Contains(charge.Kept), known: false),
-            Step("Grunt 3 stripped for its chassis", kept.Contains(chassis.Kept), known: false),
-            Step("At the crater's rim", run.Director.Has("crater_rim"), known: blueprint),
-        ], Known: morning));
+            Step("Electric charge taken", chargeKept, known: seen(charge.Name)),
+            Step("Grunt 3 stripped for its chassis", chassisKept, known: seen(chassis.Name)),
+        ], Side: true, Known: seen(charge.Name) || seen(chassis.Name) || chargeKept || chassisKept));
         goals.Add(Walker(run, morning));
         goals.Add(TombGoal(run, inside: false));
         goals.Add(BunkerGoal(run, inside: false));
-        // The camera drone in the debris before the pod (Act1.Drone.cs): there from the morning, for whoever looks.
+        // The camera drone in the debris before the pod (Act1.Drone.cs): named once come upon.
         goals.Add(new StoryLogGoal("Camera drone", Act1.HasDrone(run),
         [
             Step("Camera drone taken from the debris by the pod", Act1.HasDrone(run)),
-        ], Side: true, Known: morning || Act1.HasDrone(run)));
+        ], Side: true, Known: Act1.HasDrone(run) || morning && seen("drone")));
         return goals;
     }
 

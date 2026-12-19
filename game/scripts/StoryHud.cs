@@ -68,6 +68,7 @@ public partial class StoryHud : Control
             FollowSprint(shown);
         }
         FollowCalls();
+        FollowLogAsked();
         QueueRedraw();
     }
 
@@ -694,7 +695,7 @@ public partial class StoryHud : Control
 
     // ---- calls and floats ------------------------------------------------------------------------------
 
-    private sealed record Shout(string Title, string? Line, Color Colour, float Seconds);
+    private sealed record Shout(string Title, string? Line, Color Colour, float Seconds, bool Small = false);
 
     private readonly List<Shout> _calls = [];
     private bool _busy;
@@ -708,7 +709,7 @@ public partial class StoryHud : Control
     /// A call across the view: a section's title, the alarm, a checkpoint reached. A newer call under the same title (the next
     /// objective) takes the place of one still waiting and cuts one showing short, so the card never shows a step already done.
     /// </summary>
-    public void Announce(string title, string? line, Color colour, float seconds = 3)
+    public void Announce(string title, string? line, Color colour, float seconds = 3, bool small = false)
     {
         _calls.RemoveAll(call => call.Title == title && !ReferenceEquals(call, _calls[0]));
         if (_calls.Count > 0 && _calls[0].Title == title && _calls[0].Line != line)
@@ -718,7 +719,7 @@ public partial class StoryHud : Control
         }
         if (_calls.Count > 2)
             _calls.RemoveAt(1);
-        _calls.Add(new Shout(title, line, colour, seconds));
+        _calls.Add(new Shout(title, line, colour, seconds, small));
         if (_calls.Count == 1)
             _callStarted = _time;
     }
@@ -748,9 +749,11 @@ public partial class StoryHud : Control
         var opening = Mathf.Clamp(age / 0.22f, 0, 1);
         var alpha = opening * Mathf.Clamp((call.Seconds - age) / 0.45f, 0, 1);
         var middle = Left + (_size.X - Left) / 2;
-        var width = (_size.X - Left) * (_busy ? 0.24f : 0.42f) * (1 - (1 - opening) * (1 - opening));
-        _ink.Call(middle, _size.Y * (_busy ? 0.19f : 0.28f), width, call.Title, call.Line, call.Colour, alpha,
-            (_size.X - Left) / _u * (_busy ? 0.45f : 0.8f), _busy ? 0.5f : 1);
+        // A small call (an objective) stands high and narrow, as every call does while the alarm or a seeker is on.
+        var small = _busy || call.Small;
+        var width = (_size.X - Left) * (small ? 0.24f : 0.42f) * (1 - (1 - opening) * (1 - opening));
+        _ink.Call(middle, _size.Y * (small ? 0.19f : 0.28f), width, call.Title, call.Line, call.Colour, alpha,
+            (_size.X - Left) / _u * (small ? 0.45f : 0.8f), small ? 0.5f : 1);
     }
 
     private void DrawFloats()

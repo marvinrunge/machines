@@ -550,6 +550,8 @@ public static partial class Act1
         .. RoamerBeats,
         // What is beaten, and the rim reached, kept over a visit below (Act1.Beaten.cs).
         .. BeatenBeats,
+        // What the Locator has come upon, for the quest log (Act1.Seen.cs).
+        .. SeenBeats,
         // The prototypes' workshop in the old mine.
         .. WorkshopBeats,
         // The old walker's core, buried in a capsule only the scanner hears.
@@ -856,8 +858,8 @@ public static partial class Act1
     }
 
     /// <summary>
-    /// The open middle's objective: the storm on the stern field, and how many of the three preparations are done, each goal
-    /// not yet done marked where it lies. On the graveyard's plain its mark moves to the nearest of its finds left. Set anew
+    /// The open middle's objective: the main task's next step alone, to the stern field and down in it to the Dozer's
+    /// blueprint, with its mark (the preparations are no objective, user 2026-12-19). Set anew
     /// only when it changes; not while the blueprint downloads (its own objective) nor once it is kept (the finale's).
     /// </summary>
     public sealed record GoalsObjective : StoryAction
@@ -866,10 +868,13 @@ public static partial class Act1
         {
             if (run.Flags.Contains(WreckDone) || run.Flags.Contains(Downloading))
                 return;
-            var done = Preparations.Count(g => run.Flags.Contains(g.Flag));
-            var text = $"Storm the stern field. Prepare: graveyard, radio mast, workshop ({done}/{Preparations.Count})";
+            // Only the next step of the main task, and only its mark (user 2026-12-19): the graveyard, the mast and the
+            // workshop are no orders; the player comes upon them, and L-7 and Ike only hint that the trio is too weak.
             var from = world.HeroOf(run.Locator)?.Position ?? Pod;
-            var marks = Goals.Where(g => !run.Flags.Contains(g.Flag)).Select(g => (g.Name, At(PlaceOf(g, run, from)))).ToList();
+            var down = run.Salvage.Contains(RimReached) || InCrater(from);
+            var text = down ? "Download the Dozer's blueprint in the stern field" : "Get to the wreck's stern field";
+            var wreck = Goals.Single(g => g.Flag == WreckDone);
+            List<(string, string)> marks = [(wreck.Name, At(PlaceOf(wreck, run, from)))];
             if (StoryMarks.Objective(run) is { Place: null } now && now.Text == text && StoryMarks.Goals(run).SequenceEqual(marks))
                 return;
             new Objective(text).Do(world, run, director);
@@ -881,13 +886,7 @@ public static partial class Act1
             // Down the way into the crater its mark moves to the Dozer's blueprint.
             if (goal.Flag == WreckDone && InCrater(from))
                 return run.Field.Spots.TryGetValue(BlueprintSpot, out var blueprint) ? blueprint.At : goal.At;
-            if (goal.Flag != GraveyardDone || !InGraveyard(from, 1.15f))
-                return goal.At;
-            var left = GraveWrecks.Select(w => (w.Name, w.At)).Append((Name: FragmentSpot, At: OldLocator))
-                .Where(f => run.Field.Spots.ContainsKey(f.Name))
-                .Concat(run.Hacks.Registered.ContainsKey(ComputerTarget) ? [(Name: ComputerTarget, At: GraveComputer)] : [])
-                .OrderBy(f => Vector2.Distance(f.At, from)).ThenBy(f => f.Name, StringComparer.Ordinal);
-            return left.Select(f => f.At).DefaultIfEmpty(goal.At).First();
+            return goal.At;
         }
     }
 

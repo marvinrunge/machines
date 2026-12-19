@@ -138,7 +138,7 @@ public class StoryGuidanceTests
         Assert.InRange(waited / (float)GameWorld.TicksPerSecond, 140, 150);
         // The morning's own objective took its place on the tick the sun came up.
         Assert.Equal(3, run.Checkpoint);
-        Assert.StartsWith("Storm the stern field.", StoryMarks.Objective(run)?.Text);
+        Assert.Equal("Get to the wreck's stern field", StoryMarks.Objective(run)?.Text);
         Assert.Contains(Act1.UntilMorning, German());
     }
 
@@ -239,10 +239,10 @@ public class StoryGuidanceTests
         Assert.Contains(placed, text => text.StartsWith("Find the power cells in the debris", StringComparison.Ordinal));
         Assert.Contains("Put the cells into the pod", placed);
         Assert.Contains("Open the pod's hangar", placed);
-        // The morning: each of the open middle's four goals is marked where it lies, for every seat.
+        // The morning: only the main task's next step is marked, the way down to the wreck, for every seat.
         Assert.Equal(3, run.Checkpoint);
         var morning = Readout(world);
-        Assert.Equal(Act1.Goals.Select(g => (g.Name, g.At)).ToList(), morning.Goals.ToList());
+        Assert.Equal([("Wreck", Act1.WayTop)], morning.Goals.ToList());
         Assert.Equal(morning.Goals.ToList(), Readout(world, 2).Goals.ToList());
     }
 
@@ -276,7 +276,7 @@ public class StoryGuidanceTests
         Assert.Equal(Asked(Act(checkpoint: 1, StoryDifficulty.Normal), _ => { }), words);
         Assert.Contains(Act1.UntilMorning, words);
         // The director sets the places all the same (the sim plays alike on every difficulty); only the HUD leaves them out.
-        Assert.Equal(4, StoryMarks.Goals(hard.Story!).Count);
+        Assert.Single(StoryMarks.Goals(hard.Story!));
         Assert.Empty(Readout(hard, 1).Goals);
     }
 

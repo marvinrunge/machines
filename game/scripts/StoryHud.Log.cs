@@ -24,12 +24,34 @@ public partial class StoryHud
 
     private const float LogLine = 25, LogTitle = 34, LogWidth = 620;
 
-    /// <summary>The goals the log shows: what is known, and a side goal not found out yet as a "?" of its own.</summary>
-    private static List<StoryLogGoal> LogGoals(StoryRun run) => StoryLog.Of(run).Where(g => g.Known || g.Side).ToList();
+    /// <summary>For pictures: MACHINES_STORY_LOG=1 opens the log as soon as the chapter has one.</summary>
+    private static readonly bool LogAsked = System.Environment.GetEnvironmentVariable("MACHINES_STORY_LOG") == "1";
 
-    /// <summary>How high the log's lines stand for these goals, in the HUD's units.</summary>
+    private bool _logAskedDone;
+
+    private void FollowLogAsked()
+    {
+        if (!LogAsked || _logAskedDone || _game.World?.Story is not { } run || StoryLog.Of(run).Count == 0)
+            return;
+        _logAskedDone = true;
+        if (!LogOpen)
+            ToggleLog();
+    }
+
+    private const float LogHeading = 30;
+
+    /// <summary>
+    /// The goals the log shows: only what is known, the main task first and the side goals after it (user 2026-12-19: the
+    /// log must not give the act away, not even as a "?"; the skill .claude/skills/quest-log).
+    /// </summary>
+    private static List<StoryLogGoal> LogGoals(StoryRun run) => [.. StoryLog.Of(run).Where(g => g.Known).OrderBy(g => g.Side)];
+
+    /// <summary>The steps of a goal the log shows: those known; none for a goal with nothing left, which is only its title.</summary>
+    private static IEnumerable<StoryLogStep> Shown(StoryLogGoal goal) => goal.Complete ? [] : goal.Steps.Where(s => s.State != StoryLogState.Unknown);
+
+    /// <summary>How high the log's lines stand for these goals, in the HUD's units: a heading over the main task and one over the side goals.</summary>
     private static float LogHeight(IReadOnlyList<StoryLogGoal> goals) =>
-        goals.Sum(g => LogTitle + (g.Known ? g.Steps.Count * LogLine : 0) + 8);
+        goals.Sum(g => LogTitle + Shown(g).Count() * LogLine + 8) + LogHeading * goals.Select(g => g.Side).Distinct().Count();
 
     /// <summary>The log on its own key: a plate under the objective with every goal.</summary>
     private void DrawLog(StoryReadout now)
@@ -61,33 +83,26 @@ public partial class StoryHud
     private void DrawLogLines(Vector2 at, float width, IReadOnlyList<StoryLogGoal> goals, float u)
     {
         var y = at.Y;
+        bool? part = null;
         foreach (var goal in goals)
         {
+            if (part != goal.Side)
+            {
+                part = goal.Side;
+                y += LogHeading * u;
+                _ink.Say(new Vector2(at.X, y - 6 * u), Lang.T(goal.Side ? "Side tasks" : "Main task").Caps(), 13, HudInk.Gold);
+            }
             y += LogTitle * u;
-            var tint = !goal.Known ? MenuTheme.Dim : goal.Complete ? MenuTheme.Glow : goal.Done ? HudInk.Gold : MenuTheme.Text;
-            var title = goal.Known ? Lang.T(goal.Title).Caps() : "? ? ?";
-            _ink.Say(new Vector2(at.X, y - 8 * u), title, 17, tint);
-            if (goal.Known)
-            {
-                var state = goal.Complete ? Lang.T("all done") : goal.Done ? Lang.T("done, more to find") : goal.Side ? Lang.T("side goal") : Lang.T("open");
-                _ink.Say(new Vector2(at.X + width * u, y - 8 * u), $"{state} · {goal.StepsDone}/{goal.Steps.Count}", 13, tint, 1);
-            }
+            var tint = goal.Complete ? MenuTheme.Glow : goal.Done ? HudInk.Gold : MenuTheme.Text;
+            _ink.Say(new Vector2(at.X, y - 8 * u), Lang.T(goal.Title).Caps(), 17, tint);
+            // No count of steps: it would tell how many are still unknown.
+            var state = goal.Complete ? Lang.T("all done") : goal.Done ? Lang.T("done, more to find") : Lang.T("open");
+            _ink.Say(new Vector2(at.X + width * u, y - 8 * u), state, 13, tint, 1);
             DrawLine(new Vector2(at.X, y - 1 * u), new Vector2(at.X + width * u, y - 1 * u), new Color(tint, 0.35f), Mathf.Max(1, u));
-            if (!goal.Known)
-            {
-                y += 8 * u;
-                continue;
-            }
-            foreach (var step in goal.Steps)
+            foreach (var step in Shown(goal))
             {
                 y += LogLine * u;
                 var mark = new Rect2(at.X + 6 * u, y - 15 * u, 13 * u, 13 * u);
-                if (step.State == StoryLogState.Unknown)
-                {
-                    _ink.Say(new Vector2(mark.Position.X + 2 * u, y - 3 * u), "?", 16, MenuTheme.Dim);
-                    _ink.Say(new Vector2(at.X + 30 * u, y - 3 * u), "?", 16, MenuTheme.Dim);
-                    continue;
-                }
                 var colour = step.Done ? MenuTheme.Glow : MenuTheme.Text;
                 DrawRect(mark, new Color(colour, step.Done ? 0.9f : 0.55f), false, Mathf.Max(1, 1.5f * u));
                 if (step.Done)
