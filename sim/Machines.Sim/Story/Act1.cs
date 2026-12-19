@@ -504,6 +504,7 @@ public static partial class Act1
         .. SeenBeats,
         // The prototypes' workshop in the old mine.
         .. WorkshopBeats,
+        .. ModuleBeats,
         // The old walker's core, buried in a capsule only the scanner hears.
         .. CapsuleBeats,
         // The camera drone in the debris before the pod, from the morning on (Act1.Drone.cs).

@@ -143,7 +143,9 @@ public sealed partial class GameWorld
     private void Supercharge(WiredState state, Machine hero, WiredAbility ability)
     {
         Raise(new GameEvent(GameEventKind.Fired, hero.Id, hero.Position, null, ability.Based));
-        foreach (var machine in Escorts(state).Where(e => e.Inside is null && e.DistanceTo(hero) <= ability.Reach).Append(hero))
+        // In the story the others of the trio are mended with the escorts (they are heroes of their own, not an escort).
+        var trio = Story is { } run ? run.Seats.Select(HeroOf).OfType<Machine>().Where(m => m.Id != hero.Id && !m.IsDead) : [];
+        foreach (var machine in Escorts(state).Concat(trio).Where(e => e.Inside is null && e.DistanceTo(hero) <= ability.Reach).Append(hero).Distinct())
             AddHitPoints(machine, machine.MaxHitPoints * WiredBalance.SuperchargeHeal);
     }
 

@@ -67,6 +67,22 @@ public sealed partial class GameWorld
             if (loadout.WhyNotFit(new WiredItem(-100, WiredKind.Weapon, weapon), WiredSlot.Weapon(mounting)) is { } misfit)
                 return misfit;
         }
+        foreach (var (slotKind, slots) in new[] { (WiredKind.Module, refit.Modules), (WiredKind.Ability, refit.Abilities) })
+        {
+            var asked = StoryParts.Slots(slots ?? "");
+            var places = slotKind == WiredKind.Module ? loadout.Modules.Count : loadout.Abilities.Count;
+            for (var i = 0; i < asked.Count; i++)
+            {
+                if (asked[i] is not { } id)
+                    continue;
+                if (i >= places)
+                    return slotKind == WiredKind.Module ? "this chassis has no room for another module" : "no room for another ability";
+                if (slotKind == WiredKind.Module ? WiredCatalogue.FindModule(id) is null : WiredCatalogue.FindAbility(id) is null)
+                    return slotKind == WiredKind.Module ? "no such module" : "no such ability";
+                if (asked.Take(i).Contains(id))
+                    return "one of each to a hero";
+            }
+        }
         return null;
     }
 
@@ -145,6 +161,22 @@ public sealed partial class GameWorld
         {
             if (refit.On(mounting) is { } weapon)
                 loadout = loadout.With(WiredSlot.Weapon(mounting), Item(WiredKind.Weapon, weapon));
+        }
+        // The modules and abilities asked for, slot by slot, where the refit names them (beyond the chassis' room is refused
+        // by WhyNotWorn); the rest of those slots empty.
+        foreach (var (kind, slots) in new[] { (WiredKind.Module, refit.Modules), (WiredKind.Ability, refit.Abilities) })
+        {
+            if (slots is null)
+                continue;
+            var asked = StoryParts.Slots(slots);
+            var count = kind == WiredKind.Module ? loadout.Modules.Count : loadout.Abilities.Count;
+            for (var i = 0; i < count; i++)
+                loadout = loadout.With(kind == WiredKind.Module ? WiredSlot.Module(i) : WiredSlot.Ability(i), null);
+            for (var i = 0; i < Math.Min(count, asked.Count); i++)
+            {
+                if (asked[i] is { } id)
+                    loadout = loadout.With(kind == WiredKind.Module ? WiredSlot.Module(i) : WiredSlot.Ability(i), Item(kind, id));
+            }
         }
         return loadout;
     }

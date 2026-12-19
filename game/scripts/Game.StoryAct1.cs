@@ -69,6 +69,7 @@ public partial class Game
         ShootSkyfall();
         FollowAct1Graveyard(story);
         FollowAct1Wreck(story);
+        FollowAct1Modules(story);
         FollowAct1Camp(story);
         ShootAct1Hangar(story);
         ShootAct1Use(story);
@@ -155,7 +156,9 @@ public partial class Game
     /// desk as a click would (<c>both</c>: Ike, a second later Bob, a second after that Done, and five seconds later the
     /// night ends). From checkpoint 3, with MACHINES_STORY_SALVAGE giving the graveyard's finds, <c>bolter</c> puts an old
     /// Bolter on Ike, <c>old</c> Bob onto the old Grunt with an old Bolter and closes the hangar four seconds after, so a
-    /// later picture shows him on it beside the Locator. Each step is printed (<c>act 1 hangar: ...</c>).
+    /// later picture shows him on it beside the Locator; <c>module</c> puts the first module found into Ike's module slot with
+    /// the modules' shelf shown; <c>ability</c> the first ability found into
+    /// the Locator's first slot, and Done. Each step is printed (<c>act 1 hangar: ...</c>).
     /// </summary>
     private void ShootAct1Hangar(StoryRun story)
     {
@@ -172,7 +175,31 @@ public partial class Game
         {
             _act1HangarStep = 2;
             _act1HangarAt = _runTime;
-            Bench(who switch { "ike" or "both" or "bolter" => 1, "bob" or "old" => 2, _ => 0 });
+            Bench(who switch { "ike" or "both" or "bolter" or "module" => 1, "bob" or "old" => 2, _ => 0 });
+        }
+        else if (_act1HangarStep == 2 && who == "ability" && StoryHangarOpen && _runTime - _act1HangarAt >= 1)
+        {
+            // An ability found into the Locator's first ability slot, then Done: the HUD shows it beside the hero's plates.
+            _act1HangarStep = 9;
+            var desk = _storyHangar!.Desk;
+            var why = desk.Goods(Machines.Sim.Survival.WiredKind.Ability).FirstOrDefault() is { } ability
+                ? desk.Put(ability, Machines.Sim.Survival.WiredSlot.Ability(0)) ?? $"{ability.Item.Catalogue} put in" : "no ability";
+            GD.Print($"act 1 hangar: at {_runTime:0.0}, an ability on {desk.Name(desk.Seat)}: {why}");
+        }
+        else if (_act1HangarStep == 9 && StoryHangarOpen && _runTime - _act1HangarAt >= 2)
+        {
+            _act1HangarStep = 10;
+            CloseHangar();
+        }
+        else if (_act1HangarStep == 2 && who == "module" && StoryHangarOpen && _runTime - _act1HangarAt >= 1)
+        {
+            // A module found (MACHINES_STORY_SALVAGE) into Ike's module slot, as a drag would, the modules' shelf shown.
+            _act1HangarStep = 8;
+            var desk = _storyHangar!.Desk;
+            _storyHangar.Page.ShowShelf(HangarShelf.Modules);
+            var why = desk.Goods(Machines.Sim.Survival.WiredKind.Module).FirstOrDefault() is { } module
+                ? desk.Put(module, Machines.Sim.Survival.WiredSlot.Module(0)) ?? $"{module.Item.Catalogue} put in" : "no module";
+            GD.Print($"act 1 hangar: at {_runTime:0.0}, a module on {desk.Name(desk.Seat)}: {why}");
         }
         else if (_act1HangarStep == 2 && who == "old" && StoryHangarOpen && _runTime - _act1HangarAt >= 1)
         {

@@ -124,8 +124,9 @@ public class WorldStateTests(Xunit.Abstractions.ITestOutputHelper output)
     {
         var first = Chapter(StoryOptions.Act1, 3);
         var plain = StoryParts.Outfits(first, first.Story!);
-        // Ike on the stern's Grunt 3 with an auto cannon, Bob on his Grunt 2 without any weapon.
-        string[] worn = [plain[0], "grunt3|AUTO_CANNON||", "grunt2|||"];
+        // Ike on the stern's Grunt 3 with an auto cannon, the night vision and Supercharge, Bob on his Grunt 2 without any
+        // weapon (chassis|left|right|top|modules|abilities, each list a slot to a comma).
+        string[] worn = [plain[0], "grunt3|AUTO_CANNON|||nightvision,|supercharge,", "grunt2|||||,"];
         Assert.NotEqual(worn, plain);
         foreach (var (chapter, checkpoint) in new[] { (StoryOptions.Act1, 3), (StoryOptions.Bunker, 0), (StoryOptions.Act1, 3), (StoryOptions.Tomb, 0), (StoryOptions.Act1, 4), (StoryOptions.Act2, 0) })
         {

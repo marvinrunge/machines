@@ -7388,3 +7388,39 @@ msgstr "Im Heckfeld den Bauplan des Dozers herunterladen"
 
 msgid "The stern field's finds"
 msgstr "Funde im Heckfeld"
+
+msgid "No modules found yet."
+msgstr "Noch keine Module gefunden."
+
+msgid "Modules are not bought: the trio finds them out there."
+msgstr "Module kann man nicht kaufen: Das Trio findet sie draußen."
+
+msgid "No abilities found yet."
+msgstr "Noch keine Fähigkeiten gefunden."
+
+msgid "Abilities are not bought: the trio finds them out there."
+msgstr "Fähigkeiten kann man nicht kaufen: Das Trio findet sie draußen."
+
+msgid "Module found"
+msgstr "Modul gefunden"
+
+msgid "Ability found"
+msgstr "Fähigkeit gefunden"
+
+msgid "{0}: fit it in the pod's hangar"
+msgstr "{0}: im Hangar des Pods einbauen"
+
+msgid "this chassis has no room for another module"
+msgstr "dieses Chassis hat keinen Platz für ein weiteres Modul"
+
+msgid "no room for another ability"
+msgstr "kein Platz für eine weitere Fähigkeit"
+
+msgid "no such module"
+msgstr "dieses Modul gibt es nicht"
+
+msgid "no such ability"
+msgstr "diese Fähigkeit gibt es nicht"
+
+msgid "one of each to a hero"
+msgstr "jedes nur einmal pro Maschine"

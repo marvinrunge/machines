@@ -119,6 +119,7 @@ public partial class Game
                 return true;
             case ["kept", var find] when inside:
                 StoryAudio.Play(find.StartsWith("lore:", System.StringComparison.Ordinal) ? "console_chirp" : "strip_snap", at);
+                AnnounceStoryFind(find);
                 // The host keeps what was found at once, as act 1 does (Game.StoryAct1.Day).
                 if (Me == run.Locator && !Watching)
                 {

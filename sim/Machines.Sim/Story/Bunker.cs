@@ -25,6 +25,9 @@ public static class Bunker
     /// <summary>The finds: the flight recorder, the old Gatling behind the hall, the old Bolter on the lowest floor.</summary>
     public const string Recorder = "lore:bunker", Weapon = "weapon:AUTO_CANNON@bunker", Bolter = "weapon:BOLTER@bunker";
 
+    /// <summary>The targeting computer that lies with the auto cannon in the weapon store (a module, found: Act1.Modules.cs).</summary>
+    public const string Targeting = "module:targeting@bunker";
+
     /// <summary>The generator fed; the light switched on at its console (both kept); what the generator takes, BMU, and how long Use is held at it.</summary>
     public const string Fed = "bunker:fed", Lit = "bunker:light";
     public const float LightBmu = 100, LightSeconds = 3;
@@ -66,6 +69,8 @@ public static class Bunker
         new("recorder", 0, Taking(RecorderSpot, Recorder), [new Tomb.Keep(Recorder), new Say(Lines.Recorder), new Say(Lines.RecorderL7, StoryAudience.Inner, 0)], ["enter"]),
         new("weapon", 0, Taking(WeaponSpot, Weapon), [new Tomb.Keep(Weapon), new Say(Lines.Weapon, StoryAudience.Companion, 1)], ["enter"]),
         new("bolter", 0, Taking(BolterSpot, Bolter), [new Tomb.Keep(Bolter)], ["enter"]),
+        // With the weapon store's cannon its targeting computer, also for one who took the cannon before it lay there.
+        new("targeting", 0, new AllOf(new Act1.Kept(Weapon), new Not(new Act1.Kept(Targeting))), [new Tomb.Keep(Targeting)], ["enter"]),
         new("caches", 0, new Always(), [new Run("the stores emptied", (world, run, director) => Caches(world, run, director))], ["enter"], Repeat: true, Every: 0.1f),
         new("leave", 0, new Flagged(StoryMarks.Done(ExitSpot)), [new Travel(StoryOptions.Act1, 3, Act1.BunkerEntry)], ["enter"]),
     ]);

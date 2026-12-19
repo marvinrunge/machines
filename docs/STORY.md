@@ -308,6 +308,16 @@ denen es kam, der Bestand des Pods (zwei Grunt-2-Chassis, `Act1.PodStock`) und w
 Wrack markierten Teile aus `saves/story.json`, über die Optionen in den Lauf). Der Locator bleibt ein Locator, ein Grunt
 wird keiner. Im Koop rüstet ein Spieler seinen eigenen Grunt um, der Locator die Grunts des Computers; die Taste für den
 Hangar öffnet ihn im Pod wieder.
+**Module und Fähigkeiten** (seit 2026-12-19, „Alle Module und Fähigkeiten soll man finden müssen“): Sie sind die aus
+Wired, mit deren Plätzen (L-7, Grunt 1 und Grunt 2 ein Modulplatz, Grunt 3, Reaper 2 und L-7s Spinne zwei, jede Maschine zwei
+Fähigkeitsplätze), aber keins wird gekauft, jedes wird gefunden, und dann legt man es im Hangar des Pods an (eigene Reiter
+„Module“ und „Fähigkeiten“). Ein Fund sagt „Modul gefunden“ mit dem Namen. In Akt 1: die **Nachtsicht** im alten Locator
+auf dem Friedhof (eigene Stelle neben seinem Fragment), **Panzerplatten** in einem abgerissenen Schaltkasten im Heckfeld,
+ein **Reparatursystem** in einem Schaltkasten bei der Werkstatt, ein **Antrieb** im Lager des Canyon-Postens, ein
+**Zielcomputer** bei der Maschinenkanone im Bunker und die erste Fähigkeit, **Überladung** (heilt die Maschine und das Trio
+in der Nähe), beim besiegten Wächter der Grabkammer. Die Scanner-Verstärkung der Grabkammer bleibt L-7s eigenes Upgrade.
+Die übrigen Module und Fähigkeiten kommen in späteren Akten. Die Fähigkeiten stehen im HUD rechts neben BMU, mit ihrer
+Taste und der Abklingzeit; nur wer selbst spielt, löst sie aus (die Grunts des Computers nicht).
 **Der Himmel wartet nicht auf die Geschichte** und die Geschichte nicht auf ihn (2026-12-19): Nach knapp neun Minuten
 legt sich der Sturm. Wird es hell (gut 14 Minuten nach Mitternacht), ist es Tag, egal wie weit das Trio ist: Das
 Schleichen ist vorbei, L-7 sagt „Die Sonne kommt. Der Sturm hat sich gelegt.“, und die Nachtwache fährt blind Richtung
@@ -1093,7 +1103,7 @@ Offen:
 
 ### Action-RPG (Kern)
 
-- Der Hangar im Pod ist die Werkstatt: Chassis-Pfad, Waffen, Module. Das gibt es schon.
+- Der Hangar im Pod ist die Werkstatt: Chassis, Waffen, Module und Fähigkeiten. Chassis kosten beim ersten Anlegen BMU, Module und Fähigkeiten werden nur gefunden.
 - Neu: **Locator-Fähigkeiten**, die man ausbaut:
   - **Scanner**: zeigt Verborgenes, Schwachstellen, Schrott und Rätsel-Hinweise.
   - **Hacken**: Türen, Türme, Pods, Maschinen.

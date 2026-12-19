@@ -19,11 +19,53 @@ public static class StoryParts
 {
     public const string ChassisKind = "chassis:", WeaponKind = "weapon:";
 
+    /// <summary>
+    /// A module and an ability as parts (Wired's, <see cref="WiredCatalogue.Modules"/> and <see cref="WiredCatalogue.Abilities"/>):
+    /// none is bought in a story, every one is found (user 2026-12-19: "Alle Module und Fähigkeiten soll man finden müssen"),
+    /// and each goes into its chassis' module slots or the hero's two ability slots as in Wired.
+    /// </summary>
+    public const string ModuleKind = "module:", AbilityKind = "ability:";
+
     /// <summary>A chassis as a part.</summary>
     public static string Chassis(string id) => ChassisKind + id;
 
     /// <summary>A weapon as a part.</summary>
     public static string Weapon(string id) => WeaponKind + id;
+
+    /// <summary>A module as a part.</summary>
+    public static string Module(string id) => ModuleKind + id;
+
+    /// <summary>An ability as a part.</summary>
+    public static string Ability(string id) => AbilityKind + id;
+
+    /// <summary>A part of a kind of item, by its catalogue id; null for a kind the story does not keep (chips).</summary>
+    public static string? Part(WiredKind kind, string catalogue) => kind switch
+    {
+        WiredKind.Chassis => Chassis(catalogue),
+        WiredKind.Weapon => Weapon(catalogue),
+        WiredKind.Module => Module(catalogue),
+        WiredKind.Ability => Ability(catalogue),
+        _ => null,
+    };
+
+    /// <summary>The kind of part a find is (<c>module:</c>, ...) and its catalogue id, or null for any other find.</summary>
+    public static (WiredKind Kind, string Id)? Item(string find)
+    {
+        var part = Plain(find);
+        foreach (var (prefix, kind) in new[] { (ChassisKind, WiredKind.Chassis), (WeaponKind, WiredKind.Weapon), (ModuleKind, WiredKind.Module), (AbilityKind, WiredKind.Ability) })
+        {
+            if (part.StartsWith(prefix, StringComparison.Ordinal))
+                return (kind, part[prefix.Length..]);
+        }
+        return null;
+    }
+
+    /// <summary>A list of slots as a refit and an outfit carry it: each slot's catalogue id, an empty one blank, joined by commas.</summary>
+    public static string Slots(IEnumerable<WiredItem?> slots) => string.Join(',', slots.Select(i => i?.Catalogue ?? ""));
+
+    /// <summary>A list of slots as <see cref="Slots(IEnumerable{WiredItem})"/> wrote it, a blank one null.</summary>
+    public static IReadOnlyList<string?> Slots(string slots) =>
+        slots.Length == 0 ? [] : slots.Split(',').Select(s => s.Length == 0 ? null : s).ToList();
 
     /// <summary>The part a kept find is: its name without the place it was found (<c>weapon:BOLTER@grave_bolter_a</c> is a Bolter).</summary>
     public static string Plain(string find) => find.IndexOf('@') is > 0 and var at ? find[..at] : find;
@@ -32,9 +74,14 @@ public static class StoryParts
     public static IReadOnlyList<string> Stock(string chapter) =>
         StoryOptions.OnCrashPlanet(chapter) || chapter is StoryOptions.Tomb or StoryOptions.Bunker ? Act1.PodStock : [];
 
-    /// <summary>What a hero wears as the options carry it (<see cref="StoryOptions.Outfits"/>): <c>chassis|left|right|top</c>, an empty mounting blank.</summary>
+    /// <summary>
+    /// What a hero wears as the options carry it (<see cref="StoryOptions.Outfits"/>): <c>chassis|left|right|top|modules|abilities</c>,
+    /// an empty mounting blank, the modules and abilities each a list of its slots (<see cref="Slots(IEnumerable{WiredItem})"/>).
+    /// One from before the modules has the first four alone.
+    /// </summary>
     public static string Outfit(HeroLoadout loadout) =>
-        string.Join('|', Enum.GetValues<Combat.Mounting>().Select(m => loadout.Weapon(m)?.Catalogue ?? "").Prepend(loadout.Chassis.Catalogue));
+        string.Join('|', Enum.GetValues<Combat.Mounting>().Select(m => loadout.Weapon(m)?.Catalogue ?? "").Prepend(loadout.Chassis.Catalogue)
+            .Append(Slots(loadout.Modules)).Append(Slots(loadout.Abilities)));
 
     /// <summary>What the trio wears now, in seat order; empty for a seat without a hero's state.</summary>
     public static IReadOnlyList<string> Outfits(GameWorld world, StoryRun run) =>
@@ -51,8 +98,9 @@ public static class StoryParts
         for (var i = 0; i < run.Seats.Count; i++)
         {
             var seat = run.Seats[i];
-            if (i < came.Count && came[i].Split('|') is [var chassis, var left, var right, var top]
-                && world.DressForStory(new StoryRefitCommand(run.Options.Race, seat, chassis, None(left), None(right), None(top))) is null)
+            if (i < came.Count && came[i].Split('|') is [var chassis, var left, var right, var top, .. var rest]
+                && world.DressForStory(new StoryRefitCommand(run.Options.Race, seat, chassis, None(left), None(right), None(top),
+                    rest.Length > 0 ? rest[0] : null, rest.Length > 1 ? rest[1] : null)) is null)
                 continue;
             if (i == 0)
                 world.MountBolter(seat);
@@ -71,14 +119,15 @@ public static class StoryParts
         return owned;
     }
 
-    /// <summary>The parts a loadout wears: its chassis and every weapon on it, a battery's copies each.</summary>
+    /// <summary>The parts a loadout wears: its chassis, every weapon on it (a battery's copies each), its modules and abilities.</summary>
     public static IEnumerable<string> Of(HeroLoadout loadout) =>
-        loadout.Worn.Where(i => i.Kind is WiredKind.Chassis or WiredKind.Weapon)
-            .Select(i => i.Kind == WiredKind.Chassis ? Chassis(i.Catalogue) : Weapon(i.Catalogue));
+        loadout.Worn.Select(i => Part(i.Kind, i.Catalogue)).OfType<string>();
 
-    /// <summary>The parts a refit asks a hero to wear.</summary>
+    /// <summary>The parts a refit asks a hero to wear (its modules and abilities only where it names them).</summary>
     public static IEnumerable<string> Of(StoryRefitCommand refit) =>
-        new[] { Chassis(refit.Chassis) }.Concat(new[] { refit.Left, refit.Right, refit.Top }.OfType<string>().Select(Weapon));
+        new[] { Chassis(refit.Chassis) }.Concat(new[] { refit.Left, refit.Right, refit.Top }.OfType<string>().Select(Weapon))
+            .Concat(Slots(refit.Modules ?? "").OfType<string>().Select(Module))
+            .Concat(Slots(refit.Abilities ?? "").OfType<string>().Select(Ability));
 
     /// <summary>How many of each part is worn by the trio, the seat <paramref name="but"/> left out.</summary>
     public static SortedDictionary<string, int> Worn(GameWorld world, StoryRun run, PlayerId? but = null)
@@ -140,11 +189,13 @@ public static class StoryParts
 
 /// <summary>
 /// A hero of the trio is fitted out anew from the parts the trio owns (<see cref="StoryParts"/>): its chassis and the weapon
-/// on each mounting, by catalogue id (null leaves the mounting empty). Where the chapter has a hangar for it (act 1: the
+/// on each mounting, by catalogue id (null leaves the mounting empty); its modules and its abilities each a list of slots
+/// (<see cref="StoryParts.Slots(string)"/>, a blank slot empty), or null to keep what it wears where the chassis has room. Where the chapter has a hangar for it (act 1: the
 /// pod's, once its power is back and its console used, the hero and the one who refits it in the pod). The Locator's
 /// player refits its own hero and every Grunt the computer plays; a Grunt's person their own.
 /// </summary>
-public sealed record StoryRefitCommand(Race Race, PlayerId Seat, string Chassis, string? Left = null, string? Right = null, string? Top = null)
+public sealed record StoryRefitCommand(Race Race, PlayerId Seat, string Chassis, string? Left = null, string? Right = null, string? Top = null,
+    string? Modules = null, string? Abilities = null)
     : StoryCommand(Race)
 {
     protected internal override string? ApplyTo(GameWorld world) => world.StoryRefit(this);

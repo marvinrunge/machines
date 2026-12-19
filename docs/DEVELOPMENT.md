@@ -553,11 +553,22 @@ the prologue); the world refuses parts not owned or worn by another, a chassis o
 locator), anyone outside the pod, and a chassis put on for the first time without the BMU for it: half its Wired price
 (`StoryParts.Price`, user 2026-12-19, "BMU ersetzt Erfahrung"; the seats' own chassis and the pod's stock are free), paid
 once for the story and kept as the silent mark `paid:<chassis>` in the salvage. The screen shows the trio's BMU at its
-head and the price on each chassis not paid for yet. `MACHINES_SCREENSHOT_STORY_HANGAR=l7|ike|bob|both` (with `MACHINES_STORY=akt1,2` and the trio set
+head and the price on each chassis not paid for yet. Modules and abilities (user 2026-12-19: all found, none bought) are
+parts too (`module:<id>`, `ability:<id>`, Wired's catalogue): the refit carries them as slot lists (`Modules`,
+`Abilities`, comma-joined, blank = empty slot, null = keep), checked against the chassis' module slots and the two ability
+slots, one of each to a hero; the outfit an option carries is `chassis|left|right|top|modules|abilities` (an old one of four
+fields still dresses). Act 1's finds: `Act1.ModuleFinds` (night vision at the old Locator, plates in the stern field,
+repair at the workshop, each a spot; the view draws a torn-off junction box with a pulsing light, `Game.StoryAct1.Modules`),
+the canyon store's drive (`Act1.OutpostDrive`), the bunker's targeting computer (`Bunker.Targeting`) and the tomb
+guardian's Supercharge (`Tomb.Supercharge`), the last three each by a beat that also gives it to one who took the store,
+the cannon or beat the guardian before. Supercharge in the story mends the others of the trio in reach as well. The HUD
+draws the hero's abilities beside the BMU (`StoryHud.Abilities`); `AnnounceStoryFind` says a module or ability kept.
+`MACHINES_SCREENSHOT_STORY_HANGAR=l7|ike|bob|both` (with `MACHINES_STORY=akt1,2` and the trio set
 down at the console, e.g. `MACHINES_SCREENSHOT_STORY=603,2514,180,-6`) uses the console at once and puts that hero on the
 bench, a Grunt fitted out with Grunt 2 (`both`: Ike, then Bob, then Done, and seven seconds later the morning), printing
 `act 1 hangar: ...` lines; from checkpoint 3 `bolter` puts an old Bolter on Ike and `old` puts Bob on the old Grunt with
-one and closes the hangar four seconds later, given the finds by `MACHINES_STORY_SALVAGE=<find>,...` (a chapter after the prologue starts with these as if the save
+one and closes the hangar four seconds later, `module` puts the first module found into Ike's module slot with that shelf
+shown, `ability` the first ability into the Locator's first slot and closes the hangar, given the finds by `MACHINES_STORY_SALVAGE=<find>,...` (a chapter after the prologue starts with these as if the save
 had kept them, e.g. `weapon:BOLTER@grave_bolter_a,chassis:grunt_proto@grave_chassis_a`).
 Act 1's sky runs (user 2026-12-19): `GameWorld.RunSky(hour, rate)` lets the sky go from an hour at a share of the game's
 time (`SkyTime = SkyHour + (Time - SkyFrom) * SkyRate`, saved and checksummed like the rest; `HeldHour` still wins where

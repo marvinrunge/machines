@@ -112,7 +112,10 @@ public partial class StoryHud : Control
             DrawPrompts(now);
         DrawCall();
         if (Shows(BootPart.Hero))
+        {
             DrawHero(now);
+            DrawAbilities();
+        }
         if (Shows(BootPart.Objective))
             DrawTop(now);
         if (Shows(BootPart.Grunts))

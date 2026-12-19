@@ -37,6 +37,9 @@ public static class Tomb
     /// <summary>The side chambers' finds: BMU, a record, an electric charge for the hangar.</summary>
     public const string Cache = "tomb:cache_w", SideLore = "lore:tomb_w", SidePart = "weapon:ELECTRIC_CHARGE@tomb_o";
 
+    /// <summary>The guardian's reward: the trio's first ability, Supercharge, which mends the hero and those round it (found: Act1.Modules.cs).</summary>
+    public const string Supercharge = "ability:supercharge@tomb_guardian";
+
     /// <summary>The vault's finds: the record of the unanswered recall, and the scanner's booster.</summary>
     public const string Record = "lore:tomb_record", ScannerUpgrade = "upgrade:scanner";
 
@@ -112,6 +115,8 @@ public static class Tomb
             new Say(Lines.Guardian)], ["enter"]),
         new("guardian_down", 0, new GuardianBeaten(), [new Keep(GuardianDown), new Run("the guardian down", (world, run, director) => Down(world, run, director)),
             new Say(Lines.GuardianDown, StoryAudience.Inner, 0)], ["enter"]),
+        // Beaten, the guardian gives up the ability it carried (also for one beaten before it carried one).
+        new("supercharge", 0, new AllOf(new Act1.Kept(GuardianDown), new Not(new Act1.Kept(Supercharge))), [new Keep(Supercharge)], ["enter"]),
         new("guardian_hacked", 0, new HackDone(GuardianTarget), [new Run("the guardian joins", (world, run, director) => Join(world, run, director)),
             new Say(Lines.GuardianJoins, StoryAudience.Inner, 0)], ["enter"]),
         new("record", 0, Taking(RecordSpot, Record), [new Keep(Record), new Say(Lines.Record), new Say(Lines.RecordL7, StoryAudience.Inner, 0)], ["enter"]),

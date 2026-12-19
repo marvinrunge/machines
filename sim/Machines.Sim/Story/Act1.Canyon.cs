@@ -47,6 +47,8 @@ public static partial class Act1
         new("canyon_store_spot", Open, new Always(), [new Run("the outpost's store", (_, run, _) => OutpostStoreSpot(run))], ["explore"]),
         new("canyon_store", Open, Taking(OutpostSpot, OutpostStore), [new Keep(OutpostStore, Outpost), new Run("the store's BMU", (_, run, _) => run.Scrap += OutpostBmu)],
             ["canyon_store_spot"]),
+        // The store's drive, also for one emptied before the modules were found (Act1.Modules.cs).
+        new("canyon_drive", Open, new AllOf(new Kept(OutpostStore), new Not(new Kept(OutpostDrive))), [new Keep(OutpostDrive, Outpost)], ["canyon_store_spot"]),
         new("canyon_tower", Open, new Not(new Kept(CanyonTowerDown)), [new Run("the old tower", (world, run, director) => SetTower(world, run, director))], ["explore"]),
         new("canyon_tower_down", Open, new TowerDown(CanyonTowerRole), [new Keep(CanyonTowerDown, CanyonTower)], ["canyon_tower"]),
     ];
