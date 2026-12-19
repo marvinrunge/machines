@@ -696,6 +696,40 @@ public class Act1Tests
     }
 
     [Fact]
+    public void A_chassis_costs_half_its_Wired_price_in_BMU_the_first_time_it_is_put_on()
+    {
+        var grunt3 = StoryParts.Chassis("grunt3") + "@stern_chassis";
+        var world = HangarOpen(salvage: [grunt3]);
+        var run = world.Story!;
+        var price = Machines.Sim.Survival.WiredCatalogue.FindChassis("grunt3")!.Price / 2;
+        Assert.Equal(120, price);
+        // The pod's own Grunt 2 and what the trio came on cost nothing.
+        Assert.Equal(0, StoryParts.Price(run, "grunt2"));
+        Assert.Equal(0, StoryParts.Price(run, "grunt1"));
+        Assert.Equal(price, StoryParts.Price(run, "grunt3"));
+
+        // Too few BMU: no.
+        run.Scrap = price - 1;
+        Assert.Equal($"too few BMU for this chassis ({price} BMU)", world.WhyNotStoryRefit(run.Locator, Refit(world, 1, "grunt3")));
+        // Enough: paid once, and kept paid.
+        run.Scrap = price + 30;
+        world.Issue(Refit(world, 1, "grunt3"));
+        Run(world, 0.5f);
+        Assert.Equal("grunt3", Chassis(world, 1));
+        Assert.Equal(30, run.Scrap, 3);
+        Assert.Contains(StoryParts.Paid("grunt3"), run.Salvage);
+        // Off it and on again, or onto the other Grunt: free from now on.
+        world.Issue(Refit(world, 1, "grunt2"));
+        Run(world, 0.5f);
+        world.Issue(Refit(world, 2, "grunt3"));
+        Run(world, 0.5f);
+        Assert.Equal("grunt3", Chassis(world, 2));
+        Assert.Equal(30, run.Scrap, 3);
+        // The mark is no part on the shelves.
+        Assert.DoesNotContain(StoryParts.Free(world, run).Keys, k => k.StartsWith(StoryParts.ChassisKind, StringComparison.Ordinal) && k.Contains("paid"));
+    }
+
+    [Fact]
     public void The_story_kept_parts_reach_a_chapter_after_the_prologue_and_not_the_prologue()
     {
         string[] kept = [StoryParts.Weapon("ELECTRIC_CHARGE"), StoryParts.Chassis("grunt2")];
@@ -1731,7 +1765,7 @@ public class Act1Tests
     }
 
     [Fact]
-    public void The_finale_sends_the_trio_to_the_rim_where_the_film_plays_and_the_act_ends()
+    public void The_finale_sends_the_trio_to_the_rim_and_on_into_act_2_with_no_film()
     {
         var world = Act(checkpoint: 4, salvage: AllGoals);
         var run = world.Story!;
@@ -1749,23 +1783,20 @@ public class Act1Tests
         Watch(1);
         Assert.Contains("finale", cues);
         Assert.Contains(Act1.Lines.Rim, lines);
-        Assert.DoesNotContain("cutscene " + Act1.FinaleFilm, cues);
-        // Near is not there: the film waits for the rim.
+        // Near is not there: the act goes on only from the rim.
         Put(world, 0, Act1.RimView + new Vector2(0, Act1.RimViewReach + 12));
         Watch(2);
-        Assert.DoesNotContain("cutscene " + Act1.FinaleFilm, cues);
-        Assert.Null(run.Ending);
+        Assert.Null(run.Travel);
         Put(world, 0, Act1.RimView);
         Watch(1);
-        Assert.Single(cues, c => c == "cutscene " + Act1.FinaleFilm);
+        Assert.Contains("rim view", cues);
         Assert.Null(StoryMarks.Objective(run));
-        // The trio held while the film plays; the act ends after it, won.
-        Assert.All(Enumerable.Range(0, 3), seat => Assert.Contains(Hero(world, seat).Id, run.Director.Held));
-        Watch(Act1.FinaleSeconds - 3);
+        Assert.Null(run.Travel);
+        Watch(Act1.RimLookSeconds);
+        // On into act 2 from its start, the chapter not ended: no film, no card.
+        Assert.Equal((StoryOptions.Act2, 0, (string?)null), run.Travel);
         Assert.Null(run.Ending);
-        Watch(2.5f);
-        Assert.Equal(StoryEnding.Escaped, run.Ending);
-        Assert.Single(cues, c => c == "cutscene " + Act1.FinaleFilm);
+        Assert.DoesNotContain(cues, c => c.StartsWith("cutscene", StringComparison.Ordinal));
     }
 
     [Fact]

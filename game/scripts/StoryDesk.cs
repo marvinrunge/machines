@@ -11,8 +11,8 @@ namespace Machines.Game;
 /// <summary>
 /// The story's hangar (act 1's pod, scene 3) on the hangar's screen: one hero of the trio at a time (<see cref="Seat"/>, the
 /// bar's buttons switch between L-7, Ike and Bob as far as this player may fit them out), its chassis and weapons taken from
-/// the parts the trio owns (<see cref="StoryParts"/>: the pod's stock and what the story kept). No bank, prices, shop or
-/// research: the shelves hold what nobody wears. Everything done here is a <see cref="StoryRefitCommand"/> for the whole
+/// the parts the trio owns (<see cref="StoryParts"/>: the pod's stock and what the story kept). No shop or research: the
+/// shelves hold what nobody wears; a chassis put on for the first time costs BMU (<see cref="StoryParts.Price"/>). Everything done here is a <see cref="StoryRefitCommand"/> for the whole
 /// hero, which the world checks (<see cref="GameWorld.WhyNotStoryRefit"/>) and the screen sees land by the loadout changing.
 /// </summary>
 public sealed class StoryDesk(Game game, ClassicAssets assets) : HangarDesk
@@ -35,9 +35,10 @@ public sealed class StoryDesk(Game game, ClassicAssets assets) : HangarDesk
 
     public override HeroLoadout Loadout => State.Loadout;
 
-    public override int Bank => 0;
+    /// <summary>The trio's BMU, which pay for a chassis put on for the first time (<see cref="StoryParts.Price"/>).</summary>
+    public override int Bank => World.Story is { } run && GameWorld.ScrapCounts(run) ? (int)run.Scrap : 0;
 
-    public override string BankText => "";
+    public override string BankText => World.Story is { } run && GameWorld.ScrapCounts(run) ? $"{Bank} BMU" : "";
 
     public override string Title => "Pod";
 
@@ -56,7 +57,7 @@ public sealed class StoryDesk(Game game, ClassicAssets assets) : HangarDesk
         ? ("No weapons in the pod.", "What the trio finds out there and takes off waits here.")
         : ("No other chassis.", "What the trio finds out there and takes off waits here.");
 
-    // Another hero's refit changes what lies on the shelves, and so does the bench's hero.
+    // Another hero's refit changes what lies on the shelves, and so do the bench's hero and the trio's BMU.
     public override int Stamp
     {
         get
@@ -64,8 +65,12 @@ public sealed class StoryDesk(Game game, ClassicAssets assets) : HangarDesk
             var hash = new HashCode();
             hash.Add(Seat);
             if (World.Story is { } run)
+            {
                 foreach (var (part, count) in StoryParts.Free(World, run))
                     hash.Add((part, count));
+                // The BMU, which say what a chassis costs and whether there is enough.
+                hash.Add((int)run.Scrap);
+            }
             return hash.ToHashCode();
         }
     }
@@ -84,8 +89,10 @@ public sealed class StoryDesk(Game game, ClassicAssets assets) : HangarDesk
             if (kind == WiredKind.Chassis ? WiredCatalogue.FindChassis(id) is null : WiredCatalogue.FindWeapon(id) is null)
                 continue;
             var locked = kind == WiredKind.Chassis ? StoryParts.WhyNotSeat(seat, WiredCatalogue.FindChassis(id)!) : null;
+            // A chassis not paid for yet shows what putting it on costs.
+            int? price = kind == WiredKind.Chassis && GameWorld.ScrapCounts(run) && StoryParts.Price(run, id, Loadout.Chassis.Catalogue) is > 0 and var cost ? cost : null;
             for (var i = 0; i < count; i++)
-                goods.Add(new HangarGood(new WiredItem(-1000 - goods.Count, kind, id), Locked: locked is null ? null : HangarText.Reason(locked)));
+                goods.Add(new HangarGood(new WiredItem(-1000 - goods.Count, kind, id), price, Locked: locked is null ? null : HangarText.Reason(locked)));
         }
         return goods.OrderBy(g => g.Locked is null ? 0 : 1);
     }

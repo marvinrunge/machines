@@ -550,7 +550,10 @@ pod). It fits a hero of the trio out by `StoryRefitCommand` (chassis and a weapo
 owns together (`StoryParts`: the seats' own chassis, the pod's stock `Act1.PodStock` of two Grunt 2 chassis, and the
 host's kept salvage, `StoryProgress.Salvaged`, which goes into the match as `StoryOptions.Salvage` for every chapter after
 the prologue); the world refuses parts not owned or worn by another, a chassis of the wrong kind (the Locator stays a
-locator), and anyone outside the pod. `MACHINES_SCREENSHOT_STORY_HANGAR=l7|ike|bob|both` (with `MACHINES_STORY=akt1,2` and the trio set
+locator), anyone outside the pod, and a chassis put on for the first time without the BMU for it: half its Wired price
+(`StoryParts.Price`, user 2026-12-19, "BMU ersetzt Erfahrung"; the seats' own chassis and the pod's stock are free), paid
+once for the story and kept as the silent mark `paid:<chassis>` in the salvage. The screen shows the trio's BMU at its
+head and the price on each chassis not paid for yet. `MACHINES_SCREENSHOT_STORY_HANGAR=l7|ike|bob|both` (with `MACHINES_STORY=akt1,2` and the trio set
 down at the console, e.g. `MACHINES_SCREENSHOT_STORY=603,2514,180,-6`) uses the console at once and puts that hero on the
 bench, a Grunt fitted out with Grunt 2 (`both`: Ike, then Bob, then Done, and seven seconds later the morning), printing
 `act 1 hangar: ...` lines; from checkpoint 3 `bolter` puts an old Bolter on Ike and `old` puts Bob on the old Grunt with
@@ -638,9 +641,14 @@ The finale (`Act1.Finale.cs`, scene 7 "Der Kraterrand"): with all three goals do
 `A1_L7_RIM` (text only) and sets the objective "To the crater's rim" at `Act1.RimView` (2298,1248, the rim's crest just
 east of the breach, out of the crater and beyond the guards' leash, with nothing of the rim between it and the camp or the
 bow; `GoalsObjective` no longer sets the count once all three are done). The Locator within `Act1.RimViewReach` (14 m) of it
-fires `crater_rim`: the objective goes, the trio is held (`Hold`) and the cue `cutscene kraterrand` plays the film
+fires `crater_rim`: the objective goes and the cue `rim view` is given. Since 2026-12-19 (user: the Löscher's scene out
+for now, act 1 does not end there, "A") no film plays and no card stands: `Act1.RimLookSeconds` (4) later the beat
+`act_end` travels on into act 2 from its start (`Then.Travel` to `akt2`, 0, as the tomb and the bunker are entered), and
+`FollowStoryTravel` notes act 1 done and act 2 reached in the host's progress before act 2 is built behind the loading
+screen with what the story kept, the BMU and the outfits. What follows describes the film as it was, unplayed now and
+kept for act 2: the trio held (`Hold`) and the cue `cutscene kraterrand` played the film
 (`data/planets/wrackoede/kraterrand.cut`, its outside part, in the act's own match, ending black: `StoryFilm.Of(akt1)` is the
-act's last cutscene, without a film outside). `Act1.FinaleSeconds` (25) later the beat `act_end` ends the act
+act's last cutscene, without a film outside). `Act1.FinaleSeconds` (25) later the beat `act_end` ended the act
 (`StoryEnding.Escaped`); the view's `FollowStoryEnd` then notes act 1 done in the host's progress and shows the act's card
 over the black ("Act 1 complete", „Gestrandet“, "Act 2 is coming.": `StoryProgress.Completion`), and Continue leaves for
 the story page. Leaving for the menus is deferred to the frame's end (`LeaveStoryFilm`): changing the scene at once from

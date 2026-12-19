@@ -41,8 +41,14 @@ public sealed partial class GameWorld
             if (have < part.Count())
                 return StoryParts.Owned(run).ContainsKey(part.Key) ? "the others wear every one there is of that" : "the trio has none of that";
         }
+        if (ChassisPrice(run, state, refit) is > 0 and var price && run.Scrap + 1e-4f < price)
+            return $"too few BMU for this chassis ({price} BMU)";
         return TooHeavy(RefitLoadout(state, refit));
     }
+
+    /// <summary>What a refit's chassis costs the trio (<see cref="StoryParts.Price"/>); nothing where BMU do not count (the prologue).</summary>
+    private static int ChassisPrice(StoryRun run, WiredState state, StoryRefitCommand refit) =>
+        ScrapCounts(run) ? StoryParts.Price(run, refit.Chassis, state.Loadout.Chassis.Catalogue) : 0;
 
     /// <summary>Why a seat's hero cannot wear what a refit names, whoever owns it: no such part, not its kind, no mounting for it.</summary>
     private static string? WhyNotWorn(WiredState state, int seat, StoryRefitCommand refit)
@@ -97,6 +103,13 @@ public sealed partial class GameWorld
         if (WhyNotStoryRefit(player, refit) is { } why)
             return why;
         var state = Wired!.Heroes[refit.Seat];
+        // A chassis put on for the first time is paid for, once for the story.
+        var run = Story!;
+        if (ChassisPrice(run, state, refit) is > 0 and var price)
+        {
+            PayStoryScrap(run, price);
+            run.Salvage.Add(StoryParts.Paid(refit.Chassis));
+        }
         var loadout = PutOn(state, refit);
         if (HeroOf(state) is { } hero)
         {

@@ -24,6 +24,12 @@ public partial class Game
         if (Me == story.Locator)
         {
             var progress = StoryProgress.Load();
+            // Act 1 goes on into act 2 without a card (user 2026-12-19): it is done, and act 2 the one to continue.
+            if (story.Options.Chapter == StoryOptions.Act1 && travel.Chapter == StoryOptions.Act2)
+            {
+                progress.Finished(StoryOptions.Act1);
+                progress.Reached(StoryOptions.Act2, travel.Checkpoint);
+            }
             progress.Carry(World, story);
             progress.Save();
         }
@@ -81,8 +87,10 @@ public partial class Game
         var inside = run.Options.Chapter is StoryOptions.Tomb or StoryOptions.Bunker;
         switch (words)
         {
-            case ["travel", _]:
+            case ["travel", var to] when to != StoryOptions.Act2:
                 StoryAudio.Play("console_chirp", at);
+                return true;
+            case ["travel", _]:
                 return true;
             case ["charge", "carried", var seat]:
                 StoryAudio.Play("clamp_release", at);

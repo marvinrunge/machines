@@ -108,6 +108,30 @@ public static class StoryParts
         return free;
     }
 
+    /// <summary>
+    /// A chassis the trio has paid for (user 2026-12-19: "BMU ersetzt Erfahrung", half Wired's prices): a silent mark in
+    /// <see cref="StoryRun.Salvage"/>, kept as the finds are, so that it is paid once for the whole story.
+    /// </summary>
+    public const string PaidKind = "paid:";
+
+    public static string Paid(string chassis) => PaidKind + chassis;
+
+    /// <summary>What a chassis costs in a story, against Wired's price (<see cref="WiredChassis.Price"/>): half.</summary>
+    public const int PriceShare = 2;
+
+    /// <summary>
+    /// What putting a hero on a chassis costs, BMU, the first time: half its Wired price; nothing for one the trio came
+    /// with (<see cref="StorySeats.Chassis"/>), one of the chapter's own stock (act 1's pod's two Grunt 2, which the first
+    /// night asks for), one paid for already, or the one the hero is on now.
+    /// </summary>
+    public static int Price(StoryRun run, string chassis, string? wearing = null)
+    {
+        if (chassis == wearing || run.Salvage.Contains(Paid(chassis)) || StorySeats.Chassis.Contains(chassis)
+            || Stock(run.Options.Chapter).Contains(Chassis(chassis)))
+            return 0;
+        return (WiredCatalogue.FindChassis(chassis)?.Price ?? 0) / PriceShare;
+    }
+
     /// <summary>Whether a chassis is one a seat may wear: the Locator a locator's (it stays L-7), a Grunt any other.</summary>
     public static string? WhyNotSeat(int seat, WiredChassis chassis) =>
         seat == 0 ? chassis.Type == "GEO_LOCATOR" ? null : "the Locator stays a locator"

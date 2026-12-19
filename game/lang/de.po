@@ -6185,6 +6185,9 @@ msgstr "davon hat das Trio nichts"
 msgid "the others wear every one there is of that"
 msgstr "die anderen tragen schon alle, die es davon gibt"
 
+msgid "too few BMU for this chassis ({0} BMU)"
+msgstr "zu wenig BMU für dieses Chassis ({0} BMU)"
+
 msgid "the Locator stays a locator"
 msgstr "der Locator bleibt ein Locator"
 

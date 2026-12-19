@@ -35,9 +35,9 @@ namespace Machines.Sim.Story;
 /// (checkpoint 4 at its top). The survivors patrol the field with searchlights (<see cref="Guards"/>); seen, they hunt, and
 /// a guard that catches the Locator ends it. By the hole in the stern lies the first blueprint, the Dozer's
 /// (<see cref="Blueprint"/>); taken, the wreck is done (<see cref="WreckDone"/>).</item>
-/// <item><b>Der Kraterrand</b>: with all three goals done the trio goes to the crater's rim. Below, round the broken
-/// mothership, the survivors' camp has grown; on the bow stands a single machine looking right up at them: the Löscher
-/// has survived (the film <see cref="FinaleFilm"/>). The act ends (<see cref="FinaleBeats"/>).</item>
+/// <item><b>Der Kraterrand</b>: with the blueprint downloaded the trio goes to the crater's rim. Below, round the broken
+/// mothership, the survivors' camp has grown; out on the plain lies the torn-off hull section. The story goes on in act 2
+/// at once, with no film and no card (<see cref="FinaleBeats"/>).</item>
 /// </list>
 /// Seats: 0 the Locator, 1 Ike, 2 Bob. Places are metres on the planet (x east, y as the map runs, north up the map).
 /// </summary>

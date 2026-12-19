@@ -296,7 +296,7 @@ public partial class StoryDriver
         if (story.Director.Has("crater_rim"))
         {
             Calm(game, hero);
-            Wait(game, hero, "the act's end");
+            Wait(game, hero, "act 2");
             return;
         }
         if (!story.Director.Has("pit_protos") || !story.Director.Has("mast_target") || !story.Director.Has("wreck_guards"))
