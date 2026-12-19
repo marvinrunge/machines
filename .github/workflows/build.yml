@@ -61,7 +61,7 @@ jobs:
             mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
             mingw-w64-ucrt-x86_64-sdl2-compat mingw-w64-ucrt-x86_64-sdl2-image mingw-w64-ucrt-x86_64-openal
             mingw-w64-ucrt-x86_64-glew mingw-w64-ucrt-x86_64-glm
-            mingw-w64-ucrt-x86_64-freetype mingw-w64-ucrt-x86_64-enet
+            mingw-w64-ucrt-x86_64-freetype mingw-w64-ucrt-x86_64-enet mingw-w64-ucrt-x86_64-alure
       - name: Build the classic exporter
         run: |
           tools/classic-export/build.sh "$(pwd)/engine"

@@ -35,7 +35,7 @@ Textures are not copied: the Godot client reads the BMP files straight from your
 ## Requirements
 
 - MSYS2 with the UCRT64 toolchain:
-  `pacman -S mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,sdl2-compat,sdl2-image,openal,glew,glm,freetype,enet}`
+  `pacman -S mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,sdl2-compat,sdl2-image,openal,glew,glm,freetype,enet,alure}`
   (MSYS2 dropped SDL2_image from MinGW64 in December 2026; an older MinGW64 install that still has it is used
   when UCRT64 has no gcc.)
 - The original engine source (`nightdivestudio/machines`)
