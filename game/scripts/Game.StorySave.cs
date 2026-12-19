@@ -7,7 +7,8 @@ namespace Machines.Game;
 
 // The story's saved games (user 2026-12-16: "ganz normale Saves", which restore the exact state and go on at the very
 // place, instead of checkpoints). A save holds the world as it stands (WorldState) and the story's progress with it. The
-// game saves by itself at every checkpoint and find, about every minute while nothing is after the trio, and on leaving;
+// game saves by itself at every checkpoint and find, as a level is entered and on leaving (not by the clock: user 2026-12-19,
+// "Jede Minute soll nicht gespeichert werden");
 // the player saves in the menu whenever they like. Continue on the story page and the card after a defeat load the last
 // save. Online the story still goes on from its checkpoints, in a room.
 public partial class Game
@@ -15,14 +16,17 @@ public partial class Game
     /// <summary>The save the game keeps by itself, and the one before it.</summary>
     public const string StoryAutosave = "Story Autosave", StoryAutosaveBefore = "Story Autosave 2";
 
-    /// <summary>Seconds between the saves the game makes by itself, and how long it must have been calm for one.</summary>
+    /// <summary>How long it must have been calm for a save by the clock (only for checks, <see cref="AutosaveAsked"/>).</summary>
     private const double AutosaveCalm = 3;
 
-    /// <summary>For checks: MACHINES_AUTOSAVE=&lt;seconds&gt; saves that often, and while pictures are taken too.</summary>
+    /// <summary>
+    /// For checks: MACHINES_AUTOSAVE=&lt;seconds&gt; saves that often as well, and while pictures are taken too. Otherwise the game
+    /// saves only when something asks for it (<see cref="SaveStorySoon"/>), never by the clock.
+    /// </summary>
     private static readonly double? AutosaveAsked = double.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_AUTOSAVE"),
         System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var seconds) ? seconds : null;
 
-    private static readonly double AutosaveEvery = AutosaveAsked ?? 60;
+    private static readonly double AutosaveEvery = AutosaveAsked ?? double.PositiveInfinity;
 
     // The seconds since the last save, and since something last was after the trio.
     private double _sinceSave, _calmFor;
@@ -105,7 +109,7 @@ public partial class Game
     /// <summary>The next moment it can, the game saves by itself: something was reached or found that should not be lost.</summary>
     public void SaveStorySoon() => _saveDue = true;
 
-    /// <summary>Each frame: the game saves by itself when it is due, or every minute once nothing has been after the trio for a moment.</summary>
+    /// <summary>Each frame: the game saves by itself when it is due (and by the clock only when a check asks for it).</summary>
     private void FollowStorySaves(double delta)
     {
         if (World.Story is not { } story || !Autosaves)
