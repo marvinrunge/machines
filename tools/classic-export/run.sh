@@ -2,7 +2,10 @@
 # Exports the classic models from your own copy of the game into classic/models (git-ignored):
 #   C:\msys64\usr\bin\bash.exe -lc "/c/Projekte/machines/tools/classic-export/run.sh /c/Users/<you>/Downloads/Machines"
 set -e
-export PATH=/mingw64/bin:/usr/bin:$PATH
+# The MSYS2 tree: UCRT64 if its gcc is installed, else MinGW64. MSYS2 dropped SDL2_image from MinGW64 in
+# December 2026, so new setups (and CI) use UCRT64; an older MinGW64 install that still has it keeps working.
+TREE=/ucrt64; [ -x $TREE/bin/gcc.exe ] || TREE=/mingw64
+export PATH=$TREE/bin:/ucrt64/bin:/usr/bin:$PATH
 GAME="${1:?path to your Machines game folder}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
