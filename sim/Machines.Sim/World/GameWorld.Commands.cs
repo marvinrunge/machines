@@ -212,7 +212,11 @@ public sealed partial class GameWorld
                 var why = WhyCannotResearch(research.Race, research.Item, lab);
                 if (why is not null)
                     return why;
-                if (Constructions.Any(c => c.Race == research.Race && c.ResearchQueue.Contains(research.Item)))
+                // As in the original only this lab's own queue is checked (MatchOptions.SharedResearch): another lab may
+                // take on the same item, and both then work on it together, as its progress is the race's.
+                if (Options.SharedResearch && lab.ResearchQueue.Contains(research.Item))
+                    return "already queued in this lab";
+                if (!Options.SharedResearch && Constructions.Any(c => c.Race == research.Race && c.ResearchQueue.Contains(research.Item)))
                     return "already being researched";
                 lab.ResearchQueue.Add(research.Item);
                 if (lab.ResearchQueue.Count == 1)

@@ -139,6 +139,15 @@ public sealed record MatchOptions
     public bool WholeOre { get; init; } = true;
 
     /// <summary>
+    /// Whether two labs of a race may research the same item at once, as in the original: a lab refuses only what its own
+    /// queue holds (MachLogHardwareLab::addResearchItem), and as the item's progress is the race's, both labs work on it
+    /// together; once it is done, it leaves every lab's queue wherever it stands there (MachLogHardwareLab::update). Before
+    /// 0.9.4 a lab refused an item that any lab of the race had queued (a player: "in original it was possible to parallel
+    /// tech discovering"). Recordings made before say nothing and play without it.
+    /// </summary>
+    public bool SharedResearch { get; init; } = true;
+
+    /// <summary>
     /// Whether the scenario's RESTRICT_CONSTRUCTION lines keep their building from a race, as in the original
     /// (MachLogScenario::parseRestrictConstruction, MachLogConstructionItem::activationLocked): neither its
     /// constructors' menu nor its AI offers it. Recordings made before say false, so they play back as they were played.

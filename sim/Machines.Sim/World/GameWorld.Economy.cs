@@ -200,6 +200,10 @@ public sealed partial class GameWorld
     {
         // Technicians who died inside are gone.
         lab.Technicians.RemoveAll(id => Find<Machine>(id) is null or { IsDead: true });
+        // What another lab finished, or a spy stole, leaves the queue wherever it stands in it (MachLogHardwareLab::update);
+        // before labs shared research (MatchOptions.SharedResearch) only once it came to the front.
+        if (Options.SharedResearch)
+            lab.ResearchQueue.RemoveAll(Races[lab.Race].Researched.Contains);
         while (lab.ResearchQueue.Count > 0 && Races[lab.Race].Researched.Contains(lab.ResearchQueue[0]))
             lab.ResearchQueue.RemoveAt(0);
         if (lab.ResearchQueue.Count == 0 || lab.Technicians.Count == 0)
