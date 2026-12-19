@@ -5,7 +5,7 @@ namespace Machines.Game;
 
 // Act 1's view (Machines.Sim.Story.Act1): the pod the trio comes to in, the game's own Pod leaning on its pad, dark with
 // its door open until its power comes back; the cells lying in the debris; the hangar's console, which opens the pod's
-// hangar (StoryDesk) once the power is back; and the act's cues (a cell taken, the Schlepper coming and grabbing, the pod's
+// hangar (StoryDesk) once the power is back; and the act's cues (a cell taken, the night watch coming, the pod's
 // power, a hero refitted), each heard where it happens, some seen.
 public partial class Game
 {
@@ -512,7 +512,7 @@ public partial class Game
             case ["fitted"]:
                 return true;
             case ["spot", var name] when name != Act1.PowerSpot:
-                // The cell wrenched out of the debris: the clatter the Schlepper hears.
+                // The cell wrenched out of the debris: the clatter the night watch hears.
                 StoryAudio.Play("strip_snap", at);
                 StoryAudio.Play("pipe_far_clang", at);
                 return true;
@@ -520,12 +520,8 @@ public partial class Game
                 // The cells put in at the pod's back.
                 StoryAudio.Play("pod_clamps", at);
                 return true;
-            case ["schlepper"]:
+            case ["night", "watch"]:
                 StoryAudio.Play("sting_dread");
-                return true;
-            case ["schlepper", "grab"]:
-                StoryAudio.Play("container_scrape", at);
-                StoryAudio.Play("metal_groan_big", at);
                 return true;
             case ["pod", "power"]:
                 StoryAudio.Play("restart_whine", ActorView.World(Act1.Pod));

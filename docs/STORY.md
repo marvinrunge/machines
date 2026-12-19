@@ -163,7 +163,7 @@ sind.
 | Eingreiftrupp beim Alarm | Reaper mit Plasmagewehren, angeführt von einem Commander 5 | Prolog |
 | Feindliche Grunts, schon aktualisiert | Grunt 1 mit Waffe | Prolog, Akt 2 |
 | **Der Löscher** | Widow (Wired), schwarz-rot lackiert | Prolog (abgeschaltet in einer Klammer, das Schiff weckt ihn beim Alarm), wach ab Akt 1 |
-| **Der Schlepper** | Behemoth 5 ohne Ketten, der sich auf den Armen schleppt und gefressene Teile anschweißt | Akt 1, Akt 2 |
+| **Der Schlepper** | Behemoth 5 ohne Ketten, der sich auf den Armen schleppt und gefressene Teile anschweißt | Akt 2 (aus Akt 1 genommen am 19.12.2026; ob er in Akt 2 bleibt, ist offen) |
 | Rekruten, wartende Maschinen in den Klammern | Grunt 2–3, Reaper 2, dazu Builder und Engineer für die Basis | Prolog, Akt 2 |
 | Angreifer aus dem Lager der Überlebenden | Grunts, Reaper und Knights, geführt vom Löscher | Akt 2 |
 | Wartungsdrohnen des Relais | Spy Locator 3 mit Suchlicht | Akt 3 |
@@ -266,7 +266,7 @@ Erkundung, am Ende ein Ausblick auf Akt 2.
 | # | Abschnitt | Was passiert | Spiel |
 |---|---|---|---|
 | 1 | **Aufprall** | Schwarzbild, das HUD startet neu, Zeile für Zeile. Der Pod liegt schief im Sand, ohne Strom, die Tür offen. Ein Grunt ist beim Aufprall zerbrochen, der andere eingeklemmt. Draußen tobt ein Sandsturm, am Horizont glüht die Rauchsäule. | Grunt wieder zusammensetzen, erster Blick nach draußen. Zeilen seit 2026-12-05 (nur Text): L-7 beim ersten Schritt, Ike über den zerbrochenen Grunt, und der Zusammengesetzte stolpert über sein Update („Einheit W-417 meldet sich zur Aktual- … Korrigiere. Einsatzbereit.“), dann L-7, warum die Zellen |
-| 2 | **Die erste Nacht** | Der Pod hat kaum noch Strom: kein Hangar, kaum Licht. Rund um den Pod liegen Trümmer vom Absturz. Durch den Sturm stapfen Maschinen, die den Absturz überlebt haben. Eine davon ist der **Schlepper**: ein halb zerstörter Behemoth ohne Ketten, die sich mit den Armen vorwärtszieht und alles frisst, was nach Metall klingt. | Horror: Teile für den Pod sammeln, im Sturm verstecken, Scheinwerfer sparsam. Der Schlepper ist nicht zu besiegen, nur zu umgehen. Kommt er dem Locator zum ersten Mal auf 70 m nah: „Da schleift etwas durch den Sand. Groß. Es sieht nichts, es hört. Und die Zellen klappern.“, danach Ike: „Das war mal ein Behemoth. Die Ketten sind weg, und er kommt trotzdem. Den hält nichts auf.“ |
+| 2 | **Die erste Nacht** | Der Pod hat kaum noch Strom: kein Hangar, kaum Licht. Rund um den Pod liegen Trümmer vom Absturz. Durch den Sturm fährt die **Nachtwache** der Überlebenden mit Suchscheinwerfern durch die Trümmer: drei Grunts und ein Reaper (Nutzer 2026-12-19, statt des Schleppers). | Schleichen und kämpfen: Teile für den Pod sammeln, den Lichtkegeln ausweichen; der Reaper ist die echte Gefahr. |
 | 3 | **Strom** | Mit den Teilen läuft der Pod wieder an. Licht, Wärme, und der Hangar öffnet sich zum ersten Mal. Am Hangar-Terminal im Pod rüstet der Locator die Truppe um: Bob und Ike steigen auf das Grunt-2-Chassis aus dem Bestand des Pods. | Erster Besuch im Hangar, erstes Upgrade (Grunt 2), Hangar-Tutorial. Ike zum Strom, L-7 zum Hangar, Bob zum neuen Chassis |
 | 4 | **Der Friedhof** | Der Morgen zeigt: Die Ebene ist voller uralter Pods und Maschinen, Jahrhunderte älter als der Absturz. Es sind **Prototypen**, die erste Generation der Maschinen. Hier wurde schon einmal gesät, und es ist gescheitert. In einem der Wracks liegt ein alter Prototyp-Locator, das Gehäuse leer. Sein Datenfragment: „Planet ungeeignet. Rückruf erbeten. Keine Antwort.“ In den toten alten Grunts stecken noch ihre **Kerne**, und ein alter Rechner hält die **Baupläne der ersten Generation**. Mit dem Morgen öffnet sich der Akt: Das eine Ziel ist das Heckfeld; Friedhof, Funkmast und Werkstatt bereiten den Sturm vor, in beliebiger Reihenfolge. Den Grund sagt L-7 am Morgen (seit 2026-12-05): „Der Pod fliegt nicht mehr. Im Heck des Mutterschiffs steht die Fertigungskonsole mit den Bauplänen. Ohne sie bauen wir nichts, und ohne Schiff kommen wir hier nie weg.“ Ike: „Zu dritt gegen das ganze Heck? Dann brauchen wir mehr Leute. Und bessere Waffen.“ | Erkunden, Kerne ausbauen, den alten Rechner hacken (Baupläne für später), erstes Datenfragment (Lore) |
 | 5 | **Die Weite** | Offenes Gelände rund um den Pod, die Mitte des Akts. Im alten Tagebau die **Werkstatt der Prototypen**: Mit den Kernen vom Friedhof und BMU aus den Wracks der Plünderer weckt der Locator alte Grunts, die ihm als **Trupp** folgen. Sie sind zäh: 54 Trefferpunkte und 45 Panzerung (ein gewöhnlicher Grunt 1 hat 12 und 10; es sind die Werte eines Helden auf dem alten Fahrgestell, die Panzerung um die Hälfte schwerer), und sie flicken sich zwischen den Gefechten selbst, 2 % ihrer Trefferpunkte je Sekunde, sobald sie acht Sekunden lang nichts getroffen hat. Schwer getroffen (weniger als 55 % von Trefferpunkten und Panzerung zusammen) weicht ein alter Grunt zurück: im Sprint hinter den nächsten von Ike und Bob, weg vom Gegner; dort schießt er nur noch auf das, was zu ihm kommt, und greift erst wieder an, wenn er 80 % zurückhat. Verloren bleibt verloren. Ein einziger Weg führt in den Krater, durch eine Bresche im Südrand hinunter zum **Heckfeld** neben dem Heck des Wracks, das die Überlebenden bewachen. Am Loch im Heck, in das die Schleifspuren des Schleppers führen, steht die Konsole mit dem **ersten Bauplan: der Dozer**. Am Ende des Canyons die verschüttete **Grabkammer des ersten Prototyps** (freiwillig, von Anfang an). | Freie Erkundung, Aufrüsten, der erste Trupp, **der Sturm aufs Heckfeld**: den Download des Bauplans halten |
@@ -293,9 +293,11 @@ der Tür offen (ein kleiner Krater; der Boden selbst ist nicht ausgehoben). Mitt
 zerbrochen im Pod, der Locator setzt ihn zusammen. Der Pod ist der Spiel-Pod aus der Bucht des Prologs, nicht die
 geschlossene Abwurfkapsel: Er liegt leicht schief auf einem geneigten Stück Boden (4° zur Seite, 1,5° zur Tür), ohne Strom
 ist er dunkel, und seine Tür steht offen. Die Truppe startet drinnen; draußen vor der Tür ist Checkpoint 1. Sechs
-Energiezellen liegen in den Trümmern rund um den Pod, einige nah an der Runde des Schleppers (`StoryField`: Benutzen halten, 3 s); jede klappert laut und lockt
-den **Schlepper** an, einen Behemoth 5 ohne Waffen, blind, der nach Gehör sucht und den nichts aufhält. Erwischt er einen
-Grunt, liegt der am Boden; erwischt er den Locator, beginnt die Nacht am Checkpoint neu. Die Zellen kommen hinten in den
+Energiezellen liegen in den Trümmern rund um den Pod, auf den Runden der **Nachtwache** (`StoryField`: Benutzen halten, 3 s); jede klappert laut, und das hört
+die Wache. Die Nachtwache (`Act1.NightPatrols`, seit 2026-12-19 statt des Schleppers) sind zwei Grunt 1 auf der Nordseite des
+Trümmerfelds, wo die meisten Zellen liegen, ein Grunt 1 auf der Südseite und ein Reaper 2 mit Plasmagewehr, der die weite
+Runde um alles fährt; alle mit Suchscheinwerfern und Boltern wie die Wachen im Heckfeld. Gesehen, jagen und kämpfen sie, ihre
+Treffer zählen im Dunkeln halb; wer zu weit von seiner Runde weggelockt wird, gibt auf. Sie lassen sich zerstören. Die Zellen kommen hinten in den
 Pod: Der Strom ist zurück, das Licht flackert an, die Tür fährt zu und wieder auf (Checkpoint 2). Der Pod ist der neuere HD-Pod des Spielers (Crimson Spike Fortress vom 23.11.) mit den Türflügeln des Originals.
 Drinnen liegt kein Sand mehr, sondern ein Stahlboden wie auf dem Deck des Mutterschiffs, mit schwarz-gelben Warnstreifen
 an der Tür und am offenen Bogen hinten.
@@ -309,8 +311,7 @@ Hangar öffnet ihn im Pod wieder.
 Szene 4, **der Morgen**, ohne Schnitt (Maschinen schlafen nicht): Sobald Bob und Ike beide auf einem Chassis über Grunt 1
 stehen, beginnt nach fünf Sekunden die Dämmerung. Die gehaltene Stunde läuft im Zeitraffer von Mitternacht bis zum Morgen
 (`Act1.DawnSeconds`, dreieinhalb Minuten): Der Himmel wird heller, der Mond verblasst, der Sturm legt sich nach und nach und
-ist zur Hälfte vorbei, und der Schlepper schleppt sich blind Richtung Krater davon (ins Heck des Wracks, wo Akt 2 ihn
-wiederfindet); weit genug weg ist er fort. Niemand wird versetzt, man kann in der Dämmerung schon losfahren, schleichen
+ist zur Hälfte vorbei, und die Nachtwache fährt blind Richtung Krater davon; weit genug weg ist sie fort. Niemand wird versetzt, man kann in der Dämmerung schon losfahren, schleichen
 muss man noch. Steht die Sonne am Horizont (nach etwa zwei Minuten zwanzig), ist es Tag: Das Schleichen ist vorbei, L-7
 sagt „Die Sonne kommt. Der Sturm hat sich gelegt.“, und das ist Checkpoint 3; die Sonne steigt noch bis 6° über den
 Horizont (`Act1.Morning`, warmes, staubiges Licht). Wer an Checkpoint 3 neu beginnt, steht vor der Tür des Pods. Ab hier
@@ -595,7 +596,7 @@ groß wie `ice`), die auch Akt 2 trägt (Basis am Pod, Hüllenstück, Wrack im K
 
 - **Gefälle von Südwest nach Nordost:** Pod und Trümmerfeld (Heimat), dann der Friedhof (Erkundung), am Ende Krater und
   Lager (Feinde). Die Rauchsäule im Nordosten ist von überall zu sehen und zeigt den Weg.
-- **Die erste Nacht** spielt nur im Trümmerfeld rund um den Pod. Der Schlepper zieht dort seine Runde.
+- **Die erste Nacht** spielt nur im Trümmerfeld rund um den Pod. Die Nachtwache zieht dort ihre Runden.
 - **Der Krater ist zu, bis auf einen Weg.** Seine Innenwände sind steil und gestuft, der Boden ist gesperrt; nur ein
   Einschnitt durch den Südrand führt hinunter zum Heckfeld neben dem Heck (`CRATER_WAY`, `STERN_FIELD`). Darin liegt das Wrack des
   Mutterschiffs, das Modell aus der Zwischensequenz „Abwurf“ auf 70 % verkleinert und hinter dem Bug in zwei Teile

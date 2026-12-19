@@ -944,7 +944,7 @@ public sealed class StoryScore(int checkpoint = 0)
 /// <summary>
 /// Act 1's score, the user's own pieces (game/assets/story/music, made from their MP3s as the prologue's were; the README
 /// says how). The night, from the start until the sun is up: Dust Circuit first, then Desert Machine, round again, drawing
-/// back a little while a seeker (the Schlepper) grows suspicious. The day, from the morning on: Glitching Dark v2, then v1,
+/// back a little while a seeker (the night watch) grows suspicious. The day, from the morning on: Glitching Dark v2, then v1,
 /// round again; the night's piece gives way to it over <see cref="DayFade"/>. A fight, a foe attacking the trio near where
 /// the story is heard: Sovereign Circuit v1 from its start over the cut list, until <see cref="CalmAfter"/> without one,
 /// then the list comes back where it was. View only: nothing here touches the sim.

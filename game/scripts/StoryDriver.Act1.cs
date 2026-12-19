@@ -8,8 +8,8 @@ namespace Machines.Game;
 
 // Act 1 on rails (MACHINES_STORY=akt1[,<checkpoint>] with MACHINES_MAP=akt1 and MACHINES_STORY_DRIVE=<folder>), through the
 // real input as the prologue is. What comes next it reads from the world, so it starts from any checkpoint:
-// - the night: Bob put together, out of the pod, the six cells taken one by one, each one far from the Schlepper (its way
-//   keeps clear of him, and it lets go of a cell he comes near), the cells put into the pod, the hangar's console used with
+// - the night: Bob put together, out of the pod, the six cells taken one by one, each one far from the night watch (its way
+//   keeps clear of it, and it lets go of a cell one comes near), the cells put into the pod, the hangar's console used with
 //   both Grunts in the pod, and each Grunt put on the pod's Grunt 2 with the hangar's own cards and buttons; then the dawn
 //   waited through.
 // - the day: the graveyard's four cores, its fragment and its old computer, the radio mast up the mesa's ramp, the workshop in
@@ -29,12 +29,12 @@ public partial class StoryDriver
     // Back to the pod to be mended; the key held since; the workshop left out for want of BMUs; the squad waited for at the rim.
     private bool _healing, _noWorkshop, _regrouped;
     private double _recallSince = -1, _regroupSince = -1, _followAt = -1e9;
-    // What the way keeps clear of beside the machines' own room: the Schlepper, by night.
+    // What the way keeps clear of beside the machines' own room: the nearest of the night watch, by night.
     private (NVector2 At, float Reach)? _shun;
 
     /// <summary>The beats that fire again and again: not told.</summary>
-    private static readonly HashSet<string> Act1Quiet = ["dawning", "goals", "guards_home", "roamers_home", "schlepper_off", "pod_mends", "recall",
-        "download", "console_used", "grab_ike", "grab_bob"];
+    private static readonly HashSet<string> Act1Quiet = ["dawning", "goals", "guards_home", "roamers_home", "night_home", "night_off", "pod_mends", "recall",
+        "download", "console_used"];
 
     /// <summary>
     /// To a place far off over open ground: a leg's allowance of a second and a half a metre again as much and two and a
@@ -117,11 +117,11 @@ public partial class StoryDriver
         var world = game.World;
         var flags = story.Flags;
         var dark = !flags.Contains(Act1.PodPower);
-        var him = dark ? story.Director.Of(world, Act1.SchlepperRole).FirstOrDefault(m => !m.IsDead) : null;
+        var him = dark ? Act1.NightWatch(world, story).Where(m => !m.IsDead).MinBy(m => NVector2.Distance(m.Position, hero.Position)) : null;
         _shun = him is null ? null : (him.Position, 26);
         float Off(NVector2 at) => him is null ? float.MaxValue : NVector2.Distance(at, him.Position);
 
-        // A Grunt lying down is put together, but not under the Schlepper.
+        // A Grunt lying down is put together, but not under the night watch's eyes.
         if (Fallen(game, story) is { } fallen && Off(fallen.Position) > 32)
         {
             DropSpot();
@@ -175,17 +175,17 @@ public partial class StoryDriver
             Wait(game, hero, "the morning");
     }
 
-    /// <summary>Away from the Schlepper to the farthest of the cells' places and the pod's door, until he has moved on.</summary>
+    /// <summary>Away from the nearest of the night watch to the farthest of the cells' places and the pod's door, until it has moved on.</summary>
     private void KeepOff(Game game, Machine hero, Machine him)
     {
         DropSpot();
         if (NVector2.Distance(hero.Position, him.Position) > 48)
         {
-            Wait(game, hero, "the Schlepper to move on");
+            Wait(game, hero, "the night watch to move on");
             return;
         }
         var away = Act1.Cells.Select(c => c.At).Append(Act1.DoorOutside).OrderByDescending(at => NVector2.Distance(at, him.Position) - 0.5f * NVector2.Distance(at, hero.Position)).First();
-        Go(game, hero, "away from the Schlepper", away, 4);
+        Go(game, hero, "away from the night watch", away, 4);
     }
 
     /// <summary>At the console, the Grunts told to follow until both stand in the pod; after 150 s those still out are set down in it.</summary>

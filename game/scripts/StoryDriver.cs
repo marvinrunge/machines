@@ -937,7 +937,7 @@ public partial class StoryDriver(string folder) : WiredDriver(folder, new Plan("
         {
             var mobility = GameWorld.MobilityOf(hero);
             var standing = Standing(game.World, hero);
-            // What the leg keeps clear of beside that (act 1's Schlepper by night): its cells too, but those round the hero no
+            // What the leg keeps clear of beside that (act 1's night watch by night): its cells too, but those round the hero no
             // nearer to it, so it can get away.
             if (_shun is { } shun)
             {

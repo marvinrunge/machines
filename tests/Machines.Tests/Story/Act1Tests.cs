@@ -8,9 +8,9 @@ namespace Machines.Tests.Story;
 
 /// <summary>
 /// Act 1's first two scenes (Machines.Sim.Story.Act1) on the crash planet, with no deck: the trio starts in the dark pod in
-/// the night's storm with Bob broken; put together, out of the pod's door, the three cells taken from the debris while the
-/// Schlepper crawls by ear, and put in at the pod's back its power comes back. The Schlepper grabs a Grunt (downed) or the
-/// Locator (lost). With the power back the pod's hangar opens at its console and the Grunts are fitted out (StoryParts).
+/// the night's storm with Bob broken; put together, out of the pod's door, the six cells taken from the debris while the
+/// night watch drives its rounds with searchlights (three Grunts and a Reaper), and put in at the pod's back its power comes
+/// back. With the power back the pod's hangar opens at its console and the Grunts are fitted out (StoryParts).
 /// Then the morning (checkpoint 3): the open middle's three goals, and the graveyard with its old Bolters, old chassis and
 /// the old Locator's fragment.
 /// </summary>
@@ -32,6 +32,13 @@ public class Act1Tests
     }
 
     private static Machine Hero(GameWorld world, int seat) => world.HeroOf(world.Story!.Seats[seat])!;
+
+    /// <summary>The night watch taken off the map, for a test that is not about it.</summary>
+    internal static void NoNightWatch(GameWorld world, StoryRun run)
+    {
+        foreach (var machine in Act1.NightWatch(world, run).ToList())
+            world.WithdrawForStory(machine.Id);
+    }
 
     /// <summary>Sets a hero down at a place (as a player would drive it there).</summary>
     private static void Put(GameWorld world, int seat, Vector2 at)
@@ -117,7 +124,7 @@ public class Act1Tests
         Run(world, 1);
         Assert.Contains(Act1.Out, run.Flags);
         Assert.Equal(1, run.Checkpoint);
-        Assert.Single(run.Director.Of(world, Act1.SchlepperRole));
+        Assert.Equal(Act1.NightPatrols.Count, Act1.NightWatch(world, run).Count());
         Assert.Equal(6, Act1.Cells.Count(c => run.Field.Spots.ContainsKey(c.Name)));
         Assert.StartsWith("Find the power cells in the debris (0/6)", StoryMarks.Objective(run)?.Text);
     }
@@ -128,9 +135,8 @@ public class Act1Tests
         var world = Act(checkpoint: 1);
         Run(world, 1);
         var run = world.Story!;
-        // The Schlepper kept far off for this test.
-        foreach (var schlepper in run.Director.Of(world, Act1.SchlepperRole))
-            schlepper.Position = new Vector2(1500, 1500);
+        // The night watch kept out of this test.
+        NoNightWatch(world, run);
         Assert.DoesNotContain(Act1.PowerSpot, run.Field.Spots.Keys);
         foreach (var (name, at) in Act1.Cells)
         {
@@ -175,7 +181,7 @@ public class Act1Tests
         Assert.DoesNotContain("landing", cues);
         Assert.Contains(Act1.PodPower, run.Flags);
         Assert.Contains(Act1.Out, run.Flags);
-        Assert.Empty(run.Director.Of(world, Act1.SchlepperRole));
+        Assert.Empty(Act1.NightWatch(world, run));
         for (var seat = 0; seat < 3; seat++)
             Assert.True(Act1.InPod(Hero(world, seat).Position), $"seat {seat} is not in the pod");
         Assert.DoesNotContain(StoryMarks.Down(run.Seats[2]), run.Flags);
@@ -251,8 +257,7 @@ public class Act1Tests
         Assert.True(world.Darkness < 0.5f, $"the morning is {world.Darkness} dark");
         Assert.DoesNotContain(Act1.Storm, run.Flags);
         Assert.DoesNotContain(StoryMarks.Stealth, run.Flags);
-        Assert.Empty(run.Director.Of(world, Act1.SchlepperRole));
-        Assert.DoesNotContain(world.Machines, m => m.Spec.TypeName == "CONSTRUCTOR BEHEMOTH");
+        Assert.Empty(Act1.NightWatch(world, run));
         for (var seat = 0; seat < 3 && beforeTheDoor; seat++)
         {
             var at = Hero(world, seat).Position;
@@ -267,14 +272,13 @@ public class Act1Tests
     }
 
     [Fact]
-    public void The_night_played_through_ends_in_the_morning_without_the_Schlepper()
+    public void The_night_played_through_ends_in_the_morning_without_the_night_watch()
     {
         var world = Act(checkpoint: 1);
         Run(world, 1);
         var run = world.Story!;
-        Assert.Single(run.Director.Of(world, Act1.SchlepperRole));
-        foreach (var schlepper in run.Director.Of(world, Act1.SchlepperRole))
-            schlepper.Position = new Vector2(1500, 2400);
+        Assert.NotEmpty(Act1.NightWatch(world, run));
+        NoNightWatch(world, run);
         foreach (var (name, at) in Act1.Cells)
         {
             Put(world, 0, at + new Vector2(1.5f, 0));
@@ -494,33 +498,35 @@ public class Act1Tests
     }
 
     [Fact]
-    public void At_dawn_the_Schlepper_drags_himself_off_blind_and_is_gone_once_far()
+    public void At_dawn_the_night_watch_drives_off_blind_and_is_gone_once_far()
     {
         var world = Act(checkpoint: 1);
         Run(world, 1);
         var run = world.Story!;
-        var schlepper = Assert.Single(run.Director.Of(world, Act1.SchlepperRole));
-        // The night done as a played one would leave it, the Schlepper near the pod.
+        var reaper = Assert.Single(run.Director.Of(world, "night_reaper"));
+        // The night done as a played one would leave it, the Reaper near the pod, the rest of the watch away.
+        foreach (var other in Act1.NightWatch(world, run).Where(m => m != reaper).ToList())
+            world.WithdrawForStory(other.Id);
         foreach (var (name, _) in Act1.Cells)
             run.Flags.Add(StoryMarks.Done(name));
         run.Flags.Add(StoryMarks.Done(Act1.PowerSpot));
-        schlepper.Position = Act1.Pod + new Vector2(60, -60);
         Run(world, Act1.PowerSeconds + 1);
         Put(world, 0, Act1.Console + new Vector2(1.5f, 0));
         Hold(world, StoryField.Target + Act1.HangarSpot, Act1.ConsoleSeconds + 0.5f);
         world.Issue(Refit(world, 1, "grunt2"));
         world.Issue(Refit(world, 2, "grunt2"));
+        reaper.Position = Act1.Pod + new Vector2(60, -60);
         Run(world, Act1.FittedSeconds + 1);
         Assert.Contains(Act1.Dawning, run.Flags);
-        // He goes off towards the crater, seeing nothing.
-        Assert.True(world.StorySeekerOf(schlepper.Id)!.Blind);
-        var from = schlepper.Position;
+        // It drives off towards the crater, seeing nothing.
+        Assert.True(world.StorySeekerOf(reaper.Id)!.Blind);
+        var from = reaper.Position;
         Run(world, 20);
-        Assert.True(Vector2.Distance(schlepper.Position, Act1.Pod) > Vector2.Distance(from, Act1.Pod), $"the Schlepper stays at {schlepper.Position}");
-        // Far enough from the trio, he is gone.
-        schlepper.Position = Act1.Pod + new Vector2(300, -300);
+        Assert.True(Vector2.Distance(reaper.Position, Act1.Pod) > Vector2.Distance(from, Act1.Pod), $"the Reaper stays at {reaper.Position}");
+        // Far enough from the trio, it is gone.
+        reaper.Position = Act1.Pod + new Vector2(300, -300);
         Run(world, 1.5f);
-        Assert.Empty(run.Director.Of(world, Act1.SchlepperRole));
+        Assert.Empty(Act1.NightWatch(world, run));
     }
 
     [Fact]
@@ -702,29 +708,27 @@ public class Act1Tests
     }
 
     [Fact]
-    public void The_Schlepper_is_a_blind_unkillable_seeker_that_grabs_Grunts_and_the_Locator()
+    public void The_night_watch_is_three_Grunts_and_a_Reaper_with_searchlights_that_can_be_put_down()
     {
         var world = Act(checkpoint: 1);
         Run(world, 1);
         var run = world.Story!;
-        var schlepper = Assert.Single(run.Director.Of(world, Act1.SchlepperRole));
-        Assert.Equal("CONSTRUCTOR BEHEMOTH", schlepper.Spec.TypeName);
-        var eyes = world.StoryWatch(schlepper);
-        Assert.True(eyes.Searchlight);
-        Assert.True(eyes.Unkillable);
-        Assert.False(world.StoryLampOn(schlepper.Id));
-        Assert.True(world.StoryStalks(schlepper));
-
-        // He grabs Ike: Ike lies downed.
-        Put(world, 1, schlepper.Position + new Vector2(4, 0));
+        var watch = Act1.NightWatch(world, run).ToList();
+        Assert.Equal(3, watch.Count(m => m.Spec.TypeName == "AGGRESSOR GRUNT"));
+        var reaper = Assert.Single(watch, m => m.Spec.TypeName == "AGGRESSOR ASSASSIN");
+        Assert.True(reaper.CanFight);
+        foreach (var machine in watch)
+        {
+            var eyes = world.StoryWatch(machine);
+            Assert.True(eyes.Searchlight);
+            Assert.False(eyes.Unkillable);
+            Assert.True(world.StoryLampOn(machine.Id), $"{machine.Spec.TypeName} has its lamp off");
+            Assert.True(Act1.IsNightPatrol(run, machine.Id));
+        }
+        // Near enough, nothing grabs anyone: the night is not lost by touch any more.
+        Put(world, 0, reaper.Position + new Vector2(0, 6));
         Run(world, 0.5f);
-        Assert.Contains(StoryMarks.Down(run.Seats[1]), run.Flags);
         Assert.Null(run.Ending);
-
-        // He grabs the Locator: the night starts again from its checkpoint.
-        Put(world, 0, schlepper.Position + new Vector2(0, 4));
-        Run(world, 0.5f);
-        Assert.Equal(StoryEnding.LocatorLost, run.Ending);
     }
 
     [Fact]
@@ -737,7 +741,7 @@ public class Act1Tests
         Assert.NotEqual(0, home);
         var places = Act1.Spawns.Select(s => ("spawn", s.At)).Concat(Act1.Cells.Select(c => (c.Name, c.At)))
             .Append(("power bay", Act1.PowerBay)).Append(("hangar console", Act1.Console)).Append(("door", Act1.Door)).Append(("before the door", Act1.DoorOutside))
-            .Concat(Act1.RoundPlaces.Select(p => ("round " + p, new Vector2(float.Parse(p.Split(',')[0]), float.Parse(p.Split(',')[1])))))
+            .Concat(Act1.NightPatrols.SelectMany(g => g.Places).Distinct().Select(p => ("round " + p, Act1.Place(p))))
             .Concat(Act1.MorningSpawns.Select(s => ("morning", s.At)))
             .Concat(Act1.GraveWrecks.Select(w => (w.Name, w.At))).Append(("old Locator", Act1.OldLocator))
             .Append(("graveyard", Act1.GraveyardMiddle)).Append(("ramp foot", Act1.RampFoot)).Append(("ramp top", Act1.RampTop)).Append(("radio mast", Act1.Mast))

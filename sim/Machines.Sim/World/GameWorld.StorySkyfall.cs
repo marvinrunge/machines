@@ -12,7 +12,7 @@ public sealed partial class GameWorld
     /// <summary>A tick of the wreckage: the pieces due strike, the Locator's way is noted each second, and the next piece is announced when its time has come.</summary>
     private void UpdateSkyfall(StoryRun run)
     {
-        // Act 1 from its morning on: the night belongs to the Schlepper and the storm, and act 2 has a base at the pod.
+        // Act 1 from its morning on: the night belongs to the night watch and the storm, and act 2 has a base at the pod.
         if (run.Options.Chapter != StoryOptions.Act1 || !run.Flags.Contains(StoryMarks.Daylight) || HeroOf(run.Locator) is not { IsDead: false } locator)
             return;
         var sky = run.Skyfall;

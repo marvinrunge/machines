@@ -214,15 +214,12 @@ public sealed partial class GameWorld
             return known;
         var thresher = machine.Spec.TypeName == "AGGRESSOR ASSASSIN" && machine.Stats.HardwareLevel == 4;
         var prologue = run.Options.Chapter == StoryOptions.Prologue;
-        // Act 1's Schlepper stalks as the Thresher does, but blind (no lamp: Act1 puts it out) and by ear, and he cannot be
-        // put down: his eye's rules are the stalker's (StalkerPerceives), his catch the director's (Act1, caught).
-        var schlepper = Act1.IsSchlepper(run, machine.Id);
-        // Act 1's guards of the stern field carry searchlights, and sneaking in the crater is the Thresher's game again.
-        var guard = Act1.IsGuard(run, machine.Id);
+        // Act 1's guards of the stern field and its night watch carry searchlights: sneaking is the Thresher's game again.
+        var guard = Act1.IsGuard(run, machine.Id) || Act1.IsNightPatrol(run, machine.Id);
         var seeker = new StorySeeker(machine.Id)
         {
-            Searchlight = thresher || schlepper || guard,
-            Unkillable = thresher && prologue || schlepper,
+            Searchlight = thresher || guard,
+            Unkillable = thresher && prologue,
             // The horror of the decks draws fast and hits whole; the Commander leads his squad and leaves the killing to it.
             Draw = thresher ? StorySight.ThresherDraw : StorySight.Draw,
             Harm = thresher ? 1 : StorySight.HunterHarm,
@@ -236,7 +233,7 @@ public sealed partial class GameWorld
 
     /// <summary>Whether a machine of another race than the trio's watches for it by itself: it fights, is the trio's enemy, and nobody drives it.</summary>
     private bool WatchesByItself(StoryRun run, Machine machine) =>
-        !machine.IsDead && (machine.CanFight || Act1.IsSchlepper(run, machine.Id)) && !machine.DrivenByPlayer && machine.Race != run.Options.Race
+        !machine.IsDead && machine.CanFight && !machine.DrivenByPlayer && machine.Race != run.Options.Race
         && AreEnemies(machine.Race, run.Options.Race);
 
     /// <summary>How suspicious the most suspicious seeker is of a hero (0 to 1): the HUD's ticker and the music's threat.</summary>

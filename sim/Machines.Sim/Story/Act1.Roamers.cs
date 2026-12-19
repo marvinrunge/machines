@@ -42,10 +42,10 @@ public static partial class Act1
     /// furthest place and <see cref="RoamLeash"/> beyond. (Counted from the middle alone, the places at the round's ends lay
     /// beyond it: a roamer that saw the trio there was sent back each second and never drove nor fired.)
     /// </summary>
-    public static float RoamReach(Guard roamer)
+    public static float RoamReach(Guard roamer, float leash = RoamLeash)
     {
         var middle = RoundMiddle(roamer);
-        return roamer.Places.Max(p => Vector2.Distance(Place(p), middle)) + RoamLeash;
+        return roamer.Places.Max(p => Vector2.Distance(Place(p), middle)) + leash;
     }
 
     /// <summary>The middle of a round's places.</summary>
@@ -98,16 +98,19 @@ public static partial class Act1
                     world.StoryWatch(machine).Harm = RoamHarm;
             }),
         ], ["explore"]),
-        new("roamers_home", Open, new Always(), [new Run("the roamers keep to their rounds", (world, run, director) => RoamersHome(world, director))],
+        new("roamers_home", Open, new Always(), [new Run("the roamers keep to their rounds", (world, _, director) => KeepToRounds(world, director, Roamers, RoamLeash))],
             ["roamers"], Repeat: true, Every: 1),
     ];
 
-    /// <summary>A roamer that hunted or searched too far from its round gives up: calm again, back on its round.</summary>
-    private static void RoamersHome(GameWorld world, StoryDirector director)
+    /// <summary>
+    /// A roamer (or one of the night watch) that hunted or searched too far from its round gives up: calm again, back on
+    /// its round. Too far is its round's furthest place and <paramref name="leash"/> beyond, from the round's middle.
+    /// </summary>
+    private static void KeepToRounds(GameWorld world, StoryDirector director, IReadOnlyList<Guard> guards, float leash)
     {
-        foreach (var roamer in Roamers)
+        foreach (var roamer in guards)
         {
-            var (middle, reach) = (RoundMiddle(roamer), RoamReach(roamer));
+            var (middle, reach) = (RoundMiddle(roamer), RoamReach(roamer, leash));
             foreach (var machine in director.Of(world, roamer.Role).ToList())
             {
                 if (Vector2.Distance(machine.Position, middle) <= reach || machine.Order is not (AttackOrder or SearchOrder))

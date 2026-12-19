@@ -93,9 +93,8 @@ public class StoryGuidanceTests
     {
         var run = world.Story!;
         Run(world, 1, each);
-        // The Schlepper kept far off: the walk is about the objective.
-        foreach (var schlepper in run.Director.Of(world, Act1.SchlepperRole))
-            schlepper.Position = new Vector2(1500, 2400);
+        // The night watch kept out: the walk is about the objective.
+        Act1Tests.NoNightWatch(world, run);
         foreach (var (name, at) in Act1.Cells)
         {
             Put(world, 0, at + new Vector2(1.5f, 0));

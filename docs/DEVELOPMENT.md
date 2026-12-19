@@ -559,8 +559,10 @@ had kept them, e.g. `weapon:BOLTER@grave_bolter_a,chassis:grunt_proto@grave_chas
 Scene 4: both Grunts above Grunt 1, five seconds later the beat `dawn`, with no cut: the flag `dawning` set, the beat
 `dawning` moves the held hour from `Act1.Midnight` to `Act1.Morning` over `Act1.DawnSeconds` (210 s, every quarter of a
 second), the storm flag goes at `Act1.StormEnds` and the view's storm dies down before it (`Act1.StormLeft`, Weather.Asked),
-and the Schlepper is sent off blind (`Withdraw` to `Act1.SchlepperOff`) and taken off the map once 220 m from all the trio
-or 90 s after the morning (`schlepper_off`). At `Act1.Sunrise` (the sun at the horizon) the beat `morning`: the stealth
+and the night watch (`Act1.NightPatrols` in `Act1.Night.cs`: two Grunt 1 on the debris field's north round, one on its
+south round, a Reaper 2 with a plasma rifle on the wide round, searchlights on, kept to their rounds by `night_home`; the
+Schlepper's place until 2026-12-19) is sent off blind (`Withdraw` to `Act1.NightOff`) and taken off the map once 220 m
+from all the trio or 90 s after the morning (`night_off`). At `Act1.Sunrise` (the sun at the horizon) the beat `morning`: the stealth
 flag goes, daylight comes, L-7 says `A1_L7_DAWN`, checkpoint 3; nobody is moved. `SetUp` for checkpoint 3 holds the hour
 at `Act1.Morning` and sets the trio before the pod's door (`Act1.MorningSpawns`), with the hangar's console open and both Grunts on the pod's Grunt 2. The open middle's three
 goals stand at once (`Act1.Goals`: graveyard, radio mast, wreck, each with its done flag `graveyard_done`, `mast_done`,
@@ -767,8 +769,8 @@ for it draws two or three frames a second, the world runs at half pace and slowe
 While it waits it says every half minute who stands where (`story drive: waiting for <what> at <s> s: ...`).
 The driver plays act 1 too: `MACHINES_MAP=akt1 MACHINES_STORY=akt1[,<checkpoint>] MACHINES_STORY_DRIVE=<folder>`
 (`StoryDriver.Act1.cs`; the whole act takes half an hour, from checkpoint 3, the morning, some 25 minutes, from 4 five). By night it puts Bob
-together, takes the six cells from the debris while it keeps off the Schlepper (it plans its way round him and waits where
-he stands by a cell), puts them in at the pod's back, calls both Grunts into the pod and opens the hangar at the console;
+together, takes the six cells from the debris while it keeps off the nearest of the night watch (it plans its way round
+it and waits where one stands by a cell), puts them in at the pod's back, calls both Grunts into the pod and opens the hangar at the console;
 in the hangar it clicks each Grunt onto the Grunt 2 chassis through the page's own cards (`hangar: Ike on grunt2`) and
 waits for the morning. By day it takes the graveyard's cores, fragment and computer, hacks the radio mast, mends and wakes
 the workshop's old Grunts while the BMUs last (with too few for the first it hunts a roamer), goes down the way into the crater, takes the
@@ -799,7 +801,7 @@ shoved into the Graben (`CompanionStealthTests`). A hack's panel can carry a not
 title (`HackNotes.Of` in `HackBoard.cs`): the core's goal, Ike's "Update pending: 0 %" and Bob's "Update broken off at 12 %"
 (`Prologue.BobUpdate`). The armoury's stash marks the electric charge alone (`StoryDirector.Armoury.cs`). Act 1: the first
 night's remarks and the morning's plan are beats in `Act1.cs` (`came_to`, `bob_up`, `why_cells`, `storm_remark`,
-`schlepper_heard`, `power`, `hangar`, `fitted`, `plan`); the mast's bar is followed by the line that the decryption stands
+`power`, `hangar`, `fitted`, `plan`); the mast's bar is followed by the line that the decryption stands
 halted (`StoryHud.Restore(percent, halted)`), and the finale shows the bar again at `Act1.CoreRestoreRim` for everyone,
 with `A1_L7_RIM` for who hacked the mast and `A1_L7_RIM_FIRST` for who did not; act 2's morning likewise says
 `A2_L7_RADIO` or `A2_L7_SEEN`.
