@@ -158,7 +158,8 @@ public partial class Game
     /// Bolter on Ike, <c>old</c> Bob onto the old Grunt with an old Bolter and closes the hangar four seconds after, so a
     /// later picture shows him on it beside the Locator; <c>module</c> puts the first module found into Ike's module slot with
     /// the modules' shelf shown; <c>ability</c> the first ability found into
-    /// the Locator's first slot, and Done. Each step is printed (<c>act 1 hangar: ...</c>).
+    /// the Locator's first slot, and Done; <c>look</c> only puts Ike on the bench as he
+    /// came (MACHINES_STORY_OUTFITS). Each step is printed (<c>act 1 hangar: ...</c>).
     /// </summary>
     private void ShootAct1Hangar(StoryRun story)
     {
@@ -175,7 +176,7 @@ public partial class Game
         {
             _act1HangarStep = 2;
             _act1HangarAt = _runTime;
-            Bench(who switch { "ike" or "both" or "bolter" or "module" => 1, "bob" or "old" => 2, _ => 0 });
+            Bench(who switch { "ike" or "both" or "bolter" or "module" or "look" => 1, "bob" or "old" => 2, _ => 0 });
         }
         else if (_act1HangarStep == 2 && who == "ability" && StoryHangarOpen && _runTime - _act1HangarAt >= 1)
         {
@@ -252,7 +253,7 @@ public partial class Game
             var seat = story.Seats[Math.Clamp(at, 0, story.Seats.Count - 1)];
             _storyHangar!.Switch(seat);
             var desk = _storyHangar.Desk;
-            var why = seat == story.Locator ? "the Locator's own" : desk.Goods(Machines.Sim.Survival.WiredKind.Chassis)
+            var why = seat == story.Locator ? "the Locator's own" : who == "look" ? "as it came" : desk.Goods(Machines.Sim.Survival.WiredKind.Chassis)
                 .FirstOrDefault(g => g.Item.Catalogue == "grunt2" && g.Locked is null) is { } grunt2 ? desk.Wear(grunt2) ?? "fitted with grunt2" : "no grunt2";
             GD.Print($"act 1 hangar: at {_runTime:0.0}, {desk.Name(seat)} on the bench: {why}");
         }
