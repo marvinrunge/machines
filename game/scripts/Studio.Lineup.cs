@@ -21,13 +21,19 @@ public partial class Studio
     /// Wired's (classic/wired/models.txt) and the story's own (the rest of classic/wired/models/red). Also the
     /// Showroom's.
     /// </summary>
-    internal static List<(Export Export, string Label)> LineupExports()
+    internal static List<(Export Export, string Label)> LineupExports(bool buildings = false)
     {
+        // The buildings instead (the showroom's building hall, user 2026-12-18: "für die gebäude auch eine test scene"):
+        // each kind at each level once.
+        if (buildings)
+            return ReadExports().Where(e => e.Building).GroupBy(e => (e.Kind, e.Level))
+                .Select(g => (g.First(), $"{Names.GetValueOrDefault(g.Key.Kind, g.Key.Kind)} {g.Key.Level}")).ToList();
         System.Environment.SetEnvironmentVariable("MACHINES_STUDIO_WIRED", "1");  // Wired's list too, by type and level
         var exports = new List<(Export Export, string Label)>();
         foreach (var group in ReadExports().Where(e => !e.Building)
                      .GroupBy(e => (e.Kind, e.Level, Wired: e.Loadout == "WIRED" || e.Id.EndsWith("_WIRED", StringComparison.Ordinal))))
-            exports.Add((group.First(), $"{Names.GetValueOrDefault(group.Key.Kind, group.Key.Kind)} {group.Key.Level}" + (group.Key.Wired ? " Wired" : "")));
+            // The loadout rebuilt in HD (classic/built) where there is one, so the HD column shows it (and the showroom's editor can move it).
+            exports.Add((group.FirstOrDefault(e => File.Exists(Path.Combine(Paths.Classic, "built", "models", "red", e.Id + ".json"))) ?? group.First(), $"{Names.GetValueOrDefault(group.Key.Kind, group.Key.Kind)} {group.Key.Level}" + (group.Key.Wired ? " Wired" : "")));
         // The story's own machines: in Wired's folder, not in its list.
         var listed = exports.Select(e => e.Export.Id).ToHashSet();
         var story = Path.Combine(Paths.Classic, "wired", "models", "red");
