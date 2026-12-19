@@ -800,6 +800,9 @@ msgstr "{0}, Pfeile, Ränder"
 msgid "Saved: {0}"
 msgstr "Gespeichert: {0}"
 
+msgid "Autosaved"
+msgstr "Automatisch gespeichert"
+
 # Skirmish
 
 msgid "Players"

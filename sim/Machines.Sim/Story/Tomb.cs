@@ -287,7 +287,8 @@ public static partial class Then
     {
         internal override void Do(GameWorld world, StoryRun run, StoryDirector director)
         {
-            run.Travel = (Chapter, Checkpoint, Entry);
+            // Back up into act 1 at the rim's checkpoint once it was reached (Act1.BackAt).
+            run.Travel = (Chapter, Chapter == StoryOptions.Act1 ? Act1.BackAt(run, Checkpoint) : Checkpoint, Entry);
             StoryEvents.Cue(world, $"travel {Chapter}", world.HeroOf(run.Locator)?.Position ?? default);
         }
     }

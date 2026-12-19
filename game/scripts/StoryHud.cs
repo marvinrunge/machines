@@ -138,8 +138,33 @@ public partial class StoryHud : Control
         // The crash planet's map on Tab (StoryHud.Map).
         DrawMap(now);
         DrawEnd(now);
+        DrawSaved();
         // Over everything: the Notabschaltung (StoryHud.Shutdown).
         DrawShutdown(now);
+    }
+
+    // When the game last saved by itself (user 2026-12-19: autosaves instead of checkpoints, and the player should see them).
+    private double _savedAt = double.NegativeInfinity;
+
+    /// <summary>The game saved the story by itself: said small in the top right corner for a moment.</summary>
+    public void Saved() => _savedAt = _time;
+
+    private void DrawSaved()
+    {
+        var age = (float)(_time - _savedAt);
+        if (age > 2.6f)
+            return;
+        var alpha = Mathf.Clamp(age / 0.25f, 0, 1) * Mathf.Clamp((2.6f - age) / 0.6f, 0, 1);
+        var at = new Vector2(_size.X - 28 * _u, 44 * _u);
+        // A disc turning while it fades in, as a save marker.
+        var turn = age * 5;
+        for (var i = 0; i < 8; i++)
+        {
+            var angle = turn + i * Mathf.Tau / 8;
+            DrawCircle(at + new Vector2(-12 * _u, -9 * _u) + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 7 * _u, 1.6f * _u,
+                new Color(MenuTheme.Glow, alpha * (0.3f + 0.7f * i / 7)));
+        }
+        _ink.Say(at + new Vector2(-28 * _u, 0), Lang.T("Autosaved").Caps(), 15, new Color(MenuTheme.Text, alpha * 0.9f), 1, outline: 2);
     }
 
     // ---- the hero and the objective -----------------------------------------------------------------

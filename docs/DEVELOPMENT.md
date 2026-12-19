@@ -744,6 +744,11 @@ worked out from the world, or put right in `ShowPutBack`. The game saves by itse
 one before: `Story Autosave 2`); `StoryProgress.LastSave` names the one Continue loads. For checks:
 `MACHINES_AUTOSAVE=<seconds>` saves that often, also while pictures are taken, and `MACHINES_SAVED=<file>` loads one.
 What the trio wears goes from level to level in `StoryOptions.Outfits` (`StoryParts.Dress`).
+Each save of the game's own is said for a moment in the top right corner (`StoryHud.Saved`). A level is built anew on the
+way between act 1 and the bunker or tomb; what act 1 keeps of itself goes along as marks in `StoryRun.Salvage` with no
+cue, so they are no finds of `StoryProgress.Salvaged` (`Act1.Beaten.cs`): `beaten:<role>#<n>` for each roamer and stern
+guard gone (set down that many fewer), and `act1:rim` once the way's top was reached (`Then.Travel` brings the trio up
+at checkpoint 4, still before the way out it came by).
 The prologue's section 2 (the Thresher) has two switches of its own, with `MACHINES_STORY=prolog,<checkpoint>` and
 `MACHINES_MAP=prolog`. `MACHINES_STORY_STOMP_TEST=1` (offline) puts L-7 in the niche off deck A (`=x,y` elsewhere), its
 lamp off, unseen and unhurt, while the Thresher walks his round past it, and prints a line for each plant of his feet: the

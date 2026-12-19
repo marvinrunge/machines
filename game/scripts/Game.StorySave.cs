@@ -142,6 +142,8 @@ public partial class Game
             if (File.Exists(file))
                 File.Copy(file, before, overwrite: true);
             SaveStory(file, wait);
+            if (!wait)
+                _hud.Story?.Saved();
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException)
         {

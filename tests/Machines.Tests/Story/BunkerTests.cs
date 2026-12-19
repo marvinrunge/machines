@@ -441,4 +441,56 @@ public class BunkerTests
             Assert.DoesNotContain(spot, down.Story.Field.Spots.Keys);
         Assert.Contains(Bunker.LightTarget, down.Story.Hacks.Done);
     }
+    /// <summary>
+    /// Act 1 keeps of itself over a visit below (user 2026-12-19, "B"): the roamers and guards beaten stay beaten, and the
+    /// top of the way down reached once brings the trio up at checkpoint 4, out of the bunker all the same. The marks are no
+    /// finds: a chapter begun anew has its foes again.
+    /// </summary>
+    [Fact]
+    public void Act_1_keeps_its_beaten_foes_and_the_rim_over_a_visit_to_the_bunker()
+    {
+        var act1 = Chapter(StoryOptions.Act1, 3, [Act1.BunkerOpen]);
+        Run(act1, 1);
+        var run = act1.Story!;
+        var grave = run.Director.Cast["roam_grave"].Count;
+        Assert.Equal(2, grave);
+        var first = act1.Find<Machine>(run.Director.Cast["roam_grave"][0])!;
+        act1.Damage(first, 100_000, Race.Red, Hero(act1, 0));
+        foreach (var id in run.Director.Cast["guard_hole"].ToList())
+            act1.Damage(act1.Find<Machine>(id)!, 100_000, Race.Red, Hero(act1, 0));
+        Put(act1, 0, Act1.WayTop);
+        Mend(act1);
+        Run(act1, 2);
+        Assert.Equal(4, run.Checkpoint);
+        Assert.Contains(Act1.RimReached, run.Salvage);
+        Assert.Contains(Act1.BeatenMark("roam_grave", 1), run.Salvage);
+        Assert.DoesNotContain(Act1.BeatenMark("roam_grave", 2), run.Salvage);
+        Assert.Contains(Act1.BeatenMark("guard_hole", 1), run.Salvage);
+
+        // Down into the bunker with all the run kept, and up again by its lift: at checkpoint 4, before the bunker.
+        var down = Chapter(StoryOptions.Bunker, 0, [.. run.Salvage]);
+        Run(down, 1);
+        Put(down, 0, Mark(down, Bunker.ExitSpot));
+        down.Issue(new DriveCommand(Race.Red, Hero(down, 0).Id, Driving: true));
+        Use(down, Bunker.ExitSpot, 1);
+        Assert.Equal((StoryOptions.Act1, 4, (string?)Act1.BunkerEntry), down.Story!.Travel);
+        var up = Chapter(StoryOptions.Act1, 4, [.. down.Story.Salvage], Act1.BunkerEntry);
+        Run(up, 1);
+        Assert.Equal(4, up.Story!.Checkpoint);
+        Assert.True(Vector2.Distance(Hero(up, 0).Position, Act1.BunkerOutside) < 3);
+        Assert.Single(up.Story.Director.Of(up, "roam_grave"));
+        Assert.Empty(up.Story.Director.Of(up, "guard_hole"));
+        Assert.Equal(2, up.Story.Director.Of(up, "roam_plain").Count());
+        // The one left beaten as well: both are noted now.
+        foreach (var machine in up.Story.Director.Of(up, "roam_grave").ToList())
+            up.Damage(machine, 100_000, Race.Red, Hero(up, 0));
+        Run(up, 1.5f);
+        Assert.Contains(Act1.BeatenMark("roam_grave", 2), up.Story.Salvage);
+
+        // Begun anew (the host's finds only), act 1 has its foes again.
+        var anew = Chapter(StoryOptions.Act1, 3, [Act1.BunkerOpen]);
+        Run(anew, 1);
+        Assert.Equal(2, anew.Story!.Director.Of(anew, "roam_grave").Count());
+        Assert.Single(anew.Story.Director.Of(anew, "guard_hole"));
+    }
 }

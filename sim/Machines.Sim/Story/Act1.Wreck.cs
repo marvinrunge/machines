@@ -144,11 +144,14 @@ public static partial class Act1
     [
         // The guards on their rounds, searchlights on; the field's finds not yet kept.
         new("wreck_guards", Open, new Always(), [
-            .. Guards.SelectMany(g => (StoryAction[])[new Spawn(g.Role, g.Unit, [g.Places[g.From]]), new Lamp(g.Role, true), new Round(g.Role, g.Round, g.From, Now: true)]),
+            .. Guards.SelectMany(g => (StoryAction[])[
+                new Run("a guard set down", (world, run, director) => new Spawn(g.Role, g.Unit, NotBeaten(run, g.Role, [g.Places[g.From]])).Do(world, run, director)),
+                new Lamp(g.Role, true), new Round(g.Role, g.Round, g.From, Now: true)]),
             new Run("the stern's finds", (_, run, _) => SternSpots(run)),
         ], ["explore"]),
         // The top of the way: checkpoint 4, the first time; Ike's remark looking down (and L-7's, with no old Grunt woken).
-        new("rim", 3, new Near(At(WayTop), RimReach), [new Checkpoint(4), new Cue("rim"), new Cue("hint creep")], ["explore"]),
+        new("rim", 3, new Near(At(WayTop), RimReach), [new Checkpoint(4), new Run("the rim noted", (_, run, _) => run.Salvage.Add(RimReached)),
+            new Cue("rim"), new Cue("hint creep")], ["explore"]),
         new("rim_remark", 3, new Since("rim", 1.5f), [new RimRemark()], ["rim"]),
         new("guards_home", Open, new Always(), [new Run("the guards keep to the field", (world, run, director) => GuardsHome(world, run, director))],
             ["wreck_guards"], Repeat: true, Every: 1),

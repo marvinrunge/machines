@@ -548,6 +548,8 @@ public static partial class Act1
         .. MastBeats,
         .. WreckBeats,
         .. RoamerBeats,
+        // What is beaten, and the rim reached, kept over a visit below (Act1.Beaten.cs).
+        .. BeatenBeats,
         // The prototypes' workshop in the old mine.
         .. WorkshopBeats,
         // The old walker's core, buried in a capsule only the scanner hears.
@@ -605,11 +607,14 @@ public static partial class Act1
             // Fitted out as they came, or as the night left them.
             StoryParts.Dress(world, run);
             if (checkpoint >= 4)
-                AtTheRim(world, run);
-            else if (run.Options.Entry == TombEntry)
+                run.Salvage.Add(RimReached);
+            // Come up from below, the trio stands at the way out of it, at checkpoint 4 too (Act1.BackAt).
+            if (run.Options.Entry == TombEntry)
                 OutOfTheTomb(world, run);
             else if (run.Options.Entry == BunkerEntry)
                 OutOfTheBunker(world, run);
+            else if (checkpoint >= 4)
+                AtTheRim(world, run);
             else
                 OutOfThePod(world, run);
             foreach (var goal in Goals.Where(g => Found(run, g.Flag)))

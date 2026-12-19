@@ -88,7 +88,10 @@ public static partial class Act1
     private static StoryBeat[] RoamerBeats =>
     [
         new("roamers", Open, new Always(), [
-            .. Roamers.SelectMany(r => (StoryAction[])[new Spawn(r.Role, r.Unit, RoamSpawns(r)), new Round(r.Role, r.Round, Now: true)]),
+            .. Roamers.SelectMany(r => (StoryAction[])[
+                // Those beaten before a visit below stay beaten (Act1.Beaten.cs).
+                new Run("roamers set down", (world, run, director) => new Spawn(r.Role, r.Unit, NotBeaten(run, r.Role, RoamSpawns(r))).Do(world, run, director)),
+                new Round(r.Role, r.Round, Now: true)]),
             new Run("the roamers' hits count whole", (world, _, director) =>
             {
                 foreach (var machine in Roamers.SelectMany(r => director.Of(world, r.Role)))
