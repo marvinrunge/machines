@@ -1056,22 +1056,25 @@ text and no files (the website offers the archives from R2). Publishing needs th
 without them (a fork) the job says so in a notice and the archives stay the run's artifacts. The classic exporter is
 still built there as an artifact for developers' own imports (`tools/classic-export/run.sh`); no release carries it.
 
-The released game has no story for now (since 0.9.2): the export preset carries the feature `no_story`
-(`custom_features` in `game/export_presets.cfg`), which closes `StoryGate` and with it the Story button, the lobby's
-story rooms, the story's keys page and its rows in the options. A run from the editor or the checkout keeps the story.
-`MACHINES_STORY=1` opens it in a released build, `MACHINES_STORY=0` closes it anywhere. To release the story again, take
-`no_story` out of the preset.
+The standard download has no story for now (since 0.9.2): a build whose `variant.txt` says `standard` closes
+`StoryGate` and with it the Story button, the lobby's story rooms, the story's keys page and its rows in the options.
+Up to 0.9.3 the export preset's feature `no_story` (`custom_features` in `game/export_presets.cfg`) did it, and it still
+closes the story where a preset carries it; since the story came into main the preset has none, so the variant decides
+(0.9.4). The experimental download and a run from the editor or the checkout keep the story. `MACHINES_STORY=1` opens
+it in a released build, `MACHINES_STORY=0` closes it anywhere. To release the story in the standard download, take the
+variant's check out of `StoryGate`.
 
 ### Two variants: standard and experimental (for players who own the CD)
 
-- **standard**, built from main (no story: the preset's `no_story`): all of `classic/` but the HD models
+- **standard**, built from main (no story: its `variant.txt` closes `StoryGate`): all of `classic/` but the HD models
   (`classic/built`, `classic/meshy`), so the Classic and Overhauled looks with the upscaled originals; much smaller.
 - **experimental**, built from the story branch: everything, the HD models too, and the story. Without
   `classic/built` and `classic/meshy` no look offers the HD models (`GraphicsSettings.HdSetThere`), and a machine without
   an HD model shows its overhauled one in any case.
 
 A packaged build names its variant in `variant.txt` beside the program, which `build-windows.sh` and `build-linux.sh`
-write (their third argument, by default `standard` where the export preset has `no_story`, else `experimental`). A
+write (their third argument, by default `standard` where the export preset has `no_story`, else `experimental`; CI
+passes `standard`). A
 file rather than an export feature, so that one export preset and one set of scripts serve both branches, and a
 build without it (the editor, a checkout, a plain export) simply has no download and no CD gate.
 
