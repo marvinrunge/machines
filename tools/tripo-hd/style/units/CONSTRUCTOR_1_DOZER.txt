@@ -1,0 +1,6 @@
+check: orange 0.20, yellow 0.30
+hull: The yellow slats on its flanks become deep recessed vents of dark gunmetal with thin yellow lips; the yellow-black warning stripes stay as small crisp painted bands.
+hull: The round yellow emblem on top stays as a round bolted hatch with five holes, yellow on dark gunmetal.
+hull: The white toothed grilles on the sides become dark gunmetal grilles with real teeth.
+arm: The arm segments are red armour shells over a dark gunmetal core, joined by plain hinges; the gripper claws and the welding tool are bare dark steel with yellow tips.
+tracks: The belt is plain dark steel links across the whole width.

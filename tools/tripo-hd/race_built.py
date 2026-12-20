@@ -30,6 +30,11 @@ for model_id in ids:
         for node in model["rig"]["nodes"]:
             node["parts"] = [swapped(p, race, number) for p in node["parts"]]
         model["parts"] = [swapped(p, race, number) for p in model["parts"]]
+        # Spinners painted with a fitted part's map (spin_paint.py) take its race version too.
+        for spinner in [s for owner in [model, *model["rig"]["nodes"]] for s in owner.get("spinners", [])]:
+            own = "{0}-{2}{1}".format(*os.path.splitext(spinner["texture"]), race)
+            if spinner["texture"].startswith("meshy/textures/") and os.path.exists(os.path.join(classic, own)):
+                spinner["texture"] = own
         folder = os.path.join(classic, "built", "models", race)
         os.makedirs(folder, exist_ok=True)
         json.dump(model, open(os.path.join(folder, model_id + ".json"), "w"), separators=(",", ":"))

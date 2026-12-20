@@ -1,0 +1,3 @@
+hull: The segments are red armour with their black and yellow markings as narrow inlays; the ribbed bellows between the segments stay flexible ribbed bellows of dark rubber, with the reference's yellow glow deep in the folds.
+wing: The box is an engine pod armoured with red plates; the flat triangle stays a thin flat blade, dark, with its yellow marks as narrow inlaid lights. A fan is a round rotor of grey blades in a round duct ring, with no square behind it.
+weapon: A bomb clamp, as in the reference: an olive-yellow bracket with two jaws that hangs from a dark gunmetal mount. It stays olive-yellow and empty: nothing is held in it.

@@ -1,0 +1,14 @@
+{
+ "about": "The black boxes of the Dozer head's texture (cob2s1_b, 512 px), set by hand 2026-12-18, to be pressed into the head; depth in metres",
+ "boxes": [
+  {"name": "1 grille on top", "poly": [[135, 30], [190, 5], [280, 50], [295, 95], [165, 103], [134, 60]], "depth": 0.12},
+  {"name": "2 teeth", "poly": [[0, 107], [108, 97], [115, 185], [90, 195], [0, 190]], "depth": 0.12},
+  {"name": "3 big window", "poly": [[161, 116], [272, 116], [272, 242], [161, 242]], "depth": 0.12},
+  {"name": "4 small window", "poly": [[302, 178], [440, 217], [440, 249], [301, 249]], "depth": 0.12},
+  {"name": "5 strip with slash", "poly": [[144, 256], [274, 256], [274, 295], [165, 295]], "depth": 0.12},
+  {"name": "6 logo triangle", "poly": [[178, 307], [266, 307], [266, 450]], "depth": 0.12},
+  {"name": "7 chevron field", "poly": [[0, 222], [100, 222], [225, 428], [0, 428]], "depth": 0.12},
+  {"name": "8 strip below", "poly": [[288, 435], [478, 435], [478, 480], [288, 480]], "depth": 0.12},
+  {"name": "9 ribbed panel", "poly": [[283, 272], [290, 265], [420, 265], [428, 272], [428, 428], [283, 428]], "depth": 0.12}
+ ]
+}

@@ -338,6 +338,40 @@ public partial class Studio : Node
                     part.Visible = false;
                     meshes[i] = null;
                 }
+        // MACHINES_STUDIO_STILL=1: everything that moves is left off, with what hangs on it (user 2026-12-18: the
+        // buildings "ohne die beweglichen Teile"): parts an animation, the idle or working motion, a wheel, a tread,
+        // a recoil or aiming turns.
+        // MACHINES_STUDIO_NOPADS=1: a building's pads are left off (user 2026-12-18: the game prints them onto the ground,
+        // PadPrint), so the pictures show the building alone.
+        if (System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_NOPADS") is "1")
+            for (var i = 0; i < meshes.Length; i++)
+                if (meshes[i] is { } part && PadPrint.IsPad(rig.Nodes[i].Name))
+                {
+                    part.Visible = false;
+                    meshes[i] = null;
+                }
+        // MACHINES_STUDIO_NODOORS=1: a building's entrance doors are left off too (user 2026-12-18: "auch ohne die Türen"),
+        // the parts every construction's ENTRANCE lines name, or their halves l… and r… (RigView.AddDoors).
+        if (export.Building && System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_NODOORS") is "1")
+        {
+            _doorNames ??= Paths.Data.Parm.Constructions.SelectMany(c => c.Levels).SelectMany(l => l.Geometry)
+                .Where(g => g.Keyword == "ENTRANCE" && g.Args.Count >= 8)
+                .SelectMany(g => new[] { g.Args[6], "l" + g.Args[6], "r" + g.Args[6] })
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            for (var i = 0; i < meshes.Length; i++)
+                if (meshes[i] is { } part && _doorNames.Contains(rig.Nodes[i].Name))
+                {
+                    part.Visible = false;
+                    meshes[i] = null;
+                }
+        }
+        if (System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_STILL") is "1")
+            for (var i = 0; i < meshes.Length; i++)
+                if (meshes[i] is { } part && Mover(rig, i) >= 0)
+                {
+                    part.Visible = false;
+                    meshes[i] = null;
+                }
         // MACHINES_STUDIO_HIDE_TEXTURE=<regex>: surfaces showing a matching original texture are left off, e.g.
         // "^(gnt2l1|bal4l1)_b" takes the race emblems away, which the original lays on as plates of their own.
         if (System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_HIDE_TEXTURE") is { Length: > 0 } hideTexture)
@@ -428,6 +462,8 @@ public partial class Studio : Node
                 : level.First();
             var stem = Path.Combine(folder, $"{Slug(name)}-{level.Key}");
             var whole = await PhotographHull(unit, stem);
+            if (System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_PIECES") == "1")
+                await PhotographPieces(unit, stem);
             if (System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_RACES") == "1")
                 await PhotographRaces(unit, whole, stem, $"{name} {level.Key}");
             whole.Resize(OverviewSize, OverviewSize, Image.Interpolation.Lanczos);
@@ -699,6 +735,54 @@ public partial class Studio : Node
                     mesh.SetSurfaceOverrideMaterial(s, black);
             }
         }
+    }
+
+    private static HashSet<string>? _doorNames;
+
+    /// <summary>Whether a part moves by itself: an animation, the idle or working motion, a wheel, a tread, a recoil
+    /// or aiming turn it.</summary>
+    private static bool Moves(Rig rig, int n) => rig.Animations.Values.Any(a => a.Tracks.Any(t => t.Node == n))
+        || rig.Idle.Any(t => t.Track.Node == n) || rig.Working.Any(t => t.Track.Node == n)
+        || rig.Wheels is { } w && (w.Left.Contains(n) || w.Right.Contains(n))
+        || rig.Tracks is { } tr && (tr.Left == n || tr.Right == n)
+        || rig.Weapons.Any(x => x.Node == n) || rig.UpperBody == n;
+
+    /// <summary>The nearest part, the part itself or one it hangs on, that moves by itself; -1 if none does.</summary>
+    private static int Mover(Rig rig, int n)
+    {
+        var count = rig.Nodes.Count();
+        for (var at = n; at >= 0 && at < count; at = rig.Nodes[at].Parent == at ? -1 : rig.Nodes[at].Parent)
+            if (Moves(rig, at))
+                return at;
+        return -1;
+    }
+
+    /// <summary>
+    /// MACHINES_STUDIO_PIECES=1: each part that moves by itself photographed alone, with what rides on it and does not move
+    /// by itself, from the hull's camera angle and framed on its own (user 2026-12-18, the buildings' "Einzelteile" for
+    /// generating them anew): &lt;stem&gt;-piece-&lt;part&gt;.png, on white.
+    /// </summary>
+    private async Task PhotographPieces(Unit unit, string stem)
+    {
+        var groups = Enumerable.Range(0, unit.Meshes.Length).Where(i => unit.Meshes[i] is not null)
+            .GroupBy(i => Mover(unit.Rig, i)).Where(g => g.Key >= 0);
+        unit.View.Visible = true;   // PhotographHull leaves it hidden
+        foreach (var group in groups)
+        {
+            var members = group.ToHashSet();
+            Show(unit, members.Contains);
+            var points = Points(unit, members.Contains);
+            if (points.Count < 3)
+                continue;
+            var (centre, distance) = Frame(points);
+            Aim(centre, distance);
+            var name = System.Text.RegularExpressions.Regex.Replace(unit.Rig.Nodes[group.Key].Name, "[^A-Za-z0-9_-]", "_");
+            if (unit.Rig.Nodes.Count(n => n.Name == unit.Rig.Nodes[group.Key].Name) > 1)
+                name += $"-{group.Key}";   // two guns of one name each get a picture
+            Save((await Shoot(CellSize)).OnWhite(), $"{stem}-piece-{name}.png");
+        }
+        Show(unit, _ => true);
+        unit.View.Visible = false;
     }
 
     private static void Show(Unit unit, Func<int, bool> shown)

@@ -5,7 +5,10 @@
 The first picture is the front view (Meshy's rule for meshy-7.1), the others in any order. Sends them as data URIs with
 should_remesh to the given triangle count, a 2K PBR texture from the same views, waits for the task and writes
 model.glb, thumbnail.png and task.json into the folder; the task and its credits go to <out>/../meshy-log.json. A
-folder that has a model.glb is skipped. The key is read as in meshy_gen.py and never printed."""
+folder that has a model.glb is skipped. The key is read as in meshy_gen.py and never printed.
+--own-texture leaves the texture views out, so the model's own texture model paints from the views it built from:
+texture views need the meshy-7 texture model, and only the meshy-6 texture model (--model meshy-6) brings an
+emission map (docs.meshy.ai, read 2026-12-07), which is then saved as emission.png beside the model."""
 import json
 import sys
 import time
@@ -27,7 +30,9 @@ if (out / "model.glb").is_file():
 images = [data_uri(v) for v in views]
 body = {"image_urls": images, "ai_model": model, "should_remesh": True, "topology": "triangle",
         "target_polycount": polycount, "should_texture": True, "enable_pbr": True, "texture_resolution": "2k",
-        "texture_image_urls": images, "target_formats": ["glb"]}
+        "target_formats": ["glb"]}
+if "--own-texture" not in flags:
+    body["texture_image_urls"] = images
 print(f"{out.name}: {len(views)} views, {model}, {polycount} triangles", flush=True)
 if "--dry" in flags:
     sys.exit()
@@ -60,6 +65,10 @@ if task.get("status") == "SUCCEEDED":
     if task.get("thumbnail_url"):
         download(task["thumbnail_url"], out / "thumbnail.png")
     (out / "task.json").write_text(json.dumps(task, indent=2) + "\n", "utf-8")
+    glow = next((maps["emission"] for maps in task.get("texture_urls") or [] if maps.get("emission")), None)
+    if glow:
+        download(glow, out / "emission.png")
+        entry["emission"] = True
 else:
     entry["error"] = (task.get("task_error") or {}).get("message")
 entry["balance_after"] = call("GET", "/balance", key=key).get("balance")

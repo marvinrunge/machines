@@ -1117,6 +1117,31 @@ public sealed partial class ClassicAssets
     /// <summary>How metallic the bare metal of machines and buildings is (the rest of them stays paint).</summary>
     private const float ModelMetal = 0.35f;
 
+    /// <summary>The dark parts' grain (see MakeMaterial): below which tint a part counts as dark, how often the grain
+    /// repeats in a metre, and how much of the surface's relief it takes over.</summary>
+    private const float DarkTint = 0.45f, DarkGrainPerMetre = 3f, DarkGrainShare = 0.35f;
+
+    private static readonly bool DarkGrainOn = System.Environment.GetEnvironmentVariable("MACHINES_DARK_GRAIN") != "0";
+
+    /// <summary>A tiling grain of cast metal: what it darkens (its alpha the share of the relief) and its relief.</summary>
+    private static readonly Lazy<(Texture2D Grain, Texture2D Relief)> DarkGrain = new(() =>
+    {
+        const int size = 256;
+        var noise = new FastNoiseLite { Frequency = 0.06f, Seed = 7 };
+        var height = noise.GetSeamlessImage(size, size);
+        var grain = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
+        for (var y = 0; y < size; y++)
+            for (var x = 0; x < size; x++)
+            {
+                var light = 0.85f + 0.15f * height.GetPixel(x, y).R;
+                grain.SetPixel(x, y, new Color(light, light, light, DarkGrainShare));
+            }
+        grain.GenerateMipmaps();
+        height.BumpMapToNormalMap(4);
+        height.GenerateMipmaps();
+        return (ImageTexture.CreateFromImage(grain), ImageTexture.CreateFromImage(height));
+    });
+
     private Material MaterialFor(string texture, float[] diffuse, Race? race = null, float[]? emissive = null, bool vertexColours = false, bool occluded = false,
         float? roughness = null)
     {
@@ -1192,6 +1217,29 @@ public sealed partial class ClassicAssets
                 material.MetallicTextureChannel = BaseMaterial3D.TextureChannel.Red;
                 material.Metallic = ModelMetal * (1 - tint.S);
             }
+        }
+        // Dark parts of overhauled machines (a nearly black tint over the texture, which leaves nothing of the picture:
+        // a dead flat surface) get a fine relief of cast metal and a little more gleam, so that light shows on them
+        // (user 2026-12-08: "vllt auf die schwarzen teile noch ein rauschen legen?"; a trial). The grain lies in the
+        // part's own space (triplanar, it moves with the part), not in the texture page's. MACHINES_DARK_GRAIN=0: off.
+        if (DarkGrainOn && sharp && race is not null && roughness is null && emissive.Max() <= 0.01f
+            && Mathf.Max(diffuse[0], Mathf.Max(diffuse[1], diffuse[2])) < DarkTint)
+        {
+            var (grain, relief) = DarkGrain.Value;
+            material.DetailEnabled = true;
+            material.Set("detail_uv_layer", 1);   // UV2, which is triplanar here: the meshes have no second UV set
+            material.Set("detail_blend_mode", 3); // multiply: the grain darkens a little, its alpha is the relief's share
+            material.Set("uv2_triplanar", true);
+            material.Set("uv2_scale", Vector3.One * DarkGrainPerMetre);
+            material.DetailAlbedo = grain;
+            material.DetailNormal = relief;
+            if (!material.NormalEnabled)
+            {
+                material.NormalEnabled = true;
+                material.NormalScale = ModelNormalScale;
+            }
+            material.Metallic = Mathf.Max(material.Metallic, 0.45f);
+            material.Roughness *= 0.8f;
         }
         // See-through textures: cut out where keyed, blended where they have an alpha map. On machines and buildings
         // what such a texture covers whole hides what lies behind it, as the original's depth buffer did (a wheel's

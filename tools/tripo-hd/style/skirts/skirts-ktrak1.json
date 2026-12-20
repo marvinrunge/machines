@@ -1,0 +1,22 @@
+{
+ "about": "Fields of the ktrak1 track plate's drawing (Knight 3; the Knight's redraw 2026-12-18), in pixels of its 1024x512 albedo, heights in metres over the plate; see sculpt_fields.py",
+ "fields": [
+  {"name": "red plate", "poly": [[62, 414], [628, 52], [985, 335], [985, 352], [910, 468], [82, 446]], "height": 0.012},
+  {"name": "lower arch", "poly": [[268, 474], [268, 392], [390, 362], [560, 350], [760, 380], [800, 474]], "height": -0.04},
+  {"name": "lower slats", "rect": [420, 388, 760, 474], "height": -0.04,
+   "slats": {"count": 10, "along": "y", "width": 12, "height": -0.015}},
+  {"name": "round vent", "ellipse": [640, 232, 98, 44], "height": -0.045, "sides": 24},
+  {"name": "round vent slats", "rect": [568, 204, 712, 262], "height": -0.045,
+   "slats": {"count": 5, "along": "x", "width": 6, "height": -0.02}},
+  {"name": "right vent", "poly": [[815, 316], [940, 330], [905, 432], [810, 432]], "height": -0.04},
+  {"name": "right vent slats", "rect": [822, 334, 902, 426], "height": -0.04,
+   "slats": {"count": 6, "along": "x", "width": 5, "height": -0.02}},
+  {"name": "orange top", "poly": [[448, 172], [612, 92], [705, 140], [600, 182], [500, 188]], "height": 0.035},
+  {"name": "orange hook", "poly": [[540, 176], [762, 180], [802, 240], [792, 282], [742, 296], [735, 268], [760, 240], [730, 202], [560, 202]], "height": 0.035},
+  {"name": "orange wedge", "poly": [[345, 240], [402, 205], [416, 246], [366, 248]], "height": 0.03},
+  {"name": "red bar", "poly": [[575, 300], [606, 282], [800, 302], [806, 366], [782, 372], [600, 330]], "height": 0.03},
+  {"name": "big bolt", "ellipse": [198, 415, 32, 22], "height": 0.03, "sides": 12},
+  {"name": "orange stripes", "rect": [285, 435, 342, 475], "height": 0.015},
+  {"name": "orange cap", "ellipse": [385, 435, 30, 38], "height": 0.03, "sides": 14}
+ ]
+}

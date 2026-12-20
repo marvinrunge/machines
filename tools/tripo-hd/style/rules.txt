@@ -1,0 +1,9 @@
+  - Armour plates are the race's colour, on this sheet a strong, slightly orange signal red, with their rims, frames and tips. No armour is orange, yellow, ochre or brown.
+  - What is not armour is dark gunmetal: the frame, joints, vents, grilles, hoses, undersides.
+  - Yellow only as narrow recessed lights where the reference glows yellow. A large yellow or orange area becomes red armour.
+  - Markings and lights in a second colour are small separate details with crisp edges, never blended into the armour.
+  - Matt, worn paint: chipped to bare metal on edges and corners, scratched, grime in the recesses and round the bolts. Not clean, not glossy, not plastic.
+  - Plates with bevelled edges, seams between them, rivets or bolts along the seams. Flat faces stay flat and round ones round.
+  - Joints are plain hinges, pins or sleeves of dark steel, only where two pieces meet. No hydraulic pistons, cylinders, pumps or struts anywhere: nothing on the model can slide.
+  - What glows in the reference stays glowing in its own colour: a laser's core, coils, lenses, energy cells. It is a device left open to see, never closed with armour plates.
+  - eye box: A thin box. Its front is a flat screen of black glass with the white eyes of the reference, the same shapes, size and place, in a narrow red armoured frame. Its narrow sides are ribbed red housing, its back one plain red plate. Nothing sticks out of the box.

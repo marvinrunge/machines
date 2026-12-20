@@ -36,8 +36,10 @@ def main():
         sys.exit("no Vertex project: set GOOGLE_CLOUD_PROJECT or write renders/prologue/tripo/vertex-project.txt")
     sheet, prompt_path, out = sys.argv[1:4]
     parts = []
-    for path in [sheet] + sys.argv[4:]:
+    for k, path in enumerate([sheet] + sys.argv[4:], 1):
         mime = "image/jpeg" if path.lower().endswith((".jpg", ".jpeg")) else "image/png"
+        if len(sys.argv) > 4:  # with references each picture is named, so the prompt can tell them apart by number
+            parts.append({"text": f"Picture {k}:"})
         parts.append({"inlineData": {"mimeType": mime, "data": base64.b64encode(open(path, "rb").read()).decode()}})
     prompt = open(prompt_path, encoding="utf-8").read()
     parts.append({"text": prompt})
@@ -86,4 +88,5 @@ def main():
     print(("saved " + out) if saved else "NO IMAGE", f"{usd:.3f} $", log["finish"], log["text"][:300], flush=True)
 
 
-main()
+if __name__ == "__main__":  # judge.py takes the project, the token and the bill from here
+    main()

@@ -64,8 +64,11 @@ for name in names:
             tree.links.new(old_uv.outputs["UV"], node.inputs["Vector"])
             textures[tex] = node
         # The game tints an original texture by the part's diffuse colour (the track plates' grey co256 by red, the
-        # electric charge's one picture by five greys), kept per corner.
-        tint = (*list(part.get("diffuse", [1, 1, 1, 1]))[:3], 1) if not part.get("maps") else (1, 1, 1, 1)
+        # electric charge's one picture by five greys), kept per corner. A part that glows has a black diffuse colour
+        # and shows its texture in its emissive one (the Commander's pulse cannon: the laser's blue core and white
+        # coils, which came out as a black box without this), so the two are added.
+        lit, glow = list(part.get("diffuse", [1, 1, 1, 1]))[:3], list(part.get("emissive", [0, 0, 0]))[:3]
+        tint = (*[min(1.0, a + b) for a, b in zip(lit, glow)], 1) if not part.get("maps") else (1, 1, 1, 1)
         pos = part["positions"]
         nrm = part["normals"]
         uv = part["uvs"]
