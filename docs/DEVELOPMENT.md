@@ -372,6 +372,14 @@ point of the planet, facing another, to look at a place of a map from where it s
 keeps the real mouse from looking or turning, so the same picture comes out each run (for before and after comparisons).
 `MACHINES_SCREENSHOT_RESEARCHED=1` has the player's machines all researched, to look at what a factory offers, and with a
 weapon combo (`L_PULSE_CANNON_R_VIRUS`) all but those that carry it, to look at them in a lab (which needs a Brainbox).
+The remake's own skirmish maps are listed in `data/maps/maps.txt` (scenario, planet, title; the title is translated in
+`game/lang/de.po`) and appear under TEST MAPS on the skirmish page. The **test range** (`testgelaende` on `m_moon`, Skirmish →
+TEST MAPS → "Test range", or `MACHINES_MAP=testgelaende,m_moon`) gives whichever start you take every building and every
+machine the research tree offers (each chassis level and weapon variant, the Demon Warlord too) in rows from the pod, all
+research done (`data/maps/testgelaende.rsi`; `GameData.LoadResearch` takes a research file from `data/maps` before the
+original's) and 10000 BMUs. The other starts hold the same arsenal with no AI script and no allies: targets that stand
+still and only fight what comes near them; nothing of theirs is built or sent out. `dotnet run --project tools/test-range [-- <planet>]` writes the
+map anew (after a change of the research tree or the model list); `TestRangeMapTests` checks it.
 The remake's own planets with heights of their own (`data/planets/<name>` with `heights.bin`, `materials.png` and
 `sky.txt`) are made by `tools/planet-maker` (act 1's crash planet: `python tools/planet-maker/wrackoede.py`, then
 `MACHINES_MAP=akt1,wrackoede`); the game builds their ground from the heights (`ClassicAssets.OwnPlanets.cs`) and sets

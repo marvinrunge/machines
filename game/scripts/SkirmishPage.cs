@@ -317,7 +317,7 @@ public partial class SkirmishPage(MenuScreens screens, bool forRoom = false, Roo
             {
                 var words = line.Split(' ', 3, StringSplitOptions.RemoveEmptyEntries);
                 var scenario = new CatalogueScenario(words[0], words[1], 0, null, null, [], null, new Dictionary<string, string>(), null, 0);
-                Leaf(ownItem, words.Length > 2 ? words[2] : words[0], scenario);
+                Leaf(ownItem, Lang.T(words.Length > 2 ? words[2] : words[0]), scenario);
             }
         }
 

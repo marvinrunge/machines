@@ -898,6 +898,12 @@ msgstr "Mehrspielerkarten"
 msgid "TEST MAPS"
 msgstr "TESTKARTEN"
 
+msgid "Test range: every machine and building for you, all researched, targets that stand still"
+msgstr "Testgelände: jede Maschine und jedes Gebäude für dich, alles erforscht, Ziele, die stillhalten"
+
+msgid "Showcase: every building and machine of every race"
+msgstr "Schaukasten: jedes Gebäude und jede Maschine jeder Rasse"
+
 msgid "Map overviews and descriptions come from your own game copy (Options, Import)."
 msgstr "Kartenübersichten und Beschreibungen kommen aus deiner eigenen Spielkopie (Optionen, Importieren)."
 

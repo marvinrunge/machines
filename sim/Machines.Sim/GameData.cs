@@ -46,7 +46,12 @@ public sealed class GameData
         return AiScriptParser.Load(File.Exists(own) ? own : Path.Combine(Folder, Path.GetFileName(path)));
     }
 
-    public ScenarioResearch LoadResearch(string path) => ScenarioResearchParser.Load(Path.Combine(Folder, Path.GetFileName(path)));
+    /// <summary>A research file by its name: one of the remake's own maps (<see cref="MapsFolder"/>), such as the test range's, or else the original's.</summary>
+    public ScenarioResearch LoadResearch(string path)
+    {
+        var own = Path.Combine(MapsFolder, Path.GetFileName(path));
+        return ScenarioResearchParser.Load(File.Exists(own) ? own : Path.Combine(Folder, Path.GetFileName(path)));
+    }
 
     /// <summary>The <c>data/planets</c> folder beside <see cref="Folder"/>: the remake's own planets, such as the story's ship decks.</summary>
     public string PlanetsFolder => Path.GetFullPath(Path.Combine(Folder, "..", "planets"));
