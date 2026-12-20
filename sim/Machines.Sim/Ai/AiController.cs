@@ -385,8 +385,8 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
 
     /// <summary>
     /// Every lab with a technician in it takes on all that is open to it, whatever the squads want
-    /// (MachLogAIController::handleIdleTechnician, MachLogHardwareLab::update). The remake's labs do not share an
-    /// item, so each goes to the lab with the least to do.
+    /// (MachLogAIController::handleIdleTechnician, MachLogHardwareLab::update). The original's labs each queued all of
+    /// it and so worked on the same items together; the remake's computer gives each item to the lab with the least to do.
     /// </summary>
     private void Research(GameWorld world)
     {

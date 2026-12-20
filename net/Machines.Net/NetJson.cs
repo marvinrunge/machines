@@ -43,8 +43,10 @@ public static class NetJson
     /// 28: carriers put down whole ore and the superweapons can be switched off (the options' WholeOre: a carrier waiting at a
     /// full bank no longer keeps it full on nothing; Superweapons: off, nobody has the ion cannon or the nuclear silo), so a
     /// client of 27 would play another economy and know nothing of a room without superweapons.
+    /// 29: two labs may research the same item at once (the options' SharedResearch, as in the original), so a client of 28
+    /// would refuse the second lab's order.
     /// </summary>
-    public const int Protocol = 28;
+    public const int Protocol = 29;
 
     public static readonly JsonSerializerOptions Options = Create();
 

@@ -462,6 +462,84 @@ public class LogisticsTests
         Assert.Equal(full / stations, plain * 1.1f, 0.01f);
     }
 
+    private static void Staff(GameWorld world, Construction lab)
+    {
+        var technician = world.AddMachine(lab.Race, lab.Position, "TECHNICIAN", "LAB_TECH", 2, null);
+        technician.Inside = lab.Id;
+        lab.Technicians.Add(technician.Id);
+    }
+
+    [Fact]
+    public void Two_labs_research_the_same_item_together_but_a_lab_queues_it_only_once()
+    {
+        var world = NewMatch();
+        var at = Open(world);
+        var first = world.AddConstruction(Race.Red, at, "HARDWARE_LAB", "MILITARY", 3, 0, complete: true);
+        var second = world.AddConstruction(Race.Red, at + new Vector2(80, 0), "HARDWARE_LAB", "MILITARY", 3, 0, complete: true);
+        Staff(world, first);
+        Staff(world, second);
+        world.Races[Race.Red].Bmu = 100000;
+        var item = world.Data.ResearchTree.Items.First(i => world.WhyCannotResearch(Race.Red, i.Key, first) is null);
+
+        world.Issue(new ResearchCommand(Race.Red, first.Id, item.Key));
+        world.Issue(new ResearchCommand(Race.Red, second.Id, item.Key));
+        world.Issue(new ResearchCommand(Race.Red, first.Id, item.Key));
+        world.Step();
+
+        Assert.Equal("already queued in this lab", Assert.Single(world.Rejected).Reason);
+        Assert.Equal([item.Key], first.ResearchQueue);
+        Assert.Equal([item.Key], second.ResearchQueue);
+        var both = (world.TotalResearchRate(first) + world.TotalResearchRate(second)) / 60f / GameWorld.TicksPerSecond;
+        Assert.Equal(both, world.Races[Race.Red].ResearchProgress[item.Key], 0.001f);
+
+        Run(world, 600, () => world.Races[Race.Red].Researched.Contains(item.Key));
+        world.Step();
+        Assert.Contains(item.Key, world.Races[Race.Red].Researched);
+        Assert.Empty(first.ResearchQueue);
+        Assert.Empty(second.ResearchQueue);
+    }
+
+    [Fact]
+    public void An_item_researched_in_another_lab_leaves_a_queue_wherever_it_stands_in_it()
+    {
+        var world = NewMatch();
+        var at = Open(world);
+        var first = world.AddConstruction(Race.Red, at, "HARDWARE_LAB", "MILITARY", 3, 0, complete: true);
+        var second = world.AddConstruction(Race.Red, at + new Vector2(80, 0), "HARDWARE_LAB", "MILITARY", 3, 0, complete: true);
+        Staff(world, first);
+        world.Races[Race.Red].Bmu = 100000;
+        var open = world.Data.ResearchTree.Items.Where(i => world.WhyCannotResearch(Race.Red, i.Key, first) is null).Take(2).ToList();
+        var (item, other) = (open[0], open[1]);
+
+        world.Issue(new ResearchCommand(Race.Red, first.Id, item.Key));
+        world.Issue(new ResearchCommand(Race.Red, second.Id, other.Key));
+        world.Issue(new ResearchCommand(Race.Red, second.Id, item.Key));
+        Run(world, 600, () => world.Races[Race.Red].Researched.Contains(item.Key));
+        world.Step();
+
+        Assert.Empty(world.Rejected);
+        Assert.Contains(item.Key, world.Races[Race.Red].Researched);
+        Assert.Equal([other.Key], second.ResearchQueue);
+    }
+
+    [Fact]
+    public void Before_shared_research_a_second_lab_refuses_what_another_has_queued()
+    {
+        var world = NewMatch(options: new MatchOptions { SharedResearch = false });
+        var at = Open(world);
+        var first = world.AddConstruction(Race.Red, at, "HARDWARE_LAB", "MILITARY", 3, 0, complete: true);
+        var second = world.AddConstruction(Race.Red, at + new Vector2(80, 0), "HARDWARE_LAB", "MILITARY", 3, 0, complete: true);
+        Staff(world, first);
+        var item = world.Data.ResearchTree.Items.First(i => world.WhyCannotResearch(Race.Red, i.Key, first) is null);
+
+        world.Issue(new ResearchCommand(Race.Red, first.Id, item.Key));
+        world.Issue(new ResearchCommand(Race.Red, second.Id, item.Key));
+        world.Step();
+
+        Assert.Equal("already being researched", Assert.Single(world.Rejected).Reason);
+        Assert.Empty(second.ResearchQueue);
+    }
+
     [Fact]
     public void A_spy_gets_into_a_full_lab_of_another_race_and_takes_no_station_there()
     {
@@ -759,6 +837,28 @@ public class LogisticsTests
             File.WriteAllText(path, json.ToJsonString());
 
             Assert.False(Machines.Net.Replay.Load(path).Match.Options.WholeOre);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void A_recording_from_before_shared_research_plays_back_with_labs_that_do_not_share()
+    {
+        var match = new GoldenMatch(GoldenCase.SkirmishWarFourWay with { Match = GoldenCase.SkirmishWarFourWay.Match with { Options = new MatchOptions() } }, DataLoader.Value);
+        match.PlayTo(10);
+        var path = Path.Combine(Path.GetTempPath(), $"shared-research-{Guid.NewGuid():N}{Machines.Net.Replay.Extension}");
+        try
+        {
+            match.Recording.Save(path);
+            Assert.True(Machines.Net.Replay.Load(path).Match.Options.SharedResearch);
+            var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+            Assert.True(json["Match"]!["Options"]!.AsObject().Remove(nameof(MatchOptions.SharedResearch)));
+            File.WriteAllText(path, json.ToJsonString());
+
+            Assert.False(Machines.Net.Replay.Load(path).Match.Options.SharedResearch);
         }
         finally
         {
