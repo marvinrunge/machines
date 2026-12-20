@@ -1,7 +1,7 @@
 """The Reaper 3's auto cannon with more body (user 2026-12-17: "die Gatling sieht mir noch zu platt aus, der Zylinder in
 der Mitte soll auch weg und die Läufe ein bisschen weniger kantig"), built straight into an export in place of the
 Overhauled-like one of 2026-12-08: no hub between the barrels, twelve smooth sides to each instead of eight flat ones, a
-tapered socket where it leaves the drum, a stepped drum with a dished back. The measures outside stay the old ones.
+tapered socket where it leaves the drum, a stepped drum, a neck into the arm. The measures outside stay the old ones.
     blender -b --factory-startup --python-exit-code 1 -P gatling_built.py -- <built.json in> <built.json out> <texture folder> <base albedo.png>
 The base albedo is plain gunmetal with baked occlusion; repaint_views.py puts the paint over it. Its own UVs: a barrel is
 one unrolled strip, its muzzle a disc."""
@@ -71,10 +71,35 @@ for k in range(6):
 axis = (0.0, 0.0)
 lathe([(0.815, 0.43), (0.786, 0.465), (0.796, 0.555), (0.826, 0.58), (0.925, 0.58), (0.955, 0.535), (1.085, 0.535), (1.105, 0.51)], axis, 18,
       (0.02, 2.53), 3.6, (0.3, 0.3, 0.36, 0.26, 0.36, 0.2, 0.3))
-disc(0.815, 0.43, axis, 18, (0.47, 3.53), -1, 0.22)
 disc(1.105, 0.51, axis, 18, (1.46, 3.55), 1, 0.14)
-lathe([(0.815, 0.185), (0.755, 0.178), (0.726, 0.145)], axis, 12, (2.1, 3.1), 1.1, (0.3, 0.36))
-disc(0.726, 0.145, axis, 12, (2.3, 3.5), -1, 0.32)
+baked = len(tris)
+
+
+def neck(profile, sides, strips):
+    """The neck from the drum into the arm (user 2026-12-17: "die Gatling ist noch schwebend und nicht ganz am Arm dran":
+    20 cm of air lay between them, with a thin stub that ended short of the arm). It ends inside the arm and is round,
+    as the whole gun turns on at each shot. It wears paint that is there already: per band (corner, width, start, length) of a
+    lathe's strip above, or (centre, radius, radius) of the drum's old back plate with its ribs and screws, which the
+    atlas still holds. It stays out of the bake."""
+    for (x0, r0), (x1, r1), look in zip(profile, profile[1:], strips):
+        length = math.hypot(x1 - x0, r1 - r0)
+        nx, nr = (r1 - r0) / length, (x0 - x1) / length
+        for s in range(sides):
+            quad = []
+            for k, x, r, end in ((s, x0, r0, 0), (s + 1, x0, r0, 0), (s + 1, x1, r1, 1), (s, x1, r1, 1)):
+                t = 2 * math.pi * k / sides
+                if len(look) == 3:
+                    uv = (look[0][0] + look[1 + end] * math.cos(t), look[0][1] - look[1 + end] * math.sin(t))
+                else:
+                    uv = (look[0][0] + look[1] * k / sides, look[0][1] + look[2] + look[3] * end)
+                quad.append(((x, r * math.cos(t), r * math.sin(t)), (nx, nr * math.cos(t), nr * math.sin(t)), uv))
+            for pick in ((0, 1, 2), (0, 2, 3)):
+                add(*[[quad[i][j] for i in pick] for j in range(3)], 0)
+
+
+drum = ((0.02, 2.53), 3.6)
+neck([(0.806, 0.455), (0.705, 0.41), (0.605, 0.255), (0.40, 0.215)], 14,
+     [(*drum, 0.180, 0.090), ((0.47, 3.53), 0.425, 0.21), (*drum, 0.180, 0.090)])
 
 corners = np.array(tris).reshape(-1, 8)
 assert corners[:, 6:].min() >= 0 and corners[:, 6:].max() <= 1
@@ -90,6 +115,7 @@ json.dump(data, open(target, "w", encoding="utf-8"), separators=(",", ":"))
 print(len(tris), "triangles a gun; the machine", sum(len(p["positions"]) // 9 for n in data["rig"]["nodes"] for p in n.get("parts") or []))
 
 # The base: grey by part, times the occlusion Cycles bakes.
+corners, tone = corners[:baked * 3], tone[:baked]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 mesh = bpy.data.meshes.new("gun")
 mesh.from_pydata(corners[:, :3].tolist(), [], np.arange(len(corners)).reshape(-1, 3).tolist())

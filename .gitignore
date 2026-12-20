@@ -31,6 +31,17 @@ classic/*
 classic/meshy/*
 !classic/meshy/textures/
 classic/meshy/textures/*
+!classic/meshy/textures/administrator-5-commander-fplat/
+!classic/meshy/textures/administrator-5-commander-hull/
+!classic/meshy/textures/administrator-5-commander-hv-emblem/
+!classic/meshy/textures/administrator-5-commander-hv-flaps/
+!classic/meshy/textures/administrator-5-commander-l_gun-hand/
+!classic/meshy/textures/administrator-5-commander-r_hv/
+!classic/meshy/textures/administrator-5-commander-r_hv-klappen/
+!classic/meshy/textures/aggressor-2-assassin-fplat/
+!classic/meshy/textures/aggressor-2-assassin-mast/
+!classic/meshy/textures/aggressor-2-assassin-stub/
+!classic/meshy/textures/aggressor-3-assassin-plasma/
 !classic/meshy/textures/aggressor-3-assassin-antenna/
 !classic/meshy/textures/aggressor-3-assassin-fplat/
 !classic/meshy/textures/aggressor-3-assassin-gatling/

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HD-Teile Prüfung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<style>
+/* Layout: a workshop inspection sheet. One block per machine, in it one row per piece: the old sheet and the redraw
+   side by side, the self-check's findings under them, the verdict at the right. */
+:root {
+  --paper: #f3f1ee; --card: #fbfaf8; --ink: #1f1d1b; --dim: #6a645e; --line: #d8d2ca;
+  --accent: #b8321f; --ok: #2f7d4f; --again: #b06a10; --okbg: #dff0e4; --againbg: #f6e6cc;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif; --body: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1b1a19; --card: #252321; --ink: #ece8e2; --dim: #a39c93; --line: #3b3835;
+    --accent: #e2604c; --ok: #6cc48d; --again: #e3a548; --okbg: #1f3a2a; --againbg: #40300f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1b1a19; --card: #252321; --ink: #ece8e2; --dim: #a39c93; --line: #3b3835;
+  --accent: #e2604c; --ok: #6cc48d; --again: #e3a548; --okbg: #1f3a2a; --againbg: #40300f; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 15px/1.5 var(--body); padding: 20px 16px 60px; }
+main { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: .01em; }
+h1 { font-size: 34px; line-height: 1.1; }
+h2 { font-size: 26px; }
+h3 { font-size: 21px; }
+p { margin: 0; }
+.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between;
+  border-bottom: 2px solid var(--ink); padding-bottom: 12px; }
+.top p { color: var(--dim); max-width: 62ch; }
+.counts { display: flex; gap: 8px; flex-wrap: wrap; }
+.counts button { font: 500 14px var(--body); color: var(--ink); background: var(--card); border: 1px solid var(--line);
+  border-radius: 4px; padding: 6px 12px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.counts button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 -3px 0 var(--accent); }
+.note { background: var(--againbg); color: var(--ink); border-left: 4px solid var(--again); padding: 8px 12px; }
+.note[hidden] { display: none; }
+section.unit { display: flex; flex-direction: column; gap: 14px; }
+.unit > header { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
+.unit code { font: 12px var(--mono); color: var(--dim); overflow-wrap: anywhere; }
+.piece { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 4px;
+  padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px 20px; }
+.piece[data-verdict="ok"] { border-left-color: var(--ok); }
+.piece[data-verdict="again"] { border-left-color: var(--again); }
+.piece > header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+.piece > header span { color: var(--dim); }
+.pill { font: 500 12px var(--body); border-radius: 99px; padding: 2px 10px; border: 1px solid var(--line); white-space: nowrap; }
+.pill.pass { background: var(--okbg); border-color: transparent; }
+.pill.fail { background: var(--againbg); border-color: transparent; }
+.pictures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+figcaption { font: 500 12px var(--body); color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+figure button { padding: 0; border: 1px solid var(--line); border-radius: 3px; background: #fff; cursor: zoom-in; display: block; }
+figure img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+.findings { grid-column: 1; color: var(--dim); font-size: 13.5px; display: flex; flex-direction: column; gap: 4px; }
+.findings ul { margin: 0; padding-left: 18px; }
+.verdict { grid-column: 2; grid-row: 2 / span 2; display: flex; flex-direction: column; gap: 10px; align-self: start; }
+.choice { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.choice button { font: 600 20px var(--display); letter-spacing: .03em; padding: 10px 0; border-radius: 4px; cursor: pointer;
+  background: var(--card); color: var(--ink); border: 2px solid var(--line); }
+.choice button.ok[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: var(--paper); }
+.choice button.again[aria-pressed="true"] { background: var(--again); border-color: var(--again); color: var(--paper); }
+label { font: 500 13px var(--body); color: var(--dim); display: flex; flex-direction: column; gap: 4px; }
+textarea, select { font: 14px/1.4 var(--body); color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 4px; padding: 8px; width: 100%; }
+textarea { min-height: 84px; resize: vertical; }
+.state { font-size: 12.5px; color: var(--dim); min-height: 1.5em; }
+.state.old { color: var(--again); }
+button:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+dialog { border: 0; padding: 0; background: #fff; max-width: min(96vw, 1400px); max-height: 96vh; }
+dialog::backdrop { background: rgba(0, 0, 0, .75); }
+dialog img { display: block; max-width: 100%; max-height: 96vh; cursor: zoom-out; }
+.empty { color: var(--dim); }
+@media (max-width: 860px) {
+  .piece { grid-template-columns: minmax(0, 1fr); }
+  .verdict { grid-column: 1; grid-row: auto; }
+}
+@media (max-width: 480px) { .pictures { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>HD-Teile Prüfung</h1>
+      <p>Links die Vorlage aus dem alten Modell, rechts Geminis Neuzeichnung. Sag zu jedem Teil „OK“ oder „Nochmal“. Ein Kommentar kann als Regel für die Einheit oder für alle Einheiten gelten.</p>
+    </div>
+    <div class="counts" id="counts" role="group" aria-label="Filter"></div>
+  </div>
+  <p class="note" id="note" hidden></p>
+  <div id="units"><p class="empty">Die Teile werden geladen …</p></div>
+</main>
+<dialog id="zoom"><img alt=""></dialog>
+<script>
+const KINDS = { hull: "Rumpf", leg: "Bein", weapon: "Waffe", tracks: "Ketten", wheels: "Rad", arm: "Arm", wing: "Flügel",
+  "hover pod": "Schwebekissen", "moves on": "Fahrwerk", "--drop": "Teil" };
+const SCOPES = [["picture", "nur für dieses Teil"], ["unit", "Regel für diese Einheit"], ["all", "Regel für alle Einheiten"]];
+const state = { rows: [], verdicts: {}, filter: "all", db: null, drafts: {} };
+const $ = (tag, props = {}, ...kids) => {
+  const e = Object.assign(document.createElement(tag), props);
+  for (const k of kids) e.append(k);
+  return e;
+};
+const key = r => r.unit + "__" + r.piece;
+// AGGRESSOR_3_ASSASSIN_LR_AUTO_CANNON_X2 → "Assassin 3", GEO_LOCATOR_1 → "Geo Locator 1"
+function title(id) {
+  const w = id.split("_"), at = w.findIndex(x => /^\d+$/.test(x));
+  const cap = s => s.charAt(0) + s.slice(1).toLowerCase();
+  if (at < 0) return w.map(cap).join(" ");
+  const kind = [];
+  for (const x of w.slice(at + 1)) { if (/^(L|R|T|LR|LRT)$/.test(x)) break; kind.push(x); }
+  return (at === 1 && kind.length ? kind : w.slice(0, at)).map(cap).join(" ") + " " + w[at];
+}
+// A verdict counts only for the redraw it was given on.
+function verdictOf(r) {
+  const v = state.verdicts[key(r)];
+  return v && v.picture === r.number ? v : null;
+}
+function status(r) { const v = verdictOf(r); return v ? v.verdict : "open"; }
+
+function counts() {
+  const n = { all: state.rows.length, open: 0, ok: 0, again: 0 };
+  for (const r of state.rows) n[status(r)]++;
+  const box = document.getElementById("counts");
+  box.replaceChildren(...[["all", "Alle"], ["open", "Offen"], ["ok", "OK"], ["again", "Nochmal"]].map(([f, name]) => {
+    const b = $("button", { type: "button", textContent: `${name} ${n[f]}` });
+    b.setAttribute("aria-pressed", state.filter === f);
+    b.onclick = () => { state.filter = f; render(); };
+    return b;
+  }));
+}
+
+function piece(r) {
+  const v = verdictOf(r), older = state.verdicts[key(r)] && !v ? state.verdicts[key(r)] : null;
+  const draft = state.drafts[key(r)] || (state.drafts[key(r)] = { comment: v ? v.comment || "" : "", scope: v ? v.scope || "picture" : "picture" });
+  const card = $("article", { className: "piece" });
+  card.dataset.verdict = status(r);
+  const head = $("header", {}, $("h3", { textContent: (KINDS[r.kind] || r.kind) + (r.kind === "hull" ? "" : " " + r.piece) }));
+  if (r.shared.length) head.append($("span", { textContent: "gilt auch für " + r.shared.join(", ") }));
+  if (r.turn) head.append($("span", { textContent: "gerade gestellt" }));
+  if (r.ok !== null && r.ok !== undefined)
+    head.append($("span", { className: "pill " + (r.ok ? "pass" : "fail"), textContent: r.ok ? "Selbstprüfung bestanden" : "Selbstprüfung: " + r.faults.length + " Mängel" }));
+  head.append($("span", { className: "pill", textContent: r.tries === 1 ? "1 Versuch" : r.tries + " Versuche, bester gewählt" }));
+  card.append(head);
+  const fig = (src, cap) => {
+    const b = $("button", { type: "button" }, $("img", { src, alt: cap + " " + r.piece, loading: "lazy" }));
+    b.setAttribute("aria-label", cap + " vergrößern");
+    b.onclick = () => { const d = document.getElementById("zoom"); d.firstElementChild.src = src; d.showModal(); };
+    return $("figure", {}, $("figcaption", { textContent: cap }), b);
+  };
+  card.append($("div", { className: "pictures" }, fig(r.sheet, "Vorlage"), fig(r.picture, "Neu (" + r.number + ")")));
+  const find = $("div", { className: "findings" });
+  const facts = [];
+  if (typeof r.overlap === "number" && r.overlap > 0) facts.push("Umriss deckt sich zu " + Math.round(r.overlap * 100) + " % (schlechteste Ansicht)");
+  if (r.colours) facts.push("Rot " + Math.round(r.colours.red * 100) + " %, Orange " + Math.round(r.colours.orange * 100) + " %, Gelb " + Math.round(r.colours.yellow * 100) + " % der Fläche");
+  if (facts.length) find.append($("p", { textContent: facts.join(" · ") }));
+  if (r.faults.length) {
+    const ul = $("ul");
+    for (const f of r.faults) ul.append($("li", { textContent: f }));
+    find.append($("p", { textContent: "Befund der Selbstprüfung (englisch, so geht er in den nächsten Versuch; oft zu streng):" }), ul);
+  }
+  card.append(find);
+
+  const side = $("div", { className: "verdict" });
+  const choice = $("div", { className: "choice" });
+  const stateLine = $("p", { className: "state" });
+  for (const [val, name] of [["ok", "OK"], ["again", "Nochmal"]]) {
+    const b = $("button", { type: "button", className: val, textContent: name });
+    b.setAttribute("aria-pressed", !!v && v.verdict === val);
+    b.disabled = !state.db;
+    b.onclick = () => save(r, val, stateLine);
+    choice.append(b);
+  }
+  const id = "c-" + key(r);
+  const text = $("textarea", { id, value: draft.comment, placeholder: "Was soll anders werden?" });
+  text.oninput = () => { draft.comment = text.value; };
+  const select = $("select", { id: "s-" + key(r) });
+  for (const [val, name] of SCOPES) select.append($("option", { value: val, textContent: name }));
+  select.value = draft.scope;
+  select.onchange = () => { draft.scope = select.value; };
+  if (v) stateLine.textContent = "Gespeichert: " + (v.verdict === "ok" ? "OK" : "Nochmal") + (v.at ? ", " + new Date(v.at).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }) : "");
+  else if (older) { stateLine.textContent = "Dein Urteil „" + (older.verdict === "ok" ? "OK" : "Nochmal") + "“ galt dem älteren Bild " + older.picture + "."; stateLine.classList.add("old"); }
+  side.append(choice, $("label", { htmlFor: id, textContent: "Kommentar" }), text,
+    $("label", { htmlFor: "s-" + key(r), textContent: "Der Kommentar gilt" }), select, stateLine);
+  card.append(side);
+  return card;
+}
+
+async function save(r, verdict, line) {
+  const draft = state.drafts[key(r)];
+  line.classList.remove("old");
+  line.textContent = "Speichert …";
+  const body = { unit: r.unit, piece: r.piece, picture: r.number, verdict, comment: draft.comment.trim(), scope: draft.scope, at: new Date().toISOString() };
+  try {
+    await state.db.collection("verdicts").doc(key(r)).set(body);
+  } catch (e) {
+    line.textContent = "Nicht gespeichert (" + (e && e.code || "Fehler") + "). Bitte noch einmal klicken.";
+    line.classList.add("old");
+  }
+}
+
+function render() {
+  counts();
+  const box = document.getElementById("units");
+  const shown = state.rows.filter(r => state.filter === "all" || status(r) === state.filter);
+  if (!state.rows.length) { box.replaceChildren($("p", { className: "empty", textContent: "Noch keine Teile da." })); return; }
+  if (!shown.length) { box.replaceChildren($("p", { className: "empty", textContent: "Kein Teil in dieser Auswahl." })); return; }
+  const units = [];
+  for (const unit of [...new Set(shown.map(r => r.unit))]) {
+    const sec = $("section", { className: "unit" }, $("header", {}, $("h2", { textContent: title(unit) }), $("code", { textContent: unit })));
+    for (const r of shown.filter(x => x.unit === unit)) sec.append(piece(r));
+    units.push(sec);
+  }
+  // keep what is being typed: the drafts hold it, focus is put back
+  const active = document.activeElement && document.activeElement.id;
+  box.replaceChildren(...units);
+  box.style.display = "flex"; box.style.flexDirection = "column"; box.style.gap = "28px";
+  if (active && document.getElementById(active)) document.getElementById(active).focus();
+}
+
+document.getElementById("zoom").onclick = e => e.currentTarget.close();
+const note = document.getElementById("note");
+fetch("data.json").then(r => r.json()).then(rows => { state.rows = rows; render(); })
+  .catch(() => { document.getElementById("units").replaceChildren($("p", { className: "empty", textContent: "Die Liste der Teile (data.json) ließ sich nicht laden." })); });
+
+(async () => {
+  const db = window.claude && window.claude.use ? await window.claude.use("db") : null;
+  if (!db) { note.textContent = "Urteile lassen sich in dieser Ansicht nicht speichern. Öffne die Seite angemeldet auf claude.ai."; note.hidden = false; return; }
+  state.db = db;
+  const slow = setTimeout(() => { note.textContent = "Die gespeicherten Urteile sind noch nicht erreichbar."; note.hidden = false; }, 10000);
+  db.collection("verdicts").onSnapshot(snap => {
+    if (!snap.metadata.fromCache) { clearTimeout(slow); note.hidden = true; }
+    const all = {};
+    for (const d of snap.docs) all[d.id] = d.data();
+    state.verdicts = all;
+    render();
+  }, e => { clearTimeout(slow); note.textContent = "Die Urteile lassen sich gerade nicht laden (" + e.code + ")."; note.hidden = false; });
+  render();
+})();
+</script>
+</body>
+</html>

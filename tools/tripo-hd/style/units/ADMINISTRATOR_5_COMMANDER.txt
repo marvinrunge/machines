@@ -1,0 +1,3 @@
+hull: Yellow-orange stay the face of the hood and the flame shapes on the chest.
+hover pod: Yellow-orange stay the striped band along the lower edge of the body and the flame panel on its inner side.
+hover pod: The two wedges under the pod and the flap on its side are hover nozzle flaps, as in the reference: plain flat plates, black, with the reference's yellow warning stripes painted on them. No pistons, hydraulics, hoses, vents or other machinery on or between them.

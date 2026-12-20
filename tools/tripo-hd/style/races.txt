@@ -1,0 +1,30 @@
+Race colours of the HD rework: each race has a second colour, not only its own armour colour (user 2026-12-08:
+"nimm die Sekundärfarben in die HD-Rework-Arbeitsanweisungen mit auf"). Read from the original's race textures
+(models/texture4/*1..4_b.bmp as data/original/logos.dat lists them, 15 of them compared side by side, e.g. as2hd,
+asleg, k3hed, kface, k5fac, gnt2l, pod, trks, gr3fr, gr3bk, khov, awast, beac, sent, agnf): the original did not
+tint one picture four times but painted each race's texture on its own, with its own markings and accents.
+
+  red     armour red;  second colour yellow, orange and gold (flames, gold trim, yellow lights); black
+  blue    armour blue, beside it blue-grey stone and tiles;  second colour red (stripes, red-and-white checks),
+          with white or silver and some orange
+  green   armour deep green, often as camouflage with olive and brown;  second colour red (small markers),
+          with white, and lime green where it glows
+  yellow  armour yellow and gold;  second colour dark blue to black (stripes, bands), violet where it glows
+
+How the rework uses it:
+- The redraw is made for the red race (style/rules.txt): its second colour, yellow or orange, only as narrow,
+  separate details with crisp edges (lights, stripes, markings), so that each race can repaint them on their own.
+- The other races come from the red maps (tools/race-recolour.ps1, then race_built.py). Their armour takes the
+  race's colour; the red race's bright yellow and orange details (hue 35 to 62 degrees, fading out to 28 and 72,
+  strongly coloured and bright) take the race's second colour: blue and green red, yellow a dark blue. Brown rust,
+  grime, gold, ochre, steel, gunmetal, black and the white eyes stay as they are, and so do warning stripes, yellow
+  and black in every race (user 2026-12-08: "Ja, gelb lassen"): race-recolour.ps1 keeps a yellow patch that is a long
+  band lying slanted, all the yellow of a picture made mostly of such bands, and maps of stripes alone (folder
+  *stripe*). Stripes cut into small turned islands of an atlas (the Meshy Knight 4's launcher tails, part of the
+  Commander 5's flap atlas r_hv-klappen) are not all found; mend those by hand where a race of them is built. -ArmourOnly turns the armour only,
+  as before 2026-12-08. A glow colour of its own per race (lime for green, violet for yellow) is not made.
+- Built 2026-12-08 and run on all maps of classic/meshy/textures with -Force (user: "Ja, alle neu färben"; 399
+  maps, 146 of the 310 race maps there before changed visibly). The game shows them on the machines of
+  classic/built (Reaper 3, Grunts, Locator) and on the Meshy remakes (MACHINES_MODEL_SET=meshy, the story's pod);
+  other machines in the HD look are the Overhauled ones with the original's own race textures. The race maps from
+  before lie in renders/race-maps-before-second/ (those git does not hold).
