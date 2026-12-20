@@ -211,15 +211,17 @@ public class GoldenSumTests(ITestOutputHelper output)
     // without the arcs keeps, as a recording from before them plays.
     private static readonly ulong[] WiredSums = [0x881BB78F4E3B5B32UL, 0x962F60FCCF9D1B19UL, 0x6845D6853EB81E97UL];
     private static readonly ulong[] WiredSumsBeforeTheArcs = [0x881BB78F4E3B5B32UL, 0xEF7D6E9EEBF36063UL, 0xC4224CC350D3CA13UL];
-    private static readonly ulong[] BattleSums = [0xE142FCCC97986C2BUL, 0x8D3C8E387ECDB623UL, 0x66C5B8C42BC1BC49UL, 0xE10B269A928D93C7UL];
-    private static readonly BattleResult BattleEnded = new(1, BattleEnd.Wipe, 569.65f);
+    // G4, G6, G7 and G12 taken again once the Reaper 2 lost its right slot (user 2026-12-20: no slot on its antenna arm): their
+    // two bots ride Reaper 2s, whose kit is now a battery of two launchers on the left; held three runs.
+    private static readonly ulong[] BattleSums = [0x744AEBA47A28EC5AUL, 0x8DFE9F67C69049D0UL, 0xC25447430541CAACUL, 0x2C72A4659310EF74UL];
+    private static readonly BattleResult BattleEnded = new(1, BattleEnd.Wipe, 592.75f);
     private static readonly ulong[] BotBattleSums = [0xF9ED19CA3D2D2464UL, 0x9236EE3B615D8E8FUL];
     private static readonly BattleResult BotBattleEnded = new(1, BattleEnd.Capture, 219.35f);
-    private static readonly ulong[] LeaverBattleSums = [0x2016ADC4F82F375CUL, 0xD0E53E46D2A85EDBUL, 0x730AC7688EFC8203UL];
-    private static readonly BattleResult LeaverBattleEnded = new(0, BattleEnd.Wipe, 518f);
-    // Added by the review of S0, taken at a3a7c7c (sim and net still as at e915579).
-    private static readonly ulong[] ReturningBattleSums =[0xD51C0428B2E51BD7UL, 0xCA5F0BC1705D7753UL, 0x91527D299E29F339UL];
-    private static readonly BattleResult ReturningBattleEnded = new(0, BattleEnd.Wipe, 538.7f);
+    private static readonly ulong[] LeaverBattleSums = [0x77B8DC73BA2B1AE1UL, 0xCB8937165116ABECUL, 0x946102CC9B0BF7BFUL];
+    private static readonly BattleResult LeaverBattleEnded = new(1, BattleEnd.Wipe, 511.9f);
+    // Added by the review of S0, taken at a3a7c7c (sim and net still as at e915579); taken again with G4 above.
+    private static readonly ulong[] ReturningBattleSums = [0x4D562A1741763030UL, 0x54DF2444E0E43409UL, 0xF24BDF589CD9D043UL];
+    private static readonly BattleResult ReturningBattleEnded = new(0, BattleEnd.Wipe, 497.05002f);
     private static readonly ulong[] OrdersSums = [0x8A125333E713E7BFUL, 0x6D33FD9711139C1FUL, 0x2FD0D33A99C8B818UL];
     private static readonly ulong[] WiredOrdersSums = [0x062822930B5E3B47UL, 0x7D60C49AF3349580UL, 0x021D50BFEDE74C78UL];
     // G1 to G9 keep the original's circles (MatchOptions.FittedBodies false, as a recording from before plays back); G10 to
@@ -229,8 +231,8 @@ public class GoldenSumTests(ITestOutputHelper output)
     // G11 taken again for the guns' arcs (protocol 16), as G3 was; the sums before them, which G11 without the arcs keeps.
     private static readonly ulong[] FittedWiredSums = [0x1C76934880D9A3AEUL, 0xA971C34B85663EB1UL, 0xC5E7726CB0D8AC24UL];
     private static readonly ulong[] FittedWiredSumsBeforeTheArcs = [0x1C76934880D9A3AEUL, 0x256447DCE64C3DB2UL, 0x0CA3C903AB0292F4UL];
-    private static readonly ulong[] FittedBattleSums = [0xE142FCCC97986C2BUL, 0x8D3C8E387ECDB623UL, 0x321387CCEE7FB575UL, 0xB08337D69BEC8611UL];
-    private static readonly BattleResult FittedBattleEnded = new(1, BattleEnd.Wipe, 533.10004f);
+    private static readonly ulong[] FittedBattleSums = [0x744AEBA47A28EC5AUL, 0x8DFE9F67C69049D0UL, 0xAD7DEF04E03702C6UL, 0x5780E6A70E8E7838UL];
+    private static readonly BattleResult FittedBattleEnded = new(1, BattleEnd.Wipe, 521.4f);
     // G13 is G2 as matches play since the computers' skirmish rules (MatchOptions.SkirmishAi), in fitted bodies and on hard,
     // taken on community/skirmish-ai and held three runs; taken again once computers took rivals and held three runs.
     private static readonly ulong[] SkirmishAiFourWaySums = [0xA2A24E06F100B9C2UL, 0x78EE3A7B1A0BAB93UL, 0x439ED5EF36FA0FECUL, 0x8250910FB8821657UL];

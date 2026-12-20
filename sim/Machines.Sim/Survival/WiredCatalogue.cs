@@ -166,7 +166,9 @@ public static class WiredCatalogue
         new("grunt1", "AGGRESSOR", "GRUNT", 1, [Right(L)], 1, 6, 6, 0, []),
         new("grunt2", "AGGRESSOR", "GRUNT", 2, [Left(L)], 1, 8, 7, 110, ["grunt1"]),
         new("grunt3", "AGGRESSOR", "GRUNT", 3, [Left(M), Right(M)], 2, 12, 9, 240, ["grunt2"]),
-        new("reaper2", "AGGRESSOR", "ASSASSIN", 2, [Left(M), Right(L)], 2, 12, 10, 300, ["grunt2"]),
+        // The Reaper 2 carries its one weapon on the left; its right arm holds the antenna and no slot (user 2026-12-20: "reaper 2
+        // soll an dem antennen arm kein slot haben").
+        new("reaper2", "AGGRESSOR", "ASSASSIN", 2, [Left(M)], 2, 12, 10, 300, ["grunt2"]),
         new("reaper3", "AGGRESSOR", "ASSASSIN", 3, [Left(M), Right(M)], 2, 15, 12, 480, ["reaper2", "grunt3"]),
         new("overseer2", "ADMINISTRATOR", "OVERSEER", 2, [Left(L), Right(L)], 3, 10, 14, 320, ["grunt2"]),
         new("overseer3", "ADMINISTRATOR", "OVERSEER", 3, [Left(M), Right(L)], 3, 12, 16, 480, ["overseer2"]),

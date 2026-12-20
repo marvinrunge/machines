@@ -388,7 +388,7 @@ public class HeroRigTests
         // The crab's small head between its antennas takes every light weapon but the Bolter smaller; the glider only its flame
         // thrower and, a little, the long Pulse Rifle.
         Assert.Equal([0.8f, 0.8f, 0.45f, 0.6f, 0.7f, 1], new[] { "AUTO_CANNON", "ELECTRIC_CHARGE", "FLAME_THROWER2", "PULSE_RIFLE", "PLASMA_RIFLE", "BOLTER" }.Select(w => HeroDonors.Scale("geo1", w)));
-        Assert.Equal([1, 1, 0.6f, 0.9f, 1, 1], new[] { "AUTO_CANNON", "ELECTRIC_CHARGE", "FLAME_THROWER2", "PULSE_RIFLE", "PLASMA_RIFLE", "BOLTER" }.Select(w => HeroDonors.Scale("geo3", w)));
+        Assert.Equal([1, 1, 0.6f, 0.9f, 0.8f, 1], new[] { "AUTO_CANNON", "ELECTRIC_CHARGE", "FLAME_THROWER2", "PULSE_RIFLE", "PLASMA_RIFLE", "BOLTER" }.Select(w => HeroDonors.Scale("geo3", w)));
         // The Demon Warlord's virus thrower, a commander's arm, comes smaller on the Spy 3's head and the Spy 5's shoulders.
         Assert.Equal([0.45f, 0.6f, 1], new[] { "spy3", "spy5", "phantom6" }.Select(c => HeroDonors.Scale(c, "VIRUS")));
         Assert.All(HeroDonors.Chassis.Keys.Where(c => c is not "spy3" and not "geo1" and not "geo3"), chassis => Assert.All(HeroDonors.Weapons.Where(w => w is not "MULTI_LAUNCHER2" and not "FLAME_THROWER2" and not "VIRUS"), weapon => Assert.Equal(1, HeroDonors.Scale(chassis, weapon))));
@@ -709,12 +709,6 @@ public class HeroRigTests
     [InlineData("grunt3", "AUTO_CANNON")]
     [InlineData("grunt3", "FLAME_THROWER2")]
     [InlineData("overseer2", "FLAME_THROWER2")]
-    [InlineData("reaper2", "FLAME_THROWER2")]
-    [InlineData("reaper2", "BOLTER")]
-    [InlineData("reaper2", "AUTO_CANNON")]
-    [InlineData("reaper2", "ELECTRIC_CHARGE")]
-    [InlineData("reaper2", "PLASMA_RIFLE")]
-    [InlineData("reaper2", "PULSE_RIFLE")]
     [InlineData("spy5", "BOLTER")]
     [InlineData("spy5", "PULSE_RIFLE")]
     [InlineData("phantom6", "HEAVY_BOLTER1")]
@@ -741,101 +735,12 @@ public class HeroRigTests
     }
 
     [Fact]
-    public void The_reapers_flame_throwers_stand_in_line_though_it_has_no_right_mount_of_its_own()
+    public void The_reaper_2_carries_a_weapon_on_the_left_only_and_none_on_its_antenna_arm()
     {
-        if (!Exported)
-            return;
-        foreach (var look in Looks.Keys)
-        {
-            var (left, right) = Pair(look, "reaper2", "FLAME_THROWER2");
-            var apart = Vector3.Abs(left - right with { Z = -right.Z });
-
-            Assert.True(apart.X <= 0.2f && apart.Y <= 0.2f && apart.Z <= 0.2f, $"{look}: {left} and {right}");
-        }
-    }
-
-    // The share of a weapon's surface the body holds, by a look at the points the seat rule looks at.
-    private static float HeldBy(string look, string chassis, Mounting side, string weapon)
-    {
-        var (body, solid) = Chassis(look, chassis);
-        var worn = Wearing(look, weapon, side);
-        return HeroSeat.Measure(chassis, body, solid, worn, HeroSeat.Seats(chassis, body, solid, [worn])[side]).Held;
-    }
-
-    [Theory]
-    [InlineData("AUTO_CANNON")]
-    [InlineData("BOLTER")]
-    [InlineData("ELECTRIC_CHARGE")]
-    [InlineData("PLASMA_RIFLE")]
-    [InlineData("PULSE_RIFLE")]
-    [InlineData("FLAME_THROWER2")]
-    public void On_the_reaper_a_gun_is_held_on_the_right_as_on_the_left(string weapon)
-    {
-        if (!Exported)
-            return;
-        // The HD model has pods of its own, and they differ a little.
-        foreach (var look in new[] { "Classic", "Overhauled" })
-        {
-            var (left, right) = (HeldBy(look, "reaper2", Mounting.Left, weapon), HeldBy(look, "reaper2", Mounting.Right, weapon));
-
-            Assert.True(right >= left * 0.8f, $"{look}: {right} on the right, {left} on the left");
-        }
-    }
-
-    [Fact]
-    public void The_barrel_of_the_reapers_right_flame_thrower_lies_at_its_shoulder()
-    {
-        if (!Exported)
-            return;
-        foreach (var look in Looks.Keys)
-        {
-            var (body, solid) = Chassis(look, "reaper2");
-            var worn = Wearing(look, "FLAME_THROWER2", Mounting.Right);
-            var place = HeroSeat.Seats("reaper2", body, solid, [worn])[Mounting.Right] * HeroSeat.MountPlace(body, Mounting.Right);
-            var points = HeroSolid.Spread(worn.Rig[worn.Mount].Surfaces, HeroSolid.Cell).Select(p => Vector3.Transform(p, place)).ToList();
-
-            // The barrel is what stands furthest out: the tank lies round the hip, and held alone it would leave the barrel in the air.
-            var outer = points.Max(p => p.Z);
-            var barrel = points.Where(p => p.Z > outer - 0.45f).ToList();
-            var held = barrel.Count(p => solid.Gap(p) <= HeroSeat.Touching) / (float)barrel.Count;
-
-            Assert.True(held >= 0.2f, $"{look}: {held}");
-        }
-    }
-
-    [Theory]
-    [InlineData("Classic", true)]
-    [InlineData("Overhauled", true)]
-    [InlineData("Hd", false)]
-    public void The_reaper_has_a_shoulder_on_either_side_in_every_look(string look, bool copied)
-    {
-        if (!Exported)
-            return;
-        var (body, solid) = Chassis(look, "reaper2");
-        var right = HeroSeat.MountPlace(body, Mounting.Right).Translation;
-
-        Assert.Equal(copied, HeroSeat.Shoulder("reaper2", body) is not null);
-        Assert.True(solid.Holds(right), $"{look}: nothing round {right}");
-        Assert.True(solid.Holds(right with { Z = -right.Z }), $"{look}: nothing on the left");
-    }
-
-    [Fact]
-    public void Only_the_reapers_shoulder_goes_across_and_not_the_hull_it_stands_against()
-    {
-        if (!Exported)
-            return;
-        foreach (var chassis in HeroDonors.Chassis.Keys.Where(c => c != "reaper2"))
-            Assert.Null(HeroSeat.Shoulder(chassis, Shape("Classic", HeroDonors.Chassis[chassis])));
-        foreach (var look in new[] { "Classic", "Overhauled" })
-        {
-            var body = Shape(look, HeroDonors.Chassis["reaper2"]);
-            var shoulder = HeroSeat.Shoulder("reaper2", body)!;
-            var taken = shoulder.Triangles.SelectMany((list, s) => list.SelectMany(t => body[shoulder.Part].Surfaces[s].Skip(t * 3).Take(3))).ToList();
-            var lies = HeroDonors.Shoulder("reaper2")!.Value;
-
-            Assert.NotEmpty(taken);
-            Assert.All(taken, c => Assert.True(c.Z <= -lies.Start && c.Y < lies.Top, $"{look}: {c}"));
-        }
+        // User 2026-12-20: "reaper 2 soll an dem antennen arm kein slot haben".
+        var reaper = WiredCatalogue.FindChassis("reaper2")!;
+        Assert.NotNull(reaper.Slot(Mounting.Left));
+        Assert.Null(reaper.Slot(Mounting.Right));
     }
 
     [Fact]

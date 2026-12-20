@@ -160,7 +160,7 @@ public partial class HangarScript(HangarPage page, string folder, string what) :
         await Landed();
         Step($"equipped {weapon}");
 
-        // The way to the Reaper, weapon on and a slot left empty, the hero still in the pod.
+        // The way to the Reaper, the weapon moving onto its one slot on the left, the hero still in the pod.
         await Open(HangarShelf.Tree);
         await Wait(0.4);
         await Move(Card("grunt2"));
@@ -408,7 +408,7 @@ public partial class HangarScript(HangarPage page, string folder, string what) :
         Say($"dragged reaper2 onto the plate: {Worn()}");
         await Picture("step-3-chassis");
 
-        // The other way: down to the Grunt, with the spare on the Reaper's second mount.
+        // The other way: down to the Grunt, with the spare on the Reaper's one slot and the bolter in the inventory.
         await Move(page.TabOf(WiredKind.Weapon).GetGlobalRect().GetCenter());
         await Click(MouseButton.Left);
         await Wait(0.3);

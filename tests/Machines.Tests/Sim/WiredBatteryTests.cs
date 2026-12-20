@@ -227,10 +227,10 @@ public class WiredBatteryTests
             ("knight4", "PLASMA_CANNON2", 3, "a heavy slot carries three at most"),
             ("knight3", "BOLTER", 2, "a medium slot carries two at most"),
             ("knight3", "HEAVY_BOLTER1", 2, "a medium slot carries two at most"),
-            ("reaper2", "BOLTER", 1, "a light slot carries one weapon"),
+            ("overseer3", "BOLTER", 1, "a light slot carries one weapon"),
         })
         {
-            var slot = chassis == "reaper2" ? Right : Left;
+            var slot = chassis == "overseer3" ? Right : Left;
             var loadout = Loadout(chassis, (slot, weapon, 1, count));
             Assert.Equal(count, loadout.Battery((Mounting)slot.Index).Count);
             Assert.Equal(full, loadout.WhyNotAdd(Gun(50, weapon), slot));
@@ -454,14 +454,15 @@ public class WiredBatteryTests
 
     /// <summary>
     /// For every chassis its heaviest fill of single weapons, one per slot, and plates in every module slot, as the build
-    /// came to before batteries (76c51a0): batteries leave every hero without one as it was.
+    /// came to before batteries (76c51a0): batteries leave every hero without one as it was. The Reaper 2 has had one weapon
+    /// slot since 2026-12-20 (no slot on its antenna arm), so its line is a single launcher, lighter and so faster.
     /// </summary>
     private static readonly string[] SingleFills =
     [
         "grunt1 R_FLAME_THROWER2 load 6/6 power 2/6 dps 5 range 15 hp 40 armour 38 acc 60 speed 15 n 1 reloads 3",
         "grunt2 L_FLAME_THROWER2 load 6/8 power 2/7 dps 5 range 15 hp 82 armour 56 acc 70 speed 11 n 1 reloads 3",
         "grunt3 L_MULTI_LAUNCHER5_R_MULTI_LAUNCHER5 load 18/12 power 8/9 dps 20 range 90 hp 144 armour 90 acc 65 speed 7 n 2 reloads 3,3",
-        "reaper2 L_MULTI_LAUNCHER5_R_FLAME_THROWER2 load 15/12 power 6/10 dps 15 range 90 hp 108 armour 90 acc 45 speed 12.6225 n 2 reloads 3,3",
+        "reaper2 L_MULTI_LAUNCHER5 load 12/12 power 4/10 dps 10 range 90 hp 108 armour 90 acc 45 speed 14.85 n 1 reloads 3",
         "reaper3 L_MULTI_LAUNCHER5_R_MULTI_LAUNCHER5 load 18/15 power 8/12 dps 20 range 90 hp 108 armour 135 acc 50 speed 13.068 n 2 reloads 3,3",
         "overseer2 L_FLAME_THROWER2_R_FLAME_THROWER2 load 15/10 power 4/14 dps 10 range 15 hp 156 armour 158 acc 60 speed 7 n 2 reloads 3,3",
         "overseer3 L_MULTI_LAUNCHER5_R_FLAME_THROWER2 load 18/12 power 6/16 dps 15 range 90 hp 234 armour 158 acc 70 speed 9.8 n 2 reloads 3,3",
@@ -1163,7 +1164,8 @@ public class WiredBatteryTests
         Assert.Null(WhyNot(Fighter("knight4", new BattleItem("BOLTER", Left, 1, 3), new BattleItem("PLASMA_CANNON2", Right, 2, 2))));
         Assert.Equal("a heavy slot carries three at most", WhyNot(Fighter("knight4", new BattleItem("BOLTER", Left, 1, 4))));
         Assert.Equal("a medium slot carries two at most", WhyNot(Fighter("commander4", new BattleItem("BOLTER", Right, 1, 3))));
-        Assert.Equal("a light slot carries one weapon", WhyNot(Fighter("reaper2", new BattleItem("BOLTER", Right, 1, 2))));
+        Assert.Equal("a light slot carries one weapon", WhyNot(Fighter("overseer3", new BattleItem("BOLTER", Right, 1, 2))));
+        Assert.Equal("this chassis has no such slot", WhyNot(Fighter("reaper2", new BattleItem("BOLTER", Right))));
         Assert.Equal("that weapon cannot form a battery", WhyNot(Fighter("boss2", new BattleItem("BEE_BOMB", Top, 1, 2))));
         Assert.Equal("a battery needs a weapon slot", WhyNot(Fighter("knight4", new BattleItem("plates", WiredSlot.Module(0), 1, 2))));
         Assert.Equal("a battery needs a weapon slot", WhyNot(Fighter("knight4", new BattleItem("BOLTER", null, 1, 2))));

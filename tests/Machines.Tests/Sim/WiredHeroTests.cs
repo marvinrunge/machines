@@ -84,7 +84,7 @@ public class WiredHeroTests
     // ---- the user's example -----------------------------------------------------------------------
 
     [Fact]
-    public void A_grunt_changes_to_a_reaper_and_keeps_its_bolter_with_the_second_slot_empty_until_it_can_be_paid_for()
+    public void A_grunt_changes_to_a_reaper_and_its_bolter_moves_to_the_one_weapon_slot_on_the_left()
     {
         var world = InHangar(bmu: 500);
         var (state, hero) = (Red(world), Hero(world));
@@ -101,30 +101,33 @@ public class WiredHeroTests
 
         Assert.Null(Do(world, new WiredChassisCommand(Race.Red, reaper.Id)));
 
+        // The Reaper 2's right arm holds the antenna and no slot: the bolter moves to its left, and no slot stands empty.
         Assert.Equal("ASSASSIN", hero.Spec.SubType);
         Assert.Equal(2, hero.Stats.HardwareLevel);
         Assert.Equal(1, hero.Refits);
-        Assert.Equal(bolter, state.Loadout.Weapon(Mounting.Right));
-        Assert.Null(state.Loadout.Weapon(Mounting.Left));
+        Assert.Equal(bolter, state.Loadout.Weapon(Mounting.Left));
+        Assert.Null(state.Loadout.Weapon(Mounting.Right));
         Assert.Equal("BOLTER", Assert.Single(hero.Weapons).Spec.TypeName);
-        Assert.Contains("Empty weapon slot", HeroBuild.Resolve(Data, state.Loadout).Warnings);
+        Assert.Equal("L_BOLTER", hero.WeaponCombo);
+        Assert.DoesNotContain("Empty weapon slot", HeroBuild.Resolve(Data, state.Loadout).Warnings);
+        Assert.Equal("this chassis has no such slot", Do(world, new WiredEquipCommand(Race.Red, bolter.Id, Right)));
 
-        // Later, with money, the empty slot takes something.
+        // Later, with money, a rifle takes the left slot and the bolter goes into the inventory.
         world.Races[Race.Red].Bmu = 200;
         var rifle = Wear(world, "PLASMA_RIFLE", Left);
         Assert.Equal(rifle, state.Loadout.Weapon(Mounting.Left));
-        Assert.Equal(["PLASMA_RIFLE", "BOLTER"], hero.Weapons.Select(w => w.Spec.TypeName));
-        Assert.Equal("L_PLASMA_RIFLE_R_BOLTER", hero.WeaponCombo);
-        Assert.DoesNotContain("Empty weapon slot", HeroBuild.Resolve(Data, state.Loadout).Warnings);
+        Assert.Equal(["PLASMA_RIFLE"], hero.Weapons.Select(w => w.Spec.TypeName));
+        Assert.Equal("L_PLASMA_RIFLE", hero.WeaponCombo);
+        Assert.Contains(bolter, state.Inventory);
 
-        // The old chassis stay owned and are free to take again.
+        // The old chassis stay owned and are free to take again; the light rifle moves to the grunt's one slot, on the right.
         var grunt = state.Items.First(i => i.Catalogue == "grunt1");
         var bank = Bank(world);
         Assert.Null(Do(world, new WiredChassisCommand(Race.Red, grunt.Id)));
         Assert.Equal(bank, Bank(world));
         Assert.Equal("GRUNT", hero.Spec.SubType);
-        Assert.Equal(bolter, state.Loadout.Weapon(Mounting.Right));
-        Assert.Contains(rifle, state.Inventory);
+        Assert.Equal(rifle, state.Loadout.Weapon(Mounting.Right));
+        Assert.Contains(bolter, state.Inventory);
     }
 
     [Fact]
@@ -251,8 +254,8 @@ public class WiredHeroTests
         [
             [],
             ["grunt1", "grunt2", "boss1", "dozer1", "builder3", "spy3", "geo1", "geo3"],
-            ["overseer2", "behemoth4", "spy5"],
-            ["reaper2", "overseer3", "ballista3", "boss2", "titan6"],
+            ["reaper2", "overseer2", "behemoth4", "spy5"],
+            ["overseer3", "ballista3", "boss2", "titan6"],
             ["grunt3", "reaper3", "knight3", "boss3", "phantom6"],
             ["grunt4", "reaper4", "widow6", "commander4"],
             ["knight4", "commander5", "ballista4", "gorilla5"],

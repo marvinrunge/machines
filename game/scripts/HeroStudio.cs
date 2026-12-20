@@ -403,8 +403,8 @@ public partial class HeroStudio(string path, string[] what) : Node
     }
 
     /// <summary>
-    /// The way the user asked about, as the hangar goes it: a chassis change keeps the weapons (<see cref="HeroLoadout.OnChassis"/>),
-    /// the second slot stays empty until something is bought for it.
+    /// The way the user asked about, as the hangar goes it: a chassis change keeps the weapons (<see cref="HeroLoadout.OnChassis"/>);
+    /// the Reaper 2 has one slot, on the left, so the Grunt's Bolter moves there and a better gun replaces it.
     /// </summary>
     private async Task Steps()
     {
@@ -422,8 +422,8 @@ public partial class HeroStudio(string path, string[] what) : Node
         (HeroLoadout Loadout, string Title, string Worn)[] steps =
         [
             (grunt, "1. Grunt with a Bolter", "the start: one light slot"),
-            (reaper, "2. Reaper chassis, still with the Grunt's Bolter", "the second slot stays empty"),
-            (armed, "3. Reaper with a second, better gun", "a Pulse Cannon on the left, the Bolter stays"),
+            (reaper, "2. Reaper chassis, still with the Grunt's Bolter", "the Bolter moves to its one slot, on the left"),
+            (armed, "3. Reaper with a better gun", "a Pulse Cannon on the left, the Bolter to the inventory"),
             (knight, "4. The goal: Knight 5, fully armed", "two Plasma Cannons, a Multi Launcher on top"),
         ];
 

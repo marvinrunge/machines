@@ -16,9 +16,6 @@ public sealed record RigShape(int Parent, string Name, Matrix4x4 Rest, Vector3[]
 /// <summary>A weapon going on a chassis: the slot, the rig it comes from and its mount there.</summary>
 public sealed record HeroWorn(Mounting Side, string Weapon, HeroDonor Donor, IReadOnlyList<RigShape> Rig, int Mount);
 
-/// <summary>What of a part's mesh a chassis shows on its other side too, each surface's triangles by number (see <see cref="HeroSeat.Shoulder"/>).</summary>
-public sealed record HeroShoulder(int Part, int[][] Triangles);
-
 /// <summary>The room something takes on a mount, in the mount's own axes as the rigs have them: x forward, y up, z to the machine's right.</summary>
 public readonly record struct MountBox(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ)
 {
@@ -254,40 +251,13 @@ public static class HeroSeat
     private const float MuzzleShare = 0.15f;
     private const int PointsLookedAt = 400;
 
-    /// <summary>A chassis as a solid: all of it but its root, which only stands it on the ground, and the weapons it came with, with the shoulder it may be given.</summary>
+    /// <summary>A chassis as a solid: all of it but its root, which only stands it on the ground, and the weapons it came with.</summary>
     public static HeroSolid Solid(string chassis, IReadOnlyList<RigShape> body)
     {
         var slots = WiredCatalogue.FindChassis(chassis)!.Slots.Where(s => s.Fixed is null).ToDictionary(s => s.Mounting, _ => (RigGraft.Source?)null);
         var kept = new RigGraft(Parts(body), slots).Nodes.Where(n => n.Chassis > 0 && !n.Stripped);
         var surfaces = kept.SelectMany(n => Corners(body, n.Chassis, World(body, n.Chassis))).ToList();
-        if (Shoulder(chassis, body) is { } shoulder)
-            surfaces.AddRange(Corners(body, shoulder));
         return new HeroSolid(surfaces);
-    }
-
-    /// <summary>
-    /// The shoulder of a chassis that has one on a single side (see <see cref="HeroDonors.Shoulder"/>): it shows on the other
-    /// as well, or the mount mirrored there would stand in the air. Null for any other chassis, and where the body has both.
-    /// </summary>
-    public static HeroShoulder? Shoulder(string chassis, IReadOnlyList<RigShape> body)
-    {
-        if (HeroDonors.Shoulder(chassis) is not { } lies)
-            return null;
-        var parts = Parts(body);
-        var mount = RigGraft.MountOf(parts, Mounting.Left) is >= 0 and var left ? left : RigGraft.MountOf(parts, Mounting.Right);
-        var (part, side) = (body[mount].Parent, MathF.Sign(body[mount].Rest.Translation.Z));
-        int[][] Beyond(int way) => body[part].Surfaces.Select(s =>
-            Enumerable.Range(0, s.Length / 3).Where(t => s.Skip(t * 3).Take(3).All(c => c.Z * way >= lies.Start && c.Y < lies.Top)).ToArray()).ToArray();
-        float Size(int[][] triangles) => triangles.Select((list, s) => Area(list.SelectMany(t => body[part].Surfaces[s].Skip(t * 3).Take(3)).ToArray())).Sum();
-        var shoulder = Beyond(side);
-        return Size(Beyond(-side)) * 2 < Size(shoulder) ? new HeroShoulder(part, shoulder) : null;
-    }
-
-    // A shoulder across from where it stands, in the chassis' axes.
-    private static IEnumerable<Vector3[]> Corners(IReadOnlyList<RigShape> body, HeroShoulder shoulder)
-    {
-        var place = Turned * World(body, shoulder.Part);
-        return shoulder.Triangles.Select((list, s) => list.SelectMany(t => body[shoulder.Part].Surfaces[s].Skip(t * 3).Take(3)).Select(c => Vector3.Transform(c, place)).ToArray());
     }
 
     /// <summary>Triangles by their corners, three by three, wound the other way: those named, or all. A mesh turned over needs it to be lit from outside.</summary>

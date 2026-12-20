@@ -132,12 +132,6 @@ public static class HeroDonors
     /// <summary>Whether a chassis' mount hangs under its body: the Bee's holds a bomb, anything else rides on its back, where it shows.</summary>
     public static bool Rides(string chassis) => chassis == "boss2";
 
-    /// <summary>
-    /// Where a chassis' shoulder lies in its body, if it has one on one side only: from how far off the centre line, and up to
-    /// what height, above which the hull's rim begins. The Reaper 2's gold pod holds its gun on the left; only the HD model has
-    /// one on the right too, the others a small cone at the antenna's foot.
-    /// </summary>
-    public static (float Start, float Top)? Shoulder(string chassis) => chassis == "reaper2" ? (0.7f, 1.25f) : null;
 
     /// <summary>
     /// The weapon a hero shows on each mounting, by <see cref="Mounting"/>: left, right, top, null for an empty slot. A
@@ -198,6 +192,9 @@ public static class HeroDonors
         // full size reached back over the egg into its tail flap, a sheet on the centre line behind it.
         ("geo3", "FLAME_THROWER2") => 0.6f,
         ("geo3", "PULSE_RIFLE") => 0.9f,
+        // The HD plasma rifle (2026-12-19) is longer and taller than the old one: at full size the egg's antenna stood up
+        // through its barrel.
+        ("geo3", "PLASMA_RIFLE") => 0.8f,
         _ => 1,
     };
 

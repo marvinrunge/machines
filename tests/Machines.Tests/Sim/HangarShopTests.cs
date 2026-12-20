@@ -158,11 +158,11 @@ public class HangarShopTests
     public void A_slot_that_grows_is_part_of_what_a_step_brings()
     {
         var world = InHangar();
-        OnTheReaper(world);
+        OnTheOverseer(world, "overseer2");
 
-        var step = Shop(world).Gain(Chassis("reaper3"));
+        var step = Shop(world).Gain(Chassis("overseer3"));
 
-        Assert.Equal(new SlotChange(Mounting.Right, SlotSize.Light, SlotSize.Medium), Assert.Single(step.Resized));
+        Assert.Equal(new SlotChange(Mounting.Left, SlotSize.Light, SlotSize.Medium), Assert.Single(step.Resized));
         Assert.False(step.Same);
     }
 
@@ -239,6 +239,18 @@ public class HangarShopTests
         return reaper;
     }
 
+    /// <summary>Over the overseer line the hero ends on <paramref name="overseer"/>, its free bolter on the light right slot.</summary>
+    private static WiredItem OnTheOverseer(GameWorld world, string overseer = "overseer3")
+    {
+        Buy(world, "grunt2");
+        var worn = Buy(world, "overseer2");
+        if (overseer != "overseer2")
+            worn = Buy(world, overseer);
+        Assert.Null(Do(world, new WiredChassisCommand(Race.Red, worn.Id)));
+        Assert.Equal("BOLTER", Red(world).Loadout.Weapon(Mounting.Right)!.Catalogue);
+        return worn;
+    }
+
     [Fact]
     public void Every_chassis_has_a_place_of_its_own_on_the_tree()
     {
@@ -313,10 +325,11 @@ public class HangarShopTests
         var world = InHangar();
         var step = Shop(world).Gain(Chassis("reaper2"));
 
+        // The bolter moves from the grunt's right to the Reaper's one weapon slot, on the left; both module slots stay empty.
         Assert.Equal((1, 0), (step.StaysOn, step.FallsOff));
-        Assert.Equal(1, step.WeaponSlots);
+        Assert.Equal(0, step.WeaponSlots);
         Assert.Equal(1, step.ModuleSlots);
-        Assert.Equal(3, step.EmptySlots);
+        Assert.Equal(2, step.EmptySlots);
         Assert.True(step.HitPoints > 0);
     }
 
@@ -324,7 +337,7 @@ public class HangarShopTests
     public void The_step_down_says_what_falls_off()
     {
         var world = InHangar();
-        OnTheReaper(world);
+        OnTheOverseer(world);
         var spare = Buy(world, "BOLTER");
         Assert.Null(Do(world, new WiredEquipCommand(Race.Red, spare.Id, WiredSlot.Weapon(Mounting.Left))));
 
@@ -481,11 +494,11 @@ public class HangarShopTests
         shop.NextWeapon();
     }
 
-    /// <summary>The Reaper of <see cref="OnTheReaper"/> with a bolter on its medium left slot, whose battery has room for one more.</summary>
+    /// <summary>The Overseer 3 of <see cref="OnTheOverseer"/> with a bolter on its medium left slot, whose battery has room for one more.</summary>
     private static WiredState WithRoomForACopy(GameWorld world)
     {
         var state = Red(world);
-        OnTheReaper(world);
+        OnTheOverseer(world);
         state.Offer.Add("BOLTER");
         Assert.Null(Do(world, new WiredBuyCommand(Race.Red, "BOLTER", WiredSlot.Weapon(Mounting.Left))));
         state.Offer.Clear();

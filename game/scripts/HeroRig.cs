@@ -111,8 +111,6 @@ public static class HeroRig
                 nodes[i] = nodes[i] with { Mesh = TurnedOver(assets, nodes[i].Mesh) };
         foreach (var wheel in body.Wheels is { } rolling ? Kept(graft, rolling.Left).Concat(Kept(graft, rolling.Right)) : [])
             nodes[wheel] = nodes[wheel] with { Mesh = Hubbed(assets, nodes[wheel].Mesh) };
-        if (HeroSeat.Shoulder(chassis, shapes) is { } shoulder && graft.Chassis(shoulder.Part) is >= 0 and var shouldered)
-            nodes[shouldered] = nodes[shouldered] with { Mesh = WithShoulder(assets, nodes[shouldered].Mesh, shoulder) };
         if (unarmed)
             foreach (var side in slots.Keys)
                 if (RigGraft.MountOf(Parts(body), side) is >= 0 and var mount && graft.Chassis(body.Nodes[mount].Parent) is >= 0 and var holder)
@@ -314,23 +312,6 @@ public static class HeroRig
     private static readonly Dictionary<Shader, Shader> MattShaders = [];
 
     /// <summary>A body as it is, and its shoulder once more on the other side; kept by what it came from.</summary>
-    private static Mesh? WithShoulder(ClassicAssets assets, Mesh? mesh, HeroShoulder shoulder)
-    {
-        if (mesh is not ArrayMesh whole)
-            return mesh;
-        if (assets.HeroMeshes.TryGetValue(whole, out var kept))
-            return kept;
-        var both = new ArrayMesh();
-        for (var s = 0; s < whole.GetSurfaceCount(); s++)
-        {
-            both.AddSurfaceFromArrays(whole.SurfaceGetPrimitiveType(s), whole.SurfaceGetArrays(s));
-            both.SurfaceSetMaterial(s, whole.SurfaceGetMaterial(s));
-        }
-        for (var s = 0; s < shoulder.Triangles.Length; s++)
-            if (shoulder.Triangles[s].Length > 0)
-                AddTurnedOver(both, whole, s, shoulder.Triangles[s]);
-        return assets.HeroMeshes[whole] = both;
-    }
 
     /// <summary>
     /// A hull without the cradle it holds a gun up on: every triangle with a corner out at the mount, across the machine
