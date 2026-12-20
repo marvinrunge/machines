@@ -21,10 +21,11 @@ a.add_argument("id")
 a.add_argument("--only", default="")
 a.add_argument("--tris", default="")
 a.add_argument("--dry", action="store_true")
+a.add_argument("--out", help="the work folder, if not renders/hd-parts/<id> (as part_sheets.py --out)")
 o = a.parse_args()
 only = set(filter(None, o.only.split(",")))
 tris = {"hull": 3000, **{k: int(v) for k, v in (pair.split("=") for pair in filter(None, o.tris.split(",")))}}
-out = os.path.join(ROOT, "renders", "hd-parts", o.id)
+out = os.path.abspath(o.out) if o.out else os.path.join(ROOT, "renders", "hd-parts", o.id)
 
 
 def blender(script, *args):

@@ -29,6 +29,12 @@ public sealed class Rig
     /// <summary>The lamps of a building's interior.</summary>
     public RigLight[] Lights { get; init; } = [];
 
+    /// <summary>
+    /// Plates that hang on a hinge and swing by themselves (tools/tripo-hd/pod_flaps.py): each part's x axis is its
+    /// hinge, its y axis (the original's) points outward, and it hangs down; see RigView.MoveFlaps.
+    /// </summary>
+    public int[] Flaps { get; init; } = [];
+
     /// <summary>The faceplate part and the point on it first person looks out from (centre front), or -1.</summary>
     public int Faceplate { get; init; } = -1;
     public Vector3 Eye { get; init; }
@@ -73,6 +79,7 @@ public sealed class Rig
             Lights = rig.TryGetProperty("lights", out var lights)
                 ? lights.EnumerateArray().Select(RigLight.Read).ToArray()
                 : [],
+            Flaps = rig.TryGetProperty("flaps", out var flaps) ? flaps.EnumerateArray().Select(x => x.GetInt32()).ToArray() : [],
             Faceplate = rig.TryGetProperty("faceplate", out var f) ? f.GetInt32() : -1,
             Eye = rig.TryGetProperty("eye", out var e) && e.EnumerateArray().Select(x => x.GetSingle()).ToArray() is [var ex, var ey, var ez]
                 ? new Vector3(ex, ez, ey)   // original z up

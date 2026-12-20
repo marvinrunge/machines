@@ -52,7 +52,7 @@ public partial class Showroom : Node3D
     private float _yaw, _pitch = -0.25f, _speed = 12;
     private int _current = -1;
     private float _nextZ;
-    private bool _turning;
+    private bool _turning = System.Environment.GetEnvironmentVariable("MACHINES_SHOWROOM_SPIN") is { Length: > 0 };
     private float _turn;
 
     // The motion all machines play (M) and the named plan the machine in front played last (B).
@@ -157,14 +157,14 @@ public partial class Showroom : Node3D
         {
             if (frames == 0)
                 AimShot();
-            else if (frames == 20)
+            else if (frames == ShotFrame)
             {
                 GetViewport().GetTexture().GetImage().SavePng(shot);
                 GetTree().Quit();
             }
         }
         if (_turning)
-            _turn += dt * 0.4f;
+            _turn += dt * SpinRate;
         _motionTime += dt;
         var (speed, turnRate, aim) = Motions[_motion] switch
         {
@@ -172,7 +172,7 @@ public partial class Showroom : Node3D
             "backwards" => (-1f, 0f, 0f),
             "turning left" => (0f, 1.2f, 0f),
             "turning right" => (0f, -1.2f, 0f),
-            "firing" => (0f, 0f, 0.6f * Mathf.Sin(_motionTime * 0.8f)),
+            "firing" => (0f, 0f, FixedAim ?? 0.6f * Mathf.Sin(_motionTime * 0.8f)),
             _ => (0f, 0f, 0f),
         };
         var round = Motions[_motion] == "firing" && _motionTime >= _nextRound;
@@ -198,6 +198,19 @@ public partial class Showroom : Node3D
             + $"M motion: {Motions[_motion]} · B next plan{(_planShown.Length > 0 ? ": " + _planShown : "")}"
             + EditorHud();
     }
+
+    // For checks: MACHINES_SHOWROOM_AIM=<degrees> holds the upper body turned so far while firing, instead of swinging
+    // (user 2026-12-20: is the Knights' turning upper body still clean in HD?).
+    private static readonly float? FixedAim = float.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_SHOWROOM_AIM"),
+        System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var aimDegrees)
+        ? Mathf.DegToRad(aimDegrees) : null;
+
+    // For checks: MACHINES_SHOWROOM_SPIN=<radians a second> turns the machines from the start, as T does (0.4), so their
+    // flaps fly out; MACHINES_SHOWROOM_SHOT_FRAME=<n> takes the picture n frames in (20) once they have settled.
+    private static readonly float SpinRate = float.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_SHOWROOM_SPIN"),
+        System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var spin) ? spin : 0.4f;
+    private static readonly int ShotFrame = int.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_SHOWROOM_SHOT_FRAME"), out var frame)
+        ? Math.Max(frame, 21) : 20;
 
     private static readonly string? Shot = System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT") is { Length: > 0 } s ? s : null;
     private int _shotFrames;

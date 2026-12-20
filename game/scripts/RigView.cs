@@ -876,6 +876,54 @@ public partial class RigView : Node3D
         }
         MoveShake(delta);
         Swing();
+        MoveFlaps(delta);
+    }
+
+    // Each flap's angle about its hinge (positive swings it in), how fast it turns, and where its hinge was and how
+    // fast it went last frame.
+    private float[] _flapAngle = [], _flapTurn = [];
+    private Vector3[] _flapAt = [], _flapSpeed = [];
+    private int _flapFrames;
+    // How far down a flap's weight hangs, how fast it settles, how far it may swing in (to the pod) and out (radians).
+    private const float FlapReach = 0.35f, FlapDamp = 3.5f, FlapIn = 0.25f, FlapOut = 1.2f, FlapGravity = 9.81f;
+
+    /// <summary>
+    /// The flaps of the rig swing like damped pendulums from how their hinges move: they trail when the machine starts or
+    /// brakes, fly outward in a turn and flutter with the hover bob (user 2026-12-20: "mit wippen und fliehkraft").
+    /// </summary>
+    private void MoveFlaps(float delta)
+    {
+        var flaps = _rig.Flaps;
+        if (flaps.Length == 0 || delta <= 0)
+            return;
+        if (!IsVisibleInTree())
+        {
+            _flapFrames = 0;
+            return;
+        }
+        if (_flapAngle.Length != flaps.Length)
+            (_flapAngle, _flapTurn, _flapAt, _flapSpeed) = (new float[flaps.Length], new float[flaps.Length], new Vector3[flaps.Length], new Vector3[flaps.Length]);
+        for (var i = 0; i < flaps.Length; i++)
+        {
+            var node = flaps[i];
+            if (node <= 0 || node >= _nodes.Length || _nodes[node].GetParentNode3D() is not { } parent)
+                continue;
+            var hinge = parent.GlobalTransform * _rig.Nodes[node].Rest;
+            var speed = _flapFrames > 0 ? (hinge.Origin - _flapAt[i]) / delta : Vector3.Zero;
+            var push = _flapFrames > 1 ? ((speed - _flapSpeed[i]) / delta).LimitLength(40) : Vector3.Zero;
+            (_flapAt[i], _flapSpeed[i]) = (hinge.Origin, speed);
+            // What the flap feels: gravity, less the hinge's own acceleration (a turn's pull to its centre flings it out).
+            var felt = new Vector3(0, -FlapGravity, 0) - push;
+            var angle = _flapAngle[i];
+            var along = hinge.Basis.Orthonormalized() * new Vector3(0, Mathf.Sin(angle), -Mathf.Cos(angle));
+            _flapTurn[i] += (felt.Dot(along) / FlapReach - FlapDamp * _flapTurn[i]) * delta;
+            angle += _flapTurn[i] * delta;
+            if (angle > FlapIn || angle < -FlapOut)
+                (angle, _flapTurn[i]) = (Mathf.Clamp(angle, -FlapOut, FlapIn), 0);
+            _flapAngle[i] = angle;
+            _nodes[node].Transform = _rig.Nodes[node].Rest * new Transform3D(new Basis(Vector3.Right, angle), Vector3.Zero);
+        }
+        _flapFrames++;
     }
 
     // The positions a shake goes through and how far along it is.
