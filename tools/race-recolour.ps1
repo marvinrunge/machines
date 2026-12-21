@@ -186,6 +186,8 @@ $jpeg = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Obje
 $quality = New-Object System.Drawing.Imaging.EncoderParameters 1
 $quality.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), 92L
 $noStripes = "^aggressor-(2-assassin|3-(grunt|assassin))-"
+# Maps whose yellow is all warning stripes (the Knights' multi launcher: worn bands on rim and fins, 2026-12-21).
+$onlyStripes = "stripe|^aggressor-4-knight-multi$"
 # Maps whose warning stripes lie in one place: x0, y0, x1, y1 as shares of the map from its top left; yellow outside it
 # turns like any other (Builder 3's hull: its neck's yellow patch, edged with grime, passed for a stripe, 2026-12-19).
 $stripeAreas = @{ "constructor-3-builder-hull" = [double[]](0.62, 0.93, 0.88, 1.0) }
@@ -206,7 +208,7 @@ foreach ($folder in Get-ChildItem (Join-Path $Classic "meshy\textures") -Directo
         # A map of warning stripes alone (forged-stripes: yellow above, black below, the bands made by the mesh) keeps
         # its yellow whole.
         [RacePaint]::StripeArea = $stripeAreas[$folder.Name]
-        if ($ArmourOnly -or $folder.Name -match "stripe") { [RacePaint]::Recolour($bmp, $races[$race][0], $races[$race][1]) }
+        if ($ArmourOnly -or $folder.Name -match $onlyStripes) { [RacePaint]::Recolour($bmp, $races[$race][0], $races[$race][1]) }
         else { [RacePaint]::Recolour($bmp, $races[$race][0], $races[$race][1], $races[$race][2], $races[$race][3], ($folder.Name -notmatch $noStripes)) }
         $bmp.Save($target, $jpeg, $quality)
         $bmp.Dispose()

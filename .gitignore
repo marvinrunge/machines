@@ -82,11 +82,13 @@ classic/meshy/textures/*
 !classic/meshy/textures/grunt-proto-quad-meshy/
 !classic/meshy/textures/skirts-co256/
 !classic/meshy/textures/skirts-ktrak1/
+!classic/meshy/textures/aggressor-3-knight-bolter/
 !classic/meshy/textures/aggressor-3-knight-hull/
 !classic/meshy/textures/aggressor-3-knight-plasma/
 !classic/meshy/textures/aggressor-4-knight-hull/
 !classic/meshy/textures/aggressor-4-knight-hv/
 !classic/meshy/textures/aggressor-4-knight-innen/
+!classic/meshy/textures/aggressor-4-knight-multi/
 !classic/meshy/textures/aggressor-4-knight-plasma/
 !classic/meshy/textures/aggressor-5-knight-hull/
 # The story's old Grunts (tools/blender/recipes/grunt_proto_meshy.py): the player's Meshy hulls to build them from, the
