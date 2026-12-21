@@ -5,7 +5,8 @@ Each side of the pod's widest outline gets a row of plates side by side over its
 hanging to the old flaps' lowest point. Every plate is a rig node of its own under the pod, its origin on the hinge,
 its x axis along the hinge, y outward and z up; the rig lists them under "flaps", and RigView swings them like
 pendulums from how their hinges move (starting, braking, turning, the hover bob).
-    blender -b --python-exit-code 1 -P pod_flaps.py -- <model.json in> <model.json out> [pod node,...] [--bottom z]
+    blender -b --python-exit-code 1 -P pod_flaps.py -- <model.json in> <model.json out> [pod node,...] [--bottom z] [--lean]
+--lean bevels only the outer face's rim (20 triangles a plate instead of 44), for a machine at its triangle limit.
 Run flat_parts.py on the result afterwards."""
 import json, math, sys
 import bpy, bmesh
@@ -16,6 +17,7 @@ a = sys.argv[sys.argv.index("--") + 1:]
 src, dst = a[0], a[1]
 pods = (a[2] if len(a) > 2 and not a[2].startswith("--") else "r_hv,l_hv").split(",")
 BOTTOM = float(a[a.index("--bottom") + 1]) if "--bottom" in a else None
+LEAN = "--lean" in a
 T, BEVEL, GAP, OUT, SPLAY, WIDTH = 0.04, 0.01, 0.025, 0.015, 0.05, 0.9
 # Trapezoids like the Commander 5's flaps: the foot is TAPER of the top wide. At most MOST per side. The stripes are
 # twice as wide as with one texture per 0.6 m plate (user 2026-12-20: "die Hälfte der Streifen"): TEX m per texture.
@@ -67,6 +69,9 @@ def plate(w, h, t):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     bm.normal_update()
     rims = [e for e in bm.edges if len(e.link_faces) == 2 and abs(e.link_faces[0].normal.dot(e.link_faces[1].normal)) < 0.7]
+    if LEAN:
+        front = max(bm.faces, key=lambda g: g.normal.y)
+        rims = [e for e in rims if front in e.link_faces]
     bmesh.ops.bevel(bm, geom=rims, offset=BEVEL, segments=1, affect="EDGES", clamp_overlap=True)
     bmesh.ops.triangulate(bm, faces=bm.faces[:])
     bm.normal_update()
