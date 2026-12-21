@@ -33,6 +33,7 @@ classic/meshy/*
 classic/meshy/textures/*
 !classic/meshy/textures/administrator-4-commander-hull/
 !classic/meshy/textures/administrator-4-commander-launcher/
+!classic/meshy/textures/administrator-4-commander-treachery/
 !classic/meshy/textures/administrator-5-commander-fplat/
 !classic/meshy/textures/administrator-5-commander-hull/
 !classic/meshy/textures/administrator-5-commander-hv-emblem/
