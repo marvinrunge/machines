@@ -197,7 +197,7 @@ $races = [ordered]@{ blue = @(222, 1.0, 0, 0.95); green = @(115, 0.3, 0, 0.85); 
 $jpeg = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq "image/jpeg" }
 $quality = New-Object System.Drawing.Imaging.EncoderParameters 1
 $quality.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), 92L
-$noStripes = "^aggressor-(2-assassin|3-(grunt|assassin))-|^administrator-(5-commander-(hull|r_hv-klappen)|4-commander-(hull|launcher)|[23]-overseer-(hull|leg|dish))$"
+$noStripes = "^aggressor-(2-assassin|3-(grunt|assassin))-|^administrator-(1-boss-(torso|engine|blade)|5-commander-(hull|r_hv-klappen)|4-commander-(hull|launcher)|[23]-overseer-(hull|leg|dish))$"
 # Maps whose second colour is an orange near red (the Commander 5's dome and pod rims, the Overseers, 2026-12-21).
 $amber = "^administrator-(5-commander-(hull|r_hv-klappen|fplat)|4-commander-(hull|launcher)|[23]-overseer-(hull|leg|dish))$"
 # Maps with orange plates beside lemon yellow warning stripes: the hue the stripes begin at (Commander 4, 2026-12-21).
