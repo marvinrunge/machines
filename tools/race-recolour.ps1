@@ -37,7 +37,11 @@ public static class RacePaint {
     // The red race's second colour: yellow and orange, by hue (full within, faded out at the outer edges), only where
     // it is strongly coloured and bright, so rust, grime, gold and ochre stay.
     const double SecondLow = 28, SecondLowFull = 35, SecondHighFull = 62, SecondHigh = 72;
-    const double SecondSatNone = 0.45, SecondSatFull = 0.6, SecondValueNone = 0.45, SecondValueFull = 0.65;
+    static double SecondSatNone = 0.45, SecondSatFull = 0.6, SecondValueNone = 0.45, SecondValueFull = 0.65;
+    // A map with pale, worn yellow and no rust or ochre beside it: the yellow counts from a duller and darker tone on.
+    public static void Pale(bool on) {
+        SecondSatNone = on ? 0.28 : 0.45; SecondSatFull = on ? 0.4 : 0.6; SecondValueNone = on ? 0.2 : 0.45; SecondValueFull = on ? 0.35 : 0.65;
+    }
 
     static double Smooth(double edge0, double edge1, double x) {
         double t = Math.Max(0, Math.Min(1, (x - edge0) / (edge1 - edge0)));
@@ -118,6 +122,10 @@ public static class RacePaint {
 
     public static void Recolour(Bitmap b, double targetHue, double value, double secondHue, double secondValue) { Recolour(b, targetHue, value, secondHue, secondValue, true); }
     public static double[] StripeArea;
+    // An orange halfway to red (hue 28 to 35) turned only in patches: with Amber on, it counts as the house amber, as if
+    // amber_hue.py had been run on the map, but the red race's map stays as it is.
+    public static bool Amber;
+    static double Ambered(double h) { return Amber && h > 14 && h < 43 ? h + (43 - h) * Smooth(14, 22, h) : h; }
     public static void Recolour(Bitmap b, double targetHue, double value, double secondHue, double secondValue, bool keepStripes) {
         var d = b.LockBits(new Rectangle(0, 0, b.Width, b.Height), ImageLockMode.ReadWrite, PixelFormat.Format24bppRgb);
         var px = new byte[d.Stride * b.Height];
@@ -133,7 +141,7 @@ public static class RacePaint {
                     double mx = Math.Max(r0, Math.Max(g0, b0)), c0 = mx - Math.Min(r0, Math.Min(g0, b0));
                     if (Math.Max(px[i], Math.Max(px[i + 1], px[i + 2])) < DarkBelow) kind[y * width + x] = Black;
                     else if (c0 > 0 && c0 / mx >= SecondSatNone && mx >= SecondValueNone) {
-                        double h0 = Hue(r0, g0, b0, mx, c0);
+                        double h0 = Ambered(Hue(r0, g0, b0, mx, c0));
                         if (h0 >= SecondLowFull && h0 <= SecondHighFull) kind[y * width + x] = Yellow;
                     }
                 }
@@ -155,6 +163,7 @@ public static class RacePaint {
                 double s = c / max;
                 double h = max == r ? 60 * (((g - bl) / c) % 6) : max == g ? 60 * ((bl - r) / c + 2) : 60 * ((r - g) / c + 4);
                 if (h < 0) h += 360;
+                h = Ambered(h);
                 double fromRed = Math.Min(h, 360 - h);
                 double w = (1 - Smooth(HueFull, HueNone, fromRed)) * Smooth(SatNone, SatFull, s);
                 double nr, ng, nb;
@@ -185,7 +194,11 @@ $races = [ordered]@{ blue = @(222, 1.0, 0, 0.95); green = @(115, 0.3, 0, 0.85); 
 $jpeg = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq "image/jpeg" }
 $quality = New-Object System.Drawing.Imaging.EncoderParameters 1
 $quality.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), 92L
-$noStripes = "^aggressor-(2-assassin|3-(grunt|assassin))-"
+$noStripes = "^aggressor-(2-assassin|3-(grunt|assassin))-|^administrator-(5-commander-(hull|r_hv-klappen)|[23]-overseer-(hull|leg|dish))$"
+# Maps whose second colour is an orange near red (the Commander 5's dome and pod rims, the Overseers, 2026-12-21).
+$amber = "^administrator-(5-commander-(hull|r_hv-klappen|fplat)|[23]-overseer-(hull|leg|dish))$"
+# Maps whose yellow is pale and worn, on plain steel (the Overseer 3's legs came out in patches, 2026-12-21).
+$pale = "^administrator-3-overseer-leg$"
 # Maps whose yellow is all warning stripes (the Knights' multi launcher: worn bands on rim and fins, 2026-12-21).
 $onlyStripes = "stripe|^aggressor-4-knight-multi$"
 # Maps whose warning stripes lie in one place: x0, y0, x1, y1 as shares of the map from its top left; yellow outside it
@@ -208,6 +221,8 @@ foreach ($folder in Get-ChildItem (Join-Path $Classic "meshy\textures") -Directo
         # A map of warning stripes alone (forged-stripes: yellow above, black below, the bands made by the mesh) keeps
         # its yellow whole.
         [RacePaint]::StripeArea = $stripeAreas[$folder.Name]
+        [RacePaint]::Amber = $folder.Name -match $amber
+        [RacePaint]::Pale($folder.Name -match $pale)
         if ($ArmourOnly -or $folder.Name -match $onlyStripes) { [RacePaint]::Recolour($bmp, $races[$race][0], $races[$race][1]) }
         else { [RacePaint]::Recolour($bmp, $races[$race][0], $races[$race][1], $races[$race][2], $races[$race][3], ($folder.Name -notmatch $noStripes)) }
         $bmp.Save($target, $jpeg, $quality)

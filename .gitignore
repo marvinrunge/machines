@@ -89,6 +89,11 @@ classic/meshy/textures/*
 !classic/meshy/textures/aggressor-4-knight-hv/
 !classic/meshy/textures/aggressor-4-knight-innen/
 !classic/meshy/textures/aggressor-4-knight-multi/
+!classic/meshy/textures/administrator-2-overseer-hull/
+!classic/meshy/textures/administrator-2-overseer-pulse/
+!classic/meshy/textures/administrator-3-overseer-dish/
+!classic/meshy/textures/administrator-3-overseer-hull/
+!classic/meshy/textures/administrator-3-overseer-leg/
 !classic/meshy/textures/aggressor-4-knight-plasma/
 !classic/meshy/textures/aggressor-5-knight-hull/
 # The story's old Grunts (tools/blender/recipes/grunt_proto_meshy.py): the player's Meshy hulls to build them from, the
