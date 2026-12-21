@@ -108,7 +108,7 @@ Skill hält fest, **was** gilt und in welcher Reihenfolge. Ein fertiges Modell i
 
 1. **Bestand.**
    - `part_sheets.py --list`: die beweglichen Teile der Maschine.
-   - Studio: `MACHINES_LOOK=Original|Overhauled|Hd MACHINES_STUDIO="<out>,<TYP>"`. Das ergibt Bilder und
+   - Studio: `MACHINES_LOOK=Classic|Overhauled|Hd MACHINES_STUDIO="<out>,<TYP>"`. Das ergibt Bilder und
      `<typ>-<n>-parts.json` mit Knoten, Drehpunkten und Maßen.
    - Klären, was wiederverwendet wird: Augenkasten, Geschwisterteile, Kettenband.
 2. **Bild in Rot.**

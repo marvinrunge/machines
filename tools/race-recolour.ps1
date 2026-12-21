@@ -125,6 +125,8 @@ public static class RacePaint {
     // An orange halfway to red (hue 28 to 35) turned only in patches: with Amber on, it counts as the house amber, as if
     // amber_hue.py had been run on the map, but the red race's map stays as it is.
     public static bool Amber;
+    // Yellow from this hue on is a warning stripe and stays, orange paint below it turns (0: off).
+    public static double StripeHue;
     static double Ambered(double h) { return Amber && h > 14 && h < 43 ? h + (43 - h) * Smooth(14, 22, h) : h; }
     public static void Recolour(Bitmap b, double targetHue, double value, double secondHue, double secondValue, bool keepStripes) {
         var d = b.LockBits(new Rectangle(0, 0, b.Width, b.Height), ImageLockMode.ReadWrite, PixelFormat.Format24bppRgb);
@@ -173,6 +175,7 @@ public static class RacePaint {
                 } else if (secondHue >= 0) {
                     w = Smooth(SecondLow, SecondLowFull, h) * (1 - Smooth(SecondHighFull, SecondHigh, h))
                         * Smooth(SecondSatNone, SecondSatFull, s) * Smooth(SecondValueNone, SecondValueFull, max);
+                    if (StripeHue > 0) w *= 1 - Smooth(StripeHue - 4, StripeHue + 1, h);
                     if (w <= 0 || stripes[y * width + x]) continue;
                     At(secondHue, c, max, secondValue, out nr, out ng, out nb);
                 } else continue;
@@ -194,9 +197,11 @@ $races = [ordered]@{ blue = @(222, 1.0, 0, 0.95); green = @(115, 0.3, 0, 0.85); 
 $jpeg = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq "image/jpeg" }
 $quality = New-Object System.Drawing.Imaging.EncoderParameters 1
 $quality.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), 92L
-$noStripes = "^aggressor-(2-assassin|3-(grunt|assassin))-|^administrator-(5-commander-(hull|r_hv-klappen)|[23]-overseer-(hull|leg|dish))$"
+$noStripes = "^aggressor-(2-assassin|3-(grunt|assassin))-|^administrator-(5-commander-(hull|r_hv-klappen)|4-commander-(hull|launcher)|[23]-overseer-(hull|leg|dish))$"
 # Maps whose second colour is an orange near red (the Commander 5's dome and pod rims, the Overseers, 2026-12-21).
-$amber = "^administrator-(5-commander-(hull|r_hv-klappen|fplat)|[23]-overseer-(hull|leg|dish))$"
+$amber = "^administrator-(5-commander-(hull|r_hv-klappen|fplat)|4-commander-(hull|launcher)|[23]-overseer-(hull|leg|dish))$"
+# Maps with orange plates beside lemon yellow warning stripes: the hue the stripes begin at (Commander 4, 2026-12-21).
+$stripeHues = @{ "administrator-4-commander-launcher" = 50.0 }
 # Maps whose yellow is pale and worn, on plain steel (the Overseer 3's legs came out in patches, 2026-12-21).
 $pale = "^administrator-3-overseer-leg$"
 # Maps whose yellow is all warning stripes (the Knights' multi launcher: worn bands on rim and fins, 2026-12-21).
@@ -221,6 +226,7 @@ foreach ($folder in Get-ChildItem (Join-Path $Classic "meshy\textures") -Directo
         # A map of warning stripes alone (forged-stripes: yellow above, black below, the bands made by the mesh) keeps
         # its yellow whole.
         [RacePaint]::StripeArea = $stripeAreas[$folder.Name]
+        [RacePaint]::StripeHue = [double]$stripeHues[$folder.Name]
         [RacePaint]::Amber = $folder.Name -match $amber
         [RacePaint]::Pale($folder.Name -match $pale)
         if ($ArmourOnly -or $folder.Name -match $onlyStripes) { [RacePaint]::Recolour($bmp, $races[$race][0], $races[$race][1]) }
