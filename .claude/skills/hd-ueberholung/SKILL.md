@@ -10,6 +10,11 @@ den Wünschen des Nutzers. Einzelheiten und Aufrufe stehen in `tools/tripo-hd/RE
 Skill hält fest, **was** gilt und in welcher Reihenfolge. Ein fertiges Modell ist
 `classic/built/models/<rasse>/<id>.json` und erscheint im Arbeitsstand sofort im HD-Look und in der Story.
 
+**Zwei Wege zum Modell.** Dieser Skill beschreibt den Weg über Gemini, Meshy und Tripo und die Regeln, die für jede
+HD-Maschine gelten. Kantige Maschinen aus Platten und Kästen baut und texturiert Claude selbst in Blender, siehe
+`hd-selbstbau` (Nutzer 2026-12-22, Commander 5: „Ich finde dieses Vorgehen jetzt super“). Dort gilt ein eigener Lack:
+halb glänzend mit blankem dunklem Metall statt durchgehend matt.
+
 ## Die Regeln
 
 1. **Bewegliche Teile bleiben einzelne Teile.** Das neue Modell reitet auf dem alten Rig und seinen Animationen.
@@ -120,6 +125,7 @@ Skill hält fest, **was** gilt und in welcher Reihenfolge. Ein fertiges Modell i
    - Ansehen, mit `--fix "<eine Änderung>"` nachbessern, dabei nennen, was bleiben muss.
    - Zeichnungen dem Nutzer zeigen, **bevor** Credits für Modelle ausgegeben werden.
 3. **Modell.**
+   - Zuerst entscheiden: selbst bauen (`hd-selbstbau`) oder generieren. Nicht beides in einem Teil mischen.
    - Bevorzugt Meshy T2.5 (Smart Topology, Low Poly, Zielwert passend zur 8000er-Grenze; `MESHY_API_KEY` aus der
      Umgebung, nie ausgeben; `tools/meshy/meshy_gen.py`). T2.5 nimmt ein Bild und liefert meist getrennte Teile.
    - Für Rumpf oder Teile, die Meshy schlecht baut, geht Tripo multiview mit vier Ansichten (Grunt 3, Reaper 3).
