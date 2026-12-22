@@ -12,7 +12,7 @@ for I in "$@"; do
   APC_2) P="hip=apc2/bau/hull:apc-2-hull:glow";;
   APC_4) P="body=apc4/bau/hull:apc-4-hull:glow";;
   APC_5) P="body=apc5/bau/hull:apc-5-hull:glow";;
-  TECHNICIAN_2_LAB_TECH) X=technician-2-lab-tech; P="hip=labtech2/bau/hip:$X:glow body=labtech2/bau/body:$X neck=labtech2/bau/neck:$X head=labtech2/bau/head:$X:glow wheels=rad/rad:wheel-hd $(arm '' | sed 's/technician-arm/technician-arm:s.745/g')";;
+  TECHNICIAN_2_LAB_TECH) X=technician-2-lab-tech; P="hip=labtech2/bau/hip:$X:glow body=labtech2/bau/body:$X neck=labtech2/bau/neck:$X head=labtech2/bau/head:$X:glow wheels=rad/rad:wheel-hd-lack $(arm '' | sed 's/technician-arm/technician-arm:s.745/g')";;
   TECHNICIAN_3_TECH_BOY) X=technician-3-tech-boy; P="hip=techboy3/bau/hip:$X body=techboy3/bau/body:$X:glow:y-.12 $(arm '')";;
   TECHNICIAN_5_BRAIN_BOX) X=technician-5-brain-box; P="hip=brainbox5/bau/hip:$X body=brainbox5/bau/body:$X:glow $(hv '') $(arm '') $(arm 01)";;
   GEO_LOCATOR_2) X=geo-locator-2-hull; P="hip=geo2/bau/hip:$X head=geo2/bau/head:$X,geo2/bau/antenna:$X radar=geo2/bau/radar:$X:glow";;

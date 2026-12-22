@@ -14,6 +14,7 @@ def part(P, K, U, tex, glow, scale=1.):
     d = f"meshy/textures/{tex}/"; maps = {k: d + k + ".jpg" for k in ("albedo", "orm", "normal")}
     o = {"diffuse": [1, 1, 1, 1], "ambient": [1, 1, 1], "emissive": [0, 0, 0], "texture": "", "positions": [round(float(v), 5) for v in P.ravel()], "normals": [round(float(v), 4) for v in K.ravel()],
          "uvs": [round(float(v), 6) for v in U.ravel()], "indices": list(range(len(P) * 3)), "maps": maps}
+    if os.path.exists(C + d + "lack.png"): maps.update({k: d + k + ".png" for k in ("lack", "maske", "fest")})      # mixed by the game (zutaten.py)
     if glow and os.path.exists(C + d + "emission.png"): maps["emission"] = d + "emission.png"; o["emissionEnergy"] = 1.6
     return o
 
@@ -37,6 +38,8 @@ for a in sys.argv[2:]:
             parts.append(part(P, K, z["uv"], tex, "glow" in opt, sc))
         N[i]["parts"] = parts; N[i]["spinners"] = []; done.add(i)
 lit = lambda p: sum(p.get("emissive", [0])[:3]) > 0 and sum(p.get("diffuse", [1])[:3]) == 0
+if "fplat" not in [n["name"] for n in N]:      # emplacements have no eye box
+    m["spinners"] = []; json.dump(m, open(J, "w"), separators=(",", ":")); print("old meshes left in", [n["name"] for i, n in enumerate(N) if n["parts"] and i not in done]); sys.exit()
 fi = next(i for i, n in enumerate(N) if n["name"] == "fplat"); FP = N[fi]; xs = lambda p: np.array(p["positions"], float).reshape(-1, 3); own = [dict(p) for p in ON[fi]["parts"] if lit(p)]; old = [p for p in FP["parts"] if lit(p)]
 for p in own: v = xs(p); v[:, 0] += xs(old[0])[:, 0].max() - v[:, 0].max(); p["positions"] = [round(float(q), 5) for q in v.ravel()]
 FP["parts"] = own + [p for p in FP["parts"] if not lit(p)]; FP["spinners"] = []; m["spinners"] = []

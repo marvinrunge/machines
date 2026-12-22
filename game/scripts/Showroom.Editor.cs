@@ -286,11 +286,13 @@ public partial class Showroom
         var changes = Adjustments(rig).ToArray();
         var backup = Path.Combine(Paths.Root, "renders", "showroom-backup", DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss"));
         var written = new List<string>();
+        var files = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         try
         {
             foreach (var race in new[] { Race.Red, Race.Blue, Race.Green, Race.Yellow })
             {
-                if (BuiltFile(row, race) is not { } file)
+                // A machine painted by LackShader has one file for every race, the red one: changed once.
+                if (BuiltFile(row, race) is not { } file || !files.Add(Path.GetFullPath(file)))
                     continue;
                 Directory.CreateDirectory(Path.Combine(backup, race.ToString().ToLowerInvariant()));
                 File.Copy(file, Path.Combine(backup, race.ToString().ToLowerInvariant(), Path.GetFileName(file)), true);

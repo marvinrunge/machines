@@ -1,0 +1,1 @@
+hip=carrier5/bau/hull:resource-carrier-5-hull:glow

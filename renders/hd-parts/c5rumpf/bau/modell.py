@@ -56,9 +56,9 @@ if A[0] != "paint":
     k.mid = Vector((0, 0, .8))
     F_, K_ = [plane(w(B1), w(m(B1, -1)), w(C1), w((1, 0, 0))) for w in (lambda v: v, bk)]; top = (0, 0, 1.89); CW = lambda w, s: w(m(C1, s)); AP = lambda w: w((.74, 0, 1.42)); band = []
     for F, w in ((F_, lambda v: v), (K_, bk)): band += [[F(.36, -.02), CW(w, 1), AP(w), CW(w, -1), F(-.36, -.02)], [AP(w), CW(w, 1), m(A1, 1), top], [AP(w), CW(w, -1), m(A1, -1), top]]
-    k.skin(band, .055, "yellow", inset=.012, wh=.022)
+    k.skin(band, .055, "yellow", inset=.012, wh=.022, fold=0)
     for s in (1, -1):
-        k.skin([[m(p, s) for p in (C1, S, A1)], [m(p, s) for p in (S, S_, A1)], [m(p, s) for p in (S_, bk(C1), A1)]], .04, "black", inset=.014, wh=.02)
+        k.skin([[m(p, s) for p in (C1, S, A1)], [m(p, s) for p in (S, S_, A1)], [m(p, s) for p in (S_, bk(C1), A1)]], .04, "black", inset=.014, wh=.02, fold=0)
         for F, w, S0 in ((F_, lambda v: v, S), (K_, bk, S_)): k.skin([[F(s * .36, -.02), w(m(B1, s)), CW(w, s)], [w(m(B1, s)), CW(w, s), m(S0, s)]], .05, "red", inset=.028, wh=.022); k.bolts(F, [(s * .30, .08), (s * .29, 1.12), (s * .74, .08)], r=.026, h=.08)
     for s in (1, -1):
         # the black buttress under the antenna, the antenna

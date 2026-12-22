@@ -13,6 +13,7 @@ namespace Machines.Game;
 /// Right mouse button held: look round. WASD: fly, Space/E up, Q/Ctrl down, Shift faster, the wheel sets the speed.
 /// N / P (or PageDown / PageUp): the next or the previous machine; 1, 2, 3: close up to its original, overhauled or HD
 /// look; T: turn them all slowly round; F: the eyes' close up (the faceplate) of the look in front; Esc: quit.
+/// L: the paint shop: the HD look's race, colours and wear (Showroom.Paint).
 /// G: the part editor for a built HD model (Showroom.Editor: move the eye box or the weapons and save them).
 /// M: the next motion for all machines (user 2026-12-19: "alle Animationen in einer Testszene"): rest, driving forwards
 /// and backwards on the spot, turning left and right, building (a constructor's arms) and firing with the upper body
@@ -42,6 +43,9 @@ public partial class Showroom : Node3D
         public float Size;
         public readonly RigView?[] Views = new RigView?[Looks.Length];
         public readonly Node3D?[] Faces = new Node3D?[Looks.Length];
+        // The race its HD look is shown in, and how many of its meshes the paint shop painted (Showroom.Paint).
+        public Race Race = Race.Red;
+        public int Painted;
     }
 
     private readonly List<(Studio.Export Export, string Label)> _pending = [];
@@ -194,7 +198,7 @@ public partial class Showroom : Node3D
         var at = _rows.Count == 0 ? "" : $"{_current + 1}/{_rows.Count + _pending.Count}: {_rows[Math.Clamp(_current, 0, _rows.Count - 1)].Label}";
         _hud.Text = $"{at}{(_pending.Count > 0 ? $"   (loading, {_pending.Count} to go)" : "")}\n"
             + "RMB look · WASD fly · Space/Q up/down · Shift fast · wheel speed " + _speed.ToString("0") + " m/s\n"
-            + "N/P next/previous · 1/2/3 original/overhauled/HD · F eyes · T turn · Esc quit\n"
+            + "N/P next/previous · 1/2/3 original/overhauled/HD · F eyes · T turn · L Lackierung · Esc quit\n"
             + $"M motion: {Motions[_motion]} · B next plan{(_planShown.Length > 0 ? ": " + _planShown : "")}"
             + EditorHud();
     }
@@ -219,6 +223,7 @@ public partial class Showroom : Node3D
     {
         var at = (System.Environment.GetEnvironmentVariable("MACHINES_SHOWROOM_AT") ?? "1").Split(',');
         Jump(int.Parse(at[0]) - 1);
+        PaintForShot();
         if (at.Length > 1 && at[1].Length > 0)
             CloseUp(int.Parse(at[1].TrimStart('f', 'F')) - 1, at[1].StartsWith('f') || at[1].StartsWith('F'));
         // A third value turns the machines by so many degrees from their pose, to look at a side.
@@ -364,13 +369,14 @@ public partial class Showroom : Node3D
                 switch (k.Keycode)
                 {
                     case Key.G: ToggleEditor(); break;
+                    case Key.L: TogglePaint(); break;
                     case Key.M:
                         _motion = (_motion + 1) % Motions.Length;
                         _motionTime = _nextRound = 0;
                         break;
                     case Key.B: NextPlan(); break;
-                    case Key.N or Key.Pagedown: Jump(_current + 1); break;
-                    case Key.P or Key.Pageup: Jump(_current - 1); break;
+                    case Key.N or Key.Pagedown: Jump(_current + 1); PaintMoved(); break;
+                    case Key.P or Key.Pageup: Jump(_current - 1); PaintMoved(); break;
                     case Key.Key1: CloseUp(0, false); break;
                     case Key.Key2: CloseUp(1, false); break;
                     case Key.Key3: CloseUp(2, false); break;

@@ -140,6 +140,13 @@ classic/meshy/textures/*
 !classic/meshy/textures/technician-5-brain-box/
 !classic/meshy/textures/technician-arm/
 !classic/meshy/textures/wheel-hd/
+!classic/meshy/textures/emplacement-launcher-4/
+!classic/meshy/textures/emplacement-sentry-3/
+!classic/meshy/textures/emplacement-sentry-4/
+!classic/meshy/textures/emplacement-turret-1/
+!classic/meshy/textures/emplacement-turret-2/
+!classic/meshy/textures/emplacement-turret-3/
+!classic/meshy/textures/wheel-hd-lack/
 # The story's old Grunts (tools/blender/recipes/grunt_proto_meshy.py): the player's Meshy hulls to build them from, the
 # models every race wears, their layout .blends and the Blender-built models they started from.
 !classic/meshy/sources/

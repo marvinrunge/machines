@@ -239,8 +239,18 @@ public sealed partial class ClassicAssets
         // die, wo ich in naher Vergangenheit Anpassungen gemacht habe"). A story shows the built ones in every look (the
         // prologue's Grunts; user 2026-11-29). The story's old Grunts are Wired's own models (classic/wired).
         var built = Path.Combine(_modelFolder, "..", "built", "models", colour, Path.GetFileName(path));
-        if ((Models == ModelLook.Hd || MeshySet || StoryBuilt) && File.Exists(built))
-            return built;
+        if (Models == ModelLook.Hd || MeshySet || StoryBuilt)
+        {
+            // For comparing (MACHINES_HD_TRIAL=<folder>): a model of the same file name in there comes first, for every race.
+            if (HdTrial is not null && Path.Combine(HdTrial, Path.GetFileName(path)) is var trial && File.Exists(trial))
+                return trial;
+            if (File.Exists(built))
+                return built;
+            // Painted by LackShader a machine needs one file, the red one: the race's colours come from the shader.
+            var red = Path.Combine(_modelFolder, "..", "built", "models", "red", Path.GetFileName(path));
+            if (race != Race.Red && File.Exists(red) && Mixed(red))
+                return red;
+        }
         // The Meshy remakes fitted into the original rigs (tools/blender/meshy_rig.py) only where asked for.
         var meshy = Path.Combine(_modelFolder, "..", "meshy", "models", colour, Path.GetFileName(path));
         if (MeshySet && File.Exists(meshy))
@@ -250,6 +260,13 @@ public sealed partial class ClassicAssets
         var upgraded = Path.Combine(_modelFolder, "..", "remake", "models", colour, Path.GetFileName(path));
         return Upgraded && File.Exists(upgraded) ? upgraded : path;
     }
+
+    private static readonly string? HdTrial = System.Environment.GetEnvironmentVariable("MACHINES_HD_TRIAL") is { Length: > 0 } folder ? folder : null;
+
+    // Whether a built model names the maps LackShader mixes its paint from, by file; read once.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> MixedModels = new();
+
+    private static bool Mixed(string path) => MixedModels.GetOrAdd(path, p => File.ReadAllText(p).Contains("\"lack\":", StringComparison.Ordinal));
 
     /// <summary>The file a machine or building is built from in these assets' look (see <see cref="ModelPath"/>), or null.</summary>
     public string? ModelFile(string id, Race race) => ModelPath(id, race);
@@ -892,7 +909,7 @@ public sealed partial class ClassicAssets
                 _ => null,
             } : null;
             var material = effect ?? (maps is { } meshyMaps
-                ? MeshyMaterial(meshyMaps, part.TryGetProperty("emissionEnergy", out var energy) ? energy.GetSingle() : 1, occluded)
+                ? MeshyMaterial(meshyMaps, part.TryGetProperty("emissionEnergy", out var energy) ? energy.GetSingle() : 1, occluded, race)
                 : MaterialFor(part.GetProperty("texture").GetString() ?? "", diffuse, race, emissive, vertexColours, occluded, roughness));
 
             // The triangles drawn from both sides first, then those lying back to back on another, from the front alone.
@@ -994,7 +1011,9 @@ public sealed partial class ClassicAssets
     }
 
     /// <summary><paramref name="material"/> drawn from the front alone (a shader's material stays as it is), made once.</summary>
-    private Material FrontOnly(Material material) => material is not BaseMaterial3D standard ? material
+    private Material FrontOnly(Material material) => material is ShaderMaterial mixed && LackShader.Is(mixed)
+        ? Cached(_frontOnly, material.GetInstanceId().ToString(), () => (Material)LackShader.FrontOnly(mixed))
+        : material is not BaseMaterial3D standard ? material
         : Cached(_frontOnly, material.GetInstanceId().ToString(), () =>
         {
             var front = (BaseMaterial3D)standard.Duplicate();
@@ -1011,17 +1030,36 @@ public sealed partial class ClassicAssets
     /// green, metal in blue), all in classic/ under the paths the part names. The remade effect models may bring an
     /// emission map too, glowing <paramref name="emissionEnergy"/> times as bright.
     /// </summary>
-    private Material MeshyMaterial(JsonElement maps, float emissionEnergy = 1, bool occluded = false)
+    private Material MeshyMaterial(JsonElement maps, float emissionEnergy = 1, bool occluded = false, Race? race = null)
     {
         string? MapPath(string key) => maps.TryGetProperty(key, out var p) && _modelFolder is not null
-            ? Path.Combine(_modelFolder, "..", p.GetString() ?? "")
+            ? OfRace(Path.Combine(_modelFolder, "..", p.GetString() ?? ""))
             : null;
+        // A red model shown for another race (see ModelPath) still has painted parts, carried over from other machines: their
+        // colour and glow maps have the race's version beside them.
+        string OfRace(string path) => race is null or Race.Red || Path.GetFileNameWithoutExtension(path) is not ("albedo" or "emission")
+            ? path
+            : new[] { ".jpg", ".png" }.Select(e => Path.Combine(Path.GetDirectoryName(path)!, $"{Path.GetFileNameWithoutExtension(path)}-{race.ToString()!.ToLowerInvariant()}{e}"))
+                .FirstOrDefault(File.Exists) ?? path;
         var albedo = MapPath("albedo") ?? "";
+        if (MapPath("lack") is { } lack && MapPath("maske") is { } mask && MapPath("fest") is { } rest)
+            return Cached(_materials, $"lack|{race ?? Race.Red}|{MapPath("emission")}|{lack}", () => MakeLack(lack, mask, rest, MapPath, race ?? Race.Red, emissionEnergy)
+                ?? MakeMeshyMaterial(albedo, MapPath, emissionEnergy, occluded));
         return Cached(_materials, (occluded ? "meshy-ao|" : "meshy|") + albedo, () => MakeMeshyMaterial(albedo, MapPath, emissionEnergy, occluded));
     }
 
     /// <summary>The Meshy and built models' roughness map is read this many times as rough (capped at 1), their reflection this strong (Godot's 0.5 by default).</summary>
     private const float MeshyRoughness = 1.7f, MeshySpecular = 0.3f;
+
+    // The paint mixed as it is drawn; null where a map is missing, and the painted picture has to do.
+    private Material? MakeLack(string lack, string mask, string rest, Func<string, string?> mapPath, Race race, float emissionEnergy)
+    {
+        Texture2D? Map(string key, Image.CompressSource source) => mapPath(key) is { } path ? LoadPng(path, source) : null;
+        return LoadPng(lack, Image.CompressSource.Generic) is { } l && LoadPng(mask, Image.CompressSource.Generic) is { } m && LoadPng(rest, Image.CompressSource.Generic) is { } r
+            ? LackShader.Make(new(l, m, r, Map("normal", Image.CompressSource.Normal), Map("orm", Image.CompressSource.Generic), Map("emission", Image.CompressSource.Srgb)),
+                race, MeshyRoughness, MeshySpecular, ModelNormalScale, emissionEnergy)
+            : null;
+    }
 
     private Material MakeMeshyMaterial(string albedo, Func<string, string?> mapPath, float emissionEnergy, bool occluded)
     {
@@ -1378,9 +1416,18 @@ public sealed partial class ClassicAssets
         if (image.IsCompressed() && image.SaveDdsToBuffer() is { Length: > 0 } dds)
         {
             // Written whole or not at all: a match left half way must not leave a broken texture behind.
-            var writing = $"{kept}.{System.Environment.CurrentManagedThreadId}";
-            File.WriteAllBytes(writing, dds);
-            File.Move(writing, kept, overwrite: true);
+            var writing = $"{kept}.{System.Environment.ProcessId}-{System.Environment.CurrentManagedThreadId}";
+            try
+            {
+                File.WriteAllBytes(writing, dds);
+                File.Move(writing, kept, overwrite: true);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // Another game started beside this one keeps the same picture just now: its copy will do.
+                try { File.Delete(writing); }
+                catch (Exception again) when (again is IOException or UnauthorizedAccessException) { }
+            }
         }
         return ImageTexture.CreateFromImage(image);
     });

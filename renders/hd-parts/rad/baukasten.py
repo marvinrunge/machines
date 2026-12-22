@@ -10,11 +10,11 @@ import bpy, bmesh, math, os, sys, time, functools, numpy as np
 print = functools.partial(print, flush=True)
 from mathutils import Vector
 ROOT = "C:/Projekte/machines/"
-IDS = {"red": 0, "black": 1, "steel": 2, "yellow": 3, "hole": 4, "stripe": 5, "lamp": 6, "rubber": 7, "gun": 8, "glass": 9}
+IDS = {"red": 0, "black": 1, "steel": 2, "yellow": 3, "hole": 4, "stripe": 5, "lamp": 6, "rubber": 7, "gun": 8, "glass": 9, "extra": 10}      # extra: a machine's own further paint
 # sRGB-like colour, roughness, metal
 LOOK = {"red": ((.65, .165, .145), .62, 0), "black": ((.088, .084, .086), .62, .25), "steel": ((.38, .37, .36), .50, .7), "yellow": ((.86, .59, .07), .60, 0),
         "hole": ((.030, .028, .028), .85, 0), "stripe": ((.86, .66, .06), .60, 0), "lamp": ((1., .62, .16), .5, 0), "rubber": ((.055, .053, .052), .9, 0),
-        "gun": ((.235, .23, .235), .52, .6), "glass": ((.05, .07, .08), .25, .1)}
+        "gun": ((.235, .23, .235), .52, .6), "glass": ((.05, .07, .08), .25, .1), "extra": ((.10, .13, .24), .60, 0)}
 
 
 def ss(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
@@ -37,8 +37,9 @@ class Kit:
         s.g = {"place": tuple(place), "name": name, "mirror": mirror, "off": Vector((60. * len(s.groups), 0, 0)), "low": bmesh.new(), "dens": dens}; s.g["hid"] = s.g["low"].faces.layers.int.new("hid"); s.groups.append(s.g)
 
     # ------------------------------------------------ the one way everything is made
-    def solid(s, pts, faces, mat, wl=0., wh=.012, hide=(), low=True, high=True, seg=3):
-        """a closed solid; wl: chamfer in the low mesh, wh: rounding in the high one; hide: faces the low mesh leaves out"""
+    def solid(s, pts, faces, mat, wl=0., wh=.012, hide=(), low=True, high=True, seg=3, soft=None, fold=5.):
+        """a closed solid; wl: chamfer in the low mesh, wh: rounding in the high one; hide: faces the low mesh leaves out;
+        soft(i, j): this edge of the fine mesh lies on a round and runs through; fold: how many times wh a flat fold (up to 50 degrees) is rounded"""
         pts = [Vector(p) for p in pts]
         def make():
             b = bmesh.new(); L = b.faces.layers.int.new("hid"); v = [b.verts.new(p) for p in pts]
@@ -52,8 +53,14 @@ class Kit:
             if wl: bmesh.ops.bevel(b, geom=[e for e in b.edges if not any(f[L] for f in e.link_faces)], offset=wl, segments=1, affect="EDGES", clamp_overlap=True)
             bmesh.ops.delete(b, geom=[f for f in b.faces if f[L]], context="FACES"); me = bpy.data.meshes.new("t"); b.to_mesh(me); b.free(); s.g["low"].from_mesh(me); bpy.data.meshes.remove(me)
         if high:
-            b, L = make(); w = max(wh, wl)
-            if w: bmesh.ops.bevel(b, geom=list(b.edges), offset=w, segments=seg, profile=.5, affect="EDGES", clamp_overlap=True)
+            b, L = make(); w = max(wh, wl); b.verts.index_update(); R = b.edges.layers.int.new("round")
+            for e in b.edges:
+                a_ = math.degrees(e.calc_face_angle(3.)); e[R] = 1 if soft and a_ < 37 and soft(e.verts[0].index, e.verts[1].index) else 2 if fold and 4 < a_ < 50 else 0
+            if w:
+                q = [e for e in b.edges if e[R] == 2]
+                if q: bmesh.ops.bevel(b, geom=q, offset=w * fold, segments=6, profile=.5, affect="EDGES", clamp_overlap=True); q = [e for e in b.edges if e[R] != 1 and len(e.link_faces) == 2 and math.degrees(e.calc_face_angle(3.)) > 30]
+                else: q = [e for e in b.edges if e[R] != 1]
+                bmesh.ops.bevel(b, geom=q, offset=w, segments=seg, profile=.5, affect="EDGES", clamp_overlap=True)
             for v in b.verts: v.co += s.g["off"]
             for f in b.faces: f.smooth = True
             me = bpy.data.meshes.new("h"); b.to_mesh(me); b.free(); o = bpy.data.objects.new("h", me); bpy.context.scene.collection.objects.link(o); o.modifiers.new("w", "WEIGHTED_NORMAL"); me.materials.append(bpy.data.materials["H" + mat])
@@ -65,6 +72,9 @@ class Kit:
         h = set(kw.pop("hide", ())) ; F += [tuple(range(n)), tuple((len(rings) - 1) * n + k for k in range(n))]
         if not cap0: h.add(len(F) - 2)
         if not cap1: h.add(len(F) - 1)
+        def circle(r):
+            r = [Vector(p) for p in r]; c = sum(r, Vector()) / n; d = [(p - c).length for p in r]; return max(d) - min(d) < .04 * max(d)
+        if n >= 10 and all(circle(r) for r in rings): kw.setdefault("soft", lambda i, j: i % n == j % n or i // n == j // n)
         s.solid(pts, F, mat, hide=h, **kw)
 
     def plate(s, fr, poly, h, mat, h0=-.02, taper=0., **kw):
@@ -138,7 +148,7 @@ class Kit:
         for i, v in enumerate(V):
             G = [np.array(Ns[k]) for k, q in enumerate(F) if i in q]; I = [np.array(Ns[E[e]].cross(V[e[1]] - V[e[0]]).normalized()) for e in rim if i in e]
             off = lambda d: Vector(np.linalg.lstsq(np.array(G + I), np.array([d] * len(G) + [inset] * len(I)), rcond=.12)[0]); lo.append(v + off(h0)); hi.append(v + off(h))
-        n = len(V); k = len(F); s.solid(lo + hi, [tuple(i + n for i in q) for q in F] + [tuple(reversed(q)) for q in F] + [(a, b, b + n, a + n) for a, b in rim], mat, hide=range(k, 2 * k), **kw)
+        n = len(V); k = len(F); s.solid(lo + hi, [tuple(i + n for i in q) for q in F] + [tuple(reversed(q)) for q in F] + [(a, b, b + n, a + n) for a, b in rim], mat, hide=range(k, 2 * k), **{"fold": 1.6, **kw})      # a wide rounding would sink a thin plate under the body
 
     def rect(s, fr, a0, a1, b0, b1, h, mat, cut=0., **kw):
         P = [(a0, b0), (a1, b0), (a1, b1), (a0, b1)] if not cut else [(a0 + cut, b0), (a1 - cut, b0), (a1, b0 + cut), (a1, b1 - cut), (a1 - cut, b1), (a0 + cut, b1), (a0, b1 - cut), (a0, b0 + cut)]
@@ -256,7 +266,7 @@ def paint(name, out, wear=1., dirt=1., seed=0, black=None, look=None, rim=0., fl
     if fr: col *= (.95 + .10 * n2)[..., None]
     else: col *= (.86 + .20 * n2 + .10 * (Pc - .5) + .10 * (n1 - .5))[..., None]
     def mix(m, c, a=1.): nonlocal col; m = np.clip(m * a, 0, 1)[..., None]; col = col * (1 - m) + np.array(c, np.float32) * m
-    edge = ss(.02 / (1 + rim), .14 / (1 + rim), Ed) * ss(.55, .8, Ao); cav = (1 - ss(.35, .9, Ao)); coat = is_("red", "yellow", "stripe", "black")
+    edge = ss(.02 / (1 + rim), .14 / (1 + rim), Ed) * ss(.55, .8, Ao); cav = (1 - ss(.35, .9, Ao)); coat = is_("red", "yellow", "stripe", "black", "extra")
     # faded patches, dirt that ran down, dirt in the corners, chips along the edges
     mix(is_("red") * ss(.55, .8, n1), (.71, .24, .21), (.12 if fr else .35) * mid); mix(coat * ss(.58, .75, st) * side, (.16, .075, .05), .40 * dirt * mid); mix((~is_("lamp", "glass")) * ss(.52, .74, n1 * .5 + n2 * .5 + cav * .25), (.17, .105, .07), .38 * dirt * mid)
     mix((~is_("lamp")) * cav, (.040, .030, .027), .85)

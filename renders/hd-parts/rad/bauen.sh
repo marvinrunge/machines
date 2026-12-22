@@ -7,7 +7,7 @@ rm -f $J; E=AGGRESSOR_3_ASSASSIN_LR_AUTO_CANNON_X2; [ $n = 1 ] && E=AGGRESSOR_3_
 "$BP" $T/carry_piece.py classic $E $I fplat > /dev/null || exit 1
 X=resource-carrier-$n
 case $n in
- 1) "$BP" $H/rad/einbau.py $I hip=carrier1/bau/hull:$X-hull:glow wheels=rad/rad:wheel-hd || exit 1;;
+ 1) "$BP" $H/rad/einbau.py $I hip=carrier1/bau/hull:$X-hull:glow wheels=rad/rad:wheel-hd-lack || exit 1;;
  2) "$BP" $H/rad/einbau.py $I hip=carrier2/bau/hull:$X-hull:glow || exit 1;;
  3) "$BP" $H/rad/einbau.py $I head=carrier3/bau/head:$X-hull:glow,carrier3/bau/arme:$X-hull:glow hip=carrier3/bau/hip:$X-hull "*_thigh=carrier3/bau/thigh:$X-hull" "*_shin=carrier3/bau/shin:$X-hull" || exit 1;;
  4) "$BP" $H/rad/einbau.py $I $(cat $H/carrier4/bau/knoten.txt) || exit 1; "$BP" $H/carrier4/bau/triebwerk.py || exit 1;;
