@@ -113,6 +113,33 @@ classic/meshy/textures/*
 !classic/meshy/textures/administrator-3-overseer-leg/
 !classic/meshy/textures/aggressor-4-knight-plasma/
 !classic/meshy/textures/aggressor-5-knight-hull/
+!classic/meshy/textures/aggressor-2-grunt-flame-thrower/
+!classic/meshy/textures/aggressor-3-ballista-hull/
+!classic/meshy/textures/aggressor-3-ballista-launcher/
+!classic/meshy/textures/aggressor-3-ballista-vortex/
+!classic/meshy/textures/aggressor-4-ballista-hull/
+!classic/meshy/textures/aggressor-4-ballista-launcher/
+!classic/meshy/textures/apc-2-hull/
+!classic/meshy/textures/apc-4-hull/
+!classic/meshy/textures/apc-5-hull/
+!classic/meshy/textures/constructor-4-behemoth-hull/
+!classic/meshy/textures/constructor-5-behemoth-hull/
+!classic/meshy/textures/constructor-5-behemoth-rails/
+!classic/meshy/textures/geo-locator-2-hull/
+!classic/meshy/textures/geo-locator-3-hull/
+!classic/meshy/textures/hover-housing/
+!classic/meshy/textures/resource-carrier-1-hull/
+!classic/meshy/textures/resource-carrier-2-hull/
+!classic/meshy/textures/resource-carrier-3-hull/
+!classic/meshy/textures/resource-carrier-4-hull/
+!classic/meshy/textures/resource-carrier-5-hull/
+!classic/meshy/textures/spy-locator-3-hull/
+!classic/meshy/textures/spy-locator-5-hull/
+!classic/meshy/textures/technician-2-lab-tech/
+!classic/meshy/textures/technician-3-tech-boy/
+!classic/meshy/textures/technician-5-brain-box/
+!classic/meshy/textures/technician-arm/
+!classic/meshy/textures/wheel-hd/
 # The story's old Grunts (tools/blender/recipes/grunt_proto_meshy.py): the player's Meshy hulls to build them from, the
 # models every race wears, their layout .blends and the Blender-built models they started from.
 !classic/meshy/sources/

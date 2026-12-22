@@ -115,6 +115,18 @@ public static class RacePaint {
                 if (kind[at] == Yellow) keep[at] = true;
         return keep;
     }
+    // Pixels white in the mask (style/keep, made with the model) get the red race's colour back: its warning stripes and lamps.
+    public static void Keep(Bitmap b, Bitmap red, Bitmap mask) {
+        var all = new Rectangle(0, 0, b.Width, b.Height);
+        var d = b.LockBits(all, ImageLockMode.ReadWrite, PixelFormat.Format24bppRgb);
+        var o = red.LockBits(all, ImageLockMode.ReadOnly, PixelFormat.Format24bppRgb);
+        var k = mask.LockBits(all, ImageLockMode.ReadOnly, PixelFormat.Format24bppRgb);
+        byte[] db = new byte[d.Stride * b.Height], ob = new byte[db.Length], kb = new byte[db.Length];
+        Marshal.Copy(d.Scan0, db, 0, db.Length); Marshal.Copy(o.Scan0, ob, 0, ob.Length); Marshal.Copy(k.Scan0, kb, 0, kb.Length);
+        for (int i = 0; i < db.Length; i++) if (kb[i] > 127) db[i] = ob[i];
+        Marshal.Copy(db, 0, d.Scan0, db.Length);
+        b.UnlockBits(d); red.UnlockBits(o); mask.UnlockBits(k);
+    }
     static double Hue(double r, double g, double bl, double max, double c) {
         double h = max == r ? 60 * (((g - bl) / c) % 6) : max == g ? 60 * ((bl - r) / c + 2) : 60 * ((r - g) / c + 4);
         return h < 0 ? h + 360 : h;
@@ -197,18 +209,27 @@ $races = [ordered]@{ blue = @(222, 1.0, 0, 0.95); green = @(115, 0.3, 0, 0.85); 
 $jpeg = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq "image/jpeg" }
 $quality = New-Object System.Drawing.Imaging.EncoderParameters 1
 $quality.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), 92L
-$noStripes = "^aggressor-(2-assassin|3-(grunt|assassin))-|^administrator-([12]-boss-(torso|engine|engine-small|blade|steel)|5-commander-(hull|r_hv-klappen)|4-commander-(hull|launcher)|[23]-overseer-(hull|leg|dish))$"
+$noStripes = "^aggressor-(2-assassin|3-(grunt|assassin))-|^administrator-([12]-boss-(torso|engine|engine-small|blade|steel)|5-commander-(hull|r_hv-klappen)|4-commander-(hull|launcher)|[23]-overseer-(hull|leg|dish))$|^wheel-hd$|^technician-arm$|^constructor-5-behemoth-hull$"
 # Maps whose second colour is an orange near red (the Commander 5's dome and pod rims, the Overseers, 2026-12-21).
-$amber = "^administrator-(5-commander-(hull|r_hv-klappen|fplat)|4-commander-(hull|launcher)|[23]-overseer-(hull|leg|dish))$"
+$amber = "^administrator-(5-commander-(hull|r_hv-klappen|fplat)|4-commander-(hull|launcher)|[23]-overseer-(hull|leg|dish))$|^constructor-[45]-behemoth-hull$"
 # Maps with orange plates beside lemon yellow warning stripes: the hue the stripes begin at (Commander 4, 2026-12-21).
-$stripeHues = @{ "administrator-4-commander-launcher" = 50.0 }
+$stripeHues = @{ "administrator-4-commander-launcher" = 50.0; "constructor-4-behemoth-hull" = 48.0 }
 # Maps whose yellow is pale and worn, on plain steel (the Overseer 3's legs came out in patches, 2026-12-21).
 $pale = "^administrator-3-overseer-leg$"
 # Maps whose yellow is all warning stripes (the Knights' multi launcher: worn bands on rim and fins, 2026-12-21).
-$onlyStripes = "stripe|^aggressor-4-knight-multi$"
+$onlyStripes = "stripe|^aggressor-(4-knight-multi|[34]-ballista-launcher|2-grunt-flame-thrower)$"
 # Maps whose warning stripes lie in one place: x0, y0, x1, y1 as shares of the map from its top left; yellow outside it
 # turns like any other (Builder 3's hull: its neck's yellow patch, edged with grime, passed for a stripe, 2026-12-19).
 $stripeAreas = @{ "constructor-3-builder-hull" = [double[]](0.62, 0.93, 0.88, 1.0) }
+# Hand-built machines (2026-12-22): their stripes and lamps are known, tools/tripo-hd/style/keep/<folder>.png is white there and
+# keeps the red race's colour; every other yellow of such a map turns, nothing is guessed.
+$keepFolder = Join-Path $PSScriptRoot "tripo-hd\style\keep"
+function Read-Rgb([string]$path) {
+    $loaded = [System.Drawing.Image]::FromFile($path)
+    $rgb = New-Object System.Drawing.Bitmap $loaded.Width, $loaded.Height, ([System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
+    $g = [System.Drawing.Graphics]::FromImage($rgb); $g.DrawImage($loaded, 0, 0, $loaded.Width, $loaded.Height); $g.Dispose(); $loaded.Dispose()
+    return $rgb
+}
 $made = 0
 foreach ($folder in Get-ChildItem (Join-Path $Classic "meshy\textures") -Directory) {
     if ($Only.Count -and $folder.Name -notin $Only) { continue }
@@ -225,12 +246,18 @@ foreach ($folder in Get-ChildItem (Join-Path $Classic "meshy\textures") -Directo
         $g = [System.Drawing.Graphics]::FromImage($bmp); $g.DrawImage($loaded, 0, 0, $loaded.Width, $loaded.Height); $g.Dispose(); $loaded.Dispose()
         # A map of warning stripes alone (forged-stripes: yellow above, black below, the bands made by the mesh) keeps
         # its yellow whole.
+        $keep = Join-Path $keepFolder "$($folder.Name).png"
         [RacePaint]::StripeArea = $stripeAreas[$folder.Name]
         [RacePaint]::StripeHue = [double]$stripeHues[$folder.Name]
         [RacePaint]::Amber = $folder.Name -match $amber
         [RacePaint]::Pale($folder.Name -match $pale)
         if ($ArmourOnly -or $folder.Name -match $onlyStripes) { [RacePaint]::Recolour($bmp, $races[$race][0], $races[$race][1]) }
-        else { [RacePaint]::Recolour($bmp, $races[$race][0], $races[$race][1], $races[$race][2], $races[$race][3], ($folder.Name -notmatch $noStripes)) }
+        else { [RacePaint]::Recolour($bmp, $races[$race][0], $races[$race][1], $races[$race][2], $races[$race][3], ($folder.Name -notmatch $noStripes -and -not (Test-Path $keep))) }
+        if (Test-Path $keep) {
+            $red = Read-Rgb $albedo.FullName; $mask = Read-Rgb $keep
+            if ($mask.Width -ne $bmp.Width -or $mask.Height -ne $bmp.Height) { throw "$($folder.Name): style/keep mask and map differ in size" }
+            [RacePaint]::Keep($bmp, $red, $mask); $red.Dispose(); $mask.Dispose()
+        }
         $bmp.Save($target, $jpeg, $quality)
         $bmp.Dispose()
         $made++
