@@ -2519,6 +2519,30 @@ msgstr "Ziehen dreht, Mausrad zoomt."
 msgid "Test fire"
 msgstr "Probeschuss"
 
+msgid "Paint job"
+msgstr "Lackierung"
+
+msgid "To the values"
+msgstr "Zu den Werten"
+
+msgid "Main colour"
+msgstr "Hauptfarbe"
+
+msgid "Second colour"
+msgstr "Zweitfarbe"
+
+msgid "Metal colour"
+msgstr "Metallfarbe"
+
+msgid "Lights"
+msgstr "Leuchten"
+
+msgid "Race's colour"
+msgstr "Rassenfarbe"
+
+msgid "The main colour is your team's."
+msgstr "Die Hauptfarbe ist die deines Teams."
+
 msgid "Module {0}"
 msgstr "Modul {0}"
 

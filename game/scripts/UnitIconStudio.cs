@@ -107,6 +107,10 @@ public partial class UnitIconStudio : Node
                 continue;
             }
             taken.Save(name);
+            if (BuildingColours.PartOf(File.ReadAllText(file)) is not null)
+                foreach (var race in new[] { Race.Blue, Race.Green, Race.Yellow })
+                    if (await Photograph(id, LookAt(name), race) is { } own)
+                        own.Save(UnitIcons.OfRace(name, race));
             shots.Add(name);
         }
         GD.Print($"icons: {shots.Count} taken");
@@ -194,9 +198,9 @@ public partial class UnitIconStudio : Node
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
     }
 
-    private async Task<UnitIcons.Taken?> Photograph(string id, Look look)
+    private async Task<UnitIcons.Taken?> Photograph(string id, Look look, Race race = Race.Red)
     {
-        if (_assets.RigFor(id, Race.Red) is not { } rig)
+        if (_assets.RigFor(id, race) is not { } rig)
             return null;
         var view = RigView.Create(rig);
         _viewport.AddChild(view);
@@ -237,7 +241,7 @@ public partial class UnitIconStudio : Node
             Aim();
         }
 
-        async Task<float[]> With(Color main, Color second, Color metal, Color? energy)
+        async Task<float[]> With(Color? main, Color second, Color metal, Color? energy)
         {
             LackShader.Paint(view, main, second, metal, 1, energy);
             await Frames(3);
@@ -245,11 +249,13 @@ public partial class UnitIconStudio : Node
         }
 
         var (none, grey) = (Colors.Black, new Color(Grey, Grey, Grey));
-        var still = await With(none, none, none, none);
+        // The walls of a race's own building are no colour of its machines: they stay in what never changes.
+        Color? wall = race == Race.Red ? none : null;
+        var still = await With(wall, none, none, none);
         var parts = new[]
         {
-            (Light: await With(grey, none, none, none), Of: grey), (Light: await With(none, grey, none, none), Of: grey),
-            (Light: await With(none, none, grey, none), Of: grey), (Light: await With(none, none, none, Colors.White), Of: Colors.White),
+            (Light: await With(race == Race.Red ? grey : wall, none, none, none), Of: grey), (Light: await With(wall, grey, none, none), Of: grey),
+            (Light: await With(wall, none, grey, none), Of: grey), (Light: await With(wall, none, none, Colors.White), Of: Colors.White),
         };
         var shares = new float[still.Length];
         for (var i = 0; i < still.Length; i += 4)
@@ -339,7 +345,7 @@ public partial class UnitIconStudio : Node
                 page.AddChild(new ColorRect { Color = new Color(0.24f, 0.26f, 0.29f), Position = new Vector2(x + (r + 1) * cell, y), Size = Vector2.One * side });
                 Put(page, new TextureRect
                 {
-                    Texture = ImageTexture.CreateFromImage(UnitIcons.Mix((name, LackShader.Presets[(Race)r]))!), Position = new Vector2(x + (r + 1) * cell, y),
+                    Texture = ImageTexture.CreateFromImage(UnitIcons.Mix((UnitIcons.Own(name, (Race)r), LackShader.Presets[(Race)r]))!), Position = new Vector2(x + (r + 1) * cell, y),
                     CustomMinimumSize = Vector2.One * side, TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps,
                 });
             }

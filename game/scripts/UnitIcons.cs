@@ -78,15 +78,22 @@ public static class UnitIcons
         if (!Names.Value.Contains(name))
         {
             var level = name.IndexOfAny([.. "123456789"]);
-            if (level < 0 || Names.Value.Where(n => n.StartsWith(name[..(level + 1)], StringComparison.Ordinal)).Order(StringComparer.Ordinal).FirstOrDefault() is not { } kin)
+            if (level < 0 || Names.Value.Where(n => !n.Contains('-') && n.StartsWith(name[..(level + 1)], StringComparison.Ordinal)).Order(StringComparer.Ordinal).FirstOrDefault() is not { } kin)
                 return null;
             name = kin;
         }
-        var key = (name, LackShader.Presets[race]);
+        var key = (Own(name, race), LackShader.Presets[race]);
         if (Textures.TryGetValue(key, out var texture))
             return texture;
         return Textures[key] = Mixed.GetOrAdd(key, Mix) is { } image ? ImageTexture.CreateFromImage(image) : null;
     }
+
+    /// <summary>The pictures a race's icon of a unit is mixed from: a building has some for each race but the red one, whose
+    /// walls and plates lie in them as what never changes (<see cref="BuildingColours"/>).</summary>
+    public static string Own(string name, Race race) => File.Exists(Path.Combine(Folder, OfRace(name, race) + FixedEnd)) ? OfRace(name, race) : name;
+
+    /// <summary>The name a race's own pictures of a unit go by.</summary>
+    public static string OfRace(string name, Race race) => race == Race.Red ? name : $"{name}-{race.ToString().ToLowerInvariant()}";
 
     /// <summary>The icon that stands for an original bitmap (<c>machines/red/agg1bolt.bmp</c>) in the HD look; null for any other bitmap or look.</summary>
     public static Texture2D? Instead(string path, Race race) => GraphicsSettings.Models == ModelLook.Hd
@@ -99,7 +106,7 @@ public static class UnitIcons
         var scheme = LackShader.Presets[race];
         if (!Asked.Add(scheme))
             return;
-        var names = Names.Value.ToList();
+        var names = Names.Value.Where(n => !n.Contains('-')).Select(n => Own(n, race)).ToList();
         Task.Run(() =>
         {
             foreach (var name in names)

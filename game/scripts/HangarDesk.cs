@@ -93,6 +93,19 @@ public abstract class HangarDesk
     /// <summary>The colours the hero wears.</summary>
     public abstract Race Look { get; }
 
+    /// <summary>The colours its player gave the hero in place of <see cref="Look"/>'s; null for none.</summary>
+    public virtual HeroPaint? Paint
+    {
+        get => null;
+        set => throw new NotSupportedException();
+    }
+
+    /// <summary>Whether the hero can be painted here: where it is made, not in the match.</summary>
+    public virtual bool Paints => false;
+
+    /// <summary>Whether the main colour is the team's and not the player's to choose.</summary>
+    public virtual bool TeamColour => false;
+
     public abstract HeroLoadout Loadout { get; }
 
     /// <summary>The BMUs there are to spend.</summary>
@@ -304,6 +317,14 @@ public sealed class CreationDesk(GameData data, ClassicAssets assets, WiredProfi
 
     public override Race Look => Draft.Colour;
 
+    public override HeroPaint? Paint
+    {
+        get => Draft.Paint;
+        set => Draft.Paint = value;
+    }
+
+    public override bool Paints => true;
+
     public override HeroLoadout Loadout => Draft.State.Loadout;
 
     public override int Bank => Draft.Bank;
@@ -418,6 +439,8 @@ public sealed class MatchDesk(Game game, ClassicAssets assets) : HangarDesk
     public override ClassicAssets Assets => assets;
 
     public override Race Look => Game.Look(Game.Player);
+
+    public override HeroPaint? Paint => game.PaintOf(Game.Me);
 
     public override HeroLoadout Loadout => State.Loadout;
 

@@ -252,6 +252,8 @@ public static class BattleBots
             return "no such item";
         if (hero.Items.Count > chassis.Slots.Count + chassis.Modules + WiredBalance.AbilitySlots)
             return "more items than the chassis wears";
+        if (hero.Paint?.IsValid() == false)
+            return "no such colour";
         var own = BattleCatalogue.Tier(hero.Chassis);
         var loadout = HeroLoadout.Bare(new WiredItem(0, WiredKind.Chassis, chassis.Id));
         var next = 1;
@@ -325,7 +327,7 @@ public static class BattleBots
             ? BattleCatalogue.OfTier(bottom).FirstOrDefault(c => c.Type == own.Type && c.SubType == own.SubType)?.Id
             : null;
         var chassis = line ?? Pick(scenario, bottom, index);
-        return hero with { Chassis = chassis, Items = Loadout(chassis, BattleCatalogue.Tier(chassis)) };
+        return hero with { Chassis = chassis, Items = Loadout(chassis, BattleCatalogue.Tier(chassis)), Paint = HeroPaint.Kept(hero.Paint) };
     }
 
     /// <summary>

@@ -188,7 +188,7 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
         var watch = Number("bots", 3) >= 4;
         var team = Math.Clamp(Number("team", 0), 0, BattleBalance.MostTeamSize);
         var player = map.TeamA[0];
-        var hero = watch ? null : BattleBots.Bot(map.Scenario, tier, player, 0) with { Name = BattleDraft.ShortName(NetLink.OfflineName), Bot = false };
+        var hero = watch ? null : BattleBots.Bot(map.Scenario, tier, player, 0) with { Name = BattleDraft.ShortName(NetLink.OfflineName), Bot = false, Paint = PaintFromEnvironment() };
         var options = BattleDraft.Compose(map, tier, Number("lives", 1), win, hero);
         // n against n: the player's hero takes the first seat of team A, bots every other.
         if (team > 0)
@@ -212,6 +212,18 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
             Godot.GD.PrintErr($"Cannot load: {exception.Message}");
             return null;
         }
+    }
+
+    /// <summary>
+    /// For automated checks: MACHINES_HERO_PAINT=&lt;main&gt;,&lt;second&gt;,&lt;metal&gt;,&lt;energy&gt; paints the player's hero of
+    /// MACHINES_WIRED or MACHINES_BATTLE as the hangar would, each as #rrggbb or left empty for the race's.
+    /// </summary>
+    private static HeroPaint? PaintFromEnvironment()
+    {
+        if (System.Environment.GetEnvironmentVariable("MACHINES_HERO_PAINT") is not { Length: > 0 } setting)
+            return null;
+        var words = setting.Split(',', StringSplitOptions.TrimEntries).Concat(["", "", "", ""]).Select(w => w.Length > 0 ? w : null).ToArray();
+        return new HeroPaint(words[0], words[1], words[2], words[3]);
     }
 
     private static MatchRequest? Requested()
@@ -270,7 +282,7 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
                 // MACHINES_AI=easy, normal or hard sets how well the AIs play.
                 AiLevel = Enum.TryParse<AiLevel>(System.Environment.GetEnvironmentVariable("MACHINES_AI"), true, out var level) ? level : AiLevel.Normal,
                 // MACHINES_WIRED=1 makes it a run of Wired, the remake's own survival mode.
-                Wired = System.Environment.GetEnvironmentVariable("MACHINES_WIRED") == "1" ? new WiredOptions { Arena = scenario } : null,
+                Wired = System.Environment.GetEnvironmentVariable("MACHINES_WIRED") == "1" ? new WiredOptions { Arena = scenario, Paint = PaintFromEnvironment() } : null,
             });
     }
 

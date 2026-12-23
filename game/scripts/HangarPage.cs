@@ -48,6 +48,7 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
     private HangarTraces _traces = null!;
     private HangarValues _values = null!;
     private ChassisPlate _plate = null!;
+    private HangarPaint? _paint;
     private Control _layers = null!, _floating = null!, _inventory = null!;
     private VBoxContainer _extra = null!;
     private GridContainer _grid = null!;
@@ -163,7 +164,7 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
         SwitchOn();
         // MACHINES_HANGAR_SCRIPT=<folder>,<what>: see HangarScript.
         if (System.Environment.GetEnvironmentVariable("MACHINES_HANGAR_SCRIPT")?.Split(',') is [var folder, var what] && !(what == "start" && HangarScript.Started))
-            AddChild(new HangarScript(this, folder, desk is CreationDesk || what is "shop" or "bay" or "view" or "batteries" or "film" ? what : "match"));
+            AddChild(new HangarScript(this, folder, desk is CreationDesk || what is "shop" or "bay" or "paint" or "view" or "batteries" or "film" ? what : "match"));
     }
 
     private ChipPanel BuildInventory(float width, int columns)
@@ -241,6 +242,22 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
         if (plate?.Invoke(this) is { } above)
             rows.AddChild(above);
         _values = new HangarValues { TurnLimit = desk.Data.Parm.General.FirstPersonMaxFastTurnRate };
+        if (desk.Paints && GraphicsSettings.Models == ModelLook.Hd)
+        {
+            // The paint takes the values' place while it is chosen: there is no room for both.
+            ChipButton swap = null!;
+            swap = Button("Paint job", () =>
+            {
+                _paint!.Visible = !_paint.Visible;
+                _values.Visible = !_paint.Visible;
+                swap.Text = Lang.T(_paint.Visible ? "To the values" : "Paint job").ToUpperInvariant();
+            }, 44, 18);
+            rows.AddChild(swap);
+            rows.AddChild(_paint = new HangarPaint(desk, Recompose) { Visible = false });
+            // MACHINES_MENU_PAINT=1 opens it for automated pictures.
+            if (System.Environment.GetEnvironmentVariable("MACHINES_MENU_PAINT") == "1")
+                swap.EmitSignal(BaseButton.SignalName.Pressed);
+        }
         rows.AddChild(_values);
         if (desk.Shop is not null)
             rows.AddChild(_choice = new HangarChoice());
@@ -321,8 +338,12 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
     public void Recompose()
     {
         _wanted = null;
+        _screen.Paint = desk.Paint;
         if (HeroRig.Compose(desk.Assets, desk.Look, _shown) is { } rig && rig != _screen.View?.Rig)
             _screen.Present(rig);
+        else
+            _screen.Repaint();
+        _paint?.ShowChosen();
     }
 
     /// <summary>The slots, plate, values and model as they stand, or as <paramref name="trial"/> would have them.</summary>

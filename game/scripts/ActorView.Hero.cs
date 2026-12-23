@@ -9,6 +9,7 @@ namespace Machines.Game;
 public partial class ActorView
 {
     private int _refits;
+    private HeroPaint? _paint;
 
     /// <summary>Whether a machine was refitted since this view last showed it.</summary>
     public bool Refitted(Machine machine) => machine.Refits != _refits;
@@ -45,6 +46,8 @@ public partial class ActorView
         var (id, size) = ModelOf(machine);
         Size = Mathf.Max(size.X, size.Z);
         _rigView = RigView.Create(rig);
+        if (_paint is not null)
+            LackShader.Paint(_rigView, _paint);
         _rigView.UpperBody = turned;
         Gait(machine, hero: true);
         if (machine.Stats.BodyTurnRate is > 0 and var bodyRate)

@@ -156,7 +156,8 @@ public partial class MenuScreens : Control
             return;
         }
         _shotTime += delta;
-        if (_shotTime < 3)
+        // A hangar script (MACHINES_HANGAR_SCRIPT) quits by itself.
+        if (_shotTime < (Setting("MACHINES_HANGAR_SCRIPT") is null ? 3 : 40))
             return;
         // Freed here, and what the garbage collector still holds finalized while the engine is there: finalized after
         // it is gone, a Godot object crashes the exit.

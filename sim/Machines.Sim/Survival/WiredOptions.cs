@@ -27,6 +27,9 @@ public sealed record WiredOptions
     /// <summary>What the hero bought at creation, in order. The first BOLTER listed is the free one and says where that goes.</summary>
     public IReadOnlyList<WiredStartItem> Items { get; init; } = [];
 
+    /// <summary>The colours the player gave the hero; null for its race's.</summary>
+    public HeroPaint? Paint { get; init; }
+
     /// <summary>The chips the player has unlocked; empty means the base pool.</summary>
     public IReadOnlyList<string> ChipPool { get; init; } = [];
 

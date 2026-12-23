@@ -27,6 +27,9 @@ public sealed record BattleHero(Race Race, string Name, string Chassis, IReadOnl
 {
     /// <summary>The longest name a hero has, in characters, as the hangar lets a player type it.</summary>
     public const int MostName = 24;
+
+    /// <summary>The colours its player gave it; null for its race's.</summary>
+    public HeroPaint? Paint { get; init; }
 }
 
 /// <summary>

@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Godot;
 using Machines.Import.Model;
+using Machines.Sim.Survival;
 
 namespace Machines.Game;
 
@@ -173,7 +174,7 @@ public static class LackShader
 
     /// <summary>The material of a part in a race's preset; its roughness and reflection are read as the painted HD maps are.
     /// <paramref name="ownGlow"/>: its light says what a weapon fires and keeps its colour, even where that is red or amber.</summary>
-    public static ShaderMaterial Make(Maps maps, Race race, float roughness, float specular, float normalScale, float emissionEnergy, bool ownGlow = false, float glossShare = 1)
+    public static ShaderMaterial Make(Maps maps, Race race, float roughness, float specular, float normalScale, float emissionEnergy, bool ownGlow = false, float glossShare = 1, BuildingColours.Walls? walls = null)
     {
         var material = new ShaderMaterial { Shader = BothSides.Value };
         material.SetShaderParameter(LackMap, maps.Lack);
@@ -193,6 +194,15 @@ public static class LackShader
         material.SetShaderParameter("coat_gloss", Gloss);
         material.SetShaderParameter("gloss_share", glossShare);
         Set(material, Presets[race]);
+        if (walls is not { } own)
+            return material;
+        // One of a building, whose race may paint walls and plates its own way.
+        if (own.Main is { } main)
+            Set(material, Presets[race] with { Main = Coat.Of(main) });
+        if (own.Sand is { } sand)
+            material.SetShaderParameter("sand_race", new Vector4(sand.R, sand.G, sand.B, 1));
+        if (own.Slate is { } slate)
+            material.SetShaderParameter("slate_race", new Vector4(slate.R, slate.G, slate.B, 1));
         return material;
     }
 
@@ -239,6 +249,15 @@ public static class LackShader
         static Vector4 Own(Color? c) => c is { } own ? new Vector4(own.R, own.G, own.B, 1) : Vector4.Zero;
     }
 
+    /// <summary>Gives a hero's model the colours its player gave it; null is its race's.</summary>
+    public static int Paint(Node root, HeroPaint? paint)
+    {
+        paint = HeroPaint.Kept(paint);
+        return Paint(root, Of(paint?.Main), Of(paint?.Second), Of(paint?.Metal), 1, Of(paint?.Energy));
+
+        static Color? Of(string? html) => html is null ? null : Color.FromHtml(html);
+    }
+
     private static string Code(string cull) => $$"""
         shader_type spatial;
         render_mode {{cull}};
@@ -261,6 +280,8 @@ public static class LackShader
         uniform vec3 second_dark; uniform vec3 second_base; uniform vec3 second_light;
         uniform vec3 metal_dark; uniform vec3 metal_base; uniform vec3 metal_light;
         uniform vec4 energy_race = vec4(0.0);  // alpha 0: the maps' amber
+        uniform vec4 sand_race = vec4(0.0);  // a building's sand and slate plates; alpha 0: as the maps have them
+        uniform vec4 slate_race = vec4(0.0);
         // One machine's own colours (alpha 0: its race's) and age.
         instance uniform vec4 main_own = vec4(0.0);
         instance uniform vec4 second_own = vec4(0.0);
@@ -295,6 +316,16 @@ public static class LackShader
             float bright = max(shine.r, max(shine.g, shine.b));
             float amber = emission_energy > 0.0 && !own_glow ? smoothstep(0.01, 0.06, bright) * step(shine.g, shine.r * 0.9) * step(shine.b, shine.g * 0.9) : 0.0;
             vec3 ground = texture(fest, UV).rgb;
+            if (sand_race.a + slate_race.a > 0.5) {
+                // The maps know the two plates by their hue: sand is (1, 0.79, 0.52), slate the only bluish grey.
+                vec2 hue = ground.gb / max(ground.r, 0.01);
+                float solid = smoothstep(0.12, 0.25, ground.r);
+                float sand = solid * (1.0 - smoothstep(0.09, 0.15, abs(hue.x - 0.79))) * (1.0 - smoothstep(0.12, 0.20, abs(hue.y - 0.52)));
+                float slate = solid * smoothstep(1.02, 1.06, hue.y);
+                float grey = ground.r;
+                ground = mix(ground, min(sand_race.rgb * clamp(grey / 0.62, 0.0, 1.15), vec3(1.0)), sand * sand_race.a);
+                ground = mix(ground, min(slate_race.rgb * clamp(grey / 0.42, 0.0, 1.15), vec3(1.0)), slate * slate_race.a);
+            }
             vec4 energy = energy_own.a > 0.5 ? energy_own : energy_race;
             if (energy.a > 0.5) {
                 ground = mix(ground, energy.rgb * 0.4, amber);

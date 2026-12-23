@@ -1625,7 +1625,7 @@ public partial class Game : Node3D
             }
             if (view is null)
             {
-                view = ActorView.Create(actor, _assets, _audio, HeroOf(actor));
+                view = ActorView.Create(actor, _assets, _audio, HeroOf(actor), IsHero(actor) ? PaintOf(actor.Owner) : null);
                 _views[actor.Id] = view;
                 AddChild(view);
                 view.SplatMesh = _assets.EffectMesh("groundsplat");

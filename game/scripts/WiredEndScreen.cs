@@ -557,6 +557,7 @@ public partial class WiredEndScreen(Game game, ClassicAssets assets) : MenuPage(
         if (!_framed && _screen.Size.X >= 1)
         {
             _framed = true;
+            _screen.Paint = game.PaintOf(Game.Me);
             _screen.Present(HeroRig.Compose(assets, Game.Look(Game.Player), _state.Loadout));
             _screen.KeepOff([]);
         }

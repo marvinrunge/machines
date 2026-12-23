@@ -133,6 +133,16 @@ public partial class HangarScreen : MachineScreen
         Scene.AddChild(_discMesh);
     }
 
+    /// <summary>The colours the hero was given in place of its race's; <see cref="Repaint"/> shows a change.</summary>
+    public HeroPaint? Paint { get; set; }
+
+    /// <summary>Puts <see cref="Paint"/> on the model there is.</summary>
+    public void Repaint()
+    {
+        if (_view is not null)
+            LackShader.Paint(_view, Paint);
+    }
+
     /// <summary>Puts a hero on the turntable in place of the one there, or nothing.</summary>
     public void Present(Rig? rig)
     {
@@ -147,6 +157,7 @@ public partial class HangarScreen : MachineScreen
         if (_view is null)
             return;
         Frame(jump: first);
+        Repaint();
         _view.Animate(0.016f, 0, 0, 0, 0);
         foreach (var mounting in Enum.GetValues<Mounting>())
             if (Mount(mounting) is { } mount)

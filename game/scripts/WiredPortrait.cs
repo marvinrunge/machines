@@ -55,7 +55,7 @@ public partial class WiredPortrait(ClassicAssets assets) : Node
     }
 
     /// <summary>Has the hero photographed if it wears something else than in the picture.</summary>
-    public void Follow(Race race, HeroLoadout loadout)
+    public void Follow(Race race, HeroLoadout loadout, HeroPaint? paint = null)
     {
         var worn = HeroDonors.Worn(race, loadout);
         if (_view is not null)
@@ -78,16 +78,18 @@ public partial class WiredPortrait(ClassicAssets assets) : Node
         if (worn != _worn)
         {
             _worn = worn;
-            Stage(race, loadout);
+            Stage(race, loadout, paint);
         }
     }
 
-    private void Stage(Race race, HeroLoadout loadout)
+    private void Stage(Race race, HeroLoadout loadout, HeroPaint? paint)
     {
         if (HeroRig.Compose(assets, race, loadout) is not { } rig)
             return;
         var view = RigView.Create(rig);
         _viewport.AddChild(view);
+        if (paint is not null)
+            LackShader.Paint(view, paint);
         view.Animate(0.016f, 0, 0, 0, 0);
         var points = HeroStudio.Points(view, rig);
         if (points.Count == 0)

@@ -35,7 +35,8 @@ public static class NetJson
     /// escape only after the armoury's waves), so a client of 21 would play another escape. (23 to 29 are main's.)
     /// 30: Wired's Imperator, Manta and Bumblebee with their automatic mounts (three more places in a hero's loadout, guns
     /// that fire by themselves, the key that holds them), so a client of 29 could neither show nor play them, and bots that
-    /// pick from the longer list would be other bots there.
+    /// pick from the longer list would be other bots there; and a hero's own colours (<see cref="Machines.Sim.Survival.HeroPaint"/>),
+    /// which a relay of 29 would drop on their way to the others.
     /// </summary>
     public const int Protocol = 30;
 

@@ -1067,18 +1067,16 @@ public sealed partial class ClassicAssets
     // the sun all of it flashed nearly white (2026-12-23). Their maps are named after them.
     private const float BuildingGloss = 0.3f;
 
-    [System.Text.RegularExpressions.GeneratedRegex(@"/(beacon|pod|garrison|mine|smelter|icbm|(civilian|military)-(factory|lab))-\d-")]
-    private static partial System.Text.RegularExpressions.Regex BuildingMap();
-
     // The paint mixed as it is drawn; null where a map is missing, and the painted picture has to do.
     private Material? MakeLack(string lack, string mask, string rest, Func<string, string?> mapPath, Race race, float emissionEnergy, bool ownGlow)
     {
         // What is only a large even field keeps to 1024: which colour lies where, how rough it is, what shines. The paint's
         // wear and the joints stay as sharp as they were made. All of it at 2048 filled a card of 6 GB (2026-12-23).
         Texture2D? Map(string key, Image.CompressSource source, int most = 0) => mapPath(key) is { } path ? LoadPng(path, source, most) : null;
+        var part = BuildingColours.PartOf(lack);
         return LoadPng(lack, Image.CompressSource.Generic) is { } l && LoadPng(mask, Image.CompressSource.Generic, 1024) is { } m && LoadPng(rest, Image.CompressSource.Generic) is { } r
             ? LackShader.Make(new(l, m, r, Map("normal", Image.CompressSource.Normal), Map("orm", Image.CompressSource.Generic, 1024), Map("emission", Image.CompressSource.Srgb, 1024)),
-                race, MeshyRoughness, MeshySpecular, ModelNormalScale, emissionEnergy, ownGlow, BuildingMap().IsMatch(lack) ? BuildingGloss : 1)
+                race, MeshyRoughness, MeshySpecular, ModelNormalScale, emissionEnergy, ownGlow, part is null ? 1 : BuildingGloss, part is null ? null : BuildingColours.Of(part, race))
             : null;
     }
 

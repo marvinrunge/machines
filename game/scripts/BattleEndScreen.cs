@@ -28,6 +28,7 @@ public partial class BattleEndScreen(Game game, ClassicAssets assets) : MenuPage
     private readonly List<EndGoal> _goals = [];
     private BattleRun _run = null!;
     private WiredState _state = null!;
+    private HeroPaint? _paint;
     private BattleReward _reward = null!;
     private BattleTally _tally = null!;
     private BattleOutcome _outcome;
@@ -103,6 +104,7 @@ public partial class BattleEndScreen(Game game, ClassicAssets assets) : MenuPage
         var race = world.Players.RaceOf(player);
         _state = world.Wired!.Heroes.GetValueOrDefault(player) ?? world.Wired.Heroes.Values.First();
         _tally = _run.Tally[player];
+        _paint = game.PaintOf(player);
         _reward = BattleRewards.Of(_run, player);
         _outcome = _run.Won(player) ? BattleOutcome.Won : _run.Lost(player) ? BattleOutcome.Lost : BattleOutcome.Draw;
         _waiting = game.BattleCounted && BattleAccounts.Ledger.Waiting;
@@ -529,6 +531,7 @@ public partial class BattleEndScreen(Game game, ClassicAssets assets) : MenuPage
         if (!_framed && _screen.Size.X >= 1)
         {
             _framed = true;
+            _screen.Paint = _paint;
             _screen.Present(HeroRig.Compose(assets, Game.Look(_state.Race), _state.Loadout));
             _screen.KeepOff([]);
         }

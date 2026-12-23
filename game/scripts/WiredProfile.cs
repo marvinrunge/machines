@@ -13,6 +13,7 @@ public sealed record WiredHeroSheet
 {
     public string Name { get; init; } = "";
     public Race Colour { get; init; } = Race.Red;
+    public HeroPaint? Paint { get; init; }
     public string Chassis { get; init; } = WiredBalance.StartChassis;
     public WiredDifficulty Difficulty { get; init; } = WiredDifficulty.Normal;
     public string Arena { get; init; } = "";
@@ -267,6 +268,7 @@ public sealed class WiredProfile
                 // An unnamed hero was once kept under the word for one in the language of the day; it is unnamed again.
                 Name = hero.Name is null or "Hero" or "Held" ? "" : hero.Name,
                 Colour = Enum.IsDefined(hero.Colour) ? hero.Colour : Race.Red,
+                Paint = HeroPaint.Kept(hero.Paint),
                 Chassis = chassis,
                 Difficulty = Enum.IsDefined(hero.Difficulty) ? hero.Difficulty : WiredDifficulty.Normal,
                 Arena = hero.Arena ?? "",

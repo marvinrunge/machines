@@ -592,8 +592,9 @@ public partial class ActorView : Node3D
         }
     }
 
+    /// <param name="paint">The colours its player gave a Wired hero, null for its race's.</param>
     /// <param name="hero">What a Wired hero wears; its model is put together from that, not found by its name.</param>
-    public static ActorView Create(Actor actor, ClassicAssets assets, GameAudio audio, HeroLoadout? hero = null)
+    public static ActorView Create(Actor actor, ClassicAssets assets, GameAudio audio, HeroLoadout? hero = null, HeroPaint? paint = null)
     {
         var view = new ActorView { ActorId = actor.Id, Race = actor.Race, Shown = actor.ShownRace, OwnedBy = actor.Owner, Name = $"Actor{actor.Id}", IsBuilding = actor is Construction };
         var (id, size) = ModelOf(actor);
@@ -615,6 +616,9 @@ public partial class ActorView : Node3D
         if ((hero is not null ? HeroRig.Compose(assets, Game.Look(actor.ShownRace), hero) : assets.RigFor(id, Game.Look(actor.ShownRace))) is { } rig)
         {
             view._rigView = RigView.Create(rig);
+            view._paint = paint;
+            if (paint is not null)
+                LackShader.Paint(view._rigView, paint);
             if (actor is Construction lab && lab.IsType("HARDWARE_LAB"))
                 view._rigView.RestingScreen = assets.Texture("models/texture4/static.bmp");
             if (actor is Machine rigged)

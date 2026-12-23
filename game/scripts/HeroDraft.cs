@@ -39,6 +39,7 @@ public sealed class HeroDraft
         {
             Name = last.Name;
             Colour = last.Colour;
+            Paint = last.Paint;
             Chassis = profile.CanStartOn(last.Chassis) ? last.Chassis : WiredBalance.StartChassis;
             Difficulty = profile.CanPlay(last.Difficulty) ? last.Difficulty : WiredDifficulty.Normal;
             Arena = profile.CanPlay(last.Arena) ? last.Arena : Arena;
@@ -60,6 +61,9 @@ public sealed class HeroDraft
 
     public Race Colour { get; set; } = Race.Red;
 
+    /// <summary>The colours the player gave the hero; null for its race's.</summary>
+    public HeroPaint? Paint { get; set; }
+
     public WiredDifficulty Difficulty { get; private set; } = WiredDifficulty.Normal;
 
     public string Arena { get; set; }
@@ -80,6 +84,7 @@ public sealed class HeroDraft
     {
         Difficulty = Difficulty,
         HeroName = Name,
+        Paint = Paint,
         Arena = Arena,
         Chassis = Chassis,
         Items = Entries(),
@@ -91,6 +96,7 @@ public sealed class HeroDraft
     {
         Name = Name,
         Colour = Colour,
+        Paint = Paint,
         Chassis = Chassis,
         Difficulty = Difficulty,
         Arena = Arena,

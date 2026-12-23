@@ -95,7 +95,7 @@ public partial class Game
         var hero = World.HeroOf(Me);
         _marks!.Show(delta, hero is not null && _views.TryGetValue(hero.Id, out var view) ? view.Centre : null);
         if (run.Heroes.TryGetValue(Me, out var state))
-            _portrait!.Follow(Look(Player), state.Loadout);
+            _portrait!.Follow(Look(Player), state.Loadout, PaintOf(Me));
         ScriptRun();
     }
 
