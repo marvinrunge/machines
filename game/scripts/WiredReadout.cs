@@ -56,6 +56,9 @@ public sealed record WiredReadout
 
     public required bool BetweenWaves { get; init; }
 
+    /// <summary>Whether this is the proving ground, which has no waves at all.</summary>
+    public bool Proving { get; init; }
+
     /// <summary>Seconds on the clock between waves, whole and rounded up; 0 once the wave is on its way.</summary>
     public required int Seconds { get; init; }
 
@@ -148,6 +151,7 @@ public sealed record WiredReadout
             HeroName = run.Options.HeroFor(player).Name,
             Wave = wave,
             BetweenWaves = run.BetweenWaves,
+            Proving = run.Options.Proving,
             Seconds = run.Waiting ? (int)MathF.Ceiling(run.Countdown) : 0,
             WaitLength = (int)MathF.Ceiling(run.Phase == WiredPhase.Prepare ? WiredBalance.PrepareTime : WiredBalance.IntermissionTime),
             Special = run.BetweenWaves ? run.NextSpecial : run.Special,
@@ -177,7 +181,7 @@ public sealed record WiredReadout
             StrikeIn = strike is null ? null : MathF.Max(0, strike.At - now),
             InStrike = hero is { Inside: null } && run.Strikes.Any(s => Vector2.Distance(hero.Position, s.Position) <= s.Radius),
             Grounded = (int)(world.Debris.Sum(d => d.Quantity) * state.Build(world.Data).WreckShare),
-            SweepIn = run.Waiting && world.Debris.Count > 0 && !state.HangarOpen ? (int)MathF.Ceiling(run.Countdown) : null,
+            SweepIn = run.Waiting && !run.Options.Proving && world.Debris.Count > 0 && !state.HangarOpen ? (int)MathF.Ceiling(run.Countdown) : null,
             WaitsForWave = state.WaitsForWave && state.RespawnAt is null,
         };
     }

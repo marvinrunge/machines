@@ -44,6 +44,9 @@ public sealed class WiredFoe(Machine machine, WiredFoePlan plan, bool huntsHero,
     /// <summary>It goes for the hero and not the pod.</summary>
     public bool HuntsHero { get; } = huntsHero;
 
+    /// <summary>A target on the proving ground: it has no weapons and stays where it stands.</summary>
+    public bool Still { get; set; }
+
     public bool IsBoss => Plan.Boss is not null;
 
     /// <summary>A boss called in its reinforcements already.</summary>
@@ -181,6 +184,9 @@ public sealed class WiredRun(WiredOptions options)
             hash.Mix(BitConverter.SingleToInt32Bits(foe.LastPlace.X));
             hash.Mix(BitConverter.SingleToInt32Bits(foe.LastPlace.Y));
             hash.Mix(foe.LastDurability);
+            // Only on the proving ground, so that every run keeps its fingerprint.
+            if (foe.Still)
+                hash.Mix(1);
         }
         foreach (var group in Groups)
         {

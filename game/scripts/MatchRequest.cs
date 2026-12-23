@@ -282,7 +282,9 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
                 // MACHINES_AI=easy, normal or hard sets how well the AIs play.
                 AiLevel = Enum.TryParse<AiLevel>(System.Environment.GetEnvironmentVariable("MACHINES_AI"), true, out var level) ? level : AiLevel.Normal,
                 // MACHINES_WIRED=1 makes it a run of Wired, the remake's own survival mode.
-                Wired = System.Environment.GetEnvironmentVariable("MACHINES_WIRED") == "1" ? new WiredOptions { Arena = scenario, Paint = PaintFromEnvironment() } : null,
+                // MACHINES_PROVING=1 makes it the proving ground.
+                Wired = System.Environment.GetEnvironmentVariable("MACHINES_PROVING") == "1" ? new WiredOptions { Arena = scenario, Paint = PaintFromEnvironment(), Proving = true }
+                    : System.Environment.GetEnvironmentVariable("MACHINES_WIRED") == "1" ? new WiredOptions { Arena = scenario, Paint = PaintFromEnvironment() } : null,
             });
     }
 

@@ -100,11 +100,12 @@ public class ChaseCameraTests
         Assert.Equal(8.25f * 1.4f, ChaseCamera.Arm(1.5f, 1.4f), 3);
         Assert.True(ChaseCamera.Arm(8.8f, 1) > 30);
         // A short hero: a quarter of the arm. A tall one (its top 6 m over its middle): its top and the clearance over it.
-        Assert.Equal(2.5f, ChaseCamera.Lift(10, 10, 1), 4);
-        Assert.Equal(6 + ChaseCamera.Clearance * 24, ChaseCamera.Lift(24, 24, 6), 4);
-        // A wall or hill that brings the arm in to a third brings the pivot down with it.
-        Assert.Equal((6 + ChaseCamera.Clearance * 24) / 3, ChaseCamera.Lift(8, 24, 6), 4);
-        Assert.Equal(0.25f * 4, ChaseCamera.Lift(4, 12, 0.5f), 4);
+        Assert.Equal(2.5f, ChaseCamera.Lift(10, 1), 4);
+        Assert.Equal(6 + ChaseCamera.Clearance * 24, ChaseCamera.Lift(24, 6), 4);
+        // A wall or hill that brings the arm in brings the pivot down too, but never below the hero's top: the crosshair
+        // passes over it at the same angle.
+        Assert.Equal(6 + ChaseCamera.Clearance * 8, ChaseCamera.Lift(8, 6), 4);
+        Assert.Equal(0.5f + ChaseCamera.Clearance * 4, ChaseCamera.Lift(4, 0.5f), 4);
         Assert.Equal(3.3f, ChaseCamera.ShortestArm(1.5f), 4);
         Assert.True(ChaseCamera.ShortestArm(1.5f) > 1.3f * 1.5f, "the shortest arm leaves the camera outside a level hero");
     }

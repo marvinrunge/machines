@@ -46,6 +46,12 @@ public sealed record WiredOptions
     /// </summary>
     public bool BriskWaves { get; init; } = true;
 
+    /// <summary>
+    /// Whether this is the proving ground instead of a run (GameWorld.WiredProving): no waves, everything free, and machines
+    /// to fight as they are asked for. It counts for no record and no unlock.
+    /// </summary>
+    public bool Proving { get; init; }
+
     /// <summary>The hero a player starts the run with: its entry in <see cref="Heroes"/>, else the run's own.</summary>
     public WiredHero HeroFor(PlayerId player) =>
         Heroes.FirstOrDefault(h => h.Player == player) ?? new WiredHero(player, HeroName, Chassis, Items);

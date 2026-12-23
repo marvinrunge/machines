@@ -444,7 +444,7 @@ public sealed partial class GameWorld
     /// </summary>
     private void DriveBody(WiredRun run, Machine machine, WiredBody body, ChassisSpecial special)
     {
-        if (Battle is not null || machine.Inside is not null || IsWiredHero(machine))
+        if (Battle is not null || machine.Inside is not null || IsWiredHero(machine) || Proving && run.Foes.Any(f => f.Still && f.Machine == machine))
             return;
         if ((special & ChassisSpecial.Anchor) != 0)
         {

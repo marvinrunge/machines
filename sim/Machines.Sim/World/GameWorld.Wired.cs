@@ -162,6 +162,11 @@ public sealed partial class GameWorld
             UpdateWave(run);
         foreach (var state in run.Heroes.Values.Where(s => s.HangarOpen && WhyNoHangar(s) is not null))
             state.HangarOpen = false;
+        if (Proving)
+        {
+            UpdateProving(run);
+            return;
+        }
         if (!run.BetweenWaves || run.Heroes.Values.Any(s => s.HangarOpen))
             return;
         run.Countdown = MathF.Max(0, run.Countdown - Dt);
@@ -298,7 +303,8 @@ public sealed partial class GameWorld
         var over = Battle is { Over: true };
         if (state.SpareBodies > 0 && !over)
         {
-            state.SpareBodies--;
+            if (!Proving)
+                state.SpareBodies--;
             if (run.BackAfterWave && run.Phase == WiredPhase.Wave)
                 state.WaitsForWave = true;
             else
@@ -507,6 +513,9 @@ public sealed partial class GameWorld
     {
         // Nothing hurts the prologue's Thresher (GameWorld.StorySight); the hit still gives its dealer away.
         if (Story is not null && StoryShrugs(target, shooter))
+            return false;
+        // The proving ground's pod stands whatever comes.
+        if (Proving && target is Construction pod && pod.IsType("POD"))
             return false;
         // The story's harm seam (GameWorld.StoryHarm): friendly fire within the trio vetoed, the sections' whole hits set.
         var seam = Story is null ? StoryHarmVerdict.Pass : StoryHarmSeam(target, ref damage, shooter);
@@ -730,6 +739,8 @@ public sealed partial class GameWorld
     {
         if (Borrowed)
             return Battle is not null ? "there is no hangar in a battle" : "there is no hangar in the story";
+        if (Proving)
+            return "there is no hangar on the proving ground";
         if (!Wired!.Waiting)
             return "the hangar opens only between waves";
         if (HeroOf(state) is not { } hero)
@@ -839,6 +850,8 @@ public sealed partial class GameWorld
         if (Borrowed && command is not (WiredAbilityCommand or WiredDashCommand or WiredSpecialCommand)
             && !(Battle is not null && command is WiredTowerCommand or WiredScrapTowerCommand))
             return Battle is not null ? "there is no hangar in a battle" : "there is no hangar in the story";
+        if (ApplyProving(state, command) is (true, var answer))
+            return answer;
         return command switch
         {
             WiredHangarCommand hangar => SetHangar(state, hangar.Open),

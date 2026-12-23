@@ -73,7 +73,7 @@ public partial class Game
     private double _wiredRetryAt;
 
     /// <summary>Whether the hangar is up over the run.</summary>
-    public bool HangarOpen => _hangar is not null && IsInstanceValid(_hangar) || StoryHangarOpen;
+    public bool HangarOpen => _hangar is not null && IsInstanceValid(_hangar) || StoryHangarOpen || ProvingOpen;
 
     /// <summary>Whether the story's hangar (act 1's pod, <see cref="StoryDesk"/>) is up over the chapter.</summary>
     public bool StoryHangarOpen => _storyHangar is not null && IsInstanceValid(_storyHangar);
@@ -89,6 +89,11 @@ public partial class Game
         if (World.Story is not null)
         {
             OpenStoryHangar();
+            return;
+        }
+        if (World.Proving)
+        {
+            OpenProving();
             return;
         }
         // A battle has no hangar: what a hero wears is chosen in the pod before it. Nor has the story, whose heroes wear what they find.
@@ -145,7 +150,7 @@ public partial class Game
     /// <summary>Back to the run.</summary>
     public void CloseHangar()
     {
-        if (StoryHangarOpen)
+        if (StoryHangarOpen || ProvingOpen)
         {
             TakeDownHangar();
             return;
@@ -160,8 +165,8 @@ public partial class Game
     /// <summary>The screen goes; the mouse goes back to what it was doing, first person and all.</summary>
     private void TakeDownHangar()
     {
-        ((Control?)_storyHangar ?? _hangar)!.GetParent().QueueFree();
-        (_hangar, _storyHangar) = (null, null);
+        ((Control?)_storyHangar ?? (Control?)_proving ?? _hangar)!.GetParent().QueueFree();
+        (_hangar, _storyHangar, _proving) = (null, null, null);
         _rig.Active = _driven is null;
         if (_driven is not null)
             Input.MouseMode = Input.MouseModeEnum.Captured;
@@ -175,7 +180,7 @@ public partial class Game
     /// </summary>
     private void RecordWired()
     {
-        if (_wiredCounted || Watching || World.Battle is not null || World.Story is not null || World.Wired is not { Phase: WiredPhase.Ended } run || run.Heroes.GetValueOrDefault(Me) is not { } state)
+        if (_wiredCounted || Watching || World.Proving || World.Battle is not null || World.Story is not null || World.Wired is not { Phase: WiredPhase.Ended } run || run.Heroes.GetValueOrDefault(Me) is not { } state)
             return;
         _wiredCounted = true;
         var options = run.Options;
@@ -235,7 +240,7 @@ public partial class Game
                 TakeDownHangar();
             return;
         }
-        if (Watching || World.Wired?.Heroes.GetValueOrDefault(Me) is not { } state)
+        if (Watching || World.Proving || World.Wired?.Heroes.GetValueOrDefault(Me) is not { } state)
             return;
         switch (_hangarWatch.Follow(HangarOpen, state.HangarOpen, state.HangarOpens))
         {
@@ -268,6 +273,8 @@ public partial class Game
     {
         if (_storyHangar is not null && StoryHangarOpen)
             _storyHangar.Refuse(why);
+        else if (_proving is not null && ProvingOpen)
+            _proving.Refuse(why);
         else
             _hangar?.Refuse(why);
     }

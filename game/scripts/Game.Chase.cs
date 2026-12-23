@@ -115,19 +115,19 @@ public partial class Game
         }
         // How far the arm comes out from the pivot at its full height; where a wall or hill brings it in, the pivot comes
         // down with it and the arm is tried again from there.
-        var spot = Out(centre.Y + ChaseCamera.Lift(wanted, wanted, top), wanted);
+        var spot = Out(centre.Y + ChaseCamera.Lift(wanted, top), wanted);
         if (spot.Arm < wanted - 0.01f)
-            spot = Out(centre.Y + ChaseCamera.Lift(spot.Arm, wanted, top), wanted);
+            spot = Out(centre.Y + ChaseCamera.Lift(spot.Arm, top), wanted);
         // Shorter at once (a wall or hill came between), longer slowly; the pivot follows the arm, leaving out a walker's bobbing.
         _chaseArm = _chaseArm < 0 || spot.Arm < _chaseArm ? spot.Arm : Mathf.Lerp(_chaseArm, spot.Arm, 1 - Mathf.Exp(-4 * (float)delta));
-        var pivotY = centre.Y + ChaseCamera.Lift(_chaseArm, wanted, top);
+        var pivotY = centre.Y + ChaseCamera.Lift(_chaseArm, top);
         _chasePivotY = fresh ? pivotY : Mathf.Lerp(_chasePivotY, pivotY, 1 - Mathf.Exp(-8 * (float)delta));
         var pivot = new Vector3(view.GlobalPosition.X, _chasePivotY, view.GlobalPosition.Z);
         var placed = Out(_chasePivotY, _chaseArm);
         var camera = new Vector3(placed.Camera.X, placed.Camera.Y, placed.Camera.Z);
         _firstPersonCamera.GlobalPosition = camera;
         // Raised over a hill behind a small hero, the camera tips down as far as keeps the hero in the picture.
-        _firstPersonCamera.GlobalRotation = new Vector3(ChaseCamera.Tipped(pitch, Of(camera), Of(centre), _firstPersonCamera.Fov * Mathf.Pi / 180),
+        _firstPersonCamera.GlobalRotation = new Vector3(ChaseCamera.Tipped(pitch, Of(camera), Of(new Vector3(centre.X, Mathf.Max(centre.Y, view.Top - 1), centre.Z)), _firstPersonCamera.Fov * Mathf.Pi / 180),
             -_aimYaw - Mathf.Pi / 2, 0);
         _firstPersonCamera.Basis *= CameraRig.ShakeAt(camera);
         var inside = ChaseCamera.InsideHero(Of(camera), Of(centre), radius);

@@ -241,6 +241,7 @@ public partial class MenuScreens : Control
             case "campaign": ShowCampaign(); break;
             case "story": ShowStory(); break;
             case "singleplayer": ShowSinglePlayer(); break;
+            case "proving": Game.StartProving(GetTree()); break;
             case "extras": ShowExtras(); break;
             case "missions": ShowMissions(); break;
             case "briefing": ShowBriefing(Campaign.Entry(CampaignProgress.Load().CurrentPlayer?.LastScenario ?? "tut01") ?? Campaign.Catalogue.CampaignScenarios.First()); break;

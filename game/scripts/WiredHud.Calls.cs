@@ -316,7 +316,7 @@ public partial class WiredHud
             if (now.ChipChoice)
                 Prompt(new Vector2(middle, y + 56 * _u), Lang.T("A chip is waiting to be chosen"), Gold, 18);
         }
-        else if (now.BetweenWaves && _game.World.HeroOf(Game.Me) is not null && now.Seconds > 0)
+        else if (now is { BetweenWaves: true, Proving: false } && _game.World.HeroOf(Game.Me) is not null && now.Seconds > 0)
             Prompt(new Vector2(middle, y), Lang.T("Back to the pod for the hangar"), MenuTheme.Text, 20);
 
         if (now.StrikeIn is { } strike)

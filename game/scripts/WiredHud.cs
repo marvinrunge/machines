@@ -326,6 +326,14 @@ public partial class WiredHud : Control
         var middle = _waveMiddle;
         var (width, height) = (WavePlateWidth * _u, WavePlateHeight * _u);
         var box = new Rect2(middle - width / 2, 0, width, height);
+        if (now.Proving)
+        {
+            Plate(Corners(box, 0, 0, 22, 22), Plating, MenuTheme.Edge, 2);
+            Say(new Vector2(middle, 26 * _u), Lang.T("Proving ground").Caps(), 21, MenuTheme.Text, 0.5f);
+            Say(new Vector2(middle, 58 * _u), Fit(Lang.T("{0}: machine and enemies", KeyMap.Name(KeyMap.Act.Hangar)), 20, 390), 20, MenuTheme.Glow, 0.5f);
+            Say(new Vector2(middle, 90 * _u), Lang.T("{0} on the field", now.EnemiesLeft), 18, now.EnemiesLeft > 0 ? Gold : MenuTheme.Dim, 0.5f);
+            return;
+        }
         var boss = now.BossName is not null;
         var kind = HangarText.Special(now.Special);
         var accent = boss ? Danger : kind is not null ? Warning : now.BetweenWaves ? MenuTheme.Glow : Gold;

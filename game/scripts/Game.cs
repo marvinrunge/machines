@@ -1289,6 +1289,7 @@ public partial class Game : Node3D
         TakeDeckMapIfAsked(delta);
         FollowHangar();
         ScriptHangar();
+        ScriptProving();
         var path = System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT");
         if (string.IsNullOrEmpty(path))
         {
@@ -2763,7 +2764,7 @@ public partial class Game : Node3D
         }
         // The menus open where the match was set up: the choice of mission, the skirmish setup or the rooms.
         if (!Watching && !home)
-            MenuScreens.StartPage = Online ? "multiplayer" : World.Story is not null ? "story" : World.Battle is not null ? "pod" : World.Wired is not null ? "hangar" : Campaign.IsCampaign(MatchRequest.Current) ? "missions" : "skirmish";
+            MenuScreens.StartPage = Online ? "multiplayer" : World.Story is not null ? "story" : World.Battle is not null ? "pod" : World.Proving ? "singleplayer" : World.Wired is not null ? "hangar" : Campaign.IsCampaign(MatchRequest.Current) ? "missions" : "skirmish";
         GetTree().ChangeSceneToFile("res://scenes/Menu.tscn");
     }
 

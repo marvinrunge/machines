@@ -7025,3 +7025,63 @@ msgstr "Rohstofftransporter"
 
 msgid "Lab Tech"
 msgstr "Labortechniker"
+
+msgid "Proving ground"
+msgstr "Testgelände"
+
+msgid "Everything free, nothing counts"
+msgstr "Alles frei, nichts zählt"
+
+msgid "Your machine"
+msgstr "Deine Maschine"
+
+msgid "Machine"
+msgstr "Maschine"
+
+msgid "Grade"
+msgstr "Ausbaustufe"
+
+msgid "Enemies"
+msgstr "Gegner"
+
+msgid "Standing still"
+msgstr "Stehen still"
+
+msgid "Fighting"
+msgstr "Kämpfen"
+
+msgid "How many"
+msgstr "Anzahl"
+
+msgid "Behaviour"
+msgstr "Verhalten"
+
+msgid "Set down before me"
+msgstr "Vor mir absetzen"
+
+msgid "Remove all"
+msgstr "Alle entfernen"
+
+msgid "Invulnerable"
+msgstr "Unverwundbar"
+
+msgid "Back to the field"
+msgstr "Zurück ins Feld"
+
+msgid "{0} on the field"
+msgstr "{0} auf dem Feld"
+
+msgid "{0}: machine and enemies"
+msgstr "{0}: Maschine und Gegner"
+
+msgid "there is no hangar on the proving ground"
+msgstr "auf dem Testgelände gibt es keinen Hangar"
+
+msgid "this is not the proving ground"
+msgstr "das ist nicht das Testgelände"
+
+msgid "there are enough machines on the ground"
+msgstr "es stehen schon genug Maschinen auf dem Feld"
+
+msgid "no such machine"
+msgstr "diese Maschine gibt es nicht"

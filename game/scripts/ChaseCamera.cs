@@ -33,18 +33,17 @@ public static class ChaseCamera
     /// </summary>
     public static float Arm(float radius, float distance) => (3 + 3.5f * radius) * distance;
 
-    /// <summary>How far over the hero's top the pivot stands at least, times the arm at its full length.</summary>
+    /// <summary>How far over the hero's top the pivot stands at least, times the arm.</summary>
     public const float Clearance = 0.15f;
 
     /// <summary>
-    /// How far above the hero's middle the pivot stands for an arm of <paramref name="arm"/> metres (<paramref name="full"/>
-    /// at its full length) and a hero whose top stands <paramref name="top"/> metres over its middle: a quarter of the arm,
-    /// and at full length at least <see cref="Clearance"/> of the arm over the hero's top, so that the hero sits below the
-    /// crosshair and a foe the crosshair rests on beyond it is seen over its back, however tall the hero. A shorter arm (a
-    /// wall or a hill behind) brings the pivot down with it, so that the hero stays in the picture.
+    /// How far above the hero's middle the pivot stands for an arm of <paramref name="arm"/> metres and a hero whose top
+    /// stands <paramref name="top"/> metres over its middle: a quarter of the arm, and at least <see cref="Clearance"/> of
+    /// the arm over the hero's top, so that the hero sits below the crosshair and a foe the crosshair rests on beyond it is
+    /// seen over its back, however tall the hero. That holds for a short arm too (a wall or a hill behind): the pivot comes
+    /// down only as far as the top, or a big machine by its pod would fill the picture (user 2026-12-23).
     /// </summary>
-    public static float Lift(float arm, float full, float top) =>
-        MathF.Max(0.25f * arm, (MathF.Max(0, top) + Clearance * full) * Math.Clamp(arm / MathF.Max(full, 0.01f), 0, 1));
+    public static float Lift(float arm, float top) => MathF.Max(0.25f * arm, MathF.Max(0, top) + Clearance * arm);
 
     /// <summary>The shortest the arm becomes before walls and hills; nearer, the camera would stand in the hero.</summary>
     public static float ShortestArm(float radius) => 1.2f * radius + 1.5f;
@@ -95,12 +94,12 @@ public static class ChaseCamera
         return new Spot(camera + new Vector3(0, raised, 0), length, raised);
     }
 
-    /// <summary>The most the hero's middle stands below the picture's middle, of half the picture's height.</summary>
+    /// <summary>The most the point of the hero that has to be seen stands below the picture's middle, of half the picture's height.</summary>
     public const float LowestShare = 0.6f;
 
     /// <summary>
-    /// The pitch the camera looks at from <paramref name="camera"/>: the view's, or tipped down where the hero's middle
-    /// (<paramref name="centre"/>) would stand lower in the picture than <see cref="LowestShare"/> of half its height
+    /// The pitch the camera looks at from <paramref name="camera"/>: the view's, or tipped down where the hero
+    /// (<paramref name="centre"/>, its middle, or just under its top where that is higher) would stand lower in the picture than <see cref="LowestShare"/> of half its height
     /// (<paramref name="fov"/>, radians, the camera's height). On the line through the pivot this never happens; raised
     /// straight up over a hill behind the hero, it keeps the hero in the picture. The aim goes through the middle of the
     /// picture whatever its pitch, so the crosshair still means where the rounds go.

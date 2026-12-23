@@ -238,3 +238,25 @@ public sealed record WiredTowerCommand(Race Race, string Tower, Vector2 Position
 
 /// <summary>Pulls down one of the race's towers near the hero, for part of its price. Needs no open hangar.</summary>
 public sealed record WiredScrapTowerCommand(Race Race, int Tower) : WiredCommand(Race);
+
+/// <summary>What only the proving ground takes (<see cref="WiredOptions.Proving"/>).</summary>
+public abstract record WiredProvingCommand(Race Race) : WiredCommand(Race);
+
+/// <summary>Puts the hero into another machine with these weapons, modules and abilities, each on its slot at <paramref name="Mk"/>, for nothing; all of it or nothing.</summary>
+public sealed record WiredProvingOutfitCommand(Race Race, string Chassis, IReadOnlyList<WiredStartItem> Items, int Mk = 1) : WiredProvingCommand(Race)
+{
+    // By what is in the list: a record compares a list by which list it is.
+    public bool Equals(WiredProvingOutfitCommand? other) =>
+        base.Equals(other) && Chassis == other.Chassis && Mk == other.Mk && Items.SequenceEqual(other.Items);
+
+    public override int GetHashCode() => HashCode.Combine(base.GetHashCode(), Chassis, Mk, Items.Count);
+}
+
+/// <summary>Sets machines of the other side down before the hero, to fight it or, <paramref name="Still"/>, as targets.</summary>
+public sealed record WiredProvingFoesCommand(Race Race, ResearchKey Machine, int Count, bool Still) : WiredProvingCommand(Race);
+
+/// <summary>Takes every machine of the other side off the ground.</summary>
+public sealed record WiredProvingClearCommand(Race Race) : WiredProvingCommand(Race);
+
+/// <summary>Makes the hero one that nothing can hurt, or ends that.</summary>
+public sealed record WiredProvingShieldCommand(Race Race, bool On) : WiredProvingCommand(Race);

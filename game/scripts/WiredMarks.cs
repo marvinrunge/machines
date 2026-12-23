@@ -220,7 +220,7 @@ public partial class WiredMarks : Node3D
     {
         var count = 0;
         // Wrecks about to be swept up at half by the next wave glint in a hurry.
-        var going = world.Wired is { Waiting: true, Countdown: < 10 };
+        var going = world.Wired is { Waiting: true, Countdown: < 10, Options.Proving: false };
         foreach (var wreck in world.Debris)
         {
             if (count == MostGlints)

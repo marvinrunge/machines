@@ -235,7 +235,8 @@ public sealed partial class GameWorld
     private void Arrive(WiredRun run, IReadOnlyList<WiredFoePlan> machines, Vector2 at) =>
         GiveOrders(run, machines.Select(plan => AddFoe(run, plan, at)).ToList());
 
-    private WiredFoe AddFoe(WiredRun run, WiredFoePlan plan, Vector2 at)
+    /// <summary>One machine of the waves; whether it goes for the hero is left to chance unless <paramref name="hunts"/> says.</summary>
+    private WiredFoe AddFoe(WiredRun run, WiredFoePlan plan, Vector2 at, bool? hunts = null)
     {
         var key = plan.Key;
         var clearance = MathF.Max(1, Data.Parm.Machine(key.TypeName).Level(key.HardwareLevel).LowClearance);
@@ -243,7 +244,7 @@ public sealed partial class GameWorld
         machine.DefCon = DefCon.High;
         machine.Alert.Raise(FullAlert);
         Strengthen(machine, plan);
-        var foe = new WiredFoe(machine, plan, plan.Role == WiredRole.Fighter && Random.Next(100) < WiredBalance.HunterPercent, Time);
+        var foe = new WiredFoe(machine, plan, hunts ?? plan.Role == WiredRole.Fighter && Random.Next(100) < WiredBalance.HunterPercent, Time);
         run.Foes.Add(foe);
         if (plan.Boss is { } boss)
             Raise(new GameEvent(GameEventKind.WiredBossAppeared, machine.Id, machine.Position, Detail: boss.Name));

@@ -62,10 +62,14 @@ public class WiredReplayTests
             new WiredSpecialCommand(Race.Red, false),
             new WiredTowerCommand(Race.Red, "turret2", new Vector2(310.25f, 92), 3),
             new WiredScrapTowerCommand(Race.Red, 41),
+            new WiredProvingOutfitCommand(Race.Red, "reaper2", [new WiredStartItem("BOLTER", WiredSlot.Weapon(Mounting.Left), 2)], 3),
+            new WiredProvingFoesCommand(Race.Red, new ResearchKey("AGGRESSOR", "GRUNT", 1, "R_BOLTER"), 3, Still: true),
+            new WiredProvingClearCommand(Race.Red),
+            new WiredProvingShieldCommand(Race.Red, true),
         ];
 
         // Each sealed kind of command is in the list above.
-        var kinds = typeof(WiredCommand).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(WiredCommand))).ToHashSet();
+        var kinds = typeof(WiredCommand).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(WiredCommand)) && !t.IsAbstract).ToHashSet();
         Assert.Equal(kinds, commands.Select(c => c.GetType()).ToHashSet());
 
         foreach (var command in commands)
