@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Godot;
 using Machines.Import.Model;
 
@@ -25,14 +27,14 @@ public static class LackShader
         private static Coat Of(Vector3 c) => new(c * 0.58f, c, (c * 1.28f + Vector3.One * 0.035f).Clamp(Vector3.Zero, Vector3.One));
     }
 
-    /// <summary>A machine's three colours.</summary>
-    public readonly record struct Scheme(Coat Main, Coat Second, Coat Metal);
+    /// <summary>A machine's three colours, and the light of its lamps and energy fields (null: their own amber).</summary>
+    public readonly record struct Scheme(Coat Main, Coat Second, Coat Metal, Color? Energy = null);
 
     // The dark metal, the same in every race, as the recolouring left it.
     private static readonly Coat Black = new(new(0.165f, 0.158f, 0.162f), new(0.300f, 0.295f, 0.300f), new(0.425f, 0.430f, 0.445f));
 
     /// <summary>The races' colours. The red ones are those of the painter (lack.py), the others what the recoloured pictures showed.</summary>
-    public static readonly IReadOnlyDictionary<Race, Scheme> Presets = new Dictionary<Race, Scheme>
+    public static readonly IReadOnlyDictionary<Race, Scheme> Defaults = new Dictionary<Race, Scheme>
     {
         [Race.Red] = new(
             new(new(0.435f, 0.070f, 0.080f), new(0.665f, 0.150f, 0.120f), new(0.800f, 0.245f, 0.150f)),
@@ -52,7 +54,116 @@ public static class LackShader
             Black),
     };
 
-    private static readonly StringName LackMap = "lack", MainOwn = "main_own", SecondOwn = "second_own", MetalOwn = "metal_own", Age = "age";
+    /// <summary>The colours of one race that were set by hand (<see cref="RaceColours"/>); null: those of <see cref="Defaults"/>.</summary>
+    public readonly record struct Picked(Color? Main, Color? Second, Color? Metal, Color? Energy)
+    {
+        public Scheme Over(Scheme scheme) => new(
+            Main is { } m ? Coat.Of(m) : scheme.Main, Second is { } s ? Coat.Of(s) : scheme.Second, Metal is { } t ? Coat.Of(t) : scheme.Metal, Energy ?? scheme.Energy);
+    }
+
+    /// <summary>Where the colours set by hand are kept (user 2026-12-23: the races' colours preset in a test scene); MACHINES_RACE_COLOURS names another file.</summary>
+    public static string PickedFile => System.Environment.GetEnvironmentVariable("MACHINES_RACE_COLOURS") is { Length: > 0 } file
+        ? file : Path.Combine(Paths.Classic, "built", "race-colours.json");
+
+    private static readonly Lazy<IReadOnlyDictionary<Race, Scheme>> Loaded = new(() =>
+    {
+        var picked = ReadPicked();
+        return Defaults.ToDictionary(d => d.Key, d => picked.TryGetValue(d.Key, out var own) ? own.Over(d.Value) : d.Value);
+    });
+
+    /// <summary>The races' colours as the game shows them: <see cref="Defaults"/> with those set by hand over them, read once.</summary>
+    public static IReadOnlyDictionary<Race, Scheme> Presets => Loaded.Value;
+
+    /// <summary>How much the main and second colour shine, 0 (as the maps say) to 1 (fresh varnish), the same for every race;
+    /// set in <see cref="RaceColours"/> (user 2026-12-23: the coloured parts "brauchen ein bisschen mehr Glanz").</summary>
+    public static float Gloss => LoadedGloss.Value;
+
+    private static readonly Lazy<float> LoadedGloss = new(ReadGloss);
+
+    /// <summary>The shine set by hand; 0 without one.</summary>
+    public static float ReadGloss()
+    {
+        try
+        {
+            return File.Exists(PickedFile) && JsonNode.Parse(File.ReadAllText(PickedFile))?["gloss"]?.GetValue<float>() is { } gloss ? Mathf.Clamp(gloss, 0, 1) : 0;
+        }
+        catch (Exception e) when (e is JsonException or IOException or InvalidOperationException)
+        {
+            return 0;
+        }
+    }
+
+    /// <summary>The colours set by hand; empty without a file, or with one that cannot be read.</summary>
+    public static Dictionary<Race, Picked> ReadPicked()
+    {
+        var picked = new Dictionary<Race, Picked>();
+        if (!File.Exists(PickedFile))
+            return picked;
+        try
+        {
+            var races = JsonNode.Parse(File.ReadAllText(PickedFile));
+            foreach (var race in Defaults.Keys)
+                if (races?[race.ToString()] is { } own)
+                    picked[race] = new(Read(own, "main"), Read(own, "second"), Read(own, "metal"), Read(own, "energy"));
+        }
+        catch (Exception e) when (e is JsonException or IOException or InvalidOperationException)
+        {
+            GD.PushWarning($"race colours: {PickedFile} cannot be read ({e.Message})");
+            picked.Clear();
+        }
+        return picked;
+
+        static Color? Read(JsonNode own, string name) => own[name]?.GetValue<string>() is { } html && Color.HtmlIsValid(html) ? Color.FromHtml(html) : null;
+    }
+
+    /// <summary>Keeps the colours and the shine set by hand for the next start.</summary>
+    public static void WritePicked(IReadOnlyDictionary<Race, Picked> picked, float gloss)
+    {
+        var races = new JsonObject();
+        foreach (var (race, own) in picked.OrderBy(p => p.Key))
+        {
+            var one = new JsonObject();
+            foreach (var (name, colour) in new[] { ("main", own.Main), ("second", own.Second), ("metal", own.Metal), ("energy", own.Energy) })
+                if (colour is { } c)
+                    one[name] = "#" + c.ToHtml(false);
+            if (one.Count > 0)
+                races[race.ToString()] = one;
+        }
+        if (gloss > 0)
+            races["gloss"] = Math.Round(gloss, 2);
+        File.WriteAllText(PickedFile, races.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n");
+    }
+
+    /// <summary>Puts a scheme (and a shine, null: as it is) into every material of this kind under <paramref name="root"/>, and so on all machines sharing them; returns how many meshes that were.</summary>
+    public static int Recolour(Node root, Scheme scheme, float? gloss = null)
+    {
+        var meshes = 0;
+        foreach (var mesh in root.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>().Select(i => i.Mesh).OfType<Mesh>())
+        {
+            var mixed = Enumerable.Range(0, mesh.GetSurfaceCount()).Select(mesh.SurfaceGetMaterial).Where(Is).Cast<ShaderMaterial>().ToList();
+            foreach (var material in mixed)
+            {
+                Set(material, scheme);
+                if (gloss is { } shine)
+                    material.SetShaderParameter("coat_gloss", shine);
+            }
+            meshes += mixed.Count > 0 ? 1 : 0;
+        }
+        return meshes;
+    }
+
+    private static void Set(ShaderMaterial material, Scheme scheme)
+    {
+        foreach (var (name, coat) in new[] { ("main", scheme.Main), ("second", scheme.Second), ("metal", scheme.Metal) })
+        {
+            material.SetShaderParameter(name + "_dark", coat.Dark);
+            material.SetShaderParameter(name + "_base", coat.Base);
+            material.SetShaderParameter(name + "_light", coat.Light);
+        }
+        material.SetShaderParameter("energy_race", scheme.Energy is { } e ? new Vector4(e.R, e.G, e.B, 1) : Vector4.Zero);
+    }
+
+    private static readonly StringName LackMap = "lack", MainOwn = "main_own", SecondOwn = "second_own", MetalOwn = "metal_own", EnergyOwn = "energy_own", Glow = "glow", Age = "age";
 
     private static readonly Lazy<Shader> BothSides = new(() => new Shader { Code = Code("cull_disabled") });
     private static readonly Lazy<Shader> FrontSide = new(() => new Shader { Code = Code("cull_back") });
@@ -60,8 +171,9 @@ public static class LackShader
     /// <summary>The maps a part names; <c>Emission</c> is left out where nothing glows.</summary>
     public readonly record struct Maps(Texture2D Lack, Texture2D Mask, Texture2D Fixed, Texture2D? Normal, Texture2D? Orm, Texture2D? Emission);
 
-    /// <summary>The material of a part in a race's preset; its roughness and reflection are read as the painted HD maps are.</summary>
-    public static ShaderMaterial Make(Maps maps, Race race, float roughness, float specular, float normalScale, float emissionEnergy)
+    /// <summary>The material of a part in a race's preset; its roughness and reflection are read as the painted HD maps are.
+    /// <paramref name="ownGlow"/>: its light says what a weapon fires and keeps its colour, even where that is red or amber.</summary>
+    public static ShaderMaterial Make(Maps maps, Race race, float roughness, float specular, float normalScale, float emissionEnergy, bool ownGlow = false)
     {
         var material = new ShaderMaterial { Shader = BothSides.Value };
         material.SetShaderParameter(LackMap, maps.Lack);
@@ -74,16 +186,12 @@ public static class LackShader
         if (maps.Emission is { } emission)
             material.SetShaderParameter("emission_map", emission);
         material.SetShaderParameter("emission_energy", maps.Emission is null ? 0 : emissionEnergy);
+        material.SetShaderParameter("own_glow", ownGlow);
         material.SetShaderParameter("rough_scale", roughness);
         material.SetShaderParameter("specular", specular);
         material.SetShaderParameter("normal_scale", normalScale);
-        var scheme = Presets[race];
-        foreach (var (name, coat) in new[] { ("main", scheme.Main), ("second", scheme.Second), ("metal", scheme.Metal) })
-        {
-            material.SetShaderParameter(name + "_dark", coat.Dark);
-            material.SetShaderParameter(name + "_base", coat.Base);
-            material.SetShaderParameter(name + "_light", coat.Light);
-        }
+        material.SetShaderParameter("coat_gloss", Gloss);
+        Set(material, Presets[race]);
         return material;
     }
 
@@ -105,9 +213,11 @@ public static class LackShader
 
     /// <summary>
     /// Gives everything painted so under <paramref name="root"/> its own colours (null: its race's) and age (0 straight from
-    /// the factory, 1 long in use); returns how many meshes that were.
+    /// the factory, 1 long in use); returns how many meshes that were. <paramref name="energy"/> is the light of the lamps and
+    /// energy fields (null: their own amber), <paramref name="glow"/> how strongly they shine; a weapon's green or blue core
+    /// says what it fires and keeps its colour.
     /// </summary>
-    public static int Paint(Node root, Color? main, Color? second, Color? metal, float age)
+    public static int Paint(Node root, Color? main, Color? second, Color? metal, float age, Color? energy = null, float glow = 1)
     {
         var painted = 0;
         foreach (var instance in root.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
@@ -117,6 +227,8 @@ public static class LackShader
             instance.SetInstanceShaderParameter(MainOwn, Own(main));
             instance.SetInstanceShaderParameter(SecondOwn, Own(second));
             instance.SetInstanceShaderParameter(MetalOwn, Own(metal));
+            instance.SetInstanceShaderParameter(EnergyOwn, Own(energy));
+            instance.SetInstanceShaderParameter(Glow, glow);
             instance.SetInstanceShaderParameter(Age, age);
             painted++;
         }
@@ -137,17 +249,22 @@ public static class LackShader
         uniform sampler2D orm : filter_linear_mipmap_anisotropic;
         uniform sampler2D emission_map : source_color, hint_default_black, filter_linear_mipmap;
         uniform float emission_energy = 0.0;
+        uniform bool own_glow = false;
         uniform float rough_scale = 1.0;
         uniform float specular = 0.5;
         uniform float normal_scale = 1.0;
+        uniform float coat_gloss = 0.0;
         // sRGB as they are: the paint is mixed as the painter mixed it and turned to light at the end.
         uniform vec3 main_dark; uniform vec3 main_base; uniform vec3 main_light;
         uniform vec3 second_dark; uniform vec3 second_base; uniform vec3 second_light;
         uniform vec3 metal_dark; uniform vec3 metal_base; uniform vec3 metal_light;
+        uniform vec4 energy_race = vec4(0.0);  // alpha 0: the maps' amber
         // One machine's own colours (alpha 0: its race's) and age.
         instance uniform vec4 main_own = vec4(0.0);
         instance uniform vec4 second_own = vec4(0.0);
         instance uniform vec4 metal_own = vec4(0.0);
+        instance uniform vec4 energy_own = vec4(0.0);
+        instance uniform float glow = 1.0;
         instance uniform float age = 1.0;
 
         const vec3 DIRT = vec3(0.150, 0.092, 0.060);
@@ -162,15 +279,31 @@ public static class LackShader
             return tone > 0.0 ? mix(base, light, tone) : mix(base, dark, -tone);
         }
 
+        vec3 to_light(vec3 c) {
+            return mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045)));
+        }
+
         void fragment() {
             vec4 l = texture(lack, UV);
             vec4 m = texture(maske, UV);
             float a = (l.r * 2.0 - 1.0) * mix(0.4, 1.0, age);
+            // Lamps and energy fields are amber in the maps; the green and blue of weapons is no energy of the machine,
+            // nor is the red or amber of one marked own_glow.
+            vec3 shine = texture(emission_map, UV).rgb;
+            float bright = max(shine.r, max(shine.g, shine.b));
+            float amber = emission_energy > 0.0 && !own_glow ? smoothstep(0.01, 0.06, bright) * step(shine.g, shine.r * 0.9) * step(shine.b, shine.g * 0.9) : 0.0;
+            vec3 ground = texture(fest, UV).rgb;
+            vec4 energy = energy_own.a > 0.5 ? energy_own : energy_race;
+            if (energy.a > 0.5) {
+                ground = mix(ground, energy.rgb * 0.4, amber);
+                shine = mix(shine, to_light(energy.rgb) * bright, amber);
+            }
+            shine *= mix(1.0, glow, amber);
             float rest = clamp(1.0 - m.r - m.g - m.b, 0.0, 1.0);
             vec3 c = coat(main_dark, main_base, main_light, main_own, a) * m.r
                 + coat(second_dark, second_base, second_light, second_own, a) * m.g
                 + coat(metal_dark, metal_base, metal_light, metal_own, a) * m.b
-                + texture(fest, UV).rgb * (1.0 + 0.28 * max(a, 0.0) - 0.42 * max(-a, 0.0)) * rest;
+                + ground * (1.0 + 0.28 * max(a, 0.0) - 0.42 * max(-a, 0.0)) * rest;
             c = mix(c, DIRT, l.b * mix(0.25, 1.0, age));
             c = mix(c, DUST, m.a * age);
             // The field falls with the age left: what wears first (edges, corners) shows first.
@@ -184,16 +317,20 @@ public static class LackShader
             vec3 bare = mix(c, vec3(0.495), 0.6 * smoothstep(0.40, 0.72, w));
             bare = mix(bare, vec3(0.670, 0.660, 0.650) * grain, 0.85 * chip);
             c = clamp(mix(paint, bare, m.b) * l.g, 0.0, 1.0) * COLOR.rgb;
-            ALBEDO = mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045)));
+            ALBEDO = to_light(c);
 
             vec3 r = texture(orm, UV).rgb;
             float painted = 1.0 - m.b;
             ROUGHNESS = clamp((r.g + 0.06 * chip * painted) * rough_scale, 0.0, 1.0);
             METALLIC = mix(r.b, 0.6, chip * painted * step(r.b, 0.6));
-            SPECULAR = specular;
+            // The coloured coats' varnish: none on dirt, dust and bare metal.
+            float varnish = coat_gloss * clamp(m.r + m.g, 0.0, 1.0) * (1.0 - chip) * (1.0 - 0.8 * clamp(l.b + m.a, 0.0, 1.0) * age);
+            ROUGHNESS *= 1.0 - 0.6 * varnish;
+            // Partly as a metal, which mirrors in its own colour: a clear varnish only mirrored the grey sky and looked milky.
+            METALLIC = max(METALLIC, 0.6 * varnish);
             NORMAL_MAP = texture(normal_map, UV).rgb;
             NORMAL_MAP_DEPTH = normal_scale;
-            EMISSION = texture(emission_map, UV).rgb * emission_energy;
+            EMISSION = shine * emission_energy;
         }
         """;
 }

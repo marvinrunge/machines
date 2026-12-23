@@ -1,0 +1,10 @@
+Picture 1 is the texture sheet of one 3D model still in flat colours, the right shoulder of a small combat robot: an armoured closing plate from which a short three-sided spike sticks out. Six orthographic views on white (top row: from the front, from the spike's side, from behind; bottom row: the plate's inner side, from above, from below). It is laid back onto the same model, so every outline, edge, band and groove stays exactly where it is, pixel for pixel; nothing is added outside the outlines, nothing is moved or resized. Picture 2 is the finished texture sheet of the same robot's hull, only to show how its paint looks: worn black and red armour. Take nothing of its shapes.
+
+Paint picture 1 in that manner, as the rich hand-finished texture of a modern high-detail game model:
+- The plate's outer rim: worn charcoal black armour paint, edges chipped to bare metal, small rivets at the corners, grime in the groove inside it.
+- The red panel: picture 2's matt red, with one or two fine panel seams following its outline, a bolt in each corner, a small recessed row of vent slots low in its middle, edges chipped to bare metal, scratches, grime towards the spike's foot.
+- The grey collar at the spike's foot: bare dark gunmetal with small bolts and a worn bright edge.
+- The spike's black bands: worn charcoal black; the grooves between the bands deep and dark with oily grime.
+- The two amber bands: warm amber yellow armour paint, worn and chipped to dark metal at the edges, a little soot, like warning paint on a wasp. Plain bands, no lights, no slanted stripes.
+- The spike's point: bare grey steel, scratched, darker towards its base.
+- The views agree with each other. Flat, unlit look with soft occlusion in the corners: no lamp light, no highlights. Matt, not glossy. Plain white background, no text, no emblem, no lines between the cells.

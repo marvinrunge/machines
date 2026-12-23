@@ -1,0 +1,6 @@
+The picture is a finished 2x2 sheet of the bare hull of the Grunt 3, a small combat robot of a game: four orthographic views of the same piece on white, from which a 3D model is built.
+
+Give back the same sheet with one change and nothing else touched:
+- In the bottom-left view (the back) the dark lower section becomes worn red armour like the lower section in the top-left view, with the same seams and shapes; only its small hatch in the middle stays dark gunmetal. Everything else stays.
+- Everything else stays exactly as it is: the four views in their cells, every outline, the colours, the wear, every other detail. Make the change in every view that shows the spot, so the four views still agree.
+- No text, no labels, plain white background, no lines between the cells.

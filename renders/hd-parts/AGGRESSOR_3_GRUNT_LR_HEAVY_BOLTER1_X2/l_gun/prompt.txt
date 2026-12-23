@@ -1,0 +1,6 @@
+The picture is a finished 2x2 sheet of one weapon, with its arm or mount only where the picture shows one of the Grunt 3, a small combat robot of a game: four orthographic views of the same piece on white, from which a 3D model is built.
+
+Give back the same sheet with one change and nothing else touched:
+- The middle band of the red housing, on both sides and over its top, is painted as a crisp black and white checkerboard of large even squares, worn and chipped, four squares long, with smooth plates under it. The front face and the slanted rear face of the housing stay red with their panels and yellow lights; muzzle block, collar and post stay.
+- Everything else stays exactly as it is: the four views in their cells, every outline, the colours, the wear, every other detail. Make the change in every view that shows the spot, so the four views still agree.
+- No text, no labels, plain white background, no lines between the cells.

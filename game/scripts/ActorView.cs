@@ -138,6 +138,7 @@ public partial class ActorView : Node3D
     {
         Machines.Sim.Combat.Mounting.Right => "r_gun",
         Machines.Sim.Combat.Mounting.Left => "l_gun",
+        _ when HeroDonors.AutoPart(mounting) is { } auto => auto,
         _ => "gun",
     };
 
@@ -207,6 +208,13 @@ public partial class ActorView : Node3D
             if (_rigView is not null)
                 _rigView.GunSwing = value;
         }
+    }
+
+    /// <summary>Turns a Wired hero's automatic guns to where the simulation has them (see <see cref="RigView.TurnTurret"/>).</summary>
+    public void TurnAutoGuns(IReadOnlyList<Machines.Sim.Combat.AutoGun> guns)
+    {
+        foreach (var gun in guns)
+            _rigView?.TurnTurret(gun.Mounting, gun.Bearing);
     }
 
     /// <summary>The middle of the model, where rounds fired at it fly to (high up for a flyer).</summary>
@@ -1265,7 +1273,7 @@ public partial class ActorView : Node3D
                 // The world time on show: running on with the frames, never past the last tick less the lag of
                 // the view's chase after it, nor far behind.
                 _clock = Mathf.Clamp(_clock + (float)delta, _synced - ShownLag - 0.25f, _synced - ShownLag);
-                _locomotion.Animate(_clock);
+                _locomotion.Animate(_clock, turnRate);
             }
         }
         _lastPosition = Position;
@@ -1360,6 +1368,10 @@ public partial class ActorView : Node3D
         _synced = time;
         _locomotion.Plan(move);
     }
+
+    /// <summary>The machine's thrusters throw it along <paramref name="way"/> (original ground axes) from <paramref name="time"/> on.</summary>
+    public void Dashed(System.Numerics.Vector2 way, float facing, float time) =>
+        _locomotion?.Dash(time, way.X * MathF.Cos(facing) + way.Y * MathF.Sin(facing));
 
     /// <summary>Blows the machine apart into its parts under <paramref name="parent"/> (see <see cref="Debris"/>); null for one without parts.</summary>
     public Debris? Shatter(Node parent)

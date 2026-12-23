@@ -1,0 +1,10 @@
+Repaint this exact 3D model, the bare hull of a war robot, as a high-detail, realistic game asset. This is a material and surface upgrade only; a 3D model is built from the picture.
+- Do not change the silhouette, the camera, the perspective or the proportions. Every outer edge and corner stays where it is: the tall pointed head block, the wide body with a short flared stub at each side, the narrow neck, the pointed wedge at the bottom.
+- Every colour stays on its face: the broad yellow-orange stripe over the head with a black panel beside it, the half of the body at the left yellow-orange with a red flame, the half at the right red with a yellow-orange flame, the dark red wedge, the black neck.
+- The side of the head: a black pointed panel with a red ribbed rim, in its middle one tall recess with stacked horizontal steel louvres. No white or grey stray lines.
+- The flat top of the body round the head: plain black gunmetal with a few dark panel seams. The flat top of the wedge: plain dark red steel plate.
+- The two oval grilles have horizontal steel slats in a raised dark rim, both alike. The black arch holds one column of red ribs. The strip along the top edge of the body has two small steel vents and one red bar.
+- On the side of the body a flat black triangle pointing down, from which the flared stub sticks out. The stub is a solid four-sided horn of black gunmetal with ribs at its wide end.
+- Vents, ribs, seams and plates are real recessed or raised geometry with bevelled edges. Flat faces stay flat.
+- Matt, worn paint: chipped to bare metal on edges and corners, scratched, grime in the recesses. Not glossy, not plastic.
+- One single object. No lamps, no eyes, no antennas, no hydraulic pistons or hoses, no logo, no writing. Flat even light, no shadow on the ground, plain white background.

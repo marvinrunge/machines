@@ -1,0 +1,30 @@
+Picture 1 is a reference sheet of one leg of the Assassin 3, a small combat robot from a 1999 real-time strategy game (it is used 4 times on the machine): it stands slanted on the machine and has been turned straight for this sheet, so top left it is seen from its outer end, looking back along it towards the machine, top right is its SIDE in profile, bottom left it is seen from the machine outwards, bottom right is the OTHER SIDE in profile, orthographic, at eye level, the same scale in every cell, on white. It has been taken off the machine; the hull and the other parts are remade on their own. Picture 2 is one view of the finished new hull of the same machine, which this part is fitted to: give the part exactly the hull's paint, metal, wear and level of detail. Take nothing of the hull's shape and do not draw the hull in any cell. Picture 3 is a finished unit of the same game in the house style: take the look of the surfaces from there (how the paint is worn, how plates, seams, bolts and joints are made), nothing of the shapes, and none of the emblems, eyes or weapons.
+
+It is made of 2 piece(s) that the game's old animation moves against each other (l1t, l1s). The new model is fitted onto the old skeleton and keeps that animation, so:
+- Keep each piece's size and outline, and keep the joints exactly where they are: where one piece turns against the next, and where the part is fixed to the machine.
+- Make the joints read as real joints (hinges, pins, ball joints, sleeves) that still allow the movement, with the pieces meeting there and not overlapping.
+
+Redraw it as a newer, better, high-detail version for a modern game, as the same 2x2 sheet:
+- Exactly the same four views in the same cells, the same scale and the same outline and proportions in each, so the four views still match each other and a 3D model can be built from them.
+- Every cell shows the part of picture 1, seen as picture 1 shows it there. Nothing of the other pictures' shapes appears in any cell.
+- Keep its shape language. For colours and surfaces follow the house style below.
+- Turn the painted-on details into real geometry: armour plates with panel lines, pistons, cables, recessed vents.
+- Only this part: no hull, no other parts, no emblem, no text, no labels.
+- Plain white background, soft even studio light, no shadows on the ground, no lines between the cells.
+
+House style, the same for every unit. Where it differs from the reference sheet, the house style wins:
+- Armour is painted in the unit's race colour, on this sheet a strong, slightly orange signal red, the red of the style pictures: every armour plate with its rims, frames, edges and tips. No armour plate, rim, frame or tip in orange, yellow, ochre or brown.
+- The second colour is dark gunmetal: the frame under the armour, joints, hinges, pistons, vents, grilles, hoses and undersides. Small bare parts (bolts, pins, pipes) may be lighter steel.
+- Yellow stays small. A strip or lamp that glows yellow on the reference stays as a narrow, recessed, glowing yellow light in the same place. A large yellow, orange or ochre area of the reference becomes red armour, with at most one small light or warning stripe in it.
+- The paint is worn as on the style pictures: matt, chipped to bare metal along edges and corners, scratched, with grime and soot in the recesses and round the bolts. Not clean, not glossy, not plastic.
+- Armour plates have bevelled edges, visible seams between them and rivets or bolts along the seams. Flat faces stay flat and round ones round; nothing is added that changes the outline.
+- Joints are dark steel and sit only where two pieces meet: hinges, pins, ball joints or sleeves, with a ribbed hose or a piston where one fits.
+- A stylised, readable game unit, not a realistic military vehicle.
+
+An earlier attempt was rejected for these faults; do not repeat them:
+- The top left view did not keep the outline of the reference (only 37% of it overlaps): same view, same size, same place in its cell.
+- The top right view did not keep the outline of the reference (only 18% of it overlaps): same view, same size, same place in its cell.
+- The bottom left view did not keep the outline of the reference (only 36% of it overlaps): same view, same size, same place in its cell.
+- The bottom right view did not keep the outline of the reference (only 20% of it overlaps): same view, same size, same place in its cell.
+- Mirror or swap the side views in the top-right and bottom-right cells so each faces the same direction as in picture 1.
+- Restore the sharp, tapered claw silhouette from picture 1 instead of replacing the part with a footed mech leg.

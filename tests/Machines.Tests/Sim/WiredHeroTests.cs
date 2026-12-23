@@ -259,6 +259,8 @@ public class WiredHeroTests
             ["grunt5", "reaper5"],
             ["knight5", "commander6"],
             ["ballista5"],
+            [],
+            ["commander7", "manta7", "boss4"],
         ];
         Assert.Equal(byBarrels.SelectMany((ids, count) => ids.Select(id => (id, count))).OrderBy(p => p.id, StringComparer.Ordinal),
             barrels.Select(p => (id: p.Key, count: p.Value)).OrderBy(p => p.id, StringComparer.Ordinal));
@@ -611,7 +613,7 @@ public class WiredHeroTests
     [Fact]
     public void Every_chassis_resolves_against_the_real_data_on_the_machine_it_names()
     {
-        Assert.Equal(34, WiredCatalogue.Chassis.Count);
+        Assert.Equal(37, WiredCatalogue.Chassis.Count);
         Assert.Contains(WiredCatalogue.Chassis, c => c.Type == "SPY_LOCATOR" && c.SubType is null);
         foreach (var chassis in WiredCatalogue.Chassis)
         {

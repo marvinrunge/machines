@@ -1,0 +1,11 @@
+The picture is the texture sheet of one finished but unpainted 3D model: the rotary six-barrel auto cannon of a small combat robot from a 1999 real-time strategy game. Six orthographic views on white (top row: the six muzzles from the front, one side, the round drum from behind; bottom row: other side, from above, from below). It is laid back onto the same model, so every outline, edge, band and bore stays exactly where it is, pixel for pixel. Nothing is added outside the outlines, nothing is moved or resized. Only paint the surfaces, as the rich, hand-finished texture of a modern high-detail game model with real depth.
+
+- The six barrels: blackened gunmetal, dark but clearly metal, with painted relief: two or three fine machined rings round each barrel, a few long shallow flutes with darker grooves along it, small vent slots near the front third, fine scratches, worn lighter edges.
+- The tapered sockets where the barrels leave the drum: bare dark steel, oily grime in the joint, a worn bright edge.
+- The muzzle caps at the front ends: mid-grey worn steel, a dark machined groove round each, knurling or small notches, soot and slight heat bluing towards the bore. The bores are deep black inside.
+- Between the barrels, seen from the front, there is no hub: the gap in the middle is deep dark shadow with only a hint of the drum's face behind it.
+- The drum: dark gunmetal, its broad rim band with evenly spaced machined pockets and small bolts, worn bright chamfers, the stepped ring in front of it a little darker with bolts.
+- The drum's dished back: a raised rim, a recessed darker plate with a ring of eight bolts and a few radial ribs painted in, grime in the corners, the boss in the middle bare steel with a hexagon socket.
+- Strong contrast between dark recesses and worn edges so that it does not look flat, but no large bright areas: nothing lighter than a mid grey except thin worn edges. Neutral grey steel, no blue or purple cast, no red, no yellow, no emblem, no text.
+- The same part looks the same in every view that shows it.
+- Flat, unlit texture look with soft occlusion in the corners: no directional light, no highlights of a lamp. Plain white background, no shadows on the ground, no lines between the cells.

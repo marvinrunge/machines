@@ -75,11 +75,14 @@ public partial class KeysPage(Action back, bool run = false, bool story = false)
             "Pause pauses too while no action has them. While the options' Classic Keys are on, the original's keys stand in for these."));
     }
 
+    // The automatic guns' key shows from the day a chassis of the catalogue has any.
+    private static KeyMap.Act[] AutoGuns => Machines.Sim.Survival.WiredCatalogue.Chassis.Any(c => c.Slots.Any(s => Machines.Sim.Combat.Mountings.IsAuto(s.Mounting))) ? [KeyMap.Act.AutoGuns] : [];
+
     private void BuildRun(Control columns)
     {
         columns.AddChild(List("WEAPONS", [KeyMap.Act.FireLeft, KeyMap.Act.FireRight, KeyMap.Act.FireTop],
             "One trigger for each weapon in first person, with the options' Mouse button per weapon and always in Wired. Held ones fire together. A key or a mouse button will do; while these are on the mouse, the right button neither turns the upper body nor leaves by a double click."));
-        columns.AddChild(List("WIRED", [KeyMap.Act.SquadFollow, KeyMap.Act.SquadAttack, KeyMap.Act.SquadHold, KeyMap.Act.SquadBack, KeyMap.Act.Ability1, KeyMap.Act.Ability2, KeyMap.Act.Dash, KeyMap.Act.Special, KeyMap.Act.Hangar],
+        columns.AddChild(List("WIRED", [KeyMap.Act.SquadFollow, KeyMap.Act.SquadAttack, KeyMap.Act.SquadHold, KeyMap.Act.SquadBack, KeyMap.Act.Ability1, KeyMap.Act.Ability2, KeyMap.Act.Dash, KeyMap.Act.Special, .. AutoGuns, KeyMap.Act.Hangar],
             "These work in the hero, in first person, which a run and a battle do not leave; the hangar at the pod between the waves. The options' Classic Keys leave them as they are."));
     }
 

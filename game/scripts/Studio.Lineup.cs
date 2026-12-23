@@ -1,4 +1,5 @@
 using Godot;
+using Machines.Import.Model;
 
 namespace Machines.Game;
 
@@ -49,6 +50,8 @@ public partial class Studio
         Directory.CreateDirectory(output);
         var exports = LineupExports();
         var faces = System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_LINEUP_FACE") == "1";
+        // MACHINES_STUDIO_LINEUP_RACE=Blue: them all in that race.
+        var race = Enum.TryParse<Race>(System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_LINEUP_RACE"), out var asked) ? asked : Race.Red;
         foreach (var name in looks.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             var look = name.ToLowerInvariant() switch
@@ -61,7 +64,7 @@ public partial class Studio
             var cells = new List<(string Label, Image Picture)>();
             foreach (var (export, label) in exports)
             {
-                if (Build(export) is not { } unit)
+                if (Build(export, race) is not { } unit)
                     continue;
                 unit.View.Visible = true;
                 Show(unit, _ => true);

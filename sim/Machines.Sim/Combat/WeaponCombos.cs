@@ -6,6 +6,29 @@ public enum Mounting
     Left,
     Right,
     Top,
+
+    /// <summary>
+    /// The automatic mounts of a Wired chassis, the remake's own: what stands there fires on its own (<see cref="AutoGun"/>)
+    /// and never at a trigger. Only ever appended: a slot is saved and sent by its number.
+    /// </summary>
+    Auto1,
+    Auto2,
+    Auto3,
+}
+
+/// <summary>The two kinds of mountings: those a driver fires, and those that fire on their own.</summary>
+public static class Mountings
+{
+    /// <summary>The mountings with a trigger, which the original has as well: left, right, top.</summary>
+    public static readonly IReadOnlyList<Mounting> Driven = [Mounting.Left, Mounting.Right, Mounting.Top];
+
+    /// <summary>The mountings that fire on their own, which only some of Wired's chassis have.</summary>
+    public static readonly IReadOnlyList<Mounting> Auto = [Mounting.Auto1, Mounting.Auto2, Mounting.Auto3];
+
+    public static bool IsAuto(this Mounting mounting) => mounting > Mounting.Top;
+
+    /// <summary>How a combo names a mounting: L, R, T, and A1 to A3 for the automatic ones.</summary>
+    public static string Token(this Mounting mounting) => mounting.IsAuto() ? $"A{mounting - Mounting.Top}" : mounting.ToString()[..1];
 }
 
 /// <summary>
@@ -20,6 +43,9 @@ public static class WeaponCombos
         ["L"] = [Mounting.Left],
         ["R"] = [Mounting.Right],
         ["T"] = [Mounting.Top],
+        ["A1"] = [Mounting.Auto1],
+        ["A2"] = [Mounting.Auto2],
+        ["A3"] = [Mounting.Auto3],
         ["LR"] = [Mounting.Left, Mounting.Right],
         ["LRT"] = [Mounting.Left, Mounting.Right, Mounting.Top],
     };

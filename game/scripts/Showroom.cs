@@ -80,7 +80,7 @@ public partial class Showroom : Node3D
         // For checks: MACHINES_SHOWROOM_MOTION=<n> starts with that motion (0 rest … 6 firing).
         if (int.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_SHOWROOM_MOTION"), out var motion))
             _motion = Math.Clamp(motion, 0, Motions.Length - 1);
-        BuildHall();
+        BuildHall(this);
         _camera = new Camera3D { Fov = 60, Near = 0.05f, Far = 2000, Current = true };
         AddChild(_camera);
         _camera.Position = new Vector3(Column, 6, 22);
@@ -96,7 +96,7 @@ public partial class Showroom : Node3D
     }
 
     /// <summary>A bright hall: a pale sky all round, a sun with shadows, a floor, the looks' names over their columns.</summary>
-    private void BuildHall()
+    internal static void BuildHall(Node into)
     {
         var sky = new Sky
         {
@@ -108,7 +108,7 @@ public partial class Showroom : Node3D
                 GroundBottomColor = new Color(0.3f, 0.3f, 0.3f),
             },
         };
-        AddChild(new WorldEnvironment
+        into.AddChild(new WorldEnvironment
         {
             Environment = new Godot.Environment
             {
@@ -136,14 +136,14 @@ public partial class Showroom : Node3D
             DirectionalShadowMaxDistance = 120,
             RotationDegrees = new Vector3(-50, 30, 0),
         };
-        AddChild(sun);
+        into.AddChild(sun);
         var floor = new MeshInstance3D
         {
             Mesh = new PlaneMesh { Size = new Vector2(20000, 20000) },
             MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.34f, 0.35f, 0.37f), Roughness = 0.9f },
             Position = new Vector3(0, -0.01f, 0),
         };
-        AddChild(floor);
+        into.AddChild(floor);
     }
 
     public override void _Process(double delta)
@@ -280,7 +280,7 @@ public partial class Showroom : Node3D
     }
 
     /// <summary>Where a machine's meshes lie in the world.</summary>
-    private static Aabb Bounds(Node3D view)
+    internal static Aabb Bounds(Node3D view)
     {
         Aabb? box = null;
         foreach (var mesh in view.FindChildren("*", "MeshInstance3D", true, false).OfType<MeshInstance3D>())

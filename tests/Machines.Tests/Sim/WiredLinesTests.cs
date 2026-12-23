@@ -126,7 +126,7 @@ public class WiredLinesTests
     {
         string[] constructors = ["dozer1", "builder3", "behemoth4", "titan6"], spies = ["spy3", "spy5", "phantom6"];
 
-        Assert.Equal(constructors.Concat(spies), WiredCatalogue.Chassis.SkipLast(2).TakeLast(7).Select(c => c.Id));
+        Assert.Equal(constructors.Concat(spies), WiredCatalogue.Chassis.SkipLast(5).TakeLast(7).Select(c => c.Id));
         Assert.Equal(["grunt2", "dozer1", "builder3", "behemoth4"], constructors.Select(c => WiredCatalogue.FindChassis(c)!.Needs.Single()));
         Assert.Equal(["overseer2", "spy3", "spy5"], spies.Select(c => WiredCatalogue.FindChassis(c)!.Needs.Single()));
         Assert.Equal([6, 9, 12, 20, 6, 12, 20], constructors.Concat(spies).Select(c => WiredCatalogue.FindChassis(c)!.FromWave));
@@ -251,7 +251,8 @@ public class WiredLinesTests
         Assert.Equal(ChassisSpecial.Anchor, specials["ballista5"]);
         Assert.Equal(ChassisSpecial.Afterburner, specials["boss3"]);
         Assert.Equal(ChassisSpecial.Field, specials["commander6"]);
-        Assert.Equal(15, specials.Count);
+        Assert.Equal(ChassisSpecial.Field, specials["commander7"]);
+        Assert.Equal(16, specials.Count);
 
         Assert.Equal(ChassisSpecial.Plough, WiredMachines.SpecialOf("AGGRESSOR GRUNT", 5));
         Assert.Equal(ChassisSpecial.Anchor, WiredMachines.SpecialOf("AGGRESSOR BALLISTA", 5));

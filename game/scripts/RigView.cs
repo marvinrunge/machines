@@ -33,7 +33,8 @@ public partial class RigView : Node3D
     /// <summary>
     /// How far the weapons stand angled on their mounts, radians anticlockwise in the original's axes: a sighted hero without
     /// an upper body angles them within their arc towards where its driver looks (GameWorld.GunAngleOf). Each mounting part
-    /// (r_gun, l_gun, gun) turns about its own upright, over whatever else moves it.
+    /// (r_gun, l_gun, gun) turns about its own upright, a rolled one about the machine's, over whatever else moves it. Where the
+    /// model has a turret all the same (the Colossus' in the HD look), that turns as one piece with the weapons on it.
     /// </summary>
     public float GunSwing { get; set; }
 
@@ -51,7 +52,35 @@ public partial class RigView : Node3D
     }
 
     // A weapon's mount (as HeroParts names them); what hangs from another mount, as the autocannon's "gun", swings with it.
-    private bool IsMount(int node) => _rig.Nodes[node].Name.ToLowerInvariant() is "l_gun" or "r_gun" or "gun" or "t_gun";
+    private bool IsMount(int node) => _rig.Nodes[node].Name.ToLowerInvariant() is "l_gun" or "r_gun" or "gun" or "t_gun" or "auto1" or "auto2" or "auto3";
+
+    // How fast an automatic mount follows where the simulation has it, radians a second: a little faster than it turns there.
+    private const float TurretRate = 4;
+
+    private readonly Dictionary<Machines.Sim.Combat.Mounting, (float Now, float Wanted)> _turrets = [];
+
+    /// <summary>
+    /// Where a Wired hero's automatic mount points, radians as <see cref="UpperBody"/> and measured from it: the part
+    /// follows, the shorter way round.
+    /// </summary>
+    public void TurnTurret(Machines.Sim.Combat.Mounting mounting, float bearing) =>
+        _turrets[mounting] = (_turrets.TryGetValue(mounting, out var turret) ? turret.Now : bearing, bearing);
+
+    private void TurnTurrets(float delta)
+    {
+        foreach (var turret in _rig.Turrets)
+        {
+            if (turret.Node >= _nodes.Length || !_turrets.TryGetValue(turret.Mounting, out var turn))
+                continue;
+            var step = Mathf.Clamp(Mathf.AngleDifference(turn.Now, turn.Wanted), -TurretRate * delta, TurretRate * delta);
+            _turrets[turret.Mounting] = turn = (turn.Now + step, turn.Wanted);
+            var before = _nodes[turret.Node].Transform;
+            var swung = new Transform3D(Basis.Identity, turret.Pivot) * new Transform3D(new Basis(Vector3.Up, turret.Yaw - turn.Now), Vector3.Zero)
+                * new Transform3D(Basis.Identity, -turret.Pivot) * before;
+            _nodes[turret.Node].Transform = swung;
+            _swung[turret.Node] = (before, swung);
+        }
+    }
 
     private bool UnderMount(int node)
     {
@@ -66,11 +95,13 @@ public partial class RigView : Node3D
     {
         if (Mathf.IsZeroApprox(GunSwing))
             return;
-        _mounts ??= Enumerable.Range(0, Math.Min(_rig.Nodes.Length, _nodes.Length)).Where(i => IsMount(i) && !UnderMount(i) && i != _rig.UpperBody).ToArray();
+        _mounts ??= _rig.UpperBody > 0 && _rig.Nodes[_rig.UpperBody].Name == "turret" ? [_rig.UpperBody] : Enumerable.Range(0, Math.Min(_rig.Nodes.Length, _nodes.Length)).Where(i => IsMount(i) && !UnderMount(i) && i != _rig.UpperBody && _rig.Turrets.All(t => t.Node != i)).ToArray();
         foreach (var node in _mounts)
         {
             var before = _nodes[node].Transform;
-            var swung = before * new Transform3D(new Basis(Vector3.Up, -GunSwing), Vector3.Zero);
+            // A mount that stands rolled (the Ballista 4's, and the Colossus' where it has no turret) turns about the machine's upright, or its barrel would climb as it swings.
+            var upright = _nodes[node].IsInsideTree() ? (_nodes[node].GlobalBasis.Inverse() * GlobalBasis.Y).Normalized() : Vector3.Up;
+            var swung = before * new Transform3D(new Basis(upright.Y < 0.9f ? upright : Vector3.Up, -GunSwing), Vector3.Zero);
             _nodes[node].Transform = swung;
             _swung[node] = (before, swung);
         }
@@ -260,6 +291,7 @@ public partial class RigView : Node3D
         {
             Mounting.Left => "left",
             Mounting.Right => "right",
+            _ when HeroDonors.AutoPart(mounting) is { } auto => auto,
             _ => "top",
         };
         Fire(side, distance, back, fore, round, turn: weapon.TypeName == "AUTO_CANNON");
@@ -290,7 +322,7 @@ public partial class RigView : Node3D
             }
             else if (distance > 0)
             {
-                (firing.Time, firing.Distance, firing.Back, firing.Fore) = (0, distance, Mathf.Max(back, 0.001f), Mathf.Max(fore, 0.001f));
+                (firing.Time, firing.Distance, firing.Back, firing.Fore) = (0, Mathf.Min(distance, _rig.MostRecoil), Mathf.Max(back, 0.001f), Mathf.Max(fore, 0.001f));
             }
         }
     }
@@ -876,6 +908,7 @@ public partial class RigView : Node3D
         }
         MoveShake(delta);
         Swing();
+        TurnTurrets(delta);
         MoveFlaps(delta);
     }
 

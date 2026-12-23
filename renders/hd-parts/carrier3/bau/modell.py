@@ -31,7 +31,7 @@ if A[0] != "paint":
         for sy in (1, -1):
             p, q = np.array(ring(-.50)[1][:2]), np.array(ring(-.50)[2][:2]); m0 = (p + q) / 2 * [sx, sy]; p, q = np.array(ring(-.20)[1][:2]), np.array(ring(-.20)[2][:2]); m1 = (p + q) / 2 * [sx, sy]
             d = (m1 - m0) / .30; o = m0 + d * .5; u = np.array([-sy, sx]) * .7071; F = B.Frame((*o, 0), (*u, 0), (*d, 1), (sx, sy, 0))
-            k.rect(F, -.42, .42, -.50, -.22, .016, "hole", h0=-.02, cut=.04, wh=.006, low=False)
+            k.rect(F, -.42, .42, -.50, -.22, .016, "lamp", h0=-.02, cut=.04, wh=.006, low=False)
             for z in (-.475, -.385, -.295): k.rect(F, -.40, .40, z, z + .052, .045, "gun", h0=0, taper=.01, wh=.012)
     for i in range(6):                                                                               # the golden ribs
         x = -.98 + .392 * i; ys = [y for y in np.linspace(-1.6, 1.6, 65) if top(x, y) > .90]; Y = ys[-1]; st = [-Y, -Y * .80, -Y * .40, 0, Y * .40, Y * .80, Y]; R = []

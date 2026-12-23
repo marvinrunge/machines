@@ -6,11 +6,12 @@ namespace Machines.Game;
 
 /// <summary>
 /// The showroom's paint shop (user 2026-12-22: the colours and the wear of the HD machines adjustable): L opens it beside the
-/// machine in front. The four races are presets, the main colour, the second colour and the metal may be picked freely, a slider
-/// ages the machine from fresh out of the factory to long in use. It works on the HD look of machines painted by
+/// machine in front. The four races are presets, the main colour, the second colour, the metal and the energy (lamps and
+/// glowing fields) may be picked freely, one slider sets how strongly the energy shines, another ages the machine from fresh out of
+/// the factory to long in use. It works on the HD look of machines painted by
 /// <see cref="LackShader"/>; the others say so. Nothing is saved.
-/// For checks: MACHINES_SHOWROOM_PAINT=&lt;race&gt;,&lt;main&gt;,&lt;second&gt;,&lt;metal&gt;,&lt;age&gt; (Red…Yellow, html colours or - for the race's,
-/// 0 to 1) paints the row of the picture so.
+/// For checks: MACHINES_SHOWROOM_PAINT=&lt;race&gt;,&lt;main&gt;,&lt;second&gt;,&lt;metal&gt;,&lt;age&gt;,&lt;energy&gt;,&lt;glow&gt; (Red…Yellow, html colours or - for
+/// the race's, age 0 to 1, glow 0 to 3) paints the row of the picture so.
 /// </summary>
 public partial class Showroom
 {
@@ -19,10 +20,14 @@ public partial class Showroom
     private Label _ageLabel = null!;
     private HSlider _ageSlider = null!;
     private readonly Button[] _raceButtons = new Button[4];
-    private readonly ColorPickerButton[] _coatButtons = new ColorPickerButton[3];
+    private readonly ColorPickerButton[] _coatButtons = new ColorPickerButton[4];
     private Race _paintRace = Race.Red;
-    private readonly Color?[] _own = new Color?[3];
-    private float _age = 1;
+    private readonly Color?[] _own = new Color?[4];
+    private float _age = 1, _glow = 1;
+    private Label _glowLabel = null!;
+    private HSlider _glowSlider = null!;
+    // The lamps' own amber, as the picker shows it.
+    internal static readonly Color Amber = new(1, 0.55f, 0.18f);
 
     private void TogglePaint()
     {
@@ -69,8 +74,8 @@ public partial class Showroom
             races.AddChild(_raceButtons[i]);
         }
 
-        var coats = new[] { "Hauptfarbe", "Sekundärfarbe", "Metall" };
-        for (var i = 0; i < 3; i++)
+        var coats = new[] { "Hauptfarbe", "Sekundärfarbe", "Metall", "Energie" };
+        for (var i = 0; i < coats.Length; i++)
         {
             var at = i;
             var line = new HBoxContainer();
@@ -92,6 +97,15 @@ public partial class Showroom
             line.AddChild(back);
         }
 
+        _glowLabel = new Label();
+        box.AddChild(_glowLabel);
+        _glowSlider = new HSlider { MinValue = 0, MaxValue = 3, Step = 0.05, Value = _glow, FocusMode = Control.FocusModeEnum.None };
+        _glowSlider.ValueChanged += value =>
+        {
+            _glow = (float)value;
+            ApplyPaint();
+        };
+        box.AddChild(_glowSlider);
         _ageLabel = new Label();
         box.AddChild(_ageLabel);
         _ageSlider = new HSlider { MinValue = 0, MaxValue = 1, Step = 0.01, Value = _age, FocusMode = Control.FocusModeEnum.None };
@@ -121,7 +135,7 @@ public partial class Showroom
             row.Faces[HdLook] = rig.Faceplate >= 0 ? next.FindChild($"Part{rig.Faceplate}", true, false) as Node3D : null;
             view = next;
         }
-        row.Painted = LackShader.Paint(view, _own[0], _own[1], _own[2], _age);
+        row.Painted = LackShader.Paint(view, _own[0], _own[1], _own[2], _age, _own[3], _glow);
         ShowPaint();
     }
 
@@ -135,6 +149,9 @@ public partial class Showroom
         var coats = new[] { scheme.Main, scheme.Second, scheme.Metal };
         for (var i = 0; i < 3; i++)
             _coatButtons[i].Color = _own[i] ?? new Color(coats[i].Base.X, coats[i].Base.Y, coats[i].Base.Z);
+        _coatButtons[3].Color = _own[3] ?? scheme.Energy ?? Amber;
+        _glowSlider.SetValueNoSignal(_glow);
+        _glowLabel.Text = $"Leuchtkraft {_glow * 100:0} %";
         _ageSlider.SetValueNoSignal(_age);
         _ageLabel.Text = $"Abnutzung {_age * 100:0} %";
         _paintNote.Text = row.Views[HdLook] is null ? "Von dieser Maschine gibt es kein HD-Modell."
@@ -158,6 +175,10 @@ public partial class Showroom
             _own[i] = words[i + 1] is "-" or "" ? null : Color.FromHtml(words[i + 1]);
         if (words.Length > 4)
             _age = float.Parse(words[4], CultureInfo.InvariantCulture);
+        if (words.Length > 5)
+            _own[3] = words[5] is "-" or "" ? null : Color.FromHtml(words[5]);
+        if (words.Length > 6)
+            _glow = float.Parse(words[6], CultureInfo.InvariantCulture);
         ApplyPaint();
         GD.Print($"showroom paint: {wanted}, {CurrentRow?.Painted ?? 0} meshes");
         if (System.Environment.GetEnvironmentVariable("MACHINES_SHOWROOM_PAINT_OPEN") == "1")

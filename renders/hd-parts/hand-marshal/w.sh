@@ -1,0 +1,5 @@
+#!/bin/bash
+# w.sh   seats of all loadouts by the game's own code, then contacts and the composed models (waffen.py)
+cd /c/Projekte/machines/renders/hd-parts; PY="/c/Program Files/Blender Foundation/Blender 5.2/5.2/python/bin/python.exe"; BL="C:/Program Files/Blender Foundation/Blender 5.2/blender.exe"
+./hand-marshal/sitz/aus/sitz.exe C:/Projekte/machines/renders/hd-parts/probe-hand hand-marshal/log/sitze.json PULSE_CANNON,PULSE_CANNON,- MULTI_LAUNCHER5,MULTI_LAUNCHER5,PULSE_CANNON SUPERCHARGE,TREACHERY,MULTI_LAUNCHER4 PLASMA_CANNON1,PLASMA_CANNON1,HEAVY_BOLTER2 PLASMA_CANNON2,PLASMA_CANNON2,MULTI_LAUNCHER3 PULSE_CANNON,PULSE_CANNON,PLASMA_CANNON1 -,-,HEAVY_BOLTER1 -,-,MULTI_LAUNCHER5 MULTI_LAUNCHER2,MULTI_LAUNCHER2,- MULTI_LAUNCHER7,MULTI_LAUNCHER7,- MULTI_LAUNCHER1,MULTI_LAUNCHER1,- > hand-marshal/log/sitze.txt
+"$PY" rad/schwer.py hand-marshal/log/waffen.log "$BL" -b --factory-startup --python-exit-code 1 -P hand-marshal/waffen.py -- write; grep -a "RESULT\|Error\|line" hand-marshal/log/waffen.log

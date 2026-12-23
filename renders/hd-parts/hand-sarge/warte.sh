@@ -1,0 +1,2 @@
+# warte.sh <file> <word>   up to 170 s for a word in a file newer than hand-sarge/log/marke
+cd /c/Projekte/machines/renders/hd-parts; for i in $(seq 34); do [ "$1" -nt hand-sarge/log/marke ] && grep -q "$2" "$1" && break; sleep 5; done; date +%H:%M; [ "$1" -nt hand-sarge/log/marke ] && cat "$1" | cut -c1-300; cat hand-sarge/log/{kaesten,spielbau}.txt | tail -4; df -h /c | tail -1 | awk '{print $4}'

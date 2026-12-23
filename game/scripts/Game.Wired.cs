@@ -387,6 +387,9 @@ public partial class Game
                 if (_driven is { } driven && (driven.Id == e.Actor || driven.Id == e.Other))
                     CameraRig.Shake(at, 4, 0.4f);
                 break;
+            case GameEventKind.WiredDashed when view is not null && World.Find<Machine>(e.Actor) is { } thrown && World.Wired is { } run:
+                view.Dashed(run.Heroes.Values.FirstOrDefault(h => h.Hero == thrown.Id)?.DashWay ?? run.Bodies.GetValueOrDefault(thrown.Id)?.DashWay ?? default, thrown.Facing, World.Time);
+                break;
             case GameEventKind.WiredAnchoring or GameEventKind.WiredReleasing:
                 _audio.Play("SID_DOOR", at);
                 break;

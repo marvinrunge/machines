@@ -347,6 +347,43 @@ public static class HeroSeat
     // Across the chassis' centre line, or a mount's.
     private static readonly Matrix4x4 Turned = Matrix4x4.CreateScale(1, 1, -1);
 
+    /// <summary>
+    /// The seat of a weapon on an automatic mount (<see cref="HeroDonors.AutoAt"/>): it turns there, so it is not fitted onto the
+    /// body as a driven one is, but stands with its middle over the mount, sticks forward out of it or hangs under it. Where the
+    /// chassis has a turntable of its own there, <paramref name="lift"/> is the bearing the weapon goes on instead.
+    /// </summary>
+    public static Matrix4x4 AutoSeat(string chassis, HeroWorn worn, Vector3 lift = default)
+    {
+        var place = HeroDonors.AutoAt(chassis, worn.Side);
+        if (MountBox.Of(Shape(chassis, worn).SelectMany(s => s).ToList()) is not { } box)
+            return Matrix4x4.Identity;
+        var size = Math.Max(box.MaxX - box.MinX, Math.Max(box.MaxY - box.MinY, box.MaxZ - box.MinZ));
+        var scale = Math.Min(1, place.Room / Math.Max(size, 0.01f));
+        var sized = box * scale;
+        var forward = place.Stand == HeroDonors.AutoStand.Forward;
+        return Matrix4x4.CreateScale(scale) * Matrix4x4.CreateTranslation(forward ? -sized.MinX - AutoSunk : -(sized.MinX + sized.MaxX) / 2,
+            place.Stand switch
+            {
+                HeroDonors.AutoStand.On => -sized.MinY - AutoSunk,
+                HeroDonors.AutoStand.Under => -sized.MaxY + AutoSunk,
+                _ => -(sized.MinY + sized.MaxY) / 2,
+            }, -(sized.MinZ + sized.MaxZ) / 2) * Matrix4x4.CreateTranslation(lift);
+    }
+
+    /// <summary>
+    /// Where a chassis' own turntable on an automatic mount (its part <c>auto1_turn</c>) holds the gun (<c>auto1_lift</c> on it),
+    /// in the mount's axes; zero on a mount without one.
+    /// </summary>
+    public static Vector3 Lift(IReadOnlyList<RigShape> body, Mounting side)
+    {
+        var name = HeroDonors.AutoPart(side);
+        var (turn, lift) = (body.FirstOrDefault(p => p.Name == $"{name}_turn"), body.FirstOrDefault(p => p.Name == $"{name}_lift"));
+        return turn is null || lift is null ? default : (lift.Rest * turn.Rest).Translation;
+    }
+
+    // How far a weapon on an automatic mount goes into it, so that no gap shows.
+    private const float AutoSunk = 0.04f;
+
     // Row vectors: a weapon that leans the other way is turned over first of all.
     private static Matrix4x4 Fitted(string chassis, HeroWorn worn) =>
         (worn.Donor.Mirrored ? Turned : Matrix4x4.Identity) * Matrix4x4.CreateScale(HeroDonors.Scale(chassis, worn.Weapon));
@@ -376,6 +413,8 @@ public static class HeroSeat
             var sized = (worn.Donor.Mirrored ? hanging.Across : hanging) * HeroDonors.Scale(chassis, worn.Weapon);
             return fitted * Matrix4x4.CreateTranslation(-(sized.MinX + sized.MaxX) / 2, -(sized.MinY + sized.MaxY) / 2, -(sized.MinZ + sized.MaxZ) / 2);
         }
+        if (HeroDonors.Centred(chassis) && !HeroDonors.Leans(worn.Weapon) && worn.Side != Mounting.Top && Before(chassis, body, solid, worn) is { } before)
+            return fitted * Matrix4x4.CreateTranslation(before);
         var parts = Parts(body);
         var side = worn.Side;
         var own = RigGraft.MountOf(parts, side);
@@ -412,6 +451,26 @@ public static class HeroSeat
         var points = Points(shape, box, seat * mount);
         var move = Fit(solid, seated, points, Wanted(chassis, worn), Twinned(chassis, side), side == Mounting.Right);
         return seat * mount * Matrix4x4.CreateTranslation(move) * back;
+    }
+
+    // How much of a weapon may lie behind the face it stands before: a launcher's fins go in, its box begins there.
+    private const float BehindFace = 0.1f;
+
+    /// <summary>
+    /// What puts a weapon with its middle on the axis of a mount in an arm's end, its back at the arm's face
+    /// (<see cref="HeroDonors.Centred"/>); null where the body has no face close behind the mount, as on a model that stands in.
+    /// </summary>
+    private static Vector3? Before(string chassis, IReadOnlyList<RigShape> body, HeroSolid solid, HeroWorn worn)
+    {
+        var mount = MountPlace(body, worn.Side);
+        var shape = Shape(chassis, worn).ToList();
+        if (solid.Skin(mount.Translation, new Vector3(mount.M11, mount.M12, mount.M13)) is not (> -1.5f and < 0 and var face)
+            || MountBox.Of(shape.SelectMany(s => s).ToList()) is not { } box)
+            return null;
+        var scale = HeroDonors.Scale(chassis, worn.Weapon);
+        var sized = (worn.Donor.Mirrored ? box.Across : box) * scale;
+        var along = HeroSolid.Spread(shape, HeroSolid.Cell).Select(p => p.X * scale).Order().ToList();
+        return new Vector3(face - (along.Count > 0 ? along[(int)(along.Count * BehindFace)] : sized.MinX), -(sized.MinY + sized.MaxY) / 2, -(sized.MinZ + sized.MaxZ) / 2);
     }
 
     /// <summary>What a weapon has to come up to (see <see cref="Fit"/>): how much of it the body has to hold and to stand under it.</summary>

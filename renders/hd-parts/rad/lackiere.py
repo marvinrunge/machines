@@ -24,8 +24,17 @@ WHO = {"c5rumpf": (C5 + "-eigen", 1., {}, [("hip", [(0, 0, 0)]), ("body", [(-.13
        "geo3": ("geo-locator-3-hull", 0.9, {}, [("body", [(0, 0, 0)])]),
        "spy3": ("spy-locator-3-hull", 0.45, {}, [("head", [(0, 0, 0)])]),
        "spy5": ("spy-locator-5-hull", 0.42, {}, [("head", [(0, 0, 0)])]),
+       "grunt1": ("aggressor-1-grunt-hand", .42, {}, []), "grunt2": ("aggressor-2-grunt-hand", .42, {}, []), "grunt3": ("aggressor-3-grunt-hand", .55, {}, []), "bolter": ("grunt-bolter-hand", .32, {}, []), "hbolter": ("grunt-heavy-bolter-hand", .38, {}, []),
+       "r3rumpf": ("aggressor-3-assassin-hull-lack", 0.9, {}, []),
+       "r3bein": ("aggressor-3-assassin-l1t-lack", 0.7, {}, []),
+       "r3becken": ("aggressor-3-assassin-pelvis-lack", 0.9, {}, []),
+       "r3kasten": ("aggressor-3-assassin-fplat-lack", 0.4, {}, []),
+       "r3antenne": ("aggressor-3-assassin-antenna-lack", 0.3, {}, []),
        "radlack": ("wheel-hd-lack", .35, {}, [])}
 # further words: age=<0..1>, grund (Gemini's base pictures), as=<texture ending>, haupt=/zweit=/metall=<r,g,b> other colours for red, yellow and the dark metal
+import json, os      # a folder with bau/lack.json brings its own entry (einheit.py)
+for w in sys.argv[sys.argv.index("--") + 1:]:
+    if w not in WHO and os.path.exists(W + w + "/bau/lack.json"): q = json.load(open(W + w + "/bau/lack.json")); WHO[w] = (q["textur"], q["mass"], {k: tuple(map(tuple, v)) for k, v in q["toene"].items()}, [])
 A = sys.argv[sys.argv.index("--") + 1:]; kw = {}; end = ""; T2 = {}
 for w in [w for w in A if w not in WHO]:
     k, _, v = w.partition("=")

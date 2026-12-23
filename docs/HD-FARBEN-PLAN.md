@@ -83,6 +83,8 @@ Das ist noch nicht erprobt. Risiko: Meshy malt Kanten zwischen zwei Farben unsch
 Deshalb zuerst eine Probe am Reaper 3; der Nutzer entscheidet am Bild. Die Texturen gehören den Teilen, viele Waffen und
 Augenkästen stecken in mehreren Maschinen und müssen nur einmal bemalt werden.
 
+Probe am Reaper 3 gebaut (2026-12-22, `rad/fremd_karten.py`, `rad/reaper3.sh`, Modell in `probe-modelle`), wartet auf das Urteil.
+
 Klappt es bei einem Modell nicht, bekommt es nur eine Farbmaske auf sein altes Bild. Dann sind die Farben frei, aber es
 wird nicht sauber.
 

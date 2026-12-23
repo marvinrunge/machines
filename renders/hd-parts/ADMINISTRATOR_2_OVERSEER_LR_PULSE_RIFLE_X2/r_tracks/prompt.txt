@@ -1,0 +1,6 @@
+The picture is a finished 2x2 sheet of one track unit: the side plate and the belt it carries of the Overseer 2, a small combat robot of a game: four orthographic views of the same piece on white, from which a 3D model is built.
+
+Give back the same sheet with one change and nothing else touched:
+- The big round dome on the side plate becomes yellow as in the reference: a domed, warm yellow glowing lens, with only the small hub at its centre blue with its three-blade symbol. The orange plate between the dome and the slanted vents becomes red armour like the rest of the plate.
+- Everything else stays exactly as it is: the four views in their cells, every outline, the colours, the wear, every other detail. Make the change in every view that shows the spot, so the four views still agree.
+- No text, no labels, plain white background, no lines between the cells.

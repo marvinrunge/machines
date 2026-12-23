@@ -2,7 +2,7 @@
 machine's own eyes.   einbau.py <ID> <node or *suffix>=<folder/piece>:<texture>[:flip][:glow][,<second piece>...] ...     node "wheels": every ?_w<n>"""
 import json, sys, os, re, fnmatch
 import numpy as np
-R = "C:/Projekte/machines/"; C = R + "classic/"; W = R + "renders/hd-parts/"; ID = sys.argv[1]; J = C + "built/models/red/" + ID + ".json"
+R = "C:/Projekte/machines/"; C = R + "classic/"; W = R + "renders/hd-parts/"; ID = sys.argv[1]; J = os.environ.get("EINBAU_ZIEL", C + "built/models/red/") + ID + ".json"
 m = json.load(open(J)); O = json.load(open(C + "remake/models/red/" + ID + ".json")); N = m["rig"]["nodes"]; ON = O["rig"]["nodes"]
 p0 = next(p for n in ON for p in n["parts"] if p.get("normals")); t = np.array(p0["positions"], float).reshape(-1, 3, 3); nn = np.array(p0["normals"], float).reshape(-1, 3, 3).mean(1)
 WANT = np.sign((np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]) * nn).sum(1).mean())

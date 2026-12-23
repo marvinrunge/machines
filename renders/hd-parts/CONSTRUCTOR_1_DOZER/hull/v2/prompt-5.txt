@@ -1,0 +1,7 @@
+This is a 2x2 reference sheet of a robot hull: four orthographic views of the same piece. Top left is the front (master, leave it exactly as it is, pixel for pixel), top right and bottom right the two sides, bottom left the back. Keep every outline, the scale, the position in each cell, the colours, the lighting and the white background.
+
+Make only these changes:
+1. Shoulders. In the front view (top left) each shoulder is a round red cylinder pod sticking out sideways, with a ribbed collar where it meets the body. In both side views (top right, bottom right) we look straight at the end of that pod, so there it must be a round red disc of the same diameter as the pod's height in the front view, with a dark ribbed ring around it; the small square hatch with five yellow dots becomes a round hatch with five yellow dots in the middle of that disc. No square plate there.
+2. Back slats. The yellow slats in the back view (bottom left) and along the lower edge of the bottom-right side view must look exactly like the yellow slats along the upper right edge of the top-right side view: rounded yellow slats with dark gaps between them, the same count, size and shape. Not wide flat bars.
+
+Do not add, remove or move anything else.

@@ -1,0 +1,5 @@
+PY="/c/Program Files/Blender Foundation/Blender 5.2/5.2/python/bin/python.exe"; cd /c/Projekte/machines/renders/hd-parts; V=35_25,215_20,0_5,90_5
+"$PY" hand-geo1/studio.py GEO_LOCATOR hand-geo1-ori Original $V MACHINES_STUDIO_WIRED=1; "$PY" hand-geo1/studio.py GEO_LOCATOR hand-geo1-hd Hd $V MACHINES_STUDIO_WIRED=1
+A=probe-hand/vor-grunt-a; B=probe-hand/vor-grunt-b; M=../../classic; for k in hd ori; do D=$M/built/models/red; [ $k = ori ] && D=$M/models/red; mkdir -p $A-$k $B-$k
+cp $D/AGGRESSOR_1_GRUNT_R_ELECTRIC_CHARGE.json $A-$k/AGGRESSOR_1_GRUNT_R_BOLTER.json; cp $D/AGGRESSOR_2_GRUNT_L_ELECTRIC_CHARGE.json $A-$k/AGGRESSOR_2_GRUNT_L_BOLTER.json; cp $D/AGGRESSOR_2_GRUNT_L_FLAME_THROWER2.json $B-$k/AGGRESSOR_2_GRUNT_L_BOLTER.json; done
+for x in a b; do "$PY" hand-geo1/studio.py GRUNT hand-gruntwaffen-hd-$x Hd $V C:/Projekte/machines/renders/hd-parts/probe-hand/vor-grunt-$x-hd; "$PY" hand-geo1/studio.py GRUNT hand-gruntwaffen-ori-$x Hd $V C:/Projekte/machines/renders/hd-parts/probe-hand/vor-grunt-$x-ori; done

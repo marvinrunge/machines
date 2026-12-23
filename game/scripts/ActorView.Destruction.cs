@@ -36,6 +36,7 @@ public partial class ActorView
     /// </summary>
     public void BlowUp(Effects effects, ClassicAssets assets)
     {
+        EndTeleport();
         EyesOut();
         if (IsBuilding)
         {
@@ -53,6 +54,17 @@ public partial class ActorView
             Blowup.Machine(this, _model as Node3D, assets, effects);
     }
 
+    // A machine destroyed while it still glows in (see TeleportIn) gets its paint back: its pieces take what it wears with
+    // them, and nothing fades the glow on them, so they lay about as flat turquoise or white shapes.
+    private void EndTeleport()
+    {
+        if (_beam is null)
+            return;
+        _beam = null;
+        foreach (var mesh in Shape())
+            mesh.MaterialOverride = null;
+    }
+
     /// <summary>The actor was destroyed by the ion beam or recycled, and its view goes: see <see cref="Blowup.Vaporise"/>.</summary>
     public void Vaporise()
     {
@@ -63,6 +75,7 @@ public partial class ActorView
     /// <summary>The actor was destroyed by the vortex, and its view goes: see <see cref="Blowup.Swallow"/>.</summary>
     public void Swallow()
     {
+        EndTeleport();
         if (_model is Node3D model && GetParent() is { } parent)
             Blowup.Swallow(this, model, parent);
     }

@@ -41,12 +41,15 @@ public static class MachineBodies
         // BOSS 1: flies, keeps its box in the air.
         // BOSS 2: flies, keeps its box in the air.
         // BOSS 3: flies, keeps its box in the air.
+        // BOSS 4: flies, keeps its box in the air.
         // COMMANDER 4 (radius 1.63, 4 models): classic 3.29 x 4.87 x 6.39, overhauled 3.29 x 4.89 x 6.39, HD 3.19 x 4.40 x 6.24 m.
         [("ADMINISTRATOR", "COMMANDER", 4)] = new(1.95f, 1.45f, 2.55f, 6.40f),
         // COMMANDER 5 (radius 2.00, 3 models): classic 3.74 x 6.34 x 9.15, overhauled 3.74 x 6.32 x 9.15, HD 3.43 x 6.33 x 8.97 m.
         [("ADMINISTRATOR", "COMMANDER", 5)] = new(1.95f, 1.85f, 3.20f, 9.20f),
         // COMMANDER 6 (radius 2.50, 2 models): classic 4.47 x 9.80 x 11.44, overhauled 4.47 x 9.80 x 11.44, HD 4.47 x 9.80 x 11.44 m.
         [("ADMINISTRATOR", "COMMANDER", 6)] = new(2.25f, 2.30f, 4.95f, 11.45f),
+        // COMMANDER 7 (radius 3.20, 2026-12-23): HD 9.31 x 12.80 x 14.75 m, the other looks show the Commander 6.
+        [("ADMINISTRATOR", "COMMANDER", 7)] = new(4.55f, 4.80f, 6.40f, 14.75f),
         // OVERSEER 2 (radius 2.06, 3 models): classic 4.01 x 5.44 x 4.86, overhauled 4.01 x 5.44 x 4.86, HD 3.87 x 4.70 x 4.92 m.
         [("ADMINISTRATOR", "OVERSEER", 2)] = new(2.65f, 1.40f, 2.75f, 4.95f),
         // OVERSEER 3 (radius 2.40, 3 models): classic 5.22 x 5.94 x 5.89, overhauled 5.09 x 5.84 x 5.89, HD 5.01 x 5.69 x 5.81 m.
@@ -61,6 +64,8 @@ public static class MachineBodies
         [("AGGRESSOR", "ASSASSIN", 5)] = new(4.40f, 4.30f, 3.30f, 8.15f),
         // ASSASSIN 6 (radius 2.88, 2 models): classic 9.78 x 9.68 x 6.79, overhauled 9.78 x 9.68 x 6.79, HD 9.78 x 9.68 x 6.79 m.
         [("AGGRESSOR", "ASSASSIN", 6)] = new(4.35f, 5.45f, 4.90f, 6.80f),
+        // ASSASSIN 7 (radius 3.36, 2026-12-23): HD 8.48 x 10.12 x 9.01 m, the other looks show the Reaper 5, longer behind.
+        [("AGGRESSOR", "ASSASSIN", 7)] = new(5.25f, 4.30f, 5.10f, 9.05f),
         // ASSASSIN 9: no such machine in the data, left out.
         // BALLISTA 3 (radius 1.50, 3 models): classic 4.50 x 2.99 x 4.58, overhauled 4.24 x 2.99 x 4.58, HD 4.24 x 2.99 x 4.58 m.
         [("AGGRESSOR", "BALLISTA", 3)] = new(2.70f, 2.35f, 1.50f, 4.60f),

@@ -96,7 +96,7 @@ public sealed class StoryDesk(Game game, ClassicAssets assets) : HangarDesk
 
     /// <summary>The hero as the bench has it: its chassis, the weapon on each mounting (Left, Right, Top).</summary>
     private (string Chassis, string?[] Weapons) Now() =>
-        (Loadout.Chassis.Catalogue, Enum.GetValues<Mounting>().Select(m => Loadout.Weapon(m)?.Catalogue).ToArray());
+        (Loadout.Chassis.Catalogue, Mountings.Driven.Select(m => Loadout.Weapon(m)?.Catalogue).ToArray());
 
     private StoryRefitCommand Command((string Chassis, string?[] Weapons) hero) =>
         new(Game.Player, Seat, hero.Chassis, hero.Weapons[(int)Mounting.Left], hero.Weapons[(int)Mounting.Right], hero.Weapons[(int)Mounting.Top]);
@@ -127,7 +127,7 @@ public sealed class StoryDesk(Game game, ClassicAssets assets) : HangarDesk
     private (string Chassis, string?[] Weapons) On(string chassis)
     {
         var probe = Loadout.OnChassis(new WiredItem(-1, WiredKind.Chassis, chassis));
-        return (chassis, Enum.GetValues<Mounting>().Select(m => probe.Weapon(m)?.Catalogue).ToArray());
+        return (chassis, Mountings.Driven.Select(m => probe.Weapon(m)?.Catalogue).ToArray());
     }
 
     public override string? WhyNot(HangarGood good, WiredSlot slot, bool replace = false)

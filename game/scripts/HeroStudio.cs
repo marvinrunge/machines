@@ -20,6 +20,8 @@ namespace Machines.Game;
 /// </list>
 /// MACHINES_HERO_RACE=blue wears that race's colours; MACHINES_HERO_TURN=&lt;degrees&gt; walks the camera round it and
 /// MACHINES_HERO_RISE=&lt;degrees&gt; sets its height, below the ground for what hangs under a flyer.
+/// MACHINES_HERO_AIM=&lt;degrees&gt; turns its guns to its right, or the turret that carries them;
+/// MACHINES_HERO_RECOIL=&lt;metres&gt; shows its guns as far back as a recoil of that length takes them.
 /// </summary>
 public partial class HeroStudio(string path, string[] what) : Node
 {
@@ -35,7 +37,7 @@ public partial class HeroStudio(string path, string[] what) : Node
 
     private ClassicAssets _assets = null!;
     private Race _race = Race.Red;
-    private float _turn, _rise = Mathf.DegToRad(20);
+    private float _turn, _recoil, _aim, _rise = Mathf.DegToRad(20);
     private SubViewport _viewport = null!;
     private Camera3D _camera = null!;
     private Node3D _stage = null!, _floor = null!;
@@ -49,6 +51,10 @@ public partial class HeroStudio(string path, string[] what) : Node
             _turn = Mathf.DegToRad(turn);
         if (float.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_HERO_RISE"), System.Globalization.CultureInfo.InvariantCulture, out var rise))
             _rise = Mathf.DegToRad(rise);
+        if (float.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_HERO_RECOIL"), System.Globalization.CultureInfo.InvariantCulture, out var recoil))
+            _recoil = recoil;
+        if (float.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_HERO_AIM"), System.Globalization.CultureInfo.InvariantCulture, out var aim))
+            _aim = Mathf.DegToRad(aim);
         BuildStage();
         await (what switch
         {
@@ -162,8 +168,16 @@ public partial class HeroStudio(string path, string[] what) : Node
         var view = RigView.Create(rig);
         _stage.AddChild(view);
         // It stands as it does in the game: legs in their resting cycle, hovering parts where their motion has them.
+        // Its guns' swing is what a sighted driver of a hull that aims as a whole gives them (Game.TurnDrawnGun).
+        view.GunSwing = _aim;
         for (var f = 0; f < 3; f++)
             view.Animate(1f / 30, 0, 0, 0, 0);
+        if (_recoil > 0)
+        {
+            foreach (var side in rig.Weapons.Select(w => w.Mounting).Distinct())
+                view.Fire(side, _recoil, 1f / 30, 1, 2, turn: false);
+            view.Animate(1f / 30, 0, 0, 0, 0);
+        }
         var points = Points(view, rig);
         var low = points.Min(p => p.Y);
         _floor.Position = Vector3.Up * Mathf.Min(low, 0.02f);
@@ -193,7 +207,7 @@ public partial class HeroStudio(string path, string[] what) : Node
             if (view.FindChild($"Part{i}", true, false) is not Node3D part || part.GetNodeOrNull<MeshInstance3D>("Mesh") is not { Mesh: ArrayMesh mesh } instance)
                 continue;
             for (var s = 0; s < mesh.GetSurfaceCount(); s++)
-                if (mesh.SurfaceGetMaterial(s) is not ShaderMaterial)
+                if (mesh.SurfaceGetMaterial(s) is not ShaderMaterial flat || LackShader.Is(flat))
                     points.AddRange(mesh.SurfaceGetArrays(s)[(int)Mesh.ArrayType.Vertex].AsVector3Array().Select(v => instance.GlobalTransform * v));
         }
         return points.Count > 0 ? points : [Vector3.Zero];

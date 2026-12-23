@@ -1,0 +1,2 @@
+# warte.sh <file> <pattern> : waits up to 170 s for a line, then prints where all five stand
+cd C:/Projekte/machines/renders/hd-parts; for i in $(seq ${3:-41}); do grep -qE "$2" $1 2>/dev/null && break; sleep 4; done; date +%H:%M; for f in factory3 lab1 lab3 factory4 factory5; do [ -f bau-military-$f/log.txt ] && echo "$f: $(grep -vE 'RESULT' bau-military-$f/log.txt | tail -1 | cut -c1-140)"; done; df -h /c | tail -1 | awk '{print $4}'

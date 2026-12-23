@@ -55,7 +55,7 @@ if A[0] != "paint":
         a, b = cor[i], cor[(i + 1) % 5]; m = (a + b) / 2; u = (b - a).normalized(); L = (b - a).length
         if u.cross(Vector((0, 0, 1))).dot(m) < 0: u = -u
         V = B.Frame(m * 1. + Vector((0, 0, -.03)), u, (-m * .1 + Vector((0, 0, -.34))).normalized(), m)
-        if i in (0, 4): T.slats(k, V, -.26, .26, .07, .27, 6, h=.045, frame="steel", w=.035)
+        if i in (0, 4): T.slats(k, V, -.26, .26, .07, .27, 6, h=.045, field="lamp", frame="steel", w=.035)
         elif i != 3: k.bolts(V, [(s * L * .38, t) for s in (1, -1) for t in (.06, .27)], r=.028, h=.022)
         if i == 0:
             W = B.Frame(m + Vector((0, 0, .03)), u, (-m * .1 + Vector((0, 0, .34))).normalized(), m); [k.plate(W, [(t, .05), (t + .07, .05), (t + .13, .30), (t + .06, .30)], .012, "yellow", h0=-.01, wh=.004, low=False) for t in (-.12, .02)]

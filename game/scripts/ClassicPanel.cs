@@ -26,7 +26,7 @@ public partial class ClassicPanel(Game game, Texture2D? planetMap) : Control
     private const int BarWidth = 77, BarHeight = 14, BarGap = 5;
 
     // ClicksUp: it clicks again when the button comes up, as the icons of a queue do (MachProductionIcon).
-    private sealed record Widget(Rect2 Rect, Action<Rect2> Draw, Action? Click = null, string? Prompt = null, bool ClicksUp = false);
+    private sealed record Widget(Rect2 Rect, Action<Rect2> Draw, Action? Click = null, string? Prompt = null, bool ClicksUp = false, Action? Right = null);
 
     private readonly List<Widget> _widgets = [];
     private float _scale = 1;
@@ -53,7 +53,7 @@ public partial class ClassicPanel(Game game, Texture2D? planetMap) : Control
     private string? _contextPrompt;
 
     /// <summary>The panel's width on screen, as far as it has slid out.</summary>
-    public float ScreenWidth => _edge * _scale;
+    public float ScreenWidth => Drawer ? RailShown * RailWidth * _unit : _edge * _scale;
 
     // ---- sliding (MachInGameScreen's controlPanelXPos, MachGuiControlPanelOnOffBtn) --------------
 
@@ -74,7 +74,7 @@ public partial class ClassicPanel(Game game, Texture2D? planetMap) : Control
     /// </summary>
     private bool PanelNeeded()
     {
-        if (_navigator != NavigatorKind.None || _squadrons != SquadronMode.None || _buildMenu)
+        if (_navigator != NavigatorKind.None || _squadrons != SquadronMode.None || _buildMenu || Drawer && _orders)
             return true;
         var selected = game.Selection.Select(game.World.Find).OfType<Actor>().Where(a => a.Race == Game.Player && game.MayOrder(a)).ToList();
         return selected.Count == 1 && selected[0] is Construction { Complete: true } building && building.Spec.Type is "FACTORY" or "HARDWARE_LAB"
@@ -127,7 +127,8 @@ public partial class ClassicPanel(Game game, Texture2D? planetMap) : Control
         if (selectionKey != _selectionKey)
         {
             _selectionKey = selectionKey;
-            _buildMenu = false;
+            _buildMenu = _buildNext;
+            (_buildNext, _orders, _drawerRow, _drawerCorral) = (false, false, 0, 0);
             _coverOpenedAt = null;
             _corralScrolled = 0;
             _marked.Clear();
@@ -147,6 +148,14 @@ public partial class ClassicPanel(Game game, Texture2D? planetMap) : Control
         _corralArea = null;
         _contextPrompt = null;
         _cancelQueued = null;
+        if (Drawer)
+        {
+            LayDrawer(viewport);
+            if (_hovered is not null)
+                _hovered = _widgets.FirstOrDefault(w => w.Rect == _hovered.Rect);
+            QueueRedraw();
+            return;
+        }
         AddCameraTab();
         AddSlider();
         AddMapArea();
@@ -213,13 +222,16 @@ public partial class ClassicPanel(Game game, Texture2D? planetMap) : Control
     }
 
     /// <summary>The camera tab lies outside the panel's rectangle but takes the mouse all the same.</summary>
-    public override bool _HasPoint(Vector2 point) =>
+    public override bool _HasPoint(Vector2 point) => Drawer ? DrawerHas(point) :
         new Rect2(Vector2.Zero, Size).HasPoint(point) || !game.InFirstPerson && R(PanelWidth + (PanelWidth - _edge), 0, 30, 66).HasPoint(point);
+
+    // Where the continent map lies.
+    private Rect2 MapRect => Drawer ? DrawerMap : R(2, 1, 134, 127);
 
     private void AddMapArea()
     {
         var world = game.World;
-        var mapRect = R(2, 1, 134, 127);
+        var mapRect = MapRect;
         var beacon = world.BeaconLevel(Game.Player) > 0;
         _widgets.Add(new Widget(mapRect, rect => DrawContinentMap(rect, beacon), null,
             !beacon ? "Build a beacon to see the planet"
@@ -745,6 +757,7 @@ public partial class ClassicPanel(Game game, Texture2D? planetMap) : Control
         _buildMenu = true;
         _iconMenu = "build";
         _scrolled = rows * 3;
+        _drawerRow = rows;
     }
 
     /// <summary>Scrolls the icon menu by rows (the end is held at the last full row by the next layout).</summary>
@@ -812,6 +825,12 @@ public partial class ClassicPanel(Game game, Texture2D? planetMap) : Control
 
     public override void _Draw()
     {
+        if (Drawer)
+        {
+            DrawDrawer();
+            DrawPrompt();
+            return;
+        }
         // The panel's own look; only the icons come from the original.
         DrawRect(new Rect2(Vector2.Zero, Size), Panel);
         DrawRect(new Rect2(Size.X - _scale, 0, _scale, Size.Y), Edge);
@@ -843,6 +862,11 @@ public partial class ClassicPanel(Game game, Texture2D? planetMap) : Control
             (_promptShown, _promptSince) = (prompt, Time.GetTicksMsec() / 1000.0);
         if (prompt is not { Length: > 0 })
             return;
+        if (Drawer)
+        {
+            DrawDrawerPrompt(prompt);
+            return;
+        }
         var origin = new Vector2((PanelWidth - 7) * _scale, Size.Y - 24 * _scale);
         var right = GetViewportRect().Size.X - Position.X;
         if (ClassicFont.Get("menu/promtfnt.bmp") is not { } font || ClassicFont.Get("menu/promdfnt.bmp") is not { } shadow)
@@ -949,7 +973,7 @@ public partial class ClassicPanel(Game game, Texture2D? planetMap) : Control
                     DrawCircle(at, 2 * _scale, Colors.White);
             }
         }
-        if (_showBmus && !world.Borrowed)
+        if (_showBmus && !world.Borrowed && !Drawer)
         {
             var state = world.Races[Game.Player];
             // A run has no ceiling to the bank, and a hero of a run with its own purse spends that (World.Bank).
@@ -1007,6 +1031,13 @@ public partial class ClassicPanel(Game game, Texture2D? planetMap) : Control
 
     private void DrawBitmap(Rect2 rect, string path, string fallback)
     {
+        // The HD look's own picture of a unit, on a ground of the panel's (the original's has a sky painted in).
+        if (RaceOf(path) is { } race && UnitIcons.Instead(path, race) is { } icon)
+        {
+            DrawRect(rect, new Color(0.24f, 0.26f, 0.29f));
+            DrawTextureRect(icon, rect, false);
+            return;
+        }
         if (ClassicGui.Bitmap(path) is { } texture)
         {
             DrawTextureRect(texture, rect, false);
@@ -1147,6 +1178,17 @@ public partial class ClassicPanel(Game game, Texture2D? planetMap) : Control
                 _mapPressed = false;
                 AcceptEvent();
                 break;
+            // The drawer's own: the right button takes an order back.
+            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right } right
+                when !game.Holding && _widgets.LastOrDefault(w => w.Rect.HasPoint(right.Position))?.Right is { } takeBack:
+                game.Audio.PlayGui("gui/sounds/igclick.wav");
+                takeBack();
+                AcceptEvent();
+                break;
+            case InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown } wheel when Drawer:
+                TurnDrawer(wheel.Position, wheel.ButtonIndex == MouseButton.WheelUp ? -1 : 1);
+                AcceptEvent();
+                break;
             // In the original's scheme the right button held on the map moves the view; a short click puts things back,
             // shorter on the map because it moves the view too (MachInGameScreen::doHandleRightClickEvent).
             case InputEventMouseButton { ButtonIndex: MouseButton.Right } right when GameOptions.ClassicMouse:
@@ -1199,7 +1241,7 @@ public partial class ClassicPanel(Game game, Texture2D? planetMap) : Control
             if (game.Fog is { Beacon: < 3 } fog && !fog.UncoveredAt(ground))
                 return new Game.Pointed(null, null, ground);
             var world = game.World;
-            var rect = R(2, 1, 134, 127);
+            var rect = MapRect;
             T? Nearest<T>(IEnumerable<T> all, Func<T, NVector2> position) where T : class => all
                 .Select(item => (Item: item, Off: MapPoint(rect, position(item)) - mouse))
                 .Where(found => Math.Abs(found.Off.X) <= 2 * _scale && Math.Abs(found.Off.Y) <= 2 * _scale)
@@ -1220,7 +1262,7 @@ public partial class ClassicPanel(Game game, Texture2D? planetMap) : Control
     /// <summary>The ground point under a click on the continent map, when the map shows the planet.</summary>
     private NVector2? InMap(Vector2 position)
     {
-        var rect = R(2, 1, 134, 127);
+        var rect = MapRect;
         var world = game.World;
         if (!rect.HasPoint(position) || world.BeaconLevel(Game.Player) == 0)
             return null;
@@ -1422,9 +1464,11 @@ public partial class ClassicPanel(Game game, Texture2D? planetMap) : Control
     /// <summary>Closes an open navigator; false if none was open (Esc then does what it otherwise does).</summary>
     public bool CloseNavigator()
     {
-        if (_navigator == NavigatorKind.None)
+        if (_navigator == NavigatorKind.None && !(Drawer && (_orders || _squadrons != SquadronMode.None)))
             return false;
         _navigator = NavigatorKind.None;
+        if (Drawer)
+            (_orders, _squadrons) = (false, SquadronMode.None);
         return true;
     }
 
@@ -1621,6 +1665,9 @@ public partial class ClassicPanel(Game game, Texture2D? planetMap) : Control
     /// <summary>The bitmap folder of a race's colour; takes the race (start position), not its colour, as it looks the colour up itself.</summary>
     internal static string RaceFolder(Race race) => Game.Look(race).ToString().ToLowerInvariant();
 
+    /// <summary>The race in a unit's bitmap name (<c>machines/red/agg1bolt.bmp</c>); null for any other bitmap.</summary>
+    private static Race? RaceOf(string path) => path.Split('/') is [_, var folder, _] && Enum.TryParse<Race>(folder, true, out var race) ? race : null;
+
     // ---- original bitmap names (MachActorBitmaps) -------------------------------------------------
 
     private static string MachineBitmap(ResearchKey key, Race race) =>
@@ -1636,6 +1683,7 @@ public partial class ClassicPanel(Game game, Texture2D? planetMap) : Control
         ("AGGRESSOR", "BALLISTA") => "agb",
         ("AGGRESSOR", "KNIGHT") => "agk",
         ("AGGRESSOR", "NINJA") => "agn",
+        ("AGGRESSOR", "MANTA") => "agm",
         ("CONSTRUCTOR", "DOZER") => "cod",
         ("CONSTRUCTOR", "BUILDER") => "cob",
         ("CONSTRUCTOR", "BEHEMOTH") => "como",

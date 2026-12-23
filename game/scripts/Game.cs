@@ -1643,6 +1643,8 @@ public partial class Game : Node3D
             });
             if (actor is Machine)
                 view.Moving(World.MoveOf(actor.Id), World.Time);
+            if (actor is Machine { AutoGuns.Count: > 0 } turreted)
+                view.TurnAutoGuns(turreted.AutoGuns);
             if (actor is Machine { DrivenByPlayer: true } driven)
             {
                 view.UpperBodyAngle = driven.Id == _driven?.Id ? _headTarget
@@ -1794,7 +1796,7 @@ public partial class Game : Node3D
                     }
                     // Fired in first person at the point under the crosshair: to that point, as far as the weapon
                     // reaches along the line of sight (a hill in the way draws it with the Impact below).
-                    else if (World.PlayerAims.TryGetValue(e.Actor, out var sight) && sight.Height is { } sightHeight
+                    else if (!IsAutoGun(e) && World.PlayerAims.TryGetValue(e.Actor, out var sight) && sight.Height is { } sightHeight
                              && World.Find(e.Actor) is { } sighting && !Blast.IsArea(e.Detail ?? "")
                              && World.Data.Parm.Weapons.FirstOrDefault(w => w.TypeName == e.Detail) is { } sighted
                              && !World.Events.Any(x => x.Kind == GameEventKind.Impact && x.Actor == e.Actor && x.Detail == e.Detail))
@@ -2048,9 +2050,9 @@ public partial class Game : Node3D
         if (World.Find(shooter) is not { } actor || !_views.TryGetValue(shooter, out var view))
             return null;
         var all = actor switch { Machine m => m.Weapons, Construction c => c.Weapons, _ => [] };
-        if (gun >= 0 && gun < all.Count && all[gun].Spec.TypeName == weapon.TypeName)
+        // The automatic guns of a hero count on after its weapons (Machine.GunAt).
+        if (gun >= 0 && (actor is Machine armed ? armed.GunAt(gun) : gun < all.Count ? all[gun] : null) is { } fired && fired.Spec.TypeName == weapon.TypeName)
         {
-            var fired = all[gun];
             var round = _gunRounds.GetValueOrDefault((shooter, fired.Mounting, weapon.TypeName));
             _gunRounds[(shooter, fired.Mounting, weapon.TypeName)] = round + 1;
             // A round that flies leaves its barrel to its view: by its weapon's count of rounds, this tick's in order.
@@ -3754,7 +3756,7 @@ public partial class Game : Node3D
         // while a cutscene plays.
         if (ScreenOver || InCutscene)
         {
-            Issue(new DriveCommand(Player, machine.Id, Driving: true, Weapons: SelectedWeapons(machine), Head: _headTarget, Yaw: SentYaw));
+            Issue(new DriveCommand(Player, machine.Id, Driving: true, Weapons: WithAutoGuns(machine, SelectedWeapons(machine)), Head: _headTarget, Yaw: SentYaw));
             if (Sighted)
                 SendingGun(machine, 0);
             return;
@@ -3848,7 +3850,7 @@ public partial class Game : Node3D
         // The simulation turns left (counter-clockwise in the original's axes) for a positive turn, and steps left for a
         // positive strafe; the client shows the world with y and z swapped, which mirrors it, so on screen both go
         // right. Ctrl turns slowly (FIRST_PERSON_MAX_SLOW_TURN_RATE).
-        Issue(new DriveCommand(Player, machine.Id, Driving: true, forward, Mathf.Clamp(-turn, -1, 1), aimAt, sent, _headTarget,
+        Issue(new DriveCommand(Player, machine.Id, Driving: true, forward, Mathf.Clamp(-turn, -1, 1), aimAt, WithAutoGuns(machine, sent), _headTarget,
             -strafe, SlowHeld(), aimHeight, buttons, SentYaw, Sprint: StorySprintHeld()));
     }
 
@@ -3999,6 +4001,7 @@ public partial class Game : Node3D
         _hud.Weapons.Held = ActHeld;
         _hud.Weapons.Waiting = act => aimsGun && _waiting.Contains(act);
         _hud.Weapons.ShowTriggers(WeaponButtons ? GunPlaces(machine) : null);
+        _hud.Weapons.ShowAutoGuns(machine.AutoGuns, _autoGunsHeld);
         _hud.Radar.Driven = machine;
         // A sighted driver's radar turns with the view, its arrow showing where the hull goes from there.
         _hud.Radar.Head = aimsGun ? Mathf.Wrap(_aimYaw - machine.Facing, -Mathf.Pi, Mathf.Pi) : head;

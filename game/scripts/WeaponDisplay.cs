@@ -36,6 +36,8 @@ public partial class WeaponDisplay : Control
     private readonly Dictionary<Mounting, float> _drop = [];
     private List<(WeaponMount Weapon, bool Selected)> _weapons = [];
     private IReadOnlyList<GunPlace>? _places;
+    private IReadOnlyList<AutoGun> _autos = [];
+    private bool _autosHeld;
 
     /// <summary>A place for a gun: what is on it, if anything, and what fires it.</summary>
     public sealed record GunPlace(Mounting Mounting, WeaponMount? Weapon, IReadOnlyList<KeyMap.Act> Triggers);
@@ -72,6 +74,9 @@ public partial class WeaponDisplay : Control
 
     /// <summary>With a trigger for each weapon, the machine's places for guns; null where Tab picks the weapons, which draws no marks.</summary>
     public void ShowTriggers(IReadOnlyList<GunPlace>? places) => _places = places;
+
+    /// <summary>A Wired hero's automatic guns, a small row under the panels, and whether the player holds their fire.</summary>
+    public void ShowAutoGuns(IReadOnlyList<AutoGun> guns, bool held) => (_autos, _autosHeld) = (guns, held);
 
     public override void _Process(double delta)
     {
@@ -138,7 +143,38 @@ public partial class WeaponDisplay : Control
             end = new Vector2(at.X + background.GetWidth(), Mathf.Max(end.Y, Mathf.Max(at.Y + background.GetHeight(), Bottom)));
             at.X += background.GetWidth() + Mathf.Round(2 * scale);
         }
+        if (_autos.Count > 0)
+            end = DrawAutoGuns(new Vector2(start.X + Mathf.Round(2 * scale), end.Y + Mathf.Round(4 * scale)), end, scale);
         Area = new Rect2(start, end - start);
+    }
+
+    /// <summary>
+    /// The automatic guns: for each a little plate with its weapon's icon at half its size, its charge under it and a lamp that
+    /// is lit while it has a target; while they hold their fire they are dimmed and say so.
+    /// </summary>
+    private Vector2 DrawAutoGuns(Vector2 at, Vector2 end, float scale)
+    {
+        var size = Mathf.RoundToInt(8 * scale);
+        var word = _autosHeld ? Lang.T("Auto: hold [{0}]", KeyMap.Name(KeyMap.Act.AutoGuns)) : Lang.T("Auto [{0}]", KeyMap.Name(KeyMap.Act.AutoGuns));
+        Say(at + new Vector2(0, 8 * scale), word, size, _autosHeld ? MenuTheme.Bright : MenuTheme.Dim.Lightened(0.2f), 0);
+        at.Y += Mathf.Round(11 * scale);
+        var box = new Vector2(Mathf.Round(39 * scale), Mathf.Round(24 * scale));
+        foreach (var gun in _autos)
+        {
+            var plate = new Rect2(at, box);
+            var lit = gun.Target is not null;
+            DrawRect(plate, new Color(0, 0, 0, 0.55f));
+            if (Icons.TryGetValue(gun.Weapons[0].Spec.TypeName, out var icon) && Bitmap(icon, scale) is { } picture)
+                DrawTextureRect(picture, new Rect2(at + new Vector2(2, 2) * scale, picture.GetSize() * 0.5f), false, new Color(1, 1, 1, _autosHeld ? 0.35f : 0.9f));
+            var charge = gun.Weapons.Max(w => w.ChargePercent) / 100f;
+            DrawRect(new Rect2(at + new Vector2(2, 21) * scale, new Vector2((box.X - 4 * scale) * charge, 1.5f * scale)), new Color(MenuTheme.Glow, _autosHeld ? 0.35f : 0.9f));
+            DrawRect(plate, new Color(lit ? MenuTheme.Glow : MenuTheme.Dim, lit ? 0.9f : 0.5f), false, scale);
+            if (lit)
+                DrawRect(new Rect2(plate.End.X - 5 * scale, at.Y + 2 * scale, 3 * scale, 3 * scale), MenuTheme.Glow);
+            at.X += box.X + Mathf.Round(3 * scale);
+        }
+        Bottom = at.Y + box.Y;
+        return new Vector2(Mathf.Max(end.X, at.X), Bottom);
     }
 
     /// <summary>A battery's marks on its panel: "×n" in the icon's top right corner, and between bar and icon a pip for each copy, lit while loaded.</summary>

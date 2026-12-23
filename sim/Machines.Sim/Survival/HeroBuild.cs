@@ -22,7 +22,7 @@ public sealed record HeroBuild
     /// <summary>The chassis' data with the hero's toughness, the modules and overload worked in; this hero's own copy.</summary>
     public required MachineLevel Stats { get; init; }
 
-    /// <summary>The weapons on the machine: left, right, top, leaving out empty slots, a battery's copies next to each other in order.</summary>
+    /// <summary>The weapons on the machine: left, right, top, then the automatic mounts', leaving out empty slots, a battery's copies next to each other in order.</summary>
     public required IReadOnlyList<HeroWeapon> Weapons { get; init; }
 
     /// <summary>The combo that names the weapons (<see cref="WeaponCombos.Split"/> reads it), or null for none.</summary>
@@ -257,5 +257,5 @@ public sealed record HeroBuild
     /// </summary>
     private static string? Combo(IReadOnlyList<HeroWeapon> weapons) => weapons.Count == 0
         ? null
-        : string.Join('_', weapons.Select(w => $"{w.Mounting.ToString()[0]}_{w.Spec.TypeName}"));
+        : string.Join('_', weapons.Select(w => $"{w.Mounting.Token()}_{w.Spec.TypeName}"));
 }

@@ -42,7 +42,7 @@ public static partial class HangarText
     });
 
     /// <summary>Which side of the hero a mounting is on.</summary>
-    public static string Side(Mounting mounting) => Lang.T(mounting switch
+    public static string Side(Mounting mounting) => mounting.IsAuto() ? Lang.T("Auto {0}", mounting - Mounting.Top) : Lang.T(mounting switch
     {
         Mounting.Left => "Left",
         Mounting.Right => "Right",
@@ -94,7 +94,9 @@ public static partial class HangarText
         weapon is not null && WiredCatalogue.FindWeapon(weapon) is { Single: true } ? 1 : WiredCatalogue.MostCopies(chassis, mounting);
 
     /// <summary>A chassis in full, for its plate.</summary>
-    public static string Plate(WiredChassis chassis) => Lang.T("Weapons: {0} · Modules: {1} · Carries {2} · Supplies {3}",
+    public static string Plate(WiredChassis chassis) => chassis.Slots.Count(s => s.Mounting.IsAuto()) is > 0 and var autos
+        ? Lang.T("Weapons: {0} + {1} automatic · Modules: {2} · Carries {3} · Supplies {4}", chassis.Slots.Count(s => s.Fixed is null) - autos, autos, chassis.Modules, chassis.Load, chassis.Power)
+        : Lang.T("Weapons: {0} · Modules: {1} · Carries {2} · Supplies {3}",
         chassis.Slots.Count(s => s.Fixed is null), chassis.Modules, chassis.Load, chassis.Power);
 
     /// <summary>What a run opened, by its id in the profile.</summary>

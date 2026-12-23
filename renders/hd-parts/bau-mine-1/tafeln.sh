@@ -1,0 +1,2 @@
+cd /c/Projekte/machines/renders/hd-parts; P="/c/Program Files/Blender Foundation/Blender 5.2/5.2/python/bin/python.exe"
+for t in "$@"; do for i in 1 2 3 4; do "$P" rad/schwer.py bau-mine-1/tafel-$t.log "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup --python-exit-code 1 -P bau-teile/bau_tafel.py -- C:/Projekte/machines/renders/hd-parts/bau-mine-1/tafel-$t.json && break; done; ls -la rad/bild/bau-bergbau-$t.png; done

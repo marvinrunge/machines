@@ -1,0 +1,6 @@
+The picture is a finished 2x2 sheet of the bare hull of the Knight 3, a small combat robot of a game: four orthographic views of the same piece on white, from which a 3D model is built.
+
+Give back the same sheet with one change and nothing else touched:
+- In both right-hand views the top of the head shows a white see-through gap (the white trapezoid near the top, inside the yellow frame). Close it: fill it with a solid red armour plate with a dark seam, like the panel below it. Keep everything else exactly as it is.
+- Everything else stays exactly as it is: the four views in their cells, every outline, the colours, the wear, every other detail. Make the change in every view that shows the spot, so the four views still agree.
+- No text, no labels, plain white background, no lines between the cells.

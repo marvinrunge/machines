@@ -23,14 +23,14 @@ if A[0] != "paint":
         for u, v in ((a0, a1), (a2, a3)):
             k.rect(F, u + .03, v - .03, -.20, 1.72, -.030, "gun", h0=-.09, wh=.012, low=False); k.bolts(F, [((u + v) / 2, z) for z in ((.50, 1.0, 1.50) if sidey else (.0, .50, 1.0, 1.50))], r=.055, h=.012)
         for c in ((a0 + L(1.5)[0]) / 2 + .02, (a3 + L(1.5)[1]) / 2 - .02):                               # lamps
-            k.plate(F, [(c - .27, 1.36), (c + .27, 1.36), (c, 1.62)], .034, "black", h0=0, wh=.008, low=False); k.plate(F, [(c - .19, 1.385), (c + .19, 1.385), (c, 1.575)], .050, "lamp", h0=.0, taper=.02, wh=.010, low=False)
+            k.plate(F, [(c - .27, 1.36), (c + .27, 1.36), (c, 1.62)], .034, "black", h0=0, wh=.008, low=False); k.plate(F, [(c - .225, 1.378), (c + .225, 1.378), (c, 1.598)], .050, "lamp", h0=.0, taper=.02, wh=.010, low=False)
         if sidey:
             k.plate(F, [(L(-.22)[0] + .09, -.22), (L(-.22)[1] - .09, -.22), (L(.22)[1] - .09, .22), (L(.22)[0] + .09, .22)], .030, "stripe", h0=-.09, wh=.012)
             k.rect(F, -.52, .92, .52, 1.46, .055, "red", h0=0, cut=.16, taper=.035, wh=.022); k.rect(F, -.02, .42, .60, .74, .085, "gun", h0=.03, cut=.04, wh=.015, low=False)
             k.bolts(F, [(a, b) for a in (-.36, .76) for b in (.70, 1.28)], r=.045, h=.075)
         elif name == "rear":
             for z in (.22, .44, .66, .88, 1.10): k.plate(F, [(-.62, z), (.62, z), (.62, z + .11), (-.62, z + .11)], .075, "gun", h0=0, taper=.02, wh=.018)     # cooling ribs
-            k.rect(F, -.72, .72, .12, 1.31, .022, "hole", h0=0, low=False, wh=.006)
+            k.rect(F, -.72, .72, .12, 1.31, .022, "lamp", h0=0, low=False, wh=.006)
         for u in (-.55, -.2, .2, .55): pass
     # rim bolts and the seam lamps of the roof
     R = B.Frame((3.31, 0, -.45), (0, 1, 0), (0, 0, 1), (1, 0, 0)); k.bolts(R, [(a, 0) for a in (-2.3, -1.4, -.5, .5, 1.4, 2.3)], r=.06, h=.028); R = B.Frame((-3.31, 0, -.45), (0, 1, 0), (0, 0, 1), (-1, 0, 0)); k.bolts(R, [(a, 0) for a in (-2.3, -1.4, -.5, .5, 1.4, 2.3)], r=.06, h=.028)

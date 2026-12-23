@@ -32,6 +32,11 @@ public static class WiredMachines
         // The ends of the constructor and the spy lines; the Titan builds as the Behemoth 5 it comes from.
         new("CONSTRUCTOR BEHEMOTH", 6, 5, 300, 100, 1.0f, 9, 30, 60, 180, 500, 1.0f, "Titan"),
         new("SPY_LOCATOR", 6, 5, 120, 60, 1.0f, 20, 720, 75, 280, 400, 2.4f, "Phantom"),
+        // The ends of the Commander, the Reaper and the Boss line, with automatic mounts. The Manta goes as fast as its walk
+        // was made for: at 6 m/s its feet stand still on the ground (classic/built/models/red/AGGRESSOR_7_MANTA.json).
+        new("ADMINISTRATOR COMMANDER", 7, 5, 260, 160, 1.6f, 14, 330, 85, 180, 850, 1.4f, "Imperator"),
+        new("AGGRESSOR ASSASSIN", 7, 3, 340, 190, 1.4f, 6, 90, 60, 160, 700, 1.6f, "Manta"),
+        new("ADMINISTRATOR BOSS", 4, 2, 200, 130, 0.8f, 15, 220, 65, 190, 620, 1.3f, "Bumblebee"),
     ];
 
     /// <summary>
@@ -79,7 +84,8 @@ public static class WiredMachines
     public static bool IsWired(string typeName, int level) => Find(typeName, level) is not null;
 
     /// <summary>Wired's own level of a type, or null for one of the original's.</summary>
-    public static WiredLevel? Find(string typeName, int level) => Levels.FirstOrDefault(l => l.TypeName == typeName && l.Level == level);
+    public static WiredLevel? Find(string typeName, int level) =>
+        Levels.FirstOrDefault(l => l.TypeName == typeName && l.Level == level);
 
     private static readonly Lazy<Dictionary<(string TypeName, int Level), ChassisSpecial>> Bodies = new(() => WiredCatalogue.Chassis
         .Where(c => IsWired(c.TypeName, c.Level) && (c.Special & BodySpecials) != ChassisSpecial.None)

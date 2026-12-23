@@ -524,6 +524,12 @@ public static class WiredBalance
     public const float BotPlay = 0.05f;
 
     /// <summary>
+    /// An automatic gun: how fast it turns on its mount, degrees a second; how far it may stand off its target and still fire,
+    /// radians; how often it looks for a better target, seconds; and the share of its target's distance another must lie within.
+    /// </summary>
+    public const float AutoGunTurn = 150, AutoGunPlay = 0.1f, AutoGunLook = 0.5f, AutoGunNearer = 0.7f;
+
+    /// <summary>
     /// The fastest a sighted Wired hero without an upper body turns its hull, and a hero bot without one turns to aim,
     /// degrees a second before gyros and overload: the upper bodies' BODY_TURN_RATE, so that no hull aims faster than a turret.
     /// </summary>

@@ -33,6 +33,12 @@ public sealed class LocomotionView
     // tilted forward (x left, y right).
     private static readonly float MostTilt = Mathf.DegToRad(18), MostTurnTilt = Mathf.DegToRad(14), CruisingTilt = Mathf.DegToRad(7);
     private int[] _leftEngines = [], _rightEngines = [];
+
+    // The Hornet's engines (and those of what grew from it) turn a good deal further into the way it flies (user 2026-12-23: "in Fahrtrichtung sich drehen"),
+    // 40° at most: its hand-built model has room for that, as its guns do not hang on them.
+    private const float HornetTilt = 40f / 18;
+    private float _engineTilt = 1;
+    private float _turning, _shown, _dashed = float.MinValue, _dashAhead;
     private readonly Track<Vector2> _tilt = new(Vector2.Zero, (a, b, w) => a.Lerp(b, Mathf.SmoothStep(0, 1, w)));
 
     private LocomotionView(RigView rig, int left, int right, int hip, int body)
@@ -59,6 +65,7 @@ public sealed class LocomotionView
         {
             _leftEngines = Engines(machine, rig, "l_wing", "l_turbine"),
             _rightEngines = Engines(machine, rig, "r_wing", "r_turbine"),
+            _engineTilt = machine is { Spec.SubType: "BOSS", Stats.HardwareLevel: >= 3 } && !GunsOnEngines(rig) ? HornetTilt : 1,
         },
         _ => null,
     };
@@ -68,6 +75,10 @@ public sealed class LocomotionView
         machine.Spec.Type == "ADMINISTRATOR" && GraphicsSettings.Models == ModelLook.Hd
             ? names.Select(rig.Find).Where(part => part >= 0).ToArray()
             : [];
+
+    private static bool GunsOnEngines(RigView rig) =>
+        rig.Find("l_wing") is var left && rig.Find("r_wing") is var right
+        && rig.Rig.Nodes.Any(node => node.Parent >= 0 && (node.Parent == left || node.Parent == right) && node.Name.Contains("gun", StringComparison.OrdinalIgnoreCase));
 
     private OmniLight3D? Light(int part, Vector3 offset, Color colour, float range)
     {
@@ -85,19 +96,26 @@ public sealed class LocomotionView
     {
         if (move is null || ReferenceEquals(move, _move))
             return;
+        var before = _move?.Kind;
         _move = move;
         if (_body >= 0)
         {
             PlanBody(move);
-            if (_leftEngines.Length > 0)
+            if (_leftEngines.Length > 0 && !(_engineTilt > 1 && PlanDriven(move, before)))
                 PlanEngines(move);
         }
         else
             PlanBoots(move);
     }
 
-    /// <summary>Stands the parts as planned at <paramref name="time"/> (world time); after the rig's own motion.</summary>
-    public void Animate(float time)
+    /// <summary>The thrusters throw the machine along from <paramref name="time"/> on, <paramref name="ahead"/> of it (1 to -1) the way it faces.</summary>
+    public void Dash(float time, float ahead) => (_dashed, _dashAhead) = (time, ahead);
+
+    /// <summary>
+    /// Stands the parts as planned at <paramref name="time"/> (world time); after the rig's own motion.
+    /// <paramref name="turnRate"/>: how fast the machine is seen to turn, radians a second, positive as in <see cref="MachineMove.TurnBy"/>.
+    /// </summary>
+    public void Animate(float time, float turnRate = 0)
     {
         if (_body >= 0)
         {
@@ -107,8 +125,10 @@ public sealed class LocomotionView
             {
                 var tilt = _tilt.At(time);
                 _tilt.Forget(time);
-                Tilt(_leftEngines, tilt.X);
-                Tilt(_rightEngines, tilt.Y);
+                if (_engineTilt > 1)
+                    tilt = Driven(tilt, time, turnRate);
+                Tilt(_leftEngines, tilt.X * _engineTilt);
+                Tilt(_rightEngines, tilt.Y * _engineTilt);
             }
             if (_hip >= 0)
                 _rig.HoldIdle(_hip, time >= _holdFrom && time < _holdUntil);
@@ -295,6 +315,40 @@ public sealed class LocomotionView
                 _tilt.Add(start + 0.6f, Vector2.One * (move.Kind == MoveKind.Forwards ? MostTilt : -MostTilt));
                 break;
         }
+    }
+
+    // The Hornet as a player drives it, which is one move for as long as a key is held: its engines tilt all the way as it
+    // sets off, come back to where they stay as it flies on, and swing the other way as it slows down. False for any other move.
+    private bool PlanDriven(MachineMove move, MoveKind? before)
+    {
+        var way = move.Kind switch { MoveKind.Forwards => 1, MoveKind.Backwards => -1, _ => 0 };
+        if (way == 0 && (move.Kind != MoveKind.Halted || before is not (MoveKind.Forwards or MoveKind.Backwards)))
+            return false;
+        var start = move.Start;
+        _tilt.Cut(start);
+        if (way != 0)
+        {
+            _tilt.Add(start + 0.5f, Vector2.One * (way * MostTilt));
+            _tilt.Add(start + 1.2f, Vector2.One * (way * MostTilt));
+            _tilt.Add(start + 2.2f, Vector2.One * (way * CruisingTilt));
+            return true;
+        }
+        _tilt.Add(start + 0.4f, Vector2.One * (before == MoveKind.Forwards ? -0.7f : 0.7f) * MostTilt);
+        _tilt.Add(start + 1.3f, Vector2.Zero);
+        return true;
+    }
+
+    // What no move tells of the Hornet: driven, it turns on the spot without one (its engines tilt against each other, full
+    // from 60° a second on), and a dash is thrown on top of whatever it does (all the way at once, and back within a second; thrown aside they stay as they are).
+    private Vector2 Driven(Vector2 tilt, float time, float turnRate)
+    {
+        var turning = _move?.Kind == MoveKind.Halted ? Mathf.Clamp(turnRate / Mathf.DegToRad(60), -1, 1) * MostTurnTilt : 0;
+        _turning = Mathf.Lerp(_turning, turning, 1 - MathF.Exp(-6 * Mathf.Clamp(time - _shown, 0, 0.25f)));
+        _shown = time;
+        tilt = (tilt + new Vector2(_turning, -_turning)).Clamp(-Vector2.One * MostTilt, Vector2.One * MostTilt);
+        var since = time - _dashed;
+        var thrown = since is < 0 or > 1 ? 0 : MathF.Min(Mathf.SmoothStep(0, 1, since / 0.12f), 1 - Mathf.SmoothStep(0.4f, 1, since));
+        return tilt.Lerp(Vector2.One * (MostTilt * MathF.Sign(_dashAhead)), thrown * MathF.Abs(_dashAhead));
     }
 
     // One straight chunk, in time with the body's pitching (PlanBody).

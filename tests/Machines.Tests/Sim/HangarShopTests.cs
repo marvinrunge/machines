@@ -245,7 +245,7 @@ public class HangarShopTests
         var places = WiredCatalogue.Chassis.Select(c => ChassisTree.Place(c.Id)).ToList();
 
         Assert.Equal(places.Count, places.Distinct().Count());
-        Assert.Equal((11, 8), (ChassisTree.Columns, ChassisTree.Rows));
+        Assert.Equal((11, 9), (ChassisTree.Columns, ChassisTree.Rows));
         Assert.All(places, p => Assert.InRange(p.Column, 0, ChassisTree.Columns - 1));
         Assert.All(places, p => Assert.InRange(p.Row, 0, ChassisTree.Rows - 1));
         Assert.Equal(0, places.Min(p => p.Column));
@@ -270,6 +270,7 @@ public class HangarShopTests
     [InlineData("geo3", 8, 1)]
     [InlineData("boss1", 8, 4)]
     [InlineData("boss3", 8, 5)]
+    [InlineData("boss4", 8, 7)]
     public void The_flyer_line_runs_down_column_eight_from_the_crab(string chassis, int column, int row) =>
         Assert.Equal((column, row), ChassisTree.Place(chassis));
 

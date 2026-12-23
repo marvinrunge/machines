@@ -109,6 +109,11 @@ public static partial class HangarText
             if (level.Locomotion == Locomotion.Glider)
                 line += " " + Lang.T("Flies: weapons of {0} m or less cannot reach it, and it crosses water.", 20);
         }
+        if (chassis.Slots.Count(s => s.Mounting.IsAuto()) is > 0 and var guns)
+        {
+            var auto = Lang.T("{0} automatic guns pick their own targets and fire by themselves; key {1} holds their fire.", guns, KeyMap.Name(KeyMap.Act.AutoGuns));
+            line = line is null ? auto : $"{line} {auto}";
+        }
         return line;
     }
 

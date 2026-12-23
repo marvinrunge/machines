@@ -63,9 +63,11 @@ public static class HeroRig
 
     private static Rig? Build(ClassicAssets assets, Race race, string chassis, IReadOnlyList<string?> weapons, bool unarmed = false)
     {
-        if (WiredCatalogue.FindChassis(chassis) is not { } entry || !HeroDonors.Chassis.TryGetValue(chassis, out var model)
-            || assets.RigFor(model, race) is not { } body)
+        if (WiredCatalogue.FindChassis(chassis) is not { } entry
+            || assets.RigFor(HeroDonors.Chassis[chassis], race) is not { } body)
             return null;
+        if (entry.Slots.Any(s => s.Mounting.IsAuto()))
+            body = AutoMounts.On(body, entry);
 
         // What goes on each slot of the chassis; a fixed weapon such as the Gorilla's punch stays as it is.
         var donors = new Dictionary<Mounting, (Rig Rig, HeroDonor Donor)>();
@@ -79,7 +81,7 @@ public static class HeroRig
             // A chassis whose mounts tools/wired-models adds (Wired's own, the constructors, spies and locators) has none
             // where classic/wired was not built: the slot stays bare and the machine shows, instead of failing whole.
             if (RigGraft.MountOf(bodyParts, slot.Mounting) < 0
-                && RigGraft.MountOf(bodyParts, slot.Mounting == Mounting.Left ? Mounting.Right : Mounting.Left) < 0)
+                && !slot.Mounting.IsAuto() && RigGraft.MountOf(bodyParts, slot.Mounting == Mounting.Left ? Mounting.Right : Mounting.Left) < 0)
             {
                 GD.PrintErr($"hero: {chassis} has no {slot.Mounting} mount in this look (classic/wired not built?), the slot stays bare");
                 continue;
@@ -104,7 +106,9 @@ public static class HeroRig
         if (!assets.HeroSolids.TryGetValue(body, out var solid))
             assets.HeroSolids[body] = solid = HeroSeat.Solid(chassis, shapes);
         var worn = donors.ToDictionary(d => d.Key, d => new HeroWorn(d.Key, weapons[(int)d.Key]!, d.Value.Donor, Shapes(assets, d.Value.Rig), slots[d.Key]!.Mount));
-        var seats = HeroSeat.Seats(chassis, shapes, solid, worn.Values).ToDictionary(s => s.Key, s => Place(HeroSeat.Upright(worn[s.Key], s.Value)));
+        var seats = HeroSeat.Seats(chassis, shapes, solid, worn.Values.Where(w => !w.Side.IsAuto())).ToDictionary(s => s.Key, s => Place(HeroSeat.Upright(worn[s.Key], s.Value)));
+        foreach (var weapon in worn.Values.Where(w => w.Side.IsAuto()))
+            seats[weapon.Side] = Place(HeroSeat.AutoSeat(chassis, weapon, HeroSeat.Lift(shapes, weapon.Side)));
         var nodes = graft.Nodes.Select(n => Node(n, graft, body, chassis, donors, worn, seats)).ToArray();
         for (var i = 0; i < nodes.Length; i++)
             if (graft.Nodes[i].Weapon is { } side && worn[side].Donor.Mirrored)
@@ -126,8 +130,10 @@ public static class HeroRig
             Tracks = body.Tracks is { } tracks ? tracks with { Left = graft.Chassis(tracks.Left), Right = graft.Chassis(tracks.Right) } : null,
             Idle = Idle(graft, body, donors),
             Weapons = RecoilOf(graft, body, donors),
+            MostRecoil = HeroDonors.MostRecoil(chassis),
+            Turrets = AutoMounts.Turrets(body, worn.Keys, graft.Mount),
             Faceplate = graft.Chassis(body.Faceplate),
-            Eye = body.Eye,
+            Eye = body.Eye + new Vector3(HeroDonors.EyeAhead(chassis, bodyParts), 0, 0),
         };
     }
 
@@ -159,7 +165,7 @@ public static class HeroRig
             return [];
         return Enumerable.Range(0, triangles.GetSurfaceCount()).Select(s =>
         {
-            if (triangles.SurfaceGetMaterial(s) is ShaderMaterial)
+            if (triangles.SurfaceGetMaterial(s) is ShaderMaterial flat && !LackShader.Is(flat))
                 return [];
             var arrays = triangles.SurfaceGetArrays(s);
             var points = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
@@ -255,14 +261,14 @@ public static class HeroRig
                 continue;
             }
             hubbed.AddSurfaceFromArrays(whole.SurfaceGetPrimitiveType(s), whole.SurfaceGetArrays(s));
-            hubbed.SurfaceSetMaterial(hubbed.GetSurfaceCount() - 1, materials[s] is ShaderMaterial tread ? Matt(tread) : materials[s]);
+            hubbed.SurfaceSetMaterial(hubbed.GetSurfaceCount() - 1, materials[s] is ShaderMaterial tread && !LackShader.Is(tread) ? Matt(tread) : materials[s]);
         }
         return assets.HeroMeshes[whole] = hubbed;
     }
 
     /// <summary>Whether a spinner is a plain black plane, with no picture on it.</summary>
     private static bool Bare(ShaderMaterial material) =>
-        material.GetShaderParameter("sprite").VariantType == Variant.Type.Nil && material.GetShaderParameter("colour").AsVector3().LengthSquared() < 0.0001f;
+        !LackShader.Is(material) && material.GetShaderParameter("sprite").VariantType == Variant.Type.Nil && material.GetShaderParameter("colour").AsVector3().LengthSquared() < 0.0001f;
 
     /// <summary>Round tyres in place of a spinner's planes, as wide and as high as the planes.</summary>
     private static void AddTyre(ArrayMesh tyres, ArrayMesh whole, int surface)
@@ -415,6 +421,7 @@ public static class HeroRig
     {
         Mounting.Left => "left",
         Mounting.Right => "right",
+        _ when HeroDonors.AutoPart(mounting) is { } auto => auto,
         _ => "top",
     };
 }

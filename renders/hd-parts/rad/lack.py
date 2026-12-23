@@ -47,6 +47,7 @@ def lack(name, out, unit=1., tones=None, glow=(1., .43, .02), floor=.21, wear=1.
     low = np.zeros(n, np.float32)
     for k in np.unique(G): q = G == k; a, b = np.percentile(P[q, 2][::31], [1, 99]); low[q] = 1 - np.clip((P[q, 2] - a) / max(b - a, 1e-3), 0, 1)
     for k in ("hole", "lamp", "glass"): col[I == IDS[k]] = {**LOOK, "lamp": ((.40, .13, .01), .3, 0)}[k][0]
+    if "farbe" in z.files: q = I == IDS["glass"]; col[q] = z["farbe"][ok][q]      # fremd_karten.py: a colour of its own, from the old picture
     dirt = dirt * age; own = 0. if grund else 1.
     # ---- the coat: its tone wanders through the plate and falls off to the rim, every piece a little by itself
     t = .50 * (cloud - .5) + .42 * (patch - .5) + .16 * (n2 - .5) + .30 * (Pc - .5) + .10
@@ -102,6 +103,7 @@ def lack(name, out, unit=1., tones=None, glow=(1., .43, .02), floor=.21, wear=1.
         fixed = np.zeros((n, 3), np.float32)
         for k, (b_, _, _) in Tn.items(): fixed[I == IDS[k]] = b_
         for k in ("hole", "lamp", "glass"): fixed[I == IDS[k]] = {**LOOK, "lamp": ((.40, .13, .01), .3, 0)}[k][0]
+        if "farbe" in z.files: q = I == IDS["glass"]; fixed[q] = z["farbe"][ok][q]
         tone = np.where(is_("hole", "lamp", "glass"), 0, tone); shade = np.where(bar, shade * .24, shade)
         Z.write(T, s, ok, fill, (k_("red"), k_("yellow"), k_("black", "gun")), tone, shade, muck, dust, field, fixed, col)
         Nm = fill(z["n"].astype(np.float32), ok); metal = np.where(bright > .5, 0, metal); rough = np.clip(rough - .06 * bright, floor, 1)      # what the wear does to these the shader adds
@@ -109,4 +111,4 @@ def lack(name, out, unit=1., tones=None, glow=(1., .43, .02), floor=.21, wear=1.
         o = np.ones((s, s, 4), np.float32); o[..., :3] = np.clip(q, 0, 1); j = bpy.data.images.new(m, s, s); j.colorspace_settings.name = "sRGB" if colour else "Non-Color"; j.pixels.foreach_set(o.ravel()); j.filepath_raw = T + m + "." + ext; j.file_format = "JPEG" if ext == "jpg" else "PNG"; j.save(quality=93)
     save(fill(full(col), ok), "albedo", True); save(Nm, "normal", False); save(fill(full(np.stack([ss(0, 1, Ao), rough, metal], -1)), ok), "orm", False)
     if is_("lamp").any(): save(full(np.where(is_("lamp")[:, None], np.array(glow, np.float32) * (.75 + .25 * Ao[:, None]), 0).astype(np.float32)), "emission", True, "png")
-    r = is_("red"); L = col[r].mean(1); print("RESULT lack", name, "red 5/50/95", np.percentile(col[r], [5, 50, 95], 0).round(2).tolist(), "chipped", round(float((bright[paint > 0] > .5).mean()), 3), "spread", round(float(L.std() / L.mean()), 2))
+    r = is_("red"); r = r if r.any() else I >= 0; L = col[r].mean(1); print("RESULT lack", name, "red 5/50/95", np.percentile(col[r], [5, 50, 95], 0).round(2).tolist(), "chipped", round(float((bright[paint > 0] > .5).mean()), 3), "spread", round(float(L.std() / L.mean()), 2))

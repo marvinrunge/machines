@@ -36,7 +36,7 @@ public partial class Game
     /// <summary>
     /// For automated checks of a Wired run (MACHINES_WIRED=1 with MACHINES_MAP): MACHINES_SCREENSHOT_REFIT=&lt;chassis&gt;,&lt;left&gt;,&lt;right&gt;,&lt;top&gt;
     /// selects the hero, keeps the camera on it and refits it after two seconds through the hangar's commands, - for an
-    /// empty slot, <c>WEAPON*3</c> for a battery of three (the further copies added to the first), then prints what its view
+    /// empty slot (an automatic mount's weapon after the top one's), <c>WEAPON*3</c> for a battery of three (the further copies added to the first), then prints what its view
     /// shows, every gun's muzzle. A fifth word drives it afterwards (first), printing for every round it fires the gun that
     /// fired it, the barrel and muzzle its flash lit and those its flying round leaves from, or sets it on fire before
     /// (burning).
@@ -55,7 +55,7 @@ public partial class Game
         async Task Wait(double seconds) => await ToSignal(GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
         async Task Do(Command command)
         {
-            if (words.Length > 4 && words[4] == "burning" && World.HeroOf(Me) is { } burning)
+            if (words.Contains("burning") && World.HeroOf(Me) is { } burning)
                 burning.HitPoints = burning.MaxHitPoints / 20;
             // The world forgets its refusals with the next tick, so they are looked for after each; the world's copy carries
             // the player it came from (Command.Issuer, stamped by the session), the one issued here none.
@@ -78,7 +78,7 @@ public partial class Game
         foreach (var worn in state.Loadout.Weapons.OfType<WiredItem>().Concat(state.Loadout.Copies.SelectMany(c => c)).ToList())
             await Do(new WiredUnequipCommand(Player, worn.Id));
         await Do(new WiredChassisCommand(Player, state.Add(WiredKind.Chassis, words[0], 0).Id));
-        foreach (var (word, mounting) in words.Skip(1).Take(3).Zip(Enum.GetValues<Mounting>()))
+        foreach (var (word, mounting) in words.Skip(1).Where(w => w is not ("first" or "burning")).Zip(Enum.GetValues<Mounting>()))
         {
             if (word == "-")
                 continue;
@@ -98,7 +98,7 @@ public partial class Game
             var weapon = refitted.Weapons[gun];
             GD.Print($"hero: {weapon.Mounting} copy {weapon.Copy} {weapon.Spec.TypeName} muzzle {view.Muzzle(weapon.Mounting, weapon.Spec, 0) - view.GlobalPosition}");
         }
-        if (words.Length > 4 && words[4] == "first")
+        if (words.Contains("first"))
         {
             EnterFirstPerson();
             // Which gun every round leaves, and from where: a battery's copies take turns firing the one gun on their

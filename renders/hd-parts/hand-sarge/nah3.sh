@@ -1,0 +1,3 @@
+cd /c/Projekte/machines/renders/hd-parts; P="/c/Program Files/Blender Foundation/Blender 5.2/5.2/python/bin/python.exe"
+"$P" rad/schwer.py hand-sarge/log/nah3.txt "$P" hand-sarge/waffen.py grunt@0 grunt@180 all-grunt4@0 all-grunt5@0 x:ml2nah:grunt5,MULTI_LAUNCHER2,-,-:15@150 x:w6-ml2-h:widow6,MULTI_LAUNCHER2,MULTI_LAUNCHER3,-:60@180 x:r5-ftv:reaper5,-,-,FLAME_THROWER2:15@-20 x:r5-ac:reaper5,-,-,AUTO_CANNON:15@60 x:g-ml2v:gorilla5,MULTI_LAUNCHER2,MULTI_LAUNCHER2,-:10@-38 x:g-pcv:gorilla5,PLASMA_CANNON2,PLASMA_CANNON2,-:10@-38 x:t6-ml2v:titan6,-,-,MULTI_LAUNCHER2:5@142 x:b5-pc-s:ballista5,PLASMA_CANNON2,PLASMA_CANNON2,PLASMA_CANNON2:10@20
+echo FERTIG >> hand-sarge/log/nah3.txt

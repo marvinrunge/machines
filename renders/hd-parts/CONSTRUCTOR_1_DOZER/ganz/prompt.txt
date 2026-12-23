@@ -1,0 +1,14 @@
+The picture is a sheet of four views of one low-poly game machine, the "Dozer", a tracked construction robot: top left three-quarter view from the front left, top right straight from the front, bottom left from its left side, bottom right from behind.
+
+Redraw this exact machine as a high-quality, realistic game model, the same four views, each in the same place, size and pose in its cell, on a plain white background. Keep every part's shape, proportions and position: the long wedge-shaped body on its short neck, the two folded arms (the right one ends in a two-finger gripper, the left one in a small welding tool with a yellow tip), the two flat track boxes with chamfered ends.
+
+Redraw:
+- Keep the colours where the reference has them: signal red armour, black and dark gunmetal where it is black or dark grey, the yellow slats at the back as yellow, the small yellow lights, the yellow-and-black warning stripes as narrow crisp painted bands. About as much black as the reference, not more red.
+- The yellow slats at the back become deep recessed vents with yellow slats.
+- The white tooth grilles on the body's flanks become dark grilles with real teeth.
+- The round yellow emblem on top of the back stays a round bolted hatch, yellow on dark metal.
+- Painted panels, seams and vents become real geometry: bevelled plates, deep seams, bolts, recessed slats.
+- The track boxes: their red side covers are thick armoured plates with the reference's raised details as real relief; the band on top and below is a plain smooth dark band, no links, no wheels showing.
+- Joints are plain hinges and pins where two pieces meet. No hydraulic pistons, cylinders or hoses.
+- Matt, worn paint: chipped edges, scratches, grime in recesses. Not glossy.
+- No text, no labels, no grid lines, no extra parts, nothing added beside the machine.

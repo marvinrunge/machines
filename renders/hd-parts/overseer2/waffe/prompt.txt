@@ -1,0 +1,8 @@
+Repaint this exact 3D model of a laser weapon of a war machine as a high-detail, realistic game asset. This is a material and surface upgrade only.
+- Do not change the silhouette, the camera, the perspective or the proportions. Every outer edge and corner stays where it is.
+- The long barrel is a cage of black gunmetal ribs around a glowing core: between the ribs the core shines bright blue on the upper faces and blue-white on the lower ones, brightest at the muzzle and fading to dark towards the rear. The ribs are raised, the glow lies deeper.
+- The muzzle is a tall six-sided steel rim around a bright white-blue lens.
+- The broad flat plate through which the barrel runs is black gunmetal with a few long panel seams and small bolts on top. Along its whole edge runs one narrow recessed glowing strip, light blue with a white middle.
+- The block at the rear is black with deep parallel cooling fins on top and sides.
+- Matt, worn dark metal: edges chipped to bare steel, scratched, grime in the recesses. Not glossy, not plastic. No red, no yellow, no orange.
+- No pistons, hoses or cables, no mount, no logo, no writing. Nothing added, nothing removed. White background.

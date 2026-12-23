@@ -42,13 +42,13 @@ public enum ChassisLine
 /// The chassis on the shop's tree: where each stands and which lines run between them, the catalogue's <c>Needs</c>. Any one
 /// line into a chassis opens it. The grunts run down the middle, the Ballistas down the left and the administrators
 /// down the right, and all come together in the Gorilla; the constructors stand at the far left, the spies at the far
-/// right. The flyers run straight down column 8: the crab, a second start beside the first grunt, opens the glider,
+/// right, and the heaviest Reaper and Commander a row below the other ends. The flyers run straight down column 8: the crab, a second start beside the first grunt, opens the glider,
 /// which opens the first Boss as Overseer 3 does, and the Bosses follow under it. Free of Godot, so the tests can
 /// compile it.
 /// </summary>
 public static class ChassisTree
 {
-    public const int Columns = 11, Rows = 8;
+    public const int Columns = 11, Rows = 9;
 
     private static readonly Dictionary<string, (int Column, int Row)> Places = new()
     {
@@ -86,6 +86,9 @@ public static class ChassisTree
         ["gorilla5"] = (5, 7),
         ["commander6"] = (6, 7),
         ["phantom6"] = (10, 7),
+        ["boss4"] = (8, 7),
+        ["manta7"] = (2, 8),
+        ["commander7"] = (6, 8),
     };
 
     public static (int Column, int Row) Place(string chassis) => Places[chassis];

@@ -1,0 +1,6 @@
+The picture is a finished 2x2 sheet of one wing unit of a flying robot, only the parts the picture shows (an engine box, a thin flat blade, a fan or a fin where it has one) of the Boss 2, a small combat robot of a game: four orthographic views of the same piece on white, from which a 3D model is built.
+
+Give back the same sheet with one change and nothing else touched:
+- The ribbed cone that points sideways out of the box in the two left views is no cone: it is a thin flat blade, a flat dark triangular plate seen face-on, with four narrow yellow light strips across it. In the two right views it is seen edge-on and stays as it is.
+- Everything else stays exactly as it is: the four views in their cells, every outline, the colours, the wear, every other detail. Make the change in every view that shows the spot, so the four views still agree.
+- No text, no labels, plain white background, no lines between the cells.

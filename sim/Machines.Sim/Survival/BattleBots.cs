@@ -46,7 +46,8 @@ public static class BattleBots
     /// The chassis a bot of a tier takes on a map. The line (which chassis of that tier) goes by its place in the team, so the
     /// two bots of a team differ where the tier has more than one, and the k-th of either team are alike: a mirror, not a
     /// lottery. Where the line starts goes by the map and the tier (<see cref="LineStart"/>), so that every chassis of a tier
-    /// comes up somewhere, not only the first two of the catalogue. Neither the race nor anything else changes it, so that a
+    /// comes up somewhere, not only the first two of the catalogue. The top tier is too long for that to come out by chance:
+    /// there it starts two further along for each map of <see cref="BattleCatalogue.Maps"/>. Neither the race nor anything else changes it, so that a
     /// team is not stronger for the slots it plays, and the relay and every client pick alike. The constructors are left
     /// out: without towers in a battle they are one-slot chassis no bot would choose.
     /// </summary>
@@ -54,7 +55,17 @@ public static class BattleBots
     {
         var clamped = Math.Clamp(tier, 1, BattleCatalogue.MostTier);
         var line = BattleCatalogue.OfTier(clamped).Where(c => (c.Special & ChassisSpecial.Towers) == 0).ToList();
-        return line.Count == 0 ? WiredBalance.StartChassis : line[(LineStart(scenario, clamped, line.Count) + Math.Max(0, index)) % line.Count].Id;
+        return line.Count == 0 ? WiredBalance.StartChassis : line[(Start(scenario, clamped, line.Count) + Math.Max(0, index)) % line.Count].Id;
+    }
+
+    private static int Start(string scenario, int tier, int count)
+    {
+        for (var at = 0; tier == BattleCatalogue.MostTier && at < BattleCatalogue.Maps.Count; at++)
+        {
+            if (BattleCatalogue.Maps[at].Scenario == scenario)
+                return (LineStart("", tier, count) + 2 * at) % count;
+        }
+        return LineStart(scenario, tier, count);
     }
 
     /// <summary>

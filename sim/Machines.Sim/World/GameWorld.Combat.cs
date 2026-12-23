@@ -150,6 +150,10 @@ public sealed partial class GameWorld
             Fire(machine, machine.Weapons, target);
         }
 
+        // A Wired hero's automatic mounts, whoever drives it (GameWorld.AutoGuns).
+        foreach (var machine in Machines.Where(m => m.AutoGuns.Count > 0 && !m.IsDead && m.Inside is null && !held).ToList())
+            UpdateAutoGuns(machine);
+
         ArmPods();
         foreach (var turret in Constructions.Where(c => c.Complete && c.Weapons.Count > 0 && !c.IsDead).ToList())
         {
@@ -310,15 +314,16 @@ public sealed partial class GameWorld
     /// copy (of another Mk than copy 0, or while copy 0 is loaded and silent) that opens fire in the same tick as the copy
     /// before it, having waited for the trigger (<see cref="WeaponMount.Waited"/>), waits the turn of its place in that
     /// chain; one that has only just reloaded starts at once, as every other weapon always did, so that copies of
-    /// different Mk go each at its own pace.
+    /// different Mk go each at its own pace. With <paramref name="auto"/> the weapons are those of an automatic mount, which
+    /// has picked the target and stands turned to it.
     /// </summary>
-    private void Fire(Actor shooter, List<WeaponMount> weapons, Actor? target, (Vector2 Point, float? Height)? aimPoint = null, int triggers = -1)
+    private void Fire(Actor shooter, List<WeaponMount> weapons, Actor? target, (Vector2 Point, float? Height)? aimPoint = null, int triggers = -1, bool auto = false)
     {
         // A Wired hero fighting on its own waits for its gun (InArc's play) and punches only what is in front of it.
-        var hero = target is not null && shooter is Machine fighter && IsWiredHero(fighter);
-        var inSights = aimPoint is null && target is { IsDead: false } && CanAttack(shooter.Race, target) && CanFireAt(shooter, target)
+        var hero = !auto && target is not null && shooter is Machine fighter && IsWiredHero(fighter);
+        var inSights = auto ? target is not null : aimPoint is null && target is { IsDead: false } && CanAttack(shooter.Race, target) && CanFireAt(shooter, target)
             && weapons.Any(w => w.FiresAt(target) && InReach(shooter, w, target) && InArc(shooter, w, target, hero)) && ClearShot(shooter, target);
-        if (inSights && shooter is Machine)
+        if (inSights && !auto && shooter is Machine)
         {
             Steady(shooter, target!);
             GunneryOf(shooter).LastAimed = Time;
@@ -362,12 +367,12 @@ public sealed partial class GameWorld
                 : weapon.FiresAt(target) && target is { IsDead: false } && (weapon.Spec.TypeName == "GORILLA_PUNCH"
                     ? shooter.DistanceTo(target) <= weapon.Spec.Range && CanFireAt(shooter, target) && PunchesHere(shooter)
                         && (!hero || InFront(shooter, target, WiredBalance.PunchPlay))
-                    : inSights && InReach(shooter, weapon, target) && InArc(shooter, weapon, target, hero));
+                    : inSights && InReach(shooter, weapon, target) && (auto || InArc(shooter, weapon, target, hero)));
             weapon.Waited = !triggered;
             if (triggered)
             {
                 // Fired at a point, a weapon gives its full burst and its rounds go where they are sent, in a Wired run about there.
-                weapon.Burst = aimPoint is not null ? new FireData(0.9999f) : aim ??= TakeAim(shooter, target!);
+                weapon.Burst = aimPoint is not null ? new FireData(0.9999f) : aim ??= auto ? AutoAim(shooter, target!) : TakeAim(shooter, target!);
                 weapon.RoundsLeft = RoundsIn(weapon.Spec, weapon.Burst);
                 chain = follows ? chain + 1 : 0;
                 // The round's wait and the reload of a copy that takes a turn are set half a tick off whole ticks, so that
@@ -576,8 +581,10 @@ public sealed partial class GameWorld
         Burst(InWorld(mark), weapon.Spec, shooter.Id, shooter.Race, shooter.Owner);
     }
 
-    /// <summary>Which of a machine's weapons fired, by its place among them, for the view; -1 for an actor that is no machine.</summary>
-    private static int GunOf(Actor shooter, WeaponMount weapon) => shooter is Machine machine ? machine.Weapons.IndexOf(weapon) : -1;
+    /// <summary>Which of a machine's weapons fired, by its place among them, for the view; -1 for an actor that is no machine. The automatic guns come after them (<see cref="Machine.GunAt"/>).</summary>
+    private static int GunOf(Actor shooter, WeaponMount weapon) => shooter is not Machine machine ? -1
+        : weapon.Mounting.IsAuto() ? machine.Weapons.Count + machine.AutoGuns.SelectMany(a => a.Weapons).TakeWhile(w => w != weapon).Count()
+        : machine.Weapons.IndexOf(weapon);
 
     /// <summary>How long a gorilla does nothing else once it punches (MachLogPunchWeapon::doFire's busy period).</summary>
     public const float PunchBusy = 2.5f;

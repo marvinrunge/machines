@@ -48,7 +48,7 @@ if A[0] != "paint":
     # rear: black ribs with yellow lips, two lamps
     h = 2.49; R = B.Frame((-4.32, 0, .06), (0, 1, 0), (1.29 / h, 0, 2.12 / h), (-1, 0, .5)); q = lambda b: 3.40 - 1.04 * b / h
     for i in range(6):
-        b = .20 + i * .375; c = q(b + .3) - .12; k.loft([[R(x, b, .0), R(x, b, .17), R(x, b + .10, .17), R(x, b + .33, .04), R(x, b + .33, 0)] for x in (-c, c)], "black", wh=.02); k.loft([[R(x, b - .015, .10), R(x, b - .015, .185), R(x, b + .055, .185), R(x, b + .055, .10)] for x in (-c + .02, c - .02)], "yellow", wh=.012)
+        b = .20 + i * .375; c = q(b + .3) - .12; k.loft([[R(x, b, .0), R(x, b, .17), R(x, b + .10, .17), R(x, b + .33, .04), R(x, b + .33, 0)] for x in (-c, c)], "black", wh=.02); k.loft([[R(x, b - .015, .10), R(x, b - .015, .185), R(x, b + .055, .185), R(x, b + .055, .10)] for x in (-c + .02, c - .02)], "yellow" if i % 2 else "lamp", wh=.012)
     for s in (1, -1): T.lamp(k, R, *sorted((s * 1.55, s * 2.45)), .52, 1.00, h=.26, frame="gun", w=.09)
     # under the rear edge: three nozzles; under the nose: a grille and two slanted lamps
     U = B.Frame((-4.32, 0, 0), (0, 1, 0), (.7156, 0, -.6985), (-1, 0, -1)); X = B.Frame((6.70, 0, -.04), (0, 1, 0), (-.895, 0, -.446), (1, 0, -1)); L = 2.69

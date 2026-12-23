@@ -54,6 +54,10 @@ public static class BattleCatalogue
         // The locators: the crab a start beside Grunt 1, the glider the first flyer.
         ["geo1"] = 1,
         ["geo3"] = 2,
+        // The machines with automatic mounts, among the other lines' ends: there is no tier IX.
+        ["commander7"] = 8,
+        ["manta7"] = 8,
+        ["boss4"] = 8,
     };
 
     /// <summary>The tier of a chassis, or 0 for one without a row.</summary>

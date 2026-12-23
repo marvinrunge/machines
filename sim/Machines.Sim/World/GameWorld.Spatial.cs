@@ -74,9 +74,10 @@ public sealed partial class GameWorld
     /// The closest enemy within range, preferring armed machines; ties go to the lower id. With
     /// <paramref name="clearShot"/> only one the ground does not hide (MachLogCanAttack::canTurnToAttackAndNoCover), and
     /// only one <paramref name="accept"/> takes. A camouflaged spy is passed over unless <paramref name="seeCamouflage"/>
-    /// (MachLogRaces::findTargetClosestTo's clause for spies).
+    /// (MachLogRaces::findTargetClosestTo's clause for spies). For an automatic gun <paramref name="gunReach"/> is its
+    /// weapon's range (<see cref="CanFireAt"/>).
     /// </summary>
-    public Actor? NearestEnemy(Actor from, float range, bool clearShot = false, Func<Actor, bool>? accept = null, bool seeCamouflage = false)
+    public Actor? NearestEnemy(Actor from, float range, bool clearShot = false, Func<Actor, bool>? accept = null, bool seeCamouflage = false, float? gunReach = null)
     {
         if (_spatial.Length == 0)
             IndexActors();
@@ -101,7 +102,7 @@ public sealed partial class GameWorld
                     if (distance > range)
                         continue;
                     var rank = (Unarmed: actor is Machine { CanFight: true } ? 0 : 1, Distance: distance, actor.Id);
-                    if (rank.CompareTo(bestRank) < 0 && CanFireAt(from, actor) && (accept is null || accept(actor)) && (!clearShot || ClearShot(from, actor)))
+                    if (rank.CompareTo(bestRank) < 0 && CanFireAt(from, actor, gunReach) && (accept is null || accept(actor)) && (!clearShot || ClearShot(from, actor)))
                     {
                         best = actor;
                         bestRank = rank;

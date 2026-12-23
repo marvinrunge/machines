@@ -1,0 +1,8 @@
+Picture 1 is the texture sheet of one 3D model, the pelvis of a small combat robot, still in flat colours: six orthographic views on white (top row: front, side, back; bottom row: other side, from above, from below). It is an inverted six-sided pyramid under a hexagonal slab. Picture 2 is the finished texture sheet of the robot's hull, only to show how its paint looks: worn black and red armour.
+
+Paint picture 1 in that manner. Every outline and edge stays exactly where it is, pixel for pixel, in all six views.
+- The slab's outer rim band: the same worn red as the hull's, edges chipped to bare metal.
+- The slab's upper face (from above): worn charcoal black armour, with six plates divided by narrow seams running from the corners towards the middle, rivets near the corners, and a fine amber-yellow pinstripe a little inside the hexagon's edge, all round.
+- The pyramid: each of its six faces carries one raised plate. The plates are worn charcoal black with a bolt in each corner, edges chipped to bare metal. The frame between the plates and the tip are dark gunmetal steel with grime in the corners. The narrow red strips on the plates' upper edges become black like the plates.
+- Black is a near-black charcoal, clearly darker than bare steel. Scratches and grime as on picture 2.
+- The views agree with each other. Flat, unlit look: no shadows, no highlights. Plain white background, no text, no lines between the cells.

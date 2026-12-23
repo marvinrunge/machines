@@ -1,0 +1,6 @@
+# the comparison sheets: original | present | hand-built. First argument "alt": pictures of the two older Wired models as well
+PY="/c/Program Files/Blender Foundation/Blender 5.2/5.2/python/bin/python.exe"; cd /c/Projekte/machines/renders/hd-parts; T=C:/Projekte/machines/renders/hd-parts/hand-geo1/tmp; W=C:/Projekte/machines/renders/hd-parts/rad/bild; G=geo-locator-1
+if [ "$1" = alt ]; then mkdir -p hand-geo1/tmp/wo hand-geo1/tmp/wh; cp ../../classic/wired/models/red/GEO_LOCATOR_1_WIRED.json hand-geo1/tmp/wo/GEO_LOCATOR_1.json; cp ../../classic/built/models/red/GEO_LOCATOR_1_WIRED.json hand-geo1/tmp/wh/GEO_LOCATOR_1.json
+"$PY" hand-geo1/studio.py GEO_LOCATOR hand-geo1-wori Hd 35_25 $T/wo | grep code; "$PY" hand-geo1/studio.py GEO_LOCATOR hand-geo1-whd Hd 35_25 $T/wh | grep code; exit; fi
+"$PY" hand-geo1/k.py $W/hand-geo1-vergleich.png 3 760 $W/hand-geo1-ori-$G-215_20.png $W/hand-geo1-hd-$G-215_20.png $W/hand-geo1-1-a-215_20.png $W/hand-geo1-wori-$G-35_25.png $W/hand-geo1-whd-$G-35_25.png $W/hand-geo1-wired-$G-35_25.png
+P=$W/hand-gruntwaffen; "$PY" hand-geo1/k.py $P-vergleich.png 3 760 $P-ori-a-grunt-1-${V:-0_5}.png $P-hd-a-grunt-1-${V:-0_5}.png $P-1-a-${V:-0_5}.png $P-ori-a-grunt-2-${V:-0_5}.png $P-hd-a-grunt-2-${V:-0_5}.png $P-2-a-${V:-0_5}.png $P-ori-b-grunt-2-${V:-0_5}.png $P-hd-b-grunt-2-${V:-0_5}.png $P-2-b-${V:-0_5}.png

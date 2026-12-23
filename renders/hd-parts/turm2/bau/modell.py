@@ -11,7 +11,7 @@ def build(k):
     for i in (0, 2, 4, 6): k.plate(F, [f(p[i]), f(p[i + 1]), f(q[i + 1]), f(q[i])], .045, "red", wh=.014)
     for s in ((-2, -1, 0), (2, 3, 4)): wrap(k, at(a, b, .10), at(a, b, .80), s, .055, "red", inset=.02, wh=.022)
     wrap(k, at(a, b, .86), at(a, b, .985), range(8), .05, "yellow", inset=0, wh=.016)
-    for i in (1, 5): F, w0, w1, h = face(a, b, i); T.slats(k, F, -.27, .27, -.30, .26, 5, h=.075, mat="steel", frame="gun", w=.04)
+    for i in (1, 5): F, w0, w1, h = face(a, b, i); T.slats(k, F, -.27, .27, -.30, .26, 5, h=.075, mat="steel", field="lamp", frame="gun", w=.04)
     for i in (-2, 0, 2, 4): F, w0, w1, h = face(a, b, i); k.bolts(F, [(s * (w0 - .13), -.34) for s in (1, -1)] + [(s * (w1 - .06), .24) for s in (1, -1)], r=.022, h=.075)
     for i in (3, 7): F, *_ = face(a, b, i); T.lamp(k, F, -.13, .13, .12, .17, h=.085, frame="gun", w=.035)
     k.group("body", place=(0, 0, 1.33)); r = [ring(.66, -.12), ring(.84, .14), ring(.66, .86), ring(.46, 1.06)]; k.loft(r, "black", cap0=False, wl=.02, wh=.03); k.tube((0, -.95, .49), (0, .95, .49), .34, "gun", n=12, wh=.02)

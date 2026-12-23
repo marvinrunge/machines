@@ -440,6 +440,25 @@ public class BattleBotTests
         throw new InvalidOperationException($"nothing free {metres} m from {from}");
     }
 
+    [Theory]
+    [MemberData(nameof(NewMates))]
+    public void A_mate_on_a_machine_with_automatic_mounts_gets_out_to_its_post_too(string map, string chassis)
+    {
+        var entry = BattleCatalogue.Map(map)!;
+        var (player, second) = (entry.TeamA.Order().First(), entry.TeamA.Order().Last());
+        var given = new[] { new BattleHero(second, "Mate", chassis, BattleBots.Loadout(chassis, 8), Bot: true) };
+        var options = BattleBots.Compose(new BattleOptions { Tier = 8, TeamA = entry.TeamA, TeamB = entry.TeamB }, given, map);
+        var world = Battles.New(options, map, seed: 5, bots: All.Where(r => r != player).ToArray());
+        var mate = Battles.Hero(world, second);
+        Assert.Equal(chassis, options.Heroes.Single(h => h.Race == second).Chassis);
+        Battles.Run(world, BattleBalance.Opening + 60);
+        var door = world.BattlePod(0)!.EntranceOutside!.Value;
+        Assert.True(mate.Order is StandGroundOrder, $"{map} {chassis}: {mate.Order}, {Vector2.Distance(mate.Position, door)} m from the door, moves at {mate.Stats.Speed}");
+        Assert.True(Vector2.Distance(mate.Position, door) >= 2 * mate.Radius, $"{map} {chassis}: the guard stands {Vector2.Distance(mate.Position, door)} m from the door");
+    }
+
+    public static IEnumerable<object[]> NewMates => BattleCatalogue.Maps.SelectMany(m => new[] { "commander7", "manta7", "boss4" }.Select(c => new object[] { m.Scenario, c }));
+
     /// <summary>What a bot new to the battle would order for <paramref name="race"/> now.</summary>
     private static List<Command> Think(GameWorld world, Race race)
     {
@@ -457,7 +476,7 @@ public class BattleBotTests
     [Fact]
     public void An_old_iron_bot_rams_an_enemy_close_in_front_and_nothing_further_off_or_behind()
     {
-        var world = BattleWith("grunt5");
+        var world = BattleWith("grunt5", "gorilla5");
         var (red, green) = (Battles.Hero(world, Race.Red), Battles.Hero(world, Race.Green));
         var (far, farHeading) = Beside(world, red.Position, 30);
         Put(green, far);

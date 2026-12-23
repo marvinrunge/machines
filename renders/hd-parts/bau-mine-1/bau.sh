@@ -1,0 +1,3 @@
+# bash bau.sh <folder> <steps of bau.py>...
+cd /c/Projekte/machines/renders/hd-parts; P="/c/Program Files/Blender Foundation/Blender 5.2/5.2/python/bin/python.exe"
+"$P" bau-teile/bau.py "$@" 2>&1 | cut -c1-260 > $1/log.txt

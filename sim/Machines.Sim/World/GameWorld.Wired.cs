@@ -134,14 +134,15 @@ public sealed partial class GameWorld
             hero.GiveTo(player);
         hero.Alert.NextLook = Time + hero.Id % 10 * Dt;
         hero.Weapons.AddRange(Mounts(build));
+        hero.AutoGuns.AddRange(AutoGuns(build));
         hero.Mines = MineCarrier(build) ? build.Stats.MineCapacity ?? 0 : 0;
         _actors.Add(hero.Id, hero);
         return hero;
     }
 
-    /// <summary>A hero's own mounts for its weapons, each copy of a battery knowing its place, next to each other as the build has them.</summary>
+    /// <summary>A hero's own mounts for the weapons its driver fires, each copy of a battery knowing its place, next to each other as the build has them.</summary>
     private static IEnumerable<WeaponMount> Mounts(HeroBuild build) =>
-        build.Weapons.Select(w => new WeaponMount(w.Mounting, w.Spec) { Copy = w.Copy });
+        build.Weapons.Where(w => !w.Mounting.IsAuto()).Select(w => new WeaponMount(w.Mounting, w.Spec) { Copy = w.Copy });
 
     /// <summary>
     /// A tick of the run: its heroes first, then the wave under way, then the clock. A hangar closes when its hero leaves,
@@ -228,6 +229,7 @@ public sealed partial class GameWorld
             // A spy hero's mines; nothing for a hero without any, so that such a run keeps its checksum.
             if (hero.Mines != 0)
                 hash = hash * 31 + hero.Mines;
+            hash = AutoGunFingerprint(hero, hash);
         }
         foreach (var crate in WiredPickups)
         {
@@ -484,6 +486,9 @@ public sealed partial class GameWorld
             foreach (var state in run.Heroes.Values.Where(s => s.Hero == shot.Actor))
             {
                 state.Stats.Weapon(shot.Detail!).Rounds++;
+                // An automatic gun's round is not its driver's fire, which the chips go by.
+                if (HeroOf(state) is { AutoGuns.Count: > 0 } armed && shot.Gun >= armed.Weapons.Count)
+                    continue;
                 if (HeroOf(state) is { } hero && Time - state.LastShotAt > WiredChips.FireGap(hero))
                     state.FiringSince = Time;
                 state.LastShotAt = Time;
@@ -645,9 +650,9 @@ public sealed partial class GameWorld
         var stats = StoryTurret(build, state.Player);
         // The weapons as made, not as a special has tuned them for now, or a tuned hero would be refitted every time.
         if (build.Spec == hero.Spec && stats == hero.Stats && build.WeaponCombo == hero.WeaponCombo
-            && build.Weapons.Select(w => w.Spec).SequenceEqual(hero.Weapons.Select(w => w.Base)))
+            && build.Weapons.Select(w => w.Spec).SequenceEqual(hero.Weapons.Concat(hero.AutoGuns.SelectMany(a => a.Weapons)).Select(w => w.Base)))
             return;
-        hero.Refit(build.Spec, stats, build.WeaponCombo, Mounts(build));
+        hero.Refit(build.Spec, stats, build.WeaponCombo, Mounts(build), AutoGuns(build));
         StartAfresh(hero);
         if (otherChassis)
             RefillMines(state);

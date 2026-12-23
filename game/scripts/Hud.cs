@@ -77,6 +77,9 @@ public partial class Hud : CanvasLayer
     // In first person, with the hero down too, when the sight and the guns are gone from it.
     private bool _firstPerson;
 
+    // Whether the figures stand top right, clear of the HD look's drawer.
+    private bool _figuresRight;
+
     // Whether the story's boot holds the weapon panels back (StoryHud.BootLinesUp).
     private bool _weaponsHeld;
 
@@ -222,7 +225,8 @@ public partial class Hud : CanvasLayer
 
         // Beside the panel: score, machines and the clock along the top, messages under them.
         // (the camera tab beside the panel stays at its full width, 30 of the original's pixels wide)
-        var left = (_panel.Visible ? Math.Max(_panel.ScreenWidth, (ClassicPanel.PanelWidth + 30) * _panel.PixelScale) : 0) + 12;
+        var drawer = _panel.Visible && _panel.Drawer;
+        var left = (drawer ? _panel.ClearLeft : _panel.Visible ? Math.Max(_panel.ScreenWidth, (ClassicPanel.PanelWidth + 30) * _panel.PixelScale) : 0) + 12;
         // In first person the weapon panels take the top left; the text goes below them.
         var screen = GetViewport().GetVisibleRect().Size;
         // The panels start below a Wired run's plates where those reach over them (at a large HUD size).
@@ -257,6 +261,21 @@ public partial class Hud : CanvasLayer
                             ? Lang.T("Time left {0}", TimeSpan.FromSeconds(timeLeft).ToString(@"h\:mm\:ss"))
                             : Lang.T("Time {0}", TimeSpan.FromSeconds(world.Time).ToString(@"h\:mm\:ss"))) +
                         (_game.Paused ? "     " + Lang.T("PAUSED") : "");
+        // The drawer takes the top left: the figures go to the right, on a plate of their own, and the messages to the top.
+        if (drawer != _figuresRight)
+        {
+            _figuresRight = drawer;
+            if (drawer)
+                _figures.AddThemeStyleboxOverride("normal", new StyleBoxFlat { BgColor = new Color(0.043f, 0.047f, 0.05f, 0.75f), ContentMarginLeft = 14, ContentMarginRight = 14, ContentMarginTop = 5, ContentMarginBottom = 5 });
+            else
+                _figures.RemoveThemeStyleboxOverride("normal");
+        }
+        if (drawer)
+        {
+            _figures.Size = Vector2.Zero;
+            _figures.Position = new Vector2(screen.X - _figures.GetMinimumSize().X - 14, 10);
+            top -= 26;
+        }
         // The players' chat first, the game's messages under it.
         Chat.ListAt = new Vector2(left, 34 + top);
         _messageLabel.Position = new Vector2(left, 34 + top + Chat.ListHeight);

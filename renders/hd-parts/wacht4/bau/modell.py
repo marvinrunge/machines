@@ -17,7 +17,7 @@ def build(k):
     q = lambda i, f: L[i % n].lerp(R[i % n], f); k.mid = Vector((-.2, 0, 2.2)); strip = lambda seg, f0, f1, h, m, **kw: k.skin([[q(i, f0), q(i + 1, f0), q(i + 1, f1), q(i, f1)] for i in seg], h, m, **kw)
     # one red shield from the crown down the slope, yellow strips beside it, one plate over crown and back
     strip((1, 2), .20, .80, .07, "red", inset=.02, wh=.028); strip((3, 4, 5), .03, .97, .06, "red", inset=.02, wh=.028); strip((6,), .06, .94, .06, "red", inset=.02, wh=.028); strip((1, 2), .015, .185, .045, "yellow", inset=.015, wh=.02); strip((1, 2), .815, .985, .045, "yellow", inset=.015, wh=.02)
-    d = Vector((-.76, 0, 1.24)).normalized(); F = B.Frame((1.06, 0, 1.78), (0, 1, 0), d, (1, 0, .6)); T.slats(k, F, -.32, .32, -.52, -.06, 5, h=.13, mat="steel", frame="gun", w=.05); T.lamp(k, F, -.28, .28, 1.08, 1.15, h=.115, frame="gun", w=.04)
+    d = Vector((-.76, 0, 1.24)).normalized(); F = B.Frame((1.06, 0, 1.78), (0, 1, 0), d, (1, 0, .6)); T.slats(k, F, -.32, .32, -.52, -.06, 5, h=.13, mat="steel", field="lamp", frame="gun", w=.05); k.rect(F, -.32, .32, -.52, -.06, .080, "lamp", h0=0, low=False, wh=.003); T.lamp(k, F, -.28, .28, 1.08, 1.15, h=.115, frame="gun", w=.04)
     k.bolts(F, [(s * .60, b) for s in (1, -1) for b in (-.60, .20)] + [(s * .46, 1.5) for s in (1, -1)], r=.028, h=.10)
     F = B.Frame((-1.29, 0, 2.3), (0, 1, 0), (0, 0, 1), (-1, 0, 0)); T.slats(k, F, -.44, .44, -.80, .10, 8, h=.12, mat="steel", frame="gun", w=.06); T.lamp(k, F, -.30, .30, .62, .70, h=.10, frame="gun", w=.04)
     for s in (1, -1):

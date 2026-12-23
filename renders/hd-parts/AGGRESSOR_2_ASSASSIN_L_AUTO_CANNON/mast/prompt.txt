@@ -1,0 +1,8 @@
+Picture 1 is the texture sheet of one 3D model still in flat colours, the tall antenna of a small combat robot, segmented like an insect's feeler. Six orthographic views on white (top row: three sides; bottom row: the fourth side, from above, from below). It is laid back onto the same model, so every outline, segment and groove stays exactly where it is, pixel for pixel; nothing is added outside the outlines, nothing is moved, resized or left out, and the antenna stays as thin as it is. Picture 2 is the finished texture sheet of the same robot's hull, only to show how its paint looks: worn armour. Take nothing of its shapes.
+
+Paint picture 1 in that manner, as the rich hand-finished texture of a modern high-detail game model:
+- The amber segments: warm amber yellow armour paint, worn and chipped to dark metal at the edges, fine scratches, each with a thin engraved line along its lower edge and a small rivet in its middle, a little soot near the grooves. No lights.
+- The black grooves between them: deep dark rubber-like collars with two or three fine rings.
+- The point: bare grey steel, scratched.
+- The socket at the foot: dark gunmetal with small bolts, a worn bright edge, grime where the antenna enters.
+- The views agree with each other. Flat, unlit look with soft occlusion: no lamp light, no highlights. Matt, not glossy. Plain white background, no text, no lines between the cells.

@@ -32,9 +32,12 @@ public static class NetJson
     /// of a wall, so a client of 19 would play another deck. 21: the crawl ducts 3 m wide instead of 4 (only L-7 fits, a Grunt
     /// standing at a mouth plainly does not), so a client of 20 would play another deck. 22: the escape's obstacles (0.8.1:
     /// the Kühlschlange's crate walls, door P jammed by the breach and hacked open, Ike calling and shooting the gas main, the
-    /// escape only after the armoury's waves), so a client of 21 would play another escape.
+    /// escape only after the armoury's waves), so a client of 21 would play another escape. (23 to 29 are main's.)
+    /// 30: Wired's Imperator, Manta and Bumblebee with their automatic mounts (three more places in a hero's loadout, guns
+    /// that fire by themselves, the key that holds them), so a client of 29 could neither show nor play them, and bots that
+    /// pick from the longer list would be other bots there.
     /// </summary>
-    public const int Protocol = 22;
+    public const int Protocol = 30;
 
     public static readonly JsonSerializerOptions Options = Create();
 

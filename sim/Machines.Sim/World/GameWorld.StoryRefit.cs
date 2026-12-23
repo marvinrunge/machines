@@ -36,7 +36,7 @@ public sealed partial class GameWorld
         if (StoryParts.WhyNotSeat(seat, chassis) is { } kind)
             return kind;
         var loadout = RefitLoadout(state, refit);
-        foreach (var mounting in Enum.GetValues<Mounting>())
+        foreach (var mounting in Mountings.Driven)
         {
             if (refit.On(mounting) is not { } weapon)
                 continue;
@@ -95,9 +95,9 @@ public sealed partial class GameWorld
             return real ? state.Add(kind, catalogue, 0) : new WiredItem(--standIn, kind, catalogue);
         }
         var loadout = state.Loadout.OnChassis(Item(WiredKind.Chassis, refit.Chassis));
-        foreach (var mounting in Enum.GetValues<Mounting>())
+        foreach (var mounting in Mountings.Driven)
             loadout = loadout.With(WiredSlot.Weapon(mounting), null);
-        foreach (var mounting in Enum.GetValues<Mounting>())
+        foreach (var mounting in Mountings.Driven)
         {
             if (refit.On(mounting) is { } weapon)
                 loadout = loadout.With(WiredSlot.Weapon(mounting), Item(WiredKind.Weapon, weapon));

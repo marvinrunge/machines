@@ -687,7 +687,7 @@ public sealed class WiredState
         if (Loadout.Copies.Any(c => c.Count > 0))
         {
             hash.Mix(4);
-            foreach (var copies in Loadout.Copies)
+            foreach (var copies in Loadout.Copies.Take(Loadout.Weapons.Count))
             {
                 hash.Mix(copies.Count);
                 foreach (var copy in copies)

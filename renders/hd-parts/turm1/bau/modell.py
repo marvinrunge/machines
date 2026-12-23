@@ -11,7 +11,7 @@ def build(k):
     for s in range(4):
         q = lambda x, y: [(x, y), (-y, x), (-x, -y), (y, -x)][s]; k.plate(U, [q(.68, -.70), q(.79, -.72), q(.79, .72), q(.68, .70)], .045, "yellow", wh=.012)
         F, w0, w1, h = face(a, b, s * 2); k.plate(F, [(-w0 + .03, -h + .05), (w0 - .03, -h + .05), (w1 - .02, h - .05), (-w1 + .02, h - .05)], .045, "red", wh=.018); k.bolts(F, [(t * (w0 - .11), -h + .12) for t in (1, -1)] + [(t * (w1 - .055), h - .11) for t in (1, -1)], r=.017, h=.062)
-        if s % 2: T.slats(k, F, -.19, .19, -.24, .06, 5, h=.075, mat="steel", frame="gun", w=.03)
+        if s % 2: T.slats(k, F, -.19, .19, -.24, .06, 5, h=.075, mat="steel", field="lamp", frame="gun", w=.03); k.rect(F, -.19, .19, -.24, .06, .050, "lamp", h0=0, low=False, wh=.003)
         elif s == 0: T.lamp(k, F, -.09, .09, .14, .18, h=.065, frame="gun", w=.025)
     k.group("body"); a, b = sq(.225, .86, .05), sq(.225, 1.24, .05); k.loft([a, b], "black", cap0=False, wh=.016); [wrap(k, at(a, b, .16), at(a, b, .80), (i,), .03, "red", inset=.02, wh=.010) for i in (0, 2, 4, 6)]; k.tube((0, 0, 1.18), (0, 0, 1.26), .27, "gun", n=16, wh=.012)
     k.group("tank", place=(0, 0, 1.216)); P = [(-1.02, -.10), (.80, -.10), (.80, .10), (-1.02, .10), (-1.10, 0)]; k.loft([[(x, y, z) for x, z in P] for y in (-.27, .27)], "black", wh=.02); [k.plate(B.Frame((0, s * .27, 0), (1, 0, 0), (0, 0, 1), (0, s, 0)), [(-.98, -.07), (.72, -.07), (.72, .07), (-.98, .07)], .025, "red", wh=.010) for s in (1, -1)]

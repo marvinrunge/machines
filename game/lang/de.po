@@ -6814,3 +6814,190 @@ msgstr "Aktualisierung abgebrochen bei {0} %"
 
 msgid "Wreckage coming down: {0} m"
 msgstr "Trümmer im Anflug: {0} m"
+
+# Wired: automatic mounts (GameWorld.AutoGuns.cs)
+
+msgid "Auto {0}"
+msgstr "Auto {0}"
+
+msgid "Auto [{0}]"
+msgstr "Auto [{0}]"
+
+msgid "Auto: hold [{0}]"
+msgstr "Auto: Feuer halten [{0}]"
+
+msgid "{0} automatic guns pick their own targets and fire by themselves; key {1} holds their fire."
+msgstr "{0} Automatikgeschütze suchen sich ihre Ziele und feuern von selbst; Taste {1} hält ihr Feuer zurück."
+
+msgid "Automatic guns"
+msgstr "Automatikgeschütze"
+
+msgid "Weapons: {0} + {1} automatic · Modules: {2} · Carries {3} · Supplies {4}"
+msgstr "Waffen: {0} + {1} automatisch · Module: {2} · Trägt {3} · Liefert {4}"
+
+msgid "Bumblebee"
+msgstr "Hummel"
+
+# The HD look's control panel (ClassicPanel.Drawer)
+
+msgid "Build"
+msgstr "Bauen"
+
+msgid "Machines"
+msgstr "Maschinen"
+
+msgid "Buildings"
+msgstr "Gebäude"
+
+msgid "Squadrons"
+msgstr "Staffeln"
+
+msgid "Orders"
+msgstr "Aufträge"
+
+msgid "From above"
+msgstr "Zenit"
+
+msgid "Level"
+msgstr "Boden"
+
+msgid "Units"
+msgstr "Einheiten"
+
+msgid "Ores"
+msgstr "Rohstoffe"
+
+msgid "Terrain"
+msgstr "Gelände"
+
+msgid "No constructor to build with: a civilian factory makes them"
+msgstr "Kein Konstrukteur zum Bauen da: Zivile Fabriken stellen sie her"
+
+msgid "Build: takes the nearest free constructor when none is selected"
+msgstr "Bauen: nimmt den nächsten freien Konstrukteur, wenn keiner ausgewählt ist"
+
+msgid "What every factory and lab is working on"
+msgstr "Woran jede Fabrik und jedes Labor arbeitet"
+
+msgid "BMUs {0:F0} of {1}"
+msgstr "{0:F0} von {1} BMU"
+
+msgid "{0} machines"
+msgstr "{0} Maschinen"
+
+msgid "{0} selected"
+msgstr "{0} ausgewählt"
+
+msgid "Row {0} of {1}"
+msgstr "Reihe {0} von {1}"
+
+msgid "Resources and base"
+msgstr "Rohstoffe und Basis"
+
+msgid "Production and research"
+msgstr "Fertigung und Forschung"
+
+msgid "Defence"
+msgstr "Verteidigung"
+
+msgid "Right click takes one back"
+msgstr "Rechtsklick nimmt einen Auftrag zurück"
+
+msgid "Right click takes it back"
+msgstr "Rechtsklick nimmt ihn zurück"
+
+msgid "Build machines"
+msgstr "Maschinen fertigen"
+
+msgid "In work"
+msgstr "In Arbeit"
+
+msgid "Fighters"
+msgstr "Kämpfer"
+
+msgid "Administrators"
+msgstr "Administratoren"
+
+msgid "Technicians"
+msgstr "Techniker"
+
+msgid "Constructors"
+msgstr "Konstrukteure"
+
+msgid "Locators"
+msgstr "Orter"
+
+msgid "Carriers"
+msgstr "Transporter"
+
+msgid "Pods and beacons"
+msgstr "Pods und Leuchtfeuer"
+
+msgid "Missile emplacements"
+msgstr "Raketenstellungen"
+
+msgid "Factories"
+msgstr "Fabriken"
+
+msgid "Labs"
+msgstr "Labore"
+
+msgid "Smelters and mines"
+msgstr "Schmelzen und Minen"
+
+msgid "Garrisons"
+msgstr "Garnisonen"
+
+msgid "empty"
+msgstr "leer"
+
+msgid "led"
+msgstr "mit Führer"
+
+msgid "nothing to do"
+msgstr "nichts zu tun"
+
+msgid "and {0} more"
+msgstr "und {0} weitere"
+
+msgid "Select it and look at it"
+msgstr "Auswählen und ansehen"
+
+msgid "No factory and no lab yet"
+msgstr "Noch keine Fabrik und kein Labor"
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "Military Factory"
+msgstr "Militärfabrik"
+
+msgid "Civilian Factory"
+msgstr "Zivile Fabrik"
+
+msgid "Military Lab"
+msgstr "Militärlabor"
+
+msgid "Civilian Lab"
+msgstr "Ziviles Labor"
+
+msgid "Garrison"
+msgstr "Garnison"
+
+msgid "Smelter"
+msgstr "Schmelze"
+
+msgid "Beacon"
+msgstr "Leuchtfeuer"
+
+msgid "Geo Locator"
+msgstr "Geo-Orter"
+
+msgid "Spy Locator"
+msgstr "Spion-Orter"
+
+msgid "Resource Carrier"
+msgstr "Rohstofftransporter"
+
+msgid "Lab Tech"
+msgstr "Labortechniker"

@@ -7,7 +7,7 @@ def build(k):
     k.group("hip"); k.loft([ring(1.03, 0), ring(1.03, .08), ring(.96, .14)], "black", cap0=False, wh=.02); a, b = ring(.83, .10), ring(.63, 1.30); k.loft([a, b, ring(.56, 1.42), ring(.46, 1.60)], "black", cap0=False, wl=.02, wh=.03)
     for s in ((-2, -1, 0), (2, 3, 4)): wrap(k, at(a, b, .10), at(a, b, .66), s, .055, "red", inset=.018, wh=.022)
     wrap(k, at(a, b, .71), at(a, b, .83), range(8), .05, "extra", inset=0, wh=.014); wrap(k, at(a, b, .87), at(a, b, .985), range(8), .055, "red", inset=0, wh=.016)
-    for i in (1, 5): F, w0, w1, h = face(a, b, i); T.slats(k, F, -.20, .20, -.42, .10, 6, h=.07, mat="steel", frame="gun", w=.04)
+    for i in (1, 5): F, w0, w1, h = face(a, b, i); T.slats(k, F, -.20, .20, -.42, .10, 6, h=.07, mat="steel", field="lamp", frame="gun", w=.04)
     for i in (-2, -1, 0, 2, 3, 4): F, w0, w1, h = face(a, b, i); k.bolts(F, [(s * (w0 - .10), -.42) for s in (1, -1)] + ([(s * (w1 - .02), .12) for s in (1, -1)] if i in (-1, 3) else []), r=.020, h=.075)
     k.group("body", place=(0, 0, 1.65)); k.loft([ring(.40, -.18), ring(.52, .06)], "black", cap0=False, wh=.02)
     P = [(.50, .02), (.55, .62), (.42, 1.02), (.14, 1.26), (-.16, 1.26), (-.50, 1.04), (-.57, .62), (-.52, .02)]; prism(k, P, -.60, .60, "black", wl=.02, wh=.035)

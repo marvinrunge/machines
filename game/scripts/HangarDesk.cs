@@ -220,7 +220,7 @@ public abstract class HangarDesk
     public (SlotJoin Join, WiredItem? Lowest) Joining(HangarGood good, WiredSlot slot, bool replace = false)
     {
         var item = good.Item;
-        if (replace || item.Kind != WiredKind.Weapon || slot.Kind != WiredSlotKind.Weapon || slot.Index is < 0 or > (int)Mounting.Top)
+        if (replace || item.Kind != WiredKind.Weapon || slot.Kind != WiredSlotKind.Weapon || slot.Index is < 0 or > (int)Mounting.Auto3)
             return (SlotJoin.Put, null);
         var rest = Loadout.Without(item.Id);
         var battery = rest.Battery((Mounting)slot.Index);

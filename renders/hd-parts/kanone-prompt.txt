@@ -1,0 +1,7 @@
+Picture 1 is a low-detail game model of a heavy weapon. Picture 2 is a finished high-detail drawing of a smaller weapon of the same family, for its style only.
+Draw the weapon of picture 1 again in the style of picture 2, same camera, same outline and proportions as picture 1, white background.
+- Keep the shape of picture 1 exactly: the box-shaped body, its rounded edges, the wide open front mouth framed by a thick dark rim.
+- Gunmetal and dark worn metal, matt, with real panels, seams, bolts, ribs and small vents as in picture 2. A few small yellow markings.
+- The inside of the front mouth is a bright glowing green energy face, as in picture 1, with a thin green glow on the inner edge of the rim.
+- A little green light shines through a few thin slots in the side, as in picture 2.
+- No red, no new parts, no barrels, no beam, no glow outside the body.

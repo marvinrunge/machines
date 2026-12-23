@@ -1,0 +1,13 @@
+The picture is the texture sheet of one finished 3D model, a piece of a small combat robot: six orthographic views on white (top row: front, side, back; bottom row: other side, from above, from below). It is laid back onto the same model, so every outline, plate, seam, bolt, vent and hole must stay exactly where it is, pixel for pixel. Only repaint: the piece is far too red. It needs a bold scheme of about half red, a good third black, and a little yellow.
+
+The new scheme:
+- Crown: the broad middle plate over the top stays red from front to back. The two long plates right beside it are black, from the front over the top down to the back. The outer plates with the small vents stay red.
+- Front face: the plate with the yellow light slit stays red. Everything below it, the whole lower face round the two grey vents down to the chin, is black.
+- Back: everything round the large grille is black, the red starts above it.
+- Arm pods at both ends: the raised rims and the body of the pod are black. The recessed panel on the front face, the back face and the outer end face of each pod is warm amber yellow, worn and chipped.
+- Neck: entirely black.
+- Pelvis (the inverted pyramid): the slab's upper face and the pyramid's faces are black, with only the rim band round the upper edge red. The grey steel plates stay grey.
+- The black is matt black armour paint, a near-black charcoal, clearly darker than the bare grey steel, worn like the red: edges chipped to bare metal, scratches, grime in the seams.
+- Red and black meet along the existing seams and edges with crisp borders. A fine amber-yellow pinstripe may run along the border of red and black in a few places.
+- The colours of one plate agree in every view that shows it; left and right are symmetrical.
+- Keep the flat, unlit look: no shadows, no highlights, no new lighting. Same red as now. Plain white background, no text, no lines between the cells.

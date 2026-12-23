@@ -40,7 +40,7 @@ public partial class Game
     /// </summary>
     private IReadOnlyList<WeaponDisplay.GunPlace> GunPlaces(Machine machine)
     {
-        var mountings = HeroOf(machine)?.ChassisEntry.Slots.Select(slot => slot.Mounting).ToList() ?? machine.Weapons.Select(w => w.Mounting).Distinct().ToList();
+        var mountings = HeroOf(machine)?.ChassisEntry.Slots.Select(slot => slot.Mounting).Where(m => !m.IsAuto()).ToList() ?? machine.Weapons.Select(w => w.Mounting).Distinct().ToList();
         var places = WeaponTriggers.Places(machine.Weapons);
         return mountings.Select(mounting => machine.Weapons.FirstOrDefault(w => w.Mounting == mounting) is { } weapon
             ? new WeaponDisplay.GunPlace(mounting, weapon, WeaponTriggers.Of(mounting, places).Select(Trigger).ToList())
@@ -109,6 +109,8 @@ public partial class Game
             StoryInput(@event);
             return;
         }
+        if (AutoGunInput(@event))
+            return;
         // A battle has no squad and no hangar: only the abilities, the dash and the special.
         if (World.Battle is not null)
         {

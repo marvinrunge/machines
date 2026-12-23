@@ -266,6 +266,7 @@ public partial class InGameMenu(Game game, bool statistics = false, bool debrief
             [
                 ("Squad: follow, attack, hold, back", K(KeyMap.Act.SquadFollow, KeyMap.Act.SquadAttack, KeyMap.Act.SquadHold, KeyMap.Act.SquadBack)),
                 ("Abilities, dash", K(KeyMap.Act.Ability1, KeyMap.Act.Ability2, KeyMap.Act.Dash)), ("Chassis special", K(KeyMap.Act.Special)),
+                .. game.World.HeroOf(Game.Me) is { AutoGuns.Count: > 0 } ? new[] { ("Automatic guns", K(KeyMap.Act.AutoGuns)) } : [],
                 ("Hangar", K(KeyMap.Act.Hangar)), ("First or third person", ChaseKeys),
             ],
         ]

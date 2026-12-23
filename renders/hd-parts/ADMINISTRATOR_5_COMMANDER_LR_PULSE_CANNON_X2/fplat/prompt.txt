@@ -1,0 +1,6 @@
+The picture is a finished 2x2 sheet of the eye box, the small box on the hull that carries the machine's eyes of the Commander 5, a small combat robot of a game: four orthographic views of the same piece on white, from which a 3D model is built.
+
+Give back the same sheet with one change and nothing else touched:
+- Remove the grey hinge block that sticks out at the rear edge in the two side views (top right and bottom right cells): the box ends there in a flat red edge, like its other edges. Change nothing else.
+- Everything else stays exactly as it is: the four views in their cells, every outline, the colours, the wear, every other detail. Make the change in every view that shows the spot, so the four views still agree.
+- No text, no labels, plain white background, no lines between the cells.

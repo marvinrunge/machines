@@ -26,6 +26,12 @@ public sealed class Rig
     /// <summary>The part of each mounted weapon that moves as it fires: it recoils, or the autocannon's barrels turn.</summary>
     public RigWeapon[] Weapons { get; init; } = [];
 
+    /// <summary>The furthest a weapon is shown to recoil, in metres (see <see cref="HeroDonors.MostRecoil"/>).</summary>
+    public float MostRecoil { get; init; } = float.MaxValue;
+
+    /// <summary>The automatic mounts of a Wired hero that carry something and turn with it (see <see cref="HeroRig"/>).</summary>
+    public RigTurret[] Turrets { get; init; } = [];
+
     /// <summary>The lamps of a building's interior.</summary>
     public RigLight[] Lights { get; init; } = [];
 
@@ -140,6 +146,12 @@ public sealed record RigIdle(float Duration, RigTrack Track);
 
 /// <summary>A mounted weapon's moving part (see <see cref="Rig.Weapons"/>) and where it is mounted: left, right or top.</summary>
 public sealed record RigWeapon(int Node, string Mounting);
+
+/// <summary>
+/// An automatic mount's part: what it turns about, in its parent's terms, and how far it stands turned at rest from where the
+/// upper body (or the hull) points, radians as <see cref="RigView.UpperBody"/>.
+/// </summary>
+public sealed record RigTurret(int Node, Machines.Sim.Combat.Mounting Mounting, Vector3 Pivot, float Yaw);
 
 /// <summary>Wheels spin about their axle (the original's local y axis) by distance over radius.</summary>
 public sealed record RigWheels(float Radius, int[] Left, int[] Right);

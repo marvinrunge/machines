@@ -36,7 +36,7 @@ public class HeroRigTests
     // A rig as seats are worked out from it: as HeroRig has it from the Godot meshes, the exporter's y and z swapped.
     private static RigShape[] Shape(string look, string model) => Shapes.GetOrAdd((look, model), _ =>
     {
-        var file = Looks[look].Select(folder => Path.Combine(Exports, folder, "red", model + ".json")).First(File.Exists);
+        var file = ModelFile(look, model);
         using var json = JsonDocument.Parse(File.ReadAllBytes(file));
         return json.RootElement.GetProperty("rig").GetProperty("nodes").EnumerateArray().Select(n =>
         {
@@ -70,9 +70,16 @@ public class HeroRigTests
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, RigPart[]> Rigs = new();
 
     // Read once: the exports hold every vertex.
+    // A model only the HD look has is another's in the others (HeroDonors.StandIns), as ClassicAssets shows it.
+    private static string ModelFile(string look, string model) =>
+        Looks[look].Select(folder => Path.Combine(Exports, folder, "red", model + ".json")).FirstOrDefault(File.Exists) ?? ModelFile(look, HeroDonors.StandIns[model]);
+
+    // The mounts a hero's weapons are seated on; an automatic one turns, so its weapon only stands on it (HeroSeat.AutoSeat).
+    private static IEnumerable<ChassisSlot> Seated(WiredChassis chassis) => chassis.Slots.Where(s => s.Fixed is null && !s.Mounting.IsAuto());
+
     private static RigPart[] Rig(string model) => Rigs.GetOrAdd(model, _ =>
     {
-        using var file = JsonDocument.Parse(File.ReadAllBytes(Looks["Classic"].Select(folder => Path.Combine(Exports, folder, "red", model + ".json")).First(File.Exists)));
+        using var file = JsonDocument.Parse(File.ReadAllBytes(ModelFile("Classic", model)));
         return file.RootElement.GetProperty("rig").GetProperty("nodes").EnumerateArray()
             .Select(n => new RigPart(n.GetProperty("parent").GetInt32(), n.GetProperty("name").GetString() ?? "")).ToArray();
     });
@@ -211,7 +218,7 @@ public class HeroRigTests
         foreach (var chassis in WiredCatalogue.Chassis)
         {
             var parts = Rig(HeroDonors.Chassis[chassis.Id]);
-            foreach (var slot in chassis.Slots)
+            foreach (var slot in chassis.Slots.Where(s => !s.Mounting.IsAuto()))
             {
                 var opposite = slot.Mounting switch { Mounting.Left => Mounting.Right, Mounting.Right => Mounting.Left, _ => slot.Mounting };
                 Assert.True(RigGraft.MountOf(parts, slot.Mounting) >= 0 || RigGraft.MountOf(parts, opposite) >= 0, $"{chassis.Id} has no mount for {slot.Mounting}");
@@ -236,7 +243,7 @@ public class HeroRigTests
             foreach (var weapon in WiredCatalogue.Weapons)
             {
                 var slots = new Dictionary<Mounting, RigGraft.Source?>();
-                foreach (var slot in chassis.Slots.Where(s => s.Fixed is null))
+                foreach (var slot in Seated(chassis))
                 {
                     var donor = HeroDonors.For(weapon.Id, slot.Mounting)!;
                     var rig = Rig(donor.Model);
@@ -265,7 +272,7 @@ public class HeroRigTests
     // The node of a model's rig its upper body turns, -1 for none.
     private static int UpperBody(string model)
     {
-        using var file = JsonDocument.Parse(File.ReadAllBytes(Looks["Classic"].Select(folder => Path.Combine(Exports, folder, "red", model + ".json")).First(File.Exists)));
+        using var file = JsonDocument.Parse(File.ReadAllBytes(ModelFile("Classic", model)));
         return file.RootElement.GetProperty("rig").GetProperty("upperBody").GetInt32();
     }
 
@@ -288,7 +295,7 @@ public class HeroRigTests
             foreach (var weapon in WiredCatalogue.Weapons)
             {
                 var slots = new Dictionary<Mounting, RigGraft.Source?>();
-                foreach (var slot in chassis.Slots.Where(s => s.Fixed is null))
+                foreach (var slot in Seated(chassis))
                 {
                     var donor = HeroDonors.For(weapon.Id, slot.Mounting)!;
                     var rig = Rig(donor.Model);
@@ -575,7 +582,7 @@ public class HeroRigTests
         {
             var (look, chassis) = each;
             var (body, solid) = Chassis(look, chassis.Id);
-            foreach (var slot in chassis.Slots.Where(s => s.Fixed is null))
+            foreach (var slot in Seated(chassis))
                 foreach (var weapon in WiredCatalogue.Weapons.Where(w => WiredCatalogue.WhyNotFit(chassis, slot.Mounting, w) is null))
                 {
                     var worn = Wearing(look, weapon.Id, slot.Mounting);
@@ -598,6 +605,67 @@ public class HeroRigTests
                 }
         });
         Assert.True(wrong.IsEmpty, string.Join('\n', wrong.Order()));
+    }
+
+    // Without HeroDonors.Sinks they kept clear of its own launchers' room and floated beside the shoulder cups.
+    [Theory]
+    [InlineData("BOLTER")]
+    [InlineData("PLASMA_RIFLE")]
+    [InlineData("HEAVY_BOLTER1")]
+    [InlineData("PLASMA_CANNON2")]
+    public void In_every_look_a_weapon_stands_in_the_middle_of_the_colossus_shoulder_cup(string weapon)
+    {
+        if (!Exported)
+            return;
+        foreach (var look in Looks.Keys)
+        {
+            var (body, solid) = Chassis(look, "ballista5");
+            var seat = HeroSeat.Seats("ballista5", body, solid, [Wearing(look, weapon, Mounting.Left)])[Mounting.Left];
+            Assert.True(MathF.Abs(seat.Translation.Z) < 0.15f, $"{look} {weapon}: {seat.Translation}");
+        }
+    }
+
+    // The Commander 7's arm, as a plain block: its face lies 0.8 m behind the mount, which stands on its middle.
+    [Theory]
+    [InlineData("MULTI_LAUNCHER5")]
+    [InlineData("MULTI_LAUNCHER2")]
+    [InlineData("HEAVY_BOLTER2")]
+    [InlineData("FLAME_THROWER2")]
+    public void Before_the_commander_7s_arms_a_weapon_stands_with_its_middle_on_the_mount(string weapon)
+    {
+        if (!Exported)
+            return;
+        static Vector3[] Block(float z)
+        {
+            var corners = new List<Vector3>();
+            foreach (var (n, u, v) in new[] { (Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ), (Vector3.UnitY, Vector3.UnitZ, Vector3.UnitX), (Vector3.UnitZ, Vector3.UnitX, Vector3.UnitY) })
+                foreach (var side in new[] { -1, 1 })
+                    corners.AddRange(new[] { (-1, -1), (1, -1), (1, 1), (-1, -1), (1, 1), (-1, 1) }.Select(c => new Vector3(-0.3f, 5.7f, z) + 1.5f * (n * side + u * c.Item1 + v * c.Item2)));
+            return corners.ToArray();
+        }
+        RigShape[] body =
+        [
+            new(-1, "root", Matrix4x4.Identity, []),
+            new(0, "body", Matrix4x4.Identity, [Block(-5), Block(5)]),
+            new(1, "l_gun", Matrix4x4.CreateTranslation(2, 5.7f, -5), []),
+            new(1, "r_gun", Matrix4x4.CreateTranslation(2, 5.7f, 5), []),
+        ];
+        var solid = HeroSeat.Solid("commander7", body);
+        HeroWorn[] worn = [Wearing("Hd", weapon, Mounting.Left), Wearing("Hd", weapon, Mounting.Right)];
+        var seats = HeroSeat.Seats("commander7", body, solid, worn);
+        foreach (var arm in worn)
+        {
+            var middle = Vector3.Transform(HeroSeat.Middle("commander7", arm), seats[arm.Side]);
+            Assert.True(MathF.Abs(middle.Y) < 0.01f && MathF.Abs(middle.Z) < 0.01f, $"{arm.Side} {weapon}: {middle}");
+            Assert.True(HeroSeat.Measure("commander7", body, solid, arm, seats[arm.Side]) is { Held: > 0, Blocked: 0 }, $"{arm.Side} {weapon} stands off the arm");
+        }
+    }
+
+    [Fact]
+    public void Only_the_marshal_shows_a_long_recoil_shortened()
+    {
+        Assert.Equal(0.5f, HeroDonors.MostRecoil("commander6"));
+        Assert.All(WiredCatalogue.Chassis.Where(c => c.Id != "commander6"), c => Assert.True(HeroDonors.MostRecoil(c.Id) > 100));
     }
 
     // A loadout as the hangar puts it on: on each slot its weapon, the further copies added to it as a battery.
@@ -674,7 +742,7 @@ public class HeroRigTests
             var what = $"{chassis} {string.Join(", ", worn.Select(w => $"{w.Side} {w.Count}x {w.Weapon}"))}";
             Assert.True(worn.All(w => battery.Battery(w.Side).Count == w.Count && single.Battery(w.Side).Count == 1), $"{what}: the hangar did not put it on");
             // Each mounting shows its battery's copy 0, and nothing where it carries none.
-            Assert.Equal(Enum.GetValues<Mounting>().Select(m => battery.Battery(m).FirstOrDefault()?.Catalogue), HeroDonors.Shown(battery));
+            Assert.Equal((battery.Weapons.Count > 3 ? Enum.GetValues<Mounting>() : Mountings.Driven).Select(m => battery.Battery(m).FirstOrDefault()?.Catalogue), HeroDonors.Shown(battery));
             Assert.Equal(HeroDonors.Shown(single), HeroDonors.Shown(battery));
             foreach (var race in Enum.GetValues<Machines.Import.Model.Race>())
                 Assert.Equal(HeroDonors.Worn(race, single), HeroDonors.Worn(race, battery));
@@ -1095,7 +1163,7 @@ public class HeroRigTests
 
     private static int UpperBody(string look, string model)
     {
-        var file = Looks[look].Select(folder => Path.Combine(Exports, folder, "red", model + ".json")).First(File.Exists);
+        var file = ModelFile(look, model);
         using var json = JsonDocument.Parse(File.ReadAllBytes(file));
         return json.RootElement.GetProperty("rig").TryGetProperty("upperBody", out var upper) ? upper.GetInt32() : -1;
     }
@@ -1210,7 +1278,7 @@ public class HeroRigTests
     {
         var model = HeroDonors.Chassis[chassis];
         var points = new List<Vector3>();
-        using (var json = JsonDocument.Parse(File.ReadAllBytes(Looks["Classic"].Select(folder => Path.Combine(Exports, folder, "red", model + ".json")).First(File.Exists))))
+        using (var json = JsonDocument.Parse(File.ReadAllBytes(ModelFile("Classic", model))))
             foreach (var spinner in json.RootElement.GetProperty("spinners").EnumerateArray())
             {
                 float[] Of(string name) => spinner.GetProperty(name).EnumerateArray().Select(e => e.GetSingle()).ToArray();

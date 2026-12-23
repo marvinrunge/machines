@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Godot;
 using Machines.Import.Model;
 using Machines.Sim.Combat;
+using Machines.Sim.Survival;
 
 namespace Machines.Game;
 
@@ -199,6 +200,12 @@ public partial class ModelsPage(Action back) : MenuPage(back)
             var kind = !withSub ? words[1] : building && words[1] != "MISSILE_EMPLACEMENT" ? $"{words[1]}_{words[3]}" : words[3];
             var weapons = words.Length > (withSub ? 4 : 3) ? words[^1] : null;
             yield return new Entry(string.Join('_', words.Skip(1)), withSub ? $"{words[1]} {words[3]}" : words[1], kind, level, weapons, building);
+        }
+        // The machines only the HD look has are on neither list: they were never put together from the original's.
+        foreach (var chassis in WiredCatalogue.Chassis)
+        {
+            if (HeroDonors.Chassis[chassis.Id] is var id && HeroDonors.StandIns.ContainsKey(id))
+                yield return new Entry(id, chassis.TypeName, id.Split('_')[2], chassis.Level, null, false);
         }
     }
 

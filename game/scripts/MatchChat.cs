@@ -308,7 +308,7 @@ public partial class MatchChat(Game game, ClassicPanel panel) : Control
     private void DrawTyping()
     {
         var s = PixelScale;
-        var origin = panel.Position + new Vector2((ClassicPanel.PanelWidth - 7) * s, panel.Size.Y - 24 * s);
+        var origin = panel.PromptOrigin;
         var lampWidth = 6;
         if (ClassicGui.Bitmap("misc/tplight2.bmp") is { } lamp)
         {

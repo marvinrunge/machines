@@ -8,7 +8,7 @@ def build(k):
     # four big red plates; between them dark sides with slats and lamps; a yellow collar
     for i in (0, 2, 4, 6): wrap(k, at(a, b, .07), at(a, b, .90), (i,), .09, "red", inset=.05, wh=.04)
     for i in (1, 3, 5, 7):
-        wrap(k, at(a, b, .07), at(a, b, .28), (i,), .09, "red", inset=.05, wh=.04); F, w0, w1, h = face(a, b, i); T.slats(k, F, -.52, .52, -.60, .62, 7, h=.13, mat="steel", frame="gun", w=.09); T.lamp(k, F, -.22, .22, .92, 1.0, h=.12, frame="gun", w=.05)
+        wrap(k, at(a, b, .07), at(a, b, .28), (i,), .09, "red", inset=.05, wh=.04); F, w0, w1, h = face(a, b, i); T.slats(k, F, -.52, .52, -.60, .62, 7, h=.13, mat="steel", field="lamp", frame="gun", w=.09); T.lamp(k, F, -.22, .22, .92, 1.0, h=.12, frame="gun", w=.05)
     wrap(k, at(a, b, .915), at(a, b, .985), range(8), .07, "yellow", inset=0, wh=.02)
     for i in range(0, 8, 2): F, w0, w1, h = face(a, b, i); k.bolts(F, [(s * (w0 - .32), -1.22) for s in (1, -1)] + [(s * (w1 - .02), .98) for s in (1, -1)], r=.045, h=.13)
     six = lambda x, xs, y, z: [Vector(p) for p in ((x, 0, z), (xs, y, z), (-xs - .3, y, z), (-x, 0, z), (-xs - .3, -y, z), (xs, -y, z))]

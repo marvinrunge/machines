@@ -186,7 +186,8 @@ public partial class Radar : Control
         // other match shows the original's picture of the machine or, where the game copy has none, nothing, as the original.
         var key = machine.Key;
         // A photograph is larger than its box and shrinks smoothly: the radar's filter is linear, and all else it draws lies a texel to a pixel.
-        if (_game.HeroPicture(machine) is { } photo)
+        if ((_game.HeroPicture(machine) ?? (GraphicsSettings.Models == ModelLook.Hd
+                ? UnitIcons.For($"{ClassicPanel.MachinePrefix(key.Type, key.SubType)}{key.HardwareLevel}{ClassicPanel.WeaponSuffix(key.WeaponCombo)}", Game.Look(machine.Race)) : null)) is { } photo)
             DrawTextureRect(photo, new Rect2(corner + IconAt * scale, new Vector2(PictureSize, PictureSize) * scale), false);
         else if (world.Wired is null && world.Battle is null)
             Blit($"fstpersn/machines/{ClassicPanel.MachinePrefix(key.Type, key.SubType)}{key.HardwareLevel}{ClassicPanel.WeaponSuffix(key.WeaponCombo)}.bmp",

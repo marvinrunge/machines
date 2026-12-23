@@ -12,7 +12,9 @@ public enum SlotSize
 }
 
 /// <summary>A chassis' weapon slot. <paramref name="Fixed"/> names a weapon that is part of the chassis and cannot come off.</summary>
-public sealed record ChassisSlot(Mounting Mounting, SlotSize Size, string? Fixed = null);
+/// <param name="Facing">Of an automatic mount: the middle of its arc, degrees from where the upper body, or the hull without one, points; positive to the machine's right as the game shows it (anticlockwise in the simulation's axes, which the view mirrors).</param>
+/// <param name="Arc">Of an automatic mount: how far it turns either way of that, degrees; 180 is all the way round.</param>
+public sealed record ChassisSlot(Mounting Mounting, SlotSize Size, string? Fixed = null, float Facing = 0, float Arc = 0);
 
 /// <summary>
 /// What a chassis can do besides carrying weapons, Wired's own. The body's (<see cref="WiredMachines.BodySpecials"/>:
@@ -148,6 +150,7 @@ public static class WiredCatalogue
     private static ChassisSlot Left(SlotSize size) => new(Mounting.Left, size);
     private static ChassisSlot Right(SlotSize size) => new(Mounting.Right, size);
     private static ChassisSlot Top(SlotSize size) => new(Mounting.Top, size);
+    private static ChassisSlot Auto(int number, SlotSize size, float facing, float arc) => new(Mounting.Top + number, size, null, facing, arc);
 
     public static readonly IReadOnlyList<WiredChassis> Chassis =
     [
@@ -192,6 +195,14 @@ public static class WiredCatalogue
         // cheaper way to Boss 1. Only ever appended: Chassis[0] is the run's own and the hangar numbers chassis by place.
         new("geo1", "GEO_LOCATOR", null, 1, [Top(L)], 1, 6, 6, 0, [], Special: ChassisSpecial.Locate),
         new("geo3", "GEO_LOCATOR", null, 3, [Top(L)], 2, 7, 9, 280, ["geo1"], 5, Special: ChassisSpecial.Locate),
+        // The ends of the Commander, the Reaper and the Boss line, the first with automatic mounts (AutoGun): the Imperator
+        // has them on its shoulders and in its chest, the Manta on its wings and its back, the Bumblebee at its abdomen and
+        // under its chin. What they cost, carry and mount is here, how tough and fast they are in WiredMachines.Levels.
+        new("commander7", "ADMINISTRATOR", "COMMANDER", 7, [Left(H), Right(H), Auto(1, M, -35, 100), Auto(2, M, 35, 100), Auto(3, L, 0, 50)], 6, 44, 58, 5200,
+            ["commander6"], 28, Special: ChassisSpecial.Field),
+        new("manta7", "AGGRESSOR", "ASSASSIN", 7, [Left(H), Right(H), Auto(1, M, -20, 60), Auto(2, M, 20, 60), Auto(3, L, 0, 180)], 3, 46, 38, 4600, ["reaper5"], 28),
+        new("boss4", "ADMINISTRATOR", "BOSS", 4, [Left(M), Right(M), Top(M), Auto(1, M, -60, 110), Auto(2, M, 60, 110), Auto(3, L, 0, 70)], 3, 32, 36, 4200,
+            ["boss2", "boss3"], 28),
     ];
 
     /// <summary>
@@ -387,7 +398,7 @@ public static class WiredCatalogue
     /// </summary>
     public static int Copies(WiredChassis chassis, WiredSlot? slot, string catalogue, int count)
     {
-        if (slot is not { Kind: WiredSlotKind.Weapon, Index: >= 0 and <= (int)Mounting.Top } at || FindWeapon(catalogue) is not { } weapon)
+        if (slot is not { Kind: WiredSlotKind.Weapon, Index: >= 0 and <= (int)Mounting.Auto3 } at || FindWeapon(catalogue) is not { } weapon)
             return 1;
         count = Math.Min(count, WiredBalance.MostCopies[^1]);
         while (count > 1 && WhyNotCopies(chassis, (Mounting)at.Index, weapon, count) is not null)
