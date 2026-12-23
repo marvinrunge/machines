@@ -107,9 +107,11 @@ public partial class UnitIconStudio : Node
                 continue;
             }
             taken.Save(name);
-            if (BuildingColours.PartOf(File.ReadAllText(file)) is not null)
+            // A building has walls of its race, a machine may carry its race's emblem.
+            var building = BuildingColours.PartOf(File.ReadAllText(file)) is not null;
+            if (building || Emblems.On(id))
                 foreach (var race in new[] { Race.Blue, Race.Green, Race.Yellow })
-                    if (await Photograph(id, LookAt(name), race) is { } own)
+                    if (await Photograph(id, LookAt(name), race, building) is { } own)
                         own.Save(UnitIcons.OfRace(name, race));
             shots.Add(name);
         }
@@ -198,7 +200,7 @@ public partial class UnitIconStudio : Node
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
     }
 
-    private async Task<UnitIcons.Taken?> Photograph(string id, Look look, Race race = Race.Red)
+    private async Task<UnitIcons.Taken?> Photograph(string id, Look look, Race race = Race.Red, bool building = false)
     {
         if (_assets.RigFor(id, race) is not { } rig)
             return null;
@@ -250,11 +252,12 @@ public partial class UnitIconStudio : Node
 
         var (none, grey) = (Colors.Black, new Color(Grey, Grey, Grey));
         // The walls of a race's own building are no colour of its machines: they stay in what never changes.
-        Color? wall = race == Race.Red ? none : null;
+        var picked = race == Race.Red || !building;
+        Color? wall = picked ? none : null;
         var still = await With(wall, none, none, none);
         var parts = new[]
         {
-            (Light: await With(race == Race.Red ? grey : wall, none, none, none), Of: grey), (Light: await With(wall, grey, none, none), Of: grey),
+            (Light: await With(picked ? grey : wall, none, none, none), Of: grey), (Light: await With(wall, grey, none, none), Of: grey),
             (Light: await With(wall, none, grey, none), Of: grey), (Light: await With(wall, none, none, Colors.White), Of: Colors.White),
         };
         var shares = new float[still.Length];

@@ -335,7 +335,7 @@ public static class HeroRig
         for (var s = 0; s < shoulder.Triangles.Length; s++)
             if (shoulder.Triangles[s].Length > 0)
                 AddTurnedOver(both, whole, s, shoulder.Triangles[s]);
-        return assets.HeroMeshes[whole] = both;
+        return assets.HeroMeshes[whole] = Emblems.Kept(both, whole);
     }
 
     /// <summary>
@@ -362,7 +362,7 @@ public static class HeroRig
             kept.AddSurfaceFromArrays(whole.SurfaceGetPrimitiveType(s), arrays);
             kept.SurfaceSetMaterial(kept.GetSurfaceCount() - 1, whole.SurfaceGetMaterial(s));
         }
-        return kept;
+        return Emblems.Kept(kept, whole);
     }
 
     /// <summary>A surface across its z axis, all of it or the triangles named: corners, normals and tangents turn, and its triangles wind the other way.</summary>

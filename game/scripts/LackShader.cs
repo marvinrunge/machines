@@ -174,7 +174,7 @@ public static class LackShader
 
     /// <summary>The material of a part in a race's preset; its roughness and reflection are read as the painted HD maps are.
     /// <paramref name="ownGlow"/>: its light says what a weapon fires and keeps its colour, even where that is red or amber.</summary>
-    public static ShaderMaterial Make(Maps maps, Race race, float roughness, float specular, float normalScale, float emissionEnergy, bool ownGlow = false, float glossShare = 1, BuildingColours.Walls? walls = null)
+    public static ShaderMaterial Make(Maps maps, Race race, float roughness, float specular, float normalScale, float emissionEnergy, bool ownGlow = false, float glossShare = 1, BuildingColours.Walls? walls = null, Texture2D? emblems = null)
     {
         var material = new ShaderMaterial { Shader = BothSides.Value };
         material.SetShaderParameter(LackMap, maps.Lack);
@@ -193,6 +193,9 @@ public static class LackShader
         material.SetShaderParameter("normal_scale", normalScale);
         material.SetShaderParameter("coat_gloss", Gloss);
         material.SetShaderParameter("gloss_share", glossShare);
+        if (emblems is not null)
+            material.SetShaderParameter("emblems", emblems);
+        material.SetShaderParameter("emblem_race", (float)(int)race);
         Set(material, Presets[race]);
         if (walls is not { } own)
             return material;
@@ -258,6 +261,8 @@ public static class LackShader
         static Color? Of(string? html) => html is null ? null : Color.FromHtml(html);
     }
 
+    // Paint on beaten sheet metal (user 2026-12-23: a drawing looked "so metallisch", ours "so plastisch"; "Ja, für alle Maschinen und
+    // Gebäude"): calm coats without clouds, dark patches with ragged borders, a bright line along every edge.
     private static string Code(string cull) => $$"""
         shader_type spatial;
         render_mode {{cull}};
@@ -289,6 +294,21 @@ public static class LackShader
         instance uniform vec4 energy_own = vec4(0.0);
         instance uniform float glow = 1.0;
         instance uniform float age = 1.0;
+        // The race's emblems (Emblems.cs): which signs, 0 none, and where they lie in the part's own space.
+        uniform sampler2D emblems : hint_default_transparent, filter_linear_mipmap_anisotropic, repeat_disable;
+        uniform float emblem_race = 0.0;
+        instance uniform vec4 emblem_signs = vec4(0.0);
+        instance uniform vec4 emblem1_across = vec4(0.0);
+        instance uniform vec4 emblem1_up = vec4(0.0);
+        instance uniform vec4 emblem1_out = vec4(0.0);
+        instance uniform vec4 emblem2_across = vec4(0.0);
+        instance uniform vec4 emblem2_up = vec4(0.0);
+        instance uniform vec4 emblem2_out = vec4(0.0);
+        instance uniform vec4 emblem3_across = vec4(0.0);
+        instance uniform vec4 emblem3_up = vec4(0.0);
+        instance uniform vec4 emblem3_out = vec4(0.0);
+        varying vec3 spot;
+        varying vec3 facing;
 
         const vec3 DIRT = vec3(0.150, 0.092, 0.060);
         const vec3 DUST = vec3(0.300, 0.225, 0.131);
@@ -306,26 +326,56 @@ public static class LackShader
             return mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045)));
         }
 
+        // The paint with a sign on it, where the surface lies under the sign and faces its way.
+        vec3 sprayed(vec3 c, vec3 here, vec3 way, float tone, float sign_, vec4 across, vec4 up, vec4 away) {
+            vec4 h = vec4(here, 1.0);
+            vec2 p = vec2(dot(across, h), dot(up, h));
+            vec2 px = dFdx(p);
+            vec2 py = dFdy(p);
+            if (sign_ < 0.5 || abs(p.x) > 1.0 || abs(p.y) > 1.0 || abs(dot(away, h)) > 0.4 || dot(normalize(away.xyz), way) < 0.45) {
+                return c;
+            }
+            vec2 cell = vec2(0.125, -1.0 / 12.0);
+            vec4 s = textureGrad(emblems, vec2((emblem_race + 0.5) * 0.25, (sign_ - 0.5) / 6.0) + p * cell, px * cell, py * cell);
+            return mix(c, s.rgb * mix(0.82, 1.0, tone), s.a * 0.96);
+        }
+
+        float hash(vec3 p) {
+            p = fract(p * 0.3183099 + 0.1) * 17.0;
+            return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+        }
+
+        float noise(vec3 p) {
+            vec3 i = floor(p);
+            vec3 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+                mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+        }
+
+        void vertex() {
+            spot = VERTEX;
+            facing = NORMAL;
+        }
+
         void fragment() {
             vec4 l = texture(lack, UV);
             vec4 m = texture(maske, UV);
-            float a = (l.r * 2.0 - 1.0) * mix(0.4, 1.0, age);
+            float a = (l.r * 2.0 - 1.0) * 0.28 * mix(0.4, 1.0, age);
             // Lamps and energy fields are amber in the maps; the green and blue of weapons is no energy of the machine,
             // nor is the red or amber of one marked own_glow.
             vec3 shine = texture(emission_map, UV).rgb;
             float bright = max(shine.r, max(shine.g, shine.b));
             float amber = emission_energy > 0.0 && !own_glow ? smoothstep(0.01, 0.06, bright) * step(shine.g, shine.r * 0.9) * step(shine.b, shine.g * 0.9) : 0.0;
             vec3 ground = texture(fest, UV).rgb;
-            if (sand_race.a + slate_race.a > 0.5) {
-                // The maps know the two plates by their hue: sand is (1, 0.79, 0.52), slate the only bluish grey.
-                vec2 hue = ground.gb / max(ground.r, 0.01);
-                float solid = smoothstep(0.12, 0.25, ground.r);
-                float sand = solid * (1.0 - smoothstep(0.09, 0.15, abs(hue.x - 0.79))) * (1.0 - smoothstep(0.12, 0.20, abs(hue.y - 0.52)));
-                float slate = solid * smoothstep(1.02, 1.06, hue.y);
-                float grey = ground.r;
-                ground = mix(ground, min(sand_race.rgb * clamp(grey / 0.62, 0.0, 1.15), vec3(1.0)), sand * sand_race.a);
-                ground = mix(ground, min(slate_race.rgb * clamp(grey / 0.42, 0.0, 1.15), vec3(1.0)), slate * slate_race.a);
-            }
+            // The maps know a building's two plates by their hue: sand is (1, 0.79, 0.52), slate the only bluish grey.
+            vec2 hue = ground.gb / max(ground.r, 0.01);
+            float plate = smoothstep(0.12, 0.25, ground.r) * clamp(1.0 - m.r - m.g - m.b, 0.0, 1.0);
+            float sand = plate * (1.0 - smoothstep(0.09, 0.15, abs(hue.x - 0.79))) * (1.0 - smoothstep(0.12, 0.20, abs(hue.y - 0.52)));
+            float slate = plate * smoothstep(1.02, 1.06, hue.y);
+            float grey = ground.r;
+            ground = mix(ground, min(sand_race.rgb * clamp(grey / 0.62, 0.0, 1.15), vec3(1.0)), sand * sand_race.a);
+            ground = mix(ground, min(slate_race.rgb * clamp(grey / 0.42, 0.0, 1.15), vec3(1.0)), slate * slate_race.a);
             vec4 energy = energy_own.a > 0.5 ? energy_own : energy_race;
             if (energy.a > 0.5) {
                 ground = mix(ground, energy.rgb * 0.4, amber);
@@ -337,18 +387,35 @@ public static class LackShader
                 + coat(second_dark, second_base, second_light, second_own, a) * m.g
                 + coat(metal_dark, metal_base, metal_light, metal_own, a) * m.b
                 + ground * (1.0 + 0.28 * max(a, 0.0) - 0.42 * max(-a, 0.0)) * rest;
+            if (emblem_signs.x > 0.5) {
+                vec3 way = normalize(facing);
+                c = sprayed(c, spot, way, l.r, emblem_signs.x, emblem1_across, emblem1_up, emblem1_out);
+                c = sprayed(c, spot, way, l.r, emblem_signs.y, emblem2_across, emblem2_up, emblem2_out);
+                c = sprayed(c, spot, way, l.r, emblem_signs.z, emblem3_across, emblem3_up, emblem3_out);
+            }
             c = mix(c, DIRT, l.b * mix(0.25, 1.0, age));
             c = mix(c, DUST, m.a * age);
             // The field falls with the age left: what wears first (edges, corners) shows first.
             float w = l.a * 1.3 - 0.62 * (1.0 - age);
             float chip = smoothstep(0.625, 0.675, w);
-            float ring = smoothstep(0.57, 0.625, w) * (1.0 - chip);
-            float grain = 0.8 + 0.3 * l.r;
-            vec3 paint = mix(c, c * 0.42 + vec3(0.310, 0.267, 0.260), 0.62 * smoothstep(0.34, 0.62, w));
-            paint = mix(paint, paint * 0.45 + DIRT * 0.1, 0.5 * ring);
-            paint = mix(paint, vec3(0.600, 0.575, 0.565) * grain, 0.93 * chip);
-            vec3 bare = mix(c, vec3(0.495), 0.6 * smoothstep(0.40, 0.72, w));
-            bare = mix(bare, vec3(0.670, 0.660, 0.650) * grain, 0.85 * chip);
+            float solid = clamp(m.r + m.g + m.b + (sand + slate) * (1.0 - amber), 0.0, 1.0);
+            float n = noise(spot * 1.7) * 0.5 + noise(spot * 5.3) * 0.27 + noise(spot * 15.0) * 0.15 + noise(spot * 41.0) * 0.08;
+            float brushed = noise(spot * vec3(5.0, 90.0, 90.0)) * 0.5 + noise(spot * vec3(90.0, 7.0, 90.0)) * 0.5;
+            // The coat is nearly even.
+            c *= mix(1.0, 0.95 + 0.10 * (n - 0.5), clamp(m.r + m.g, 0.0, 1.0));
+            // Paint burnt and rubbed down to the dark ground, most at the edges and where the clouds were dark.
+            float f = (n - 0.5) * 1.5 + (0.5 - l.r) * 0.42 + smoothstep(0.02, 0.4, w) * 0.40;
+            float patch = smoothstep(0.185, 0.22, f) * solid * age;
+            float thin = smoothstep(0.02, 0.24, f) * solid * age;
+            vec3 paint = mix(c, c * 0.70, 0.55 * thin);
+            paint = mix(paint, c * 0.30 + vec3(0.085, 0.062, 0.058), 0.82 * patch);
+            vec3 bare = mix(c * (0.86 + 0.28 * brushed), c * 0.62, 0.6 * patch);
+            // The bevel of every edge, rubbed bright: a line that breaks off here and there and widens into flakes.
+            float line = smoothstep(0.31, 0.43, w + (n - 0.5) * 0.62) * solid;
+            chip = max(chip * 0.7, line);
+            vec3 steel = vec3(0.60, 0.59, 0.61) * (0.72 + 0.5 * brushed);
+            paint = mix(paint, steel, 0.80 * line);
+            bare = mix(bare, steel * 1.12, 0.72 * line);
             c = clamp(mix(paint, bare, m.b) * l.g, 0.0, 1.0) * COLOR.rgb;
             ALBEDO = to_light(c);
 
@@ -361,6 +428,9 @@ public static class LackShader
             ROUGHNESS *= 1.0 - 0.6 * varnish;
             // Partly as a metal, which mirrors in its own colour: a clear varnish only mirrored the grey sky and looked milky.
             METALLIC = max(METALLIC, 0.6 * varnish);
+            ROUGHNESS = clamp(ROUGHNESS * mix(0.86, 1.14, brushed) + 0.22 * patch * (1.0 - line), 0.05, 1.0);
+            ROUGHNESS = mix(ROUGHNESS, 0.30 + 0.18 * brushed, line);
+            METALLIC = mix(METALLIC * (1.0 - 0.5 * patch * painted), 0.85, line);
             NORMAL_MAP = texture(normal_map, UV).rgb;
             NORMAL_MAP_DEPTH = normal_scale;
             EMISSION = shine * emission_energy;

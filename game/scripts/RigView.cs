@@ -130,7 +130,11 @@ public partial class RigView : Node3D
         {
             var node = new Node3D { Name = $"Part{i}", Transform = n.Rest };
             if (n.Mesh is not null)
-                node.AddChild(new MeshInstance3D { Mesh = n.Mesh, Name = "Mesh" });
+            {
+                var part = new MeshInstance3D { Mesh = n.Mesh, Name = "Mesh" };
+                node.AddChild(part);
+                Emblems.Spray(part);
+            }
             return node;
         }).ToArray();
         for (var i = 0; i < view._nodes.Length; i++)

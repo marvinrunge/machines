@@ -89,7 +89,7 @@ public static class UnitIcons
     }
 
     /// <summary>The pictures a race's icon of a unit is mixed from: a building has some for each race but the red one, whose
-    /// walls and plates lie in them as what never changes (<see cref="BuildingColours"/>).</summary>
+    /// walls and plates lie in them as what never changes (<see cref="BuildingColours"/>), and so has a machine with an emblem (<see cref="Emblems"/>).</summary>
     public static string Own(string name, Race race) => File.Exists(Path.Combine(Folder, OfRace(name, race) + FixedEnd)) ? OfRace(name, race) : name;
 
     /// <summary>The name a race's own pictures of a unit go by.</summary>

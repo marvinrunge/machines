@@ -542,6 +542,8 @@ public sealed partial class ClassicAssets
                     var node = 0;
                     rig = Rig.Read(element, part => MeshFromParts(part, race, glowSprites: node++ != faceplate));
                     NudgeFaceplate(id, rig);
+                    if (Models == ModelLook.Hd || StoryBuilt)
+                        Emblems.Mark(Path.GetFileNameWithoutExtension(path), rig);
                 }
             }
             HitchLog.Loaded($"rig {key}", start);
@@ -1076,7 +1078,8 @@ public sealed partial class ClassicAssets
         var part = BuildingColours.PartOf(lack);
         return LoadPng(lack, Image.CompressSource.Generic) is { } l && LoadPng(mask, Image.CompressSource.Generic, 1024) is { } m && LoadPng(rest, Image.CompressSource.Generic) is { } r
             ? LackShader.Make(new(l, m, r, Map("normal", Image.CompressSource.Normal), Map("orm", Image.CompressSource.Generic, 1024), Map("emission", Image.CompressSource.Srgb, 1024)),
-                race, MeshyRoughness, MeshySpecular, ModelNormalScale, emissionEnergy, ownGlow, part is null ? 1 : BuildingGloss, part is null ? null : BuildingColours.Of(part, race))
+                race, MeshyRoughness, MeshySpecular, ModelNormalScale, emissionEnergy, ownGlow, part is null ? 1 : BuildingGloss, part is null ? null : BuildingColours.Of(part, race),
+                LoadPng(Emblems.SheetPath, Image.CompressSource.Generic))
             : null;
     }
 
