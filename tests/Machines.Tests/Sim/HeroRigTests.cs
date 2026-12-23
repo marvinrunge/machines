@@ -630,7 +630,7 @@ public class HeroRigTests
     [InlineData("MULTI_LAUNCHER5")]
     [InlineData("MULTI_LAUNCHER2")]
     [InlineData("HEAVY_BOLTER2")]
-    [InlineData("FLAME_THROWER2")]
+    // Not the Flame Thrower 2: its tank leans out to one side, so its barrel stands in the middle, not the whole weapon.
     public void Before_the_commander_7s_arms_a_weapon_stands_with_its_middle_on_the_mount(string weapon)
     {
         if (!Exported)

@@ -122,29 +122,24 @@ public static class UnitIcons
         var energy = key.Scheme.Energy ?? Amber;
         Vector3[] coats = [ToLight(key.Scheme.Main.Base), ToLight(key.Scheme.Second.Base), ToLight(key.Scheme.Metal.Base), ToLight(new Vector3(energy.R, energy.G, energy.B))];
         var decoded = Enumerable.Range(0, 256).Select(b => b / 255f * (b / 255f) * Range).ToArray();
-        var round = Enumerable.Range(0, 12).Select(i => Vector2.FromAngle(i * Mathf.Pi / 6) * Size / 60).Select(v => new Vector2I(Mathf.RoundToInt(v.X), Mathf.RoundToInt(v.Y))).ToArray();
         var mixed = new byte[Size * Size * 4];
         for (var y = 0; y < Size; y++)
             for (var x = 0; x < Size; x++)
             {
                 var i = (y * Size + x) * 4;
                 var shape = still[i + 3] / 255f;
-                var near = still[i + 3];
-                if (near < 255)
-                    foreach (var way in round)
-                        if (x + way.X is >= 0 and < Size && y + way.Y is >= 0 and < Size)
-                            near = Math.Max(near, still[((y + way.Y) * Size + x + way.X) * 4 + 3]);
-                // The soft light lies on the unit, on the dark line and on the ground round it, there as opaque as it is bright.
+                // The soft light lies on the unit and on the ground round it, there as opaque as it is bright. No dark line
+                // goes round the unit (user 2026-12-23: "diese schwarze Outline wollen wir nicht").
                 var shine = halo is null ? Vector3.Zero
                     : new Vector3(decoded[halo[i]], decoded[halo[i + 1]], decoded[halo[i + 2]]) + coats[3] * decoded[halo[i + 3]];
                 var around = ToScreen(Soft(shine));
-                var all = shape + Math.Max(near / 255f, around[(int)around.MaxAxisIndex()]) * (1 - shape);
+                var all = shape + around[(int)around.MaxAxisIndex()] * (1 - shape);
                 if (all <= 0)
                     continue;
                 var light = new Vector3(decoded[still[i]], decoded[still[i + 1]], decoded[still[i + 2]]);
                 for (var c = 0; c < 4; c++)
                     light += coats[c] * decoded[shares[i + c]];
-                var unit = ToScreen(Soft(light / Math.Max(shape, 0.02f) + shine));
+                var unit = ToScreen(Soft(Exposed(light / Math.Max(shape, 0.02f)) + shine));
                 var seen = (unit * shape + around * (1 - shape)) / all;
                 for (var c = 0; c < 3; c++)
                     mixed[i + c] = (byte)Mathf.RoundToInt(255 * Mathf.Clamp(seen[c], 0, 1));
@@ -158,6 +153,12 @@ public static class UnitIcons
     private static Vector3 ToLight(Vector3 c) => new(ToLight(c.X), ToLight(c.Y), ToLight(c.Z));
     private static float ToLight(float c) => c < 0.04045f ? c / 12.92f : Mathf.Pow((c + 0.055f) / 1.055f, 2.4f);
     private static Vector3 ToScreen(Vector3 c) => new(ToScreen(c.X), ToScreen(c.Y), ToScreen(c.Z));
+
+    // The studio's light is bright and even; in the match the same paint is darker and stands out more (user 2026-12-23:
+    // "Icons immer noch überbelichtet").
+    private const float Exposure = 0.6f, Contrast = 1.12f;
+    private static Vector3 Exposed(Vector3 c) => new(Exposed(c.X), Exposed(c.Y), Exposed(c.Z));
+    private static float Exposed(float c) => Exposure * Mathf.Pow(Math.Max(c, 0), Contrast);
 
     // The brightest runs into white softly, the rest stays as it is.
     private static Vector3 Soft(Vector3 c) => new(Soft(c.X), Soft(c.Y), Soft(c.Z));

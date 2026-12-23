@@ -9,9 +9,9 @@ H = 'C:/Projekte/machines/renders/hd-parts'
 BUILT = 'C:/Projekte/machines/classic/built/models'
 CLASSIC = 'C:/Projekte/machines/classic'
 ALT = H + '/rad/alt-einbau'
-# Not yet: still being built, or waiting for the user's word (buildings come together).
+# Not yet: still being built, or waiting for the user's word.
 NICHT = set()
-SPAETER = re.compile(r'_VORSTUFE$|_VARIANTE_A$|^(FACTORY|HARDWARE_LAB|GARRISON|MINE|SMELTER|BEACON|POD)_|_ICBM_')
+SPAETER = re.compile(r'_VORSTUFE$|_VARIANTE_A$')
 
 los = '--los' in sys.argv
 neu, ersetzt, weg, gleich, fehler = [], [], [], [], []

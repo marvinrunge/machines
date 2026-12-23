@@ -35,6 +35,11 @@ public partial class UnitIconStudio : Node
         ["teb5"] = new(6, 3), ["tel2"] = new(-28, 4), ["tet3"] = new(54, 4),
         ["trp2"] = new(44, 13), ["trp4"] = new(34, 36), ["trp5"] = new(-24, 36), ["trr1"] = new(-50, 6), ["trr2"] = new(46, 7), ["trr3"] = new(16, 5), ["trr4"] = new(56, 8), ["trr5"] = new(38, 7),
         ["mel4"] = new(58, 5), ["mes3"] = new(-24, 4), ["mes4"] = new(-30, 4), ["met1"] = new(74, 4), ["met2"] = new(7, 4), ["met3"] = new(26, 4),
+        // The buildings from above their gate, as a player sees them (user 2026-12-23: "Ja, alle einbauen").
+        ["bk1"] = new(30, 12, 1.12f, 3), ["bk3"] = new(30, 12, 1.12f, 3), ["pd1"] = new(35, 24), ["mei5"] = new(62, 16),
+        ["fac1"] = new(35, 24), ["fac3"] = new(35, 24), ["fac5"] = new(35, 24), ["fam1"] = new(35, 24), ["fam3"] = new(35, 24), ["fam4"] = new(35, 24), ["fam5"] = new(35, 24),
+        ["cl1"] = new(35, 22), ["cl3"] = new(35, 22), ["ml1"] = new(35, 22), ["ml3"] = new(35, 22), ["ga1"] = new(35, 22),
+        ["mn1"] = new(35, 24), ["mn3"] = new(35, 24), ["mn5"] = new(35, 24), ["sm1"] = new(35, 24), ["sm3"] = new(35, 24),
     };
 
     /// <summary>The way a unit is looked at: its own, or that of its kind and level.</summary>
@@ -90,6 +95,12 @@ public partial class UnitIconStudio : Node
                 || !File.ReadAllText(file).Contains("\"lack\":", StringComparison.Ordinal))
                 continue;
             var name = NameOf(id);
+            // MACHINES_ICONS_KEEP=1 only draws the sheet, of the pictures there are.
+            if (System.Environment.GetEnvironmentVariable("MACHINES_ICONS_KEEP") == "1")
+            {
+                shots.Add(name);
+                continue;
+            }
             if (await Photograph(id, LookAt(name)) is not { } taken)
             {
                 GD.PrintErr($"ERROR icons: no HD model {id}");
@@ -191,7 +202,13 @@ public partial class UnitIconStudio : Node
         _viewport.AddChild(view);
         // It must stand quite still, or the shares do not lie on each other.
         view.ProcessMode = ProcessModeEnum.Disabled;
+        // A silo stands open with its missile up, as on the original's icon.
+        view.Dome(true);
         view.Animate(0.016f, 0, 0, 0, 0);
+        // The pads before a building's gates only make it small in its picture.
+        for (var i = 0; i < rig.Nodes.Length; i++)
+            if (PadPrint.IsPad(rig.Nodes[i].Name) && view.FindChild($"Part{i}", true, false) is Node3D pad)
+                pad.Visible = false;
         if (!LackShader.Paints(view))
             GD.PrintErr($"ERROR icons: {id} has no paint that can be mixed");
         await Frames(2);

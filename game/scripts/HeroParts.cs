@@ -193,6 +193,9 @@ public static class HeroDonors
         _ => 0,
     };
 
+    /// <summary>Whether a chassis without a turning upper body looks from as far out as its face, not from above its pivot (Game.cs).</summary>
+    public static bool LooksFromFace(string chassis) => chassis == "boss4";
+
     /// <summary>
     /// The furthest a chassis shows a weapon recoil, in metres. The Plasma Cannon 2 goes back three, out through the back
     /// of the Marshal's shoulder hoods, whose wall stands half a metre behind it. Only the view: the weapon fires as it did.

@@ -1355,13 +1355,20 @@ public partial class Game : Node3D
                 machine.HitPoints = Math.Max(1, (int)(machine.MaxHitPoints * hurtShare));
         // e.g. "HARDWARE_LAB,CIVILIAN,1": a finished building of the player's where it fits nearest the camera, a lab with
         // something to research and the player's technicians going in.
-        if (_runTime == 0 && System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_BUILT")?.Split(',') is [var builtType, var builtSub, var builtLevel])
+        // several with ';', another race's as "Blue:FACTORY,MILITARY,1", moved that many metres east and south with two more numbers.
+        foreach (var order in _runTime == 0 ? System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_BUILT")?.Split(';') ?? [] : [])
         {
-            var (sub, level, centre) = (builtSub is "" or "-" ? null : builtSub, int.Parse(builtLevel), new NVector2(_rig.Position.X, _rig.Position.Z));
+            var owner = order.Split(':') is [var ownerName, _] && Enum.TryParse<Race>(ownerName, out var ownerRace) ? ownerRace : Player;
+            var words = order[(order.IndexOf(':') + 1)..].Split(',');
+            var (builtType, sub, level, centre) = (words[0], words[1] is "" or "-" ? null : words[1], int.Parse(words[2]), new NVector2(_rig.Position.X, _rig.Position.Z));
+            if (words.Length > 4)
+                centre += new NVector2(float.Parse(words[3], System.Globalization.CultureInfo.InvariantCulture), float.Parse(words[4], System.Globalization.CultureInfo.InvariantCulture));
             var spot = Enumerable.Range(0, 900).Select(i => centre + new NVector2(i % 30 - 15, i / 30 - 15) * 8)
                 .OrderBy(p => NVector2.Distance(p, centre)).First(p => Enumerable.Range(0, 25).All(j => World.Nav.IsFree(p + new NVector2(j % 5 - 2, j / 5 - 2) * 12, crossesWater: false)));
-            var built = World.AddConstruction(Player, spot, builtType, sub, level, 0, complete: true);
+            var built = World.AddConstruction(owner, spot, builtType, sub, level, 0, complete: true);
             SyncViews();
+            if (owner != Player)
+                continue;
             if (built.IsType("HARDWARE_LAB") && World.Races[Player].Available.FirstOrDefault(k => World.WhyCannotResearch(Player, k, built) is null) is { } item)
                 Issue(new ResearchCommand(Player, built.Id, item));
             // MACHINES_SCREENSHOT_QUEUE=5: a factory gets that many of the first machine it offers queued, a lab that
@@ -1381,6 +1388,12 @@ public partial class Game : Node3D
             if (built.IsType("HARDWARE_LAB"))
                 Issue(new EnterLabCommand(Player, World.Machines.Where(m => m.Race == Player && m.Spec.Type == "TECHNICIAN").Select(m => m.Id).ToList(), built.Id));
         }
+        // MACHINES_SCREENSHOT_RAZE=4,0.25,9: after 4 s every building has that share of its hit points left, after 9 s none.
+        if (System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_RAZE")?.Split(',') is [var hurtAt, var leftShare, var razeAt])
+            foreach (var (when, left) in new[] { (hurtAt, leftShare), (razeAt, "0") })
+                if (double.Parse(when, System.Globalization.CultureInfo.InvariantCulture) is var strikes && _runTime < strikes && _runTime + delta >= strikes)
+                    foreach (var building in World.Constructions)
+                        building.HitPoints = (int)(building.MaxHitPoints * float.Parse(left, System.Globalization.CultureInfo.InvariantCulture));
         // e.g. "punchA,3": every machine with that animation plays it once, 3 s in (after loading), to look at it.
         if (System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_PLAY")?.Split(',') is [var play, var playAt]
             && double.Parse(playAt, System.Globalization.CultureInfo.InvariantCulture) is var startAt
@@ -3975,7 +3988,16 @@ public partial class Game : Node3D
             // A sighted machine without an upper body looks from above its pivot at the eye's height, so that the view
             // does not slide sideways while the hull swings round under it.
             if (aimsGun && !machine.CanTurnUpperBody)
+            {
                 _firstPersonCamera.GlobalPosition = new Vector3(view.GlobalPosition.X, view.Eye.Y, view.GlobalPosition.Z);
+                // The Bumblebee's pivot is deep in its body, its guns loose in the picture from there: it looks from as far
+                // out as its face, but round the pivot with the view, not with the hull, so it does not slide either.
+                if (World.Wired is { } wired && World.HeroOf(Me)?.Id == machine.Id && HeroDonors.LooksFromFace(wired.Heroes[Me].Loadout.Chassis.Catalogue))
+                {
+                    var face = (view.Eye - view.GlobalPosition) with { Y = 0 };
+                    _firstPersonCamera.GlobalPosition += new Basis(Vector3.Up, (FreeLook ? -_aimYaw : view.Yaw - head) - Mathf.Pi / 2) * Vector3.Forward * face.Length();
+                }
+            }
             // On a ship deck a machine that noses into a wall has its faceplate in it: the view is drawn back towards the
             // pivot until it is clear of the wall, so it never looks out of the wall's inside.
             if (World.Deck is { } deck)

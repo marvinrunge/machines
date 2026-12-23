@@ -1063,6 +1063,13 @@ public sealed partial class ClassicAssets
     /// <summary>The Meshy and built models' roughness map is read this many times as rough (capped at 1), their reflection this strong (Godot's 0.5 by default).</summary>
     private const float MeshyRoughness = 1.7f, MeshySpecular = 0.3f;
 
+    // The buildings' paint takes only this share of the gloss picked for the machines: a wall is one large even plate, and in
+    // the sun all of it flashed nearly white (2026-12-23). Their maps are named after them.
+    private const float BuildingGloss = 0.3f;
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"/(beacon|pod|garrison|mine|smelter|icbm|(civilian|military)-(factory|lab))-\d-")]
+    private static partial System.Text.RegularExpressions.Regex BuildingMap();
+
     // The paint mixed as it is drawn; null where a map is missing, and the painted picture has to do.
     private Material? MakeLack(string lack, string mask, string rest, Func<string, string?> mapPath, Race race, float emissionEnergy, bool ownGlow)
     {
@@ -1071,7 +1078,7 @@ public sealed partial class ClassicAssets
         Texture2D? Map(string key, Image.CompressSource source, int most = 0) => mapPath(key) is { } path ? LoadPng(path, source, most) : null;
         return LoadPng(lack, Image.CompressSource.Generic) is { } l && LoadPng(mask, Image.CompressSource.Generic, 1024) is { } m && LoadPng(rest, Image.CompressSource.Generic) is { } r
             ? LackShader.Make(new(l, m, r, Map("normal", Image.CompressSource.Normal), Map("orm", Image.CompressSource.Generic, 1024), Map("emission", Image.CompressSource.Srgb, 1024)),
-                race, MeshyRoughness, MeshySpecular, ModelNormalScale, emissionEnergy, ownGlow)
+                race, MeshyRoughness, MeshySpecular, ModelNormalScale, emissionEnergy, ownGlow, BuildingMap().IsMatch(lack) ? BuildingGloss : 1)
             : null;
     }
 

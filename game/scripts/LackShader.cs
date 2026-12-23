@@ -173,7 +173,7 @@ public static class LackShader
 
     /// <summary>The material of a part in a race's preset; its roughness and reflection are read as the painted HD maps are.
     /// <paramref name="ownGlow"/>: its light says what a weapon fires and keeps its colour, even where that is red or amber.</summary>
-    public static ShaderMaterial Make(Maps maps, Race race, float roughness, float specular, float normalScale, float emissionEnergy, bool ownGlow = false)
+    public static ShaderMaterial Make(Maps maps, Race race, float roughness, float specular, float normalScale, float emissionEnergy, bool ownGlow = false, float glossShare = 1)
     {
         var material = new ShaderMaterial { Shader = BothSides.Value };
         material.SetShaderParameter(LackMap, maps.Lack);
@@ -191,6 +191,7 @@ public static class LackShader
         material.SetShaderParameter("specular", specular);
         material.SetShaderParameter("normal_scale", normalScale);
         material.SetShaderParameter("coat_gloss", Gloss);
+        material.SetShaderParameter("gloss_share", glossShare);
         Set(material, Presets[race]);
         return material;
     }
@@ -254,6 +255,7 @@ public static class LackShader
         uniform float specular = 0.5;
         uniform float normal_scale = 1.0;
         uniform float coat_gloss = 0.0;
+        uniform float gloss_share = 1.0;  // of the picked gloss, that this part takes
         // sRGB as they are: the paint is mixed as the painter mixed it and turned to light at the end.
         uniform vec3 main_dark; uniform vec3 main_base; uniform vec3 main_light;
         uniform vec3 second_dark; uniform vec3 second_base; uniform vec3 second_light;
@@ -324,7 +326,7 @@ public static class LackShader
             ROUGHNESS = clamp((r.g + 0.06 * chip * painted) * rough_scale, 0.0, 1.0);
             METALLIC = mix(r.b, 0.6, chip * painted * step(r.b, 0.6));
             // The coloured coats' varnish: none on dirt, dust and bare metal.
-            float varnish = coat_gloss * clamp(m.r + m.g, 0.0, 1.0) * (1.0 - chip) * (1.0 - 0.8 * clamp(l.b + m.a, 0.0, 1.0) * age);
+            float varnish = coat_gloss * gloss_share * clamp(m.r + m.g, 0.0, 1.0) * (1.0 - chip) * (1.0 - 0.8 * clamp(l.b + m.a, 0.0, 1.0) * age);
             ROUGHNESS *= 1.0 - 0.6 * varnish;
             // Partly as a metal, which mirrors in its own colour: a clear varnish only mirrored the grey sky and looked milky.
             METALLIC = max(METALLIC, 0.6 * varnish);

@@ -141,7 +141,7 @@ public partial class Game
                 if (!_views.TryGetValue(hero.Id, out var view))
                     continue;
                 var turned = new Basis(Vector3.Up, -hero.Facing);
-                watcher.GlobalPosition = view.Centre + turned * from;
+                watcher.GlobalPosition = view.Centre + turned * from * (chassis == "boss4" ? 1.5f : 1);
                 watcher.LookAt(view.Centre, Vector3.Up);
             }
             while (World.Time < until);
