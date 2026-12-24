@@ -28,7 +28,7 @@ public partial class WeaponDisplay : Control
         ["PLASMA_CANNON2"] = "plscan2", ["PLASMA_RIFLE"] = "plsrif", ["PULSE_CANNON"] = "pulscan", ["PULSE_RIFLE"] = "pulsrif",
         ["LARGE_MISSILE"] = "misslrg", ["MULTI_LAUNCHER1"] = "miss6", ["MULTI_LAUNCHER2"] = "miss5", ["MULTI_LAUNCHER3"] = "miss1",
         ["MULTI_LAUNCHER4"] = "miss4", ["MULTI_LAUNCHER5"] = "miss2", ["MULTI_LAUNCHER6"] = "miss3", ["MULTI_LAUNCHER7"] = "miss7",
-        ["VORTEX"] = "vortex", ["ORB_OF_TREACHERY"] = "treach", ["GORILLA_PUNCH"] = "punch", ["VIRUS"] = "virus",
+        ["VORTEX"] = "vortex", ["ORB_OF_TREACHERY"] = "treach", ["GORILLA_PUNCH"] = "punch", ["WALKER_PUNCH"] = "punch", ["VIRUS"] = "virus",
         ["BEE_BOMB"] = "beebomb", ["WASP_LIGHT_STING"] = "wasplite", ["WASP_METAL_STING"] = "waspmis",
     };
 
@@ -99,6 +99,11 @@ public partial class WeaponDisplay : Control
 
     public override void _Draw()
     {
+        if (Plated)
+        {
+            DrawPlates();
+            return;
+        }
         var scale = HudScale.Of(GetViewportRect().Size);
         // The original's panels start below a border of 5 % of the screen, and below the plates over them.
         var at = new Vector2(1, (int)Mathf.Max(GetViewportRect().Size.Y * 0.05f, Mathf.Ceil(Top)));

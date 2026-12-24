@@ -220,7 +220,6 @@ public partial class Hud : CanvasLayer
     public void Refresh()
     {
         var world = _game.World;
-        var state = world.Races[Game.Player];
         _panel.Refresh();
 
         // Beside the panel: score, machines and the clock along the top, messages under them.
@@ -252,15 +251,17 @@ public partial class Hud : CanvasLayer
         }
         PlaceBanner(screen);
         _figures.Position = new Vector2(left, 8 + top);
-        // The race's machines, and in a race of several commanders the player's own in brackets after them.
-        var machines = world.Machines.Count(m => m.Race == Game.Player).ToString();
-        if (world.Players.Shared(Game.Player))
-            machines += $" ({world.Machines.Count(m => m.Race == Game.Player && m.Owner == Game.Me)})";
-        _figures.Text = Lang.T("Machines {0}     Score {1}     ", machines, state.Score.Gross) +
-                        (world.TimeLeft is { } timeLeft
-                            ? Lang.T("Time left {0}", TimeSpan.FromSeconds(timeLeft).ToString(@"h\:mm\:ss"))
-                            : Lang.T("Time {0}", TimeSpan.FromSeconds(world.Time).ToString(@"h\:mm\:ss"))) +
-                        (_game.Paused ? "     " + Lang.T("PAUSED") : "");
+        // Only what is needed (user 2026-12-24: machines, score and time nobody has to see): the time left where the match
+        // has an end, and that it is paused.
+        _figures.Text = string.Join("     ", new[]
+        {
+            world.TimeLeft is { } timeLeft ? Lang.T("Time left {0}", TimeSpan.FromSeconds(timeLeft).ToString(@"h\:mm\:ss")) : "",
+            _game.Paused ? Lang.T("PAUSED") : "",
+        }.Where(t => t.Length > 0));
+        _figures.Visible = Wired is null && Story is null && _figures.Text.Length > 0;
+        // The chat and the messages move up into its line while it is away.
+        if (!_figures.Visible && !drawer && Wired is null && Story is null)
+            top -= 26;
         // The drawer takes the top left: the figures go to the right, on a plate of their own, and the messages to the top.
         if (drawer != _figuresRight)
         {

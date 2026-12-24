@@ -89,6 +89,10 @@ public static class ChassisTree
         ["boss4"] = (8, 7),
         ["manta7"] = (2, 8),
         ["commander7"] = (6, 8),
+        // Between the machines they lead to and from, so the direct line runs on behind them.
+        ["grunt6"] = (4, 4),
+        ["grunt7"] = (4, 6),
+        ["boss5"] = (7, 6),
     };
 
     public static (int Column, int Row) Place(string chassis) => Places[chassis];

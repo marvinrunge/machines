@@ -58,6 +58,10 @@ public static class BattleCatalogue
         ["commander7"] = 8,
         ["manta7"] = 8,
         ["boss4"] = 8,
+        // The earlier stages of Sarge and Old Iron, and the Hornet's lighter sister.
+        ["grunt6"] = 5,
+        ["grunt7"] = 7,
+        ["boss5"] = 7,
     };
 
     /// <summary>The tier of a chassis, or 0 for one without a row.</summary>

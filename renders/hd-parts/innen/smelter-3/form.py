@@ -1,0 +1,12 @@
+"""Smelter 3: the corners of its vault, measured from the original's and made even (the middle O = (-.1, .6); x towards the gate, y to one side, both halves alike)"""
+Z0 = .02
+FN, AN, PN, QN = (0, 11.0, Z0), (0, 5.35, 10.65), (9.4, 13.0, 5.15), (6.8, 14.5, Z0)      # long side: foot of the ridge, its head, the corner cave's opening, its foot
+PQ, QQ, BB = (12.35, 9.65, 5.2), (13.8, 7.4, Z0), (4.1, 4.0, 10.7)      # the opening's other side, the ceiling's corner
+FW, AW = (-12.6, 0, Z0), (-9.0, 0, 10.65)      # behind the furnace
+AE, PE, QE = (6.5, 0, 10.6), (12.35, 4.75, 5.35), (12.35, 4.75, Z0)      # over the gate
+TN, TB, TW, TE = (0, 2.25, 15.75), (1.75, 1.8, 15.75), (-2.85, 0, 15.75), (2.75, 0, 15.75)
+G0 = [(13.8, 7.4, Z0), (18.25, 9.75, Z0), (20.75, 14.9, Z0), (19.3, 19.7, Z0), (14.1, 20.9, Z0), (9.3, 18.7, Z0), (6.8, 14.5, Z0)]      # a corner cave: foot, half way up, its head
+G1 = [(12.35, 9.65, 5.2), (16.0, 11.1, 4.65), (17.7, 14.6, 4.6), (16.7, 18.0, 4.6), (14.1, 19.0, 4.6), (11.0, 17.2, 4.65), (9.4, 13.0, 5.15)]
+G2 = (13.8, 14.9, 6.15)
+W = lambda p: (-p[0], p[1], p[2])
+S = lambda p: (p[0], -p[1], p[2])

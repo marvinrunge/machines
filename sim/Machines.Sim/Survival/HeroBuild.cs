@@ -179,6 +179,7 @@ public sealed record HeroBuild
             ScannerRange = (int)MathF.Round(level.ScannerRange * (1 + scanner)),
             NightVision = nightVision,
             NumberOfWeapons = weapons.Count,
+            ConstructionRate = chassis.BuildRate > 0 ? chassis.BuildRate : level.ConstructionRate,
         };
 
         var warnings = new List<string>();

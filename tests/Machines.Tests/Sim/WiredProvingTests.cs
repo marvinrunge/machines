@@ -36,11 +36,79 @@ public class WiredProvingTests
             world.Step();
     }
 
+    /// <summary>L-7's spider holds the light weapons and the Heavy Bolter, no launcher and no cannon (user 2026-12-24).</summary>
+    [Fact]
+    public void The_spider_carries_nothing_bigger_than_a_heavy_bolter()
+    {
+        var spider = WiredCatalogue.FindChassis("geo_spider")!;
+        Assert.Equal(["BOLTER", "AUTO_CANNON", "ELECTRIC_CHARGE", "FLAME_THROWER2", "PULSE_RIFLE", "PLASMA_RIFLE", "HEAVY_BOLTER1"],
+            WiredCatalogue.Weapons.Where(w => WiredCatalogue.WhyNotFit(spider, Mounting.Top, w) is null).Select(w => w.Id));
+    }
+
+    /// <summary>The old walker raises what the original does not have, and nothing else (user 2026-12-24).</summary>
+    [Fact]
+    public void The_old_walker_raises_the_remakes_own_towers_and_the_bunker()
+    {
+        var world = New();
+        var walker = WiredCatalogue.FindChassis("walker_proto")!;
+        Assert.Null(Do(world, new WiredProvingOutfitCommand(Race.Red, walker.Id, WiredProving.Outfit(walker))));
+        Assert.Equal(["bolter2", "heavybolter2", "plasma2", "charge1", "bunker"], world.TowersFor(walker).Select(t => t.Id));
+        Assert.Contains(world.TowerKinds(Red(world)), k => k.Tower.Id == "bunker");
+        Assert.DoesNotContain(WiredCatalogue.Chassis, c => world.TowersFor(c).Any(t => t.Id == "bunker"));
+        Assert.Equal("this chassis cannot build that", Do(world, new WiredTowerCommand(Race.Red, "turret1", Hero(world).Position, 0)));
+
+        foreach (var kind in world.TowersFor(walker))
+        {
+            var hero = Hero(world);
+            var place = Enumerable.Range(0, 72).Select(i => hero.Position + (16 + i / 24 * 5) * new Vector2(MathF.Cos(i * MathF.Tau / 24), MathF.Sin(i * MathF.Tau / 24)))
+                .First(p => world.WhyNoTower(Red(world), kind.Id, p, 0) is null);
+            Assert.Null(Do(world, new WiredTowerCommand(Race.Red, kind.Id, place, 0)));
+            var site = world.TowersOf(Red(world))[^1];
+            Assert.Equal(kind.TypeName, site.TypeName);
+            Run(world, 25);
+            Assert.True(site.Complete || Vector2.Distance(site.Position, hero.Position) > 20, $"{kind.Id} was not built");
+        }
+    }
+
+    /// <summary>The bunker shelters and does no more: nobody inside is mended (user 2026-12-24: "Nur Unterschlupf").</summary>
+    [Fact]
+    public void A_bunker_takes_two_machines_in_and_mends_none()
+    {
+        var world = New();
+        var at = Hero(world).Position + new Vector2(0, 70);
+        var bunker = world.AddConstruction(Race.Red, at, WiredTower.ShelterType, WiredTower.Bunker, 1, 0, complete: true);
+        Assert.Equal(2, GameWorld.GarrisonStations(bunker));
+        var grunts = Enumerable.Range(0, 3).Select(i => world.AddMachine(Race.Red, at + new Vector2(24, 6 * i - 6), "AGGRESSOR", "GRUNT", 1, "R_BOLTER")).ToList();
+        grunts.ForEach(g => g.HitPoints = 5);
+        world.Issue(new EnterGarrisonCommand(Race.Red, [.. grunts.Select(g => g.Id)], bunker.Id));
+        Run(world, 40);
+        Assert.True(grunts.Count(g => g.Inside == bunker.Id) == 2, string.Join(" | ", grunts.Select(g => $"{g.Inside} {g.IsDead} {g.Order.GetType().Name} {g.Position - at} {g.HitPoints}")) + string.Join(",", world.Rejected.Select(r => r.Reason)));
+        Assert.All(grunts.Where(g => g.Inside is not null), g => Assert.Equal(5, g.HitPoints));
+    }
+
+    /// <summary>The walker's punch hits what stands before it and nothing further off, where the Gorilla's slam runs 40 m.</summary>
+    [Fact]
+    public void The_walkers_punch_reaches_an_arms_length()
+    {
+        var world = New();
+        var walker = WiredCatalogue.FindChassis("walker_proto")!;
+        Assert.Null(Do(world, new WiredProvingOutfitCommand(Race.Red, walker.Id, [])));
+        var hero = Hero(world);
+        var ahead = new Vector2(MathF.Cos(hero.Facing), MathF.Sin(hero.Facing));
+        var near = world.AddMachine(Race.Blue, hero.Position + ahead * 8, "RESOURCE_CARRIER", null, 1, null);
+        var far = world.AddMachine(Race.Blue, hero.Position + ahead * 22, "RESOURCE_CARRIER", null, 1, null);
+        var (nearFull, farFull) = (near.HitPoints + near.Armour, far.HitPoints + far.Armour);
+        world.StartBlast(world.Data.Parm.Weapon("WALKER_PUNCH"), hero.Position, Race.Red, ahead, hero.Id);
+        Run(world, 0.5f);
+        Assert.True(near.HitPoints + near.Armour < nearFull);
+        Assert.Equal(farFull, far.HitPoints + far.Armour);
+    }
+
     [Fact]
     public void Every_chassis_can_be_worn_at_once_with_its_outfit()
     {
         var world = New();
-        foreach (var chassis in WiredCatalogue.Chassis)
+        foreach (var chassis in WiredProving.Machines)
         {
             for (var mk = 1; mk <= WiredProving.MostMk; mk++)
                 Assert.Null(Do(world, new WiredProvingOutfitCommand(Race.Red, chassis.Id, WiredProving.Outfit(chassis), mk)));

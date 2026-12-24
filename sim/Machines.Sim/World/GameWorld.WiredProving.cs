@@ -58,7 +58,7 @@ public sealed partial class GameWorld
     /// </summary>
     private string? Outfit(WiredState state, WiredProvingOutfitCommand outfit)
     {
-        if (WiredCatalogue.Chassis.FirstOrDefault(c => c.Id == outfit.Chassis) is not { } chassis)
+        if (WiredProving.Machines.FirstOrDefault(c => c.Id == outfit.Chassis) is not { } chassis)
             return "no such chassis";
         if (outfit.Mk is < 1 or > WiredProving.MostMk || outfit.Items.Count > chassis.Slots.Count + chassis.Modules + WiredBalance.AbilitySlots)
             return "no such item";

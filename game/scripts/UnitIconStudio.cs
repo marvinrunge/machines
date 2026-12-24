@@ -1,5 +1,6 @@
 using Godot;
 using Machines.Import.Model;
+using Machines.Sim.Combat;
 
 namespace Machines.Game;
 
@@ -50,7 +51,12 @@ public partial class UnitIconStudio : Node
             : Looks.Where(l => l.Key.StartsWith(kind, StringComparison.Ordinal)).Select(l => (Look?)l.Value).FirstOrDefault() ?? new Look(30, 6);
     }
 
-    private const float Fov = 16, Ambient = 0.42f;
+    private const float Fov = 16;
+
+    // The weapons, dark metal seen small on dark plates, stand in more light from all round (user 2026-12-24):
+    // the sky itself is brighter, which metal shows more than the light it gives.
+    private const float UnitAmbient = 0.42f, WeaponAmbient = 0.8f, WeaponSky = 3.2f;
+    private float _ambient = UnitAmbient;
     private const int Shrink = 2, Pixels = UnitIcons.Size * Shrink;
 
     // The grey a colour's share is measured with, near the paints' own brightness: the shader mixes in screen values, not in light.
@@ -87,6 +93,26 @@ public partial class UnitIconStudio : Node
         BuildStage();
 
         var shots = new List<string>();
+        // MACHINES_ICONS=weapons takes the weapons, straight from the side: a launcher's missile, any other alone off a machine that
+        // carries it (user 2026-12-24).
+        if (asked is ["weapons"])
+        {
+            _stage.AmbientLightEnergy = _ambient = WeaponAmbient;
+            ((ProceduralSkyMaterial)_stage.Sky.SkyMaterial).EnergyMultiplier = WeaponSky;
+            foreach (var weapon in HeroDonors.Weapons.Order(StringComparer.Ordinal))
+            {
+                var round = ProjectileViews.RoundOf(weapon) is { } model && _assets.EffectMesh(model) is { } mesh ? new MeshInstance3D { Mesh = mesh } : null;
+                var donor = (HeroDonors.For(weapon, Mounting.Right) ?? HeroDonors.For(weapon, Mounting.Left) ?? HeroDonors.For(weapon, Mounting.Top))!;
+                if (await Photograph(donor.Model, new Look(90, 0, 1, 1), mount: donor.Mount, round: round) is not { } taken)
+                {
+                    GD.PrintErr($"ERROR icons: no HD model for {weapon} ({donor.Model})");
+                    continue;
+                }
+                taken.Save(UnitIcons.OfWeapon(weapon));
+                shots.Add(UnitIcons.OfWeapon(weapon));
+            }
+        }
+        else
         foreach (var file in Directory.EnumerateFiles(Path.Combine(Paths.Classic, "built", "models", "red"), "*.json").Order(StringComparer.Ordinal))
         {
             var id = Path.GetFileNameWithoutExtension(file);
@@ -166,7 +192,7 @@ public partial class UnitIconStudio : Node
                     },
                 },
                 AmbientLightSource = Godot.Environment.AmbientSource.Sky,
-                AmbientLightEnergy = Ambient,
+                AmbientLightEnergy = _ambient,
                 ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
                 TonemapMode = Godot.Environment.ToneMapper.Linear,
             },
@@ -200,22 +226,13 @@ public partial class UnitIconStudio : Node
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
     }
 
-    private async Task<UnitIcons.Taken?> Photograph(string id, Look look, Race race = Race.Red, bool building = false)
+    private async Task<UnitIcons.Taken?> Photograph(string id, Look look, Race race = Race.Red, bool building = false, Mounting? mount = null, Node3D? round = null)
     {
-        if (_assets.RigFor(id, race) is not { } rig)
+        if (round is not null)
+            _viewport.AddChild(round);
+        if ((round ?? Stand(id, race, mount)) is not { } view)
             return null;
-        var view = RigView.Create(rig);
-        _viewport.AddChild(view);
-        // It must stand quite still, or the shares do not lie on each other.
-        view.ProcessMode = ProcessModeEnum.Disabled;
-        // A silo stands open with its missile up, as on the original's icon.
-        view.Dome(true);
-        view.Animate(0.016f, 0, 0, 0, 0);
-        // The pads before a building's gates only make it small in its picture.
-        for (var i = 0; i < rig.Nodes.Length; i++)
-            if (PadPrint.IsPad(rig.Nodes[i].Name) && view.FindChild($"Part{i}", true, false) is Node3D pad)
-                pad.Visible = false;
-        if (!LackShader.Paints(view))
+        if (round is null && !LackShader.Paints(view))
             GD.PrintErr($"ERROR icons: {id} has no paint that can be mixed");
         await Frames(2);
         var box = Showroom.Bounds(view);
@@ -227,8 +244,13 @@ public partial class UnitIconStudio : Node
             _camera.Position = middle + towards * away;
             _camera.LookAt(middle, Vector3.Up);
         }
+        // A round's box can be smaller than its model: it is looked at from further off first.
+        var steps = round is null ? 1 : 2;
+        if (round is not null)
+            away *= 4;
         Aim();
         // What it really fills of the picture says how near the camera may go.
+        for (var step = 0; step < steps; step++)
         {
             await Frames(3);
             var (left, right, top, bottom) = Filled(UnitIcons.Light(_viewport, Shrink), look.Least);
@@ -275,12 +297,76 @@ public partial class UnitIconStudio : Node
             shining[i + 3] = Math.Max(0, (charged[i] + charged[i + 1] + charged[i + 2] - shining[i] - shining[i + 1] - shining[i + 2]) / 3);
         foreach (var lamp in _lamps)
             lamp.Visible = true;
-        (_stage.AmbientLightEnergy, _stage.ReflectedLightSource) = (Ambient, Godot.Environment.ReflectionSource.Sky);
+        (_stage.AmbientLightEnergy, _stage.ReflectedLightSource) = (_ambient, Godot.Environment.ReflectionSource.Sky);
+
+        // A glow drawn as a square of light counts only as far as it shines, or its dark corners stand round it.
+        if (mount is not null && Glows(view) is { Count: > 0 } glows)
+        {
+            var nothing = new StandardMaterial3D { Transparency = BaseMaterial3D.TransparencyEnum.AlphaScissor, AlphaScissorThreshold = 1, AlbedoColor = Colors.Transparent };
+            foreach (var (mesh, surface) in glows)
+                mesh.SetSurfaceOverrideMaterial(surface, nothing);
+            await Frames(3);
+            var solid = UnitIcons.Light(_viewport, Shrink);
+            for (var i = 0; i < still.Length; i += 4)
+                still[i + 3] = Math.Max(solid[i + 3], Mathf.Clamp(1.2f * Math.Max(still[i], Math.Max(still[i + 1], still[i + 2])) - 0.04f, 0, 1));
+        }
 
         view.QueueFree();
 
         await Frames(1);
         return new UnitIcons.Taken(shares, still, UnitIcons.Halo(shining));
+    }
+
+    /// <summary>Stands a model on the stage, or only the weapon on one of its mountings; null when there is none.</summary>
+    private Node3D? Stand(string id, Race race, Mounting? mount)
+    {
+        if (_assets.RigFor(id, race) is not { } rig)
+            return null;
+        var view = RigView.Create(rig);
+        _viewport.AddChild(view);
+        // It must stand quite still, or the shares do not lie on each other.
+        view.ProcessMode = ProcessModeEnum.Disabled;
+        // A silo stands open with its missile up, as on the original's icon.
+        view.Dome(true);
+        view.Animate(0.016f, 0, 0, 0, 0);
+        // The pads before a building's gates only make it small in its picture.
+        for (var i = 0; i < rig.Nodes.Length; i++)
+            if (PadPrint.IsPad(rig.Nodes[i].Name) && view.FindChild($"Part{i}", true, false) is Node3D pad)
+                pad.Visible = false;
+        if (mount is { } side && !Alone(view, rig, side))
+        {
+            view.QueueFree();
+            return null;
+        }
+        return view;
+    }
+
+    /// <summary>The surfaces that only add light to what is behind them.</summary>
+    private static List<(MeshInstance3D Mesh, int Surface)> Glows(Node view) =>
+        [.. from mesh in view.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>()
+            where mesh.IsVisibleInTree() && mesh.Mesh is not null
+            from surface in Enumerable.Range(0, mesh.Mesh.GetSurfaceCount())
+            where mesh.GetActiveMaterial(surface) is ShaderMaterial { Shader.Code: { } code } && code.Contains("blend_add", StringComparison.Ordinal)
+            select (mesh, surface)];
+
+    /// <summary>Leaves only the weapon on a mounting to be seen; false when there is none.</summary>
+    private static bool Alone(RigView view, Rig rig, Mounting side)
+    {
+        var mount = RigGraft.MountOf(rig.Nodes.Select(n => new RigPart(n.Parent, n.Name)).ToArray(), side);
+        if (mount < 0)
+            return false;
+        for (var i = 0; i < rig.Nodes.Length; i++)
+        {
+            var under = false;
+            for (var at = i; at >= 0 && !under; at = rig.Nodes[at].Parent)
+                under = at == mount;
+            // A part's own mesh and lights go, not the parts that hang on it.
+            if (!under && view.FindChild($"Part{i}", true, false) is { } part)
+                foreach (var child in part.GetChildren().OfType<Node3D>())
+                    if (!child.Name.ToString().StartsWith("Part", StringComparison.Ordinal))
+                        child.Visible = false;
+        }
+        return true;
     }
 
     private static (float Left, float Right, float Top, float Bottom) Filled(float[] light, int least)
@@ -348,7 +434,7 @@ public partial class UnitIconStudio : Node
                 page.AddChild(new ColorRect { Color = new Color(0.24f, 0.26f, 0.29f), Position = new Vector2(x + (r + 1) * cell, y), Size = Vector2.One * side });
                 Put(page, new TextureRect
                 {
-                    Texture = ImageTexture.CreateFromImage(UnitIcons.Mix((UnitIcons.Own(name, (Race)r), LackShader.Presets[(Race)r]))!), Position = new Vector2(x + (r + 1) * cell, y),
+                    Texture = ImageTexture.CreateFromImage(UnitIcons.Mix((UnitIcons.Own(name, (Race)r), UnitIcons.SchemeOf(name, (Race)r)))!), Position = new Vector2(x + (r + 1) * cell, y),
                     CustomMinimumSize = Vector2.One * side, TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps,
                 });
             }

@@ -109,7 +109,7 @@ public partial class Game
         ChaseCamera.Spot Out(float pivotY, float arm)
         {
             var from = new Vector3(view.GlobalPosition.X, pivotY, view.GlobalPosition.Z);
-            var walls = Arm(from, new Vector3(-ahead.X, 0, -ahead.Z).Normalized(), arm * flat) / flat;
+            var walls = Arm(from, new Vector3(-ahead.X, 0, -ahead.Z).Normalized(), arm * flat, pivotY + Mathf.Min(0, -ahead.Y * arm)) / flat;
             return ChaseCamera.Place(Of(from), _aimYaw, pitch, arm, ChaseCamera.ShortestArm(radius), walls,
                 ground is null ? null : (x, z) => ground.At(x, z), ground is null ? null : at => GroundNear(ground, at.X, at.Z));
         }

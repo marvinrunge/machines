@@ -160,6 +160,9 @@ public partial class ActorView : Node3D
         return shown;
     }
 
+    /// <summary>Its interior is lit from its own lamps (see <see cref="RigView.LitByLamps"/>), and shut: the planet's light stays out.</summary>
+    public bool LitByLamps => _rigView is { LitByLamps: true, OpenEntrance: false };
+
     /// <summary>Whether a point lies in the building's interior (see <see cref="RigView.InInterior"/>).</summary>
     public bool Encloses(Vector3 point) => _rigView?.InInterior(point) ?? false;
 
@@ -789,6 +792,31 @@ public partial class ActorView : Node3D
     /// <summary>A run's driver is looking out, where the bars over the actors stand as slabs in the view: the sight and the plates say it all.</summary>
     public static bool Driver { get; set; }
 
+    /// <summary>Whether every machine is an old one, as in the story, whose paint is worn from the start.</summary>
+    public static bool Weathered { get; set; }
+
+    /// <summary>
+    /// How worn the paint is (LackShader), by how long it has stood in the field and the worst damage it took: new machines and
+    /// buildings come out nearly clean, and a repair mends the plates but not the paint.
+    /// </summary>
+    private void WearDown(Actor actor)
+    {
+        if (actor.MaxHitPoints > 0 && actor is not Construction { Complete: false })
+            _worst = Mathf.Max(_worst, 1 - actor.HitPoints / (float)actor.MaxHitPoints);
+        var age = Weathered ? 1 : Mathf.Min(1, LackShader.FreshAge + WornByTime * Mathf.Min(_served / WornAfter, 1) + WornByDamage * _worst);
+        // In steps, each of which every part has to be told; a new rig (Refit) starts over.
+        age = Mathf.Snapped(age, 0.05f);
+        if (Mathf.IsEqualApprox(age, _worn) && _wornModel == _model)
+            return;
+        (_worn, _wornModel) = (age, _model);
+        LackShader.Wear(this, age);
+    }
+
+    // Twenty minutes in the field wear as much as they can; a wreck's worth of damage does the rest.
+    private const float WornAfter = 1200, WornByTime = 0.3f, WornByDamage = 0.5f;
+    private float _served, _worst, _worn = -1;
+    private Node? _wornModel;
+
     /// <summary>Whether the match is a Wired run.</summary>
     public static bool Run { get; set; }
 
@@ -1045,6 +1073,7 @@ public partial class ActorView : Node3D
     public void Sync(Actor actor, Actor? aimAt = null)
     {
         OwnedBy = actor.Owner;
+        WearDown(actor);
         StorySyncStealth(actor);
         StorySyncArmoury(actor);
         StorySyncEscape(actor);
@@ -1203,6 +1232,7 @@ public partial class ActorView : Node3D
 
     public override void _Process(double delta)
     {
+        _served += (float)delta;
         StoryFrameStealth(delta);
         StoryFrameSteps(delta);
         StoryFrameGlow(delta);

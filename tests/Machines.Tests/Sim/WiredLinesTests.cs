@@ -126,7 +126,7 @@ public class WiredLinesTests
     {
         string[] constructors = ["dozer1", "builder3", "behemoth4", "titan6"], spies = ["spy3", "spy5", "phantom6"];
 
-        Assert.Equal(constructors.Concat(spies), WiredCatalogue.Chassis.SkipLast(5).TakeLast(7).Select(c => c.Id));
+        Assert.Equal(constructors.Concat(spies), WiredCatalogue.Chassis.SkipLast(8).TakeLast(7).Select(c => c.Id));
         Assert.Equal(["grunt2", "dozer1", "builder3", "behemoth4"], constructors.Select(c => WiredCatalogue.FindChassis(c)!.Needs.Single()));
         Assert.Equal(["overseer2", "spy3", "spy5"], spies.Select(c => WiredCatalogue.FindChassis(c)!.Needs.Single()));
         Assert.Equal([6, 9, 12, 20, 6, 12, 20], constructors.Concat(spies).Select(c => WiredCatalogue.FindChassis(c)!.FromWave));
@@ -233,10 +233,32 @@ public class WiredLinesTests
         Assert.Equal(cooldown, HeroBuild.Resolve(Data, loadout).DashCooldown);
     }
 
+    [Theory]
+    [InlineData("grunt6", "Corporal", 600, 85, 50, 11.5f, 2)]
+    [InlineData("grunt7", "Pig Iron", 1600, 230, 130, 10, 3)]
+    [InlineData("boss5", "Yellowjacket", 1700, 90, 60, 24, 3)]
+    public void The_lesser_sisters_have_the_values_the_user_approved(string id, string name, int price, int hitPoints, int armour, float speed, int guns)
+    {
+        var chassis = WiredCatalogue.FindChassis(id)!;
+        var level = Data.Parm.Machine(chassis.TypeName).Level(chassis.Level);
+
+        Assert.Equal(name, WiredMachines.Find(chassis.TypeName, chassis.Level)!.Name);
+        Assert.Equal((price, guns), (chassis.Price, chassis.Slots.Count));
+        Assert.Equal((hitPoints, armour, speed), (level.HitPoints, level.Armour, level.Speed));
+    }
+
+    [Theory]
+    [InlineData("grunt4", "grunt3")]
+    [InlineData("grunt4", "grunt6")]
+    [InlineData("grunt5", "grunt4")]
+    [InlineData("grunt5", "grunt7")]
+    public void The_earlier_stages_lead_on_and_nobody_has_to_make_the_stop(string id, string from) =>
+        Assert.Contains(from, WiredCatalogue.FindChassis(id)!.Needs);
+
     [Fact]
     public void Only_old_iron_and_the_hornet_have_a_dash_of_their_own()
     {
-        Assert.Equal(["grunt5", "boss3"], WiredCatalogue.Chassis.Where(c => c.Dash is not null).Select(c => c.Id));
+        Assert.Equal(["grunt5", "boss3", "grunt7", "boss5"], WiredCatalogue.Chassis.Where(c => c.Dash is not null).Select(c => c.Id));
         Assert.All(WiredCatalogue.Chassis.Where(c => c.Dash is null), c => Assert.Null(HeroBuild.Resolve(Data, Loadout(c.Id)).DashCooldown));
     }
 
@@ -252,7 +274,9 @@ public class WiredLinesTests
         Assert.Equal(ChassisSpecial.Afterburner, specials["boss3"]);
         Assert.Equal(ChassisSpecial.Field, specials["commander6"]);
         Assert.Equal(ChassisSpecial.Field, specials["commander7"]);
-        Assert.Equal(16, specials.Count);
+        Assert.Equal(ChassisSpecial.Plough, specials["grunt7"]);
+        Assert.Equal(ChassisSpecial.Afterburner, specials["boss5"]);
+        Assert.Equal(18, specials.Count);
 
         Assert.Equal(ChassisSpecial.Plough, WiredMachines.SpecialOf("AGGRESSOR GRUNT", 5));
         Assert.Equal(ChassisSpecial.Anchor, WiredMachines.SpecialOf("AGGRESSOR BALLISTA", 5));

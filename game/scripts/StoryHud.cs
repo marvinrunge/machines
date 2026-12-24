@@ -491,10 +491,13 @@ public partial class StoryHud : Control
 
     // ---- signature and motion tracker ------------------------------------------------------------------
 
-    private const float TrackerRadius = 92;
+    private const float TrackerRadius = CornerMap.Reach;
+
+    /// <summary>The device in the lower right corner, the same as in every other mode, with the tracker on its map.</summary>
+    private CornerMap Corner => new(_ink, this, _size);
 
     /// <summary>The tracker's middle, in the radar's corner at the foot of the view on the right.</summary>
-    private Vector2 TrackerCentre => new(_size.X - (16 + TrackerRadius + 14) * _u, _size.Y - (16 + TrackerRadius + 24) * _u);
+    private Vector2 TrackerCentre => Corner.Middle;
 
     // When the tracker pinged last and when it pings next, by the HUD's clock.
     private double _pinged = -10, _nextPing;
@@ -521,19 +524,16 @@ public partial class StoryHud : Control
     /// </summary>
     private void DrawTracker(StoryReadout now)
     {
-        var centre = TrackerCentre;
+        var device = Corner;
+        var centre = device.Middle;
         var radius = TrackerRadius * _u;
-        var box = new Rect2(centre - new Vector2(radius + 10 * _u, radius + 10 * _u), new Vector2(radius * 2 + 20 * _u, radius * 2 + 38 * _u));
-        _ink.Plate(box, HudInk.Plating, MenuTheme.Edge, 12);
+        device.Plate();
+        device.Scale(4);
         var ping = (float)Math.Clamp((_time - _pinged) / 0.6, 0, 1);
-        for (var ring = 1; ring <= 4; ring++)
-            DrawArc(centre, radius * ring / 4, 0, Mathf.Tau, 48, new Color(MenuTheme.Glow, ring == 4 ? 0.5f : 0.22f), Mathf.Max(1, _u), true);
         // The ping going out from the middle.
         if (ping < 1)
             DrawArc(centre, radius * ping, 0, Mathf.Tau, 48, new Color(MenuTheme.Glow, 0.6f * (1 - ping)), 2 * _u, true);
-        // Ahead: the view's way.
-        DrawLine(centre, centre + new Vector2(0, -radius), new Color(MenuTheme.Glow, 0.3f), Mathf.Max(1, _u));
-        DrawColoredPolygon([centre + new Vector2(0, -6) * _u, centre + new Vector2(5, 5) * _u, centre + new Vector2(-5, 5) * _u], MenuTheme.Glow);
+        device.Own();
         var camera = GetViewport().GetCamera3D();
         var lit = 1 - (float)Math.Clamp((_time - _pinged) / 1.1, 0, 1);
         foreach (var contact in now.Contacts)
@@ -596,8 +596,12 @@ public partial class StoryHud : Control
             }
         }
         var label = now.Contacts.Count > 0 ? $"{Mathf.RoundToInt(now.Contacts[0].Distance)} m" : "--";
-        _ink.Say(new Vector2(box.Position.X + 10 * _u, box.End.Y - 9 * _u), Lang.T("Motion").Caps(), 12, MenuTheme.Dim);
-        _ink.Say(new Vector2(box.End.X - 10 * _u, box.End.Y - 9 * _u), label, 15, now.Contacts.Count > 0 ? HudInk.Warning : MenuTheme.Dim, 1);
+        _ink.Say(new Vector2(device.Map.Position.X + 7 * _u, device.Map.End.Y - 7 * _u), Lang.T("Motion").Caps(), 13, MenuTheme.Dim, outline: 1);
+        _ink.Say(new Vector2(device.Map.End.X - 7 * _u, device.Map.End.Y - 7 * _u), label, 16, now.Contacts.Count > 0 ? HudInk.Warning : MenuTheme.Dim, 1, outline: 1);
+        // North is the top of the continent map, as on the radar.
+        var north = camera is null ? Vector3.Forward : camera.GlobalBasis.Inverse() * Vector3.Forward;
+        device.Compass(MathF.Atan2(north.X, -north.Z));
+        device.Foot(_game.World?.HeroOf(Game.Me) is { } own ? CornerMap.PictureOf(_game, own) : null, now.Health, now.Armour);
     }
 
     /// <summary>Which way a contact lies from where the view looks: 0 ahead, positive to the right.</summary>
@@ -611,10 +615,10 @@ public partial class StoryHud : Control
     /// <summary>How loud and visible the hero is, a bar over the tracker; the warning when a hunter sees it.</summary>
     private void DrawSignature(StoryReadout now)
     {
-        var tracker = TrackerCentre;
-        var right = tracker.X + (TrackerRadius + 10) * _u;
-        var bottom = tracker.Y - (TrackerRadius + 18) * _u;
-        var width = (TrackerRadius * 2 + 20) * _u;
+        var device = Corner.Box;
+        var right = device.End.X;
+        var bottom = device.Position.Y - 6 * _u;
+        var width = device.Size.X;
         var box = new Rect2(right - width, bottom - 40 * _u, width, 40 * _u);
         var level = now.Signature;
         var colour = level < 0.3f ? MenuTheme.Glow : level < 0.7f ? HudInk.Warning : HudInk.Danger;

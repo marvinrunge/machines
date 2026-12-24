@@ -102,7 +102,7 @@ public partial class Game
     {
         state = World.Wired?.Heroes.GetValueOrDefault(Me);
         hero = World.HeroOf(Me);
-        return state is not null && hero is not null && !World.Borrowed && !Watching && !MatchOver && !_heroDown && !HangarOpen
+        return state is not null && hero is not null && !World.TowersBarred(state) && !Watching && !MatchOver && !_heroDown && !HangarOpen
             && _driven?.Id == hero.Id && hero.Inside is null && (state.Build(World.Data).Chassis.Special & ChassisSpecial.Towers) != 0;
     }
 
@@ -132,7 +132,7 @@ public partial class Game
             if (_towerGhostOf != tower.Id)
             {
                 RemoveTowerGhost();
-                _towerGhost = new Ghost(this, WiredTower.Type, tower.SubType, tower.Level, TowerAllowed, TowerRefused);
+                _towerGhost = new Ghost(this, tower.Kind, tower.SubType, tower.Level, TowerAllowed, TowerRefused);
                 _towerGhostOf = tower.Id;
             }
             // Over a tower of the player's own, the one just set down or one standing, the ghost would stand inside it: it
@@ -202,7 +202,7 @@ public partial class Game
     /// </summary>
     private bool NearOwnTower(WiredState state, WiredTower tower, NVector2 spot, int turn, float near)
     {
-        var spec = World.Data.Parm.Construction($"{WiredTower.Type} {tower.SubType}");
+        var spec = World.Data.Parm.Construction(tower.TypeName);
         var (min, max) = new Construction(0, Player, spot, spec, spec.Level(tower.Level), turn).Footprint;
         return World.TowersOf(state).Any(own => min.X < own.Footprint.Max.X + near && own.Footprint.Min.X - near < max.X
             && min.Y < own.Footprint.Max.Y + near && own.Footprint.Min.Y - near < max.Y);
@@ -218,7 +218,7 @@ public partial class Game
     private Construction? ScrapTarget(WiredState state, Vector2 sight, NVector2 ground)
     {
         var (_, met) = SightAt(sight, OrderSight);
-        if (met is Construction { IsDead: false } seen && seen.Race == state.Race && seen.Owner == state.Player && seen.IsType(WiredTower.Type))
+        if (met is Construction { IsDead: false } seen && seen.Race == state.Race && seen.Owner == state.Player && GameWorld.IsTower(seen))
             return seen;
         return World.TowersOf(state).Where(t => t.DistanceFrom(ground) < ScrapNear).MinBy(t => t.DistanceFrom(ground));
     }

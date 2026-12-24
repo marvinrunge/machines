@@ -678,7 +678,53 @@ public partial class PlanetLook : Node
     /// <summary>The way the sun shines as last set (see Update).</summary>
     private Vector3? _sunSet;
 
-    public override void _Process(double delta) => Update();
+    public override void _Process(double delta)
+    {
+        Update();
+        LackShader.Bounce = Covered?.Invoke() == true || NightVision || InRoom ? Colors.Black : Bounced();
+    }
+
+    public override void _ExitTree()
+    {
+        LackShader.Bounce = Colors.Black;
+        InRoom = false;
+    }
+
+    /// <summary>Whether something with a light of its own stands before the world (the hangar), which the ground does not light.</summary>
+    public Func<bool>? Covered { get; set; }
+
+    // The desert's ground, whose light on the machines was picked by eye (user 2026-12-24: "mittlere Stärke"): the mean luminance
+    // of its map, which throws back a full share with the sun this high or higher. The other planets follow by their own maps, each in
+    // its own colour, paled: the light has met more than one grain of it.
+    private const float DesertGround = 0.146f, FullSun = 50, MostBounce = 1.3f, BounceTint = 0.3f;
+    private Color _bounce = new(1, 0.81f, 0.72f);
+
+    /// <summary>The planet's map, whose mean colour says what its ground throws back.</summary>
+    public Texture2D? GroundMap
+    {
+        set
+        {
+            if (value?.GetImage() is not { } image || image.IsEmpty())
+                return;
+            if (image.IsCompressed())
+                image.Decompress();
+            image.Resize(32, 32, Image.Interpolation.Lanczos);
+            var sum = Vector3.Zero;
+            for (var y = 0; y < 32; y++)
+                for (var x = 0; x < 32; x++)
+                {
+                    var c = image.GetPixel(x, y).SrgbToLinear();
+                    sum += new Vector3(c.R, c.G, c.B) / 1024;
+                }
+            var tint = Vector3.One.Lerp(sum / Mathf.Max(sum[(int)sum.MaxAxisIndex()], 0.001f), BounceTint)
+                * Mathf.Min(new Color(sum.X, sum.Y, sum.Z).Luminance / DesertGround, MostBounce);
+            _bounce = new Color(tint.X, tint.Y, tint.Z);
+        }
+    }
+
+    /// <summary>The ground's light now: as much as the sun lays on it, by its strength and height; none at night or on a deck.</summary>
+    private Color Bounced() => _bounce * _sun.LightColor * (_sun.LightEnergy / RemakeSun)
+        * Mathf.Clamp(Mathf.Sin(Mathf.DegToRad(Mathf.Max(SunElevation, 0))) / Mathf.Sin(Mathf.DegToRad(FullSun)), 0, 1);
 
     /// <summary>Whether the eye adapts to the light (the remake's light, not in a film; see <see cref="Adapt"/>).</summary>
     private static bool _adapting;
@@ -978,6 +1024,56 @@ public partial class PlanetLook : Node
         UpdateShadowReach();
         if (Interior)
             UpdateIndoors();
+        else
+            UpdateRoom();
+    }
+
+    /// <summary>
+    /// The eye is in a building lit from its own lamps (RigView.LitByLamps): the planet's sun, sky and ambient light stay
+    /// outside, and only what the walls throw back is left where no lamp reaches.
+    /// </summary>
+    public static bool InRoom { get; set; }
+
+    private static readonly Color RoomAmbient = new(0.24f, 0.245f, 0.265f);
+    private const float RoomHaze = 0.004f, RoomShade = 1.6f;
+
+    // The outside's settings that Update does not set anew each frame, kept while the eye is in a room.
+    private (Godot.Environment.AmbientSource Ambient, float Strength, Godot.Environment.ReflectionSource Mirror, float Occlusion, float Shade, float Bounce, bool Fog, float Contrast)? _outside;
+
+    private void UpdateRoom()
+    {
+        if (!InRoom)
+        {
+            if (_outside is not { } was)
+                return;
+            _environment.AmbientLightSource = was.Ambient;
+            _environment.AmbientLightEnergy = was.Strength;
+            _environment.ReflectedLightSource = was.Mirror;
+            _environment.SsaoRadius = was.Occlusion;
+            _environment.SsaoIntensity = was.Shade;
+            _environment.SsilRadius = was.Bounce;
+            _environment.FogEnabled = was.Fog;
+            if (!_softShadows)
+                _environment.AdjustmentContrast = was.Contrast;
+            _sun.Visible = true;
+            _outside = null;
+            return;
+        }
+        _outside ??= (_environment.AmbientLightSource, _environment.AmbientLightEnergy, _environment.ReflectedLightSource, _environment.SsaoRadius,
+            _environment.SsaoIntensity, _environment.SsilRadius, _environment.FogEnabled, _environment.AdjustmentContrast);
+        _sun.Visible = false;
+        _environment.ReflectedLightSource = Godot.Environment.ReflectionSource.Disabled;
+        (_environment.SsaoRadius, _environment.SsilRadius) = (InteriorOcclusion, InteriorBounce);
+        _environment.SsaoIntensity = RoomShade;
+        _environment.FogEnabled = false;
+        _environment.AdjustmentContrast = 1;
+        if (_environment.VolumetricFogEnabled)
+            (_environment.VolumetricFogDensity, _environment.VolumetricFogAlbedo) = (RoomHaze, InteriorHaze);
+        if (NightVision)
+            return;
+        _environment.AmbientLightSource = Godot.Environment.AmbientSource.Color;
+        _environment.AmbientLightColor = RoomAmbient;
+        _environment.AmbientLightEnergy = 1;
     }
 
     /// <summary>

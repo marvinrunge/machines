@@ -54,10 +54,10 @@ public partial class Radar : Control
     };
 
     /// <summary>How wide the radar's corner is on the screen.</summary>
-    public float ScreenWidth => HudArt.Size(ClassicGui.Bitmap("fstpersn/radar/rmmap.bmp")?.GetWidth() ?? 0, HudScale.Of(GetViewportRect().Size));
+    public float ScreenWidth => Plated ? (CornerMap.Wide + CornerMap.Right) * Ink.U : HudArt.Size(ClassicGui.Bitmap("fstpersn/radar/rmmap.bmp")?.GetWidth() ?? 0, HudScale.Of(GetViewportRect().Size));
 
     /// <summary>How high the radar's backdrop stands on the screen.</summary>
-    public float ScreenHeight => HudArt.Size(ClassicGui.Bitmap("fstpersn/radar/rmmap.bmp")?.GetHeight() ?? 0, HudScale.Of(GetViewportRect().Size));
+    public float ScreenHeight => Plated ? (CornerMap.High + CornerMap.Low) * Ink.U : HudArt.Size(ClassicGui.Bitmap("fstpersn/radar/rmmap.bmp")?.GetHeight() ?? 0, HudScale.Of(GetViewportRect().Size));
 
     /// <summary>The machine being driven, whose surroundings the radar shows.</summary>
     public Machine? Driven { get; set; }
@@ -109,6 +109,12 @@ public partial class Radar : Control
         var scale = HudScale.Of(size);
         // The HUD's size changed in the options, or the window's: the art for the new one is made ready.
         HudArt.Prepare(scale);
+        if (Plated)
+        {
+            if (Driven is { } own)
+                DrawPlated(own, size);
+            return;
+        }
         if (Driven is not { } machine || Art("fstpersn/radar/rmmap.bmp", scale) is not { } backdrop)
             return;
         var corner = size - backdrop.GetSize();
@@ -198,6 +204,12 @@ public partial class Radar : Control
         var armour = machine.Armour / (float)Math.Max(1, machine.MaxArmour);
         Bar("rhealth", health, corner + HealthAt * scale, scale);
         Bar("rarmour", armour, corner + ArmourAt * scale, scale);
+        WarnLow(health);
+    }
+
+    /// <summary>The warning as the driven machine falls to a fifth of its health.</summary>
+    private void WarnLow(float health)
+    {
         if (_healthy && health <= 0.2f)
             _audio?.PlayGui("gui/sounds/hpcritic.wav");
         _healthy = health > 0.2f;

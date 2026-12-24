@@ -86,7 +86,7 @@ public static class SoundTable
         "BEE_BOMB" => "SID_BEE_BOMB",
         "WASP_LIGHT_STING" => "SID_WASP_STING_LIGHT",
         "WASP_METAL_STING" => "SID_WASP_STING_METAL",
-        "GORILLA_PUNCH" => "SID_PUNCH",
+        "GORILLA_PUNCH" or "WALKER_PUNCH" => "SID_PUNCH",
         "NUCLEAR_MISSILE" => "SID_NUKEMLAUNCH",
         _ => null,
     };

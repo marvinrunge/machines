@@ -61,6 +61,9 @@ public static class HeroRig
     // How far in from a mount, across the machine, the hull's cradle for it reaches (the Grunt 1's body is 0.66 m to a side, its mount 0.79 m out).
     private const float CradleReach = 0.12f;
 
+    // A seat built as a part of its own (the HD prototype's) lies whole within this of its mount and comes off whole.
+    private const float SeatReach = 0.8f;
+
     private static Rig? Build(ClassicAssets assets, Race race, string chassis, IReadOnlyList<string?> weapons, bool unarmed = false)
     {
         if (WiredCatalogue.FindChassis(chassis) is not { } entry
@@ -340,7 +343,7 @@ public static class HeroRig
 
     /// <summary>
     /// A hull without the cradle it holds a gun up on: every triangle with a corner out at the mount, across the machine
-    /// (<see cref="CradleReach"/>), comes off. The hull's own sides lie further in, so they stay whole under it.
+    /// (<see cref="CradleReach"/>), comes off, and a seat that is a surface of its own altogether. The hull's own sides lie further in, so they stay whole under it.
     /// </summary>
     private static Mesh? Uncradled(Mesh? mesh, Vector3 mount)
     {
@@ -352,6 +355,8 @@ public static class HeroRig
         {
             var arrays = whole.SurfaceGetArrays(s);
             var points = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            if (points.All(p => p.Z * side > 0 && p.DistanceTo(mount) < SeatReach))
+                continue;
             var corners = arrays[(int)Mesh.ArrayType.Index].AsInt32Array() is { Length: > 0 } given ? given : Enumerable.Range(0, points.Length).ToArray();
             var left = Enumerable.Range(0, corners.Length / 3)
                 .Where(t => !Enumerable.Range(0, 3).Any(c => points[corners[t * 3 + c]].Z * side >= from))

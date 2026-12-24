@@ -73,6 +73,7 @@ public partial class Game
     {
         ActorView.Driver = false;
         ActorView.Run = World.Wired is not null;
+        ActorView.Weathered = World.Story is not null;
         if (World.Wired is null)
             return;
         AddChild(_marks = new WiredMarks(this));
@@ -411,7 +412,7 @@ public partial class Game
                 if (World.Find(e.Actor) is { } placed && placed.Owner == Me)
                     _audio.PlayGui("gui/sounds/taskmach.wav");
                 break;
-            case GameEventKind.ConstructionComplete when World.Find(e.Actor) is Construction tower && tower.IsType(WiredTower.Type) && tower.Owner == Me:
+            case GameEventKind.ConstructionComplete when World.Find(e.Actor) is Construction tower && GameWorld.IsTower(tower) && tower.Owner == Me:
                 _audio.Say("VID_DOZER_BUILDING_COMPLETE");
                 _hud.Message(Lang.T("Tower ready"));
                 _hud.Wired?.Float(at + Vector3.Up * 4, Lang.T("Tower ready"), new Color(0.45f, 1, 0.7f));

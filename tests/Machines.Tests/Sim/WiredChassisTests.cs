@@ -160,6 +160,39 @@ public class WiredChassisTests
     }
 
     [Fact]
+    public void Pig_irons_smaller_plough_takes_a_fifth_off_a_hit_from_the_front_alone()
+    {
+        var world = NewRun();
+        var at = OpenGround(world);
+        var pig = world.AddMachine(Race.Blue, at, "AGGRESSOR", "GRUNT", 7, null);
+        pig.Facing = 0;
+        var ahead = world.AddMachine(Race.Red, at + new Vector2(20, 0), "AGGRESSOR", "GRUNT", 1, null);
+        var behind = world.AddMachine(Race.Red, at - new Vector2(20, 0), "AGGRESSOR", "GRUNT", 1, null);
+
+        Assert.Equal(80, Drawn(world, pig, 100, ahead));
+        Assert.Equal(100, Drawn(world, pig, 100, behind));
+    }
+
+    [Fact]
+    public void Pig_irons_ram_deals_35()
+    {
+        var world = OutOn("grunt7", driven: true);
+        var victim = Victim(world, Hero(world), 10, type: "AGGRESSOR", subType: "NINJA", level: 5);
+        var durability = victim.HitPoints + victim.Armour;
+
+        world.Issue(new WiredDashCommand(Race.Red, Vector2.UnitX));
+        for (var i = 0; i < 20; i++)
+        {
+            world.Step();
+            if (!world.Events.Any(e => e.Kind == GameEventKind.WiredRammed))
+                continue;
+            Assert.Equal(35, durability - victim.HitPoints - victim.Armour);
+            return;
+        }
+        Assert.Fail("it met nobody");
+    }
+
+    [Fact]
     public void A_hit_that_comes_from_nobody_is_not_ploughed_aside_and_a_blast_from_one_ahead_is()
     {
         var world = NewRun();

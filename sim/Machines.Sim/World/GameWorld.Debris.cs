@@ -43,7 +43,7 @@ public sealed partial class GameWorld
                     position = OnFreeGround(position);
                 boundary = (position - new Vector2(machine.Radius), position + new Vector2(machine.Radius));
                 break;
-            case Construction building when Wired is null || !building.IsType(WiredTower.Type):
+            case Construction building when Wired is null || !IsTower(building):
                 var percentComplete = (int)(100 * building.Built / Math.Max(1, building.Stats.Cost));
                 quantity = (int)(building.Stats.Cost * percentComplete / 100f / 5);
                 boundary = building.Footprint;

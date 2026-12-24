@@ -231,10 +231,10 @@ public class WiredLocatorTests
     [Fact]
     public void The_locators_close_the_catalogue_and_grunt_1_and_the_crab_are_its_roots()
     {
-        Assert.Equal(37, WiredCatalogue.Chassis.Count);
+        Assert.Equal(40, WiredCatalogue.Chassis.Count);
         Assert.Equal("grunt1", WiredCatalogue.Chassis[0].Id);
-        // Only the machines with automatic mounts came after them.
-        Assert.Equal(["geo1", "geo3", "commander7", "manta7", "boss4"], WiredCatalogue.Chassis.TakeLast(5).Select(c => c.Id));
+        // Only the machines with automatic mounts and the three lesser sisters came after them.
+        Assert.Equal(["geo1", "geo3", "commander7", "manta7", "boss4", "grunt6", "grunt7", "boss5"], WiredCatalogue.Chassis.TakeLast(8).Select(c => c.Id));
         Assert.Equal(["grunt1", "geo1"], WiredCatalogue.Roots.Select(c => c.Id));
 
         var (crab, glider) = (WiredCatalogue.FindChassis("geo1")!, WiredCatalogue.FindChassis("geo3")!);

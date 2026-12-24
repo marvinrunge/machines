@@ -326,6 +326,27 @@ classic/meshy/textures/*
 !classic/meshy/textures/smelter-1-hall-hand/
 !classic/meshy/textures/smelter-3-arm-hand/
 !classic/meshy/textures/smelter-3-core-hand/
+!classic/meshy/textures/grunt-proto-two-hand/
+!classic/meshy/textures/grunt-proto-quad-hand/
+!classic/meshy/textures/grunt-proto-skirt-hand/
+!classic/meshy/textures/l7-spinne-hand/
+!classic/meshy/textures/l7-spinne-leg-hand/
+!classic/meshy/textures/walker-proto-body-hand/
+!classic/meshy/textures/walker-proto-limbs-hand/
+!classic/meshy/textures/bunker-wall-hand/
+!classic/meshy/textures/bunker-front-hand/
+!classic/meshy/textures/bunker-roof-hand/
+!classic/meshy/textures/bunker-interior-hand/
+!classic/meshy/textures/interior-kit-hand/
+!classic/meshy/textures/interior-lamps-hand/
+!classic/meshy/textures/interior-garrison-1-hand/
+!classic/meshy/textures/interior-pod-1-hand/
+!classic/meshy/textures/interior-smelter-1-hand/
+!classic/meshy/textures/interior-smelter-3-hand/
+!classic/meshy/textures/hardware-lab-1-civilian-interior-hand/
+!classic/meshy/textures/hardware-lab-1-military-interior-hand/
+!classic/meshy/textures/hardware-lab-3-interior-hand/
+!classic/meshy/textures/hardware-lab-3-military-interior-hand/
 # The story's old Grunts (tools/blender/recipes/grunt_proto_meshy.py): the player's Meshy hulls to build them from, the
 # models every race wears, their layout .blends and the Blender-built models they started from.
 !classic/meshy/sources/

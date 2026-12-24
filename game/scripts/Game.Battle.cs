@@ -211,12 +211,14 @@ public partial class Game
     /// <summary>
     /// How far behind the watched hero the camera may stand: it stops a metre short of the first building on the way (a hero
     /// at its pod had the camera inside the pod's walls), never nearer than four metres; what it loses it gains in height.
+    /// <paramref name="lowest"/> is the least height the arm passes at, if known: a building it passes over is not on the way.
     /// </summary>
-    private float Arm(Vector3 centre, Vector3 back, float length)
+    private float Arm(Vector3 centre, Vector3 back, float length, float lowest = float.MinValue)
     {
         var from = new System.Numerics.Vector2(centre.X, centre.Z);
         var way = new System.Numerics.Vector2(back.X, back.Z);
-        var near = World.Constructions.Where(c => System.Numerics.Vector2.Distance(c.Position, from) < length + c.Radius + 2).ToList();
+        var near = World.Constructions.Where(c => System.Numerics.Vector2.Distance(c.Position, from) < length + c.Radius + 2
+            && !(_views.TryGetValue(c.Id, out var view) && view.Top + 1 < lowest)).ToList();
         if (near.Count == 0)
             return length;
         for (var step = 0.5f; step <= length; step += 0.5f)

@@ -265,7 +265,7 @@ public sealed partial class ClassicAssets
     }
 
     /// <summary>A machine there is no classic model of, which only the HD look can show (Wired's with automatic mounts); null in the others, where another stands in (<see cref="HeroDonors.StandIns"/>).</summary>
-    private string? OnlyHd(string colour, string id) => Models != ModelLook.Hd ? null : new[]
+    private string? OnlyHd(string colour, string id) => Models != ModelLook.Hd && !StoryBuilt ? null : new[]
     {
         HdTrial is null ? null : Path.Combine(HdTrial, id + ".json"),
         Path.Combine(_modelFolder!, "..", "built", "models", colour, id + ".json"),

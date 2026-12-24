@@ -69,8 +69,8 @@ public partial class ProvingPanel(Game game, ClassicAssets assets) : Control
 
     private Control Outfit()
     {
-        _machines = Drop(WiredCatalogue.Chassis.Select(c => HangarText.Name(c.Id)), 0, i =>
-            Wear(WiredCatalogue.Chassis[i].Id, WiredProving.Outfit(WiredCatalogue.Chassis[i])));
+        _machines = Drop(WiredProving.Machines.Select(c => HangarText.Name(c.Id)), 0, i =>
+            Wear(WiredProving.Machines[i].Id, WiredProving.Outfit(WiredProving.Machines[i])));
         _mark = new ChipChoice(Enumerable.Range(1, WiredProving.MostMk).Select(mk => $"Mk {mk}"));
         _mark.ItemSelected += _ => Wear(State.Loadout.Chassis.Catalogue, Worn(State.Loadout));
         _slots = MenuPage.Column(8);
@@ -173,7 +173,7 @@ public partial class ProvingPanel(Game game, ClassicAssets assets) : Control
         var chassis = loadout.ChassisEntry;
         if (loadout.Weapons.OfType<WiredItem>().Concat(loadout.Modules.OfType<WiredItem>()).ToList() is { Count: > 0 } graded)
             _mark.Selected = graded.Max(i => i.Mk) - 1;
-        _machines.Selected = WiredCatalogue.Chassis.ToList().FindIndex(c => c.Id == chassis.Id);
+        _machines.Selected = WiredProving.Machines.ToList().FindIndex(c => c.Id == chassis.Id);
         foreach (var old in _slots.GetChildren())
         {
             _slots.RemoveChild(old);
@@ -289,8 +289,8 @@ public partial class Game
 
     /// <summary>
     /// For automated checks, on the proving ground (MACHINES_PROVING=1 with MACHINES_MAP): MACHINES_PROVING_SCRIPT=
-    /// &lt;chassis&gt;,&lt;mk&gt;[,&lt;part of a foe's combo or type&gt;,&lt;count&gt;,still|fight][,shield][,open][,click][,close][,away] puts the hero into the machine in its own
-    /// outfit, gets into it, sets the foes down and opens the panel by its key.
+    /// &lt;chassis&gt;,&lt;mk&gt;[,&lt;part of a foe's combo or type&gt;,&lt;count&gt;,still|fight][,shield][,open][,click][,close][,away][,bare][,build][,punch][,missile][,shelter][,front] puts the hero into the machine in its own
+    /// outfit, gets into it (without its weapons: bare), raises every tower it can around it (build), punches or fires its left weapon, sends two Grunts into the bunker (shelter), looks at it all from ahead (front), sets the foes down and opens the panel by its key.
     /// </summary>
     private async void ScriptProving()
     {
@@ -313,9 +313,12 @@ public partial class Game
         EnterFirstPerson();
         if (words.Contains("shield"))
             Issue(new WiredProvingShieldCommand(Player, true));
-        Issue(new WiredProvingOutfitCommand(Player, words[0], WiredProving.Outfit(WiredCatalogue.FindChassis(words[0])!), int.Parse(words[1])));
+        var outfit = WiredProving.Outfit(WiredCatalogue.FindChassis(words[0])!);
+        if (words.Contains("bare"))
+            outfit = [.. outfit.Where(i => WiredCatalogue.FindWeapon(i.Catalogue) is null)];
+        Issue(new WiredProvingOutfitCommand(Player, words[0], outfit, int.Parse(words[1])));
         await Seconds(0.5);
-        if (words.Length > 4)
+        if (words.Length > 4 && words[4] is "still" or "fight")
             Issue(new WiredProvingFoesCommand(Player, WiredProving.Foes.First(k => $"{k.Type} {k.SubType} {k.HardwareLevel} {k.WeaponCombo}".Contains(words[2])), int.Parse(words[3]), words[4] == "still"));
         await Seconds(1);
         if (words.Contains("open"))
@@ -329,6 +332,49 @@ public partial class Game
             await Seconds(0.3);
             await StillDrives();
         }
+        if (words.Contains("build"))
+            foreach (var tower in World.TowersFor(World.Wired!.Heroes[Me].Build(World.Data).Chassis))
+            {
+                var here = World.HeroOf(Me)!;
+                var turn = (int)(here.Facing * 180 / MathF.PI);
+                var spot = Enumerable.Range(0, 120).Select(i => (Reach: 15 + i / 24 * 1.5f, Way: here.Facing + (i % 24 + 1) / 2 * (i % 2 * 2 - 1) * MathF.Tau / 24))
+                    .Select(p => here.Position + p.Reach * new System.Numerics.Vector2(MathF.Cos(p.Way), MathF.Sin(p.Way)))
+                    .Cast<System.Numerics.Vector2?>().FirstOrDefault(p => World.WhyNoTower(World.Wired!.Heroes[Me], tower.Id, p!.Value, turn) is null);
+                GD.Print($"proving: {tower.Id} at {spot - here.Position}");
+                if (spot is { } site)
+                    Issue(new WiredTowerCommand(Player, tower.Id, site, turn));
+                await Seconds(0.5);
+            }
+        if (words.Contains("front") && World.HeroOf(Me) is { } model)
+        {
+            var ahead = ActorView.World(model.Position + 46 * new System.Numerics.Vector2(MathF.Cos(model.Facing - 0.35f), MathF.Sin(model.Facing - 0.35f)));
+            var camera = new Camera3D { Fov = 50 };
+            AddChild(camera);
+            camera.LookAtFromPosition(ahead + Vector3.Up * 20, ActorView.World(model.Position) + Vector3.Up * 3);
+            Ticked += () => camera.MakeCurrent();
+            GetTree().ProcessFrame += camera.MakeCurrent;
+        }
+        if (words.Contains("shelter"))
+        {
+            while (World.Constructions.FirstOrDefault(c => c.IsType(WiredTower.ShelterType, WiredTower.Bunker)) is not { Complete: true })
+                await Seconds(0.5);
+            var bunker = World.Constructions.First(c => c.IsType(WiredTower.ShelterType, WiredTower.Bunker));
+            var way = System.Numerics.Vector2.Normalize(bunker.EntranceOutside!.Value - bunker.Position);
+            var grunts = Enumerable.Range(1, 2).Select(i => World.AddMachine(Player, bunker.EntranceOutside.Value + way * 7 * i, "AGGRESSOR", "GRUNT", 1, "R_BOLTER").Id).ToList();
+            Issue(new EnterGarrisonCommand(Player, grunts, bunker.Id));
+            for (var i = 0; i < 12; i++)
+            {
+                await Seconds(1);
+                // Pictures of its own while they are in the doorway.
+                if (i is 2 or 3 or 4 && System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT") is { Length: > 0 } picture)
+                    GetViewport().GetTexture().GetImage().SavePng(picture.Replace(".png", $"-{i}.png"));
+                GD.Print($"proving: {string.Join(", ", grunts.Select(id => World.Find<Machine>(id) is { } g ? $"{g.Inside} {g.Position - bunker.Position}" : "gone"))}");
+            }
+        }
+        if (words.Contains("punch"))
+            _hands.Press(Mounting.Top, Time.GetTicksMsec() / 1000.0);
+        if (words.Contains("missile"))
+            _hands.Press(Mounting.Left, Time.GetTicksMsec() / 1000.0);
         GD.Print($"proving: {RunReport}, panel {ProvingOpen}, shield {World.Time < World.Wired!.Heroes[Me].InvulnerableUntil}");
     }
 }

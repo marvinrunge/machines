@@ -180,7 +180,7 @@ public sealed partial class GameWorld
                     // A fist does not reach what flies (MachLogPunchBlast's CANT_HIT_AIR_UNITS). Nor does a bee bomb
                     // (MachLogBeeBombExplosion says the same), or its ring would catch the bee at any range it can throw;
                     // only a Wired run goes by that, so that other matches and their replays stay as they are.
-                    if ((blast.Weapon == "GORILLA_PUNCH" || Wired is not null && blast.Weapon == "BEE_BOMB")
+                    if ((Blast.IsPunch(blast.Weapon) || Wired is not null && blast.Weapon == "BEE_BOMB")
                         && actor is Machine { Stats.Locomotion: Locomotion.Glider })
                         continue;
                     var offset = actor.Position - blast.Position;

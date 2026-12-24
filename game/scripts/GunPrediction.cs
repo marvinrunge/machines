@@ -137,7 +137,7 @@ public static class GunPrediction
     {
         if (!waits || weapon is "VORTEX" or "BEE_BOMB")
             return true;
-        if (weapon == "GORILLA_PUNCH")
+        if (Machines.Sim.Combat.Blast.IsPunch(weapon))
             return MathF.Abs(hullLag) <= WiredBalance.PunchPlay;
         return gunOn || enemy || sincePress < FreshPress;
     }

@@ -846,9 +846,9 @@ public sealed partial class GameWorld
         if (Wired.Heroes.GetValueOrDefault(command.Issuer ?? PlayerId.Of(command.Race)) is not { } state)
             return command.Issuer is null ? "this is not a Wired match" : "you have no hero";
         // A battle's and the story's heroes may use what they carry (a dash, an ability, the chassis' special); there is no
-        // hangar or shop. A battle's tower commands go on to be refused by the towers themselves, with their own reason.
+        // hangar or shop. Tower commands go on to the towers, which refuse all but the old walker's in a story, with their own reason.
         if (Borrowed && command is not (WiredAbilityCommand or WiredDashCommand or WiredSpecialCommand)
-            && !(Battle is not null && command is WiredTowerCommand or WiredScrapTowerCommand))
+            && command is not (WiredTowerCommand or WiredScrapTowerCommand))
             return Battle is not null ? "there is no hangar in a battle" : "there is no hangar in the story";
         if (ApplyProving(state, command) is (true, var answer))
             return answer;

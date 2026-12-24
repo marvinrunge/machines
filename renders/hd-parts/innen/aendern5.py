@@ -1,0 +1,3 @@
+f = "lab-3-civilian/raum/modell.py"; s = open(f).read(); a = "    k.fine = 1.\n"; assert s.count(a) == 1
+s = s.replace(a, "    k.fine = 1.; q = lambda P: A + (P - A) * .952; b_, c_ = q(B), q(C); face(k, [V((b_.x, b_.y, -.03)), V((c_.x, c_.y, -.03)), c_, b_], V((-u.y, u.x, 0)) if V((-u.y, u.x, 0)).dot(A - o) > 0 else V((u.y, -u.x, 0)), \"gun\")      # a skirting before the foot: the sun leaves a bright strip on the floor there\n"); open(f, "w").write(s)
+f = "lauf.py"; s = open(f).read(); assert "\"NACH\": \"40\"" in s; s = s.replace("\"NACH\": \"40\"", "\"NACH\": \"100\""); open(f, "w").write(s)

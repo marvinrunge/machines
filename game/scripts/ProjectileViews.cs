@@ -54,6 +54,9 @@ public partial class ProjectileViews : Node3D
     public Node3D? ViewOf(int projectile) => _shown.TryGetValue(projectile, out var shown) ? shown.View : null;
 
     /// <summary>Missiles (the multi-launchers' and the large missile) trail vapour and burst in fireballs (MachPhysMissile).</summary>
+    /// <summary>The model of the solid round a weapon fires (a missile, a metal sting); null for one that fires light, bullets or none.</summary>
+    public static string? RoundOf(string weapon) => IsMissile(weapon) || weapon == "WASP_METAL_STING" ? Models.GetValueOrDefault(weapon) : null;
+
     private static bool IsMissile(string weapon) => weapon.StartsWith("MULTI_LAUNCHER") || weapon == "LARGE_MISSILE";
 
     public override void _Process(double delta)

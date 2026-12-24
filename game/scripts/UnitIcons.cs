@@ -82,7 +82,7 @@ public static class UnitIcons
                 return null;
             name = kin;
         }
-        var key = (Own(name, race), LackShader.Presets[race]);
+        var key = (Own(name, race), SchemeOf(name, race));
         if (Textures.TryGetValue(key, out var texture))
             return texture;
         return Textures[key] = Mixed.GetOrAdd(key, Mix) is { } image ? ImageTexture.CreateFromImage(image) : null;
@@ -91,6 +91,18 @@ public static class UnitIcons
     /// <summary>The pictures a race's icon of a unit is mixed from: a building has some for each race but the red one, whose
     /// walls and plates lie in them as what never changes (<see cref="BuildingColours"/>), and so has a machine with an emblem (<see cref="Emblems"/>).</summary>
     public static string Own(string name, Race race) => File.Exists(Path.Combine(Folder, OfRace(name, race) + FixedEnd)) ? OfRace(name, race) : name;
+
+    /// <summary>The name a weapon's picture goes by, taken alone from a machine that carries it.</summary>
+    public static string OfWeapon(string weapon) => $"waffe_{weapon.ToLowerInvariant()}";
+
+    /// <summary>A weapon alone, black for every race; null when it was never taken.</summary>
+    public static Texture2D? Weapon(string weapon) => Names.Value.Contains(OfWeapon(weapon)) ? For(OfWeapon(weapon), Race.Red) : null;
+
+    // The weapons' pictures have one set of colours, black metal (user 2026-12-24: "Eine Farbvariante reicht (schwarze)").
+    private static readonly LackShader.Scheme Black = new(LackShader.Coat.Of(Color.Color8(58, 60, 63)), LackShader.Coat.Of(Color.Color8(46, 47, 50)), LackShader.Coat.Of(Color.Color8(64, 64, 66)));
+
+    /// <summary>The colours a picture is mixed in: its race's, a weapon's always black.</summary>
+    public static LackShader.Scheme SchemeOf(string name, Race race) => name.StartsWith("waffe_", StringComparison.Ordinal) ? Black : LackShader.Presets[race];
 
     /// <summary>The name a race's own pictures of a unit go by.</summary>
     public static string OfRace(string name, Race race) => race == Race.Red ? name : $"{name}-{race.ToString().ToLowerInvariant()}";
@@ -110,7 +122,7 @@ public static class UnitIcons
         Task.Run(() =>
         {
             foreach (var name in names)
-                Mixed.GetOrAdd((name, scheme), Mix);
+                Mixed.GetOrAdd((name, SchemeOf(name, race)), Mix);
         });
     }
 

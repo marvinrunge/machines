@@ -1,0 +1,1 @@
+cd /c/Projekte/machines/renders/hd-parts; "/c/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup --python-exit-code 1 -P hand-spinne/saat.py > hand-spinne/log/saat.log 2>&1; grep -E "RESULT|Error|line " hand-spinne/log/saat.log | cut -c1-200

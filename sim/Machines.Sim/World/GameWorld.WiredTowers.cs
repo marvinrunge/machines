@@ -20,6 +20,16 @@ public sealed partial class GameWorld
     /// <summary>Why a battle or the story has no towers to raise or pull down.</summary>
     private string NoTowersBorrowed => Battle is not null ? "no towers in a battle" : "no towers in the story";
 
+    /// <summary>
+    /// Whether this match keeps a hero from its towers: a battle everyone, the story whoever has no list of its own
+    /// (<see cref="WiredChassis.Builds"/>, the old walker's).
+    /// </summary>
+    public bool TowersBarred(WiredState state) => Battle is not null || Story is not null && state.Build(Data).Chassis.Builds is null;
+
+    /// <summary>Whether a building is one a hero raises: a missile emplacement, or the remake's bunker.</summary>
+    public static bool IsTower(Construction building) =>
+        building.IsType(WiredTower.Type) || building.IsType(WiredTower.ShelterType, WiredTower.Bunker);
+
     /// <summary>The towers each chassis builds, by its id, worked out once.</summary>
     private readonly Dictionary<string, IReadOnlyList<WiredTower>> _towersFor = [];
 
@@ -74,7 +84,7 @@ public sealed partial class GameWorld
     /// <returns>null if the hero is where it can deal with towers, otherwise why not: in a battle, down, in the pod or at its door.</returns>
     private string? WhyNoTowers(WiredState state)
     {
-        if (Borrowed)
+        if (TowersBarred(state))
             return NoTowersBorrowed;
         if (HeroOf(state) is not { } hero)
             return "the hero is down";
@@ -86,7 +96,7 @@ public sealed partial class GameWorld
     /// <summary>The tower as it would stand there, to ask about its footprint; it is not on the map.</summary>
     private Construction TowerProbe(Race race, WiredTower tower, Vector2 position, int orientation)
     {
-        var spec = Data.Parm.Construction($"{WiredTower.Type} {tower.SubType}");
+        var spec = Data.Parm.Construction(tower.TypeName);
         return new Construction(0, race, position, spec, spec.Level(tower.Level), orientation);
     }
 
@@ -110,26 +120,26 @@ public sealed partial class GameWorld
     /// </summary>
     private Construction RaiseTower(Race race, WiredTower tower, Vector2 position, int orientation, PlayerId? owner = null)
     {
-        var site = AddConstruction(race, position, WiredTower.Type, tower.SubType, tower.Level, orientation, complete: false, owner: owner);
+        var site = AddConstruction(race, position, tower.Kind, tower.SubType, tower.Level, orientation, complete: false, tower.Combo, owner);
         Raise(new GameEvent(GameEventKind.WiredTowerPlaced, site.Id, site.Position, Detail: tower.Id));
         return site;
     }
 
     /// <summary>What a tower costs this hero: the original's price of the emplacement, with the difficulty and Trader's discount.</summary>
     public int TowerPrice(WiredState state, WiredTower tower) =>
-        state.Priced(Data.Parm.Construction($"{WiredTower.Type} {tower.SubType}").Level(tower.Level).Cost);
+        state.Priced(Data.Parm.Construction(tower.TypeName).Level(tower.Level).Cost);
 
     /// <returns>null if the hero can pull down a tower of its own now, otherwise why not.</returns>
     public string? WhyNoScrap(WiredState state, int tower)
     {
-        if (Borrowed)
+        if (TowersBarred(state))
             return NoTowersBorrowed;
         if (HeroOf(state) is not { } hero)
             return "the hero is down";
         if (hero.Inside is not null)
             return "not from inside the pod";
         if (Find<Construction>(tower) is not { IsDead: false } building || building.Race != state.Race || building.Owner != state.Player
-            || !building.IsType(WiredTower.Type))
+            || !IsTower(building))
             return "no tower of yours there";
         return Vector2.DistanceSquared(hero.Position, building.Position) > WiredBalance.TowerReach * WiredBalance.TowerReach ? "too far" : null;
     }
@@ -198,7 +208,7 @@ public sealed partial class GameWorld
     /// </summary>
     private Construction? TowerWork(WiredState state, Machine hero)
     {
-        if (Borrowed || hero.IsDead || hero.Inside is not null || (hero.Stats.ConstructionRate ?? 0) <= 0)
+        if (TowersBarred(state) || hero.IsDead || hero.Inside is not null || (hero.Stats.ConstructionRate ?? 0) <= 0)
             return null;
         Construction? site = null, damaged = null;
         float siteGap = 0, damagedGap = 0;
@@ -227,32 +237,34 @@ public sealed partial class GameWorld
         if (_towersFor.TryGetValue(chassis.Id, out var known))
             return known;
         IReadOnlyList<WiredTower> towers = [];
-        if ((chassis.Special & ChassisSpecial.Towers) != 0
+        if (chassis.Builds is { } own)
+            towers = WiredCatalogue.Towers.Where(t => own.Contains(t.Id)).ToList();
+        else if ((chassis.Special & ChassisSpecial.Towers) != 0
             && Data.Parm.Machine(chassis.TypeName).Level(chassis.Level).MostAdvancedConstruction is { } most)
         {
             var order = Data.ConstructionOrder.UpTo(most).Where(e => e.Type == WiredTower.Type).ToList();
-            towers = WiredCatalogue.Towers.Where(t => order.Any(e => e.SubType == t.SubType && e.HardwareLevel == t.Level)).ToList();
+            towers = WiredCatalogue.Towers.Where(t => t.Kind == WiredTower.Type && order.Any(e => e.SubType == t.SubType && e.HardwareLevel == t.Level)).ToList();
         }
         return _towersFor[chassis.Id] = towers;
     }
 
     /// <summary>The towers of a race standing, finished or not, by id: the waves' at a wave's end, those a hero works on.</summary>
     public IReadOnlyList<Construction> TowersOf(Race race) =>
-        Constructions.Where(c => c.Race == race && !c.IsDead && c.IsType(WiredTower.Type)).OrderBy(c => c.Id).ToList();
+        Constructions.Where(c => c.Race == race && !c.IsDead && IsTower(c)).OrderBy(c => c.Id).ToList();
 
     /// <summary>
     /// The towers a hero's player has standing, finished or not, by id: what counts against its chassis' most. A race's only
     /// hero has every tower of its race.
     /// </summary>
     public IReadOnlyList<Construction> TowersOf(WiredState state) =>
-        Constructions.Where(c => c.Race == state.Race && c.Owner == state.Player && !c.IsDead && c.IsType(WiredTower.Type)).OrderBy(c => c.Id).ToList();
+        Constructions.Where(c => c.Race == state.Race && c.Owner == state.Player && !c.IsDead && IsTower(c)).OrderBy(c => c.Id).ToList();
 
     /// <summary>The most towers the hero's chassis lets stand at once. More may stand from a chassis it wore before; they stay.</summary>
     public int MostTowers(WiredState state) => state.Build(Data).Chassis.Towers;
 
-    /// <summary>Every tower of the catalogue with its price for this hero and why it cannot be placed now, for the tower mode's strip.</summary>
+    /// <summary>Every tower of the catalogue (the bunker for whoever builds it) with its price for this hero and why it cannot be placed now, for the tower mode's strip.</summary>
     public IReadOnlyList<WiredTowerKind> TowerKinds(WiredState state) =>
-        WiredCatalogue.Towers.Select(t => new WiredTowerKind(t, TowerPrice(state, t), WhyNoTowerKind(state, t.Id))).ToList();
+        WiredCatalogue.Towers.Where(t => t.Kind == WiredTower.Type || TowersFor(state.Build(Data).Chassis).Contains(t)).Select(t => new WiredTowerKind(t, TowerPrice(state, t), WhyNoTowerKind(state, t.Id))).ToList();
 
     /// <summary>
     /// What the HUD shows of the towers: how many stand of how many, and the work under way, how far it has come (built, or

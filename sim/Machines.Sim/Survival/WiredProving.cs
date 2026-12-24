@@ -27,10 +27,16 @@ public static class WiredProving
             .Concat(WiredDirector.Bosses.Concat(WiredDirector.SecondLap).Select(b => b.Machine)).Distinct(),
     ];
 
+    /// <summary>The machines to be had there: the catalogue's, then the ones the story alone has (the old Grunt, L-7's spider).</summary>
+    public static readonly IReadOnlyList<WiredChassis> Machines = [.. WiredCatalogue.Chassis, .. WiredCatalogue.StoryChassis];
+
     /// <summary>
     /// The outfit a chassis comes with until the player changes it: the best weapons it carries without overload, as
     /// batteries, then modules and abilities (<see cref="BattleBots.Loadout(WiredChassis, int)"/> at the top tier).
     /// </summary>
     public static IReadOnlyList<WiredStartItem> Outfit(WiredChassis chassis) =>
-        [.. BattleBots.Loadout(chassis, BattleCatalogue.MostTier).Select(i => new WiredStartItem(i.Catalogue, i.Slot, i.Count))];
+        [.. BattleBots.Loadout(chassis, BattleCatalogue.MostTier).Select(i => chassis.Id == "walker_proto" && i.Slot == WiredSlot.Weapon(Mounting.Left)
+            // The old walker's own launcher is the Warlord's (user 2026-12-24).
+            ? new WiredStartItem("MULTI_LAUNCHER5", i.Slot)
+            : new WiredStartItem(i.Catalogue, i.Slot, i.Count))];
 }

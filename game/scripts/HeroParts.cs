@@ -60,22 +60,36 @@ public static class HeroDonors
         ["phantom6"] = "SPY_LOCATOR_6",
         // The locators, crab and glider: the original's Geo Locator 1 and 3 with a top mount each (tools/wired-models).
         ["geo1"] = "GEO_LOCATOR_1_WIRED",
+        // The story's spider for L-7, rebuilt by hand 2026-12-24 (renders/hd-parts/hand-spinne) on the crab's rig, with a leaping
+        // "run" cycle for the sprint. The one red file wears every race's paint.
+        ["geo_spider"] = "GEO_LOCATOR_2_SPIDER_WIRED",
+        ["walker_proto"] = "AGGRESSOR_5_NINJA_PROTO",
         ["geo3"] = "GEO_LOCATOR_3_WIRED",
         // The machines with automatic mounts, built for the HD look alone (StandIns).
         ["commander7"] = "ADMINISTRATOR_7_COMMANDER",
         ["manta7"] = "AGGRESSOR_7_MANTA",
         ["boss4"] = "ADMINISTRATOR_4_BOSS",
+        // As are the earlier stages of Sarge and Old Iron, and the Hornet's lighter sister.
+        ["grunt6"] = "AGGRESSOR_6_GRUNT",
+        ["grunt7"] = "AGGRESSOR_7_GRUNT",
+        ["boss5"] = "ADMINISTRATOR_5_BOSS",
     };
 
     /// <summary>
-    /// The models only the HD look has (classic/built), the machines with automatic mounts, each with the model shown in its
+    /// The models only the HD look has (classic/built), the machines that came last, each with the model shown in its
     /// place where it is not there: in the other looks, and where the built ones were never installed.
     /// </summary>
     public static readonly IReadOnlyDictionary<string, string> StandIns = new Dictionary<string, string>
     {
         ["ADMINISTRATOR_7_COMMANDER"] = "ADMINISTRATOR_6_COMMANDER_LR_PULSE_CANNON_X2",
+        ["GEO_LOCATOR_2_SPIDER_WIRED"] = "GEO_LOCATOR_1_WIRED",
+        ["AGGRESSOR_5_NINJA_PROTO"] = "AGGRESSOR_5_NINJA_L_MULTI_LAUNCHER7_T_GORILLA_PUNCH_R_MULTI_LAUNCHER7",
+        ["GARRISON_1_BUNKER"] = "GARRISON_1",
         ["AGGRESSOR_7_MANTA"] = "AGGRESSOR_5_ASSASSIN_LR_PLASMA_RIFLE_X2",
         ["ADMINISTRATOR_4_BOSS"] = "ADMINISTRATOR_3_BOSS_T_WASP_LIGHT_STING",
+        ["AGGRESSOR_6_GRUNT"] = "AGGRESSOR_4_GRUNT_LR_HEAVY_BOLTER1_X2",
+        ["AGGRESSOR_7_GRUNT"] = "AGGRESSOR_5_GRUNT_LR_HEAVY_BOLTER1_X2",
+        ["ADMINISTRATOR_5_BOSS"] = "ADMINISTRATOR_3_BOSS_T_WASP_LIGHT_STING",
     };
 
     /// <summary>How a weapon stands on an automatic mount: upright on it, forward out of it with its back at it, or hanging under it.</summary>
@@ -172,7 +186,7 @@ public static class HeroDonors
     /// on its turret's right side (tools/wired-models; user 2026-12-01: "Bolter an die Seite"), where the seat's fit would
     /// draw it in over the roof and into the antennas.
     /// </summary>
-    public static bool Hangs(string chassis) => chassis == "geo1";
+    public static bool Hangs(string chassis) => chassis is "geo1" or "geo_spider";
 
     /// <summary>
     /// Whether a chassis' arms end in a flat mount before which a weapon stands with its middle on it: the Commander 7's

@@ -41,7 +41,21 @@ internal sealed record GoldenCase(string Name, MatchInfo Match, int[] Ticks, Fun
         () => [new BattleScript(Race.Red, 401), new BattleScript(Race.Green, 402)]);
 
     /// <summary>G5: a battle of bots only on Central Dominance at tier V, one life each; it ends before the last sum.</summary>
-    public static GoldenCase BotBattle => new("G5 bot battle", RelayedBattle("fortmult", new BattleOptions { Tier = 5 }, 9, fitted: false), [2000, 6000], () => []);
+    /// <remarks>
+    /// The bots drive the chassis they drew when the sums were taken: which they draw goes by how many chassis the tier has,
+    /// and the catalogue has grown since. A recording holds its heroes, so it plays as it did.
+    /// </remarks>
+    public static GoldenCase BotBattle => new("G5 bot battle", Driving(RelayedBattle("fortmult", new BattleOptions { Tier = 5 }, 9, fitted: false),
+        (Race.Red, "boss1"), (Race.Blue, "boss1"), (Race.Green, "knight3"), (Race.Yellow, "knight3")), [2000, 6000], () => []);
+
+    /// <summary>The match with its bots on the given chassis, armed as a bot arms them.</summary>
+    private static MatchInfo Driving(MatchInfo match, params (Race Race, string Chassis)[] bots)
+    {
+        var battle = match.Options.Battle!;
+        var heroes = battle.Heroes.Select(h => bots.FirstOrDefault(b => b.Race == h.Race).Chassis is { } chassis
+            ? h with { Chassis = chassis, Items = BattleBots.Loadout(chassis, BattleCatalogue.Tier(chassis)) } : h).ToList();
+        return match with { Options = match.Options with { Battle = battle with { Heroes = heroes } } };
+    }
 
     /// <summary>G6: G4 whose Green player leaves at tick 800, a bot driving their hero from then on; its last sum is taken after its end.</summary>
     public static GoldenCase LeaverBattle => new("G6 battle with a leaver", CommandedBattle(), [2000, 4000, 12000],

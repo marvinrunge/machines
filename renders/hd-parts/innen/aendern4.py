@@ -1,0 +1,8 @@
+import json
+f = "spiel.py"; s = open(f).read()
+s = s.replace("race = os.environ.get(\"RASSE\", \"Red\")", "race = os.environ.get(\"RASSE\", \"Red\"); mehr = f\";{E['fahrer']},2,-,34,6\" * int(os.environ.get(\"HELFER\", \"0\")); name = art + os.environ.get(\"ZUSATZ\", \"\")")
+s = s.replace("f\"{art}-{i}.png\"", "f\"{name}-{i}.png\"").replace("f\"{art}-{i}.log\"", "f\"{name}-{i}.log\"").replace("f\"Red:{E['fahrer']},2,-,28,0\"", "f\"{E['fahrer']},2,-,28,0\" + mehr").replace("\"MACHINES_LOOK\": \"Hd\",", "\"MACHINES_LOOK\": \"Hd\", \"MACHINES_START\": f\"{race},{race}\",").replace("timeout=280", "timeout=400"); open(f, "w").write(s)
+f = "lauf.py"; s = open(f).read()
+s = s.replace("    elif k == \"tafel\"", "    elif k == \"rasse\": r, *n = v.split(\",\"); lauf([sys.executable, \"-u\", I + \"spiel.py\", b, \"neu\", *n], env={**os.environ, \"RASSE\": r, \"ZUSATZ\": \"-\" + r})\n    elif k == \"arbeit\": lauf([sys.executable, \"-u\", I + \"spiel.py\", b, \"neu\", *v.split(\",\")], env={**os.environ, \"HELFER\": \"5\", \"NACH\": \"40\", \"ZUSATZ\": \"-arbeit\"})\n    elif k == \"tafel\"", 1); open(f, "w").write(s)
+for b, t, l in (("garrison-1", "GARRISON_1", ["from the gate", "looking back at the gate", "side wall"]), ("lab-3-civilian", "HARDWARE_LAB_3_CIVILIAN", ["from the gate", "side arm", "terminal and instrument wall", "looking back at the gate"])):
+    json.dump({"aus": f"innen/{b}/vergleich.png", "spalten": 2, "breite": 1600, "hoehe": 1070, "bilder": [[f"{t}, {n}, {'ORIGINAL' if a == 'alt' else 'NEW'} (in the game)", f"innen/{b}/spiel/{a}-{i}.png"] for i, n in enumerate(l) for a in ("alt", "neu")]}, open(b + "/tafel.json", "w"), indent=1)

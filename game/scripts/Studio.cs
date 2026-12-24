@@ -156,7 +156,10 @@ public partial class Studio : Node
     internal static IEnumerable<Export> ReadExports()
     {
         var path = Path.Combine(Paths.Classic, "models.txt");
-        foreach (var line in File.ReadLines(path).Where(l => l.StartsWith("CONSTRUCTION ")))
+        // With MACHINES_STUDIO_WIRED=1 the remake's own buildings too (classic/wired/models.txt: the rearmed towers).
+        var wiredBuildings = Path.Combine(Paths.Classic, "wired", "models.txt");
+        var buildingLists = System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_WIRED") == "1" && File.Exists(wiredBuildings) ? new[] { path, wiredBuildings } : [path];
+        foreach (var line in buildingLists.SelectMany(File.ReadLines).Where(l => l.StartsWith("CONSTRUCTION ")))
         {
             var words = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             var kind = words[1] switch

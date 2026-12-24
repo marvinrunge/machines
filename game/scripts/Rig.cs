@@ -36,6 +36,15 @@ public sealed class Rig
     public RigLight[] Lights { get; init; } = [];
 
     /// <summary>
+    /// An HD interior's lamps where they are seen to glow (renders/hd-parts/innen/lampen.py): they light the room in place
+    /// of the original's grey lights, which hung in the air and under the floor; its coloured ones are in <see cref="LampsKept"/>.
+    /// </summary>
+    public RigLamp[] Lamps { get; init; } = [];
+
+    /// <summary>The original's coloured lights that stay beside the <see cref="Lamps"/>: screens, the furnace.</summary>
+    public RigLight[] LampsKept { get; init; } = [];
+
+    /// <summary>
     /// Plates that hang on a hinge and swing by themselves (tools/tripo-hd/pod_flaps.py): each part's x axis is its
     /// hinge, its y axis (the original's) points outward, and it hangs down; see RigView.MoveFlaps.
     /// </summary>
@@ -85,6 +94,8 @@ public sealed class Rig
             Lights = rig.TryGetProperty("lights", out var lights)
                 ? lights.EnumerateArray().Select(RigLight.Read).ToArray()
                 : [],
+            Lamps = rig.TryGetProperty("lamps", out var lamps) ? lamps.EnumerateArray().Select(RigLamp.Read).ToArray() : [],
+            LampsKept = rig.TryGetProperty("lampsKept", out var kept) ? kept.EnumerateArray().Select(RigLight.Read).ToArray() : [],
             Flaps = rig.TryGetProperty("flaps", out var flaps) ? flaps.EnumerateArray().Select(x => x.GetInt32()).ToArray() : [],
             Faceplate = rig.TryGetProperty("faceplate", out var f) ? f.GetInt32() : -1,
             Eye = rig.TryGetProperty("eye", out var e) && e.EnumerateArray().Select(x => x.GetSingle()).ToArray() is [var ex, var ey, var ez]
@@ -123,6 +134,23 @@ public sealed record RigLight(Vector3 Position, Color Colour, float Range)
         var (at, colour) = (Numbers("position"), Numbers("colour"));
         // Original axes, z up: y and z swap.
         return new RigLight(new Vector3(at[0], at[2], at[1]), new Color(colour[0], colour[1], colour[2]), light.GetProperty("range").GetSingle());
+    }
+}
+
+/// <summary>A lamp of an HD interior: a glowing rectangle, the way it faces, and how much it gives off (area times brightness).</summary>
+public sealed record RigLamp(Transform3D Place, Vector2 Size, Color Colour, float Flux, bool Shadow)
+{
+    public static RigLamp Read(JsonElement lamp)
+    {
+        float[] Numbers(string name) => lamp.GetProperty(name).EnumerateArray().Select(x => x.GetSingle()).ToArray();
+        // Original axes, z up: y and z swap.
+        Vector3 Swapped(string name) => Numbers(name) is [var x, var y, var z] ? new Vector3(x, z, y) : default;
+        var (size, colour) = (Numbers("size"), Numbers("colour"));
+        // An area light shines along its -Z, its width lies along X.
+        var back = -Swapped("normal").Normalized();
+        var across = Swapped("across").Normalized();
+        return new RigLamp(new Transform3D(new Basis(across, back.Cross(across), back), Swapped("position")), new Vector2(size[0], size[1]),
+            new Color(colour[0], colour[1], colour[2]).LinearToSrgb(), lamp.GetProperty("flux").GetSingle(), lamp.GetProperty("shadow").GetBoolean());
     }
 }
 

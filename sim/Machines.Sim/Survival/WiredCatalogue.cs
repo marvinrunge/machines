@@ -74,9 +74,15 @@ public enum ChassisSpecial
 /// </param>
 /// <param name="HitPointShare">The hero's hit points as a share of its level's (1 for every chassis but the story's own old ones).</param>
 /// <param name="SpeedShare">The hero's speed and acceleration as a share of its level's (likewise).</param>
+/// <param name="BuildRate">How fast a chassis builds that is no constructor of the original's, in its CONSTRUCTION_RATE; 0 leaves the level's.</param>
+/// <param name="Builds">The towers it raises, by their ids, in place of those its machine's data gives a constructor.</param>
+/// <param name="PloughShare">Of a chassis with a plough: the share of a hit from the front that it takes.</param>
+/// <param name="RamDamage">Of a chassis with a plough: what its ram deals each machine it meets in a dash.</param>
 public sealed record WiredChassis(string Id, string Type, string? SubType, int Level, IReadOnlyList<ChassisSlot> Slots, int Modules,
     int Load, int Power, int Price, IReadOnlyList<string> Needs, int FromWave = 0, float? Dash = null,
-    ChassisSpecial Special = ChassisSpecial.None, int Towers = 0, float GunTurn = 1, float HitPointShare = 1, float SpeedShare = 1)
+    ChassisSpecial Special = ChassisSpecial.None, int Towers = 0, float GunTurn = 1, float HitPointShare = 1, float SpeedShare = 1,
+    float PloughShare = WiredBalance.PloughShare, int RamDamage = WiredBalance.RamDamage,
+    int HeaviestWeapon = int.MaxValue, int BuildRate = 0, IReadOnlyList<string>? Builds = null)
 {
     public string TypeName => SubType is null ? Type : $"{Type} {SubType}";
 
@@ -123,11 +129,23 @@ public sealed record WiredModule(string Id, string Name, int Load, int Power, IR
 /// </summary>
 public sealed record WiredAbility(string Id, string Name, string? Based, float Cooldown, int CooldownWaves, float Reach, int Power, int Price, int FromWave);
 
-/// <summary>A tower a constructor hero raises: a MISSILE_EMPLACEMENT of the original's, by its subtype and level.</summary>
-public sealed record WiredTower(string Id, string SubType, int Level)
+/// <summary>
+/// A tower a constructor hero raises: a MISSILE_EMPLACEMENT of the original's, by its subtype and level, with the weapons of
+/// its research item, or those of <paramref name="Combo"/> (the remake's own towers: an emplacement of the original's
+/// carrying other weapons, its model built by tools/wired-models).
+/// </summary>
+public sealed record WiredTower(string Id, string SubType, int Level, string? Combo = null)
 {
-    /// <summary>The construction every tower is.</summary>
+    /// <summary>The construction every tower is, all but the bunker.</summary>
     public const string Type = "MISSILE_EMPLACEMENT";
+
+    /// <summary>The bunker's construction: a garrison of the remake's own (<see cref="WiredMachines.Extend"/>).</summary>
+    public const string ShelterType = "GARRISON", Bunker = "BUNKER";
+
+    /// <summary>What construction it is: <see cref="Type"/>, or <see cref="ShelterType"/> for the bunker.</summary>
+    public string Kind { get; init; } = Type;
+
+    public string TypeName => $"{Kind} {SubType}";
 }
 
 /// <summary>A type of machine the waves bring in from <paramref name="Wave"/> on, and the hangar sells as an escort from <see cref="EscortFrom"/>.</summary>
@@ -173,8 +191,8 @@ public static class WiredCatalogue
         new("gorilla5", "AGGRESSOR", "NINJA", 5, [Left(H), Right(H), new ChassisSlot(Mounting.Top, H, "GORILLA_PUNCH")], 4, 44, 30, 3200, ["knight5", "ballista4"]),
         // Wired's own machines (WiredMachines), sidegrades at the ends of the lines: Sarge, Old Iron, Thresher, Harvester,
         // Widow, Colossus, Hornet and Marshal. Their values are the concept's, a start for balancing.
-        new("grunt4", "AGGRESSOR", "GRUNT", 4, [Left(M), Right(M), Top(L)], 3, 20, 13, 850, ["grunt3"], 12),
-        new("grunt5", "AGGRESSOR", "GRUNT", 5, [Left(H), Right(M), Top(M)], 4, 34, 20, 2400, ["grunt4"], 20, Dash: 10, Special: ChassisSpecial.Plough),
+        new("grunt4", "AGGRESSOR", "GRUNT", 4, [Left(M), Right(M), Top(L)], 3, 20, 13, 850, ["grunt3", "grunt6"], 12),
+        new("grunt5", "AGGRESSOR", "GRUNT", 5, [Left(H), Right(M), Top(M)], 4, 34, 20, 2400, ["grunt4", "grunt7"], 20, Dash: 10, Special: ChassisSpecial.Plough),
         new("reaper4", "AGGRESSOR", "ASSASSIN", 4, [Left(H), Right(M)], 3, 24, 16, 1250, ["reaper3"], 12),
         new("reaper5", "AGGRESSOR", "ASSASSIN", 5, [Left(H), Right(H), Top(L)], 3, 32, 22, 3000, ["reaper4"], 20, Special: ChassisSpecial.Harvest),
         new("widow6", "AGGRESSOR", "ASSASSIN", 6, [Left(H), Right(M)], 3, 18, 24, 2700, ["reaper3"], 20, Special: ChassisSpecial.Lurk),
@@ -202,7 +220,13 @@ public static class WiredCatalogue
             ["commander6"], 28, Special: ChassisSpecial.Field),
         new("manta7", "AGGRESSOR", "ASSASSIN", 7, [Left(H), Right(H), Auto(1, M, -20, 60), Auto(2, M, 20, 60), Auto(3, L, 0, 180)], 3, 46, 38, 4600, ["reaper5"], 28),
         new("boss4", "ADMINISTRATOR", "BOSS", 4, [Left(M), Right(M), Top(M), Auto(1, M, -60, 110), Auto(2, M, 60, 110), Auto(3, L, 0, 70)], 3, 32, 36, 4200,
-            ["boss2", "boss3"], 28),
+            ["boss2", "boss3", "boss5"], 28),
+        // The earlier stages of Sarge and Old Iron, each a stop on the way that nobody has to make, and the Hornet's lighter
+        // sister: faster, and it takes less.
+        new("grunt6", "AGGRESSOR", "GRUNT", 6, [Left(M), Right(M)], 3, 16, 11, 600, ["grunt3"], 8),
+        new("grunt7", "AGGRESSOR", "GRUNT", 7, [Left(H), Right(M), Top(L)], 3, 27, 17, 1600, ["grunt4"], 16, Dash: 10,
+            Special: ChassisSpecial.Plough, PloughShare: 0.8f, RamDamage: 35),
+        new("boss5", "ADMINISTRATOR", "BOSS", 5, [Left(L), Right(L), Top(M)], 2, 14, 20, 1700, ["boss1"], 14, Dash: 8, Special: ChassisSpecial.Afterburner),
     ];
 
     /// <summary>
@@ -216,6 +240,19 @@ public static class WiredCatalogue
     public static readonly IReadOnlyList<WiredChassis> StoryChassis =
     [
         new("grunt_proto", "AGGRESSOR", "GRUNT", 1, [Right(L)], 1, 7, 6, 0, [], int.MaxValue, HitPointShare: 1.5f, SpeedShare: 0.75f),
+        // L-7's bigger spider (user 2026-12-17: "ein neues Chassis … spinnen … einfach alles etwas größer und kräftiger"; never
+        // the flying Geo Locator 3): the Geo Locator 1 as body, a model of its own (GEO_LOCATOR_2_SPIDER_WIRED), a medium
+        // mounting on its side for the Heavy Bolter, more load and modules, nearly twice the hits and a little slower. It
+        // keeps the crab's size for passages and ducts for now. Nothing heavier than that bolter: launchers and cannons are too
+        // big for it (user 2026-12-24: "So fette Waffen ... soll der gar nicht tragen können"). A first guess, unbalanced.
+        new("geo_spider", "GEO_LOCATOR", null, 1, [Top(M)], 2, 10, 9, 0, [], int.MaxValue, Special: ChassisSpecial.Locate,
+            HitPointShare: 1.8f, SpeedShare: 0.9f, HeaviestWeapon: 4),
+        // The old walker (Act1.Capsule: "ein starkes Chassis, aber nicht zu stark"), slimmer than the Gorilla whose level it
+        // wears: a launcher on its left shoulder, a plain punch instead of the Gorilla's slam, and it raises what the original
+        // does not have (user 2026-12-24: "alle Gebäude bauen können die nicht im original vorhanden sind"). Unbalanced.
+        new("walker_proto", "AGGRESSOR", "NINJA", 5, [Left(M), new ChassisSlot(Mounting.Top, H, "WALKER_PUNCH")], 3, 20, 16, 0, [], int.MaxValue,
+            Special: ChassisSpecial.Towers, Towers: 5, HitPointShare: 0.6f, BuildRate: 150,
+            Builds: ["bolter2", "heavybolter2", "plasma2", "charge1", "bunker"]),
     ];
 
     /// <summary>The chassis that need none before them, in catalogue order: those a hero may start on with nothing owned.</summary>
@@ -230,6 +267,15 @@ public static class WiredCatalogue
         new("sentry3", "SENTRY", 3),
         new("sentry4", "SENTRY", 4),
         new("launcher4", "LAUNCHER", 4),
+        // The remake's own (user 2026-12-15: "einen Bolterturm, einen schweren Bolterturm, einen Plasmaturm und einen
+        // Elektroladungsturm"): the Gatling tower (Turret 2) with the bolter, the heavy bolter or the plasma rifle, the flame
+        // tower (Turret 1) with the electric charge. Each costs and stands what its emplacement does; only its weapons differ.
+        new("bolter2", "TURRET", 2, "LR_BOLTER_X2"),
+        new("heavybolter2", "TURRET", 2, "LR_HEAVY_BOLTER1_X2"),
+        new("plasma2", "TURRET", 2, "LR_PLASMA_RIFLE_X2"),
+        new("charge1", "TURRET", 1, "T_ELECTRIC_CHARGE"),
+        // A shelter, no tower: machines drive in and are safe, nothing shoots out (user 2026-12-24: "Nur Unterschlupf").
+        new("bunker", WiredTower.Bunker, 1) { Kind = WiredTower.ShelterType },
     ];
 
     public static readonly IReadOnlyList<WiredWeapon> Weapons =
@@ -360,7 +406,7 @@ public static class WiredCatalogue
         // room for the stings and the bomb.
         if (weapon.GliderOnly && !(chassis.Glider && mounting == Mounting.Top))
             return "that fits only the top slot of the Boss line";
-        return weapon.Size > slot.Size ? "the weapon is too big for this slot" : null;
+        return weapon.Size > slot.Size || weapon.Load > chassis.HeaviestWeapon ? "the weapon is too big for this slot" : null;
     }
 
     /// <summary>The copies of one weapon a mounting of the chassis carries as a battery, by the slot's size; 0 for a missing or fixed slot.</summary>

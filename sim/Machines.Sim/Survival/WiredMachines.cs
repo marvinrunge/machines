@@ -37,6 +37,10 @@ public static class WiredMachines
         new("ADMINISTRATOR COMMANDER", 7, 5, 260, 160, 1.6f, 14, 330, 85, 180, 850, 1.4f, "Imperator"),
         new("AGGRESSOR ASSASSIN", 7, 3, 340, 190, 1.4f, 6, 90, 60, 160, 700, 1.6f, "Manta"),
         new("ADMINISTRATOR BOSS", 4, 2, 200, 130, 0.8f, 15, 220, 65, 190, 620, 1.3f, "Bumblebee"),
+        // The earlier stages of Sarge and Old Iron, and the Hornet's lighter sister (values approved by the user, 2026-12-24).
+        new("AGGRESSOR GRUNT", 6, 3, 85, 50, 0.9f, 11.5f, 75, 65, 130, 150, 1.15f, "Corporal"),
+        new("AGGRESSOR GRUNT", 7, 3, 230, 130, 1.3f, 10, 65, 65, 130, 330, 1.5f, "Pig Iron"),
+        new("ADMINISTRATOR BOSS", 5, 1, 90, 60, 0.4f, 24, 330, 60, 180, 300, 1.4f, "Yellowjacket"),
     ];
 
     /// <summary>
@@ -106,7 +110,39 @@ public static class WiredMachines
                 .Select(l => Made(l, spec.Level(l.From))).ToList();
             return added.Count == 0 ? spec : spec with { Levels = [.. spec.Levels, .. added] };
         }).ToList(),
+        Constructions = [.. parm.Constructions, Bunker(parm)],
+        Weapons = [.. parm.Weapons, WalkerPunch(parm.Weapon("GORILLA_PUNCH"))],
     };
+
+    /// <summary>
+    /// The bunker: a small garrison that shelters two machines and mends nobody (REPAIR_RATE 0). Its measures are its model's
+    /// (renders/hd-parts/bau-bunker), in the words of parmdata's garrison.
+    /// </summary>
+    private static ConstructionSpec Bunker(ParmData parm)
+    {
+        static Machines.Import.Parm.ParmLine Line(string keyword, params string[] args) => new(keyword, args, 0);
+        return new ConstructionSpec(WiredTower.ShelterType, WiredTower.Bunker,
+        [
+            parm.Construction(WiredTower.ShelterType).Level(1) with
+            {
+                Cost = 120,
+                HitPoints = 1000,
+                Armour = 6,
+                RepairRate = 0,
+                Geometry =
+                [
+                    Line("BOUNDARY", "-10", "-9", "9", "9"),
+                    Line("ENTRANCE", "16", "0", "-1", "0", "7.15", "0", "_d", "LARGE_DOOR"),
+                    Line("INTERIOR_BOUNDARY", "-9", "-8", "6", "8"),
+                    Line("STATION", "-4.5", "4", "PARK"),
+                    Line("STATION", "-4.5", "-4", "PARK"),
+                ],
+            },
+        ]);
+    }
+
+    /// <summary>The old walker's fist: one short blow straight ahead, on what stands within an arm's reach, and no crack in the ground.</summary>
+    private static WeaponSpec WalkerPunch(WeaponSpec gorilla) => gorilla with { TypeName = "WALKER_PUNCH", Damage = 120, Range = 9, ReloadTime = 3 };
 
     private static MachineLevel Made(WiredLevel wired, MachineLevel basis)
     {

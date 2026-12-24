@@ -598,10 +598,8 @@ public partial class Game : Node3D
         }
 
         SyncViews();
-        if (World.Wired is null || !_assets.HasClassicModels)
-            _hud.Message(_assets.HasClassicModels
-                ? "Classic models loaded from your game copy."
-                : "No classic models found (see tools/classic-export); showing simple shapes.");
+        if (!_assets.HasClassicModels)
+            _hud.Message("No classic models found (see tools/classic-export); showing simple shapes.");
 
         // A film hides the panel and films the match with its own camera; a match shows the film look the options ask for.
         if (Cinematic.Asked is not null)
@@ -827,6 +825,8 @@ public partial class Game : Node3D
         var planet = MatchRequest.Current.Planet;
         _planetLook = PlanetLook.Create(World.Planet.Environment, planet, () => World.SkyTime + clock, () => _driven is not null ? 0 : _rig?.Distance ?? 160,
             satellite => _assets.PlanetSky(planet, satellite), _assets.PlanetSkyDome(planet), _assets.PlanetSkyline(planet), () => World.Time + clock);
+        _planetLook.GroundMap = _assets.PlanetMap(planet);
+        _planetLook.Covered = () => HangarShown is not null;
         AddChild(_planetLook);
     }
 
@@ -1771,7 +1771,7 @@ public partial class Game : Node3D
             {
                 case GameEventKind.Fired:
                     // The punch is no shot: the Gorilla swings, and its blast follows when the fists land.
-                    if (e.Detail == "GORILLA_PUNCH")
+                    if (e.Detail is { } fist && Blast.IsPunch(fist))
                     {
                         if (_views.TryGetValue(e.Actor, out var puncher))
                             puncher.Punch();
@@ -1860,6 +1860,8 @@ public partial class Game : Node3D
                         CameraRig.Shake(at, 15, 2);
                     else if (weapon == "GORILLA_PUNCH")
                         CameraRig.Shake(at, 15, 0.6f);
+                    else if (weapon == "WALKER_PUNCH")
+                        CameraRig.Shake(at, 4, 0.3f);
                     break;
                 case GameEventKind.Destroyed when e.Actor >= Artefact.IdBase:
                     // An artefact: its model goes in the explosion, which is as big as it was.
@@ -2138,6 +2140,7 @@ public partial class Game : Node3D
                 inside.SeenInside = machine.Inside is { } building && seen.Contains(building);
                 inside.Floor = inside.SeenInside && _views.TryGetValue(machine.Inside!.Value, out var around) ? around.Position.Y : null;
             }
+        PlanetLook.InRoom = seen.Any(id => _views[id].LitByLamps);
         // In there the planet is a world away (the original's interior domain): no ground comes up through the floor,
         // no rain comes through the roof.
         foreach (var outside in new[] { "Terrain", "Weather" })
@@ -2160,6 +2163,12 @@ public partial class Game : Node3D
                 // The remake leaves the ground burnt where the ion cannon and the nuke struck.
                 if (GraphicsSettings.Effects && blast.Weapon is "ION_ORBITAL_CANNON" or "NUCLEAR_MISSILE")
                     _effects.Scorch(ActorView.World(blast.Position), blast.Weapon == "NUCLEAR_MISSILE" ? 120 : 50);
+                continue;
+            }
+            // The old walker's fist strikes what stands before it: no fire and no dome at its feet.
+            if (blast.Weapon == "WALKER_PUNCH")
+            {
+                _groundBlasts.Add(blast);
                 continue;
             }
             var (view, colour) = BlastDome(blast.Weapon);
@@ -3502,26 +3511,6 @@ public partial class Game : Node3D
             _audio.PlayGui("gui/sounds/weapchng.wav");
         _aimYaw = machine.Facing;
         ForgetGun();
-        // The keys as the player chose them (KeyMap).
-        static string K(KeyMap.Act act) => KeyMap.Name(act);
-        var (drive, sides, turn) = ($"{K(KeyMap.Act.Forward)}/{K(KeyMap.Act.Back)}", $"{K(KeyMap.Act.Left)}/{K(KeyMap.Act.Right)}",
-            $"{K(KeyMap.Act.TurnLeft)}/{K(KeyMap.Act.TurnRight)}");
-        var sideways = Lang.T(machine.CanStrafe ? "{0} step sideways" : "{0} turn", sides);
-        var tail = WeaponButtons
-            ? Lang.T("{0}, {1} and {2} each fire a weapon, {3} or Esc to leave", K(KeyMap.Act.FireLeft), K(KeyMap.Act.FireRight), K(KeyMap.Act.FireTop), K(KeyMap.Act.FirstPerson))
-            : Lang.T("left mouse fire, {0} weapons, {1} or Esc to leave", K(KeyMap.Act.Weapons), K(KeyMap.Act.FirstPerson));
-        var centre = K(KeyMap.Act.CentreView);
-        // A run has the driver in the hero from its first moment and again after every death, and its HUD has its own say.
-        if (World.Wired is not null)
-            return;
-        _hud.Message((GameOptions.ClassicDriving, machine.CanTurnUpperBody) switch
-        {
-            (true, true) when WeaponButtons => Lang.T("First person: {0} drive, {1} or mouse turn, Shift turns the upper body ({2} centres it), {3}", drive, sides, centre, tail),
-            (true, true) => Lang.T("First person: {0} drive, {1} or mouse turn, Shift or right mouse turns the upper body ({2} centres it), {3}", drive, sides, centre, tail),
-            (true, false) => Lang.T("First person: {0} drive, {1} or mouse turn, {2}", drive, sides, tail),
-            (false, true) => Lang.T("First person: {0} drive, {1}, {2} turn (Ctrl slowly), the mouse looks and the upper body follows ({3} centres it), {4}", drive, sideways, turn, centre, tail),
-            (false, false) => Lang.T("First person: {0} drive, {1}, {2} turn (Ctrl slowly), the mouse looks and the machine follows, {3}", drive, sideways, turn, tail),
-        });
     }
 
     // Which camera first person came from, and goes back to unless told otherwise.
@@ -3749,7 +3738,7 @@ public partial class Game : Node3D
         _weaponSelect = _weaponSelect >= count ? 0 : _weaponSelect + 1;
         // The original's Ninja (the Gorilla) lists its punch last and never picks it alone; here the punch
         // sits between the launchers, so it is passed over wherever it is.
-        if (_weaponSelect < count && machine.Weapons[_weaponSelect].Spec.TypeName == "GORILLA_PUNCH")
+        if (_weaponSelect < count && Blast.IsPunch(machine.Weapons[_weaponSelect].Spec.TypeName))
             _weaponSelect++;
     }
 
@@ -4020,6 +4009,7 @@ public partial class Game : Node3D
         else if (_watched is null)
             GroundBlast.Onlooker = false;
 
+        _hud.Weapons.Plated = World.Wired is not null || GraphicsSettings.Models == ModelLook.Hd;
         _hud.Weapons.Show(machine.Weapons, SelectedWeapons(machine));
         _hud.Weapons.Held = ActHeld;
         _hud.Weapons.Waiting = act => aimsGun && _waiting.Contains(act);

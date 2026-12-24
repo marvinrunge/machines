@@ -166,6 +166,31 @@ public static class LackShader
 
     private static readonly StringName LackMap = "lack", MainOwn = "main_own", SecondOwn = "second_own", MetalOwn = "metal_own", EnergyOwn = "energy_own", Glow = "glow", Age = "age";
 
+    private static bool _bounceMade;
+
+    /// <summary>
+    /// The light the sunlit ground throws back onto the machines and buildings, for all of them at once (user 2026-12-24: "Warum
+    /// sind alle Modelle auf dem Wüstenplaneten scheinbar so dunkel?"): a wall takes half of it, an underside all of it, a roof none.
+    /// Black where no sun shines on the ground; see <see cref="PlanetLook"/>, which sets it as the day goes.
+    /// </summary>
+    public static Color Bounce
+    {
+        set
+        {
+            EnsureBounce();
+            RenderingServer.GlobalShaderParameterSet("ground_bounce", new Vector3(value.R, value.G, value.B));
+        }
+    }
+
+    // Added once, before the first shader that reads it is made.
+    private static void EnsureBounce()
+    {
+        if (_bounceMade)
+            return;
+        _bounceMade = true;
+        RenderingServer.GlobalShaderParameterAdd("ground_bounce", RenderingServer.GlobalShaderParameterType.Vec3, Vector3.Zero);
+    }
+
     private static readonly Lazy<Shader> BothSides = new(() => new Shader { Code = Code("cull_disabled") });
     private static readonly Lazy<Shader> FrontSide = new(() => new Shader { Code = Code("cull_back") });
 
@@ -176,6 +201,7 @@ public static class LackShader
     /// <paramref name="ownGlow"/>: its light says what a weapon fires and keeps its colour, even where that is red or amber.</summary>
     public static ShaderMaterial Make(Maps maps, Race race, float roughness, float specular, float normalScale, float emissionEnergy, bool ownGlow = false, float glossShare = 1, BuildingColours.Walls? walls = null, Texture2D? emblems = null)
     {
+        EnsureBounce();
         var material = new ShaderMaterial { Shader = BothSides.Value };
         material.SetShaderParameter(LackMap, maps.Lack);
         material.SetShaderParameter("maske", maps.Mask);
@@ -252,11 +278,22 @@ public static class LackShader
         static Vector4 Own(Color? c) => c is { } own ? new Vector4(own.R, own.G, own.B, 1) : Vector4.Zero;
     }
 
+    /// <summary>How worn a machine or building comes out of the factory, 0 to 1 (user 2026-12-24: "ganz am Anfang sollte sie geringer sein").</summary>
+    public const float FreshAge = 0.3f;
+
+    /// <summary>Wears everything painted so under <paramref name="root"/> as far as <paramref name="age"/> says, its colours left alone.</summary>
+    public static void Wear(Node root, float age)
+    {
+        foreach (var instance in root.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
+            if (instance.Mesh is { } mesh && Enumerable.Range(0, mesh.GetSurfaceCount()).Any(s => Is(mesh.SurfaceGetMaterial(s))))
+                instance.SetInstanceShaderParameter(Age, age);
+    }
+
     /// <summary>Gives a hero's model the colours its player gave it; null is its race's.</summary>
     public static int Paint(Node root, HeroPaint? paint)
     {
         paint = HeroPaint.Kept(paint);
-        return Paint(root, Of(paint?.Main), Of(paint?.Second), Of(paint?.Metal), 1, Of(paint?.Energy));
+        return Paint(root, Of(paint?.Main), Of(paint?.Second), Of(paint?.Metal), ActorView.Weathered ? 1 : FreshAge, Of(paint?.Energy));
 
         static Color? Of(string? html) => html is null ? null : Color.FromHtml(html);
     }
@@ -267,6 +304,7 @@ public static class LackShader
         shader_type spatial;
         render_mode {{cull}};
 
+        global uniform vec3 ground_bounce;
         uniform sampler2D lack : filter_linear_mipmap_anisotropic;
         uniform sampler2D maske : hint_default_black, filter_linear_mipmap_anisotropic;
         uniform sampler2D fest : hint_default_black, filter_linear_mipmap;
@@ -433,7 +471,9 @@ public static class LackShader
             METALLIC = mix(METALLIC * (1.0 - 0.5 * patch * painted), 0.85, line);
             NORMAL_MAP = texture(normal_map, UV).rgb;
             NORMAL_MAP_DEPTH = normal_scale;
-            EMISSION = shine * emission_energy;
+            // What the ground throws back, for which the engine has no light of its own: more the farther a face looks down.
+            float down = 0.5 - 0.5 * (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
+            EMISSION = shine * emission_energy + ALBEDO * ground_bounce * down;
         }
         """;
 }

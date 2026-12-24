@@ -83,6 +83,10 @@ public static class MachineBodies
         [("AGGRESSOR", "GRUNT", 4)] = new(1.95f, 2.50f, 3.25f, 4.25f),
         // GRUNT 5 (radius 3.09, 2 models): classic 6.98 x 8.34 x 5.30, overhauled 6.98 x 8.34 x 5.30, HD 6.98 x 8.34 x 5.30 m.
         [("AGGRESSOR", "GRUNT", 5)] = new(4.20f, 2.80f, 4.25f, 5.35f),
+        // GRUNT 6 (radius 2.37, 1 model): classic 4.39 x 6.43 x 4.20, overhauled 4.39 x 6.43 x 4.20, HD 4.10 x 6.74 x 4.24 m.
+        [("AGGRESSOR", "GRUNT", 6)] = new(1.95f, 2.50f, 3.40f, 4.25f),
+        // GRUNT 7 (radius 3.09, 1 model): classic 6.98 x 8.34 x 5.30, overhauled 6.98 x 8.34 x 5.30, HD 5.96 x 8.43 x 5.63 m.
+        [("AGGRESSOR", "GRUNT", 7)] = new(4.20f, 3.05f, 4.30f, 5.65f),
         // KNIGHT 3 (radius 2.00, 3 models): classic 4.11 x 5.54 x 5.26, overhauled 4.08 x 5.54 x 5.26, HD 4.15 x 5.25 x 5.26 m.
         [("AGGRESSOR", "KNIGHT", 3)] = new(2.50f, 1.70f, 2.80f, 5.30f),
         // KNIGHT 4 (radius 2.06, 3 models): classic 3.73 x 6.94 x 8.07, overhauled 3.67 x 6.94 x 8.07, HD 3.67 x 6.82 x 7.83 m.

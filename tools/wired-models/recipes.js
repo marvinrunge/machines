@@ -332,7 +332,105 @@ module.exports = h => {
         return m;
     };
 
+
+    /**
+     * A tower of the original's with other weapons (user 2026-12-15: "einen Bolterturm, einen schweren Bolterturm, einen
+     * Plasmaturm und einen Elektroladungsturm ... für Bolter, schwerer Bolter und Plasma jeweils den Gatling-Turm nehmen, nur
+     * die Waffen austauschen ... für den Elektroladungsturm nimmst du den Flammenturm"). Each of `slots` is
+     * [the tower's weapon node, donor model, donor's mount, mounting, size]: the tower's weapon (its "gun", the Gatling's
+     * barrels or the flame thrower) is emptied and the donor's weapon takes the room it had: the donor mount's mesh and what
+     * hangs from it but the shoulders, as the hero rigs take a weapon (game/scripts/HeroParts.cs, RigGraft), centred where
+     * the old weapon was, its back where the old one's was, and grown to the old one's girth times `size`, and with `inset` pushed back that share of its length into the housing (user 2026-12-15: the twin towers' weapons half into the shoulder blocks). The housing it hangs from
+     * (the Gatling's shoulder blocks, the flame tower's post) stays.
+     */
+    const rearmed = (colour, tower, slots) => {
+        const m = load(colour, tower);
+        const below = (model, index) => model.rig.nodes.map((n, i) => [n, i]).filter(([n]) => n.parent === index).map(([, i]) => i);
+        const bounds = (lo, hi, p) => p.forEach((v, a) => { lo[a] = Math.min(lo[a], v); hi[a] = Math.max(hi[a], v); });
+        const rotate = (t, v) => [0, 1, 2].map(r => t[r * 3] * v[0] + t[r * 3 + 1] * v[1] + t[r * 3 + 2] * v[2]);
+        const used = new Set();
+        m.rig.weapons = [];
+        for (const [target, donorId, donorMount, mounting, size = 1, inset = 0] of slots) {
+            const at = m.rig.nodes.findIndex((n, i) => n.name === "gun" && !used.has(i) && (target === "gun" || m.rig.nodes[n.parent]?.name === target));
+            used.add(at);
+            const old = m.rig.nodes[at];
+            const tlo = [1e9, 1e9, 1e9], thi = [-1e9, -1e9, -1e9];
+            for (const part of old.parts)
+                for (let k = 0; k < part.positions.length; k += 3)
+                    bounds(tlo, thi, part.positions.slice(k, k + 3));
+            const donor = load(colour, donorId);
+            const from = donor.rig.nodes.findIndex(n => n.name === donorMount);
+            // The donor's weapon in its mount's frame: the mount and every node under it but the shoulders.
+            const taken = [];
+            const walk = (index, frame) => {
+                taken.push([index, frame]);
+                for (const child of below(donor, index)) {
+                    if (donor.rig.nodes[child].name.endsWith("_shoulder"))
+                        continue;
+                    const t = donor.rig.nodes[child].transform;
+                    const r = [0, 1, 2].map(r => [0, 1, 2].map(c => [0, 1, 2].reduce((sum, k) => sum + frame.r[r * 3 + k] * t[k * 3 + c], 0))).flat();
+                    walk(child, { r, t: rotate(frame.r, t.slice(9)).map((v, a) => v + frame.t[a]) });
+                }
+            };
+            walk(from, { r: [1, 0, 0, 0, 1, 0, 0, 0, 1], t: [0, 0, 0] });
+            const dlo = [1e9, 1e9, 1e9], dhi = [-1e9, -1e9, -1e9];
+            for (const [index, frame] of taken)
+                for (const part of donor.rig.nodes[index].parts)
+                    for (let k = 0; k < part.positions.length; k += 3)
+                        bounds(dlo, dhi, rotate(frame.r, part.positions.slice(k, k + 3)).map((v, a) => v + frame.t[a]));
+            const girth = Math.max(thi[1] - tlo[1], thi[2] - tlo[2]) / Math.max(dhi[1] - dlo[1], dhi[2] - dlo[2]);
+            const k = girth * size;
+            const shift = [0, 1, 2].map(a => a === 0 ? tlo[0] - k * dlo[0] - inset * k * (dhi[0] - dlo[0]) : (tlo[a] + thi[a]) / 2 - k * (dlo[a] + dhi[a]) / 2);
+            const moved = v => v.map((x, a) => x * k + shift[a]);
+            // Everything lands in the tower's weapon node, baked to its frame: the parts, glows and spinners of each node taken.
+            Object.assign(old, { parts: [], sprites: [], spinners: [] });
+            for (const child of below(m, at))
+                Object.assign(m.rig.nodes[child], { parts: [], sprites: [], spinners: [] });
+            for (const [index, frame] of taken) {
+                const n = donor.rig.nodes[index];
+                const place = v => moved(rotate(frame.r, v).map((x, a) => x + frame.t[a]));
+                for (const part of n.parts) {
+                    const positions = [], normals = [];
+                    for (let q = 0; q < part.positions.length; q += 3) {
+                        positions.push(...place(part.positions.slice(q, q + 3)));
+                        normals.push(...rotate(frame.r, part.normals.slice(q, q + 3)));
+                    }
+                    old.parts.push({ ...part, positions, normals });
+                }
+                for (const sprite of n.sprites ?? [])
+                    old.sprites.push({ ...sprite, centre: place(sprite.centre) });
+                for (const spinner of n.spinners ?? [])
+                    old.spinners.push({ ...spinner, base: place(spinner.base), axis: rotate(frame.r, spinner.axis), corners: spinner.corners.map(v => v * k) });
+            }
+            m.rig.weapons.push({ node: at, mounting });
+        }
+        return m;
+    };
+    const GATLING = "MISSILE_EMPLACEMENT_2_TURRET_LR_AUTO_CANNON_X2", FLAMER = "MISSILE_EMPLACEMENT_1_TURRET_T_FLAME_THROWER1";
+    const INSET = 0.5, SIZE_BOLTER = 1.1, SIZE_HEAVY = 1, SIZE_PLASMA = 0.7, SIZE_CHARGE = 0.8;
     return {
+
+        // The new towers (rearmed): the Gatling tower's body with the bolter, the heavy bolter or the plasma rifle, and the
+        // flame tower's with the electric charge. Their weapons grown to the tower's size.
+        bolterTower: {
+            line: "CONSTRUCTION MISSILE_EMPLACEMENT 2 TURRET LR_BOLTER_X2",
+            make: colour => rearmed(colour, GATLING, [["r_gun", "AGGRESSOR_1_GRUNT_R_BOLTER", "r_gun", "right", SIZE_BOLTER, INSET],
+                ["l_gun", "AGGRESSOR_2_GRUNT_L_BOLTER", "l_gun", "left", SIZE_BOLTER, INSET]]),
+        },
+        heavyBolterTower: {
+            line: "CONSTRUCTION MISSILE_EMPLACEMENT 2 TURRET LR_HEAVY_BOLTER1_X2",
+            make: colour => rearmed(colour, GATLING, [["r_gun", "AGGRESSOR_3_GRUNT_LR_HEAVY_BOLTER1_X2", "r_gun", "right", SIZE_HEAVY, INSET],
+                ["l_gun", "AGGRESSOR_3_GRUNT_LR_HEAVY_BOLTER1_X2", "l_gun", "left", SIZE_HEAVY, INSET]]),
+        },
+        plasmaTower: {
+            line: "CONSTRUCTION MISSILE_EMPLACEMENT 2 TURRET LR_PLASMA_RIFLE_X2",
+            make: colour => rearmed(colour, GATLING, [["r_gun", "AGGRESSOR_3_ASSASSIN_LR_PLASMA_RIFLE_X2", "r_gun", "right", SIZE_PLASMA, INSET],
+                ["l_gun", "AGGRESSOR_3_ASSASSIN_LR_PLASMA_RIFLE_X2", "l_gun", "left", SIZE_PLASMA, INSET]]),
+        },
+        chargeTower: {
+            line: "CONSTRUCTION MISSILE_EMPLACEMENT 1 TURRET T_ELECTRIC_CHARGE",
+            make: colour => rearmed(colour, FLAMER, [["gun", "AGGRESSOR_1_GRUNT_R_ELECTRIC_CHARGE", "r_gun", "top", SIZE_CHARGE]]),
+        },
         // Sarge (Grunt 4): a little bigger than Grunt 3.
         sarge: {
             line: "MACHINE AGGRESSOR 4 GRUNT LR_HEAVY_BOLTER1_X2",

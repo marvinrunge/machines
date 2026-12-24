@@ -118,7 +118,7 @@ public partial class WiredHud
             DrawRect(box.Grow(3 * _u), new Color(Gold, 0.45f), false, 2 * _u);
         var picture = new Rect2(box.Position + new Vector2(box.Size.X / 2 - 22 * _u, 6 * _u), new Vector2(44, 44) * _u);
         var path = choice.Tower is { } tower
-            ? $"construc/{ClassicPanel.RaceFolder(Game.Player)}/{ClassicPanel.ConstructionPrefix(WiredTower.Type, tower.SubType)}{tower.Level}.bmp"
+            ? $"construc/{ClassicPanel.RaceFolder(Game.Player)}/{ClassicPanel.ConstructionPrefix(tower.Kind, tower.SubType)}{tower.Level}.bmp"
             : "commands/deconst.bmp";
         var bitmap = ClassicGui.Bitmap(path);
         // The picture's enlargement (tools/hud-sharp) at the box's size in whole screen pixels, else the bitmap stretched.
@@ -162,7 +162,11 @@ public partial class WiredHud
         DrawSetTransform(Vector2.Zero);
     }
 
-    /// <summary>A tower's name as the game shows its emplacement: Turret 1, Sentry 3, Launcher 4.</summary>
-    private static string TowerName(WiredTower tower) =>
-        $"{Lang.T(Studio.Names.GetValueOrDefault(tower.SubType, tower.SubType))} {tower.Level}";
+    /// <summary>
+    /// A tower's name as the game shows its emplacement: Turret 1, Sentry 3, Launcher 4; one of the remake's own by its
+    /// weapon: Bolter tower, Plasma rifle tower (the weapon's number left off: Heavy bolter tower).
+    /// </summary>
+    internal static string TowerName(WiredTower tower) => tower.Kind != WiredTower.Type ? Lang.T("Bunker") : tower.Combo is { } combo
+        ? Lang.T("{0} tower", System.Text.RegularExpressions.Regex.Replace(string.Join(", ", HangarText.Weapons(new Machines.Import.Model.ResearchKey(WiredTower.Type, tower.SubType, tower.Level, combo))), @" \d+$", ""))
+        : $"{Lang.T(Studio.Names.GetValueOrDefault(tower.SubType, tower.SubType))} {tower.Level}";
 }

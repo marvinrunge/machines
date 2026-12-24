@@ -158,7 +158,7 @@ public partial class Game
         var special = state.Build(World.Data).Chassis.Special;
         if ((special & ChassisSpecial.Towers) != 0)
         {
-            if (World.Borrowed)
+            if (World.TowersBarred(state))
                 RunRefused(HangarText.Reason(World.Battle is not null ? "no towers in a battle" : "no towers in the story"));
             else
                 ToggleTowerMode();

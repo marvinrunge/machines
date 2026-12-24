@@ -17,8 +17,8 @@ namespace Machines.Sim.World;
 public sealed partial class GameWorld
 {
     /// <summary>The catalogue's chassis whose machine has a special of its body, by type, subtype and level, with its own dash.</summary>
-    private static readonly (string Type, string? SubType, int Level, ChassisSpecial Special, float? Dash)[] SpecialBodies = WiredCatalogue.Chassis
-        .Select(c => (c.Type, c.SubType, c.Level, Special: WiredMachines.SpecialOf(c.TypeName, c.Level), c.Dash))
+    private static readonly (string Type, string? SubType, int Level, ChassisSpecial Special, float? Dash, float PloughShare, int RamDamage)[] SpecialBodies = WiredCatalogue.Chassis
+        .Select(c => (c.Type, c.SubType, c.Level, Special: WiredMachines.SpecialOf(c.TypeName, c.Level), c.Dash, c.PloughShare, c.RamDamage))
         .Where(c => c.Special != ChassisSpecial.None)
         .ToArray();
 
@@ -28,7 +28,7 @@ public sealed partial class GameWorld
     /// </summary>
     private ChassisSpecial BodySpecial(Machine machine) => SpecialBody(machine)?.Special ?? ChassisSpecial.None;
 
-    private (string Type, string? SubType, int Level, ChassisSpecial Special, float? Dash)? SpecialBody(Machine machine)
+    private (string Type, string? SubType, int Level, ChassisSpecial Special, float? Dash, float PloughShare, int RamDamage)? SpecialBody(Machine machine)
     {
         if (Wired is null)
             return null;
@@ -109,7 +109,7 @@ public sealed partial class GameWorld
         var share = 1f;
         // A round whose shooter is gone, a mine or a strike from the sky comes from nowhere the plough could face.
         if ((special & ChassisSpecial.Plough) != 0 && dealer is { IsDead: false } && InFront(machine, dealer.Position))
-            share *= WiredBalance.PloughShare;
+            share *= SpecialBody(machine)?.PloughShare ?? 1;
         if ((special & ChassisSpecial.Anchor) != 0 && machine.Armour > 0 && AnchorPhaseOf(machine) == AnchorPhase.Anchored)
             share /= WiredBalance.AnchorArmour;
         return share;
@@ -150,7 +150,7 @@ public sealed partial class GameWorld
                 continue;
             body.Rammed.Add(victim.Id);
             Raise(new GameEvent(GameEventKind.WiredRammed, victim.Id, victim.Position, ram.Id));
-            Damage(victim, WiredBalance.RamDamage, ram.Race, ram, RamWeapon);
+            Damage(victim, SpecialBody(ram)?.RamDamage ?? WiredBalance.RamDamage, ram.Race, ram, RamWeapon);
             if (victim.IsDead)
                 continue;
             if (!Rooted(victim))

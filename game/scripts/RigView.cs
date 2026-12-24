@@ -219,14 +219,74 @@ public partial class RigView : Node3D
 
     // The interior's lamps from its model.
     private readonly List<OmniLight3D> _lamps = [];
+    private readonly List<Light3D> _areas = [];
+
+    // What the lit floor throws back at the walls and the ceiling, from just above it: soft, without a shine or a shadow.
+    private OmniLight3D? _thrownBack;
+    private const float ThrownBack = 2.4f;
+
+    // What a lamp's glow is worth as light, how fast it falls off (2: as in nature) and how far it reaches at most.
+    private const float LampLight = 9.5f, MostFlux = 30, SmallLamp = 0.7f, RoomLight = 8, LampFalloff = 1.5f, LampRange = 45;
+
+    private static float Worth(RigLamp lamp) => Mathf.Pow(Mathf.Min(lamp.Flux, MostFlux), 0.6f);
+
+    /// <summary>The interior is lit from its lamps as they are seen (an HD interior), and needs little light from everywhere.</summary>
+    public bool LitByLamps => _rig.Lamps.Length > 0 && GraphicsSettings.Lighting;
 
     /// <summary>With the sun kept out the interior has the lamps its model names (W4dLightData), or one of its own under the roof in its middle.</summary>
     private void LightInterior(bool on)
     {
         if (_rig.Lights.Length > 0)
         {
+            // A hall with many lamps is brighter than a room with few, but not by as much.
+            var lampLight = LampLight * Mathf.Sqrt(RoomLight / Mathf.Max(_rig.Lamps.Sum(Worth), 1));
+            if (on && LitByLamps && _areas.Count == 0)
+                foreach (var lamp in _rig.Lamps)
+                {
+                    // A small lamp is as good as a point: a wide spotlight costs far less.
+                    Light3D area = lamp.Flux < SmallLamp ? new SpotLight3D
+                    {
+                        SpotRange = LampRange * 0.5f,
+                        SpotAngle = 80,
+                        SpotAngleAttenuation = 0.6f,
+                        SpotAttenuation = LampFalloff,
+                    } : new AreaLight3D
+                    {
+                        AreaSize = lamp.Size,
+                        AreaNormalizeEnergy = true,
+                        AreaAttenuation = LampFalloff,
+                        AreaRange = LampRange,
+                    };
+                    area.Transform = lamp.Place;
+                    area.LightColor = lamp.Colour;
+                    // The small ones would not tell beside a skylight: the difference is pressed together and capped.
+                    area.LightEnergy = lampLight * Worth(lamp);
+                    area.LightVolumetricFogEnergy = 0.5f;
+                    area.ShadowEnabled = lamp.Shadow;
+                    area.ShadowBias = 0.06f;
+                    _nodes[_interior].AddChild(area);
+                    _areas.Add(area);
+                }
+            if (on && LitByLamps && _thrownBack is null && _nodes[_interior].GetNodeOrNull<MeshInstance3D>("Mesh") is { } room)
+            {
+                var hall = room.GetAabb();
+                _nodes[_interior].AddChild(_thrownBack = new OmniLight3D
+                {
+                    Position = hall.GetCenter() - Vector3.Up * hall.Size.Y * 0.35f,
+                    OmniRange = hall.Size.Length(),
+                    OmniAttenuation = 0.35f,
+                    LightEnergy = ThrownBack,
+                    LightSpecular = 0,
+                    LightVolumetricFogEnergy = 0,
+                    LightColor = new Color(0.86f, 0.9f, 1),
+                });
+            }
+            if (_thrownBack is not null)
+                _thrownBack.Visible = on;
+            foreach (var area in _areas)
+                area.Visible = on;
             if (on && _lamps.Count == 0)
-                foreach (var light in _rig.Lights)
+                foreach (var light in LitByLamps ? _rig.LampsKept : _rig.Lights)
                 {
                     // The original's colours go up to 3, for vertex lighting that stops at white.
                     var strength = Mathf.Max(light.Colour.R, Mathf.Max(light.Colour.G, light.Colour.B));
@@ -779,6 +839,17 @@ public partial class RigView : Node3D
     public const float FastestWalk = 1.5f;
 
     /// <summary>
+    /// The pace (speed over the top speed given to <see cref="Animate"/>) from which legs with a "run" cycle play it
+    /// instead of the walk: L-7's spider leaps in great bounds at a sprint, as the original's Reaper walks (user
+    /// 2026-12-18: "große Sätze"). A hero's walk is clocked by a share of its top speed (ActorView.Gait), so it sets this
+    /// to the same share of its real one. A run once begun goes on down to <see cref="RunLeave"/> of it.
+    /// </summary>
+    public float RunAbove { get; set; } = RunTop;
+
+    /// <summary>The share of the top speed from which a run is played, and the share of that it goes on down to.</summary>
+    public const float RunTop = 0.6f, RunLeave = 0.8f;
+
+    /// <summary>
     /// Moves the parts for one frame. <paramref name="speed"/> is metres per second forwards (negative backwards),
     /// <paramref name="turnRate"/> radians per second (positive turns left), <paramref name="maxSpeed"/> the
     /// machine's top speed, and <paramref name="aim"/> the upper body's wanted angle relative to the body.
@@ -839,9 +910,12 @@ public partial class RigView : Node3D
         {
             // A constructor at work plays its building cycle (MachPhysConstructor::startConstructing) instead, a
             // technician at work in a lab its research (MachPhysTechnician::research).
+            // Legs that have a run of their own leap at a sprint's pace instead of walking faster (Runs).
+            var pace = Mathf.Sqrt(speed * speed + sideways * sideways) / Mathf.Max(1, maxSpeed);
+            var running = moving && _rig.Animations.ContainsKey("run") && (pace >= RunAbove || _cycle == "run" && pace >= RunLeave * RunAbove);
             var cycle = Constructing && _rig.Animations.ContainsKey("construct") ? "construct"
                 : Working && _rig.Animations.ContainsKey("research") ? "research"
-                : moving ? "walk" : turning ? (turnRate > 0 ? "turnLeft" : "turnRight") : "rest";
+                : running ? "run" : moving ? "walk" : turning ? (turnRate > 0 ? "turnLeft" : "turnRight") : "rest";
             cycle = Stepping(cycle);
             if (cycle != _cycle)
             {
@@ -856,7 +930,9 @@ public partial class RigView : Node3D
             if (_rig.Animations.TryGetValue(_cycle, out var animation) && animation.Duration > 0)
             {
                 // Legs keep pace with the ground: the walk cycle runs at the machine's share of its top speed.
-                var rate = moving && _cycle == "walk" ? Mathf.Clamp(Mathf.Sqrt(speed * speed + sideways * sideways) / Mathf.Max(1, maxSpeed), SlowestWalk, fastest) : 1;
+                // A run keeps its own beat, a little quicker or slower about the machine's top speed.
+                var rate = moving && _cycle == "walk" ? Mathf.Clamp(pace, SlowestWalk, fastest)
+                    : moving && _cycle == "run" ? Mathf.Clamp(pace * RunTop / RunAbove, 0.8f, 1.15f) : 1;
                 _phase += delta * rate / animation.Duration;
                 // The resting plan is played once when the legs stop, "so we don't carry on waggling on the spot"
                 // (MachPhysSpiderLegs::moveAnimations, nRepetitions 0); looped, an Assassin seemed to breathe.

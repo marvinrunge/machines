@@ -253,9 +253,9 @@ public class WiredHeroTests
             ["grunt1", "grunt2", "boss1", "dozer1", "builder3", "spy3", "geo1", "geo3"],
             ["overseer2", "behemoth4", "spy5"],
             ["reaper2", "overseer3", "ballista3", "boss2", "titan6"],
-            ["grunt3", "reaper3", "knight3", "boss3", "phantom6"],
+            ["grunt3", "reaper3", "knight3", "boss3", "phantom6", "grunt6", "boss5"],
             ["grunt4", "reaper4", "widow6", "commander4"],
-            ["knight4", "commander5", "ballista4", "gorilla5"],
+            ["knight4", "commander5", "ballista4", "gorilla5", "grunt7"],
             ["grunt5", "reaper5"],
             ["knight5", "commander6"],
             ["ballista5"],
@@ -265,7 +265,7 @@ public class WiredHeroTests
         Assert.Equal(byBarrels.SelectMany((ids, count) => ids.Select(id => (id, count))).OrderBy(p => p.id, StringComparer.Ordinal),
             barrels.Select(p => (id: p.Key, count: p.Value)).OrderBy(p => p.id, StringComparer.Ordinal));
         Assert.Equal(["grunt1", "grunt2", "reaper2", "overseer2", "overseer3", "knight3", "ballista3", "boss1", "grunt4", "boss3", "dozer1", "builder3",
-            "behemoth4", "titan6", "spy3", "spy5", "phantom6", "geo1", "geo3"], allowed);
+            "behemoth4", "titan6", "spy3", "spy5", "phantom6", "geo1", "geo3", "grunt6", "boss5"], allowed);
     }
 
     [Fact]
@@ -613,7 +613,7 @@ public class WiredHeroTests
     [Fact]
     public void Every_chassis_resolves_against_the_real_data_on_the_machine_it_names()
     {
-        Assert.Equal(37, WiredCatalogue.Chassis.Count);
+        Assert.Equal(40, WiredCatalogue.Chassis.Count);
         Assert.Contains(WiredCatalogue.Chassis, c => c.Type == "SPY_LOCATOR" && c.SubType is null);
         foreach (var chassis in WiredCatalogue.Chassis)
         {
@@ -665,7 +665,7 @@ public class WiredHeroTests
         var towers = WiredCatalogue.Towers.Select(t => t.Id).ToList();
         Assert.Equal(ids.Count + towers.Count, ids.Concat(towers).Distinct().Count());
         Assert.All(ids, id => Assert.NotNull(WiredCatalogue.KindOf(id)));
-        Assert.All(WiredCatalogue.Towers, t => Assert.True(Data.Parm.Construction($"{WiredTower.Type} {t.SubType}").Level(t.Level).Cost > 0, t.Id));
+        Assert.All(WiredCatalogue.Towers, t => Assert.True(Data.Parm.Construction(t.TypeName).Level(t.Level).Cost > 0, t.Id));
         Assert.All(towers, id => Assert.Equal(id, WiredCatalogue.FindTower(id)?.Id));
 
         Assert.Equal(12, WiredCatalogue.Modules.Count);

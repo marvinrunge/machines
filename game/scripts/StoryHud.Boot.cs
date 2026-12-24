@@ -380,7 +380,7 @@ public partial class StoryHud
         if (_escapeSince is { } since)
             text += " " + new string('|', (int)(Mathf.Clamp((float)(_time - since) / Cutscene.HoldToSkip, 0, 1) * 10));
         // Left of the tracker's corner.
-        var right = TrackerCentre.X - (TrackerRadius + 30) * _u;
+        var right = Corner.Box.Position.X - 12 * _u;
         _ink.Say(new Vector2(right, _size.Y - 24 * _u), text, 16, new Color(MenuTheme.Text, 0.8f), 1, outline: 1);
     }
 }

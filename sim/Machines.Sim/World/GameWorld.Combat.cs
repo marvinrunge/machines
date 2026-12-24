@@ -364,7 +364,7 @@ public sealed partial class GameWorld
 
             var triggered = aimPoint is not null
                 ? weapon.DealsDamage || weapon.IsTreachery
-                : weapon.FiresAt(target) && target is { IsDead: false } && (weapon.Spec.TypeName == "GORILLA_PUNCH"
+                : weapon.FiresAt(target) && target is { IsDead: false } && (Blast.IsPunch(weapon.Spec.TypeName)
                     ? shooter.DistanceTo(target) <= weapon.Spec.Range && CanFireAt(shooter, target) && PunchesHere(shooter)
                         && (!hero || InFront(shooter, target, WiredBalance.PunchPlay))
                     : inSights && InReach(shooter, weapon, target) && (auto || InArc(shooter, weapon, target, hero)));
@@ -473,7 +473,7 @@ public sealed partial class GameWorld
             Launch(shooter, weapon, new Vector2(aimed.X, aimed.Y), aimed.Z);
         }
         // The punch goes off in front of the shooter once its fists come down.
-        else if (weapon.Spec.TypeName == "GORILLA_PUNCH")
+        else if (Blast.IsPunch(weapon.Spec.TypeName))
             Punch(shooter, weapon.Spec, target.Position - shooter.Position);
         else if (weapon.Spec.TypeName == "VORTEX")
             FireVortex(shooter, weapon.Spec, target);
@@ -540,7 +540,7 @@ public sealed partial class GameWorld
         Raise(new GameEvent(GameEventKind.Fired, shooter.Id, shooter.Position, there?.Id, weapon.Spec.TypeName, strayed, GunOf(shooter, weapon)));
         if (Flies(weapon))
             Launch(shooter, weapon, point, aimHeight, sighted: height is not null, offSight);
-        else if (weapon.Spec.TypeName == "GORILLA_PUNCH")
+        else if (Blast.IsPunch(weapon.Spec.TypeName))
             Punch(shooter, weapon.Spec, point - shooter.Position);
         else if (weapon.Spec.TypeName == "VORTEX")
             Vortex(shooter, weapon.Spec, point);
