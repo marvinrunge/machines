@@ -33,6 +33,11 @@ public partial class Radar
         device.Plate(opened);
         if (opened < 1)
             return;
+        if (ShowsWhole)
+        {
+            DrawWhole(device, ink, machine);
+            return;
+        }
 
         var world = _game.World;
         var range = (float)Math.Max(machine.Stats.ScannerRange, 1);

@@ -144,7 +144,7 @@ public sealed partial class GameWorld
 
     /// <summary>Whether a race may shoot at the target: an enemy, or an artefact while artefacts can be destroyed.</summary>
     public bool CanAttack(Race race, Actor target) =>
-        target is Artefact ? Options.DestructibleArtefacts : AreEnemies(race, target.Race) && !(Battle is not null && target is Construction);
+        target is Artefact ? Options.DestructibleArtefacts : AreEnemies(race, target.Race) && !(target is Construction building && BattleSpares(building));
 
     public void Issue(Command command) => _pending.Enqueue(command);
 

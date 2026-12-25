@@ -118,6 +118,7 @@ public partial class WiredHud : Control
         // Online, a person still there whose orders come late is tagged LAG (P2 design §5.6).
         _battle = BattleReadout.Of(_game.World, Game.Me, _game.Lagging);
         _now = _battle is null ? WiredReadout.Of(_game.World, Game.Me) : null;
+        _arena = _battle is null ? null : ArenaReadout.Of(_game.World, Game.Me);
         _size = GetViewportRect().Size;
         // Grown or shrunk by the HUD's size chosen in the options.
         _u = Mathf.Max(_size.Y / 1080f, 0.6f) * GameOptions.HudSize;
@@ -126,8 +127,14 @@ public partial class WiredHud : Control
         else if (_now is { } now)
             Follow(now, (float)delta);
         FollowCalls(delta);
+        // Drawing it costs a millisecond: no more often than the eye sees, however fast the picture is.
+        if (_time - _drawnAt < 1 / 75.0)
+            return;
+        _drawnAt = _time;
         QueueRedraw();
     }
+
+    private double _drawnAt = double.MinValue;
 
     /// <summary>What has changed since the last frame shows: the bank counts, bars leave a trail, the last seconds tick.</summary>
     private void Follow(WiredReadout now, float delta)
@@ -187,6 +194,7 @@ public partial class WiredHud : Control
 
     public override void _Draw()
     {
+        using var _ = PerfLog.Timed("HUD");
         if (_size == Vector2.Zero)
             return;
         (_prompted, _prompting) = (_prompting, _prompted);

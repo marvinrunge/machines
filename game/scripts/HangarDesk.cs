@@ -258,9 +258,15 @@ public abstract class HangarDesk
     };
 
     /// <summary>The loadout on another chassis: what stays on and what falls off.</summary>
-    public HeroLoadout Trying(HangarGood chassis) => Loadout.OnChassis(chassis.Item);
+    public virtual HeroLoadout Trying(HangarGood chassis) => Loadout.OnChassis(chassis.Item);
 
-    public HeroBuild Build(HeroLoadout loadout) => HeroBuild.Resolve(Data, loadout);
+    public virtual HeroBuild Build(HeroLoadout loadout) => HeroBuild.Resolve(Data, loadout);
+
+    /// <summary>Whether one click on a chassis puts the hero on it, where a chassis is a free choice; else the click picks it up.</summary>
+    public virtual bool WearsAtOnce => false;
+
+    /// <summary>What the plate says of a chassis: its slots, and what it carries and supplies.</summary>
+    public virtual string Facts(WiredChassis chassis) => HangarText.Plate(chassis);
 
     /// <summary>The loadout with a worn item one Mk up. A spare goes up where it lies: the hero stays as it is.</summary>
     public HeroLoadout Upgraded(WiredItem item) => Loadout.Holds(item.Id) ? Loadout.Replacing(item with { Mk = item.Mk + 1 }) : Loadout;

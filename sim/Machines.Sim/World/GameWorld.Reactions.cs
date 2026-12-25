@@ -109,7 +109,7 @@ public sealed partial class GameWorld
     private void CheckAndAttackCloserTarget(Machine machine, Actor? firedAtMe = null)
     {
         if (machine.DrivenByPlayer || machine.Order is EvadeOrder or StandGroundOrder || machine.Inside is not null
-            || machine.Doorway is not null)
+            || machine.Doorway is not null || IsArenaMachine(machine))
             return;
         var defCon = VirtualDefCon(machine);
         if (defCon == DefCon.High && !FreeToAttack(machine))
@@ -324,7 +324,7 @@ public sealed partial class GameWorld
     /// </summary>
     private void HandleEnemyContact(Machine caller)
     {
-        if (!Races.TryGetValue(caller.Race, out var race) || race.Controller != Controller.Ai)
+        if (!Races.TryGetValue(caller.Race, out var race) || race.Controller != Controller.Ai || Arena is not null)
             return;
         var near = FiledNear(caller.Position, 100).OfType<Machine>()
             .Where(m => m.Race == caller.Race && !m.IsDead && m.Order is IdleOrder && m.Inside is null
@@ -393,6 +393,8 @@ public sealed partial class GameWorld
     /// </summary>
     private void DispatchSos(Actor caller, IReadOnlyList<Actor> threats)
     {
+        if (Arena is not null)
+            return;
         var reach = caller is Construction pod && pod.IsType("POD") ? 3 : 1;
         var (first, second) = ((LocalStrengthRadius + 50) * reach, (LocalStrengthRadius * 2 + 50) * reach);
         var next = 0;

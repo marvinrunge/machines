@@ -136,7 +136,7 @@ public sealed record BattleReadout
             Seconds = (int)MathF.Ceiling(run.TimeLeft - 1e-4f),
             TimeLimit = run.Options.TimeLimit,
             Opening = run.InOpening(now) && !run.Over ? (int)MathF.Ceiling(run.OpeningLeft(now) - 1e-4f) : null,
-            Capture = run.Options.Win != BattleWin.Wipe,
+            Capture = run.Options.Win != BattleWin.Wipe && world.Arena is null,
             Ours = teams[own],
             Theirs = teams[1 - own],
             CaptureTarget = run.CaptureTarget,

@@ -23,7 +23,7 @@ namespace Machines.Sim.Ai;
 /// <paramref name="issue"/> for a driver that turns its orders into input; all it keeps follows from tick 0, and what its
 /// chassis' specials go by (anchors, lurks, mines, the pulse) it reads off the world each time.
 /// </summary>
-public sealed class BattleBot(GameWorld world, PlayerId player, Action<Command>? issue = null)
+public sealed partial class BattleBot(GameWorld world, PlayerId player, Action<Command>? issue = null)
 {
     /// <summary>Race form: the bot of the race's first player.</summary>
     [Obsolete("Race form: name the player.", DiagnosticId = PlayerId.RaceForm)]
@@ -110,6 +110,11 @@ public sealed class BattleBot(GameWorld world, PlayerId player, Action<Command>?
             return;
         var ownPod = world.BattlePod(team);
         var own = world.HeroOf(state);
+        if (world.Arena is { } arena)
+        {
+            ThinkArena(run, arena, state, team, own);
+            return;
+        }
         var enemies = Enemies(run, team, own);
         if (own is not { Inside: null } hero)
         {

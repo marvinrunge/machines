@@ -502,6 +502,8 @@ public partial class MultiplayerPage(MenuScreens screens, Action? backTo = null)
         _roomTitle.Text = state.Options.IsStory
             ? Lang.T("{0}   ·   Story: {1}   ·   {2}/{3} players", state.Name, StoryChapterName(state.Scenario), state.Players.Count, state.Seats.Count)
               + Lang.T(", the rest bots")
+            : battle?.Arena is not null
+            ? Lang.T("{0}   ·   Arena on {1}   ·   {2}/{3} players", state.Name, ArenaPage.MapName(state.Scenario), state.Players.Count, state.Seats.Count) + Lang.T(", the rest bots")
             : battle is not null && BattleCatalogue.Map(state.Scenario) is { } map
             ? Lang.T("{0}   ·   Battle on {1}   ·   {2}   ·   {3}/{4} players", state.Name, BattlePod.MapName(map), SkirmishPage.BracketName(battle.Tier),
                 state.Players.Count, state.Seats.Count) + Lang.T(", the rest bots")
@@ -509,6 +511,7 @@ public partial class MultiplayerPage(MenuScreens screens, Action? backTo = null)
                   state.Seats.Count(s => s.ClientId is not null || s.Use == SeatUse.Open)) +
               (state.FillWithAi ? Lang.T(", the rest AI") : "");
         _pod.Visible = battle is not null;
+        _pod.Text = battle?.Arena is not null ? "Machine" : "Pod";
         ShowSeats(state);
         _settings.Text = state.Options.Story is { } story
             ? Lang.T("From checkpoint {0}   ·   the host's story, the progress is theirs", story.Checkpoint)
@@ -628,7 +631,7 @@ public partial class MultiplayerPage(MenuScreens screens, Action? backTo = null)
         // A battle seat has a hero: the player's, or a bot's if nobody sits there ("bot" from ten a side, where a team's
         // column is at its least width).
         if (battle)
-            text += "   ·   " + (player is null ? Lang.T(RoomSeating.BotSeat(state)) : HeroText(player.Hero));
+            text += "   ·   " + (player is null ? Lang.T(RoomSeating.BotSeat(state)) : HeroText(player.Hero, state.Options.Battle?.Arena is not null));
         // A story seat says whose it is: the Locator's, or the Grunt's the host named; a Grunt nobody plays is a bot.
         if (RoomSeating.StoryRole(state, line.Index) is { } role)
             text = $"{Lang.T(role)}   ·   " + (player is null ? Lang.T(line.Seat.Use == SeatUse.Open ? "open, else a bot" : "a bot") : text);
@@ -664,8 +667,9 @@ public partial class MultiplayerPage(MenuScreens screens, Action? backTo = null)
     }
 
     /// <summary>A player's hero in the room's list: chassis and tier, or that none is chosen yet.</summary>
-    private static string HeroText(BattleHero? hero) => hero is null
+    private static string HeroText(BattleHero? hero, bool arena) => hero is null
         ? Lang.T("no hero yet")
+        : arena ? HangarText.Name(hero.Chassis)
         : $"{HangarText.Name(hero.Chassis)}, {Lang.T("Tier {0}", BattleDraft.Roman(BattleCatalogue.Tier(hero.Chassis)))}";
 
     /// <summary>
@@ -689,6 +693,8 @@ public partial class MultiplayerPage(MenuScreens screens, Action? backTo = null)
     {
         var line = room.Mode == RoomSummary.Story
             ? Lang.T("{0}   ·   Story: {1}   ·   {2}/{3}", room.Name, StoryChapterName(room.Scenario), room.Players, room.MaxPlayers)
+            : room.Mode == RoomSummary.Arena
+            ? Lang.T("{0}   ·   Arena on {1}   ·   {2}/{3}", room.Name, ArenaPage.MapName(room.Scenario), room.Players, room.MaxPlayers)
             : room.Mode == RoomSummary.Battle && BattleCatalogue.Map(room.Scenario) is { } map
             ? Lang.T("{0}   ·   Battle on {1}   ·   {2}   ·   {3}/{4}", room.Name, BattlePod.MapName(map), SkirmishPage.BracketName(room.Tier), room.Players, room.MaxPlayers)
             : Lang.T("{0}   ·   {1} on {2}   ·   {3}/{4}", room.Name, room.Scenario, room.Planet, room.Players, room.MaxPlayers);
@@ -786,7 +792,7 @@ public partial class MultiplayerPage(MenuScreens screens, Action? backTo = null)
             return true;
         }
         if (!_lateJoining && reason.StartsWith("no player called ", StringComparison.Ordinal)
-                          && _roomList?.Rooms.FirstOrDefault(r => r.Id == room) is { Mode: RoomSummary.Battle or RoomSummary.Story, Joinable: > 0 } battle)
+                          && _roomList?.Rooms.FirstOrDefault(r => r.Id == room) is { Mode: RoomSummary.Battle or RoomSummary.Arena or RoomSummary.Story, Joinable: > 0 } battle)
         {
             _lateJoining = true;
             GD.Print($"mp: nobody of this name left room {room}: joining its {battle.Mode} late");
@@ -853,7 +859,9 @@ public partial class MultiplayerPage(MenuScreens screens, Action? backTo = null)
     private void SendPlayer()
     {
         BattleHero? hero = null;
-        if (_state?.Options.Battle is { } battle)
+        if (_state?.Options.Battle?.Arena is not null)
+            hero = ArenaPage.Hero(Colours[_colour.Selected]);
+        else if (_state?.Options.Battle is { } battle)
         {
             hero = PodHero(Colours[_colour.Selected]);
             if (RoomOptions.WhyNotHere(hero, battle.Tier) is { } why)
@@ -1047,6 +1055,9 @@ public partial class MultiplayerPage(MenuScreens screens, Action? backTo = null)
                 asked.TryGetValue("win", out var win) && Enum.TryParse<BattleWin>(win, ignoreCase: true, out var wins) ? wins : BattleWin.Both,
                 Number("team", 0))
             : null;
+        CreateRoom? ArenaRoom() => asked.TryGetValue("arena", out var arenaMap)
+            ? SkirmishPage.ArenaRoom(arenaMap, asked.TryGetValue("bots", out var bots) && Enum.TryParse<ArenaBots>(bots, ignoreCase: true, out var strength) ? strength : ArenaBots.Normal)
+            : null;
         _name.Text = asked.TryGetValue("name", out var name) && name.Length > 0 ? name : host ? "Host" : "Guest";
         // Automated checks leave the router alone.
         _openPort = false;
@@ -1060,7 +1071,7 @@ public partial class MultiplayerPage(MenuScreens screens, Action? backTo = null)
             if (host)
             {
                 var story = asked.TryGetValue("story", out var chapter) ? StoryRoom(chapter, Number("checkpoint", 0)) : null;
-                if ((story ?? BattleRoom() ?? SkirmishPage.LastRoom(Number("seats", 1))) is { } room)
+                if ((story ?? ArenaRoom() ?? BattleRoom() ?? SkirmishPage.LastRoom(Number("seats", 1))) is { } room)
                     NetLink.Send(room);
                 var players = Math.Max(2, Number("players", 2));
                 while (_state is null || _state.Players.Count < players)

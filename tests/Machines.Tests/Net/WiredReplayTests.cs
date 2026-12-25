@@ -60,6 +60,8 @@ public class WiredReplayTests
             new WiredDashCommand(Race.Red, new Vector2(0, -1)),
             new WiredSpecialCommand(Race.Red),
             new WiredSpecialCommand(Race.Red, false),
+            new WiredRecallCommand(Race.Red),
+            new WiredRecallCommand(Race.Red, false),
             new WiredTowerCommand(Race.Red, "turret2", new Vector2(310.25f, 92), 3),
             new WiredScrapTowerCommand(Race.Red, 41),
             new WiredProvingOutfitCommand(Race.Red, "reaper2", [new WiredStartItem("BOLTER", WiredSlot.Weapon(Mounting.Left), 2)], 3),

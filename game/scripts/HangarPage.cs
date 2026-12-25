@@ -354,7 +354,7 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
         _values.Show(_build, then is null ? null : desk.Build(then));
         var chassis = then?.ChassisEntry ?? _shown.ChassisEntry;
         _plate.Chassis = HangarText.Name(chassis.Id).ToUpperInvariant();
-        _plate.Facts = HangarText.Plate(chassis);
+        _plate.Facts = desk.Facts(chassis);
         _plate.Trial = trial?.Chassis == true;
 
         ChipsShown = (then ?? _shown).Chips;
@@ -830,6 +830,11 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
                 }
                 if (good.Stays)
                     return;
+                if (good.Item.Kind == WiredKind.Chassis && desk.WearsAtOnce)
+                {
+                    Wear(good);
+                    return;
+                }
                 _picked = _picked == good ? null : good;
                 foreach (var other in _cards)
                     other.Picked = other == item && _picked is not null;

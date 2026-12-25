@@ -171,10 +171,10 @@ public sealed partial class GameWorld
             // A tower told what to shoot at sticks to that; otherwise it looks for itself.
             GunneryOf(turret).Settle(Dt / 4);
             var range = turret.Weapons.Where(w => !w.IsStrike).Max(w => w.Spec.Range);
-            var ordered = OrderedTarget(turret, range);
-            if (ordered is null)
+            var ordered = Arena is null ? OrderedTarget(turret, range) : ArenaMark(turret);
+            if (ordered is null && Arena is null)
                 LookOut(turret);
-            var target = ordered ?? TowerTarget(turret);
+            var target = ordered ?? (Arena is null ? TowerTarget(turret) : null);
             if (target is null)
                 _turretTargets.Remove(turret.Id);
             else

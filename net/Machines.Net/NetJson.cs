@@ -36,7 +36,8 @@ public static class NetJson
     /// 30: Wired's Imperator, Manta and Bumblebee with their automatic mounts (three more places in a hero's loadout, guns
     /// that fire by themselves, the key that holds them), so a client of 29 could neither show nor play them, and bots that
     /// pick from the longer list would be other bots there; and a hero's own colours (<see cref="Machines.Sim.Survival.HeroPaint"/>),
-    /// which a relay of 29 would drop on their way to the others.
+    /// which a relay of 29 would drop on their way to the others; and the arena (the battle options' Arena, the way home, the
+    /// rooms' mode "arena"), added while no release and no relay spoke 30 yet.
     /// </summary>
     public const int Protocol = 30;
 

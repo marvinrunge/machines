@@ -186,7 +186,8 @@ public partial class WiredMarks : Node3D
     private void ShowPodCircles(GameWorld world)
     {
         var pods = new Dictionary<int, int>();
-        if (world.Battle is { } battle && battle.Options.Win != BattleWin.Wipe)
+        ShowArenaCircles(world);
+        if (world.Battle is { } battle && battle.Options.Win != BattleWin.Wipe && world.Arena is null)
         {
             for (var team = 0; team < 2; team++)
             {

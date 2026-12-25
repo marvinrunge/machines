@@ -233,6 +233,9 @@ public sealed record WiredDashCommand(Race Race, Vector2 Direction = default) : 
 /// </summary>
 public sealed record WiredSpecialCommand(Race Race, bool On = true) : WiredCommand(Race);
 
+/// <summary>In an arena, calls the hero back to its core: it comes there after a few seconds standing still and unharmed. Without <paramref name="On"/> it stays.</summary>
+public sealed record WiredRecallCommand(Race Race, bool On = true) : WiredCommand(Race);
+
 /// <summary>A constructor hero places a tower of the catalogue (<c>WiredCatalogue.Towers</c>) near it, turned by <paramref name="Orientation"/> degrees, and pays for it. Needs no open hangar.</summary>
 public sealed record WiredTowerCommand(Race Race, string Tower, Vector2 Position, int Orientation) : WiredCommand(Race);
 

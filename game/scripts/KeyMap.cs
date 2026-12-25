@@ -60,6 +60,8 @@ public static class KeyMap
         Creep,
         Recall,
         AutoGuns,
+        ArenaRecall,
+        ArenaMap,
     }
 
     /// <summary>Where an action's key works. Two actions that work in the same place cannot share a key.</summary>
@@ -146,6 +148,9 @@ public static class KeyMap
         [Act.Recall] = new("Back to the pod", Key.B, Where.FirstPerson | Where.Story),
         // Silences a hero's automatic guns and lets them fire again.
         [Act.AutoGuns] = new("Automatic guns", Key.K, Where.FirstPerson | Where.Run),
+        // An arena's: the way home to the own core, on the key the story goes back to its pod by, and the corner map near or whole.
+        [Act.ArenaRecall] = new("Back to the core", Key.B, Where.FirstPerson | Where.Run),
+        [Act.ArenaMap] = new("Whole map or radar", Key.M, Where.FirstPerson | Where.Run),
     };
 
     /// <summary>

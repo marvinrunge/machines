@@ -76,7 +76,8 @@ for (var i = 0; i < bots.Count; i++)
     var (client, log) = bots[i];
     client.Connection.Send(new JoinRoom(found.Id));
     var state = await client.Next<RoomState>(s => s.Players.Any(p => p.ClientId == client.Id));
-    if (i < seats.Count)
+    // The relay says nothing to one who asks for the seat it has.
+    if (i < seats.Count && state.Seats.ElementAtOrDefault(seats[i])?.ClientId != client.Id)
     {
         client.Connection.Send(new TakeSeat(seats[i]));
         state = await client.Next<RoomState>(s => s.Seats.ElementAtOrDefault(seats[i])?.ClientId == client.Id);
@@ -176,7 +177,10 @@ static void Ready(RelayClient client, RoomState state, int index)
 {
     var me = state.Players.Single(p => p.ClientId == client.Id);
     var race = state.Seats.FirstOrDefault(s => s.ClientId == client.Id)?.Race ?? me.Colour;
-    var hero = state.Options.Battle is { } battle
+    // An arena is played on one of its own machines, each bot on another.
+    var hero = state.Options.Battle?.Arena is not null
+        ? new BattleHero(race, client.Name, ArenaCatalogue.Machines[index % ArenaCatalogue.Machines.Count].Chassis, [])
+        : state.Options.Battle is { } battle
         ? BattleBots.Bot(state.Scenario, battle.Tier, race, index) with { Name = client.Name, Bot = false }
         : null;
     client.Connection.Send(new SetPlayer(me.Colour, Ready: true, Terrain: null, hero));

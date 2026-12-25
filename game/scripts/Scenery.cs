@@ -38,7 +38,7 @@ public static class Scenery
     /// <summary>The stones scattered on each kind of planet (the light scans), as chosen on the page.</summary>
     private static readonly (string[] Planets, string[] Stones)[] StoneKinds =
     [
-        (["m_green", "mgreendn", "m_dales", "mdalesdn", "finger", "hilly", "talonth8", "fortmdn", "fortmult", "fortsdn", "fortseig", "seige", "5o1"],
+        (["m_green", "mgreendn", "m_dales", "mdalesdn", "finger", "hilly", "talonth8", "arena", "fortmdn", "fortmult", "fortsdn", "fortseig", "seige", "5o1"],
             ["rock_moss_set_01_1", "rock_moss_set_01_2", "rock_moss_set_01_3", "rock_moss_set_01_4", "rock_moss_set_01_5", "rock_moss_set_01_6"]),
         (["m_desert", "daynight", "desspy", "wrackoede", "dogbar", "multidog", "commsat", "gracko", "mgrack"],
             ["namaqualand_boulder_05_1", "namaqualand_boulder_05_2", "namaqualand_boulder_02", "stone_01"]),
@@ -129,6 +129,58 @@ public static class Scenery
             });
         }
         return (root, left);
+    }
+
+    /// <summary>The highest a boulder set up on its end stands in for a rock much higher than broad, in metres (<see cref="Sized"/>).</summary>
+    private const float StandingStone = 20;
+
+    /// <summary>The scans that stand for the higher ones.</summary>
+    private static readonly string[] Tall = ["spire_stub", "spire_horn", "spire_cluster"];
+
+    /// <summary>
+    /// The size (across, high, deep) of a rock set at one of its own (<see cref="Sized"/>): what it blocks, or for one only seen
+    /// what its name says, hrock1@9x7x5 (across, deep, high in whole metres). Null for anything else.
+    /// </summary>
+    public static Vector3? SizeOf(Machines.Import.Model.ArtefactType? type)
+    {
+        if (type is { Boundary.Count: > 0, Height: { } high })
+            return new Vector3(type.Boundary.Max(p => p.X) - type.Boundary.Min(p => p.X), high, type.Boundary.Max(p => p.Y) - type.Boundary.Min(p => p.Y));
+        var sides = type?.Name[(type.Name.IndexOf('@') + 1)..].Split('x').Select(s => int.TryParse(s, out var side) ? side : 0).ToArray();
+        return sides is { Length: 3 } && sides.All(s => s > 0) ? new Vector3(sides[0], sides[2], sides[1]) : null;
+    }
+
+    /// <summary>The scans of the green planets' mossy rock, which <see cref="Sized"/> takes alone: the others are the desert's.</summary>
+    private static readonly string[] Broad = ["rock_moss_set_01_1", "rock_moss_set_01_3", "rock_moss_set_01_4", "rock_moss_set_01_5", "rock_moss_set_01_6"];
+
+    /// <summary>
+    /// A rock of the original's at a size of its own, which a map of the remake's own sets as <c>&lt;name&gt;@&lt;size&gt;</c>
+    /// (hrock1@block, tools/planet-maker/arena.py): it fills its box (<paramref name="size"/>, <see cref="SizeOf"/>), as the original's model or, with the remade scenery, as one of the scans that stand in for it.
+    /// </summary>
+    public static MeshInstance3D Sized(string name, Mesh original, Vector3 at, float orientation, Vector3 size)
+    {
+        var (mesh, sink, stood) = (original, 0f, Basis.Identity);
+        if (GraphicsSettings.Scenery && Swaps.ContainsKey(name))
+        {
+            var tall = size.Y > 1.4f * Mathf.Max(size.X, size.Z);
+            var models = tall && size.Y > StandingStone ? Tall : Broad;
+            var dice = new Random(Mathf.RoundToInt(at.X * 10) * 73856093 ^ Mathf.RoundToInt(at.Z * 10) * 19349663);
+            if (Load(models[dice.Next(models.Length)]) is { } model)
+                (mesh, sink) = (model.Mesh, 0.08f * size.Y);
+            // A standing stone is a boulder set up on its end: they are longest along z.
+            if (tall && models == Broad)
+                stood = new Basis(Vector3.Right, Mathf.Pi / 2);
+        }
+        // A little broader than what it blocks: rocks have corners, the box's are never filled.
+        var box = new Transform3D(stood, Vector3.Zero) * mesh.GetAabb();
+        var scale = new Vector3(size.X * 1.1f / Mathf.Max(box.Size.X, 0.01f), (size.Y + sink) / Mathf.Max(box.Size.Y, 0.01f), size.Z * 1.1f / Mathf.Max(box.Size.Z, 0.01f));
+        var centre = box.GetCenter();
+        return new MeshInstance3D
+        {
+            Name = name,
+            Mesh = mesh,
+            Transform = new Transform3D(new Basis(Vector3.Up, -Mathf.DegToRad(orientation)) * Basis.FromScale(scale), at - Vector3.Up * sink)
+                * new Transform3D(Basis.Identity, new Vector3(-centre.X, -box.Position.Y, -centre.Z)) * new Transform3D(stood, Vector3.Zero),
+        };
     }
 
     /// <summary>The light scans scattered as stones on a planet, each with what brings it to a unit across; empty when none.</summary>

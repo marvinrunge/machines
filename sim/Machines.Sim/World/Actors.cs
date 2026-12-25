@@ -180,6 +180,16 @@ public sealed class Machine : Actor
         Refits++;
     }
 
+    /// <summary>
+    /// A hero of an arena came to a new level: it is as much tougher as it gains, at once, and goes on with what it was doing.
+    /// Its weapons and its rig stay.
+    /// </summary>
+    internal void Grow(MachineLevel stats)
+    {
+        (HitPoints, Armour) = (HitPoints + Math.Max(0, stats.HitPoints - MaxHitPoints), Armour + Math.Max(0, stats.Armour - MaxArmour));
+        (Stats, MaxHitPoints, MaxArmour) = (stats, stats.HitPoints, stats.Armour);
+    }
+
     private static int Share(int value, int most, int newMost) =>
         most <= 0 ? newMost : (int)((value * (long)newMost + most - 1) / most);
 

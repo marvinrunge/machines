@@ -64,6 +64,9 @@ public sealed record BattleOptions
     /// </summary>
     public int TeamSize { get; init; }
 
+    /// <summary>What makes it an arena, with lanes, troops and a core to destroy; null for a battle of heroes alone.</summary>
+    public ArenaOptions? Arena { get; init; }
+
     /// <summary>One hero for each seat of the two teams (<see cref="BattleSeats.Of"/>), sorted by player: by race in today's layout.</summary>
     public IReadOnlyList<BattleHero> Heroes { get; init; } = [];
 }

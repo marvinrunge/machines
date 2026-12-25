@@ -27,6 +27,7 @@ public partial class GraphicsPage(Action back, bool inGame) : MenuPage(back)
     /// <summary>What each graphics quality does, in its order.</summary>
     private static readonly string[] QualityNotes =
     [
+        "As many frames as can be, also on old computers: painted shadows instead of the sun's, no grass, no ambient occlusion, reflections or haze, drawn smaller.",
         "For older graphics cards: drawn smaller and sharpened up, simple shadows, no ambient occlusion, bounced light, reflections or haze, half the grass and weather.",
         "Drawn a little smaller and sharpened up, with ambient occlusion, reflections and haze, but no bounced light; less grass and weather.",
         "The remake as it was made: everything at full size, with ambient occlusion, bounced light, reflections, haze and soft shadows.",
@@ -53,15 +54,23 @@ public partial class GraphicsPage(Action back, bool inGame) : MenuPage(back)
         _lookNote = Note();
         rows.AddChild(Row("Look", _look, _lookNote));
         // How much the remake's look may cost, apart from the look itself.
-        var quality = new ChipChoice(["Low", "Medium", "High", "Ultra"], (int)GraphicsSettings.Quality);
+        var quality = new ChipChoice(["Fastest", "Low", "Medium", "High", "Ultra"], (int)GraphicsSettings.Quality);
         var qualityNote = Note();
-        qualityNote.Text = QualityNotes[(int)GraphicsSettings.Quality];
+        qualityNote.Text = (GraphicsSettings.QualityMeasured ? Lang.T("Chosen to suit this computer.") + " " : "") + Lang.T(QualityNotes[(int)GraphicsSettings.Quality]);
         quality.ItemSelected += i =>
         {
             GraphicsSettings.Quality = (GraphicsQuality)i;
             qualityNote.Text = QualityNotes[i];
         };
         rows.AddChild(Row("Quality", quality, qualityNote));
+        // Not held to the screen the picture follows the mouse sooner, and shows what the computer can do.
+        var pace = new ChipChoice(["Screen", "Unlimited"], FrameRate.Unlimited ? 1 : 0);
+        pace.ItemSelected += i => FrameRate.Unlimited = i == 1;
+        var shown = new ChipChoice(["Off", "On"], FrameRate.Shown ? 1 : 0);
+        shown.ItemSelected += i => FrameRate.Shown = i == 1;
+        var counter = Setting("Show frames per second", shown, 0);
+        rows.AddChild(Setting("Frame rate", Line(24, pace, counter), 260));
+        pace.SizeFlagsHorizontal = counter.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         rows.AddChild(new HSeparator());
 
         var sharp = HdTextures.Made ? "" : " Import the original again in the options to make them.";

@@ -5,7 +5,7 @@ namespace Machines.Game;
 /// <summary>
 /// For measuring (MACHINES_PERF=<seconds>): after a few seconds to settle, logs once a second what a frame costs (its
 /// time on the CPU and on the GPU, the frame rate, and the main thread's process time of the second's slowest frame, the
-/// sim's ticks of that frame among it) and what is drawn (objects, draw calls, triangles), then sums it up with the memory
+/// sim's ticks of that frame among it) and what is drawn (objects, draw calls, triangles), then sums it up with the parts' mean and the memory
 /// the game holds and ends the game. Run it with --disable-vsync, or the frame rate stops at the screen's.
 /// Each second it also says what the second's slowest frame spent its time on (the world's tick, the garbage collector's
 /// pause, the path searches made in the tick and ahead of it, and whatever <see cref="Timed"/> measures), how much was
@@ -85,6 +85,13 @@ public partial class PerfLog : Node
         if (paused > _paused)
             FrameParts["gc pause"] = paused - _paused;
         _paused = paused;
+        if (_time >= Settle)
+        {
+            _frames++;
+            _total["frame"] = _total.GetValueOrDefault("frame") + milliseconds;
+            foreach (var (part, ms) in FrameParts)
+                _total[part] = _total.GetValueOrDefault(part) + ms;
+        }
         if (milliseconds > _slowestFrame)
             (_slowestFrame, _slowestParts) = (milliseconds, new Dictionary<string, double>(FrameParts));
         FrameParts.Clear();
@@ -106,7 +113,37 @@ public partial class PerfLog : Node
             ? new PerfLog { Name = "PerfLog", _seconds = s, ProcessMode = ProcessModeEnum.Always, ProcessPriority = int.MinValue }
             : null;
 
-    public override void _Ready() => RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
+    // Every part's milliseconds over the whole run, for its mean per frame in the summary.
+    private readonly Dictionary<string, double> _total = [];
+    private int _frames;
+    private ulong _drawStart;
+
+    public override void _Ready()
+    {
+        RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(), true);
+        // The nodes' processing as a whole ends with a node that processes last; the drawing is what the engine does after it.
+        AddChild(new Last { Name = "Last", ProcessPriority = int.MaxValue, Done = () => Add("all nodes", (Time.GetTicksUsec() - _frameStart) / 1000.0) });
+        RenderingServer.FramePreDraw += BeforeDraw;
+        RenderingServer.FramePostDraw += AfterDraw;
+    }
+
+    public override void _ExitTree()
+    {
+        RenderingServer.FramePreDraw -= BeforeDraw;
+        RenderingServer.FramePostDraw -= AfterDraw;
+    }
+
+    private void BeforeDraw() => _drawStart = Time.GetTicksUsec();
+
+    private void AfterDraw() => Add("draw", (Time.GetTicksUsec() - _drawStart) / 1000.0);
+
+    /// <summary>Processes after every other node of the frame.</summary>
+    private partial class Last : Node
+    {
+        public Action Done { get; init; } = () => { };
+
+        public override void _Process(double delta) => Done();
+    }
 
     public override void _Process(double delta)
     {
@@ -149,6 +186,8 @@ public partial class PerfLog : Node
             + $"render cpu {_samples.Average(s => s.Cpu):F2} ms, gpu {_samples.Average(s => s.Gpu):F2} ms (worst {_samples.Max(s => s.Gpu):F2}), "
             + $"slowest process {_samples.Average(s => s.Process):F2} ms (worst {_samples.Max(s => s.Process):F2}), "
             + $"{_samples.Average(s => s.Objects):F0} objects, {_samples.Average(s => s.Calls):F0} draw calls (most {_samples.Max(s => s.Calls)}), {_samples.Average(s => s.Triangles) / 1000:F0} k triangles over {n} s");
+        GD.Print($"perf parts, mean per frame over {_frames} frames: " + string.Join(", ", _total.Select(p => (p.Key, Mean: p.Value / Math.Max(1, _frames)))
+            .Where(p => p.Mean >= 0.02).OrderByDescending(p => p.Mean).Select(p => $"{p.Key} {p.Mean:F2}")));
         const double MiB = 1024 * 1024;
         GD.Print($"perf memory: process {System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / MiB:F0} MiB working set "
             + $"({System.Diagnostics.Process.GetCurrentProcess().PrivateMemorySize64 / MiB:F0} MiB private), engine {OS.GetStaticMemoryUsage() / MiB:F0} MiB "
@@ -161,7 +200,7 @@ public partial class PerfLog : Node
     /// <summary>
     /// To find what costs (MACHINES_PERF_OFF=ssao,shadows,...): switches off screen effects (ssao, ssil, ssr, glow,
     /// volfog, fog), the sun's shadows, the multisampling (msaa), or hides a part of the scene by its node's name
-    /// (GroundScatter, Scenery, Weather, Artefacts ...).
+    /// (GroundScatter, Scenery, Weather, Artefacts ...); fsr1, bilinear, aa and scale50 change how the picture is made.
     /// </summary>
     private void SwitchOff(string[] parts)
     {
@@ -181,6 +220,10 @@ public partial class PerfLog : Node
                     foreach (var light in all.OfType<DirectionalLight3D>())
                         light.ShadowEnabled = false;
                     break;
+                case "bilinear": GetViewport().Scaling3DMode = Viewport.Scaling3DModeEnum.Bilinear; break;
+                case "fsr1": GetViewport().Scaling3DMode = Viewport.Scaling3DModeEnum.Fsr; break;
+                case "aa": (GetViewport().UseTaa, GetViewport().ScreenSpaceAA, GetViewport().Msaa3D) = (false, Viewport.ScreenSpaceAAEnum.Disabled, Viewport.Msaa.Disabled); break;
+                case var scale when scale.StartsWith("scale", StringComparison.Ordinal): GetViewport().Scaling3DScale = int.Parse(scale[5..]) / 100f; break;
                 case "msaa": GetViewport().Msaa3D = Viewport.Msaa.Disabled; break;
                 case "smaa":
                     GetViewport().Msaa3D = Viewport.Msaa.Disabled;

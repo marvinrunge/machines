@@ -78,6 +78,9 @@ public sealed record RoomSummary(int Id, string Name, string Scenario, string Pl
     /// <summary>The <see cref="Mode"/> of a battle room.</summary>
     public const string Battle = "battle";
 
+    /// <summary>The <see cref="Mode"/> of an arena: a battle room of three against three with lanes and cores (<see cref="BattleOptions.Arena"/>).</summary>
+    public const string Arena = "arena";
+
     /// <summary>The <see cref="Mode"/> of a story room: the Locator and its two Grunts, people or the computer's bots.</summary>
     public const string Story = "story";
 }

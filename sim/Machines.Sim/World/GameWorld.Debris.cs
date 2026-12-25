@@ -12,6 +12,9 @@ public sealed partial class GameWorld
     /// <summary>How far a scavenger looks for wreckage to gather (MachLogResourceCarrier::update, DEFCON normal), and at low DefCon.</summary>
     public const float ScavengingRange = 80, LowDefConScavengingRange = 140;
 
+    /// <summary>Seconds a wreck burns in an arena.</summary>
+    private const float ArenaDebrisTime = 20;
+
     private int _nextDebrisId = 1;
 
     /// <summary>Wreckage on the ground, oldest first.</summary>
@@ -60,7 +63,8 @@ public sealed partial class GameWorld
         // (MachLogDebris::setLifeTime). In a Wired run it lies until the next wave begins and sweeps it up (SweepWrecks):
         // the hero is fighting meanwhile, not watching a clock on each wreck.
         // After the prologue a story's wrecks lie until the trio picks them up (StoryScrap).
-        var lifetime = Wired is not null || Story is { } story && ScrapCounts(story) ? float.PositiveInfinity : Machines.Any(m => m.IsScavenger) ? DebrisBurnTime + quantity * 2 : DebrisBurnTime;
+        // An arena's are nobody's to collect, and there are many.
+        var lifetime = Arena is not null ? ArenaDebrisTime : Wired is not null || Story is { } story && ScrapCounts(story) ? float.PositiveInfinity : Machines.Any(m => m.IsScavenger) ? DebrisBurnTime + quantity * 2 : DebrisBurnTime;
         Debris.Add(new DebrisState(_nextDebrisId++, actor.Race, position, quantity, boundary, Time, Time + lifetime));
         // The armoury keeps what each wave unit's wreck was, for what stripping it yields (GameWorld.StoryUse.Armoury).
         if (Story is not null && actor is Machine dropped)

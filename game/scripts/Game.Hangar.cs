@@ -12,7 +12,7 @@ namespace Machines.Game;
 public partial class HangarHost(Game game, ClassicAssets assets) : Control
 {
     private HangarPage _page = null!;
-    private ChipButton _ready = null!;
+    private ChipButton? _ready;
 
     public override void _Ready()
     {
@@ -21,7 +21,22 @@ public partial class HangarHost(Game game, ClassicAssets assets) : Control
         var stage = new MenuStage();
         AddChild(stage);
         MenuSounds.Attach(this, assets.GameFolder);
-        stage.Show(_page = new HangarPage(new MatchDesk(game, assets), game.CloseHangar, null, Bar));
+        stage.Show(_page = game.World.Arena is not null ? new HangarPage(new ArenaShopDesk(game, assets), game.CloseHangar, null, ArenaBar)
+            : new HangarPage(new MatchDesk(game, assets), game.CloseHangar, null, Bar));
+    }
+
+    /// <summary>The foot of an arena's shop: how the match stands, which goes on behind it, and the way back to it.</summary>
+    private Control ArenaBar(HangarPage page)
+    {
+        var chip = new ChipPanel { Padding = 10 };
+        var row = MenuPage.Line(22);
+        row.AddChild(new ArenaShopState(game) { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        var done = MenuPage.Button("Done", page.Back, 62, 26);
+        done.CustomMinimumSize = new Vector2(250, 62);
+        done.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        row.AddChild(done);
+        chip.AddChild(row);
+        return chip;
     }
 
     /// <summary>The hangar's foot: the chip board, the bank and the clock, and the button that calls the wave.</summary>
@@ -42,7 +57,11 @@ public partial class HangarHost(Game game, ClassicAssets assets) : Control
         return chip;
     }
 
-    public override void _Process(double delta) => _ready.Disabled = game.World.Wired is not { Waiting: true };
+    public override void _Process(double delta)
+    {
+        if (_ready is not null)
+            _ready.Disabled = game.World.Wired is not { Waiting: true };
+    }
 
     /// <summary>The world said no.</summary>
     public void Refuse(string why) => _page.Refuse(why);
@@ -97,7 +116,8 @@ public partial class Game
             return;
         }
         // A battle has no hangar: what a hero wears is chosen in the pod before it. Nor has the story, whose heroes wear what they find.
-        if (HangarOpen || Watching || World.Borrowed || World.Wired?.Heroes.GetValueOrDefault(Me) is not { } state)
+        // An arena has its shop, at the hero's own core.
+        if (HangarOpen || Watching || World.Borrowed && World.Arena is null || MatchOver || World.Wired?.Heroes.GetValueOrDefault(Me) is not { } state)
             return;
         if ((Paused && !Online ? "not while the game is paused" : World.WhyNoHangar(state)) is { } why)
         {
@@ -167,8 +187,8 @@ public partial class Game
     {
         ((Control?)_storyHangar ?? (Control?)_proving ?? _hangar)!.GetParent().QueueFree();
         (_hangar, _storyHangar, _proving) = (null, null, null);
-        _rig.Active = _driven is null;
-        if (_driven is not null)
+        _rig.Active = _driven is null && !_heroDown;
+        if (_driven is not null || _heroDown && World.Arena is not null && !MatchOver)
             Input.MouseMode = Input.MouseModeEnum.Captured;
         GetViewport().GuiReleaseFocus();
     }

@@ -30,7 +30,7 @@ public sealed class PhotoSky
     private static readonly Dictionary<string, (float Elevation, string Id)[]> Planets = new(StringComparer.OrdinalIgnoreCase)
     {
         ["m_desert"] = PartlyCloudy, ["desspy"] = PartlyCloudy, ["daynight"] = PartlyCloudy, ["desert"] = PartlyCloudy, ["wrackoede"] = PartlyCloudy,
-        ["hilly"] = PartlyCloudy, ["talonth8"] = PartlyCloudy, ["finger"] = PartlyCloudy, ["5o1"] = PartlyCloudy,
+        ["hilly"] = PartlyCloudy, ["talonth8"] = PartlyCloudy, ["arena"] = PartlyCloudy, ["finger"] = PartlyCloudy, ["5o1"] = PartlyCloudy,
         ["fortmdn"] = PartlyCloudy, ["fortsdn"] = PartlyCloudy, ["home"] = PartlyCloudy, ["joust"] = PartlyCloudy, ["roller"] = PartlyCloudy,
         ["m_green"] = Overcast, ["mgreendn"] = Overcast, ["m_dales"] = Overcast, ["mdalesdn"] = Overcast,
     };

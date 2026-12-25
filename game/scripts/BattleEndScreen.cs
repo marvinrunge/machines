@@ -76,6 +76,10 @@ public partial class BattleEndScreen(Game game, ClassicAssets assets) : MenuPage
     /// <summary>Why it ended so, as the side it is told to sees it.</summary>
     public static string Why(BattleOutcome outcome, BattleEnd reason) => Lang.T((outcome, reason) switch
     {
+        (BattleOutcome.Won, BattleEnd.Core) => "Enemy core destroyed",
+        (BattleOutcome.Lost, BattleEnd.Core) => "Your core was destroyed",
+        // Only an arena is won by the clock, by what stands: a battle ends in a draw there.
+        (BattleOutcome.Won or BattleOutcome.Lost, BattleEnd.Time) => "Time is up: decided by what still stands",
         (BattleOutcome.Won, BattleEnd.Wipe) => "Enemy team destroyed",
         (BattleOutcome.Won, _) => "Enemy pod taken",
         (BattleOutcome.Lost, BattleEnd.Wipe) => "Your team was destroyed",

@@ -298,10 +298,14 @@ public sealed partial class GameWorld
         state.HangarOpen = false;
         state.Stats.Deaths++;
         state.Stats.CleanStreak = 0;
-        SetBank(state, Bank(state) * WiredChips.Kept(state));
+        // What a hero of an arena has earned stays its own, and there is always another body.
+        if (Arena is null)
+            SetBank(state, Bank(state) * WiredChips.Kept(state));
         // Once a battle is over a fall costs no body and is not counted.
         var over = Battle is { Over: true };
-        if (state.SpareBodies > 0 && !over)
+        if (ArenaHeroOf(state.Player) is { } fallen)
+            state.RespawnAt = over ? null : Time + ArenaBalance.RespawnWait(fallen.Level);
+        else if (state.SpareBodies > 0 && !over)
         {
             if (!Proving)
                 state.SpareBodies--;
@@ -538,6 +542,8 @@ public sealed partial class GameWorld
         share *= BodyShare(target, shooter);
         // A located machine takes more from its enemies; exactly 1 for one that is not and for a hit without a dealer.
         share *= LocatedShare(target, shooter);
+        if (Arena is not null)
+            share *= ArenaShare(target, shooter, weapon);
         // The story's hunters hit the trio by its difficulty (GameWorld.StorySight); exactly 1 elsewhere.
         if (Story is not null)
             share *= StoryHarm(target, shooter);
@@ -655,7 +661,7 @@ public sealed partial class GameWorld
         state.Loadout = loadout;
         if (HeroOf(state) is not { } hero)
             return;
-        var build = HeroBuild.Resolve(Data, loadout);
+        var build = state.Build(Data);
         var stats = StoryTurret(build, state.Player);
         // The weapons as made, not as a special has tuned them for now, or a tuned hero would be refitted every time.
         if (build.Spec == hero.Spec && stats == hero.Stats && build.WeaponCombo == hero.WeaponCombo
@@ -737,6 +743,13 @@ public sealed partial class GameWorld
     /// <returns>null if the hangar can be opened now, otherwise why not.</returns>
     public string? WhyNoHangar(WiredState state)
     {
+        // An arena's shop is open at the hero's own core, and to one that waits for its next body.
+        if (Arena is not null)
+        {
+            return Battle is { Over: true } ? "the battle is over"
+                : HeroOf(state) is not { } shopper ? null
+                : AtHome(state, shopper) ? null : "only at your own core";
+        }
         if (Borrowed)
             return Battle is not null ? "there is no hangar in a battle" : "there is no hangar in the story";
         if (Proving)
@@ -757,7 +770,7 @@ public sealed partial class GameWorld
     public string? WhyCannotBuy(WiredState state, string id, WiredSlot? copyOnto = null)
     {
         var kind = WiredCatalogue.KindOf(id);
-        if (kind is null or WiredKind.Chip)
+        if (kind is null or WiredKind.Chip || Arena is not null && !ArenaCatalogue.Sells(id))
             return "that is not for sale";
         if (WiredCatalogue.FindChassis(id) is { } chassis)
         {
@@ -768,7 +781,7 @@ public sealed partial class GameWorld
             if (TooEarly(chassis))
                 return $"opens at wave {chassis.FromWave}";
         }
-        else if (!state.Offer.Contains(id) && !IsCopy(state, id, copyOnto))
+        else if (Arena is null && !state.Offer.Contains(id) && !IsCopy(state, id, copyOnto))
             return "that is not on offer";
         return WhyNoRoom(state) ?? (Bank(state) < state.Priced(WiredCatalogue.Price(id)) ? "not enough BMUs" : null);
     }
@@ -847,7 +860,12 @@ public sealed partial class GameWorld
             return command.Issuer is null ? "this is not a Wired match" : "you have no hero";
         // A battle's and the story's heroes may use what they carry (a dash, an ability, the chassis' special); there is no
         // hangar or shop. Tower commands go on to the towers, which refuse all but the old walker's in a story, with their own reason.
-        if (Borrowed && command is not (WiredAbilityCommand or WiredDashCommand or WiredSpecialCommand)
+        if (Arena is not null)
+        {
+            if (WhyNotInArena(state, command) is { } barred)
+                return barred;
+        }
+        else if (Borrowed && command is not (WiredAbilityCommand or WiredDashCommand or WiredSpecialCommand)
             && command is not (WiredTowerCommand or WiredScrapTowerCommand))
             return Battle is not null ? "there is no hangar in a battle" : "there is no hangar in the story";
         if (ApplyProving(state, command) is (true, var answer))
@@ -862,7 +880,8 @@ public sealed partial class GameWorld
             WiredSpecialCommand special => UseSpecial(state, special.On),
             WiredTowerCommand tower => PlaceTower(state, tower),
             WiredScrapTowerCommand scrap => ScrapTower(state, scrap.Tower),
-            _ when !state.HangarOpen => "the hangar is closed",
+            WiredRecallCommand recall => Recall(state, recall.On),
+            _ when !state.HangarOpen && Arena is null => "the hangar is closed",
             WiredBuyCommand buy => Buy(state, buy.Item, buy.Slot, buy.Add),
             WiredSellCommand sell => Sell(state, sell.Item),
             WiredEquipCommand equip => Equip(state, equip.Item, equip.Slot, equip.Add),

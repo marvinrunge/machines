@@ -75,6 +75,8 @@
     <Compile Include="..\..\game\scripts\AlienSky.cs" Link="Story\AlienSky.cs" />
     <!-- A part moved in the showroom's editor, written into a built model. -->
     <Compile Include="..\..\game\scripts\RigAdjust.cs" Link="Import\RigAdjust.cs" />
+    <!-- What the HUD, the corner map and the shop of an arena show, plain figures off the world. -->
+    <Compile Include="..\..\game\scripts\ArenaReadout.cs" Link="Sim\ArenaReadout.cs" />
   </ItemGroup>
 
 </Project>

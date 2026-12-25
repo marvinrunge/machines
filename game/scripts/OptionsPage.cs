@@ -45,6 +45,7 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
         var full = DisplayServer.WindowGetMode() is DisplayServer.WindowMode.Fullscreen or DisplayServer.WindowMode.ExclusiveFullscreen;
         if (FullScreen != full)
             DisplayServer.WindowSetMode(FullScreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
+        FrameRate.Apply();
     }
 
     public override void Back()

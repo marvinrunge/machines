@@ -585,12 +585,13 @@ public partial class Game : Node3D
             _hud.Message("This match was played on the classic export's ground, which this game copy lacks: it will not play out the same");
         _cursor = new ClassicCursor { Name = "Cursor" };
         AddChild(_cursor);
+        MapTour.Begin(this);
 
         // The fog of war is the player's: a replay shows everything. Automated screenshots look anywhere, so
         // they leave it out unless MACHINES_FOG=1 asks for it.
         var screenshot = System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT") is { Length: > 0 };
         // The story has none, whatever its options say: its decks are known ground, and its HUD has the motion tracker.
-        if (!Watching && Cinematic.Asked is null && World.Options.FogOfWar && World.Story is null && (!screenshot || System.Environment.GetEnvironmentVariable("MACHINES_FOG") == "1"))
+        if (!Watching && Cinematic.Asked is null && World.Options.FogOfWar && World.Story is null && (!(screenshot || MapTour.Asked) || System.Environment.GetEnvironmentVariable("MACHINES_FOG") == "1"))
         {
             // The original uncovered and tested its map image, one pixel at a time.
             Fog = new FogOfWar(World, Player, map is null ? 6 : surface.Width / map.GetWidth());
@@ -685,6 +686,15 @@ public partial class Game : Node3D
         }
         foreach (var (placement, index) in placements)
         {
+            // One of the original's rocks at a size of the map's own (hrock1@block on the arena): as large as what it blocks.
+            if (models.Length > 0 && placement.TypeName.IndexOf('@') is > 0 and var sized && _assets.ArtefactMesh(models, placement.TypeName[..sized]) is { } rock
+                && Scenery.SizeOf(section.Types.FirstOrDefault(t => t.Name == placement.TypeName)) is { } box)
+            {
+                var ground = At(new Vector2(placement.Position.X, placement.Position.Y), placement.Position.Z);
+                root.AddChild(_artefactModels[index] = Scenery.Sized(placement.TypeName[..sized], rock,
+                    ground with { Y = Mathf.Min(ground.Y, placement.Position.Z) }, placement.Orientation, box));
+                continue;
+            }
             if (models.Length == 0 || _assets.ArtefactMesh(models, placement.TypeName) is not { } mesh)
             {
                 // A story prop of the artefact's name, set on the ground as a deck sets its own (Props.Artefact); or a
@@ -1604,6 +1614,9 @@ public partial class Game : Node3D
 
     private bool _viewsSynced;
 
+    /// <summary>How many of an arena's troops are put up a tick at most (<see cref="SyncViews"/>).</summary>
+    private const int TroopsShownPerTick = 2;
+
     // The machines in an APC, which teleport out when they leave it.
     private readonly HashSet<int> _aboard = [];
 
@@ -1612,6 +1625,13 @@ public partial class Game : Node3D
 
     private void SyncViews()
     {
+        using var _ = PerfLog.Timed("SyncViews");
+        // A wave of an arena's troops came all in one tick, and putting them up held that frame up for 25 ms and more: they
+        // come a few a tick, within half a second. A world catching up, or built anew, puts all of them up at once.
+        // The wreck every heap shares is made with the first views: the match's first loss held its frame up for 18 ms.
+        if (!_viewsSynced && _assets.EffectMesh("debris") is { } wreck)
+            Scrap(wreck);
+        var room = World.Arena is not null && _viewsSynced && _catchingUpSince is null ? TroopsShownPerTick : int.MaxValue;
         foreach (var actor in World.Actors)
         {
             // Captured or turned actors are rebuilt in their new colours.
@@ -1626,6 +1646,8 @@ public partial class Game : Node3D
             }
             if (view is null)
             {
+                if (turned is null && actor is Machine && !IsHero(actor) && --room < 0)
+                    continue;
                 view = ActorView.Create(actor, _assets, _audio, HeroOf(actor), IsHero(actor) ? PaintOf(actor.Owner) : null);
                 _views[actor.Id] = view;
                 AddChild(view);
@@ -1763,6 +1785,7 @@ public partial class Game : Node3D
 
     private void ShowEvents()
     {
+        using var _ = PerfLog.Timed("ShowEvents");
         CountLaunches();
         foreach (var e in World.Events)
         {
@@ -2773,7 +2796,7 @@ public partial class Game : Node3D
         }
         // The menus open where the match was set up: the choice of mission, the skirmish setup or the rooms.
         if (!Watching && !home)
-            MenuScreens.StartPage = Online ? "multiplayer" : World.Story is not null ? "story" : World.Battle is not null ? "pod" : World.Proving ? "singleplayer" : World.Wired is not null ? "hangar" : Campaign.IsCampaign(MatchRequest.Current) ? "missions" : "skirmish";
+            MenuScreens.StartPage = Online ? "multiplayer" : World.Story is not null ? "story" : World.Arena is not null ? "arena" : World.Battle is not null ? "pod" : World.Proving ? "singleplayer" : World.Wired is not null ? "hangar" : Campaign.IsCampaign(MatchRequest.Current) ? "missions" : "skirmish";
         GetTree().ChangeSceneToFile("res://scenes/Menu.tscn");
     }
 

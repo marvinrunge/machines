@@ -344,6 +344,9 @@ public static class BattleBots
     /// </summary>
     public static BattleOptions Compose(BattleOptions options, IReadOnlyList<BattleHero> given, string scenario = "")
     {
+        // An arena has its own machines and its own way of handing them out.
+        if (options.Arena is not null)
+            return ArenaCatalogue.Compose(options, given);
         var seats = BattleSeats.Of(options);
         var sized = BattleSeats.Size(options) > 0;
         // Today's layout matches a hero by its race, as it always did, so that a player it names (from a client, which the

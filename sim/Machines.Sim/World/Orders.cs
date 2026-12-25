@@ -323,6 +323,38 @@ public enum GameEventKind
     /// <summary>An Old Iron's dash rammed a machine (Actor: the machine rammed; Position: where).</summary>
     WiredRammed,
 
+    // ---- the arena (GameWorld.Arena) ----
+
+    /// <summary>A wave of troops set out (Other: its number).</summary>
+    ArenaWave,
+
+    /// <summary>A building of the arena fell (Actor: the building; Position: where; Other: the team that lost it; Detail: <c>kind:lane</c>; By: who dealt the last hit).</summary>
+    ArenaBuildingFell,
+
+    /// <summary>A building of the arena is being hit, told once in a while (Actor, Position; Other: its team; Detail: <c>kind:lane</c>).</summary>
+    ArenaUnderAttack,
+
+    /// <summary>A team took a point (Position; Other: the team; Detail: the point's index).</summary>
+    ArenaPointTaken,
+
+    /// <summary>A team's point was freed by the other (Position; Other: the team that lost it; Detail: the point's index).</summary>
+    ArenaPointLost,
+
+    /// <summary>The neutral boss stands at its lair (Actor: the boss; Position).</summary>
+    ArenaBossCame,
+
+    /// <summary>The boss fell (Actor, Position; Other: the team that brought it down; By: who dealt the last hit).</summary>
+    ArenaBossFell,
+
+    /// <summary>A hero came to a new level (Actor: its machine, 0 while it is down; Position; Player: whose; Detail: the level).</summary>
+    ArenaLevelUp,
+
+    /// <summary>A deed brought a hero credits (Actor: its machine; Position: where it was done; Player: whose; Detail: how many).</summary>
+    ArenaPaid,
+
+    /// <summary>A hero is on its way home (Actor, Position, Player; Detail: <c>start</c>, <c>broken</c>, or <c>home</c> with where it left).</summary>
+    ArenaRecall,
+
     /// <summary>A Harvester's kill gave it armour back (Actor: the Harvester; Position: where it stands; Detail: the armour gained).</summary>
     WiredHarvest,
 

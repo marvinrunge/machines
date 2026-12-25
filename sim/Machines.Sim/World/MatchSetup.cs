@@ -39,6 +39,11 @@ public static class MatchSetup
         // A battle keeps of the scenario the ground, its artefacts and one pod per team; it is no Wired run.
         else if (options.Battle is { } fight)
         {
+            // An arena's teams are those of its map, three heroes each (ArenaMap).
+            var ground = fight.Arena is null ? null
+                : ArenaMap.Load(data, scenarioName) ?? throw new ArgumentException($"{scenarioName} is no arena: it has no {scenarioName}.arena.json");
+            if (ground is not null)
+                fight = fight with { TeamSize = ArenaCatalogue.TeamSize, TeamA = [ground.TeamA], TeamB = [ground.TeamB] };
             var (teamA, teamB) = BattleSeats.Teams(fight, BattleCatalogue.Map(scenarioName));
             options = options with
             {
@@ -225,9 +230,12 @@ public static class MatchSetup
         return new PlayerTable(rows);
     }
 
-    /// <summary>What of a race's buildings stands in a battle: the first pod of each team's anchor, the first race of the team.</summary>
+    /// <summary>
+    /// What of a race's buildings stands in a battle: the first pod of each team's anchor, the first race of the team. In an
+    /// arena nothing of the scenario's: its map says what stands where.
+    /// </summary>
     private static IEnumerable<ScenarioConstruction> BattlePod(RaceSetup setup, Race race, BattleOptions battle) =>
-        battle.TeamA[0] == race || battle.TeamB[0] == race ? setup.Constructions.Where(b => b.Type == "POD" && !b.NotBuilt).Take(1) : [];
+        battle.Arena is null && (battle.TeamA[0] == race || battle.TeamB[0] == race) ? setup.Constructions.Where(b => b.Type == "POD" && !b.NotBuilt).Take(1) : [];
 
     /// <summary>What of a race's buildings stands in a Wired run: the first pod of a race people play, and nothing of the others.</summary>
     private static IEnumerable<ScenarioConstruction> WiredBuildings(RaceSetup setup, bool played) =>

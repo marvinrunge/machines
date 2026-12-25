@@ -769,7 +769,8 @@ public sealed partial class GameWorld
     private void TowerHit(Construction tower, Actor shooter)
     {
         var alert = tower.Alert;
-        if (Time < alert.NoChecksBefore || !CanFireAt(tower, shooter) || tower.Spec.SubType == "ICBM")
+        // An arena's towers choose by the arena's own rule (GameWorld.Arena).
+        if (Arena is not null || Time < alert.NoChecksBefore || !CanFireAt(tower, shooter) || tower.Spec.SubType == "ICBM")
             return;
         var current = TowerTarget(tower);
         var test = current is null || current.Id != shooter.Id && Time >= alert.NextHitByTest;

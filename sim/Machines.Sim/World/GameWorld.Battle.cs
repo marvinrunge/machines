@@ -37,6 +37,11 @@ public sealed partial class GameWorld
     /// </summary>
     internal void StartBattle(BattleOptions options, string scenario)
     {
+        if (options.Arena is not null)
+        {
+            StartArenaBattle(options, scenario);
+            return;
+        }
         var tier = Math.Clamp(options.Tier, 1, BattleCatalogue.MostTier);
         var sized = BattleSeats.Size(options) > 0;
         var teams = new[] { options.TeamA.Distinct().ToList(), options.TeamB.Distinct().ToList() };
@@ -62,26 +67,46 @@ public sealed partial class GameWorld
             TeamB = teams[1],
             Heroes = heroes.OrderBy(h => h.Player ?? PlayerId.Of(h.Race)).ToList(),
         };
-        Wired = new WiredRun(new WiredOptions()) { Phase = WiredPhase.Battle };
         var run = Battle = new BattleRun(played, teams[0], teams[1], Time + BattleBalance.Opening);
         for (var team = 0; team < 2; team++)
         {
             var anchor = teams[team][0];
             run.Pods[team] = Constructions.Where(c => c.Race == anchor && c.IsType("POD")).OrderBy(c => c.Id).FirstOrDefault()?.Id;
         }
+        SeatHeroes(run, seats, heroes, played.Lives);
+    }
+
+    /// <summary>
+    /// An arena starts as a battle does, with its own way of composing the teams (<see cref="ArenaCatalogue.Compose"/>) and its
+    /// buildings set down before the heroes come out of their cores.
+    /// </summary>
+    private void StartArenaBattle(BattleOptions options, string scenario)
+    {
+        var played = ArenaCatalogue.Compose(ArenaCatalogue.Settled(options), options.Heroes);
+        var run = Battle = new BattleRun(played, played.TeamA, played.TeamB, Time + BattleBalance.Opening);
+        StartArena(run, ArenaMap.Load(Data, scenario)!);
+        var seats = BattleSeats.Of(played);
+        SeatHeroes(run, seats, [.. seats.Select(seat => played.Heroes.First(h => h.Player == seat.Player))], played.Lives);
+    }
+
+    /// <summary>Every seat gets its hero, set down at its team's pod, and every bot of the table a bot.</summary>
+    private void SeatHeroes(BattleRun run, IReadOnlyList<BattleSeat> seats, IReadOnlyList<BattleHero> heroes, int lives)
+    {
+        Wired = new WiredRun(new WiredOptions()) { Phase = WiredPhase.Battle };
         for (var i = 0; i < seats.Count; i++)
         {
             var (seat, hero) = (seats[i], heroes[i]);
             var pod = BattlePod(seat.Team);
-            var state = WiredState.ForBattle(Data, seat.Race, hero, played.Lives);
+            var state = WiredState.ForBattle(Data, seat.Race, hero, lives);
             state.Player = seat.Player;
+            if (Arena is not null)
+                EnterArena(state, hero);
             Wired.Heroes[seat.Player] = state;
             run.Tally[seat.Player] = new BattleTally { Chassis = hero.Chassis };
             state.Pod = pod?.Id;
             if (pod is null)
                 continue;
-            var build = HeroBuild.Resolve(Data, state.Loadout);
-            state.Hero = AddHeroAtPod(state, pod, build).Id;
+            state.Hero = AddHeroAtPod(state, pod, state.Build(Data)).Id;
         }
         foreach (var bot in Players.ById.Where(row => row.Kind == PlayerKind.Bot))
             AddBot(bot.Id);
@@ -247,6 +272,11 @@ public sealed partial class GameWorld
         run.Elapsed = MathF.Max(0, Time - run.OpeningEnds);
         if (run.InOpening(Time))
             return;
+        if (Arena is { } arena)
+        {
+            UpdateArena(run, arena);
+            return;
+        }
         for (var team = 0; team < 2; team++)
             UpdateCapture(run, team);
     }
@@ -294,10 +324,10 @@ public sealed partial class GameWorld
 
     /// <summary>
     /// Whether a hit lands at all in a battle: the pods take none, and no race hurts its own or an ally's, with rounds or with
-    /// blasts. The round still stops at the first it meets.
+    /// blasts. The round still stops at the first it meets. An arena's buildings take hits while they can be hurt.
     /// </summary>
     private bool BattleHits(Actor target, Race? by) =>
-        target is Artefact || target is not Construction && !(by is { } race && !AreEnemies(race, target.Race));
+        target is Artefact || !(target is Construction building && BattleSpares(building)) && !(by is { } race && !AreEnemies(race, target.Race));
 
     /// <summary>
     /// A hit landed on a hero in a battle: a capturer loses its share, and the player who dealt it counts the damage and the
@@ -306,6 +336,11 @@ public sealed partial class GameWorld
     /// </summary>
     private void BattleStruck(Actor target, int lost, Race? by, PlayerId? hitter)
     {
+        if (Arena is not null)
+        {
+            ArenaStruck(target, lost, by, hitter);
+            return;
+        }
         var run = Battle!;
         if (run.Over || target is not Machine hero || HeroStateOf(hero) is not { } state)
             return;
@@ -334,6 +369,11 @@ public sealed partial class GameWorld
     {
         if (Battle is not { Over: false } run)
             return;
+        if (Arena is { } arena)
+        {
+            CheckArenaEnd(run, arena);
+            return;
+        }
         var wiped = new[] { Wiped(run, 0), Wiped(run, 1) };
         if (run.Options.Win == BattleWin.Capture ? wiped[0] && wiped[1] : wiped[0] || wiped[1])
             EndBattle(run, wiped[0] && wiped[1] ? null : wiped[0] ? 1 : 0, BattleEnd.Wipe);
@@ -377,6 +417,8 @@ public sealed partial class GameWorld
             return null;
         if (WhyNotBorrowed(command) is { } refused)
             return refused;
+        if (Arena is not null && command is EnterGarrisonCommand)
+            return "the arena's buildings are shut";
         if (run.InOpening(Time) && command is not (DriveCommand or DefConCommand))
             return "the battle has not begun yet";
         return null;

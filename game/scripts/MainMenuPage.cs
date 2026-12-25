@@ -124,6 +124,7 @@ public partial class MainMenuPage(MenuScreens screens, MainMenuPage.Menu menu = 
         var battle = Add(right, "Battle", screens.ShowPod);
         if (profile.Battle.Fresh.Count is > 0 and var within)
             battle.Tag = Lang.T("{0} new", within);
+        Add(right, "Arena", screens.ShowArena);
         Add(right, "Proving ground", () => Game.StartProving(GetTree()));
         return story;
     }

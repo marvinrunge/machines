@@ -263,7 +263,7 @@ internal sealed class WiredHash
 public sealed class WiredState
 {
     private int _nextItem = 1;
-    private (HeroLoadout Loadout, HeroBuild Build)? _built;
+    private (HeroLoadout Loadout, ArenaForm? Form, HeroBuild Build)? _built;
     private (HeroLoadout Loadout, List<(WiredChip Chip, float Strength)> Chips)? _chips;
 
     private WiredState(Race race, WiredDifficulty difficulty, string chassis)
@@ -387,6 +387,12 @@ public sealed class WiredState
     /// <summary>Where a Harvester's kills fell since it last looked for the wrecks there.</summary>
     public List<Vector2> Harvests { get; } = [];
 
+    /// <summary>In an arena, what its machine has grown to; null in every other match. The arena's own state is in its checksum.</summary>
+    public ArenaForm? Form { get; internal set; }
+
+    /// <summary>What a loadout comes to on this hero: as Wired works it out, in an arena with what it has grown to.</summary>
+    public HeroBuild Resolve(GameData data, HeroLoadout loadout) => Form is { } form ? form.Resolve(data, loadout) : HeroBuild.Resolve(data, loadout);
+
     /// <summary>What it owns and does not wear.</summary>
     public IEnumerable<WiredItem> Inventory => Items.Where(i => !Loadout.Holds(i.Id));
 
@@ -395,8 +401,8 @@ public sealed class WiredState
     /// <summary>What the loadout comes to, worked out once for each loadout.</summary>
     public HeroBuild Build(GameData data)
     {
-        if (_built is not { } built || !ReferenceEquals(built.Loadout, Loadout))
-            _built = built = (Loadout, HeroBuild.Resolve(data, Loadout));
+        if (_built is not { } built || !ReferenceEquals(built.Loadout, Loadout) || !ReferenceEquals(built.Form, Form))
+            _built = built = (Loadout, Form, Resolve(data, Loadout));
         return built.Build;
     }
 
@@ -475,7 +481,7 @@ public sealed class WiredState
     /// <returns>null if it may, otherwise why not.</returns>
     public string? WhyNotWear(GameData data, HeroLoadout loadout)
     {
-        var (now, then) = (HeroBuild.Resolve(data, Loadout), HeroBuild.Resolve(data, loadout));
+        var (now, then) = (Resolve(data, Loadout), Resolve(data, loadout));
         if (then.LoadShare > WiredBalance.MostLoad && then.LoadShare > now.LoadShare)
             return "too heavy for this chassis";
         var (before, after) = (Inventory.Count(), Items.Count(i => !loadout.Holds(i.Id)));

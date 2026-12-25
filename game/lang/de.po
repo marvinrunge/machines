@@ -517,6 +517,30 @@ msgstr "Die Modelle des Originals mit gerundeten Kanten, eingebrannter Schattier
 msgid "Quality"
 msgstr "Qualität"
 
+msgid "As many frames as can be, also on old computers: painted shadows instead of the sun's, no grass, no ambient occlusion, reflections or haze, drawn smaller."
+msgstr "So viele Bilder wie möglich, auch auf alten Rechnern: gemalte Schatten statt Sonnenschatten, kein Gras, keine Umgebungsverdeckung, Spiegelungen oder Dunst, kleiner gezeichnet."
+
+msgid "Fastest"
+msgstr "Am schnellsten"
+
+msgid "Choosing the graphics quality for this computer ..."
+msgstr "Die Grafikqualität wird für diesen Computer gewählt ..."
+
+msgid "Chosen to suit this computer."
+msgstr "Passend zu diesem Computer gewählt."
+
+msgid "Frame rate"
+msgstr "Bildrate"
+
+msgid "Unlimited"
+msgstr "Unbegrenzt"
+
+msgid "Screen"
+msgstr "Bildschirm"
+
+msgid "Show frames per second"
+msgstr "Bilder pro Sekunde zeigen"
+
 msgid "For older graphics cards: drawn smaller and sharpened up, simple shadows, no ambient occlusion, bounced light, reflections or haze, half the grass and weather."
 msgstr "Für ältere Grafikkarten: kleiner gezeichnet und nachgeschärft, einfache Schatten, ohne Umgebungsverdeckung, indirektes Licht, Spiegelungen und Dunst, halb so viel Gras und Wetter."
 
@@ -4731,6 +4755,355 @@ msgstr "Von CD 1 importiert. Leg CD 2 ein und drück Von CD für die Filme der K
 
 msgid "CD in drive {0}"
 msgstr "CD im Laufwerk {0}"
+
+msgid "Does everything well and nothing best. A good first machine."
+msgstr "Kann alles gut und nichts am besten. Eine gute erste Maschine."
+
+msgid "The fastest of the six. Hunts heroes that are alone, but does not last under a tower."
+msgstr "Die schnellste der sechs. Jagt einzelne Helden, hält aber unter einem Turm nicht lange durch."
+
+msgid "Much power for modules and abilities. Strongest beside its team-mates."
+msgstr "Viel Energie für Module und Fähigkeiten. Am stärksten an der Seite der Mitspieler."
+
+msgid "The toughest of the six. Stands in front and takes the fire for the troops."
+msgstr "Die zäheste der sechs. Steht vorn und fängt das Feuer für die Truppen ab."
+
+msgid "The hardest hits and room for launchers. Breaks towers and gates."
+msgstr "Die härtesten Treffer und Platz für Werfer. Bricht Türme und Tore."
+
+msgid "Slots for heavy weapons. Weak at first, frightening once it has bought them."
+msgstr "Plätze für schwere Waffen. Anfangs schwach, furchterregend, sobald sie gekauft sind."
+
+msgid "{0} hit points · {1} armour · {2} m/s"
+msgstr "{0} Trefferpunkte · {1} Panzerung · {2} m/s"
+
+msgid "weapons are bought in the match"
+msgstr "Waffen kauft man im Match"
+
+msgid "Everyone starts with the same weapons."
+msgstr "Alle beginnen mit denselben Waffen."
+
+msgid "not enough credits"
+msgstr "nicht genug Credits"
+
+msgid "the machine stays the same for the whole match"
+msgstr "die Maschine bleibt für das ganze Match dieselbe"
+
+msgid "Highest level"
+msgstr "Höchste Stufe"
+
+msgid "Your core"
+msgstr "Dein Kern"
+
+msgid "Enemy core"
+msgstr "Feindlicher Kern"
+
+msgid "Shielded"
+msgstr "Geschützt"
+
+msgid "Hero down"
+msgstr "Held ausgefallen"
+
+msgid "Bots: {0}"
+msgstr "Bots: {0}"
+
+msgid "Assists"
+msgstr "Hilfen"
+
+msgid "Troops"
+msgstr "Truppen"
+
+msgid "Damage to buildings"
+msgstr "Schaden an Gebäuden"
+
+msgid "Kills / deaths / assists"
+msgstr "Abschüsse / Verluste / Hilfen"
+
+msgid "Break through a lane and destroy the enemy core"
+msgstr "Brich auf einem Weg durch und zerstöre den feindlichen Kern"
+
+msgid "New here? The rules explain how an arena is played."
+msgstr "Neu hier? Die Regeln erklären, wie eine Arena gespielt wird."
+
+msgid "The rules"
+msgstr "Die Regeln"
+
+msgid "Bots"
+msgstr "Bots"
+
+msgid "View"
+msgstr "Ansicht"
+
+msgid "Into the arena"
+msgstr "In die Arena"
+
+msgid "3 against 3"
+msgstr "3 gegen 3"
+
+msgid "Goal"
+msgstr "Ziel"
+
+msgid "Destroy the enemy core. It is shielded until one of its two gates has fallen, and in each lane the towers fall before the gate."
+msgstr "Zerstöre den feindlichen Kern. Er ist geschützt, bis eines seiner zwei Tore gefallen ist, und auf jedem Weg fallen die Türme vor dem Tor."
+
+msgid "Every {0} seconds troops set out from both bases and march down both lanes. Attack towers together with them: towers fire at troops first, and without troops near by a building takes far less damage."
+msgstr "Alle {0} Sekunden brechen in beiden Basen Truppen auf und ziehen über beide Wege. Greif Türme zusammen mit ihnen an: Türme schießen zuerst auf Truppen, und ohne Truppen in der Nähe nimmt ein Gebäude viel weniger Schaden."
+
+msgid "A tower turns on you if you hit an enemy hero under it, and hits harder each time. A fallen gate makes the attackers' troops in that lane stronger."
+msgstr "Ein Turm nimmt dich ins Visier, wenn du unter ihm einen feindlichen Helden triffst, und trifft jedes Mal härter. Ein gefallenes Tor macht die Truppen der Angreifer auf diesem Weg stärker."
+
+msgid "Middle"
+msgstr "Mitte"
+
+msgid "Hold a point by standing in its circle for {0} seconds: the whole team deals more damage and earns more. The boss between them comes after {1} minutes; whoever beats it is much stronger for {2} seconds."
+msgstr "Nimm einen Punkt ein, indem du {0} Sekunden in seinem Kreis stehst: Das ganze Team macht mehr Schaden und verdient mehr. Der Boss zwischen den Punkten kommt nach {1} Minuten; wer ihn besiegt, ist {2} Sekunden lang viel stärker."
+
+msgid "Credits come by themselves, and for heroes, troops and buildings that fall near you. Spend them at your own core ({0}), or while you are down. The way home is on {1}."
+msgstr "Credits kommen von selbst und für Helden, Truppen und Gebäude, die in deiner Nähe fallen. Gib sie am eigenen Kern aus ({0}) oder während du ausgefallen bist. Nach Hause geht es mit {1}."
+
+msgid "Whoever falls stands at the core again after a few seconds, later in the match after up to {0} seconds. Nothing carries over: everyone starts each arena at level 1."
+msgstr "Wer fällt, steht nach ein paar Sekunden wieder am Kern, später im Match nach bis zu {0} Sekunden. Nichts wird mitgenommen: Jede Arena beginnt für alle auf Stufe 1."
+
+msgid "How an arena is played"
+msgstr "So wird eine Arena gespielt"
+
+msgid "Core"
+msgstr "Kern"
+
+msgid "Gate"
+msgstr "Tor"
+
+msgid "Point"
+msgstr "Punkt"
+
+msgid "Boss"
+msgstr "Boss"
+
+msgid "The troops set out"
+msgstr "Die Truppen brechen auf"
+
+msgid "Go with them: towers fire at troops first"
+msgstr "Geh mit ihnen: Türme schießen zuerst auf Truppen"
+
+msgid "{0} destroyed"
+msgstr "{0} zerstört"
+
+msgid "Under attack: {0}"
+msgstr "Unter Beschuss: {0}"
+
+msgid "{0} is yours"
+msgstr "{0} gehört euch"
+
+msgid "The enemy holds {0}"
+msgstr "Der Feind hält {0}"
+
+msgid "More damage and credits for the whole team"
+msgstr "Mehr Schaden und Credits für das ganze Team"
+
+msgid "More damage and credits for them"
+msgstr "Mehr Schaden und Credits für ihn"
+
+msgid "{0} is lost"
+msgstr "{0} ist verloren"
+
+msgid "The boss is here"
+msgstr "Der Boss ist da"
+
+msgid "Whoever beats it: {0} s more damage for the team and its troops"
+msgstr "Wer ihn besiegt: {0} s mehr Schaden für das Team und seine Truppen"
+
+msgid "Your team beat the boss"
+msgstr "Dein Team hat den Boss besiegt"
+
+msgid "The enemy beat the boss"
+msgstr "Der Feind hat den Boss besiegt"
+
+msgid "Push now: {0} s of more damage"
+msgstr "Jetzt vorstoßen: {0} s mehr Schaden"
+
+msgid "Hold out for {0} s"
+msgstr "Haltet {0} s durch"
+
+msgid "Your gate has fallen"
+msgstr "Dein Tor ist gefallen"
+
+msgid "{0}: their troops there grow stronger, and your core lies open"
+msgstr "{0}: Ihre Truppen werden dort stärker, und dein Kern ist angreifbar"
+
+msgid "Enemy gate destroyed"
+msgstr "Feindliches Tor zerstört"
+
+msgid "{0}: your troops there grow stronger, and their core lies open"
+msgstr "{0}: Deine Truppen werden dort stärker, und ihr Kern ist angreifbar"
+
+msgid "You lost a tower"
+msgstr "Du hast einen Turm verloren"
+
+msgid "Enemy tower destroyed"
+msgstr "Feindlicher Turm zerstört"
+
+msgid "You lost a core tower"
+msgstr "Du hast einen Kernturm verloren"
+
+msgid "Enemy core tower destroyed"
+msgstr "Feindlicher Kernturm zerstört"
+
+msgid "The way home was broken off"
+msgstr "Die Heimkehr wurde abgebrochen"
+
+msgid "Core tower"
+msgstr "Kernturm"
+
+msgid "Troops in {0} s"
+msgstr "Truppen in {0} s"
+
+msgid "Wave {0} in {1} s"
+msgstr "Welle {0} in {1} s"
+
+msgid "Boss {0} %"
+msgstr "Boss {0} %"
+
+msgid "Boss in {0}"
+msgstr "Boss in {0}"
+
+msgid "Stronger: {0} s"
+msgstr "Stärker: {0} s"
+
+msgid "Enemy stronger: {0} s"
+msgstr "Feind stärker: {0} s"
+
+msgid "{0} · shielded"
+msgstr "{0} · geschützt"
+
+msgid "Back to the core in {0} s: stand still"
+msgstr "Zurück zum Kern in {0} s: stillstehen"
+
+msgid "{0}: contested"
+msgstr "{0}: umkämpft"
+
+msgid "Taking {0}"
+msgstr "Einnahme: {0}"
+
+msgid "Open the shop ({0})"
+msgstr "Laden öffnen ({0})"
+
+msgid "Hurt: back to the core with {0}"
+msgstr "Beschädigt: mit {0} zurück zum Kern"
+
+msgid "{0} kills · {1} assists"
+msgstr "{0} Abschüsse · {1} Hilfen"
+
+msgid "Enemy core destroyed"
+msgstr "Feindlicher Kern zerstört"
+
+msgid "Your core was destroyed"
+msgstr "Dein Kern wurde zerstört"
+
+msgid "Time is up: decided by what still stands"
+msgstr "Die Zeit ist um: Es zählt, was noch steht"
+
+msgid "Shop, at your own core"
+msgstr "Laden, am eigenen Kern"
+
+msgid "Back to the core"
+msgstr "Zurück zum Kern"
+
+msgid "Whole map or radar"
+msgstr "Ganze Karte oder Radar"
+
+msgid "ARENA"
+msgstr "ARENA"
+
+msgid "These work in an arena, beside Wired's: its hangar key opens the shop at your own core."
+msgstr "Diese gelten in einer Arena, neben denen des Überlebensmodus: Dessen Hangartaste öffnet am eigenen Kern den Laden."
+
+msgid "The next body stands at your core"
+msgstr "Der nächste Körper steht an deinem Kern"
+
+msgid "Until then: shop with {0}"
+msgstr "Bis dahin: einkaufen mit {0}"
+
+msgctxt "arena"
+msgid "Canyon"
+msgstr "Schlucht"
+
+msgctxt "arena"
+msgid "Shore"
+msgstr "Ufer"
+
+msgctxt "arena"
+msgid "North point"
+msgstr "Nordpunkt"
+
+msgctxt "arena"
+msgid "South point"
+msgstr "Südpunkt"
+
+msgctxt "arena"
+msgid "North"
+msgstr "Nord"
+
+msgctxt "arena"
+msgid "South"
+msgstr "Süd"
+
+msgctxt "arena"
+msgid "Canyon and Shore"
+msgstr "Schlucht und Ufer"
+
+msgid "{0}   ·   Arena on {1}   ·   {2}/{3} players"
+msgstr "{0}   ·   Arena auf {1}   ·   {2}/{3} Spieler"
+
+msgid "{0}   ·   Arena on {1}   ·   {2}/{3}"
+msgstr "{0}   ·   Arena auf {1}   ·   {2}/{3}"
+
+msgid "{0}'s arena"
+msgstr "Arena von {0}"
+
+msgid "Arenas"
+msgstr "Arenen"
+
+msgid "Up to six players, three in each team; bots take the free seats. Everyone chooses one of six machines and starts at level 1."
+msgstr "Bis zu sechs Spieler, drei in jedem Team; Bots übernehmen die freien Plätze. Jeder wählt eine von sechs Maschinen und beginnt auf Stufe 1."
+
+msgctxt "arena"
+msgid "All-rounder"
+msgstr "Allrounder"
+
+msgctxt "arena"
+msgid "Fast duellist"
+msgstr "Schneller Duellant"
+
+msgctxt "arena"
+msgid "Support"
+msgstr "Unterstützung"
+
+msgctxt "arena"
+msgid "Bulwark"
+msgstr "Bollwerk"
+
+msgctxt "arena"
+msgid "Siege"
+msgstr "Belagerung"
+
+msgctxt "arena"
+msgid "Heavy weapons"
+msgstr "Schwere Waffen"
+
+msgid "the arena is played only on its own maps"
+msgstr "die Arena wird nur auf ihren eigenen Karten gespielt"
+
+msgid "that machine does not drive in the arena"
+msgstr "diese Maschine fährt nicht in der Arena"
+
+msgid "choose a machine first"
+msgstr "wähle erst eine Maschine"
+
+msgid "The arena opens in"
+msgstr "Die Arena beginnt in"
+
+msgid "Hero level"
+msgstr "Stufe"
 
 # Story: prologue (the HUD, the menus, the options and keys; then the line table, tools/voice/lines.json, for the subtitles)
 

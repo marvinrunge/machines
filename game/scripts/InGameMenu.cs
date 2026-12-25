@@ -34,7 +34,7 @@ public partial class InGameMenu(Game game, bool statistics = false, bool debrief
         if (game.World.Story is null && game.World.Wired is { Phase: Machines.Sim.Survival.WiredPhase.Ended } && (debriefing || statistics))
             _stage.Show(new WiredEndScreen(game, _assets));
         else if (game.World.Battle is { Over: true } && (debriefing || statistics))
-            _stage.Show(new BattleEndScreen(game, _assets));
+            _stage.Show(game.World.Arena is not null ? new ArenaEndScreen(game, _assets) : new BattleEndScreen(game, _assets));
         else if (debriefing)
             ShowDebriefing();
         else if (statistics)
@@ -257,6 +257,12 @@ public partial class InGameMenu(Game game, bool statistics = false, bool debrief
                 .. Machines.Sim.Story.StoryOptions.OnCrashPlanet(game.World.Story.Options.Chapter) ? new[] { ("Back to the pod", K(KeyMap.Act.Recall)) } : [],
                 ("Grunts: follow", K(KeyMap.Act.GruntFollow)), ("Grunts: wait here", K(KeyMap.Act.GruntWait)), ("Grunts: distract", K(KeyMap.Act.GruntDistract)),
                 .. game.World.Story.Squad.Recruits.Count > 0 ? new[] { ("Squad: attack my target", K(KeyMap.Act.SquadStrike)) } : [],
+            ] :
+            game.World.Arena is not null ?
+            [
+                ("Abilities, dash", K(KeyMap.Act.Ability1, KeyMap.Act.Ability2, KeyMap.Act.Dash)), ("Chassis special", K(KeyMap.Act.Special)),
+                ("Shop, at your own core", K(KeyMap.Act.Hangar)), ("Back to the core", K(KeyMap.Act.ArenaRecall)),
+                ("Whole map or radar", K(KeyMap.Act.ArenaMap)), ("First or third person", ChaseKeys),
             ] :
             game.World.Battle is not null ?
             [

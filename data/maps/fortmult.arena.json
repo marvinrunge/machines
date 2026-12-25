@@ -1,0 +1,24 @@
+// The arena on the original's Central Dominance: the cross-shaped fort in the middle keeps the two lanes apart; its north and
+// south arms are the points, its heart is the boss' lair. Mirrored west to east (x -> 900 - x). See
+// renders/concepts/arena/map-format.md.
+{
+  "teamA": "Red", "teamB": "Blue", "neutral": "Yellow",
+  "baseA": { "core": { "x": 100, "y": 450, "turn": 0 }, "towers": [ { "x": 150, "y": 470 }, { "x": 150, "y": 430 } ], "shopRadius": 55 },
+  "baseB": { "core": { "x": 800, "y": 450, "turn": 180 }, "towers": [ { "x": 750, "y": 470 }, { "x": 750, "y": 430 } ], "shopRadius": 55 },
+  "lanes": [
+    { "name": "North",
+      "way": [ { "x": 145, "y": 500 }, { "x": 175, "y": 545 }, { "x": 235, "y": 572 }, { "x": 310, "y": 590 }, { "x": 340, "y": 660 },
+               { "x": 375, "y": 725 }, { "x": 450, "y": 755 }, { "x": 525, "y": 725 }, { "x": 560, "y": 660 }, { "x": 590, "y": 590 },
+               { "x": 665, "y": 572 }, { "x": 725, "y": 545 }, { "x": 755, "y": 500 } ],
+      "a": { "gate": { "x": 140, "y": 560, "turn": 0 }, "towers": [ { "x": 338, "y": 689 }, { "x": 262, "y": 592 } ] },
+      "b": { "gate": { "x": 760, "y": 560, "turn": 180 }, "towers": [ { "x": 562, "y": 689 }, { "x": 638, "y": 592 } ] } },
+    { "name": "South",
+      "way": [ { "x": 145, "y": 400 }, { "x": 175, "y": 355 }, { "x": 235, "y": 328 }, { "x": 310, "y": 310 }, { "x": 340, "y": 240 },
+               { "x": 375, "y": 175 }, { "x": 450, "y": 145 }, { "x": 525, "y": 175 }, { "x": 560, "y": 240 }, { "x": 590, "y": 310 },
+               { "x": 665, "y": 328 }, { "x": 725, "y": 355 }, { "x": 755, "y": 400 } ],
+      "a": { "gate": { "x": 140, "y": 340, "turn": 0 }, "towers": [ { "x": 338, "y": 211 }, { "x": 262, "y": 308 } ] },
+      "b": { "gate": { "x": 760, "y": 340, "turn": 180 }, "towers": [ { "x": 562, "y": 211 }, { "x": 638, "y": 308 } ] } }
+  ],
+  "points": [ { "name": "North point", "x": 450, "y": 600, "radius": 16 }, { "name": "South point", "x": 450, "y": 300, "radius": 16 } ],
+  "boss": { "x": 450, "y": 450, "turn": 0, "leash": 50 }
+}

@@ -23,7 +23,7 @@ public partial class Weather : Node3D
     {
         ["m_desert"] = Kind.Desert, ["desspy"] = Kind.Desert, ["daynight"] = Kind.Desert, ["desert"] = Kind.Desert, ["wrackoede"] = Kind.Desert,
         ["m_green"] = Kind.Green, ["mgreendn"] = Kind.Green, ["m_dales"] = Kind.Green, ["mdalesdn"] = Kind.Green, ["finger"] = Kind.Green,
-        ["hilly"] = Kind.Green, ["talonth8"] = Kind.Green, ["fortmdn"] = Kind.Green, ["fortmult"] = Kind.Green, ["fortsdn"] = Kind.Green,
+        ["hilly"] = Kind.Green, ["talonth8"] = Kind.Green, ["arena"] = Kind.Green, ["fortmdn"] = Kind.Green, ["fortmult"] = Kind.Green, ["fortsdn"] = Kind.Green,
         ["fortseig"] = Kind.Green, ["seige"] = Kind.Green, ["5o1"] = Kind.Green,
         ["ice"] = Kind.Ice, ["icedn"] = Kind.Ice, ["micey"] = Kind.Ice, ["miceydn"] = Kind.Ice, ["resfac"] = Kind.Ice,
         ["gracko"] = Kind.Ash, ["mgrack"] = Kind.Ash, ["dogbar"] = Kind.Ash, ["multidog"] = Kind.Ash, ["commsat"] = Kind.Ash,

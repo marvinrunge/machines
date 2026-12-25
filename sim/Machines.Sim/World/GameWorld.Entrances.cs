@@ -31,6 +31,9 @@ public sealed partial class GameWorld
     /// <summary>The building whose doorway or floor a machine at <paramref name="point"/> would be on, if any.</summary>
     private Construction? WayInAt(Machine machine, Vector2 point)
     {
+        // An arena's buildings are shut: nobody sits out a fight in a core or a gate.
+        if (Arena is not null)
+            return null;
         foreach (var building in Constructions)
             if (OnWayIn(machine, building, point) && CanEnter(machine, building))
                 return building;

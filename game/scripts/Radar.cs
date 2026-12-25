@@ -99,12 +99,16 @@ public partial class Radar : Control
     public override void _Process(double delta)
     {
         _time += delta;
-        if (Visible)
-            QueueRedraw();
+        // The whole map moves too little for every frame: drawing it cost more than a millisecond.
+        if (!Visible || _time - _drawn < (ShowsWhole && _time - _started > StartupSeconds ? WholeEvery : 1 / 75.0))
+            return;
+        _drawn = _time;
+        QueueRedraw();
     }
 
     public override void _Draw()
     {
+        using var _ = PerfLog.Timed("Radar");
         var size = GetViewportRect().Size;
         var scale = HudScale.Of(size);
         // The HUD's size changed in the options, or the window's: the art for the new one is made ready.
@@ -113,6 +117,13 @@ public partial class Radar : Control
         {
             if (Driven is { } own)
                 DrawPlated(own, size);
+            else if (ShowsWhole)
+            {
+                // The hero is down: where it goes on meanwhile is still seen.
+                var device = new CornerMap(Ink, this, size);
+                device.Plate();
+                DrawWhole(device, Ink, null);
+            }
             return;
         }
         if (Driven is not { } machine || Art("fstpersn/radar/rmmap.bmp", scale) is not { } backdrop)

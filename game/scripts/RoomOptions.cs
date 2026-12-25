@@ -65,7 +65,19 @@ public static class RoomOptions
             Lives = Math.Clamp(lives, 1, 5),
             Win = Enum.IsDefined(win) ? win : BattleWin.Both,
             TeamSize = Math.Clamp(teamSize ?? kept.Battle?.TeamSize ?? 0, 0, BattleBalance.MostTeamSize),
+            Arena = null,
         },
+    };
+
+    /// <summary>An arena room made of <paramref name="kept"/>: the bots' strength chosen, all else as every arena has it (<see cref="ArenaCatalogue.Settled"/>).</summary>
+    public static MatchOptions Arena(MatchOptions kept, ArenaBots bots) => kept with
+    {
+        Victory = VictoryCondition.Battle,
+        FogOfWar = false,
+        BroadcastAlliances = false,
+        DisableFirstPerson = false,
+        Wired = null,
+        Battle = ArenaCatalogue.Settled(new BattleOptions { Arena = new ArenaOptions { Bots = bots } }),
     };
 
     /// <summary>
@@ -140,7 +152,7 @@ public static class RoomSeating
         var lines = Lines(state);
         if (state.Options.Battle is not { } battle)
             return [.. lines.GroupBy(l => l.Race).Select(race => new SeatGroup(-1, [race.Key], [.. race]))];
-        var (a, b) = BattleSeats.Teams(battle, BattleCatalogue.Map(state.Scenario));
+        var (a, b) = BattleSeats.Teams(battle, ArenaCatalogue.MapFor(battle, state.Scenario));
         var groups = new List<SeatGroup>();
         foreach (var (team, races) in new[] { (0, a), (1, b) })
             groups.Add(new SeatGroup(team, [.. races.Distinct().Order()], [.. lines.Where(l => races.Contains(l.Race))]));

@@ -84,6 +84,8 @@ public partial class KeysPage(Action back, bool run = false, bool story = false)
             "One trigger for each weapon in first person, with the options' Mouse button per weapon and always in Wired. Held ones fire together. A key or a mouse button will do; while these are on the mouse, the right button neither turns the upper body nor leaves by a double click."));
         columns.AddChild(List("WIRED", [KeyMap.Act.SquadFollow, KeyMap.Act.SquadAttack, KeyMap.Act.SquadHold, KeyMap.Act.SquadBack, KeyMap.Act.Ability1, KeyMap.Act.Ability2, KeyMap.Act.Dash, KeyMap.Act.Special, .. AutoGuns, KeyMap.Act.Hangar],
             "These work in the hero, in first person, which a run and a battle do not leave; the hangar at the pod between the waves. The options' Classic Keys leave them as they are."));
+        columns.AddChild(List("ARENA", [KeyMap.Act.ArenaRecall, KeyMap.Act.ArenaMap],
+            "These work in an arena, beside Wired's: its hangar key opens the shop at your own core."));
     }
 
     /// <summary>The story's own: what the Locator does with its hands, scanner and lamp, and its orders to the two Grunts.</summary>

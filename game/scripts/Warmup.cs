@@ -354,6 +354,23 @@ public partial class Warmup : Node3D
                 }
                 continue;
             }
+            if (_world.Battle is { Options.Arena: not null } arena)
+            {
+                var plays = arena.Teams.Any(team => team.Contains(race));
+                foreach (var (kind, key) in ArenaCast(!plays))
+                    if (Add(world, race, kind, key, ground) is { } actor)
+                    {
+                        actors.Add(actor);
+                        if (ActorView.ModelOf(actor) is var (id, size) && shown.Add(id))
+                            models.Add((id, look, size));
+                    }
+                foreach (var id in (plays ? ArenaDonors() : []).Where(shown.Add))
+                {
+                    models.Add((id, look, Vector3.One * 3));
+                    bare.Add((id, look));
+                }
+                continue;
+            }
             foreach (var item in _world.Data.ResearchTree.Items)
             {
                 if (Add(world, race, item.Kind, item.Key, ground) is { } actor)
@@ -416,6 +433,8 @@ public partial class Warmup : Node3D
         {
             Report("Machines and buildings", 0.45f + 0.11f * views.Count / actors.Count);
             views.Add((actor, Show(NextGroup(), actor)));
+            if (_world.Arena is not null && GraphicsSettings.Effects)
+                ActorView.MakeTriangles(views[^1].Item2);
             yield return false;
         }
         foreach (var (id, look) in bare)
@@ -436,6 +455,8 @@ public partial class Warmup : Node3D
                     var hero = RigView.Create(rig);
                     NextGroup().AddChild(hero);
                     hero.GlobalPosition = ActorView.World(ground);
+                    if (_world.Arena is not null && GraphicsSettings.Effects)
+                        ActorView.MakeTriangles(hero);
                 }
                 yield return false;
             }

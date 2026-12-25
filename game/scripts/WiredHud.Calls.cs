@@ -81,6 +81,9 @@ public partial class WiredHud
 
     public void RunEnds(WiredEnding ending) => Announce(Lang.T("Run over").Caps(), WiredEndScreen.Why(ending), Danger, 4);
 
+    /// <summary>What an arena calls out (<see cref="Game"/>'s arena part says what).</summary>
+    public void Call(string title, string? line, Color colour, float seconds) => Announce(title.Caps(), line, colour, seconds);
+
     private void Announce(string title, string? line, Color colour, float seconds)
     {
         // A long queue would run behind what is going on.
@@ -129,7 +132,8 @@ public partial class WiredHud
     /// <summary>The red at the edges of a hero nearly gone, and the arcs towards what hit it.</summary>
     private void DrawDanger()
     {
-        if (_game.World.HeroOf(Game.Me) is { } hero && Driving)
+        // An arena goes without (the user wants no red edges: 2026-12-16): its foot and a prompt say that the hero is hurt.
+        if (_arena is null && _game.World.HeroOf(Game.Me) is { } hero && Driving)
         {
             var health = hero.HitPoints / (float)Math.Max(1, hero.MaxHitPoints);
             if (health < 0.35f)

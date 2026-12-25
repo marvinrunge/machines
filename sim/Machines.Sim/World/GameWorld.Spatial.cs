@@ -93,7 +93,7 @@ public sealed partial class GameWorld
             {
                 foreach (var actor in _spatial[y * _spatialX + x])
                 {
-                    if (actor.IsDead || !AreEnemies(from.Race, actor.Race) || actor is Machine { Inside: not null } || Battle is not null && actor is Construction
+                    if (actor.IsDead || !AreEnemies(from.Race, actor.Race) || actor is Machine { Inside: not null } || Battle is not null && actor is Construction spared && BattleSpares(spared)
                         || !seeCamouflage && actor is Machine { Camouflaged: true }
                         || !seeCamouflage && Wired is not null && Shadowed(from, actor)
                         || Story is not null && StoryHides(from, actor))

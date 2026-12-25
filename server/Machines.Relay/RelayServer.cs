@@ -294,8 +294,8 @@ public sealed partial class RelayServer : IAsyncDisposable
                 BattleHero? hero = null;
                 if (room.Setup.Options.Battle is { } battle)
                 {
-                    var why = set.Hero is { } chosen ? WhyNotHero(chosen, battle.Tier)
-                        : set.Ready ? "choose a hero in your pod first" : null;
+                    var why = set.Hero is { } chosen ? WhyNotHero(chosen, battle)
+                        : set.Ready ? battle.Arena is null ? "choose a hero in your pod first" : "choose a machine first" : null;
                     if (why is not null)
                     {
                         SendTo(member, new Refused(why));
@@ -362,7 +362,7 @@ public sealed partial class RelayServer : IAsyncDisposable
                 else if (room.Members.Any(m => !m.Ready))
                     SendTo(member, new Refused("not everyone is ready"));
                 else if (room.Setup.Options.Battle is { } fight
-                         && room.Members.Select(m => m.Hero is { } hero ? WhyNotHero(hero, fight.Tier) : "not everyone has chosen a hero")
+                         && room.Members.Select(m => m.Hero is { } hero ? WhyNotHero(hero, fight) : "not everyone has chosen a hero")
                              .FirstOrDefault(why => why is not null) is { } unfit)
                     SendTo(member, new Refused(unfit));
                 else
@@ -765,7 +765,7 @@ public sealed partial class RelayServer : IAsyncDisposable
     /// </summary>
     private void StartBattle(Room room, BattleOptions battle)
     {
-        var map = BattleCatalogue.Map(room.Setup.Scenario)!;
+        var map = ArenaCatalogue.MapFor(battle, room.Setup.Scenario)!;
         var (teamA, teamB) = BattleSeats.Teams(battle with { TeamA = [], TeamB = [] }, map);
         var rows = new List<MatchPlayer>();
         var heroes = new List<BattleHero>();
@@ -840,7 +840,8 @@ public sealed partial class RelayServer : IAsyncDisposable
     private static string? WhyNotBattle(string scenario, MatchOptions options) => Battled(options).Battle switch
     {
         null => null,
-        _ when BattleCatalogue.Map(scenario) is null => "battles are fought only on the battle maps",
+        { Arena: not null } when ArenaCatalogue.Ground(scenario) is null => "the arena is played only on its own maps",
+        { Arena: null } when BattleCatalogue.Map(scenario) is null => "battles are fought only on the battle maps",
         { Tier: < 1 or > BattleCatalogue.MostTier } => "no such tier",
         { TeamSize: < 0 } => "no such team size",
         { TeamSize: > BattleBalance.MostTeamSize } => $"a team has at most {BattleBalance.MostTeamSize} heroes",
@@ -850,10 +851,12 @@ public sealed partial class RelayServer : IAsyncDisposable
     /// <summary>
     /// Options asking for the battle victory without a battle's settings are a battle with the default ones, as
     /// <see cref="MatchSetup"/> plays them (<see cref="MatchOptions.IsBattle"/>); so such a room is checked, set up and started
-    /// as the battle it is.
+    /// as the battle it is. An arena gets the settings every arena has (<see cref="ArenaCatalogue.Settled"/>).
     /// </summary>
     private static MatchOptions Battled(MatchOptions options) =>
-        options.IsBattle && options.Battle is null ? options with { Battle = new BattleOptions() } : options;
+        options.IsBattle && options.Battle is null ? options with { Battle = new BattleOptions() }
+        : options.Battle is { Arena: not null } arena ? options with { Battle = ArenaCatalogue.Settled(arena) }
+        : options;
 
     /// <summary>
     /// A battle room as it will be played, so the room shows what the match will be: its map's planet, its teams' races as
@@ -862,12 +865,12 @@ public sealed partial class RelayServer : IAsyncDisposable
     /// teams' heroes are the players' own until the start composes them; a battle seats its team size, not
     /// <see cref="CreateRoom.SeatsPerSlot"/>. Only called once <see cref="WhyNotBattle"/> let the room be.
     /// </summary>
-    private static CreateRoom AsBattle(CreateRoom create) => Battled(create.Options) is { Battle: { } battle } options && BattleCatalogue.Map(create.Scenario) is { } map
+    private static CreateRoom AsBattle(CreateRoom create) => Battled(create.Options) is { Battle: { } battle } options && ArenaCatalogue.MapFor(battle, create.Scenario) is { } map
         ? create with { Planet = map.Planet, Slots = BattleSlots(battle, map), Options = AsBattle(options, battle, map), SeatsPerSlot = 1 }
         : create;
 
     /// <inheritdoc cref="AsBattle(CreateRoom)"/>
-    private static ChangeRoom AsBattle(ChangeRoom change) => Battled(change.Options) is { Battle: { } battle } options && BattleCatalogue.Map(change.Scenario) is { } map
+    private static ChangeRoom AsBattle(ChangeRoom change) => Battled(change.Options) is { Battle: { } battle } options && ArenaCatalogue.MapFor(battle, change.Scenario) is { } map
         ? change with { Planet = map.Planet, Slots = BattleSlots(battle, map), Options = AsBattle(options, battle, map), SeatsPerSlot = 1 }
         : change;
 
@@ -910,12 +913,16 @@ public sealed partial class RelayServer : IAsyncDisposable
     }
 
     /// <returns>
-    /// Why a hero a player brings may not play in the bracket whose top is <paramref name="tier"/>, or null. The relay
+    /// Why a hero a player brings may not play in the bracket whose top is the battle's tier, or null. The relay
     /// cannot tell whether the player owns it (that is the player's profile); it only keeps out what the bracket does not
     /// allow and what does not fit together, so that a room does not start with a hero the sim would have to clamp.
     /// </returns>
-    private static string? WhyNotHero(BattleHero hero, int tier)
+    private static string? WhyNotHero(BattleHero hero, BattleOptions battle)
     {
+        // In an arena a hero names its machine and its colours; what it wears is the same for everyone.
+        if (battle.Arena is not null)
+            return ArenaCatalogue.WhyNot(hero);
+        var tier = battle.Tier;
         // A hand-made message may leave out what a hero must have.
         if (hero.Chassis is null || hero.Items is null || hero.Items.Any(i => i is null || i.Catalogue is null))
             return "that hero does not fit together";
@@ -1567,7 +1574,7 @@ public sealed partial class RelayServer : IAsyncDisposable
 
         public RoomSummary Summary() => new(Id, Setup.Name, Setup.Scenario, Setup.Planet, Members.Count,
             Seats.Count(s => s.Member is not null || s.Use == SeatUse.Open), Match is not null,
-            Setup.Options.Battle is not null ? RoomSummary.Battle : Setup.Options.IsStory ? RoomSummary.Story : null, Setup.Options.Battle?.Tier ?? 0, Joinable(this));
+            Setup.Options.Battle is { } fought ? fought.Arena is null ? RoomSummary.Battle : RoomSummary.Arena : Setup.Options.IsStory ? RoomSummary.Story : null, Setup.Options.Battle?.Tier ?? 0, Joinable(this));
 
         public RoomState State() => new(Id, Setup.Name, Setup.Scenario, Setup.Planet, Setup.Slots, Setup.Options, Setup.FillWithAi, HostId,
             Members.Select(m => new LobbyPlayer(m.Id, m.RoomName, m.Colour, m.Ready, m.Terrain, m.Hero)).ToList(),
@@ -1583,7 +1590,8 @@ public sealed partial class RelayServer : IAsyncDisposable
         /// </summary>
         public List<Member> Change(ChangeRoom change)
         {
-            var heroesStay = Setup.Options.Battle is { } was && change.Options.Battle is { } now && was.Tier == now.Tier && Setup.Scenario == change.Scenario;
+            var heroesStay = Setup.Options.Battle is { } was && change.Options.Battle is { } now && was.Tier == now.Tier && was.Arena is null == now.Arena is null
+                && (Setup.Scenario == change.Scenario || now.Arena is not null);
             var people = Seats.Where(s => s.Member is not null).Select(s => s.Member!).OrderByDescending(m => m.Id == HostId).ToList();
             var free = Seats.Where(s => s.Member is null).ToList();
             Setup = Setup with

@@ -24,7 +24,8 @@ public sealed partial class GameWorld
     /// <summary>Looked at once a second (MachActor::dealWithThreats); an evasion under way twice as often.</summary>
     private void UpdateEvasion()
     {
-        if (Tick % 10 != 0)
+        // In an arena troops and the boss fear nothing and nobody calls for help.
+        if (Tick % 10 != 0 || Arena is not null)
             return;
         _threatsTo.Clear();
         _localStrengths.Clear();

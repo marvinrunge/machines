@@ -249,6 +249,9 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
         // MACHINES_STORY=<chapter>[,<checkpoint>] plays the story (see StoryFromEnvironment).
         if (System.Environment.GetEnvironmentVariable("MACHINES_STORY") is { Length: > 0 } story)
             return StoryFromEnvironment(story);
+        // MACHINES_ARENA=<map>[,...] starts an arena (see ArenaPage.FromEnvironment).
+        if (System.Environment.GetEnvironmentVariable("MACHINES_ARENA") is { Length: > 0 } arena)
+            return ArenaPage.FromEnvironment(arena, PaintFromEnvironment());
         // MACHINES_BATTLE=<map>[,...] starts a battle (see BattleFromEnvironment).
         if (System.Environment.GetEnvironmentVariable("MACHINES_BATTLE") is { Length: > 0 } battle)
             return BattleFromEnvironment(battle);

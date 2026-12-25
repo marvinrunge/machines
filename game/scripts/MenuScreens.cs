@@ -1,6 +1,7 @@
 using Godot;
 using Machines.Import.Text;
 using Machines.Net;
+using Machines.Sim.Survival;
 
 namespace Machines.Game;
 
@@ -54,8 +55,9 @@ public partial class MenuScreens : Control
         // For automated checks: MACHINES_WIRED_DRIVE plays a whole run from here (see WiredDriver).
         WiredDriver.Attend(GetTree());
         BattleDriver.Attend(GetTree());
+        ArenaDriver.Attend(GetTree());
         var shot = (Setting("MACHINES_MENU_SCREENSHOT") ?? "").Split(',', StringSplitOptions.TrimEntries);
-        if (shot[0].Length == 0 && Setting("MACHINES_MP") is null && Setting("MACHINES_MENU_START") is null && (Setting("MACHINES_SCREENSHOT") ?? Setting("MACHINES_MAP") ?? Setting("MACHINES_BATTLE")) is not null)
+        if (shot[0].Length == 0 && Setting("MACHINES_MP") is null && Setting("MACHINES_MENU_START") is null && (Setting("MACHINES_SCREENSHOT") ?? Setting("MACHINES_MAP") ?? Setting("MACHINES_BATTLE") ?? Setting("MACHINES_ARENA")) is not null)
         {
             // Automated checks of a match skip the menus; the match reads them from the environment.
             GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, "res://scenes/Main.tscn");
@@ -133,6 +135,12 @@ public partial class MenuScreens : Control
 
     private void Begin(string page)
     {
+        // The first start chooses the graphics quality for this computer, once nothing else is being drawn.
+        if (_shotPath is null && QualityProbe.Create(() => Begin(page)) is { } probe)
+        {
+            _host.AddChild(probe);
+            return;
+        }
         Music.Menu(this);
         // The first start asks its few questions before the main menu.
         // An update that brought a new asset pack asks for the import again, which opens it with the copy imported before.
@@ -219,6 +227,10 @@ public partial class MenuScreens : Control
                 SkirmishPage.ChooseBattle();
                 ShowSkirmish(forRoom: true);
                 break;
+            case "room-arena":
+                SkirmishPage.ArenaRoom(ArenaCatalogue.Maps[0].Scenario, ArenaBots.Normal);
+                ShowSkirmish(forRoom: true);
+                break;
             case "pod-room": ShowPod(BattlePod.SampleRoom()); break;
             case "multiplayer": ShowMultiplayer(); break;
             case "load": ShowLoad(); break;
@@ -242,6 +254,8 @@ public partial class MenuScreens : Control
             case "story": ShowStory(); break;
             case "singleplayer": ShowSinglePlayer(); break;
             case "proving": Game.StartProving(GetTree()); break;
+            case "arena": ShowArena(); break;
+            case "arena-rules": ShowArenaRules(ShowArena); break;
             case "extras": ShowExtras(); break;
             case "missions": ShowMissions(); break;
             case "briefing": ShowBriefing(Campaign.Entry(CampaignProgress.Load().CurrentPlayer?.LastScenario ?? "tut01") ?? Campaign.Catalogue.CampaignScenarios.First()); break;
@@ -294,7 +308,13 @@ public partial class MenuScreens : Control
     public void ShowPod(HangarShelf shelf) => _stage.Show(BattlePod.Page(this, shelf));
 
     /// <summary>The pod for a battle room: it goes back to the room, and its way into the battle is Ready.</summary>
-    public void ShowPod(RoomState room) => _stage.Show(BattlePod.Page(this, HangarShelf.Weapons, room));
+    public void ShowPod(RoomState room) => _stage.Show(room.Options.Battle?.Arena is not null ? ArenaPage.Page(this, room) : BattlePod.Page(this, HangarShelf.Weapons, room));
+
+    /// <summary>The arena: its machine, map and bots, and the way in.</summary>
+    public void ShowArena() => _stage.Show(ArenaPage.Page(this));
+
+    /// <summary>How an arena is played, on the map chosen.</summary>
+    public void ShowArenaRules(Action back) => _stage.Show(new ArenaRulesPage(Assets, ArenaSettings.Map, back));
 
     /// <summary>The story: its chapters, the checkpoint reached, the Grunts' names (<see cref="StoryPage"/>).</summary>
     public void ShowStory() => Go(MenuTransition.Story, () => new StoryPage(this));

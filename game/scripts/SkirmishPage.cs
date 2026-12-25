@@ -40,6 +40,11 @@ public partial class SkirmishPage(MenuScreens screens, bool forRoom = false, Roo
 
     // The battle map picked, and its lives chooser, which follows the team size chosen.
     private BattleMap? _battleMap;
+
+    // An arena room's own settings and rows: the map and the bots' strength, the rest is the same for every arena.
+    private static string _lastArenaMap = ArenaCatalogue.Maps[0].Scenario;
+    private static ArenaBots _lastArenaBots = ArenaBots.Normal;
+    private Control? _arena;
     private ChipChoice? _lives;
 
     private readonly Dictionary<string, Texture2D?> _maps = [];
@@ -100,7 +105,9 @@ public partial class SkirmishPage(MenuScreens screens, bool forRoom = false, Roo
             _battle = BattleRows();
             _battle.Visible = false;
             // A room's rows (and at the large interface more than the screen is high) scroll, so Back stays on it.
-            var all = Column(14, rows, _battle);
+            _arena = ArenaRows();
+            _arena.Visible = false;
+            var all = Column(14, rows, _battle, _arena);
             all.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             var scrolled = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
             scrolled.AddChild(all);
@@ -142,7 +149,7 @@ public partial class SkirmishPage(MenuScreens screens, bool forRoom = false, Roo
         {
             // A room's mode stands in the foot, where the settings column has room for neither mode's rows and it.
             var mode = new ChipPanel { Padding = 6, SizeFlagsVertical = SizeFlags.ShrinkCenter };
-            var setting = Setting("Mode", Choice(["Normal", "Battle"], _lastMode, SwitchMode), 0);
+            var setting = Setting("Mode", Choice(["Normal", "Battle", "Arena"], _lastMode, SwitchMode), 0);
             setting.CustomMinimumSize = new Vector2(440, 0);
             mode.AddChild(setting);
             footer.AddChild(mode);
@@ -198,6 +205,11 @@ public partial class SkirmishPage(MenuScreens screens, bool forRoom = false, Roo
             note);
     }
 
+    /// <summary>An arena room's settings: how well the bots play that fill its free seats.</summary>
+    private static Control ArenaRows() => Column(14,
+        Setting("Bots", Choice(Enum.GetValues<ArenaBots>().Select(ArenaPage.BotsName), (int)_lastArenaBots, i => _lastArenaBots = (ArenaBots)i), 180),
+        MenuTheme.Paragraph(Lang.T("Up to six players, three in each team; bots take the free seats. Everyone chooses one of six machines and starts at level 1."), 19, MenuTheme.Dim));
+
     /// <summary>The team size chosen, as <see cref="BattleOptions.TeamSize"/>.</summary>
     private static int TeamSize => _unofferedTeamSize ?? RoomOptions.TeamSizes[Math.Clamp(_lastTeamSize, 0, RoomOptions.TeamSizes.Count - 1)];
 
@@ -229,6 +241,9 @@ public partial class SkirmishPage(MenuScreens screens, bool forRoom = false, Roo
     /// <summary>Whether the page sets up a battle room.</summary>
     private bool Battle => forRoom && _lastMode == 1;
 
+    /// <summary>Whether the page sets up an arena room.</summary>
+    private bool Arena => forRoom && _lastMode == 2;
+
     private void SwitchMode(int mode)
     {
         _lastMode = mode;
@@ -238,15 +253,19 @@ public partial class SkirmishPage(MenuScreens screens, bool forRoom = false, Roo
     /// <summary>The maps and the settings of the mode chosen.</summary>
     private void ShowMode()
     {
-        _normal.Visible = !Battle;
+        _normal.Visible = !Battle && !Arena;
         if (_battle is not null)
             _battle.Visible = Battle;
+        if (_arena is not null)
+            _arena.Visible = Arena;
         _tree.Clear();
         _entries.Clear();
         _selected = null;
         _start.Disabled = true;
         if (Battle)
-            FillBattleTree();
+            FillBattleTree("Battle maps", BattleCatalogue.Maps, _lastBattleMap);
+        else if (Arena)
+            FillBattleTree("Arenas", ArenaCatalogue.Maps.Select(m => ArenaMapOf(m.Scenario)), _lastArenaMap);
         else
             FillTree(_catalogue);
     }
@@ -321,24 +340,27 @@ public partial class SkirmishPage(MenuScreens screens, bool forRoom = false, Roo
         }
     }
 
-    /// <summary>The battle maps; the one last picked is chosen.</summary>
-    private void FillBattleTree()
+    /// <summary>An arena's map as the page's battle maps are.</summary>
+    private static BattleMap ArenaMapOf(string scenario) => ArenaCatalogue.MapFor(new BattleOptions { Arena = new ArenaOptions() }, scenario)!;
+
+    /// <summary>The battle maps or the arenas; the one last picked is chosen.</summary>
+    private void FillBattleTree(string title, IEnumerable<BattleMap> maps, string last)
     {
         var root = _tree.CreateItem();
         var section = _tree.CreateItem(root);
-        section.SetText(0, Lang.T("Battle maps").ToUpperInvariant());
+        section.SetText(0, Lang.T(title).ToUpperInvariant());
         section.SetSelectable(0, false);
         section.SetCustomColor(0, MenuTheme.Bright);
         TreeItem? select = null;
         var known = _catalogue.Skirmish.Concat(_catalogue.Multiplayer).SelectMany(t => t.Scenarios).ToList();
-        foreach (var map in BattleCatalogue.Maps)
+        foreach (var map in maps)
         {
             var leaf = _tree.CreateItem(section);
             leaf.SetText(0, BattlePod.MapName(map));
             leaf.SetMetadata(0, Variant.From(_entries.Count));
             _entries.Add(known.FirstOrDefault(s => s.Name == map.Scenario)
                          ?? new CatalogueScenario(map.Scenario, map.Planet, map.StringId, null, null, [], 4, new Dictionary<string, string>(), null, 0));
-            if (select is null || map.Scenario == _lastBattleMap)
+            if (select is null || map.Scenario == last)
                 select = leaf;
         }
         if (select is not null)
@@ -394,6 +416,18 @@ public partial class SkirmishPage(MenuScreens screens, bool forRoom = false, Roo
         if (Battle && BattleCatalogue.Map(_selected.Name) is { } battleMap)
         {
             ShowBattleMap(item, battleMap);
+            return;
+        }
+        if (Arena && ArenaCatalogue.Ground(_selected.Name) is not null)
+        {
+            var arena = ArenaMapOf(_selected.Name);
+            _lastArenaMap = arena.Scenario;
+            _slots = arena.TeamA.Concat(arena.TeamB).Order().ToList();
+            _title.Text = item.GetText(0);
+            _facts.Text = $"{Lang.T("Arena").ToUpperInvariant()}   ·   {Lang.T("3 against 3")}";
+            _preview.Texture = ArenaPage.MapPicture(arena.Scenario, screens.Assets);
+            _description.Text = Lang.T("Destroy the enemy core. It is shielded until one of its two gates has fallen, and in each lane the towers fall before the gate.");
+            _start.Disabled = false;
             return;
         }
         _lastMap = (_selected.Name, _selected.Planet);
@@ -456,12 +490,12 @@ public partial class SkirmishPage(MenuScreens screens, bool forRoom = false, Roo
                 screens.Message("The connection to the relay is gone.", ("OK", screens.ShowMultiplayer));
                 return;
             }
-            var slots = Battle ? _slots : RoomSlots;
+            var slots = Battle || Arena ? _slots : RoomSlots;
             if (room is null)
                 NetLink.Send(Room(_selected.Name, _selected.Planet, slots));
             else
-                NetLink.Send(new ChangeRoom(_selected.Name, _selected.Planet, slots, Options(network: true, room.Options), FillWithAi: Battle || _lastFill == 0,
-                    SeatsPerSlot: Battle ? 1 : Commanders));
+                NetLink.Send(new ChangeRoom(_selected.Name, _selected.Planet, slots, Options(network: true, room.Options), FillWithAi: Battle || Arena || _lastFill == 0,
+                    SeatsPerSlot: Battle || Arena ? 1 : Commanders));
             screens.ShowRoom();
             return;
         }
@@ -481,6 +515,8 @@ public partial class SkirmishPage(MenuScreens screens, bool forRoom = false, Roo
         var basis = kept ?? new MatchOptions();
         if (network && _lastMode == 1)
             return RoomOptions.Battle(basis, _lastTier, _lastLives, Wins[Math.Clamp(_lastWin, 0, Wins.Length - 1)], TeamSize);
+        if (network && _lastMode == 2)
+            return RoomOptions.Arena(basis, _lastArenaBots);
         var victory = _lastVictory switch
         {
             0 => VictoryCondition.Default,
@@ -506,6 +542,11 @@ public partial class SkirmishPage(MenuScreens screens, bool forRoom = false, Roo
     private static void Adopt(RoomState room)
     {
         var options = room.Options;
+        if (options.Battle?.Arena is { } arena)
+        {
+            (_lastMode, _lastArenaMap, _lastArenaBots) = (2, room.Scenario, arena.Bots);
+            return;
+        }
         if (options.Battle is { } battle)
         {
             (_lastMode, _lastBattleMap, _lastTier, _lastLives) = (1, room.Scenario, battle.Tier, battle.Lives);
@@ -537,6 +578,8 @@ public partial class SkirmishPage(MenuScreens screens, bool forRoom = false, Roo
     /// </summary>
     public static string Summary(MatchOptions options, int commanders = 1)
     {
+        if (options.Battle?.Arena is { } arena)
+            return string.Join("   ·   ", Lang.T("Arena"), Lang.T("3 against 3"), Lang.T("Bots: {0}", ArenaPage.BotsName(arena.Bots)), Lang.T("Free seats: bot heroes"));
         if (options.Battle is { } battle)
             return string.Join("   ·   ",
                 $"{Lang.T("Battle")}: {TeamSizeName(battle.TeamSize)}",
@@ -566,6 +609,8 @@ public partial class SkirmishPage(MenuScreens screens, bool forRoom = false, Roo
 
     private static CreateRoom Room(string scenario, string planet, List<Race> slots) => _lastMode == 1
         ? new(Lang.T("{0}'s battle", NetLink.Name), scenario, planet, slots, Options(network: true), FillWithAi: true)
+        : _lastMode == 2
+        ? new(Lang.T("{0}'s arena", NetLink.Name), scenario, planet, slots, Options(network: true), FillWithAi: true)
         : new(Lang.T("{0}'s game", NetLink.Name), scenario, planet, slots, Options(network: true), FillWithAi: _lastFill == 0, SeatsPerSlot: Commanders);
 
     /// <summary>
@@ -580,6 +625,16 @@ public partial class SkirmishPage(MenuScreens screens, bool forRoom = false, Roo
             return;
         TakeTeamSize(team);
         _lastLives = RoomOptions.ProposedLives(TeamSize, null);
+    }
+
+    /// <summary>An arena room, for the multiplayer page's automated checks (MACHINES_MP=host,&lt;address&gt;,arena=&lt;map&gt;[,bots=]); null off the arenas.</summary>
+    public static CreateRoom? ArenaRoom(string scenario, ArenaBots bots)
+    {
+        if (ArenaCatalogue.Ground(scenario) is null)
+            return null;
+        (_lastMode, _lastArenaMap, _lastArenaBots) = (2, scenario, bots);
+        var map = ArenaMapOf(scenario);
+        return Room(map.Scenario, map.Planet, map.TeamA.Concat(map.TeamB).Order().ToList());
     }
 
     /// <summary>

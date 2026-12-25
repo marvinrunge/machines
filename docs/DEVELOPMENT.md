@@ -318,8 +318,9 @@ writes the same machines as one picture sheet per look (`Studio.Lineup.cs`).
 For automated checks, `MACHINES_MAP=<scenario>,<planet>` skips the menu, `MACHINES_SCREENSHOT=<file.png>`
 saves a screenshot and quits (without fog of war unless `MACHINES_FOG=1`),
 `MACHINES_LOOK=<look>[,terrain=original|sharpened|painted,models=original|overhauled|hd,lighting=on|off,effects=on|off,weather=on|off,scenery=on|off]`
-picks the look for one run without saving it, `MACHINES_QUALITY=low|medium|high|ultra` the graphics quality (see
-`GraphicsQuality.cs`), and `MACHINES_SCREENSHOT_PLAY=punchA,3` plays an animation 3 s in (see `Game.cs` and
+picks the look for one run without saving it, `MACHINES_QUALITY=fastest|low|medium|high|ultra` the graphics quality (see
+`GraphicsQuality.cs`; until the player chooses one, the first start measures the computer and picks it, see
+`QualityProbe.cs`, and `MACHINES_QUALITY_PROBE=1` prints that measurement without keeping it), and `MACHINES_SCREENSHOT_PLAY=punchA,3` plays an animation 3 s in (see `Game.cs` and
 `MenuScreens.cs` for the other `MACHINES_*` switches; `MACHINES_MENU_SCREENSHOT=<file.png>,<page>,<W>x<H>` saves a
 menu page at any window size, and on the `models` page `MACHINES_MODEL=<id>[,hd,blue,forward,work,fire,punchA,...]`
 picks a model and sets it going, see `ModelsPage.cs`). `MACHINES_CAMPAIGN=<mission>` plays a campaign mission
@@ -357,6 +358,14 @@ doors, gate N, the workbench's strip, mount and mend held, a wreck with its gun 
 rev, scrape, crash and stun, the lift's hum, an electric crackle, gate N straining and the power dip, each step printed as
 `armoury test: <seconds> <step>` (with `MACHINES_AUDIO_TRACE=1` every sound prints its `audio story-sfx` line too; see
 `Game.StoryArmoury.Test.cs`).
+
+The arena's ground (planet and scenario `arena`) is made whole by `tools/planet-maker/arena.py` (numpy only; `--plan <png>`
+draws the plan): heights every 2 m, closed ground, kinds of ground, rocks, palms and the mode's places come from one list of
+circles and ways, whose western half is mirrored cell by cell. `water.txt` gives an own planet a water level, `map.png` the
+picture shown until the game has taken its own (and in the Classic look). A rock of the original's stands at any size as
+`hrock1@<name>` (its artefact's box) or `hrock1@9x7x5` (across, deep, high). `ArenaGroundTests` checks that both halves are the same
+and every place is reached by the smallest and largest hero. `MACHINES_MAP_TOUR=<folder>;<name>=x,y,up,towardsX,towardsY,towardsUp;...`
+takes pictures of a map from many places in one run, without the HUD, and logs each one's frame time (`MapTour.cs`).
 
 The prologue's escape (section 7) has two switches of its own, both with `MACHINES_MAP=prolog` and
 `MACHINES_STORY=prolog,12` (or `13`, `14`). `MACHINES_STORY_ESCAPE_TEST=lift|crates|breach|hold|shutter|jets|bridge|bay` (offline
@@ -819,6 +828,23 @@ for a wave, 500 for a boss and half of the BMUs earned, times 1.5 on Hard and 2 
 never a stronger hero: start chassis from wave 10 (Reaper, Overseer with a squad of three) to 30 (Gorilla), chips by
 milestones, the third and fourth arena at wave 10 and 20, and Hardcore at wave 15 on Hard. All that is kept in
 `user://wired.json`. A run is saved and recorded like any match, and its recording plays back whatever the profile holds.
+
+### Arena
+
+Arena is three against three on two lanes, played in third or first person: towers, a gate per lane and a core on each side,
+troops marching every 30 seconds, two points and a boss in the middle. Everyone starts at level 1 with two bolters on one of
+six machines and buys the rest during the match; nothing touches any account. In the code it is a Battle whose
+`BattleOptions.Arena` is set: rules in `GameWorld.Arena.cs` and `GameWorld.ArenaTroops.cs`, numbers in
+`Survival/ArenaCatalogue.cs`, bots in `BattleBot.Arena.cs`, a map's places in `data/maps/<scenario>.arena.json`. Rules and
+decisions: `renders/concepts/arena/spec.md`, `log.md` and `map-format.md`.
+
+- `dotnet run -c Release --project tools/arena-bench -- play arena 48 [Easy|Hard]` plays that many matches of bots and sums up
+  length, sides and machines; `check <scenario>` measures a map's ways, `log <scenario> <seed>` tells one match.
+- `MACHINES_ARENA=arena[,machine=<chassis>][,bots=easy|normal|hard][,colour=<race>][,watch]` starts an arena without the menus;
+  with `watch` a bot plays the seat too.
+- `MACHINES_ARENA_DRIVE=<folder>[,...]` goes through the menus and plays a match by keys and mouse, with pictures
+  (`ArenaDriver.cs` lists the options). `MACHINES_MP=host,<relay>,arena=arena,players=<n>` opens an arena room, and
+  `tools/net-bots` fills its seats with clients.
 
 ## Multiplayer
 

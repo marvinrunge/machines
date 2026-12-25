@@ -80,6 +80,8 @@ public static class BattlePod
     /// </summary>
     public static string Briefing(BattleOptions battle, string scenario)
     {
+        if (battle.Arena is not null)
+            return ArenaPage.Briefing(battle, scenario);
         var map = BattleCatalogue.Map(scenario);
         var (top, bottom) = (battle.Tier, BattleCatalogue.BracketBottom(battle.Tier));
         var bracket = top == bottom ? BattleDraft.Roman(top) : $"{BattleDraft.Roman(bottom)}–{BattleDraft.Roman(top)}";

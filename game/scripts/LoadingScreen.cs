@@ -71,7 +71,7 @@ public partial class LoadingScreen : CanvasLayer
     /// name in the player's language, a story's chapter by its title ("PROLOGUE – FAULT").
     /// </summary>
     public static string MapName(MatchRequest request) => request.Options.Story is { } story ? StoryProgress.Heading(story.Chapter) :
-        (request.Options.Battle is not null && Machines.Sim.Survival.BattleCatalogue.Map(request.Scenario) is { } battle ? BattlePod.MapName(battle)
+        (request.Options.Battle is not null && Machines.Sim.Survival.ArenaCatalogue.MapFor(request.Options.Battle, request.Scenario) is { } battle ? BattlePod.MapName(battle)
             : request.Scenario.Equals(request.Planet, StringComparison.OrdinalIgnoreCase) ? request.Scenario : $"{request.Scenario}   ·   {request.Planet}")
             .ToUpperInvariant();
 

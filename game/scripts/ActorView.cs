@@ -950,6 +950,17 @@ public partial class ActorView : Node3D
     public static (int Made, double Milliseconds) TrianglesMade;
 
     /// <summary>
+    /// Makes the triangles <see cref="Surface"/> looks through of every mesh under <paramref name="model"/>, which the first
+    /// shot at each model waited for (up to 17 ms a frame).
+    /// </summary>
+    public static void MakeTriangles(Node model)
+    {
+        foreach (var mesh in model.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
+            if (mesh is { Skin: null, Mesh: ArrayMesh shape })
+                Triangles.GetValue(shape, Make);
+    }
+
+    /// <summary>
     /// Where the segment from <paramref name="from"/> to <paramref name="to"/> first meets the model's own triangles,
     /// with the face's normal turned towards <paramref name="from"/>, or null: for shots to strike the hull itself, not
     /// the box round the whole model.
@@ -991,14 +1002,14 @@ public partial class ActorView : Node3D
             nearest = (point, normal.Dot(from - point) < 0 ? -normal : normal);
         }
         return nearest;
+    }
 
-        static TriangleMesh? Make(Mesh shape)
-        {
-            var started = System.Diagnostics.Stopwatch.GetTimestamp();
-            var made = shape.GenerateTriangleMesh();
-            TrianglesMade = (TrianglesMade.Made + 1, TrianglesMade.Milliseconds + System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
-            return made;
-        }
+    private static TriangleMesh? Make(Mesh shape)
+    {
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        var made = shape.GenerateTriangleMesh();
+        TrianglesMade = (TrianglesMade.Made + 1, TrianglesMade.Milliseconds + System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+        return made;
     }
 
     /// <summary>How far along the ray it first meets the box of a mesh under <paramref name="root"/>, or null.</summary>

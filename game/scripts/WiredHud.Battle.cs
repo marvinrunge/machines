@@ -40,7 +40,7 @@ public partial class WiredHud
     private float BattlePlateHeight => PlateTop + TeamHead + RowHeight * TeamHeroes + PlatePad;
 
     /// <summary>How far down the battle's plate and the capture bars under it reach.</summary>
-    private float BattleHanging => (BattlePlateHeight + (_battle is { Capture: true } ? CaptureHeight + 6 : 0) + Gap) * _u;
+    private float BattleHanging => _arena is not null ? ArenaHanging : (BattlePlateHeight + (_battle is { Capture: true } ? CaptureHeight + 6 : 0) + Gap) * _u;
 
     private void FollowBattle(BattleReadout now, float delta)
     {
@@ -72,10 +72,17 @@ public partial class WiredHud
             _dashReadyAt = _time;
         _dashWasReady = dashReady;
         FollowSpecial(now.SpecialView);
+        if (_arena is { } arena)
+            FollowArena(arena, delta);
     }
 
     private void DrawBattle(BattleReadout now)
     {
+        if (_arena is { } arena)
+        {
+            DrawArena(now, arena);
+            return;
+        }
         DrawDanger();
         // Once the battle is over its banner says what came of it: no pod pointer, hero mark or located enemy is drawn into it.
         if (_game.World.Battle is not { Over: true })
@@ -241,7 +248,7 @@ public partial class WiredHud
             DrawLine(at + new Vector2(-2 * _u, -5 * _u), at + new Vector2(across + 2 * _u, -5 * _u), Danger, Mathf.Max(2 * _u, 1));
         var room = 186 - 13 - tag - across / _u - 8;
         if (room > 24)
-            Say(at + new Vector2(across + 8 * _u, 0), Fit(PersonOf(hero) ?? $"{HangarText.Name(hero.Chassis)} {BattleDraft.Roman(hero.Tier)}", 12, room), 12, new Color(MenuTheme.Dim, alpha));
+            Say(at + new Vector2(across + 8 * _u, 0), Fit(PersonOf(hero) ?? (_arena is not null ? HangarText.Name(hero.Chassis) : $"{HangarText.Name(hero.Chassis)} {BattleDraft.Roman(hero.Tier)}"), 12, room), 12, new Color(MenuTheme.Dim, alpha));
 
         // The bar and its armour line keep to the row's upper half, the line below them to its lower.
         var bar = new Rect2(row.Position + new Vector2(196 * _u, 3 * _u), new Vector2(row.Size.X - 198 * _u, 6 * _u));
@@ -319,6 +326,9 @@ public partial class WiredHud
     /// </summary>
     private float DrawLives(BattleHeroReadout hero, float right, float top, float size, float step)
     {
+        // An arena's heroes come back as often as they fall: their level stands here.
+        if (_arena is not null)
+            return DrawLevel(hero.Player, right, top);
         for (var i = 0; i < hero.Lives; i++)
         {
             var pip = new Rect2(new Vector2(right - (i + 1) * step * _u + (step - size - 1) * _u, top), new Vector2(size, size) * _u);
@@ -461,6 +471,12 @@ public partial class WiredHud
         Plate(box, new Color(0, 0, 0, 0.82f), Danger, 16);
         Say(new Vector2(middle, box.Position.Y + 50 * _u), Lang.T("Body lost").Caps(), 36, Danger, 0.5f);
         Say(new Vector2(middle, box.Position.Y + 136 * _u), Lang.T("Back in {0} s", Mathf.CeilToInt(seconds)), 64 + beat * 6, Colors.White, 0.5f);
+        if (_arena is not null)
+        {
+            Say(new Vector2(middle, box.Position.Y + 190 * _u), Lang.T("The next body stands at your core"), 22, MenuTheme.Text, 0.5f);
+            Say(new Vector2(middle, box.Position.Y + 218 * _u), Lang.T("Until then: shop with {0}", KeyMap.Name(KeyMap.Act.Hangar)), 19, Gold, 0.5f);
+            return;
+        }
         Say(new Vector2(middle, box.Position.Y + 190 * _u), Lang.T("The next body stands at the pod"), 22, MenuTheme.Text, 0.5f);
         var left = now.You.LivesLeft - 1;
         Say(new Vector2(middle, box.Position.Y + 218 * _u), left == 0 ? Lang.T("This is your last life") : Lang.T("Lives left after it: {0}", left), 19, left == 0 ? Warning : MenuTheme.Dim, 0.5f);
@@ -504,9 +520,9 @@ public partial class WiredHud
         var (width, top, bottom) = ((_size.X - Left) * 0.36f, y - 70 * _u, y + 150 * _u);
         DrawPolygon([new Vector2(middle - width, top), new Vector2(middle, top), new Vector2(middle, bottom), new Vector2(middle - width, bottom)], [clear, dark, dark, clear]);
         DrawPolygon([new Vector2(middle, top), new Vector2(middle + width, top), new Vector2(middle + width, bottom), new Vector2(middle, bottom)], [dark, clear, clear, dark]);
-        Say(new Vector2(middle, y - 30 * _u), Lang.T("The battle begins in").Caps(), 26, MenuTheme.Text, 0.5f, outline: 2);
+        Say(new Vector2(middle, y - 30 * _u), Lang.T(_arena is not null ? "The arena opens in" : "The battle begins in").Caps(), 26, MenuTheme.Text, 0.5f, outline: 2);
         Say(new Vector2(middle, y + 92 * _u), seconds.ToString(), 120 + beat * 14, seconds <= 3 ? Gold.Lerp(Colors.White, beat * 0.4f) : Colors.White, 0.5f, outline: 3);
-        var goal = BattlePod.Goal(_game.World.Battle!.Options.Win);
+        var goal = _arena is not null ? ArenaPage.Goal : BattlePod.Goal(_game.World.Battle!.Options.Win);
         Say(new Vector2(middle, y + 136 * _u), goal, 22, MenuTheme.Glow, 0.5f, outline: 2);
     }
 }

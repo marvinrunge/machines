@@ -78,6 +78,8 @@ public partial class WeaponDisplay : Control
     /// <summary>A Wired hero's automatic guns, a small row under the panels, and whether the player holds their fire.</summary>
     public void ShowAutoGuns(IReadOnlyList<AutoGun> guns, bool held) => (_autos, _autosHeld) = (guns, held);
 
+    private double _sinceDrawn = 1;
+
     public override void _Process(double delta)
     {
         if (!Visible)
@@ -94,6 +96,11 @@ public partial class WeaponDisplay : Control
         foreach (var place in _places ?? [])
             if (place.Weapon is null)
                 Drop(place.Mounting, true);
+        // Drawing it takes half a millisecond: thirty times a second is enough for what moves on it.
+        _sinceDrawn += delta;
+        if (_sinceDrawn < 1 / 30.0)
+            return;
+        _sinceDrawn = 0;
         QueueRedraw();
     }
 

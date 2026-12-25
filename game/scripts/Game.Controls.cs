@@ -122,6 +122,8 @@ public partial class Game
                 Dash();
             else if (KeyMap.Is(@event, KeyMap.Act.Special))
                 UseSpecial();
+            else if (World.Arena is not null)
+                ArenaInput(@event);
             return;
         }
         if (KeyMap.Is(@event, KeyMap.Act.SquadFollow))

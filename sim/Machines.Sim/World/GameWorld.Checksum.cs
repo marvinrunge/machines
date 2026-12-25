@@ -73,6 +73,7 @@ public sealed partial class GameWorld
             Mix(WiredFingerprint());
         if (Battle is not null)
             Mix(BattleFingerprint());
+        Arena?.MixInto(Mix);
         if (Story is not null)
             Mix(StoryFingerprint());
         // Deck doors sliding open: nothing in a match without one.

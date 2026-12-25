@@ -276,7 +276,8 @@ public static class GraphicsSettings
 
     /// <summary>
     /// How much the remake's look may cost (<see cref="GraphicsQuality"/>), kept in the settings; MACHINES_QUALITY sets it
-    /// for one run (low, medium, high or ultra), unsaved. High until chosen.
+    /// for one run (fastest, low, medium, high or ultra), unsaved. Until chosen it is the one measured for this computer
+    /// at the first start (<see cref="QualityProbe"/>), High before that.
     /// </summary>
     public static GraphicsQuality Quality
     {
@@ -290,8 +291,27 @@ public static class GraphicsSettings
             var config = new ConfigFile();
             config.Load(File);
             config.SetValue("graphics", "quality", value.ToString());
+            // Chosen by hand: not measured for again.
+            config.SetValue("graphics", "quality_measured_on", "");
             config.Save(File);
         }
+    }
+
+    /// <summary>The graphics card the quality was measured on, or empty once the player has chosen one.</summary>
+    private static string MeasuredOn => (string)SavedValue("quality_measured_on", "");
+
+    /// <summary>Whether the quality is the one measured for this computer, not one the player chose.</summary>
+    public static bool QualityMeasured => MeasuredOn.Length > 0;
+
+    /// <summary>Whether to measure: the player has not chosen a quality, and none was measured with this graphics card.</summary>
+    public static bool MeasureDue(string card) =>
+        ((string)SavedValue("quality", "")).Length == 0 || QualityMeasured && MeasuredOn != card;
+
+    /// <summary>Keeps the quality measured with this graphics card (see <see cref="QualityProbe"/>).</summary>
+    public static void Measured(GraphicsQuality quality, string card)
+    {
+        Quality = quality;
+        Save("quality_measured_on", card.Length > 0 ? card : "unknown");
     }
 
     /// <summary>How the look is called in the menus.</summary>

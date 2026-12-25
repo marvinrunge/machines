@@ -48,8 +48,8 @@ public partial class PlanetLook : Node
     /// <summary>Haze darker than this (its colour's luminance) only swallows light and is left out.</summary>
     private const float BlackHaze = 0.04f;
 
-    /// <summary>The classic look's shadows are the original's: the plates under the models, not the sun's.</summary>
-    public static bool PaintedShadows => !GraphicsSettings.Lighting && GraphicsSettings.Models == ModelLook.Original;
+    /// <summary>The classic look's shadows are the original's: the plates under the models, not the sun's. So are those of every look at the fastest quality.</summary>
+    public static bool PaintedShadows => !QualityTiers.SunShadows || !GraphicsSettings.Lighting && GraphicsSettings.Models == ModelLook.Original;
 
     private static readonly Lazy<ShaderMaterial> Plate = new(() => new ShaderMaterial
     {
@@ -556,7 +556,7 @@ public partial class PlanetLook : Node
     {
         ["m_desert"] = "desert", ["desspy"] = "desert", ["daynight"] = "desert", ["desert"] = "desert", ["wrackoede"] = "desert",
         ["m_green"] = "green", ["mgreendn"] = "green", ["m_dales"] = "green", ["mdalesdn"] = "green", ["finger"] = "green",
-        ["hilly"] = "green", ["talonth8"] = "green",
+        ["hilly"] = "green", ["talonth8"] = "green", ["arena"] = "green",
         ["ice"] = "ice", ["icedn"] = "ice", ["micey"] = "ice", ["miceydn"] = "ice", ["resfac"] = "ice",
         ["m_moon"] = "lunar", ["mmoony"] = "lunar", ["1o1"] = "lunar", ["1o2"] = "lunar", ["1o3"] = "lunar", ["CommSat"] = "lunar",
         ["dogbar"] = "lunar", ["multidog"] = "lunar", ["seekndes"] = "lunar", ["tut"] = "lunar",
@@ -768,6 +768,13 @@ public partial class PlanetLook : Node
     public static void Smooth(Viewport viewport, bool temporal)
     {
         temporal &= System.Environment.GetEnvironmentVariable("MACHINES_TAA") != "0";
+        if (!QualityTiers.Temporal)
+        {
+            // The fastest quality in every look: drawn smaller, sharpened up in one step, the cheapest smoothing.
+            (viewport.Scaling3DMode, viewport.Scaling3DScale) = (Viewport.Scaling3DModeEnum.Fsr, QualityTiers.RenderScale);
+            viewport.ScreenSpaceAA = Viewport.ScreenSpaceAAEnum.Fxaa;
+            return;
+        }
         viewport.Scaling3DMode = temporal ? Viewport.Scaling3DModeEnum.Fsr2 : Viewport.Scaling3DModeEnum.Bilinear;
         // Lower qualities draw the 3D picture smaller and let FSR 2 bring it up to the window's size.
         viewport.Scaling3DScale = temporal ? QualityTiers.RenderScale : 1;

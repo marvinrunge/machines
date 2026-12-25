@@ -70,6 +70,12 @@ public sealed partial class ClassicAssets
     /// <summary>The planet's original overview image (<c>map.BMP</c>), if the game copy is present.</summary>
     public Texture2D? PlanetMap(string planet)
     {
+        // An own planet may bring its picture (the arena): the original has none of it.
+        if (OwnPlanet(planet) is { } own && Path.Combine(own, "map.png") is var picture && File.Exists(picture) && Image.LoadFromFile(picture) is { } image)
+        {
+            image.GenerateMipmaps();
+            return ImageTexture.CreateFromImage(image);
+        }
         if (_gameFolder is null)
             return null;
         var path = Path.Combine(_gameFolder, "models", "planet", planet, "map.BMP");
@@ -459,7 +465,14 @@ public sealed partial class ClassicAssets
     }
 
     /// <summary>The plate painted on the ground under a machine or building as its shadow (see <see cref="IsPaintedShadow"/>), or null.</summary>
-    public Mesh? PaintedShadow(string id, Race race) => ModelPath(id, race) is { } path ? Plate(path) : null;
+    public Mesh? PaintedShadow(string id, Race race)
+    {
+        if (ModelPath(id, race) is not { } path)
+            return null;
+        // The machines rebuilt by hand have no plate of their own: the original's under them, where there is one.
+        return Plate(path) ?? (_modelFolder is not null && FindModel(Path.Combine(_modelFolder, race.ToString().ToLowerInvariant()), id) is { } original
+            && original != path ? Plate(original) : null);
+    }
 
     /// <summary>As <see cref="PaintedShadow"/> under an artefact.</summary>
     public Mesh? ArtefactShadow(string modelsFile, string name) =>

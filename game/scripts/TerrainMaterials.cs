@@ -96,7 +96,7 @@ public static class TerrainMaterials
              (3, 18.4f, -6.4f, 8), (3, 28.5f, -8.1f, 10.1f), (3, 39.6f, -8.8f, 12.5f),
              (Original, 17.6f, -4, -19), (Original, 30, -12, -6)]),
         // Hills: sand, grey gravel, lush grass, dark rock.
-        new(["hilly", "talonth8"],
+        new(["hilly", "talonth8", "arena"],
             [new("beach", "#9c804c", 1), new("gravel", "#484941", 1), new("lushgrass", "#3e461a", 1), new("mossrock", "#443f32", 1)], 3,
             ["wat00", "metal", "metal2", "ductf_t"],
             [(0, 30.3f, 1.9f, 18.8f), (0, 53, 2.7f, 31.7f), (0, 57.1f, 4.1f, 32.8f),
@@ -170,6 +170,12 @@ public static class TerrainMaterials
     /// lava flowing and glowing (<see cref="LavaGlsl"/>), the sulphur a crust of crystals.
     /// </summary>
     private static readonly HashSet<string> Lava = ["m_moon", "dogbar"], Sulphur = ["m_moon"];
+
+    /// <summary>
+    /// The planets whose cliffs keep the relief of their pictures on every side: the arena's halves mirror one another, and
+    /// both teams are to see their walls lit alike. The others keep the look they have.
+    /// </summary>
+    private static readonly HashSet<string> TrueSides = new(StringComparer.OrdinalIgnoreCase) { "arena" };
 
     /// <summary>The families (by their first planet) with water on them; the others have nothing that mirrors.</summary>
     private static readonly HashSet<string> Wet = ["m_green", "hilly"];
@@ -465,6 +471,7 @@ public static class TerrainMaterials
                 shader.SetShaderParameter("sulphur_ground", Sulphur.Contains(family.Planets[0]));
                 // Only the green planets keep water in their painted tiles (the hills keep their water tiles whole).
                 shader.SetShaderParameter("water_ground", family.Planets[0] == "m_green");
+                shader.SetShaderParameter("true_sides", TrueSides.Contains(planet));
                 shader.SetShaderParameter("waves", WaveNormals);
                 if (roads.Contains(s) && Asphalt.Value is { } asphalt)
                 {
@@ -1046,6 +1053,9 @@ public static class TerrainMaterials
             uniform bool sulphur_ground = false;
             // The water the shore tiles keep, drawn anew (WaterGlsl), on the planets that have water.
             uniform bool water_ground = false;
+            // The relief of the side pictures as they lie, the same on either face; else turned by the face, which lights
+            // one side of a hill the wrong way round.
+            uniform bool true_sides = false;
             uniform sampler2D waves : filter_linear_mipmap, repeat_enable;
             uniform sampler2DArray layer_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
             uniform sampler2DArray layer_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -1131,7 +1141,7 @@ public static class TerrainMaterials
                         l.albedo += mix(texture(layer_albedo, sx), texture(layer_albedo, bx), second) * w.x;
                         if (near > 0.01) {
                             vec3 tx = texture(layer_normal, sx).xyz * 2.0 - 1.0;
-                            l.bend += vec3(0.0, -tx.y, tx.x * sign(n.x)) * w.x;
+                            l.bend += vec3(0.0, -tx.y, tx.x * (true_sides ? 1.0 : sign(n.x))) * w.x;
                             l.rough += texture(layer_rough, sx).r * w.x;
                         } else
                             l.rough += 0.9 * w.x;
@@ -1142,7 +1152,7 @@ public static class TerrainMaterials
                         l.albedo += mix(texture(layer_albedo, sz), texture(layer_albedo, bz), second) * w.y;
                         if (near > 0.01) {
                             vec3 tz = texture(layer_normal, sz).xyz * 2.0 - 1.0;
-                            l.bend += vec3(tz.x * -sign(n.z), -tz.y, 0.0) * w.y;
+                            l.bend += vec3(tz.x * (true_sides ? 1.0 : -sign(n.z)), -tz.y, 0.0) * w.y;
                             l.rough += texture(layer_rough, sz).r * w.y;
                         } else
                             l.rough += 0.9 * w.y;
