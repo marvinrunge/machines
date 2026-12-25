@@ -340,6 +340,12 @@
   .hdlists li.made { color: var(--glow); }
   .hdlists li small { color: var(--dim); }
 
+  /* A few of the showcase's cards; machines.html has them all. */
+  .showcase { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 12px 0 18px; }
+  .showcase img { display: block; width: 100%; height: auto; background: radial-gradient(circle at 50% 45%, #5b6b5f, #1b2a20 75%); }
+  .button.showall { margin-inline: 9px; }
+  @media (max-width: 640px) { .showcase { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
   footer {
     margin: 8px 9px 0;
     font-size: 14px;
@@ -431,6 +437,22 @@
           <details class="parts"><summary data-t="hdList">Which machines have an HD model</summary><div class="hdlists" id="hd-lists"></div></details>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="showcase">
+    <h3 id="showcase" data-t="showcase">Machines and buildings</h3>
+    <div class="chip card">
+      <p data-t="showcasep">Every machine and building, rebuilt in HD. Pick one and turn it round.</p>
+      <div class="showcase">
+        <a href="machines.html"><img src="machines/ADMINISTRATOR_7_COMMANDER-card.webp" width="320" height="320" loading="lazy" alt="Imperator"></a>
+        <a href="machines.html"><img src="machines/AGGRESSOR_4_ASSASSIN_LR_PLASMA_RIFLE_X2-card.webp" width="320" height="320" loading="lazy" alt="Thresher"></a>
+        <a href="machines.html"><img src="machines/AGGRESSOR_3_GRUNT_LR_HEAVY_BOLTER1_X2-card.webp" width="320" height="320" loading="lazy" alt="Grunt 3"></a>
+        <a href="machines.html"><img src="machines/AGGRESSOR_7_MANTA-card.webp" width="320" height="320" loading="lazy" alt="Manta"></a>
+        <a href="machines.html"><img src="machines/FACTORY_1_MILITARY-card.webp" width="320" height="320" loading="lazy" alt="Military Factory 1"></a>
+        <a href="machines.html"><img src="machines/ADMINISTRATOR_4_BOSS-card.webp" width="320" height="320" loading="lazy" alt="Bumblebee"></a>
+      </div>
+      <a class="chip button lit showall" href="machines.html"><span data-t="showall">See them all</span></a>
     </div>
   </section>
 
@@ -530,6 +552,7 @@
       exp3: "Mehr Assets, die der erste Start herunterlädt",
       win: "Windows 10/11, 64 Bit", lin: "64 Bit, Vulkan",
       hdList: "Welche Maschinen ein HD-Modell haben",
+      showcase: "Maschinen und Gebäude", showcasep: "Alle Maschinen und Gebäude, in HD neu gebaut. Such dir eine aus und dreh sie.", showall: "Alle ansehen",
       modes: "Spielen",
       m1: "Kampagne", m1p: "Die Missionen des Originals, mit Einsatzbesprechungen und Filmen.",
       m2: "Gefecht", m2p: "Alle 32 Karten gegen die KI des Originals, allein oder mit Freunden.",
