@@ -18,8 +18,8 @@ your own copy of the game.
 | **Campaign** | **Skirmish** |
 | ![Wired in first person](site/shots/wired.jpg) | ![A five against five battle](site/shots/battle.jpg) |
 | **Wired** | **Battle** |
-| ![The pod: a Knight 4 with a multi launcher and a plasma cannon](site/shots/pod.jpg) | ![The chassis path from tier I to VIII](site/shots/tree.jpg) |
-| **The pod**: build your hero | **The chassis path** |
+| ![The hangar: an Imperator with its weapons](site/shots/pod.jpg) | ![The chassis tree from the Grunt 1 to the Imperator](site/shots/tree.jpg) |
+| **The hangar**: build your hero | **The chassis tree** |
 
 ## What's in it
 
