@@ -12,6 +12,11 @@
   wenn genug Baupläne gesammelt sind. Eine Ausnahme ist der **Tankstopp** in Akt 3 (entschieden 2026-12-01): eine kleine
   Aufbau-Mission auf festen Plätzen, als Vorgeschmack.
 - **Held:** ein Locator, der das falsche Update nicht bekommen hat. Underdog auf geheimer Mission.
+- **Das Chassis des Helden ist dynamisch** (Nutzer, 2026-12-03): Der Spieler wählt zwischen verschiedenen Chassis. Keine
+  Karte setzt ein bestimmtes voraus. Folgen: Die Außenkarten stellen den Helden nicht als feste Maschine auf, sondern
+  bekommen ihn beim Start so, wie der Spieler ihn gebaut hat. Und ob er durch einen 3-m-Kriechschacht passt, lässt sich
+  nicht sicher sagen: Ab dem Punkt, an dem das Chassis wählbar ist, braucht jeder Schacht einen zweiten Weg für große
+  Körper.
 - **Die Kryokapseln sind nicht auf dem Mutterschiff.** Sie sind versteckt, und nur der Locator trägt, wo: in einem schreibgeschützten Kern, den er selbst nicht lesen kann (das Schloss). Den Schlüssel dazu hat nur der Hauptrechner des Mutterschiffs. „Keiner trägt alles“ gilt von Anfang an (vereinheitlicht 2026-12-05, siehe „Was der Locator weiß“). Sie zu finden
   und zu bergen ist das Ziel der ersten Spielhälfte.
 - **Ablauf:** erst stranden und überleben, Schrott sammeln, aufbauen → wieder ein Raumschiff → Midgame: die Kapseln auf
@@ -158,7 +163,7 @@ sind.
 | Eingreiftrupp beim Alarm | Reaper mit Plasmagewehren, angeführt von einem Commander 5 | Prolog |
 | Feindliche Grunts, schon aktualisiert | Grunt 1 mit Waffe | Prolog, Akt 2 |
 | **Der Löscher** | Widow (Wired), schwarz-rot lackiert | Prolog (abgeschaltet in einer Klammer, das Schiff weckt ihn beim Alarm), wach ab Akt 1 |
-| **Der Schlepper** | Behemoth 5 ohne Ketten, der sich auf den Armen schleppt und gefressene Teile anschweißt | Akt 1, Akt 2 |
+| **Der Schlepper** | Behemoth 5 ohne Ketten, der sich auf den Armen schleppt und gefressene Teile anschweißt | Akt 2 (aus Akt 1 genommen am 19.12.2026; ob er in Akt 2 bleibt, ist offen) |
 | Rekruten, wartende Maschinen in den Klammern | Grunt 2–3, Reaper 2, dazu Builder und Engineer für die Basis | Prolog, Akt 2 |
 | Angreifer aus dem Lager der Überlebenden | Grunts, Reaper und Knights, geführt vom Löscher | Akt 2 |
 | Wartungsdrohnen des Relais | Spy Locator 3 mit Suchlicht | Akt 3 |
@@ -261,12 +266,12 @@ Erkundung, am Ende ein Ausblick auf Akt 2.
 | # | Abschnitt | Was passiert | Spiel |
 |---|---|---|---|
 | 1 | **Aufprall** | Schwarzbild, das HUD startet neu, Zeile für Zeile. Der Pod liegt schief im Sand, ohne Strom, die Tür offen. Ein Grunt ist beim Aufprall zerbrochen, der andere eingeklemmt. Draußen tobt ein Sandsturm, am Horizont glüht die Rauchsäule. | Grunt wieder zusammensetzen, erster Blick nach draußen. Zeilen seit 2026-12-05 (nur Text): L-7 beim ersten Schritt, Ike über den zerbrochenen Grunt, und der Zusammengesetzte stolpert über sein Update („Einheit W-417 meldet sich zur Aktual- … Korrigiere. Einsatzbereit.“), dann L-7, warum die Zellen |
-| 2 | **Die erste Nacht** | Der Pod hat kaum noch Strom: kein Hangar, kaum Licht. Rund um den Pod liegen Trümmer vom Absturz. Durch den Sturm stapfen Maschinen, die den Absturz überlebt haben. Eine davon ist der **Schlepper**: ein halb zerstörter Behemoth ohne Ketten, die sich mit den Armen vorwärtszieht und alles frisst, was nach Metall klingt. | Horror: Teile für den Pod sammeln, im Sturm verstecken, Scheinwerfer sparsam. Der Schlepper ist nicht zu besiegen, nur zu umgehen. Kommt er dem Locator zum ersten Mal auf 70 m nah: „Da schleift etwas durch den Sand. Groß. Es sieht nichts, es hört. Und die Zellen klappern.“, danach Ike: „Das war mal ein Behemoth. Die Ketten sind weg, und er kommt trotzdem. Den hält nichts auf.“ |
+| 2 | **Die erste Nacht** | Der Pod hat kaum noch Strom: kein Hangar, kaum Licht. Rund um den Pod liegen Trümmer vom Absturz. Durch den Sturm fährt die **Nachtwache** der Überlebenden mit Suchscheinwerfern durch die Trümmer: drei Grunts und ein Reaper (Nutzer 2026-12-19, statt des Schleppers). | Schleichen und kämpfen: Teile für den Pod sammeln, den Lichtkegeln ausweichen; der Reaper ist die echte Gefahr. |
 | 3 | **Strom** | Mit den Teilen läuft der Pod wieder an. Licht, Wärme, und der Hangar öffnet sich zum ersten Mal. Am Hangar-Terminal im Pod rüstet der Locator die Truppe um: Bob und Ike steigen auf das Grunt-2-Chassis aus dem Bestand des Pods. | Erster Besuch im Hangar, erstes Upgrade (Grunt 2), Hangar-Tutorial. Ike zum Strom, L-7 zum Hangar, Bob zum neuen Chassis |
 | 4 | **Der Friedhof** | Der Morgen zeigt: Die Ebene ist voller uralter Pods und Maschinen, Jahrhunderte älter als der Absturz. Es sind **Prototypen**, die erste Generation der Maschinen. Hier wurde schon einmal gesät, und es ist gescheitert. In einem der Wracks liegt ein alter Prototyp-Locator, das Gehäuse leer. Sein Datenfragment: „Planet ungeeignet. Rückruf erbeten. Keine Antwort.“ In den toten alten Grunts stecken noch ihre **Kerne**, und ein alter Rechner hält die **Baupläne der ersten Generation**. Mit dem Morgen öffnet sich der Akt: Das eine Ziel ist das Heckfeld; Friedhof, Funkmast und Werkstatt bereiten den Sturm vor, in beliebiger Reihenfolge. Den Grund sagt L-7 am Morgen (seit 2026-12-05): „Der Pod fliegt nicht mehr. Im Heck des Mutterschiffs steht die Fertigungskonsole mit den Bauplänen. Ohne sie bauen wir nichts, und ohne Schiff kommen wir hier nie weg.“ Ike: „Zu dritt gegen das ganze Heck? Dann brauchen wir mehr Leute. Und bessere Waffen.“ | Erkunden, Kerne ausbauen, den alten Rechner hacken (Baupläne für später), erstes Datenfragment (Lore) |
 | 5 | **Die Weite** | Offenes Gelände rund um den Pod, die Mitte des Akts. Im alten Tagebau die **Werkstatt der Prototypen**: Mit den Kernen vom Friedhof und BMU aus den Wracks der Plünderer weckt der Locator alte Grunts, die ihm als **Trupp** folgen. Sie sind zäh: 54 Trefferpunkte und 45 Panzerung (ein gewöhnlicher Grunt 1 hat 12 und 10; es sind die Werte eines Helden auf dem alten Fahrgestell, die Panzerung um die Hälfte schwerer), und sie flicken sich zwischen den Gefechten selbst, 2 % ihrer Trefferpunkte je Sekunde, sobald sie acht Sekunden lang nichts getroffen hat. Schwer getroffen (weniger als 55 % von Trefferpunkten und Panzerung zusammen) weicht ein alter Grunt zurück: im Sprint hinter den nächsten von Ike und Bob, weg vom Gegner; dort schießt er nur noch auf das, was zu ihm kommt, und greift erst wieder an, wenn er 80 % zurückhat. Verloren bleibt verloren. Ein einziger Weg führt in den Krater, durch eine Bresche im Südrand hinunter zum **Heckfeld** neben dem Heck des Wracks, das die Überlebenden bewachen. Am Loch im Heck, in das die Schleifspuren des Schleppers führen, steht die Konsole mit dem **ersten Bauplan: der Dozer**. Am Ende des Canyons die verschüttete **Grabkammer des ersten Prototyps** (freiwillig, von Anfang an). | Freie Erkundung, Aufrüsten, der erste Trupp, **der Sturm aufs Heckfeld**: den Download des Bauplans halten |
 | 6 | **Das Lauschen** | Am alten Funkmast auf dem Tafelberg hackt der Locator das Funknetz der Überlebenden. Er hört ihren Datenverkehr und sieht einen bekannten Balken: *Rechnerkern-Wiederherstellung: 4 %*. Im Wrack gibt es eine Sicherungskopie des Hauptrechners, und mit ihr der halb entschlüsselte Kern des Locators. Die Überlebenden bauen sie wieder auf. Ihren Alarmkanal kennt der Locator jetzt auch: Beim Sturm stört er ihn. | Hack-Minispiel (Turm-Platine), Wendepunkt: Ab jetzt läuft die Zeit |
-| 7 | **Der Kraterrand** | Ist der Bauplan heruntergeladen, ist die Wiederherstellung des Rechnerkerns so weit, dass der Anführer der Überlebenden erwacht. Die Heckkonsole zeigt den Balken jedem Trio, jetzt bei 9 % (`Act1.CoreRestoreRim`). Wer den Funkmast gehackt hat, hört „Die Wiederherstellung wird schneller. …“; wer nicht, erfährt es hier: „An der Konsole läuft noch etwas: Sie bauen den Hauptrechner wieder auf. Neun Prozent. …“ Die Gruppe erreicht den Rand des Absturzkraters. Unten liegt das Mutterschiff, zerbrochen. Darum ist ein Lager gewachsen: eine Mine, eine Schmelze, Wachtürme mit Suchscheinwerfern. Auf dem Bug des Wracks steht eine einzelne Maschine und schaut genau hierher. Der **Löscher** hat überlebt. Schnitt. | Zwischensequenz, Ende von Akt 1. Akt 2 beginnt am Pod als erster Basis |
+| 7 | **Der Kraterrand** | Ist der Bauplan heruntergeladen, ist die Wiederherstellung des Rechnerkerns so weit, dass der Anführer der Überlebenden erwacht. Die Heckkonsole zeigt den Balken jedem Trio, jetzt bei 9 % (`Act1.CoreRestoreRim`). Wer den Funkmast gehackt hat, hört „Die Wiederherstellung wird schneller. …“; wer nicht, erfährt es hier: „An der Konsole läuft noch etwas: Sie bauen den Hauptrechner wieder auf. Neun Prozent. …“ Die Gruppe erreicht den Rand des Absturzkraters. Unten liegt das Mutterschiff, zerbrochen. Darum ist ein Lager gewachsen: eine Mine, eine Schmelze, Wachtürme mit Suchscheinwerfern. Auf dem Bug des Wracks steht eine einzelne Maschine und schaut genau hierher. Der **Löscher** hat überlebt. Schnitt. *(Seit 2026-12-19 ohne Film und Löscher: vom Rand geht es gleich weiter in Akt 2.)* | Übergang in Akt 2, keine Akt-Karte. Akt 2 beginnt am Pod als erster Basis |
 
 **Spielbar (erste Fassung, `sim/Machines.Sim/Story/Act1.cs`):** Der ganze Akt, Szene 1 bis 7, läuft auf Wracköde, ohne Deck. Der
 Prolog endet nach dem Abwurf in Schwarz mit seiner Karte und führt mit „Weiter“ in Akt 1. Der beginnt mit der **Landung**
@@ -284,31 +289,44 @@ rieselt sekundenlang wieder herunter. Nur der Bug des Pods glüht, im Fall weiß
 Glutfunken treiben in der heißen Luft um ihn. Die letzte Einstellung sieht von oben auf den Pod in seinem Sandwall.
 Ein Ticken abkühlenden Metalls, Schwarz, und aus dem Schwarz wacht die Truppe im Pod auf. Die Musik des Films (Deep Sands, Deep Drums, ihr großer Trommelschlag liegt auf dem Einschlag) wird nicht ausgeblendet: Sie läuft ins Spiel weiter bis zu ihrem Ende, erst danach kommt die Musik der Nacht. Die Konsole und der
 Boden des Pods sind im Film nicht zu sehen. Um den Pod des Spiels liegt danach derselbe Wall, weiter und flacher, vor
-der Tür offen (ein kleiner Krater; der Boden selbst ist nicht ausgehoben). Mitternacht mit Mondlicht steht still (`GameWorld.HeldHour`), dazu Sandsturm. Bob liegt
+der Tür offen (ein kleiner Krater; der Boden selbst ist nicht ausgehoben). Es ist Mitternacht mit Mondlicht, dazu Sandsturm. Die Uhr läuft von da an wie in einem Skirmish, nur dreimal so langsam (seit 2026-12-19, `Act1.SkyRate`, `GameWorld.RunSky`): Ein Tag dauert zwei Stunden, ab Mitternacht bleibt es gut 14 Minuten dunkel. Bob liegt
 zerbrochen im Pod, der Locator setzt ihn zusammen. Der Pod ist der Spiel-Pod aus der Bucht des Prologs, nicht die
 geschlossene Abwurfkapsel: Er liegt leicht schief auf einem geneigten Stück Boden (4° zur Seite, 1,5° zur Tür), ohne Strom
 ist er dunkel, und seine Tür steht offen. Die Truppe startet drinnen; draußen vor der Tür ist Checkpoint 1. Sechs
-Energiezellen liegen in den Trümmern rund um den Pod, einige nah an der Runde des Schleppers (`StoryField`: Benutzen halten, 3 s); jede klappert laut und lockt
-den **Schlepper** an, einen Behemoth 5 ohne Waffen, blind, der nach Gehör sucht und den nichts aufhält. Erwischt er einen
-Grunt, liegt der am Boden; erwischt er den Locator, beginnt die Nacht am Checkpoint neu. Die Zellen kommen hinten in den
+Energiezellen liegen in den Trümmern rund um den Pod, auf den Runden der **Nachtwache** (`StoryField`: Benutzen halten, 3 s); jede klappert laut, und das hört
+die Wache. Die Nachtwache (`Act1.NightPatrols`, seit 2026-12-19 statt des Schleppers) sind zwei Grunt 1 auf der Nordseite des
+Trümmerfelds, wo die meisten Zellen liegen, ein Grunt 1 auf der Südseite und ein Reaper 2 mit Plasmagewehr, der die weite
+Runde um alles fährt; alle mit Suchscheinwerfern und Boltern wie die Wachen im Heckfeld. Gesehen, jagen und kämpfen sie, ihre
+Treffer zählen im Dunkeln halb; wer zu weit von seiner Runde weggelockt wird, gibt auf. Sie lassen sich zerstören. Die Zellen kommen hinten in den
 Pod: Der Strom ist zurück, das Licht flackert an, die Tür fährt zu und wieder auf (Checkpoint 2). Der Pod ist der neuere HD-Pod des Spielers (Crimson Spike Fortress vom 23.11.) mit den Türflügeln des Originals.
 Drinnen liegt kein Sand mehr, sondern ein Stahlboden wie auf dem Deck des Mutterschiffs, mit schwarz-gelben Warnstreifen
 an der Tür und am offenen Bogen hinten.
 Szene 3: Danach ruft das Ziel zum Hangar-Terminal an der Westseite des Pods („Den Hangar des Pods öffnen“, Benutzen
-halten). Der Hangar ist der Bildschirm aus Wired, nur ohne Bank, Preise, Laden und Pfad: unten wählt man L-7, Ike oder
+halten). Der Hangar ist der Bildschirm aus Wired, nur ohne Laden und Pfad; ein Chassis, das das Trio zum ersten Mal anlegt, kostet die Hälfte seines Wired-Preises in BMU (seit 2026-12-19, „BMU ersetzt Erfahrung“: Grunt 3 120, Reaper 2 150; die mitgebrachten Chassis und die zwei Grunt 2 des Pods sind frei), einmal für die ganze Geschichte: unten wählt man L-7, Ike oder
 Bob, links liegen Chassis und Waffen, die gerade niemand trägt. Die Teile gehören dem Trio gemeinsam: die Chassis, mit
 denen es kam, der Bestand des Pods (zwei Grunt-2-Chassis, `Act1.PodStock`) und was die Geschichte aufbewahrt hat (die im
 Wrack markierten Teile aus `saves/story.json`, über die Optionen in den Lauf). Der Locator bleibt ein Locator, ein Grunt
 wird keiner. Im Koop rüstet ein Spieler seinen eigenen Grunt um, der Locator die Grunts des Computers; die Taste für den
 Hangar öffnet ihn im Pod wieder.
-Szene 4, **der Morgen**, ohne Schnitt (Maschinen schlafen nicht): Sobald Bob und Ike beide auf einem Chassis über Grunt 1
-stehen, beginnt nach fünf Sekunden die Dämmerung. Die gehaltene Stunde läuft im Zeitraffer von Mitternacht bis zum Morgen
-(`Act1.DawnSeconds`, dreieinhalb Minuten): Der Himmel wird heller, der Mond verblasst, der Sturm legt sich nach und nach und
-ist zur Hälfte vorbei, und der Schlepper schleppt sich blind Richtung Krater davon (ins Heck des Wracks, wo Akt 2 ihn
-wiederfindet); weit genug weg ist er fort. Niemand wird versetzt, man kann in der Dämmerung schon losfahren, schleichen
-muss man noch. Steht die Sonne am Horizont (nach etwa zwei Minuten zwanzig), ist es Tag: Das Schleichen ist vorbei, L-7
-sagt „Die Sonne kommt. Der Sturm hat sich gelegt.“, und das ist Checkpoint 3; die Sonne steigt noch bis 6° über den
-Horizont (`Act1.Morning`, warmes, staubiges Licht). Wer an Checkpoint 3 neu beginnt, steht vor der Tür des Pods. Ab hier
+**Module und Fähigkeiten** (seit 2026-12-19, „Alle Module und Fähigkeiten soll man finden müssen“): Sie sind die aus
+Wired, mit deren Plätzen (L-7, Grunt 1 und Grunt 2 ein Modulplatz, Grunt 3, Reaper 2 und L-7s Spinne zwei, jede Maschine zwei
+Fähigkeitsplätze), aber keins wird gekauft, jedes wird gefunden, und dann legt man es im Hangar des Pods an (eigene Reiter
+„Module“ und „Fähigkeiten“). Ein Fund sagt „Modul gefunden“ mit dem Namen. In Akt 1: die **Nachtsicht** im alten Locator
+auf dem Friedhof (eigene Stelle neben seinem Fragment), **Panzerplatten** in einem abgerissenen Schaltkasten im Heckfeld,
+ein **Reparatursystem** in einem Schaltkasten bei der Werkstatt, ein **Antrieb** im Lager des Canyon-Postens, ein
+**Zielcomputer** bei der Maschinenkanone im Bunker und die erste Fähigkeit, **Überladung** (heilt die Maschine und das Trio
+in der Nähe), beim besiegten Wächter der Grabkammer. Die Scanner-Verstärkung der Grabkammer bleibt L-7s eigenes Upgrade.
+Die übrigen Module und Fähigkeiten kommen in späteren Akten. Die Fähigkeiten stehen im HUD rechts neben BMU, mit ihrer
+Taste und der Abklingzeit; nur wer selbst spielt, löst sie aus (die Grunts des Computers nicht).
+**Der Himmel wartet nicht auf die Geschichte** und die Geschichte nicht auf ihn (2026-12-19): Nach knapp neun Minuten
+legt sich der Sturm. Wird es hell (gut 14 Minuten nach Mitternacht), ist es Tag, egal wie weit das Trio ist: Das
+Schleichen ist vorbei, L-7 sagt „Die Sonne kommt. Der Sturm hat sich gelegt.“, und die Nachtwache fährt blind Richtung
+Krater davon; weit genug weg ist sie fort. Was von der Nacht noch fehlt (Zellen, Strom, Hangar), macht man dann bei Tag.
+Szene 4, **der Morgen**: Sobald Bob und Ike beide auf einem Chassis über Grunt 1 stehen, öffnet sich eine Sekunde später
+der offene Teil, bei Nacht oder bei Tag. Das ist Checkpoint 3; es gibt kein Ziel „Bis zum Morgen durchhalten“ mehr. Wer an
+Checkpoint 3 neu beginnt, steht vor der Tür des Pods, und die Uhr läuft ab dem Morgen (die Sonne 6° über dem Horizont,
+`Act1.Morning`, warmes, staubiges Licht). Die nächste Nacht kommt nach etwa eineinhalb Stunden Spielzeit; sie verdunkelt
+nur die Sicht (halbe Scannerreichweite), die Nachtwache kommt nicht zurück. Ab hier
 ist der Akt offen, mit **einem Ziel, das zählt** (entschieden 2026-12-01: „die letzte Aufgabe ... am Wrack die Leute zu
 verkloppen und sich dann einen Dozer-Bauplan zu holen“): Das Ziel heißt „Das Heckfeld stürmen. Vorbereiten: Friedhof,
 Funkmast, Werkstatt (0/3)“. Die drei Vorbereitungen gehen in beliebiger Reihenfolge, keine ist Pflicht, aber jede macht den
@@ -405,8 +423,12 @@ betreten kann es niemand.
 **Das Finale, Szene 7:** Ist der Bauplan des Dozers heruntergeladen, denkt L-7: „Die Wiederherstellung wird schneller. Ich will das
 Lager sehen, vom Kraterrand aus.“, und das Ziel heißt „Zum Kraterrand“. Es zeigt auf den Kamm des Kraterrands gleich östlich
 der Bresche, über dem Heckfeld (`Act1.RimView`), von wo nichts vom Rand den Blick auf das Lager und den Bug verstellt
-(außerhalb des Kraters, also ohne Schleichen, und weiter vom Heckfeld als die Wachen gehen). Erreicht der Locator ihn, hält
-die Truppe an, und die Schlusssequenz **Kraterrand** läuft (`data/planets/wrackoede/kraterrand.cut`, ohne Truppe und HUD
+(außerhalb des Kraters, also ohne Schleichen, und weiter vom Heckfeld als die Wachen gehen). **Seit 2026-12-19** (Nutzer: die
+Szene mit dem Löscher „erstmal löschen“, er kommt in Akt 2; Akt 1 endet hier nicht, danach wird das Schiff gebaut, Variante
+A) läuft dort kein Film und steht keine Karte mehr: Ein paar Sekunden nach Erreichen des Rands geht es hinter dem
+Ladebildschirm gleich mit Akt 2 weiter, „Abgerissen“ am Pod; Akt 1 zählt als gespielt. Akt 1 und Akt 2 sollen so ein
+durchgehender Akt werden bis zum Schiffsbau („Werft“). Bis dahin war es so (der Film bleibt erhalten, ungespielt):
+Erreicht der Locator den Rand, hält die Truppe an, und die Schlusssequenz **Kraterrand** läuft (`data/planets/wrackoede/kraterrand.cut`, ohne Truppe und HUD
 im Bild): vom Rand über den Krater, das Wrack in Rauch und Feuer, unten die Lichter des Lagers; hinunter zum Lager mit
 Schmelze, Mine und den Strahlen der Wachtürme; vom Rand findet die Kamera den Bug und zieht heran, und über sein Deck
 steigt eine einzelne Maschine bis an die Bruchkante: der **Löscher**, die Widow aus Wired, anderthalbmal so groß, dunkel
@@ -464,6 +486,8 @@ dem Tafelberg. Bergung abgebrochen.“ Mit **Bauplan und Kern** (in beliebiger R
 der Läufer erst später im Spielverlauf, wenn die Geschichte eine Fabrik hat: ein starkes Chassis, aber nicht zu stark, das es im
 Original nicht gab, früh gefunden, und man freut sich darauf, es endlich zu tragen. Ohne den Kern gibt es ihn nicht, und es gibt ihn **nur über die Geschichte** (Entscheidung 2026-12-01): nicht im Katalog von Wired, Gefecht oder Schlacht, auch nicht zum Freischalten dort. Der
 Puls ist laut, wer in der Nähe ist, hört ihn: Wer zu oft pulst, holt sich Plünderer.
+**Der Canyon** (2026-12-18, Wunsch: „Der Canyon ist sehr lang und sieht langweilig aus“; `Act1.Canyon.cs`, `CANYON`, `ROCKFALL`, `OUTPOST`, `ALLEY` in `tools/planet-maker/wrackoede.py`): etwa 620 m statt 1140 m, und die Fahrt erzählt etwas. Gleich hinter der Mündung der **Posten der Plünderer**: zwei Grunts mit Bolter am Feuer, Kisten, Fässer, ein Generator, ihr Lager mit 40 BMU. In der Mitte ein **Felssturz** von der Ostwand, an der Westwand ein schmaler Weg vorbei, im Osten ein Spalt; oben auf dem Haufen ein **alter Gatling-Turm** der ersten Aussaat, der den Weg noch hält. Die letzten 200 m sind der **Weg der toten Maschinen**: alte Grunts, Vieräugige, ein Läufer, ein Locator und ein Dozer liegen zu beiden Seiten wie Grabsteine, zur Mitte gewandt, zum Eingang hin immer dichter; die alte Sonde liegt unter ihnen. Was besiegt oder geleert ist, bleibt es.
+
 **Die Grabkammer** (gebaut mit Platzhalter-Wänden, `Tomb.cs`, `Act1.Tomb.cs`, Grundriss `tools/deck/grabkammer.py`; Entscheidungen 2026-12-01): Am Ende des Canyons im Nordwesten, wo die alte
 Sonde liegt, ist ein Eingang in den Fels verschüttet. Die Grabkammer gehört zur offenen Mitte von Akt 1 und ist von Anfang an
 machbar, freiwillig wie die Kapsel; in Akt 2 (dieselbe Karte) bleibt sie offen, wenn man sie ausgelassen hat. Drinnen ist es
@@ -488,6 +512,21 @@ absichtlich nicht beantwortet wurde, der erste harte Hinweis auf die Wachstumsdi
 **Der Rückweg:** Die Sprengung am Haupteingang ist laut, die Überlebenden hören sie. Kommt man nach dem Wächter wieder heraus,
 wartet am Ausgang des Canyons ein **Trupp Plünderer**, immer, auch wenn das Heckfeld schon gestürmt ist (dann kommen sie aus
 dem Lager). Solange sie da sind, geht der Rückweg zum Pod nicht (`Act1.NoRecall`): erst freikämpfen, dann nach Hause.
+**Der Bunker** (gebaut, `Act1.Bunker.cs`, `Bunker.cs`, `Dungeon.cs`; vom Spieler im Dungeon-Baukasten gezeichnet,
+`tools/dungeon/levels/bunker.json`, 2026-12-17): Auf dem Friedhof steht der Eingang eines alten Bunkers. Seine Tür lässt sich
+aufschießen und bleibt danach offen. Dahinter liegt eine kleine, beleuchtete Aufzugkabine (`tools/blender/bunker_lift.py`), in
+die man hineinfährt und mit der Benutzen-Taste nach unten fährt. Unten ist ein eigenes Deck (`data/planets/bunker`,
+344 × 224 m) mit drei Ebenen (0, −18 und −36 m) und vier Rampen. Der Weg: die Rampe hinunter, dort zwei schwache Türen zum
+Aufschießen. Die eine führt zur untersten Ebene (Hebel, 20 BMU, **alter Bolter**); der Hebel öffnet den Weg zum **Generator**,
+wo zwei Feuertürme hinter Geheimwänden warten. Eine Rampe führt wieder hinauf in den langen Gang, wo hinter einer Geheimwand zwei
+Reaper 2, ein Grunt 2 mit Flammenwerfer und ein alter Grunt lauern; am Ende kann eine Konsole die Tür hinter dem Trio schließen. In der Halle
+stehen zwei Feuertürme und vier alte Grunts, zwei davon hinter Geheimwänden; zwei Hebel öffnen Archiv (**Flugschreiber**) und
+Lager (60 BMU), zwei Konsolen zusammen die Waffentür. In der Waffenkammer (50 BMU) löst die **alte Gatling** die letzte Falle aus:
+Die Tür geht zu, zwei Pulstürme kommen aus den Wänden, und erst wenn beide fallen, geht sie wieder auf. Eine Geheimwand am
+Anfang kürzt den Rückweg zum Aufzug ab. Gänge von 4 m Breite (Aufzug, Hebel, Konsolen, Bolter) schafft nur L-7. Ohne Licht
+ist es sehr dunkel; wer dem Generator **100 BMU** gibt und danach die Licht-Konsole hackt, hat auf Dauer Licht. Das ist
+freiwillig und ändert nur, was man sieht, nie den Kampf. Was besiegt, geöffnet oder gefunden ist, bleibt so. Im Questlog ist
+der Bunker ein Nebenziel. Das Gleichgewicht ist nicht gespielt.
 **Der Rückweg zum Pod** (gebaut, `Act1.Recall.cs`; user 2026-12-01: „eine Schnelltaste für zurück zum Pod“): Die Karte ist
 groß, und wer bis ans Ende des Canyons fährt, soll nicht alles zurückfahren müssen. Der Locator hält **B** vier Sekunden, dann
 holt die Bake des Pods das Trio und den Trupp vor seine Tür. Das geht nur bei Tag und mit Strom im Pod, nicht vom Pod aus,
@@ -573,7 +612,7 @@ groß wie `ice`), die auch Akt 2 trägt (Basis am Pod, Hüllenstück, Wrack im K
 
 - **Gefälle von Südwest nach Nordost:** Pod und Trümmerfeld (Heimat), dann der Friedhof (Erkundung), am Ende Krater und
   Lager (Feinde). Die Rauchsäule im Nordosten ist von überall zu sehen und zeigt den Weg.
-- **Die erste Nacht** spielt nur im Trümmerfeld rund um den Pod. Der Schlepper zieht dort seine Runde.
+- **Die erste Nacht** spielt nur im Trümmerfeld rund um den Pod. Die Nachtwache zieht dort ihre Runden.
 - **Der Krater ist zu, bis auf einen Weg.** Seine Innenwände sind steil und gestuft, der Boden ist gesperrt; nur ein
   Einschnitt durch den Südrand führt hinunter zum Heckfeld neben dem Heck (`CRATER_WAY`, `STERN_FIELD`). Darin liegt das Wrack des
   Mutterschiffs, das Modell aus der Zwischensequenz „Abwurf“ auf 70 % verkleinert und hinter dem Bug in zwei Teile
@@ -745,13 +784,43 @@ Bob, Ike und zwei Rekruten, gewinnt der Trupp den Kampf.
 (`blueprint:factory1`; die Story-Seite zeigt ihn bei den Bauplänen, den Trupp in einer eigenen Zeile). Ist der Bauplan
 genommen und hängt keine Maschine mehr in ihrer Klammer (befreit oder verloren), heißt das Ziel „Mit dem Trupp zurück zum
 Pod“. Steht der Locator vor der Tür des Pods und jeder Rekrut höchstens 40 m bei ihm, ist **Checkpoint 2** erreicht, der
-Anfang von Abschnitt 2 („Brückenkopf“). Den gibt es noch nicht: Sechs Sekunden später hält der Akt vorerst an, auf Schwarz
-steht seine Karte „Akt 2 – Fortsetzung folgt“, „Als Nächstes: der Brückenkopf am Pod.“ Der Fortschritt notiert Akt 2
-**nicht** als beendet, sondern als erreicht bis Checkpoint 2 (`StoryProgress.ToBeContinued`): „Weiter“ setzt dort wieder
-ein, und sobald Abschnitt 2 gebaut ist, beginnt er an genau dieser Stelle. Bis dahin endet auch ein Start an Checkpoint 2
-nach diesen sechs Sekunden mit derselben Karte.
-Noch offen: Stimmen (alles nur Text), eigene Musik, ein Modell für das Hüllenstück aus Blender, die Rekruten als echte
-Gesichter mit Namen, das Hüllenstück schon in Akt 1 (dort liegt es noch nicht), und Abschnitt 2 bis 8.
+Anfang von Abschnitt 2 („Brückenkopf“).
+**Der Brückenkopf (Abschnitt 2, erste Fassung, `sim/Machines.Sim/Story/Act2.Base.cs`, gebaut 2026-12-03, noch nicht von
+Hand gespielt):** Der Pod wird zum Stützpunkt, ohne echtes RTS. L-7 denkt: „Der Pod bleibt, wo er gefallen ist. Also
+halten wir hier. Seine Fertigung hat den Bauplan des Dozers: Damit fange ich an.“
+**Die Fertigung** steht im Pod auf der Ostseite, gegenüber der Konsole des Hangars (`Act2.Fabricator`). Benutzen halten
+(2 s) baut zuerst den **Dozer** nach dem Bauplan aus Akt 1; er kostet nichts (der Pod hat die Teile für einen) und rollt
+nach 8 s vor die Tür. Ein zerstörter Dozer lässt sich dort neu bauen. Mit dem **Bauplan der Fabrik** aus Abschnitt 1 baut
+die Fertigung danach **Grunts aus Schrott**: 40 BMU, 10 s, einer nach dem anderen, höchstens drei eigene zugleich. Sie
+sind Rekruten wie die aus den Klammern (`recruit:grunt1@fab_1`), folgen dem Trupp und bleiben über Checkpoints erhalten.
+**Sechs feste Bauplätze** liegen im Bogen nördlich und östlich der Tür des Pods, woher das Lager kommt (`Act2.Sites`):
+vier Barrikaden aus je drei Kisten des Absturzes und zwei Scheinwerfer hinter den beiden Lücken zum Krater hin. Jeder
+Platz zeigt einen Lichtrahmen am Boden (cyan: bestellbar, bernstein: bestellt). Am Pfosten dahinter bestellt L-7 ihn
+(Benutzen halten, 1 s); der Dozer fährt hin und baut 10 s lang, in der Reihenfolge der Bestellungen. Was steht, behält
+die Geschichte (`base:wall_n`, `base:light_e`, `base:dozer`): Es steht an jedem Checkpoint wieder und soll in den
+späteren Abschnitten weiterwachsen. Die Barrikaden versperren Weg und Schuss, lassen aber rund 14 m breite Lücken. Wer im
+Lichtkegel eines Scheinwerfers steht, wird bei Nacht so sicher getroffen wie bei Tag (sonst verdirbt die Dunkelheit das
+Zielen aller Maschinen).
+**Die Nachtwache:** Sobald ein Dozer gebaut ist, kann L-7 an der Tür des Pods Wache halten (Benutzen halten, 2 s): Der
+Tag läuft in 20 s ab bis Mitternacht, **Checkpoint 3**. Danach wird nichts mehr gebaut. Der Spieler bestimmt also selbst,
+wann die Nacht kommt; unbebaute Plätze bleiben leer.
+**Der Überfall, „die Rache für das Heckfeld“:** drei Wellen aus dem Lager, jede rund 240 m vor dem Pod abgesetzt: zwei
+Grunt 1 von Nordosten, ein Grunt 2 mit einem Grunt 1 von Osten, zuletzt von Norden der schwere Grunt 3 des Lagers mit
+einem Grunt 2. Je drei Rekruten, die der Trupp bei Einbruch der Nacht hatte, kommt in jeder Welle ein Grunt 1 dazu. Die
+nächste Welle kommt 8 s, nachdem die letzte gefallen ist, spätestens nach 70 s. Die Angreifer fahren zur Tür des Pods und
+kämpfen mit allem, was sie unterwegs sehen; an der Tür gehen sie auf den Nächsten los, nicht gezielt auf L-7. Es ist ein
+offener Kampf ohne Schleichen. Bob meldet die erste Welle, Ike die zweite, Bob den Schweren.
+Ist die dritte Welle gefallen, hat der Pod gehalten (L-7 stellt es fest, Zeile `A2_L7_HELD`).
+Die Nacht läuft in 15 s weiter bis zum Morgen: **Checkpoint 4**. Sechs Sekunden später hält der Akt vorerst an, auf
+Schwarz steht seine Karte „Akt 2 – Fortsetzung folgt“, „Als Nächstes: der Riss ins Wrack.“ Der Fortschritt notiert Akt 2
+**nicht** als beendet, sondern als erreicht bis Checkpoint 4 (`StoryProgress.ToBeContinued`): „Weiter“ setzt dort wieder
+ein, und sobald Abschnitt 3 gebaut ist, beginnt er an genau dieser Stelle.
+Noch offen im Brückenkopf: die Abstimmung der Härte nach einem Durchgang von Hand (ohne Spieler am Steuer verliert der
+Trupp die Nacht meist), die Prototypen, die mitarbeiten, die alten Grunts als feste Wache am Pod, ein Modell für den
+Scheinwerfer und die Fertigung (jetzt ein Mast aus Grundkörpern und eine Konsole der Decks), eigene Musik für die Nacht,
+und Überfälle, die sich aus dem Zustand des Lagers ergeben.
+Noch offen im Akt: Stimmen (alles nur Text), eigene Musik, ein Modell für das Hüllenstück aus Blender, die Rekruten als
+echte Gesichter mit Namen, das Hüllenstück schon in Akt 1 (dort liegt es noch nicht), und Abschnitt 3 bis 8.
 
 **Der Faden durch Akt 2:**
 
@@ -1034,7 +1103,7 @@ Offen:
 
 ### Action-RPG (Kern)
 
-- Der Hangar im Pod ist die Werkstatt: Chassis-Pfad, Waffen, Module. Das gibt es schon.
+- Der Hangar im Pod ist die Werkstatt: Chassis, Waffen, Module und Fähigkeiten. Chassis kosten beim ersten Anlegen BMU, Module und Fähigkeiten werden nur gefunden.
 - Neu: **Locator-Fähigkeiten**, die man ausbaut:
   - **Scanner**: zeigt Verborgenes, Schwachstellen, Schrott und Rätsel-Hinweise.
   - **Hacken**: Türen, Türme, Pods, Maschinen.

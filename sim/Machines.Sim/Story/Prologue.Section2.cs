@@ -52,6 +52,24 @@ public static partial class Prologue
     public const string BeforeH = "192,184";
 
     /// <summary>
+    /// Where Ike and Bob go in the antechamber while door H waits for the trio (<see cref="CloseUp"/>): either side of the way
+    /// from H to I, 8 m past H's frame, between the crate piles.
+    /// </summary>
+    public const string IkePastH = "186,220", BobPastH = "197,220";
+
+    /// <summary>The rooms door H waits for the trio in: the antechamber, or the core beyond it.</summary>
+    public const string PastH = "R8,R9";
+
+    /// <summary>
+    /// How long door H waits for the computer's Grunts once the Locator is in the antechamber, seconds (play test 2026-12-12,
+    /// P-11). At the trio's walk (the limiter is still on: nobody sprints here) both Grunts are in 17 s after it from their
+    /// wait places in the Nordgang, 5 s of that turning on the spot, and 27 s after it from the north lane's west end; from
+    /// deck B's south lane or farther they are not in time. One still outside after this is set down in the antechamber
+    /// (<see cref="BringIn"/>).
+    /// </summary>
+    public const float LateForH = 30;
+
+    /// <summary>
     /// Section 2's beats, from the Thresher's first steps to the antechamber (<see cref="Script"/> joins them in order). Spans
     /// follow the checkpoints 2–5 (Schacht, Schaltraum, Deck B, Wache): a beat before a checkpoint has that checkpoint's span
     /// minus one, so a chapter started there counts it fired.
@@ -140,7 +158,9 @@ public static partial class Prologue
             [new Say(Lines.BobAgain, Bark, 2), new BangBy(1, "valve_w")]),
 
         // "Das Plötzliche": H shrieks open, he gallops to it, the trio is in before him and H slams.
-        new("blast_door", 5, new HackDone("hack_h"), [new OpenDoors("H"), new AutoDoors("I"), new Rush(ThresherRole, BeforeH), new Say(Lines.IkeIn, Bark, 1),
+        // From here he keeps his own size (StoryMarks.OwnSize): hunting he squeezes through what he visibly fits, and that
+        // would be H too; he is to stand before it and never follows into the antechamber.
+        new("blast_door", 5, new HackDone("hack_h"), [new Flag(StoryMarks.OwnSize), new OpenDoors("H"), new AutoDoors("I"), new Rush(ThresherRole, BeforeH), new Say(Lines.IkeIn, Bark, 1),
             new Cue("door h shriek", "190,210"), new SneakTo(1, null), new SneakTo(2, null), new Objective("Get into the antechamber", "R8")]),
         // H slams once the whole trio is past it, in the antechamber or already in the core: the Locator goes straight on to the
         // console, and the Grunts come in later (one sent to bang a valve waits where it was until the core's beat sends it to
@@ -148,9 +168,15 @@ public static partial class Prologue
         // trio is out of his sight: he stands at BeforeH looking along the open H and I into the lit antechamber and core, and
         // a Grunt walking in past him turned his beam on it and through both doors onto the Locator at the console, 64 m off.
         new("antechamber", 5, new InZone("R8"), [new Checkpoint(6), new Section(3), new Objective("Hack the main computer", "hack_core"),
-            new CloseDoors("H", "R8,R9"), new LockDoors("H"), new Unseen(0, true), new Unseen(1, true), new Unseen(2, true)], After: ["blast_door"]),
+            new CloseDoors("H", PastH), new LockDoors("H"), new Unseen(0, true), new Unseen(1, true), new Unseen(2, true)], After: ["blast_door"]),
+        // H waits for the whole trio, and the Grunts that are late still get through (play test 2026-12-12, P-11): while it
+        // stands open the computer's Grunts walk straight in, no longer the sneaking way (they froze in the beam of a Thresher
+        // that is blind to them here, or parked in H's frame, and H never shut), and one still outside LateForH seconds after
+        // the Locator came in is set down in the antechamber. A person's Grunt and one lying down H waits for without limit.
+        new("h_close_up", 5, new AllOf(new Since("antechamber", 0), new Not(new Since("h_shut", 0))), [new CloseUp(IkePastH, BobPastH)], Repeat: true, Every: 1),
+        new("h_late", 5, new AllOf(new Since("antechamber", LateForH), new Not(new Since("h_shut", 0))), [new BringIn(PastH, IkePastH, BobPastH)]),
         new("h_shut", 5, new AllOf(new Since("antechamber", 0), new DoorShut('H')), [new Flag(StoryMarks.Stealth, false), new Cue("door h slam", "190,210"),
-            new Unseen(0, false), new Unseen(1, false), new Unseen(2, false)]),
+            new Unseen(0, false), new Unseen(1, false), new Unseen(2, false), new FallIn(IkePastH, BobPastH)]),
         new("knock", 5, new Since("h_shut", 2), [new Say(Lines.IkeKnock, Bark, 1)]),
 
         // The fuse from the store and door H coupled to his post: his way crossed twice.

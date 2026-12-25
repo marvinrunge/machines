@@ -1,0 +1,395 @@
+// Akt 2, Abschnitt 3 "Der Riss" and the hub of Abschnitt 4 "Drei Teile" (docs/STORY.md, Akt 2 im Detail; Prolog,
+// technical notes, "Wiederverwendung"): the crashed mothership. The prologue's deck, broken: the same rooms under their
+// old names, so players know where they are, with the ship's back broken between the maintenance decks and the hold.
+//   node tools/deck/build.mjs tools/deck/plans/wrack.plan && node tools/deck/deck.mjs data/planets/wrack/wrack.deck
+deck wrack 630 420
+title Akt 2 "Der Riss" and the hub of "Drei Teile": the wreck, the prologue's deck broken (docs/STORY.md, Akt 2 im Detail, Abschnitte 3 and 4)
+note Bow is WEST, stern is EAST: the spine (R10, Hauptgang) runs along the ship; the bays, the maintenance decks and the
+note computer core lie forward, the hold, the lifts and the cooling coil aft. The bow has dug itself into the sand (the
+note west end is buried), the stern stands up and has burnt. The hull's flanks are the south and north edges.
+note The ship's back is broken between the maintenance decks and the hold: the Bruchstelle (BR1, BR2 with BR2s/n/o, BRn, BR3a-d), a
+note canyon of sand and torn decks where the prologue had solid structure, choked at both hulls. BR2, its middle, is the hub.
+note The way of section 3: in by the rent under bay 7 (RISS), the bays, through the torn wall of bay 8 into the Leitstand
+note (the corridor R0 is down), deck A, the service passage S (L-7 crawls the new crack V3 from the E-Nische into the
+note Schaltraum and opens door E; the old duct V1aw is crushed), deck B, and by its torn east wall into the hub BR2.
+note The three ways on: exit_bug at the spine's west end (from the hub: the neck BRn, the stump of the Kabelgang, door K,
+note the burnt core, door J and its old barricade), exit_reaktor down the shaft under the Schachtsteg (the hold, shutter X
+note by the old duct, the Rohrgalerie), exit_heck through the east wall of the Kühlschlange (the spine's east half, the
+note lift, the ramp, the armoury, the Notgang; door P is the short way back to the hold).
+note Size classes: ducts and the 4 m margins are L-7's; the trio's doors, the neck BRn, the gaps in the hold and what is
+note left of the bridge are 6-8 m (no Reaper); the canyon, the spine, P1 and P2 and the blast doors carry the big ones.
+note Doors: open is jammed open or torn off, locked is dead or jammed (a hack, a release or the Grunts' work opens it).
+note Power: bay 7's screen, the Leitstand, the Schaltraum, the Vorraum, the spine's speakers, the Kreuzung, the armoury,
+note the Rohrgalerie, the Notgang and the Kühlschlange on emergency light; the Reparaturnische alone is lit. All else is dark.
+note The base rooms keep their names, titles (see the head of prolog.deck) and the prologue's section numbers; the rooms
+note added here are section 3. WL and R15a are buried and no rooms any more. The corridors the break cut in
+note two keep their name for the west stump; the east stump is the name with an o (P1o, P2o, Ko, V2o, R10o; V1ao is the east stump of the crushed duct V1aw).
+base data/planets/prolog/prolog.deck
+
+// ---- the prologue's script hooks that have no place in the wreck ---------------------------------------------------
+drop cam cam_abwurf_1
+drop zone B1short
+drop zone dust_fall
+drop zone enter_deckA
+drop zone notgang_start
+drop zone pod_zone
+drop zone pod1_pass
+drop zone collapse_notgang
+drop zone fire_notgang
+drop zone rubble_notgang
+drop zone gas_fire
+drop zone aisle
+drop zone x_frame
+drop zone snake_0
+drop zone snake_1
+drop zone snake_2
+drop zone snake_3
+drop zone snake_out
+
+// ---- the way in: a rent in the south hull under bay 7, where L-7 woke -----------------------------------------------
+room RISS 36 8 76 36 h=14 s=3 | Hüllenriss (Einstieg, Sand)
+fill # 36 8 44 16                       // the rent's ragged edge
+fill # 68 28 76 36
+fill # 36 32 40 36
+fill . 44 36 56 40                      // the rent itself, 12 m: into bay 7
+fill c 46 10 52 14                      // sand, low dunes
+fill c 68 20 74 26
+fill h 64 8 76 14                       // a hull plate, on edge
+marker spawn_l7 56 24 90 hero
+marker spawn_ike 48 18 90 hero
+marker spawn_bob 62 18 90 hero
+light riss RISS off
+
+// The bays. Bay 6 (Ike's) is half full of sand; the doors A, B and C stand jammed open, without power.
+fill h 8 40 24 64
+fill c 24 44 28 60
+door A bay7_bay6 door open 36 48 40 56
+door B bay7_bay8 door open 68 48 72 56
+door C bay7_corridor door open 48 64 56 68
+light bay7_emergency R1 emergency       // the screen of bay 7 still runs on emergency power
+light bay6_emergency R2 off
+light bay8_emergency R3 off
+
+// The corridor R0: its west end is buried, and the roof is down between door C and the Leitstand. The old way to deck A
+// is cut; the new one is a rent from bay 8 into the Leitstand A1 (8 m: the trio), whose grate looks onto deck A.
+fill # 8 68 36 80
+fill c 36 70 44 78
+fill h 64 68 84 80
+fill . 96 48 102 56                     // the rent bay 8 - Leitstand
+door D corridor_deckA door open 116 72 120 80
+light corridor_bays R0 off
+light leitstand A1 emergency
+light nische A2 off
+
+// ---- deck A: the Thresher's old ground ---------------------------------------------------------------------------------
+// Its east end is torn open onto the Bruchstelle (BR1, 24 m: anything walks out there). The west link WL is full of sand
+// (buried: no room any more), the east link EL is down in its middle, so the ring is cut and the service passage S is the
+// only way up to deck B.
+fill . 264 44 276 68
+fill # 120 80 136 144
+drop zone WL
+drop light westlink
+drop door F
+fill # 136 112 140 120
+drop marker patrol_thresher_6
+drop marker patrol_ring_r5
+drop marker lure_f
+fill h 248 100 264 128
+drop marker patrol_thresher_3
+drop marker patrol_ring_r2
+fill c 122 26 130 30                    // sand in deck A's west end
+fill c 138 76 144 80
+fill c 256 26 264 32                    // and wreckage at the torn end
+fill c 258 72 264 78
+// The Lager and the Schaltraum stay L-7's (ducts only). The old duct from deck A (V1am, V1aw, V1a) is crushed in the
+// middle; the new way is a crack from the E-Nische straight into the Schaltraum, where door E is opened as before.
+zone R5 140 108 176 132 room height=12 section=2 nogrunt
+zone R7 200 108 224 128 room height=12 section=2 nogrunt
+fill # 170 90 186 94
+zone V1aw 162 90 170 93 room height=3 section=2
+zone V1ao 186 90 196 93 room height=3 section=2
+duct V3 216 90 219 108 s=3 | Riss E-Nische - Schaltraum (nur L-7)
+marker pickup_lager 158 118 0 pickup
+light deckA R4 off
+light eastlink EL off
+light lager R5 off
+light schaltraum R7 emergency           // the Schaltraum has power: door E answers
+light service S off
+light enische ENi off
+
+// ---- deck B ------------------------------------------------------------------------------------------------------------
+// Its east wall is torn onto the hub (20 m). Door H is dead; L-7 crawls the crack V4 into the west service rooms and
+// releases it by hand from the Vorraum.
+fill . 264 164 272 184
+fill c 252 146 258 150
+duct V4 160 208 163 214 s=3 | Riss Deck B - Versorgungsgang (nur L-7)
+marker release_h 200 215 270 switch
+light deckB R6 off
+
+// ---- the burnt-out computer core ---------------------------------------------------------------------------------------
+// The core is a burnt stump, the south barricade (door I) is shot away and I stands open; the north barricade at J still
+// stands as Ike and Bob piled it, and J is jammed behind it: the way on to the bow. K, the trio's way out, stands open;
+// M is dead. The west service corridor R11 is full of sand north of the Vorraum, and its door W onto the spine is gone.
+drop prop core
+drop marker core
+fill h 184 256 200 272
+fill c 178 250 184 256
+fill c 200 270 206 276
+fill c 202 252 208 256
+drop prop crate_r9_1
+drop prop crate_r9_2
+drop marker barricade_I_1
+drop marker barricade_I_2
+drop marker barricade_I_3
+door I vorraum_core blast open 184 228 196 232
+door J core_spine blast locked 184 296 200 300
+door K core_cable door open 224 232 228 240
+door M core_p2 blast locked 224 244 228 258
+fill h 134 252 148 296
+fill c 136 244 144 250
+drop door W
+fill # 134 296 148 300
+zone fire_core 176 248 208 280 fire
+light core R9 off
+light vorraum R8 emergency
+light service_w R11 off
+light service_wa R11a off
+
+// ---- the corridors the break cuts in two: the west stumps keep the name, the east stumps are new rooms ---------------
+zone K 228 232 288 240 room height=8 section=5
+zone P2 228 244 284 258 room height=16 section=5
+zone V2 228 266 296 270 room height=3 section=5
+zone P1 232 276 296 290 room height=16 section=5
+zone R10 128 300 284 320 room height=20 section=4
+room Ko 332 232 380 240 h=8 s=5 | Kabelgang, Oststumpf
+room P2o 336 244 380 258 h=16 s=5 | Parallelgang 2, Oststumpf
+zone V2o 344 266 384 270 room height=3 section=5
+room P1o 344 276 380 290 h=16 s=5 | Parallelgang 1, Oststumpf
+room R10o 352 300 432 320 h=20 s=4 | Hauptgang, Osthälfte (zum Kaserne-Lift)
+
+// ---- the Bruchstelle: the ship's broken back -------------------------------------------------------------------------
+// South part: sand between deck A's torn end and the Rohrgalerie's wall, narrowing to the south hull, where the dune
+// and the fallen plating close it.
+room BR1 276 28 320 140 h=40 s=3 | Bruchstelle Süd (Sand, offen nach oben)
+fill # 276 28 284 44
+fill # 308 28 320 44
+fill # 316 44 320 68
+fill # 276 100 280 140
+fill h 288 8 304 28                     // the choked mouth
+fill h 284 28 292 36
+fill c 292 36 300 42
+fill h 300 72 312 82                    // a deck slab on edge
+fill c 282 92 290 100
+fill h 280 120 288 140
+fill h 308 128 320 140
+fill c 304 104 312 110
+marker wreck_br1 296 56 0 wreck
+marker worker_br1 312 96 180 hostile work
+// The gate in the fallen deck between south and middle: opened from the hub side, the short way back to deck A.
+door F bruch_tor gate locked 292 140 304 144
+marker switch_f 312 148 270 switch
+// The middle: the hub. West deck B, east the rent to the hold, north the neck, south the gate.
+room BR2s 280 144 328 164 h=40 s=3 | Bruchstelle Mitte, Südteil (am Tor)
+room BR2 272 164 332 188 h=40 s=3 | Bruchstelle Mitte (Knoten)
+room BR2n 280 188 336 212 h=40 s=3 | Bruchstelle Mitte, Nordteil (vor der Engstelle)
+room BR2o 332 164 352 176 h=12 s=3 | Riss zum Frachtraum
+fill h 280 144 288 152
+fill h 280 200 292 212
+fill h 320 192 336 204
+fill c 296 168 304 174
+fill c 284 176 288 184
+fill c 316 150 324 156
+marker hub_l7 304 192 90 safe
+marker hub_ike 298 186 90 safe
+marker hub_bob 310 186 90 safe
+// The neck: 8 m between two slabs. The trio passes, a Reaper does not: the hub is out of the big ones' reach.
+room BRn 304 212 312 228 h=12 s=3 | Engstelle (8 m)
+// North part: here the break cuts the Enge (K, P2, the duct V2, P1) and the spine. Their stumps open onto the sand.
+room BR3a 288 228 332 244 h=40 s=3 | Bruchstelle Nord (der Kabelgang, zerschnitten)
+room BR3b 284 244 336 264 h=40 s=3 | Bruchstelle Nord (Parallelgang 2, zerschnitten)
+room BR3c 296 264 344 296 h=40 s=3 | Bruchstelle Nord (Schacht V2 und Parallelgang 1, zerschnitten)
+room BR3d 304 296 352 320 h=40 s=3 | Bruchstelle am Hauptgang
+fill h 288 228 300 232
+fill h 316 228 332 232
+fill h 288 240 294 244                  // wall stumps between the corridors
+fill h 326 240 332 244
+fill h 304 258 324 266                  // the debris line: two gaps of 8 m, so the big ones stay north of it
+fill h 332 258 336 266
+fill h 306 246 316 254                  // a fallen deck piece
+fill h 318 280 326 288
+fill h 338 290 344 296
+fill c 330 300 338 306
+fill h 316 320 344 336                  // the break runs on to the north hull, choked
+fill h 324 336 340 352
+// The spine is down west of the break: its west half is reached through the core (door J), or by P1 and the dead door L.
+fill h 284 300 304 320
+door L spine_p1 blast locked 256 296 270 300
+// Through the collapse itself a crawl gap is left: L-7 alone gets to the west half that way and frees J from outside,
+// while Ike and Bob clear their old barricade inside the core.
+duct V5 284 308 304 311 s=3 | Kriechspalt durch den Einsturz im Hauptgang (nur L-7)
+marker release_j 192 303 270 switch
+marker worker_spine 240 312 0 hostile work
+zone sparks_enge 228 232 284 258 sparks
+zone fire_bruch 308 268 336 292 fire
+zone sparks_deckA 248 36 276 68 sparks
+light br1 BR1 off
+light br2s BR2s off
+light br2 BR2 off
+light br2n BR2n off
+light br2o BR2o off
+light brn BRn off
+light br3a BR3a off
+light br3b BR3b off
+light br3c BR3c off
+light br3d BR3d off
+light spine R10 emergency               // the announcements still run along the spine
+light spine_o R10o off
+light parallel_1 P1 off
+light parallel_1o P1o off
+light parallel_1s P1s off
+light parallel_2 P2 off
+light parallel_2o P2o off
+light cable K off
+light cable_o Ko off
+
+// ---- exit: Bug (bow, the navigation core) ------------------------------------------------------------------------------
+// The spine's west end: a bulkhead, sand behind it. Door S of the prologue (the lift's, torn off) gives its letter.
+drop door S
+fill . 512 256 528 260
+room BUG 100 296 124 324 h=20 s=3 | Bugschott (Sand, weiter zum Bug)
+door S bugschott blast closed 124 304 128 316
+fill # 100 296 108 304
+fill c 114 318 124 324
+fill c 130 300 136 304
+fill c 150 314 160 320
+fill c 168 300 176 304
+marker hack_bug 132 318 180 hack
+marker exit_bug 110 312 180 route
+zone exit_bug_zone 100 296 116 324 trigger to=bug
+// Back from the bow (its way in, or its hatch LK): in the spine, east of the Bugschott.
+marker arrive_bug_l7 144 310 0 hero
+marker arrive_bug_ike 134 314 0 hero
+marker arrive_bug_bob 134 307 0 hero
+light bug BUG off
+
+// ---- the stern half: Kreuzung, armoury, lifts ------------------------------------------------------------------------
+// G is torn off its rail; O and Q are dead. The armoury sealed itself in the prologue: R stays sealed until it is opened
+// from inside, N is where Old Iron came down the ramp and stands open. A rent joins the Reparaturnische to the Notgang.
+door G g1 gate open 380 276 384 290
+door O g2 gate locked 380 244 384 258
+door R kreuzung_werkstatt door locked 416 240 420 248
+door N armoury_ramp gate open 433 264 447 268
+door T werkstatt_gang door open 480 224 484 232
+door U werkstatt_repair door open 480 240 484 248
+fill . 508 244 512 252
+light kreuzung R12 emergency
+light lift R10a off
+light rampe R13n off
+light werkstatt R13 emergency
+light werkstattgang R13a off
+light repair R14 on                     // the repair station still has power: the stern half's safe room
+light lastenlift R15b off
+
+// The Notgang: buried where it fell in behind the trio (and at the old rubble), its mouth into the pod bay gone.
+fill h 512 128 528 150
+fill # 512 120 528 128
+drop door Y
+drop zone R15a
+drop marker commander_y
+drop marker debris_3
+drop prop gas_main
+drop prop crane_lock
+light notgang R15 emergency
+
+// ---- exit: Heck (stern, the engine) ------------------------------------------------------------------------------------
+// The Kühlschlange's last lane: a bulkhead in its east wall, the cooling lines run on aft.
+door Y heckschott blast locked 608 268 612 280
+room HECK 612 260 624 288 h=16 s=3 | Heckschott (weiter zum Triebwerk)
+marker hack_heck 604 264 0 hack
+marker exit_heck 618 274 0 route
+zone exit_heck_zone 612 260 624 288 trigger to=heck
+// Back from the stern by its way in: the Kühlschlange's last lane, west of the Heckschott, looking up the lane to the spine.
+marker arrive_heck_l7 600 276 90 hero
+marker arrive_heck_ike 596 266 90 hero
+marker arrive_heck_bob 604 266 90 hero
+zone fire_schlange 552 200 588 300 fire
+light schlange R20 emergency
+light heck HECK emergency
+
+// ---- the hold: nothing slides any more -------------------------------------------------------------------------------
+// The containers lie where the crash threw them (high stacks now, not props on rails): three across the aisle, leaving
+// gaps of 6 m on alternating sides (the trio, no Reaper), others in the lanes. The 4 m margins round the stacks stay L-7's.
+drop slide slide_l1
+drop slide slide_l2a
+drop slide slide_l2b
+drop slide slide_l3
+drop slide slide_l4
+drop slide slide_rack
+drop prop container_l1
+drop prop container_l2a
+drop prop container_l2b
+drop prop container_l3
+drop prop container_l4
+drop prop rack_l4
+drop prop chock_1
+drop prop chock_2
+drop prop chock_3
+fill h 362 138 374 146
+fill h 396 162 408 172
+fill h 414 140 424 152
+fill h 426 168 438 178
+fill h 444 188 454 200
+fill h 456 162 468 172
+fill h 474 144 484 156
+fill h 490 184 502 196
+fill c 360 186 368 192
+fill c 376 200 382 208
+marker worker_hold 372 194 90 hostile work
+door X fracht_galerie shutter locked 348 136 352 152
+light frachtraum R17 off
+light galerie R18 emergency
+light steg R19 off
+
+// ---- exit: Reaktordeck -----------------------------------------------------------------------------------------------
+// The Schachtsteg: the bridge's north half is gone (8 m left: the trio), and by its west end a span has fallen into the
+// shaft and lies as a ramp. Down there the Reaper the bridge threw off.
+fill # 384 92 428 100
+room SCH 356 40 388 80 h=40 s=3 | Schacht (die gestürzte Brücke als Rampe, hinab zum Reaktordeck)
+fill # 356 40 364 48
+fill # 380 40 388 56
+fill . 360 80 376 84
+fill h 378 68 388 80
+marker wreck_reaper_schacht 372 66 0 wreck
+marker exit_reaktor 370 46 270 route
+zone exit_reaktor_zone 364 40 380 56 trigger to=reaktor
+// Back from the reactor deck by its way in: up the ramp, at the shaft's head.
+marker arrive_reaktor_l7 368 62 90 hero
+marker arrive_reaktor_ike 362 70 90 hero
+marker arrive_reaktor_bob 372 70 90 hero
+// Back from the reactor deck by its freight lift (reaktor: LL): the Lastenlift in the hold's north-east (R15b).
+marker arrive_lift_l7 520 270 270 hero
+marker arrive_lift_ike 516 278 270 hero
+marker arrive_lift_bob 524 278 270 hero
+light schacht SCH emergency
+
+// ---- the pod bay, torn open ---------------------------------------------------------------------------------------------
+// Pod 3 is gone with the trio; its corner of the bay is a dune, and the hull south of the cradles is open to the sand.
+room AUS 464 8 540 20 h=56 s=3 | Aufgerissener Rumpf vor der Pod-Bucht (Sand)
+fill # 464 8 476 12
+fill # 528 8 540 14
+fill . 476 20 532 24
+fill h 572 24 600 72
+fill h 556 24 572 56
+fill h 544 24 556 40
+fill c 548 42 556 52
+fill c 560 58 572 64
+fill c 576 72 592 76
+fill c 492 12 504 18
+fill h 512 20 524 28
+drop marker pod_3
+drop marker pod_3_hatch
+drop marker barricade_Y_1
+drop marker barricade_Y_2
+drop marker barricade_Y_3
+light podbay R16 off
+light aus AUS off

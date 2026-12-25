@@ -10,7 +10,8 @@ namespace Machines.Game;
 /// multiplayer, saved games, replays, the model viewer and options, on a <see cref="MenuStage"/>.
 ///
 /// Automated runs skip them: MACHINES_MAP and MACHINES_SCREENSHOT start the match straight away, MACHINES_IMPORT
-/// imports from a game copy first, MACHINES_HD makes the HD textures and quits, MACHINES_MP opens the multiplayer page
+/// imports from a game copy first (in a packaged build: downloads the assets and opens them with that CD 1;
+/// MACHINES_IMPORT_QUIT=1 quits after it, with exit code 1 where it failed), MACHINES_HD makes the HD textures and quits, MACHINES_MP opens the multiplayer page
 /// and drives the lobby (see <see cref="MultiplayerPage"/>), MACHINES_MENU_SELECT=&lt;scenario&gt;,&lt;planet&gt; picks a
 /// map and MACHINES_MENU_START=1 starts it from the skirmish page (MACHINES_LOADING_SCREENSHOT, see
 /// <see cref="LoadingScreen"/>). MACHINES_MENU_SCREENSHOT=&lt;png&gt;[,page[,WxH]] saves a page (main, skirmish, room,
@@ -21,6 +22,10 @@ namespace Machines.Game;
 /// menu to that page as a click would (after that many seconds), with the transition (main stays there, to wait for the logos).
 /// MACHINES_WIRED_DRIVE plays a whole Wired run from the main menu on (see <see cref="WiredDriver"/>), MACHINES_BATTLE_DRIVE a
 /// whole battle (see <see cref="BattleDriver"/>).
+/// A packaged build asks for the Machines CD before anything else at every start and brings its downloaded assets up to date
+/// (<see cref="DiscGate"/>, <see cref="AssetDownload"/>, <see cref="DiscGatePage"/>; MACHINES_NO_CD_CHECK=1 skips it,
+/// MACHINES_MENU_SCREENSHOT=&lt;png&gt;,cd shows its page, &lt;png&gt;,cd-download it
+/// with a made-up download).
 /// </summary>
 public partial class MenuScreens : Control
 {
@@ -65,7 +70,15 @@ public partial class MenuScreens : Control
         }
         // For automated checks: MACHINES_IMPORT=<game folder, CD drive or disc image> imports from it before the menus open.
         if (Setting("MACHINES_IMPORT") is { } importFrom && ClassicImport.Available)
-            GD.Print(ClassicImport.FromSource(importFrom, line => GD.Print(line)) ?? "import finished");
+        {
+            var importError = ClassicImport.FromSource(importFrom, line => GD.Print(line));
+            GD.Print(importError ?? "import finished");
+            if (Setting("MACHINES_IMPORT_QUIT") == "1")
+            {
+                GetTree().Quit(importError is null ? 0 : 1);
+                return;
+            }
+        }
         // MACHINES_HD=<game folder> makes only the HD textures (see HdTextures) and quits.
         if (Setting("MACHINES_HD") is { } hdFrom && ClassicImport.Imported)
         {
@@ -92,6 +105,12 @@ public partial class MenuScreens : Control
             return;
         }
 
+        // A packaged game starts only with the Machines CD in a drive, and brings its downloaded assets up to date first.
+        if (!DiscGate.Passed && (shot is [_, "cd" or "cd-download", ..] || (DiscGate.Decide(ClassicImport.Packed, DiscGate.Skipped, true, true) != DiscGate.Verdict.Open && shot[0].Length == 0)))
+        {
+            ShowGate(shot[0].Length > 0 ? shot[0] : null, sample: shot is [_, "cd-download", ..]);
+            return;
+        }
         _assets = new ClassicAssets(Paths.Root);
         var stringsPath = System.IO.Path.Combine(Paths.OriginalData, "machstrg.xml");
         _strings = File.Exists(stringsPath) ? StringTableParser.Load(stringsPath) : null;
@@ -133,6 +152,26 @@ public partial class MenuScreens : Control
             Begin(page);
     }
 
+    /// <summary>
+    /// The page that waits for the Machines CD (<see cref="DiscGatePage"/>), alone on the screen; once the CD is there (and
+    /// the assets downloaded and opened with it) the menus start again from the beginning. With <paramref name="shot"/>
+    /// it is saved there, with <paramref name="sample"/> showing a made-up download.
+    /// </summary>
+    private void ShowGate(string? shot, bool sample = false)
+    {
+        OptionsPage.ApplyWindow();
+        _host = this;
+        _stage = new MenuStage();
+        AddChild(_stage);
+        _stage.Show(new DiscGatePage(() =>
+        {
+            DiscGate.Passed = true;
+            GetTree().ReloadCurrentScene();
+        }, sample));
+        if (shot is not null)
+            _shotPath = shot;
+    }
+
     private void Begin(string page)
     {
         // The first start chooses the graphics quality for this computer, once nothing else is being drawn.
@@ -142,9 +181,9 @@ public partial class MenuScreens : Control
             return;
         }
         Music.Menu(this);
-        // The first start asks its few questions before the main menu.
-        // An update that brought a new asset pack asks for the import again, which opens it with the copy imported before.
-        Open(page == "main" && _shotPath is null && (!SetupPage.Done || ClassicImport.PackWaiting) ? "setup" : page);
+        // The first start asks its few questions before the main menu (a packaged game has opened its pack with the CD
+        // before it came here).
+        Open(page == "main" && _shotPath is null && !SetupPage.Done ? "setup" : page);
         _begun = true;
         if (!_wentAhead && Setting("MACHINES_MENU_GO")?.Split(',', StringSplitOptions.TrimEntries) is [var go, .. var after])
         {
@@ -239,7 +278,7 @@ public partial class MenuScreens : Control
             case "graphics": _stage.Show(new GraphicsPage(ShowOptions, inGame: false)); break;
             case "keys": _stage.Show(new KeysPage(ShowOptions)); break;
             case "keys-run": _stage.Show(new KeysPage(ShowOptions, run: true)); break;
-            case "keys-story": _stage.Show(new KeysPage(ShowOptions, story: true)); break;
+            case "keys-story": _stage.Show(new KeysPage(ShowOptions, story: StoryGate.Open)); break;
             case "models": ShowModels(); break;
             case "hangar": ShowHangar(); break;
             case "pod": ShowPod(); break;
@@ -316,8 +355,15 @@ public partial class MenuScreens : Control
     /// <summary>How an arena is played, on the map chosen.</summary>
     public void ShowArenaRules(Action back) => _stage.Show(new ArenaRulesPage(Assets, ArenaSettings.Map, back));
 
-    /// <summary>The story: its chapters, the checkpoint reached, the Grunts' names (<see cref="StoryPage"/>).</summary>
-    public void ShowStory() => Go(MenuTransition.Story, () => new StoryPage(this));
+    /// <summary>The story: its chapters, the checkpoint reached, the difficulty (<see cref="StoryPage"/>).</summary>
+    public void ShowStory()
+    {
+        // A build without the story (StoryGate) has no such page, whoever asks for it.
+        if (StoryGate.Open)
+            Go(MenuTransition.Story, () => new StoryPage(this));
+        else
+            ShowSinglePlayer();
+    }
 
     /// <summary>The campaign's players.</summary>
     public void ShowCampaign() => Go(MenuTransition.CampaignPlayers, () => new CampaignPlayersPage(this));

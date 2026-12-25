@@ -1,0 +1,82 @@
+// Akt 2, Abschnitt 1 "Abgerissen" (docs/STORY.md, Akt 2 im Detail): a piece of hull torn off in the crash, outside the
+// crater. In it a maintenance bay as in the prologue: machines in clamps that still wait for their update. A small
+// dungeon; the waiting machines become the first recruits (builders, a few fighters), or scrap.
+//   node tools/deck/build.mjs tools/deck/plans/bucht.plan && node tools/deck/deck.mjs data/planets/bucht/bucht.deck
+deck bucht 300 210
+title Akt 2 "Abgerissen", the torn-off maintenance bay (docs/STORY.md, Akt 2 im Detail, Abschnitt 1)
+note The way: in through the rent in the hull, the crushed supply corridor (L-7 crawls round the locked door A and opens it
+note from the switch room), the bay with its two clamp rows and the Leitstand that wakes them, then the loading hall, where
+note the survivors' squad comes in by the gate E for the same machines.
+
+// Section 1: the way in.
+room RISS 8 8 44 48 h=14 s=1 | Hüllenriss (Einstieg, Sand)
+room G1 44 20 112 32 h=10 s=1 | Versorgungsgang West (im Osten eingedrückt)
+room S1 72 36 124 60 h=10 s=1 | Schaltraum
+door A g1_schaltraum door locked 80 32 88 36
+duct V1a 60 32 63 66 s=1 | Kriechschacht (um Tür A herum)
+duct V1b 60 63 80 66 s=1
+duct V1c 77 60 80 66 s=1
+room G2 128 40 176 56 h=10 s=1 | Versorgungsgang Ost
+door B schaltraum_g2 door closed 124 44 128 52
+marker spawn_l7 26 28 0 hero
+marker spawn_ike 18 20 0 hero
+marker spawn_bob 18 36 0 hero
+marker console_a 84 40 270 terminal hack
+fill c 100 52 108 56
+light riss RISS off
+light g1 G1 emergency
+light s1 S1 off
+light g2 G2 emergency
+
+// Section 2: the bay. Two gantry rows (h) with three clamps each between the posts; a console island in the middle.
+room R1 180 24 280 140 h=18 s=2 | Wartungsbucht 12
+door C g2_bucht door closed 176 44 180 52
+fill h 192 36 200 44
+fill h 192 60 200 68
+fill h 192 84 200 92
+fill h 192 108 200 116
+fill h 260 36 268 44
+fill h 260 60 268 68
+fill h 260 84 268 92
+fill h 260 108 268 116
+fill c 224 72 236 80
+marker clamp_w1 196 52 0 clamp recruit=builder
+marker clamp_w2 196 76 0 clamp recruit=builder
+marker clamp_w3 196 100 0 clamp recruit=engineer
+marker clamp_e1 264 52 180 clamp recruit=grunt
+marker clamp_e2 264 76 180 clamp recruit=grunt
+marker clamp_e3 264 100 180 clamp recruit=reaper
+room R3 140 64 176 100 h=10 s=2 | Ersatzteillager
+door F bucht_lager door closed 176 76 180 84
+prop lager_1 crate_large 148 72 0 301
+prop lager_2 crate_large 148 92 0 302
+prop lager_3 crate_large 164 72 90 303
+prop lager_4 crate_small 166 92 0 304
+fill c 152 80 160 84
+room R4 236 8 276 20 h=8 s=2 | Leitstand (weckt die Klammern)
+door G bucht_leitstand door locked 252 20 260 24
+marker console_bay 256 11 270 terminal hack
+marker screen_update 230 136 270 screen
+light bay R1 off
+light lager R3 off
+light leitstand R4 emergency
+
+// Section 3: the loading hall and the gate the survivors' squad comes by.
+room R2 196 144 280 196 h=18 s=3 | Ladehalle
+door D bucht_ladehalle blast closed 224 140 236 144
+room OUT 284 148 296 192 h=18 s=3 | Rampe (draußen, Sand)
+door E ladetor gate closed 280 160 284 180
+fill c 208 164 216 172
+fill c 256 164 264 172
+prop pile_1 crate_large 204 150 0 305
+prop pile_2 crate_large 210 150 0 306
+prop pile_3 crate_large 204 190 0 307
+marker barricade_E_1 274 164 0 barricade
+marker barricade_E_2 274 176 0 barricade
+marker spawn_reaper_1 290 164 180 reaper hostile
+marker spawn_reaper_2 290 176 180 reaper hostile
+marker exit_recruits 290 170 0 route
+// Out by the gate to the pod and the base (Abschnitt 2 "Brückenkopf", an outdoor map not made yet); until then the way
+// leads on to the wreck's rent (wrack: its start).
+zone exit_recruits_zone 286 162 296 178 trigger to=wrack
+light ladehalle R2 emergency

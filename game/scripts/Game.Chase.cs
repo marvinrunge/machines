@@ -4,11 +4,13 @@ using NVector3 = System.Numerics.Vector3;
 
 namespace Machines.Game;
 
-// The hero's third-person view (Wired and battles, the Modern layout): the camera stands behind and above the hero on the
-// line of the view's heading through its pivot (ChaseCamera), so the mouse turns the view, the gun follows at its own rate
-// and the keys drive the hull, exactly as from the faceplate; only the picture is taken from further back. Its key (F by
-// default) or the mouse wheel switches between the two, the choice kept in the options; inside a building, or with the
-// Classic layout, it is first person. The commands are the same in both views.
+// The hero's third-person view (Wired, battles and the first person of every other match, skirmish included, with the
+// Modern layout): the camera stands behind and above the hero on the line of the view's heading through its pivot
+// (ChaseCamera), so the mouse turns the view, the gun follows at its own rate and the keys drive the hull, exactly as from
+// the faceplate; only the picture is taken from further back. In a run its key (F by default) or the mouse wheel switches
+// between the two, elsewhere the wheel alone (F leaves first person there); the choice is kept in the options. Inside a
+// building, or with the Classic layout, it is first person. The commands are the same in both views. A story has this view
+// only once its hero has found the camera drone, with a key and a choice of its own (Game.StoryDrone.cs).
 public partial class Game
 {
     // Whether the driver wants the view from behind, which wheel step it stands at, and the arm and pivot height as they
@@ -31,28 +33,51 @@ public partial class Game
     private bool ChaseAllowed => ChaseCamera.Allowed(World.Story);
 
     /// <summary>
-    /// Whether the hero is seen from behind this frame: the match allows it, the driver wants it, the view is sighted, and the
+    /// Whether the view may stand behind the driven machine: the Modern layout, whose view looks along a heading of its own
+    /// (<see cref="_aimYaw"/>) that the camera stands on the line of; in Wired the view is sighted as well, elsewhere (a
+    /// skirmish's first person) the hull or upper body follows that heading as from the faceplate.
+    /// </summary>
+    private bool ChaseFits => FreeLook && float.IsFinite(_aimYaw);
+
+    /// <summary>
+    /// Whether the hero is seen from behind this frame: the match allows it, the driver wants it, the layout fits, and the
     /// hero is out in the open.
     /// </summary>
-    private bool ChaseShown => ChaseAllowed && _chase && Sighted && _driven is { Inside: null } machine && _views.TryGetValue(machine.Id, out var view) && view.Floor is null;
+    private bool ChaseShown => ChaseAllowed && ChaseWanted && ChaseFits && _driven is { Inside: null } machine && ChaseCamera.Allowed(World.Story, machine.Position)
+        && _views.TryGetValue(machine.Id, out var view) && view.Floor is null;
+
+    /// <summary>
+    /// Whether the driver wants the view from behind: the options' Hero view as last used, and in a story its own choice,
+    /// the camera drone's (<see cref="GameOptions.StoryDrone"/>, Game.StoryDrone.cs), so that neither changes the other.
+    /// </summary>
+    private bool ChaseWanted => World.Story is null ? _chase : GameOptions.StoryDrone;
 
     /// <summary>The hero's key: from the faceplate to behind and back; with the Classic layout there is no view from behind.</summary>
     private void ToggleChase()
     {
-        if (!Sighted)
+        if (!ChaseFits)
         {
             _hud.Message(Lang.T("Third person needs the Modern layout (Options, Classic F.P. Keys off)"));
             return;
         }
-        SetChase(!_chase);
+        SetChase(!ChaseWanted);
     }
 
     private void SetChase(bool chase)
     {
-        if (_chase == chase)
+        if (ChaseWanted == chase)
             return;
-        _chase = chase;
-        GameOptions.ThirdPerson = chase;
+        if (World.Story is null)
+        {
+            _chase = chase;
+            GameOptions.ThirdPerson = chase;
+        }
+        else
+        {
+            GameOptions.StoryDrone = chase;
+            // The drone's hint has done its work (StoryHud.Console).
+            _hud.Story?.Heeded(StoryHud.DroneHint);
+        }
         _audio.PlayGui("gui/sounds/weapchng.wav");
     }
 
@@ -62,11 +87,11 @@ public partial class Game
     /// </summary>
     private bool ChaseWheel(InputEventMouseButton wheel)
     {
-        if (!ChaseAllowed || !Sighted || _towersUp || wheel.ButtonIndex is not (MouseButton.WheelUp or MouseButton.WheelDown))
+        if (!ChaseAllowed || !ChaseFits || _towersUp || wheel.ButtonIndex is not (MouseButton.WheelUp or MouseButton.WheelDown))
             return false;
         if (wheel.ButtonIndex == MouseButton.WheelDown)
         {
-            if (!_chase)
+            if (!ChaseWanted)
             {
                 _chaseZoom = 0;
                 SetChase(true);
@@ -74,7 +99,7 @@ public partial class Game
             else
                 _chaseZoom = Math.Min(_chaseZoom + 1, ChaseCamera.Zooms.Length - 1);
         }
-        else if (_chase)
+        else if (ChaseWanted)
         {
             if (_chaseZoom > 0)
                 _chaseZoom--;

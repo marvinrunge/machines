@@ -88,13 +88,13 @@ public partial class StoryHud
     /// <summary>The prompt of the armoury's Use the Locator stands at (mend, mount, strip), with the key; null when none.</summary>
     private string? ArmouryPrompt(GameWorld world, StoryRun run)
     {
-        if (world.StoryUseTarget(Game.Me) is not { } target)
+        if (Game.AimedUse(world) is not { } target)
             return null;
         var key = KeyMap.Name(KeyMap.Act.Use);
         if (target.StartsWith(GameWorld.MendTarget, StringComparison.Ordinal) && Seat(target[GameWorld.MendTarget.Length..]) is { } mend
             && world.HeroOf(mend) is { } hurt)
         {
-            var name = StoryReadout.NameOf(world, run, mend);
+            var name = StoryReadout.NameOf(run, mend);
             var share = (float)hurt.HitPoints / Mathf.Max(1, hurt.MaxHitPoints);
             if (!GameWorld.ScrapCounts(run))
                 return Lang.T("Mend ({0}): {1} {2} %", key, name, Mathf.RoundToInt(100 * share));
@@ -104,7 +104,7 @@ public partial class StoryHud
             return Lang.T("Mend ({0}): {1} {2} % · {3} BMU", key, name, Mathf.RoundToInt(100 * share), Mathf.CeilToInt(StoryScrap.MendCost * (1 - share)));
         }
         if (target.StartsWith(GameWorld.MountTarget, StringComparison.Ordinal) && Seat(target[GameWorld.MountTarget.Length..]) is { } mount)
-            return Lang.T("Mount ({0}): {1}", key, StoryReadout.NameOf(world, run, mount));
+            return Lang.T("Mount ({0}): {1}", key, StoryReadout.NameOf(run, mount));
         if (target.StartsWith(StoryMarks.WreckTarget, StringComparison.Ordinal)
             && int.TryParse(target[StoryMarks.WreckTarget.Length..], NumberStyles.Integer, CultureInfo.InvariantCulture, out var id)
             && run.Waves.Wrecks.TryGetValue(id, out var wreck))

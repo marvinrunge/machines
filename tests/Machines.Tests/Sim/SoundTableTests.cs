@@ -11,21 +11,34 @@ namespace Machines.Tests.Sim;
 public class SoundTableTests
 {
     private static readonly Lazy<GameData> DataLoader = new(() => GameData.Load(RepoPaths.OriginalDataFolder()));
+    // The original's sounds and the remake's own (the virus's, which the original never had).
     private static readonly Lazy<HashSet<string>> Sounds = new(() =>
-        SoundDefinitionParser.Load(RepoPaths.OriginalData("sounds/snddef64.dat")).Select(s => s.Id).ToHashSet());
+        SoundDefinitionParser.Load(RepoPaths.OriginalData("sounds/snddef64.dat")).Concat(SoundTable.Own).Select(s => s.Id).ToHashSet());
     private static readonly Lazy<HashSet<string>> Reports = new(() =>
         VoiceMailParser.Load(RepoPaths.OriginalData("sounds/vemail/vemail.dat")).Select(m => m.Id).ToHashSet());
 
     [Fact]
     public void Every_weapon_has_a_defined_firing_or_blast_sound()
     {
-        // The virus is the one weapon the definitions give no sound (SID_VIRUS is not in snddef64.dat).
         var silent = DataLoader.Value.Parm.Weapons
             .Select(w => w.TypeName)
-            .Where(w => w != "VIRUS")
             .Where(w => !Sounds.Value.Contains(SoundTable.FiringSound(w) ?? SoundTable.BlastSound(w) ?? "none"))
             .ToList();
         Assert.Empty(silent);
+    }
+
+    [Fact]
+    public void The_remakes_own_sounds_take_no_original_name_and_their_files_are_there()
+    {
+        var original = SoundDefinitionParser.Load(RepoPaths.OriginalData("sounds/snddef64.dat")).Select(s => s.Id).ToHashSet();
+        var game = Path.Combine(RepoPaths.OriginalDataFolder(), "..", "..", "game");
+        Assert.All(SoundTable.Own, sound =>
+        {
+            Assert.DoesNotContain(sound.Id, original);
+            Assert.StartsWith("res://", sound.File);
+            Assert.True(File.Exists(Path.Combine(game, sound.File["res://".Length..])), sound.File);
+        });
+        Assert.Equal(SoundTable.Own.Count, SoundTable.Own.Select(s => s.Id).Distinct().Count());
     }
 
     [Fact]

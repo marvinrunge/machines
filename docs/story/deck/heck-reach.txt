@@ -1,0 +1,32 @@
+Reachability on heck.deck (tools/deck/deck.mjs). Rooms are the ZONES tagged room; 4-connected cells.
+
+## Doors as they start (only DOORS marked open)
+- Locator (A, crawls) from spawn_l7: reaches EIN
+    not: G1 RN V0a V0b MH TL TH BK IN V2 NG RV V1a V1b RISS
+- Grunt (A, wheels) from spawn_ike: reaches EIN
+    not: G1 RN V0a V0b MH TL TH BK IN V2 NG RV V1a V1b RISS
+- Reaper/Commander (B) from spawn_reaper_1: reaches nothing
+    not: EIN G1 RN V0a V0b MH TL TH BK IN V2 NG RV V1a V1b RISS
+- Thresher (C) from spawn_thresher: reaches TH RISS
+    not: EIN G1 RN V0a V0b MH TL BK IN V2 NG RV V1a V1b
+
+## Every door open
+- Locator (A, crawls) from spawn_l7: reaches EIN G1 RN V0a V0b MH TL TH BK IN V2 NG RV V1a V1b RISS
+    not: -
+- Grunt (A, wheels) from spawn_ike: reaches EIN G1 RN MH TL TH BK IN NG RV RISS
+    not: V0a V0b V2 V1a V1b
+- Reaper/Commander (B) from spawn_reaper_1: reaches nothing
+    not: EIN G1 RN V0a V0b MH TL TH BK IN V2 NG RV V1a V1b RISS
+- Thresher (C) from spawn_thresher: reaches TH RISS
+    not: EIN G1 RN V0a V0b MH TL BK IN V2 NG RV V1a V1b
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, doors as they start
+- reaches EIN
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, every door open
+- reaches EIN G1 RN MH TL TH BK IN NG RV RISS
+
+## Checks (every door open, unless they say otherwise)
+PASS the Locator reaches every room
+PASS Grunts reach no duct
+PASS Grunts reach every room but the ducts and the rooms tagged nogrunt

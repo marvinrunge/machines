@@ -208,8 +208,11 @@ public sealed partial class CompanionBot
 
     /// <summary>
     /// Fires at the deck's prop the job names (play test 2026-11-25: Ike and the gas main) until it is gone: from where it
-    /// stands when the prop is in reach and in a clear line, else on its way nearer. Done when the prop is gone, or the Grunt
-    /// has no weapon.
+    /// stands when the prop is in reach and it has a clear shot at it, else on its way nearer. Done when the prop is gone, or
+    /// the Grunt has no weapon. Until the play test of 2026-12-12 (P-15: "Bei der Flucht kann man sich nicht durch die Kisten
+    /// schießen") it fired only with a free way to the prop's face, and before a crate wall, which fills its lane, a Grunt has
+    /// no room to stand there: both drove up against the wall's middle, never fired a round at it, and stood in the Locator's
+    /// line of fire.
     /// </summary>
     private bool Shoot(Companion companion, Machine grunt)
     {
@@ -219,12 +222,12 @@ public sealed partial class CompanionBot
             world.AssignCompanion(seat, CompanionTask.None);
             return false;
         }
-        // Seen and reached at its face towards the Grunt: its middle lies inside its own ground, which no line gets through.
-        var face = Face(prop, grunt.Position);
-        var mobility = GameWorld.MobilityOf(grunt);
-        if (Vector2.Distance(grunt.Position, face) > FireReach || !world.Nav.LineOfSight(grunt.Position, face, mobility))
+        // In reach as its attack counts it (GameWorld.UpdateAttack), so it fires from the first step that brings it there;
+        // until then it makes for the prop's face towards it: its middle lies inside its own ground.
+        var reach = grunt.Weapons.Where(w => w.DealsDamage).Select(w => w.Spec.Range).DefaultIfEmpty(0).Min() * GameWorld.FiringRangeShare;
+        if (grunt.DistanceTo(prop) > reach || !world.ClearShot(grunt, prop))
         {
-            world.CompanionMove(grunt, face);
+            world.CompanionMove(grunt, Face(prop, grunt.Position));
             return true;
         }
         world.CompanionAttack(grunt, prop);

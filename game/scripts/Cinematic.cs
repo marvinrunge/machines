@@ -66,7 +66,6 @@ public partial class Cinematic : FilmCamera
         AddChild(_camera);
         _camera.MakeCurrent();
         _rig.Active = false;
-        ActorView.Bars = false;
         // Every sound heard from where the camera is, the machines' engines too.
         GameAudio.Film = true;
         // The recording clips where the whole battle fires at once; it is made quieter here, louder in the mix.

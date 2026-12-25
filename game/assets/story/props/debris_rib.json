@@ -1,0 +1,78 @@
+{
+  "name": "debris_rib",
+  "id": "P22",
+  "kind": "set",
+  "size_m": [
+    6,
+    6,
+    6
+  ],
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -3.0,
+      0.0,
+      -1.441
+    ],
+    "max": [
+      3.0,
+      2.274,
+      1.441
+    ]
+  },
+  "height": 2.274,
+  "tris": 723,
+  "footprint": [
+    [
+      -2.997,
+      -0.521
+    ],
+    [
+      2.951,
+      -0.512
+    ],
+    [
+      2.991,
+      -0.487
+    ],
+    [
+      2.991,
+      0.411
+    ],
+    [
+      2.966,
+      1.432
+    ],
+    [
+      -1.276,
+      1.441
+    ],
+    [
+      -2.96,
+      1.429
+    ],
+    [
+      -2.979,
+      0.909
+    ]
+  ],
+  "footprint_below_m": 0.5,
+  "source": "Meshy meshy-t2.5 smart-topology, renders/meshy/props/debris_rib/model.glb",
+  "target_polycount": 700,
+  "tris_raw": 723,
+  "decimated_from": null,
+  "islands": 1,
+  "dropped_scraps": 0,
+  "yaw": 0,
+  "flip": false,
+  "fit": {
+    "scale": 6.2598
+  },
+  "textures": [
+    [
+      1024,
+      1024
+    ]
+  ],
+  "glb_bytes": 444352
+}

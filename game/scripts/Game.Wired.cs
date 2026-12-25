@@ -71,7 +71,6 @@ public partial class Game
 
     private void SetUpRun()
     {
-        ActorView.Driver = false;
         ActorView.Run = World.Wired is not null;
         ActorView.Weathered = World.Story is not null;
         if (World.Wired is null)
@@ -92,7 +91,6 @@ public partial class Game
         FollowBody(run);
         FollowNight((float)delta);
         FollowWatch(delta);
-        ActorView.Driver = _driven is not null || _heroDown || _watched is not null;
         var hero = World.HeroOf(Me);
         _marks!.Show(delta, hero is not null && _views.TryGetValue(hero.Id, out var view) ? view.Centre : null);
         if (run.Heroes.TryGetValue(Me, out var state))
@@ -141,10 +139,13 @@ public partial class Game
             return;
         }
         // A save from the ground stays there; one from the last moments of the down has the new body already, and it is driven.
-        if (!hero.DrivenByPlayer && MatchRequest.Current.Saved is not null && _newBody != hero.Id)
+        if (!hero.DrivenByPlayer && MatchRequest.Current.Saved is not null && !_putBack && _newBody != hero.Id)
             return;
         LookOnNoLonger();
         Drive(hero);
+        // A story's saved game looks where the view looked.
+        if (_putBack && MatchRequest.Current.Saved?.Look is [var yaw, var pitch])
+            (_aimYaw, _lookPitch) = (yaw, pitch);
         if (World.WiredPod(Me) is { } pod && NVector2.DistanceSquared(hero.Position, pod.Position) > 1 && MatchRequest.Current.Saved is null)
         {
             var away = hero.Position - pod.Position;

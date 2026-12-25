@@ -1,0 +1,21 @@
+{
+  "name": "ctrl_lamp_emergency",
+  "kind": "prop",
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -0.2,
+      0.08,
+      -0.45
+    ],
+    "max": [
+      0.2,
+      0.52,
+      0.306
+    ]
+  },
+  "height": 0.44,
+  "tris": 370,
+  "source": "tools/blender/control_props.py: modelled, control's textures redrawn by Gemini",
+  "note": "in place of lamp_emergency: caged bulkhead lamp on a wall bracket; glass by DeckView"
+}

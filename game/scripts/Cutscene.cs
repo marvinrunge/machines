@@ -54,7 +54,7 @@ public partial class Cutscene : FilmCamera
 
     // What was so before, given back at the end.
     private Camera3D? _before;
-    private bool _bars, _film, _rigActive;
+    private bool _film, _rigActive;
 
     private readonly CanvasLayer _hintLayer = new() { Layer = 2, Name = "SkipHint" };
     private readonly Label _hint = new() { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -100,10 +100,8 @@ public partial class Cutscene : FilmCamera
             _camera.Fov = _before.Fov;
         }
         _camera.MakeCurrent();
-        _bars = ActorView.Bars;
         _film = GameAudio.Film;
         _rigActive = _stage.Rig.Active;
-        ActorView.Bars = false;
         // Every sound heard from where the camera is; the machines' own voices keep quiet.
         GameAudio.Film = true;
         if (_script.World != 0)
@@ -287,6 +285,13 @@ public partial class Cutscene : FilmCamera
             return;
         GiveBack(black);
         GD.Print($"cutscene: {_script.Name} ends at frame {Engine.GetFramesDrawn()}{(_skipped ? ", skipped" : "")}");
+        // MACHINES_AUDIO_TRACE: the buses as the next frame finds them, after all that still ran in this one.
+        if (GameAudio.Tracing)
+        {
+            var name = _script.Name;
+            GetTree().Connect(SceneTree.SignalName.ProcessFrame, Callable.From(() => GameAudio.TraceBuses($"after {name}")),
+                (uint)ConnectFlags.OneShot);
+        }
         EmitSignal(SignalName.Finished, _skipped);
         QueueFree();
         // Pictures asked for past the end are not coming.
@@ -303,7 +308,6 @@ public partial class Cutscene : FilmCamera
         Cut();
         _stage.GiveBack();
         EndScene();
-        ActorView.Bars = _bars;
         GameAudio.Film = _film;
         if (_script.World != 0)
             StoryAudio.FilmLevel(0, 2.5f);

@@ -1,8 +1,66 @@
-A **test build** of the Machines: Wired for War remake, for Windows 10/11 (64-bit). Website: https://marvinrunge.github.io/machines/
+A **test build** of the Machines: Wired for War remake, for Windows 10/11 and Linux (64-bit). Website: https://marvinrunge.github.io/machines/
 
-**Download** the `setup.exe` below and run it, or the `windows.zip`, unzip it anywhere and run `Machines.exe`. `README.txt` lists the controls.
+**Download** the game for your system from the [website](https://marvinrunge.github.io/machines/#download), extract it and run `Machines.exe` (or `Machines.x86_64` on Linux) with your **Machines CD 1** in the drive or its disc image mounted. The first start downloads the assets. `README.txt` lists the controls.
 
-**New in 0.8.1: a harder escape.**
+**New in 0.9.5: the Arena, a proving ground, and a much faster game.**
+- **Arena: three against three.** Two lanes, a gate on each, troops in waves, towers, two points to hold and a neutral boss in the middle. Break through a gate, then destroy the enemy's core. You drive your hero in third or first person, gain levels and credits within the match and spend them in the shop at your own base; everyone starts equal. **Single Player → Arena** plays it with bots; an online room takes up to six players and bots fill the free seats. The mode is new and its balance will change.
+- **Proving ground.** **Single Player → Proving ground** has every machine of Wired with any weapons, modules and abilities for nothing, and enemies that stand still or fight, as you like (key **I**). Nothing you do there counts.
+- **More frames.** A new quality, **Fastest**, is made for old computers: no sun shadows, no grass, the picture drawn smaller. The other qualities run faster too. The game now measures your computer at the first start and picks a quality that suits it, unless you have chosen one yourself. **Frame rate** on the graphics page takes off the screen's limit, and the frames per second can be shown.
+- **New machines in Wired,** among them the Imperator, the Manta and the Bumblebee, which carry automatic guns that pick their own targets (key **K** holds their fire). For now they borrow the looks of other machines.
+- **One map in the corner.** Survival, Battle and the Arena share a new map at the bottom right, with the hero's condition and armour under it.
+- **A test range in the skirmish:** a map with every machine and building, everything researched, and targets that stand still.
+- **The Reaper 2 carries one weapon,** on its left arm.
+- **Online: 0.9.5 plays only with 0.9.5.** Update before you play together. Recordings and saves from before 0.9.5 may not load.
+
+**From 0.9.4: labs research side by side, and missiles as the original flew them.**
+- **Two labs can research the same thing at once,** as in the original. A second lab used to refuse an item another lab was already researching. Now both work on it together and it is done sooner, and once it is done it leaves every lab's queue. A lab still takes each item only once.
+- **Each launcher fires its own missile.** Five of the seven launchers fired another launcher's missile. The Ballista 3, for one, shot an orange spark instead of its blue star. Every missile now has the body, trail and flickering glow the original gives it. In the remake's look its flame takes the original's shape and colour, its smoke billows in puffs of the weapon's colour, and flames no longer look cut off at a slant.
+- **Wired: no red at the picture's edges** when the hero is low on health. The arcs still show where a hit came from.
+- **Online: 0.9.4 plays only with 0.9.4.** The public relay now speaks the new version, so update before you play together.
+
+**From 0.9.3: one small download, the game fetches its assets itself, the CD as the key, and Linux.**
+- **One small download.** Each version is one archive with the game only, for Windows (zip) and for Linux (tar.gz), on the website. **Standard** is the stable test version: campaign, skirmish, Wired, Battle and online play in the Classic and the Overhauled look, without the story and without the HD remade machines. **Experimental** has everything, with the story chapters being made and the machines remade in HD so far; neither is finished, and the website lists which machines have an HD model yet.
+- **The game downloads its assets itself.** At the first start it fetches the remake's looks and the original's textures, sounds and films it needs, ready made and locked (about 3 GB for Standard), with a bar showing how far it is; a download that stops goes on where it was. Nothing is exported or sharpened on your computer any more. Every later start only asks whether anything changed, and an update downloads just the files it changed. Without internet the game starts with what it has.
+- **The game starts with your CD.** Put Machines CD 1 in the drive or mount a disc image of it (on Windows, double-click the `.iso`) at every start; a copy installed on the hard disk does not count. Without the CD the game says what to do and goes on by itself once it is there. The CD only opens the assets; nothing is copied from it.
+- **Linux.** Both versions come for 64-bit Linux too. Mount the `.iso` with your desktop or `mount -o loop`.
+- **No installer.** Extract the archive anywhere: the folder is the game, with your saves in it. To update, extract the new version over it (the folder has the same name); the assets stay.
+- **A full bank goes down again.** A carrier waiting at a full smelter kept the bank pinned at its limit while factories and labs drew on it ("getting max and then never drop down"). Carriers now put down whole BMUs, as much as there is room for, as in the original.
+- **Select the machines inside a building.** A selected lab, factory or other building with your machines inside shows the original's contents button top right of its picture: a click selects them, technicians at work in a lab among them (**Ctrl** adds them).
+- **M switches the mouse look off and on** in first and third person (also **Mouse look** in the options). Off, the cursor is free and the turn keys turn the view with the machine.
+- **Superweapons on or off.** Skirmish and multiplayer rooms have a **Superweapons** row: switched off, nobody can have the ion cannon or the nuclear silo, the computers included. On by default.
+- **Online: 0.9.3 plays only with 0.9.3.** The public relay now speaks the new version, so update before you play together.
+
+**From 0.9.2: the Demon Warlord, more music, and shadows that touch the ground.**
+- **The story takes a break.** The prologue and act 1 are switched off in this version while they are worked on: **Single Player** begins with the campaign, and the lobby opens no story rooms. Your story progress stays on your computer and is there again when the story comes back.
+- **The Demon Warlord and his virus,** the weapon the original never finished. In a skirmish, research him after the level 5 Commander with a Brainbox and build him in the level 3 military factory. His virus drains a machine over ten seconds, armour first, then jumps to the nearest enemy, up to five machines in a row. About every third computer commander on Normal and Hard is one. In Survival and Battle the spies carry the virus from wave 12.
+- **More music.** Sixteen new tracks play in matches, four tunes take turns over the menus, a short tune ends a match won or lost, and the bosses of Survival's boss waves bring their own.
+- **Third person in a skirmish.** With the Modern layout, a machine you drive yourself is seen from behind, as the hero is in Survival. The **mouse wheel** switches the view and steps the camera, and **Hero view** in the options applies. First person no longer shows a key hint or the score line.
+- **Grass, bushes, stones and machines stand on the ground:** from Medium quality up they cast small contact shadows where they meet it, and the edges of shadows are no longer grainy. The game now runs on Godot 4.8.
+- **Online: 0.9.2 plays only with 0.9.2.** The public relay now speaks the new version, so update before you play together.
+
+**From 0.9.1: a hard computer that is hard, and a cleaner picture.**
+- **Skirmish on Hard is hard now.** The computer builds a military factory for each of its mines and keeps them all busy, gathers its fighters into one army, sets out only when it is stronger than what guards its target, goes for badly guarded mines and carriers first, turns back from a lost fight and comes home when its base is attacked. Build fighters early: the first attack can come after nine minutes. Easy and Normal play as before.
+- **No more ghosts in the picture.** Machines and the box round a selection left a fading trace behind. That was FSR 2's smoothing over several frames; it is off now. **FSR and 3D resolution** on the graphics page lets you choose: off, FSR 1 or FSR 2, and how large the 3D picture is drawn.
+- **No bars over the units.** The box round a selected unit or building shows its health, from green to red.
+- **Volumes:** music no longer drowns the shots and explosions in a match, voices have a volume of their own, and each slider shows its per cent.
+- **Walking machines set their legs down** when they stop, instead of jumping into their stand.
+- **Fixed:** textures stayed uncompressed in the released game and took four to eight times the graphics memory, and music set to 0 filled the log with errors.
+
+**From 0.9.0: act 1, and skirmish computers that play on.**
+- **Story: act 1, "Stranded".** The story goes on after the prologue. A new film brings the pod down on the crash planet Wracköde. The trio wakes by night beside the leaning pod and gathers its power cells while a blind Behemoth hunts them by ear. With the power back, the hangar fits the Grunts out. By day the act opens up: storm the stern field at the mothership's wreck for the Dozer's blueprint, and prepare as you like at the graveyard of old machines, the radio mast on the mesa and the prototypes' workshop in the old open-pit mine, where an old Grunt waits to be woken. The scanner pulse (**J**) shows what lies about, a buried capsule hides a secret, and a tomb at the end of the canyon can be explored. The act has its own music, and the survivors' camp in the crater grows with each goal.
+- **Scrap pays for repairs.** After the prologue, a destroyed foe's wreck stays where it fell: drive over it to collect its BMUs. L-7 mends the Grunts anywhere and the powered pod mends L-7, both paid from that scrap. By day, hold **B** to be brought back to the pod.
+- **Act 2, "The Wreck", begins.** The morning after, the hull torn off in the crash holds machines to hack free, and they follow you as a squad. Then the pod becomes your base: the Dozer builds barricades and searchlights, and a raid comes in the night. The base is a first version.
+- **The prologue's sneaking is tenser.** The Thresher walks the first corridor right at the start, so hide in the niche, and the switch room needs a fuse from the store, which takes you across his way again. His steps sound new, without his hydraulic breath, and the mothership's core fights back at its last board instead of stalling.
+- **Skirmish: choose your opponent.** A new **Opponent** row: the **Remake AI** pays for everything, as you do; the **Original AI** plays as in 1999, its factories building on slowly when its bank is empty. The difficulty applies to both.
+- **The skirmish computers play much better.** They keep their carriers busy and build smelters, so they mine about three times as much and build about twice as many fighters. They rebuild lost squads, attack in waves that grow over the match, research and build better levels of their fighters, add factories and labs when their money piles up, and on **Hard** use the ion cannon and nukes much more often. One on one on Hard, after an hour a computer has around 40 fighters, about 9 of them level 4 or 5. The campaign is unchanged. Tell us how they fare against you.
+- **Every constructor shows its torches while it builds**, the Behemoth too.
+- **Graphics quality:** a new **Quality** row (Low, Medium, High, Ultra) on the graphics page.
+- **Fire and explosions** are the cutscenes' filmed fireballs now, and storm clouds drift as soft banks of dust, snow and ash.
+- **Shots, blasts and the other sound effects vary a little** in pitch each time they play.
+- **Smoother play:** paths are worked out ahead between the ticks, and cutscenes are rehearsed behind the loading screen, so they no longer stutter.
+- **Online: 0.9.0 plays only with 0.9.0.** The public relay now speaks the new version, so update before you play together.
+
+**From 0.8.1: a harder escape.**
 - **The escape stands in your way.** Two walls of crates block the coolant maze: shoot through them while the pack closes in, or it bursts them itself. The hull breach jams the door to the cargo hold, so hack its panel while Ike and Bob hold the pack. In the pod bay Ike calls out the gas main and marks it, so shoot it when the pack comes through door Y (if you don't, Ike does).
 - **The escape waits for the armoury.** Driving out of the armoury while its waves were still coming could start the countdown early. It now starts only once the armoury is cleared.
 - **You always hear where the Thresher is.** His steps carry across the deck, muffled by distance and walls instead of lost behind them.

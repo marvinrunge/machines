@@ -21,18 +21,14 @@ public sealed partial class RelayServer
     private static bool HeroesEverySeat(MatchOptions options) => options.Battle is not null || options.IsStory;
 
     /// <summary>
-    /// A story's options as a room plays them: its chapter, checkpoint and Grunts' names within what the sim takes, and
-    /// nothing of a battle or Wired; known ground, as the deck is (no fog), heroes driven in first person.
+    /// A story's options as a room plays them: its chapter and checkpoint within what the sim takes, and nothing of a
+    /// battle or Wired; known ground, as the deck is (no fog), heroes driven in first person. Names an older game's host gave
+    /// the Grunts do not come this far: the options have none (<see cref="StoryOptions"/>).
     /// </summary>
     public static MatchOptions AsStory(MatchOptions options)
     {
         var story = options.Story ?? new StoryOptions();
-        story = story with
-        {
-            Checkpoint = Math.Max(0, story.Checkpoint),
-            IkeName = StorySeats.Named(story.IkeName, "Ike"),
-            BobName = StorySeats.Named(story.BobName, "Bob"),
-        };
+        story = story with { Checkpoint = Math.Max(0, story.Checkpoint) };
         return options with
         {
             Story = story,
@@ -104,8 +100,8 @@ public sealed partial class RelayServer
 
     /// <summary>
     /// Starts a story room: a row for each of the three seats in seat order, each the seat's player (the Locator, Ike, Bob):
-    /// the member sitting there, the host at the Locator's, or the computer's bot named after its Grunt as the host named it;
-    /// then one for the ship, the computer's. Every row of the trio shows the host's colour; the ship its own, or the first
+    /// the member sitting there, the host at the Locator's, or the computer's bot named after its Grunt, Ike or Bob
+    /// (<see cref="StorySeats.Names"/>); then one for the ship, the computer's. Every row of the trio shows the host's colour; the ship its own, or the first
     /// no row shows.
     /// </summary>
     private void StartStory(Room room)
@@ -115,7 +111,6 @@ public sealed partial class RelayServer
         if (room.Members.FirstOrDefault(m => m.Id == room.HostId) is { } host && room.Seats[0].Member != host)
             Sit(room, host, room.Seats[0], keepColour: true);
         var colour = room.Seats[0].Member?.Colour ?? story.Race;
-        string[] names = ["L-7", story.IkeName, story.BobName];
         var rows = new List<MatchPlayer>();
         for (var i = 0; i < room.Seats.Count; i++)
         {
@@ -128,7 +123,7 @@ public sealed partial class RelayServer
                 rows.Add(new MatchPlayer(member.Id, member.RoomName, seat.Race, colour, Ai: false, player));
             }
             else
-                rows.Add(new MatchPlayer(0, names[Math.Min(i, names.Length - 1)], seat.Race, colour, Ai: true, player));
+                rows.Add(new MatchPlayer(0, StorySeats.Names[Math.Min(i, StorySeats.Names.Count - 1)], seat.Race, colour, Ai: true, player));
         }
         var ship = story.Ship != colour ? story.Ship : Enum.GetValues<Race>().First(c => c != colour);
         rows.Add(new MatchPlayer(0, "Ship", story.Ship, ship, Ai: true, PlayerId.Of(story.Ship)));

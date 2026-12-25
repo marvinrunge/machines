@@ -43,15 +43,9 @@ public sealed partial class ClassicAssets
         var planets = Path.Combine(repositoryFolder, "classic", "planets");
         _planetFolder = Directory.Exists(planets) ? planets : null;
         _ownPlanetFolder = Path.Combine(repositoryFolder, "data", "planets");
-        var gamePath = Path.Combine(repositoryFolder, "classic", "game_path.txt");
-        if (File.Exists(gamePath))
-        {
-            // A relative path starts at the game's own folder, so a game packed with its copy can move whole.
-            var folder = File.ReadAllText(gamePath).Trim();
-            if (!Path.IsPathRooted(folder))
-                folder = Path.GetFullPath(Path.Combine(repositoryFolder, folder));
-            _gameFolder = Directory.Exists(folder) ? folder : null;
-        }
+        // The copy imported from (a relative path starts at the game's own folder, so a game packed with its copy can
+        // move whole), or with the asset pack the original's files it opened.
+        _gameFolder = ClassicImport.CopyIn(repositoryFolder);
     }
 
     public bool HasClassicModels => _modelFolder is not null;
@@ -78,7 +72,7 @@ public sealed partial class ClassicAssets
         }
         if (_gameFolder is null)
             return null;
-        var path = Path.Combine(_gameFolder, "models", "planet", planet, "map.BMP");
+        var path = CaseFiles.Resolve(Path.Combine(_gameFolder, "models", "planet", planet, "map.BMP"));
         return File.Exists(path) ? LoadBmp(path) : null;
     }
 
@@ -91,7 +85,7 @@ public sealed partial class ClassicAssets
     {
         if (_gameFolder is null || textFile is null)
             return null;
-        var path = Path.Combine(_gameFolder, "pdata", Path.ChangeExtension(textFile, "bin"));
+        var path = CaseFiles.Resolve(Path.Combine(_gameFolder, "pdata", Path.ChangeExtension(textFile, "bin")));
         try
         {
             return File.Exists(path) ? Machines.Import.Text.ScenarioTextParser.Load(path) : null;
@@ -237,11 +231,17 @@ public sealed partial class ClassicAssets
         if (_modelFolder is null)
             return null;
         var colour = race.ToString().ToLowerInvariant();
+        // A model that was only ever built (L-7's spider, GEO_LOCATOR_2_SPIDER_WIRED) has no export of its own to stand
+        // in for: without this, FindModel took the original's Geo Locator 2, a tank, by its type and level.
+        var own = Path.Combine(_modelFolder, "..", "built", "models", colour, id + ".json");
+        // The machines only the HD look has keep their stand-ins in the others (HeroDonors.StandIns); the spider is itself in all.
+        if ((id == "GEO_LOCATOR_2_SPIDER_WIRED" || !HeroDonors.StandIns.ContainsKey(id)) && Wired(colour, id) is null && !File.Exists(Path.Combine(_modelFolder, colour, id + ".json")) && File.Exists(own))
+            return own;
         if ((Wired(colour, id) ?? FindModel(Path.Combine(_modelFolder, colour), id)) is not { } path)
             return OnlyHd(colour, id) ?? (HeroDonors.StandIns.TryGetValue(id, out var standIn) ? ModelPath(standIn, race) : null);
         // The classic export of a turret with other weapons stands in for a loadout only the HD look has.
-        if (Path.GetFileNameWithoutExtension(path) != id && OnlyHd(colour, id) is { } own)
-            return own;
+        if (Path.GetFileNameWithoutExtension(path) != id && OnlyHd(colour, id) is { } hd)
+            return hd;
         // The HD look shows the machines rebuilt by hand where they have been (classic/built: Grunt 1 and 2 with the bolter
         // and the electric charge, the Locator; renders/hd-plan/probe/tools/export_game.py, tools/tripo-hd), and the
         // overhauled ones everywhere else (user 2026-12-04: "alle HD-Modelle erstmal auf das Overhaul-Modell setzen, außer
@@ -594,7 +594,7 @@ public sealed partial class ClassicAssets
         if (!RaceTextures.Value.TryGetValue(file, out var variant) || _gameFolder is null)
             return texture;
         var swapped = Path.Combine(Path.GetDirectoryName(texture) ?? "", $"{variant.Root}{(int)race + 1}{variant.Extension}").Replace('\\', '/');
-        return File.Exists(Path.Combine(_gameFolder, swapped)) ? swapped : texture;
+        return File.Exists(CaseFiles.Resolve(Path.Combine(_gameFolder, swapped))) ? swapped : texture;
     }
 
     /// <summary>Every race's version of a race-coloured texture (see <see cref="RaceTexture"/>); none for others.</summary>
@@ -682,7 +682,10 @@ public sealed partial class ClassicAssets
                 texture = RaceTexture(texture, r);
             if (LoadTexture(texture).Texture is { } image)
                 material.SetShaderParameter("sprite", image);
-            material.SetShaderParameter("colour", glowing ? new Vector3(emissive[0], emissive[1], emissive[2]) : new Vector3(diffuse[0], diffuse[1], diffuse[2]));
+            // A glowing sprite's material may be see-through (the rings of light along the Ballista's missile are a fifth
+            // there, a smelter's flare a half): it adds that much less light.
+            var share = glowing && diffuse.Length > 3 && diffuse[3] > 0.02f ? diffuse[3] : 1;
+            material.SetShaderParameter("colour", glowing ? new Vector3(emissive[0], emissive[1], emissive[2]) * share : new Vector3(diffuse[0], diffuse[1], diffuse[2]));
             material.SetShaderParameter("depth_offset", DepthOffset(sample));
             mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, material);
         }
@@ -800,6 +803,35 @@ public sealed partial class ClassicAssets
     /// <summary>A sprite that gives light: added on top, its black background vanishing.</summary>
     /// <summary>Whether a material is a glowing sprite's (a machine's eye glow, a flare), drawn by <see cref="GlowSpriteShader"/>.</summary>
     public static bool IsGlowSprite(Material material) => material is ShaderMaterial { Shader: var shader } && GlowSpriteShader.IsValueCreated && shader == GlowSpriteShader.Value;
+
+    /// <summary>
+    /// A ring of light on a sprite's square, for the remake's rings about the Ballista's missile (after the painted
+    /// target the user liked, 2026-12-14): a thin white-hot line with a glow of its colour fading out to both sides and
+    /// a faint sheen within, shimmering. Laid over what is behind it with its own light on top, so that its colour
+    /// holds against bright ground, where light merely added to desert sand turns white.
+    /// </summary>
+    public static readonly Lazy<Shader> PaintedSpriteShader = new(() => new Shader
+    {
+        Code = $$"""
+            shader_type spatial;
+            render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never;
+            uniform sampler2D sprite : source_color, filter_linear_mipmap;
+            uniform vec3 colour = vec3(1.0);
+            {{SpriteVertex}}
+            void fragment() {
+                vec2 p = UV * 2.0 - 1.0;
+                float r = length(p);
+                float d = (r - 0.66) / 0.34;
+                float shimmer = 0.85 + 0.15 * sin(TIME * 23.0 + atan(p.y, p.x) * 3.0);
+                float line = exp(-d * d * 160.0);
+                float glow = exp(-d * d * 7.0) * smoothstep(1.0, 0.75, r);
+                float sheen = smoothstep(0.66, 0.0, r) * 0.08;
+                vec3 hot = mix(colour, vec3(1.0), 0.8);
+                ALBEDO = (hot * line * 3.0 + colour * (glow * 1.6 + sheen)) * shimmer;
+                ALPHA = clamp(line + glow * 0.55 + sheen, 0.0, 1.0);
+            }
+            """,
+    });
 
     private static readonly Lazy<Shader> GlowSpriteShader = new(() => new Shader
     {
@@ -1446,8 +1478,8 @@ public sealed partial class ClassicAssets
         if (Image.LoadFromFile(path) is not { } image || image.IsEmpty())
             return null;
         image.GenerateMipmaps();
-        // Builds without a compressor (export templates may lack one) keep the image as it is, and nothing is kept.
-        image.Compress(Image.CompressMode.S3Tc, source);
+        // One that cannot be compressed (its sides no multiple of four) stays as it is, and nothing is kept.
+        TextureSqueeze.Compress(image, source);
         if (image.IsCompressed() && image.SaveDdsToBuffer() is { Length: > 0 } dds)
         {
             // Written whole or not at all: a match left half way must not leave a broken texture behind.
@@ -1508,9 +1540,12 @@ public sealed partial class ClassicAssets
         var path = (relative.StartsWith("wired/") || relative.StartsWith("meshy/")) && _modelFolder is not null
             ? Path.Combine(_modelFolder, "..", relative)
             : Path.Combine(_gameFolder, relative);
+        // On Linux the game's files keep the case Windows gave their names; the models name them in lower case.
+        var asked = path;
+        path = CaseFiles.Resolve(path);
         var name = Path.GetFileName(relative).ToLowerInvariant();
         var transparent = name.EndsWith("_t.bmp") || name.EndsWith("_bt.bmp");
-        string Sibling(char letter) => path[..^5] + letter + path[^4..];
+        string Sibling(char letter) => CaseFiles.Resolve(asked[..^5] + letter + asked[^4..]);
         var colourPath = Sibling('c');
         var alphaPath = Sibling('a');
 

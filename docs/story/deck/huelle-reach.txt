@@ -1,0 +1,32 @@
+Reachability on huelle.deck (tools/deck/deck.mjs). Rooms are the ZONES tagged room; 4-connected cells.
+
+## Doors as they start (only DOORS marked open)
+- Locator (A, crawls) from spawn_l7: reaches DK AR FW MF VN1 VN2 VN3 VS1 VS2 VS3 NF SF S1 D1 S2 D2 V2 S3 D3 V3 FO
+    not: SK SO
+- Grunt (A, wheels) from spawn_ike: reaches DK AR FW MF NF SF FO
+    not: SK VN1 VN2 VN3 VS1 VS2 VS3 S1 D1 S2 D2 V2 S3 D3 V3 SO
+- Reaper/Commander (B) from spawn_reaper_1: reaches SO
+    not: DK AR FW SK MF VN1 VN2 VN3 VS1 VS2 VS3 NF SF S1 D1 S2 D2 V2 S3 D3 V3 FO
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: DK AR FW SK MF VN1 VN2 VN3 VS1 VS2 VS3 NF SF S1 D1 S2 D2 V2 S3 D3 V3 FO SO
+
+## Every door open
+- Locator (A, crawls) from spawn_l7: reaches DK AR FW SK MF VN1 VN2 VN3 VS1 VS2 VS3 NF SF S1 D1 S2 D2 V2 S3 D3 V3 FO SO
+    not: -
+- Grunt (A, wheels) from spawn_ike: reaches DK AR FW SK MF NF SF FO SO
+    not: VN1 VN2 VN3 VS1 VS2 VS3 S1 D1 S2 D2 V2 S3 D3 V3
+- Reaper/Commander (B) from spawn_reaper_1: reaches FW SK MF NF SF FO SO
+    not: DK AR VN1 VN2 VN3 VS1 VS2 VS3 S1 D1 S2 D2 V2 S3 D3 V3
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: DK AR FW SK MF VN1 VN2 VN3 VS1 VS2 VS3 NF SF S1 D1 S2 D2 V2 S3 D3 V3 FO SO
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, doors as they start
+- reaches DK AR FW MF NF SF S1 D1 S2 D2 S3 D3 FO
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, every door open
+- reaches DK AR FW SK MF NF SF S1 D1 S2 D2 S3 D3 FO SO
+
+## Checks (every door open, unless they say otherwise)
+PASS the Locator reaches every room
+PASS Grunts reach no duct
+PASS Grunts reach every room but the ducts and the rooms tagged nogrunt

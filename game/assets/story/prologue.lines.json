@@ -506,6 +506,24 @@
    "en": "An electric charge. It fits a Grunt. We take it along."
   },
   {
+   "id": "P_IKE_BARRELS",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "Our Bolters just tickle him! The barrels. Get him onto a barrel!"
+  },
+  {
+   "id": "P_IKE_BARREL",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "Barrel coming! Nobody shoot it. Yet."
+  },
+  {
+   "id": "P_BOB_BARREL",
+   "speaker": "bob",
+   "channel": "radio",
+   "en": "Fetching a barrel."
+  },
+  {
    "id": "P_HUD_BOOT",
    "speaker": "hud",
    "channel": "thought",
@@ -1502,10 +1520,70 @@
    "en": "A booster for my scanner. Now I can hear further."
   },
   {
+   "id": "A1_L7_SPIDER",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Prototype 0. A locator like me, only bigger. Its chassis still holds. At the pod I can put it on."
+  },
+  {
    "id": "A1_HUD_TOMB_LORE",
    "speaker": "hud",
    "channel": "thought",
    "en": "Maintenance log: prototype 0 sealed. Guardian stays active. Nobody enters the chamber."
+  },
+  {
+   "id": "A1_L7_BUNKER_SHUT",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "A bunker. The door is old. A few hits and it falls."
+  },
+  {
+   "id": "A1_L7_BUNKER_LIFT",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "There's a lift behind it. It still has power."
+  },
+  {
+   "id": "A1_L7_BUNKER",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Emergency lights. Somebody still holds this post."
+  },
+  {
+   "id": "A1_L7_BUNKER_GENERATOR",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "A generator. Fed with BMU, the light could be switched on again at its console."
+  },
+  {
+   "id": "A1_L7_BUNKER_LIGHT",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "Light. Now we can see what sees us."
+  },
+  {
+   "id": "A1_HUD_BUNKER_RECORDER",
+   "speaker": "hud",
+   "channel": "thought",
+   "en": "Flight recorder, first seeding: landed off course. Call sent. Waiting for an answer."
+  },
+  {
+   "id": "A1_L7_BUNKER_RECORDER",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The last word is waiting. They are still waiting today."
+  },
+  {
+   "id": "A1_IKE_BUNKER_WEAPON",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "An old Gatling! That's coming to the hangar with me."
+  },
+  {
+   "id": "A1_L7_DRONE",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "A camera drone, and it still flies. With it I can see us from outside."
   },
   {
    "id": "A2_L7_RADIO",
@@ -1554,6 +1632,54 @@
    "speaker": "l7",
    "channel": "thought",
    "en": "Back to the pod, all of us. They will come for it now."
+  },
+  {
+   "id": "A2_L7_BASE",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The pod stays where it fell. So this is where we hold. Its fabricator has the Dozer's blueprint: I start with that."
+  },
+  {
+   "id": "A2_L7_DOZER",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "A Dozer. It builds where I tell it to: walls of wreckage, and lights for the night."
+  },
+  {
+   "id": "A2_IKE_DOZER",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "It doesn't shoot. I like it anyway."
+  },
+  {
+   "id": "A2_L7_FACTORY",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The factory's blueprint works. A new machine from old scrap, and nothing in it but what I put there."
+  },
+  {
+   "id": "A2_BOB_NIGHT",
+   "speaker": "bob",
+   "channel": "radio",
+   "en": "Lights from the crater. They are coming. This is for the stern field."
+  },
+  {
+   "id": "A2_IKE_WAVE",
+   "speaker": "ike",
+   "channel": "radio",
+   "en": "More of them! From the east this time!"
+  },
+  {
+   "id": "A2_BOB_HEAVY",
+   "speaker": "bob",
+   "channel": "radio",
+   "en": "From the north. The heavy one is with them."
+  },
+  {
+   "id": "A2_L7_HELD",
+   "speaker": "l7",
+   "channel": "thought",
+   "en": "The pod has held. Now they know that we are staying."
   }
  ]
 }

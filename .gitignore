@@ -96,6 +96,8 @@ classic/meshy/textures/*
 !classic/meshy/textures/wappen/
 !classic/meshy/textures/grunt-proto-meshy/
 !classic/meshy/textures/grunt-proto-quad-meshy/
+# L-7's spider (classic/built GEO_LOCATOR_2_SPIDER_WIRED): torso, hips, leg, blade, eye box and antennas.
+!classic/meshy/textures/l7-spider-*/
 !classic/meshy/textures/skirts-co256/
 !classic/meshy/textures/skirts-ktrak1/
 !classic/meshy/textures/aggressor-3-knight-bolter/

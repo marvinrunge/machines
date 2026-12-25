@@ -35,6 +35,7 @@ internal static class StoryArmoury
         else if (run.Flags.Contains(StoryMarks.ArmourySealed) && waves.Wave > waves.Cleared && waves.Wave <= StoryWaves.Plan.Count)
             Pause(world, run, director, waves, now);
         world.UpdateCharge(run);
+        world.UpdateBarrels(run);
         world.UpdateArmouryRepair(run);
     }
 

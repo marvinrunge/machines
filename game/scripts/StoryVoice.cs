@@ -27,6 +27,9 @@ public partial class StoryVoice(StoryAudio audio) : Node
     private readonly Dictionary<string, (string? Path, double Seconds, string? Preset)> _resolved = [];
     private StoryLineCue? _speaking;
 
+    /// <summary>Whether a line is being said.</summary>
+    public bool Speaking => _queue.Current is not null;
+
     public override void _Ready()
     {
         _flat = new AudioStreamPlayer { Name = "Line", Bus = StoryAudio.VoiceBus };

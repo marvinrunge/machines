@@ -1,0 +1,32 @@
+Reachability on silo.deck (tools/deck/deck.mjs). Rooms are the ZONES tagged room; 4-connected cells.
+
+## Doors as they start (only DOORS marked open)
+- Locator (A, crawls) from spawn_l7: reaches FE V1a V1b TW
+    not: EF DP RS RO RN RW RE SC LE
+- Grunt (A, wheels) from spawn_ike: reaches FE
+    not: V1a V1b TW EF DP RS RO RN RW RE SC LE
+- Reaper/Commander (B) from spawn_reaper_1: reaches nothing
+    not: FE V1a V1b TW EF DP RS RO RN RW RE SC LE
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: FE V1a V1b TW EF DP RS RO RN RW RE SC LE
+
+## Every door open
+- Locator (A, crawls) from spawn_l7: reaches FE V1a V1b TW EF DP RS RO RN RW RE SC LE
+    not: -
+- Grunt (A, wheels) from spawn_ike: reaches FE TW EF DP RS RO RN RW RE SC LE
+    not: V1a V1b
+- Reaper/Commander (B) from spawn_reaper_1: reaches nothing
+    not: FE V1a V1b TW EF DP RS RO RN RW RE SC LE
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: FE V1a V1b TW EF DP RS RO RN RW RE SC LE
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, doors as they start
+- reaches FE
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, every door open
+- reaches FE TW EF DP RS RO RN RW RE SC LE
+
+## Checks (every door open, unless they say otherwise)
+PASS the Locator reaches every room
+PASS Grunts reach no duct
+PASS Grunts reach every room but the ducts and the rooms tagged nogrunt

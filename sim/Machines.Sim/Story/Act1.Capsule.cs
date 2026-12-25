@@ -45,7 +45,7 @@ public static partial class Act1
     /// The old probe at the canyon's end, its casing broken (an old Locator's model): its spot's name, and its log as the story
     /// keeps it once read (worn by nobody).
     /// </summary>
-    public static readonly Vector2 Probe = new(882, 456);
+    public static readonly Vector2 Probe = new(842, 831);
 
     public const string ProbeSpot = "walker_probe";
 

@@ -1,0 +1,41 @@
+Reachability on wrack.deck (tools/deck/deck.mjs). Rooms are the ZONES tagged room; 4-connected cells.
+
+## Doors as they start (only DOORS marked open)
+- Locator (A, crawls) from spawn_l7: reaches R2 R1 R3 R0 R4 EL R5 R7 S R6 R8 R9 R10 R10a P1 P1s P2 K R12 R13 R13a R14 R15 R16 V1a V1b V1c V2 R11 R11a A1 A2 ENi V1am V1aw R13n R15b R17 R18 R19 R20 RISS V1ao V3 V4 Ko P2o V2o P1o R10o BR1 BR2s BR2 BR2n BR2o BRn BR3a BR3b BR3c BR3d V5 SCH AUS
+    not: BUG HECK
+- Grunt (A, wheels) from spawn_ike: reaches R2 R1 R3 R0 R4 EL A1 A2 ENi RISS BR1
+    not: R5 R7 S R6 R8 R9 R10 R10a P1 P1s P2 K R12 R13 R13a R14 R15 R16 V1a V1b V1c V2 R11 R11a V1am V1aw R13n R15b R17 R18 R19 R20 V1ao V3 V4 Ko P2o V2o P1o R10o BR2s BR2 BR2n BR2o BRn BR3a BR3b BR3c BR3d V5 BUG HECK SCH AUS
+- Reaper/Commander (B) from spawn_reaper_1: reaches R10a P1 P1s R12 R13 R13n P1o R10o BR3c BR3d
+    not: R2 R1 R3 R0 R4 EL R5 R7 S R6 R8 R9 R10 P2 K R13a R14 R15 R16 V1a V1b V1c V2 R11 R11a A1 A2 ENi V1am V1aw R15b R17 R18 R19 R20 RISS V1ao V3 V4 Ko P2o V2o BR1 BR2s BR2 BR2n BR2o BRn BR3a BR3b V5 BUG HECK SCH AUS
+- Thresher (C) from spawn_thresher: reaches R4 BR1
+    not: R2 R1 R3 R0 EL R5 R7 S R6 R8 R9 R10 R10a P1 P1s P2 K R12 R13 R13a R14 R15 R16 V1a V1b V1c V2 R11 R11a A1 A2 ENi V1am V1aw R13n R15b R17 R18 R19 R20 RISS V1ao V3 V4 Ko P2o V2o P1o R10o BR2s BR2 BR2n BR2o BRn BR3a BR3b BR3c BR3d V5 BUG HECK SCH AUS
+
+## Every door open
+- Locator (A, crawls) from spawn_l7: reaches R2 R1 R3 R0 R4 EL R5 R7 S R6 R8 R9 R10 R10a P1 P1s P2 K R12 R13 R13a R14 R15 R16 V1a V1b V1c V2 R11 R11a A1 A2 ENi V1am V1aw R13n R15b R17 R18 R19 R20 RISS V1ao V3 V4 Ko P2o V2o P1o R10o BR1 BR2s BR2 BR2n BR2o BRn BR3a BR3b BR3c BR3d V5 BUG HECK SCH AUS
+    not: -
+- Grunt (A, wheels) from spawn_ike: reaches R2 R1 R3 R0 R4 EL S R6 R8 R9 R10 R10a P1 P1s P2 K R12 R13 R13a R14 R15 R16 R11 R11a A1 A2 ENi R13n R15b R17 R18 R19 R20 RISS Ko P2o P1o R10o BR1 BR2s BR2 BR2n BR2o BRn BR3a BR3b BR3c BR3d BUG HECK SCH AUS
+    not: R5 R7 V1a V1b V1c V2 V1am V1aw V1ao V3 V4 V2o V5
+- Reaper/Commander (B) from spawn_reaper_1: reaches R9 R10 R10a P1 P1s P2 R12 R13 R13n P2o P1o R10o BR3a BR3b BR3c BR3d BUG
+    not: R2 R1 R3 R0 R4 EL R5 R7 S R6 R8 K R13a R14 R15 R16 V1a V1b V1c V2 R11 R11a A1 A2 ENi V1am V1aw R15b R17 R18 R19 R20 RISS V1ao V3 V4 Ko V2o BR1 BR2s BR2 BR2n BR2o BRn V5 HECK SCH AUS
+- Thresher (C) from spawn_thresher: reaches R4 BR1
+    not: R2 R1 R3 R0 EL R5 R7 S R6 R8 R9 R10 R10a P1 P1s P2 K R12 R13 R13a R14 R15 R16 V1a V1b V1c V2 R11 R11a A1 A2 ENi V1am V1aw R13n R15b R17 R18 R19 R20 RISS V1ao V3 V4 Ko P2o V2o P1o R10o BR2s BR2 BR2n BR2o BRn BR3a BR3b BR3c BR3d V5 BUG HECK SCH AUS
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, doors as they start
+- reaches R2 R1 R3 R0 R4 EL A1 A2 ENi RISS BR1
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, every door open
+- reaches R2 R1 R3 R0 R4 EL S R6 R8 R9 R10 R10a P1 P1s P2 K R12 R13 R13a R14 R15 R16 R11 R11a A1 A2 ENi R13n R15b R17 R18 R19 R20 RISS Ko P2o P1o R10o BR1 BR2s BR2 BR2n BR2o BRn BR3a BR3b BR3c BR3d BUG HECK SCH AUS
+
+## Checks (every door open, unless they say otherwise)
+PASS the Locator reaches every room
+PASS Grunts reach no duct
+PASS Grunts reach every room but the ducts and the rooms tagged nogrunt
+
+## Sight (the Thresher: 40 m, cone of sweep + 15 degrees; doors as they start)
+PASS niche_l7 (90,84): nearest of his cells 38.0 m (his beam reaches it only while he walks, from 126,69)
+PASS niche_bob (97,84): nearest of his cells 31.3 m
+PASS niche_ike (94,81): nearest of his cells 33.4 m (his beam reaches it only while he walks, from 130,68)
+PASS hide_e (219,88): nearest of his cells 33.8 m
+PASS wait_w (158,202): nearest of his cells > 40 m
+PASS wait_c (207,199): nearest of his cells > 40 m
+PASS wait_o (232,202): nearest of his cells > 40 m

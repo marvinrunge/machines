@@ -47,6 +47,24 @@ public sealed record DeckZone(string Name, Vector2 Min, Vector2 Max, IReadOnlyLi
 }
 
 /// <summary>
+/// A piece of a deck's floor that does not lie at 0 (GROUND): the rectangle [Min, Max] at <paramref name="Low"/> metres on its
+/// west edge (its south edge without <paramref name="AlongX"/>) and <paramref name="High"/> on the one across from it: level
+/// where both are the same, else a ramp.
+/// </summary>
+public sealed record DeckGround(string Name, Vector2 Min, Vector2 Max, bool AlongX, float Low, float High, int LineNumber)
+{
+    /// <summary>The floor's height at a point, one beyond the rectangle as at its edge.</summary>
+    public float At(Vector2 p)
+    {
+        var t = AlongX ? (p.X - Min.X) / (Max.X - Min.X) : (p.Y - Min.Y) / (Max.Y - Min.Y);
+        return Low + (High - Low) * Math.Clamp(t, 0, 1);
+    }
+
+    /// <summary>How much the floor rises for each metre east and north.</summary>
+    public Vector2 Slope => AlongX ? new((High - Low) / (Max.X - Min.X), 0) : new(0, (High - Low) / (Max.Y - Min.Y));
+}
+
+/// <summary>
 /// A straight rail something heavy slides along (a container, the rack): from <paramref name="From"/> to <paramref name="To"/>,
 /// carrying the prop <paramref name="Prop"/> (a PROPS name), with free tags. Only the story's director moves it.
 /// </summary>
@@ -63,8 +81,9 @@ public sealed record DeckRail(string Name, IReadOnlyList<Vector3> Points, int Li
 
 /// <summary>
 /// A ship deck (<c>&lt;planet&gt;.deck</c>, the remake's own): a grid of 1 m cells for walls, floors, ducts, grates, cover
-/// and door slots, and the named markers, props, zones, lights and cameras a story is played with. One plane, x east and
-/// y north from the south-west corner. The sim reads all of it but the cameras and rails, which only the view uses.
+/// and door slots, and the named markers, props, zones, lights and cameras a story is played with. One plan, x east and
+/// y north from the south-west corner: nothing lies over anything else, but its floor may lie at different heights, joined by
+/// ramps (<see cref="Grounds"/>). The sim reads all of it but the cameras and rails, which only the view uses.
 /// </summary>
 public sealed class Deck
 {
@@ -72,7 +91,8 @@ public sealed class Deck
 
     public Deck(string name, int width, int depth, char[] cells, IReadOnlyList<DeckDoor> doors, IReadOnlyList<DeckMarker> markers,
         IReadOnlyList<DeckProp> props, IReadOnlyList<DeckZone> zones, IReadOnlyList<DeckLight> lights, IReadOnlyList<DeckCamera> cameras,
-        IReadOnlyList<DeckRail> rails, int gapScale = 1, IReadOnlyList<DeckSlide>? slides = null, string? variant = null)
+        IReadOnlyList<DeckRail> rails, int gapScale = 1, IReadOnlyList<DeckSlide>? slides = null, string? variant = null,
+        IReadOnlyList<DeckGround>? grounds = null)
     {
         if (cells.Length != width * depth)
             throw new ArgumentException($"a {width} x {depth} deck needs {width * depth} cells, not {cells.Length}");
@@ -81,6 +101,8 @@ public sealed class Deck
         GapScale = Math.Max(1, gapScale);
         Slides = slides ?? [];
         Variant = variant;
+        Grounds = grounds ?? [];
+        _groundOf = Grounds.Count > 0 ? FindGrounds() : null;
         Fingerprint = Hash();
     }
 
@@ -113,6 +135,72 @@ public sealed class Deck
     /// filled with the grid character of their <c>cells=</c> tag (DeckParser.Parse).
     /// </summary>
     public string? Variant { get; }
+
+    /// <summary>The pieces of the floor that do not lie at 0 (GROUND); none on a deck that is one plane.</summary>
+    public IReadOnlyList<DeckGround> Grounds { get; }
+
+    /// <summary>The lowest and the highest the floor lies, metres.</summary>
+    public float Lowest => Grounds.Count == 0 ? 0 : MathF.Min(0, Grounds.Min(g => MathF.Min(g.Low, g.High)));
+    public float Highest => Grounds.Count == 0 ? 0 : MathF.Max(0, Grounds.Max(g => MathF.Max(g.Low, g.High)));
+
+    // For each cell the piece of floor it has: an open cell its own, a wall cell the nearest open cell's, -1 for the floor at 0.
+    private readonly short[]? _groundOf;
+
+    /// <summary>The piece of floor of a cell (a wall's is its nearest open cell's), or null where the floor lies at 0.</summary>
+    public DeckGround? Ground(int x, int y) =>
+        _groundOf is null || _groundOf[Math.Clamp(y, 0, Depth - 1) * Width + Math.Clamp(x, 0, Width - 1)] is not (>= 0 and var i) ? null : Grounds[i];
+
+    /// <summary>How high the floor lies at a point, metres; in a wall, as beside it.</summary>
+    public float FloorAt(Vector2 p) => Ground((int)MathF.Floor(p.X), (int)MathF.Floor(p.Y))?.At(p) ?? 0;
+
+    /// <summary>
+    /// How high the floor lies at a corner, an edge or a middle of cells (<paramref name="p"/>): the lowest of the open cells
+    /// that touch it, or as the nearest floor where only walls do.
+    /// </summary>
+    public float FloorVertex(Vector2 p)
+    {
+        if (_groundOf is null)
+            return 0;
+        var lowest = float.MaxValue;
+        for (var y = (int)MathF.Ceiling(p.Y) - 1; y <= (int)MathF.Floor(p.Y); y++)
+            for (var x = (int)MathF.Ceiling(p.X) - 1; x <= (int)MathF.Floor(p.X); x++)
+                if (Cell(x, y) != DeckCell.Wall)
+                    lowest = MathF.Min(lowest, Ground(x, y)?.At(p) ?? 0);
+        return lowest < float.MaxValue ? lowest : FloorAt(p);
+    }
+
+    private short[] FindGrounds()
+    {
+        const short none = -1, unknown = -2;
+        var of = new short[Width * Depth];
+        Array.Fill(of, unknown);
+        var queue = new Queue<int>();
+        for (var y = 0; y < Depth; y++)
+            for (var x = 0; x < Width; x++)
+            {
+                if (Cell(x, y) == DeckCell.Wall)
+                    continue;
+                var (cx, cy) = (x + 0.5f, y + 0.5f);
+                of[y * Width + x] = none;
+                for (short i = 0; i < Grounds.Count; i++)
+                    if (Grounds[i] is var g && cx >= g.Min.X && cx < g.Max.X && cy >= g.Min.Y && cy < g.Max.Y)
+                        of[y * Width + x] = i;
+                queue.Enqueue(y * Width + x);
+            }
+        while (queue.Count > 0)
+        {
+            var at = queue.Dequeue();
+            var (x, y) = (at % Width, at / Width);
+            foreach (var (nx, ny) in new[] { (x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1) })
+            {
+                if (nx < 0 || ny < 0 || nx >= Width || ny >= Depth || of[ny * Width + nx] != unknown)
+                    continue;
+                of[ny * Width + nx] = of[at];
+                queue.Enqueue(ny * Width + nx);
+            }
+        }
+        return of;
+    }
 
     /// <summary>
     /// A fingerprint of everything on the deck the sim goes by (the grid, doors, markers, props, zones and lights; not the
@@ -230,6 +318,17 @@ public sealed class Deck
             Float(slide.To.Y);
             foreach (var tag in slide.Tags)
                 Text(tag);
+        }
+        foreach (var ground in Grounds)
+        {
+            Text(ground.Name);
+            Float(ground.Min.X);
+            Float(ground.Min.Y);
+            Float(ground.Max.X);
+            Float(ground.Max.Y);
+            Mix(ground.AlongX ? 1 : 0);
+            Float(ground.Low);
+            Float(ground.High);
         }
         return hash;
     }

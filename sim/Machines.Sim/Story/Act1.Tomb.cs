@@ -14,7 +14,7 @@ namespace Machines.Sim.Story;
 public static partial class Act1
 {
     /// <summary>The entrance in the canyon's north wall, where the charge is set; before it, where the trio comes out.</summary>
-    public static readonly Vector2 TombEntrance = new(912, 338), TombOutside = new(912, 376);
+    public static readonly Vector2 TombEntrance = new(885, 718), TombOutside = new(876, 755);
 
     /// <summary>The mining shed with the big charges, on the graveyard's north edge towards the canyon's mouth.</summary>
     public static readonly Vector2 Shed = new(1010, 1300);

@@ -1,0 +1,21 @@
+{
+  "name": "ctrl_pipe_run",
+  "kind": "prop",
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -2.0,
+      0.05,
+      -0.347
+    ],
+    "max": [
+      2.0,
+      1.86,
+      0.24
+    ]
+  },
+  "height": 1.81,
+  "tris": 808,
+  "source": "tools/blender/control_props.py: modelled, control's textures redrawn by Gemini",
+  "note": "in place of pipe_run: spine2_b pipe, rust_b brackets"
+}

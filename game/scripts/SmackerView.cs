@@ -355,7 +355,7 @@ public partial class SmackerView : TextureRect
         var flics = Array.FindLastIndex(parts, p => p.Equals("flics", StringComparison.OrdinalIgnoreCase));
         if (flics < 0)
             return null;
-        var film = System.IO.Path.ChangeExtension(System.IO.Path.Combine([Paths.Classic, "films", .. parts[(flics + 1)..]]), ".ogv");
+        var film = CaseFiles.Resolve(System.IO.Path.ChangeExtension(System.IO.Path.Combine([Paths.Classic, "films", .. parts[(flics + 1)..]]), ".ogv"));
         return File.Exists(film) ? film : null;
     }
 }

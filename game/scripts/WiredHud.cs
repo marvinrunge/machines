@@ -443,12 +443,27 @@ public partial class WiredHud : Control
     private void DrawFoot(WiredReadout now)
     {
         var blocks = new List<Block> { new(Foot(300), at => DrawPod(now, at)) };
-        foreach (var ability in now.Abilities)
-            blocks.Add(new Block(Foot(Rise), at => DrawAbility(ability, at)));
-        if (now.Dash is { } dash)
-            blocks.Add(new Block(Foot(Rise), at => DrawDash(dash, at, DashName(now.SpecialView))));
+        // A preview for the play test's G-05 (everything with a cooldown in one place): MACHINES_HUD_PREVIEW=beside puts
+        // the abilities, the thrusters and the special right of the weapons' panels, =under in a row below them.
+        var active = PreviewActive is null || !_hud.Weapons.Visible || !_hud.Weapons.Area.HasArea() ? blocks : [];
+        // With "demo" in the switch a hero without any shows two abilities and the thrusters, one of them cooling.
+        var demo = PreviewDemo && now.Abilities.Count == 0;
+        foreach (var ability in demo ? [new AbilityReadout(0, "discharge", 0, 0, 1), new AbilityReadout(1, "supercharge", 12, 0, 0.6f)] : now.Abilities)
+            active.Add(new Block(Foot(Rise), at => DrawAbility(ability, at)));
+        if ((demo ? new DashReadout(0, 1, false) : now.Dash) is { } dash)
+            active.Add(new Block(Foot(Rise), at => DrawDash(dash, at, DashName(now.SpecialView))));
         if (OwnBlock(now.SpecialView) is { } special)
-            blocks.Add(new Block(Foot(SpecialWidth), at => DrawSpecial(special, at)));
+            active.Add(new Block(Foot(SpecialWidth), at => DrawSpecial(special, at)));
+        if (active != blocks)
+        {
+            var area = _hud.Weapons.Area;
+            var place = PreviewActive == "under" ? new Vector2(area.Position.X + 4 * _u, area.End.Y + 8 * _u) : new Vector2(area.End.X + Gap * _u, area.Position.Y);
+            foreach (var block in active)
+            {
+                block.Draw(place);
+                place.X += block.Width + Gap * _u;
+            }
+        }
         if (now.Chips.Count > 0)
             blocks.Add(new Block(Foot(ChipsWidth), at => DrawChips(now, at)));
         if (now.Squad.Count > 0)
@@ -468,6 +483,10 @@ public partial class WiredHud : Control
     }
 
     private float Foot(float width) => width * _u;
+
+    private static readonly string? PreviewActive = System.Environment.GetEnvironmentVariable("MACHINES_HUD_PREVIEW")?.Split(',')[0] is { Length: > 0 } where && where != "foot" ? where : null;
+
+    private static readonly bool PreviewDemo = System.Environment.GetEnvironmentVariable("MACHINES_HUD_PREVIEW")?.Contains("demo") == true;
 
     private void DrawPod(WiredReadout now, Vector2 at)
     {

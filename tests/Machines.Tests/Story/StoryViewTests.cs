@@ -7,9 +7,9 @@ using Machines.Sim.World;
 namespace Machines.Tests.Story;
 
 /// <summary>
-/// The story's camera rule: the prologue and the first act are played from the faceplate alone. The view from behind of
-/// runs and battles (Game.Chase.cs) waits for the story's one switch (<see cref="StoryMarks.ThirdPerson"/>), which a later act
-/// sets when L-7 finds the small flying machine; until then the Hero view option, F and the mouse wheel leave it in first person.
+/// The story's camera rule: the prologue is played from the faceplate alone. The view from behind of runs and battles
+/// (Game.Chase.cs) waits for the story's one switch (<see cref="StoryMarks.ThirdPerson"/>), which act 1 sets on its first
+/// morning when L-7 takes the camera drone (Act1DroneTests); until then the view's key and the mouse wheel leave it in first person.
 /// </summary>
 public class StoryViewTests
 {

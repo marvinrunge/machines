@@ -1,0 +1,21 @@
+{
+  "name": "ctrl_ceiling",
+  "kind": "kit",
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -2.0,
+      0.0,
+      -2.0
+    ],
+    "max": [
+      2.0,
+      1.0,
+      2.0
+    ]
+  },
+  "height": 1.0,
+  "tris": 86,
+  "source": "tools/blender/control_ceiling.py: plates, beams and pipes as geometry, control's rust_b redrawn by Gemini",
+  "note": "only for decks whose look says roof (DeckLook.Roof)"
+}

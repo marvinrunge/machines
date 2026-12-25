@@ -20,12 +20,23 @@ public enum GraphicsQuality
     Ultra,
 }
 
+/// <summary>How the 3D picture, drawn smaller, is brought up to the window's size (<see cref="GraphicsSettings.Upscaling"/>).</summary>
+public enum Upscaling
+{
+    /// <summary>Drawn at the window's size.</summary>
+    Off,
+    /// <summary>AMD FSR 1: each frame sharpened up by itself.</summary>
+    Fsr1,
+    /// <summary>AMD FSR 2: put together from several frames, the sharpest still picture; what moves or goes away leaves a ghost for a moment.</summary>
+    Fsr2,
+}
+
 /// <summary>What each <see cref="GraphicsQuality"/> sets, for the parts of the look that read it.</summary>
 public static class QualityTiers
 {
     private static GraphicsQuality Q => GraphicsSettings.Quality;
 
-    /// <summary>The share of the window's size the 3D picture is drawn at (FSR 2 brings it up to size, FSR 1 the fastest).</summary>
+    /// <summary>The share of the window's size the 3D picture is drawn at where the player chose none (<see cref="GraphicsSettings.Resolution"/>).</summary>
     public static float RenderScale => Q switch { GraphicsQuality.Fastest => 0.75f, GraphicsQuality.Low => 0.67f, GraphicsQuality.Medium => 0.8f, _ => 1 };
 
     /// <summary>
@@ -35,11 +46,14 @@ public static class QualityTiers
     public static bool SunShadows => Q > GraphicsQuality.Fastest;
     public static bool Grass => Q > GraphicsQuality.Fastest;
 
-    /// <summary>Edges smoothed over time (FSR 2), which takes a millisecond of the graphics card; else over the finished picture.</summary>
-    public static bool Temporal => Q > GraphicsQuality.Fastest;
+    /// <summary>How many samples each pixel's edges are drawn with (PlanetLook.Smooth).</summary>
+    public static Viewport.Msaa Multisampling => Q >= GraphicsQuality.High ? Viewport.Msaa.Msaa4X : Viewport.Msaa.Msaa2X;
 
     /// <summary>Ambient occlusion from the screen (SSAO).</summary>
     public static bool Occlusion => Q >= GraphicsQuality.Medium;
+
+    /// <summary>The sun's contact shadows traced on the screen, for what is too small for its shadow map (grass, stones).</summary>
+    public static bool ContactShadows => Q >= GraphicsQuality.Medium;
 
     /// <summary>Light bounced between nearby surfaces (SSIL).</summary>
     public static bool BouncedLight => Q >= GraphicsQuality.High;
@@ -72,12 +86,16 @@ public static class QualityTiers
     {
         var q = Q;
         RenderingServer.DirectionalShadowAtlasSetSize(q switch { <= GraphicsQuality.Low => 2048, GraphicsQuality.Ultra => 8192, _ => 4096 }, true);
+        // The soft edges are sampled with a pattern that turns from pixel to pixel; with few samples, and nothing smoothing
+        // over the frames (FSR 2 is the player's choice), it showed as grain along every shadow's edge. One step more
+        // samples than the look was made with: Medium costs 0.4 ms on High's meadow (RTX 2070 Super, 1080p), SoftHigh
+        // 1 ms, SoftUltra 4 ms.
         var soft = q switch
         {
             <= GraphicsQuality.Low => RenderingServer.ShadowQuality.Hard,
-            GraphicsQuality.Medium => RenderingServer.ShadowQuality.SoftVeryLow,
-            GraphicsQuality.High => RenderingServer.ShadowQuality.SoftLow,
-            _ => RenderingServer.ShadowQuality.SoftHigh,
+            GraphicsQuality.Medium => RenderingServer.ShadowQuality.SoftLow,
+            GraphicsQuality.High => RenderingServer.ShadowQuality.SoftMedium,
+            _ => RenderingServer.ShadowQuality.SoftUltra,
         };
         RenderingServer.DirectionalSoftShadowFilterSetQuality(soft);
         RenderingServer.PositionalSoftShadowFilterSetQuality(soft);

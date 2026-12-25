@@ -7,9 +7,10 @@ namespace Machines.Sim.Story;
 // Act 1's finale (docs/STORY.md, Akt 1 im Detail, scene 7 "Der Kraterrand"): with the graveyard, the radio mast and the wreck
 // done, the survivors' restore of the ship's core has gone far enough that the one who leads them wakes. The trio goes to
 // the crater's rim: below lies the broken mothership, and round it the survivors' camp has grown (the view's, with each goal
-// done: lights and stores, a smelter, a mine, watch towers). On the bow's broken top stands a single machine and looks right
-// up at them: the Löscher has survived. Cut (data/planets/wrackoede/kraterrand.cut). The act ends there; act 2 ("Das Wrack")
-// begins at the pod.
+// done: lights and stores, a smelter, a mine, watch towers), and out on the plain the torn-off hull section act 2 begins
+// with. No film there any more and no card (user 2026-12-19: the Löscher's scene on the rim out "erstmal", he belongs to
+// act 2; act 1 does not end there, the ship is to be built after it, "A"): after a moment on the rim the story goes on in
+// act 2 at once (Then.Travel), as it goes below ground and up again. The film kraterrand.cut is kept, unplayed.
 public static partial class Act1
 {
     /// <summary>
@@ -28,21 +29,21 @@ public static partial class Act1
     /// </summary>
     public static readonly Vector2 BowTop = new(2398, 748);
 
-    /// <summary>The finale's film (data/planets/wrackoede/kraterrand.cut), played by the view in the act's own match.</summary>
+    /// <summary>The finale's film (data/planets/wrackoede/kraterrand.cut), the Löscher on the bow; not played since 2026-12-19.</summary>
     public const string FinaleFilm = "kraterrand";
 
-    /// <summary>
-    /// How long after the rim is reached the act ends (<see cref="StoryEnding.Escaped"/>): the film's outside part and a moment
-    /// of its black. Skipped, the black holds until then.
-    /// </summary>
+    /// <summary>How long the film ran on the rim before the act ended, seconds (its test keeps it in step).</summary>
     public const float FinaleSeconds = 25;
+
+    /// <summary>How long the trio looks down from the rim before the story goes on in act 2, seconds.</summary>
+    public const float RimLookSeconds = 4;
 
     /// <summary>The camp round the wreck as the view shows it: how far it has grown, one stage for each goal done (0 to 3).</summary>
     public static int CampStage(StoryRun run) => Math.Min(3, Goals.Count(g => run.Flags.Contains(g.Flag)));
 
     /// <summary>
-    /// The finale's beats: with all three goals done L-7 feels the restore speeding up and the objective asks for the rim;
-    /// there the film plays with the trio held, and after it the act is over.
+    /// The finale's beats: with the blueprint downloaded L-7 feels the restore speeding up and the objective asks for the
+    /// rim; there the trio looks down a moment, and the story goes on in act 2 from its start (act 1 done).
     /// </summary>
     private static StoryBeat[] FinaleBeats =>
     [
@@ -56,9 +57,8 @@ public static partial class Act1
         ], ["explore"]),
         new("crater_rim", Open, new Near(At(RimView), RimViewReach), [
             new Objective(null),
-            new Hold(true, 0, 1, 2),
-            new Cue("cutscene " + FinaleFilm),
+            new Cue("rim view"),
         ], ["finale"]),
-        new("act_end", Open, new Since("crater_rim", FinaleSeconds), [new End(StoryEnding.Escaped)], ["crater_rim"]),
+        new("act_end", Open, new Since("crater_rim", RimLookSeconds), [new Travel(StoryOptions.Act2, 0)], ["crater_rim"]),
     ];
 }

@@ -1,0 +1,79 @@
+{
+  "name": "debris_deck",
+  "id": "P32",
+  "kind": "set",
+  "size_m": [
+    12,
+    9,
+    1.5
+  ],
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -6.0,
+      0.0,
+      -5.106
+    ],
+    "max": [
+      6.0,
+      1.019,
+      5.106
+    ]
+  },
+  "height": 1.019,
+  "tris": 1057,
+  "footprint": [
+    [
+      -6.003,
+      -0.852
+    ],
+    [
+      -5.951,
+      -5.039
+    ],
+    [
+      5.969,
+      -5.039
+    ],
+    [
+      6.0,
+      -0.925
+    ],
+    [
+      5.993,
+      3.256
+    ],
+    [
+      3.986,
+      4.843
+    ],
+    [
+      -2.802,
+      5.106
+    ],
+    [
+      -5.921,
+      3.085
+    ]
+  ],
+  "footprint_below_m": 0.5,
+  "source": "Meshy meshy-t2.5 smart-topology, renders/meshy/props/debris_deck/model.glb",
+  "target_polycount": 1400,
+  "tris_raw": 1297,
+  "decimated_from": null,
+  "islands": 43,
+  "dropped_scraps": 23,
+  "yaw": 0,
+  "flip": false,
+  "fit": {
+    "scale": 12.5005
+  },
+  "textures": [
+    [
+      2048,
+      2048
+    ]
+  ],
+  "glb_bytes": 1725548,
+  "note": "charred darker, the rust's red toned down (user 2026-12-15: verkohlt)"
+}

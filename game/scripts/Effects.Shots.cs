@@ -104,7 +104,7 @@ public partial class Effects
     {
         var colour = WeaponColour(weapon);
         var size = FlashSize(weapon);
-        var energy = weapon.Contains("PLASMA") || weapon.Contains("PULSE") || weapon.Contains("STING");
+        var energy = weapon.Contains("PLASMA") || weapon.Contains("PULSE") || weapon.Contains("STING") || weapon == "VIRUS";
         var star = energy ? FxShaders.NewOrb(colour, 4, 1.4f * size) : FxShaders.NewFlash(colour, 5, 1.6f * size, (float)GD.RandRange(4, 6));
         AddChild(star);
         star.GlobalPosition = at;

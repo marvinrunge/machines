@@ -1,0 +1,18 @@
+{
+  "name": "bunker_door",
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the entrance's bottom centre",
+  "bounds": {
+    "min": [
+      -2.969,
+      0.747,
+      1.736
+    ],
+    "max": [
+      2.98,
+      4.502,
+      2.223
+    ]
+  },
+  "tris": 364,
+  "note": "the entrance's two door leaves (tools/blender/bunker_door.py), in the entrance's frame"
+}

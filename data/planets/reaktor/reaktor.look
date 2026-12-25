@@ -1,0 +1,9 @@
+// The light of the deck reaktor (game/scripts/DeckLook.cs has the format; the view's alone, a first draft). Akt 2,
+// the reactor deck: the leak lights the air a sick green; the warning lamps are amber.
+ambient 0.034 0.070 0.058 3.0
+haze 0.42 0.78 0.60 0.020
+fog 25 140
+lamp 0.80 1.00 0.90 1.6
+emergency 1.00 0.62 0.08 0.8
+dark 0.015 0.065 0.045
+glow 0.35 1.00 0.65 0.040

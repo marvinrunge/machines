@@ -1,0 +1,120 @@
+// Akt 4 "Die Suche", Schmiede (docs/STORY.md, Die Suche im Detail, Optionale Story-Planeten): an abandoned factory with a
+// sleeping Goliath (a Colossus) in its assembly hall; a companion can change over to it. The factory is taken in an RTS
+// mission outside first; inside it is a place to explore, wake the Goliath and walk it out.
+// The one idea: two scales in one loop. The trio goes in small, by the porter's door and the works' south side, round
+// the west through the power house and the frame shop, and comes out behind the sleeping Goliath; the Goliath goes out
+// big, east through the hall gate, the delivery hall and the works gate (28 m each), back to the yard the trio began in.
+//   node tools/deck/build.mjs tools/deck/plans/fabrik.plan && node tools/deck/deck.mjs data/planets/fabrik/fabrik.deck
+deck fabrik 420 300
+title Akt 4 "Die Suche", Schmiede: the factory of the sleeping Goliath (docs/STORY.md, Die Suche im Detail)
+note The way: the yard, the porter's door A (the works gate Y has no power), the south corridor with the parts store, the
+note press shop (grates look into the assembly hall: the Goliath's back), the power house (the main switch), the frame
+note shop with its unfinished hulls, the gate W into the assembly hall behind the Goliath's cradle. The Leitstand's door I
+note is shut: L-7 crawls V1 from the frame shop, wakes the Goliath at the console and opens I from inside.
+note The Goliath's way out: east down the hall, the gate X, the delivery hall, the works gate Y, the yard. Every gap on
+note it is 28 m and more.
+
+// ---- Section 1: the yard. -----------------------------------------------------------------------------------------------
+room PL 316 20 404 76 h=30 s=1 | Vorplatz (draußen)
+fill c 384 28 396 36
+fill c 324 60 332 68
+marker spawn_l7 336 44 180 hero
+marker spawn_ike 344 36 180 hero
+marker spawn_bob 344 52 180 hero
+light pl PL on
+
+// ---- Section 2: the works' south side: corridor, parts store, press shop. -----------------------------------------------
+door A pforte door closed 312 40 316 48
+room G1 212 36 312 52 h=10 s=2 | Werksgang Süd
+room LA 212 56 292 140 h=14 s=2 | Teilelager
+door B gang_lager door closed 244 52 252 56
+// Shelf rows (high stacks) with aisles of 12 m.
+fill h 224 68 232 100
+fill h 244 68 252 100
+fill h 264 68 272 100
+fill h 224 112 256 120
+fill c 268 116 280 128
+prop teile_1 crate_large 280 64 0 301
+prop teile_2 crate_large 280 72 0 302
+prop teile_3 crate_small 218 130 0 303
+marker lager_fund 284 132 0 pickup
+room PW 112 20 208 144 h=24 s=2 | Presswerk
+door C gang_presswerk door closed 208 40 212 48
+door D lager_presswerk door closed 208 96 212 104
+// Four presses and the belt between them; the belt ends at the frame shop's side.
+fill h 128 36 144 52
+fill h 168 36 184 52
+fill h 128 100 144 116
+fill h 168 100 184 116
+fill c 124 72 188 80
+// Grates in the north wall: the assembly hall, and the Goliath's back, from the press shop.
+fill g 136 144 184 148
+marker goliath_sicht 160 138 90 screen
+light g1 G1 emergency
+light la LA off
+light pw PW off
+
+// ---- Section 3: the power house. ----------------------------------------------------------------------------------------
+room GE 20 20 108 104 h=20 s=3 | Kraftwerk
+door E presswerk_kraftwerk door closed 108 56 112 64
+fill h 36 36 60 52
+fill h 36 72 60 88
+fill h 76 36 92 52
+fill c 80 80 92 88
+marker hauptschalter 28 62 180 switch terminal
+light ge GE off
+
+// ---- Section 4: the frame shop: two unfinished Colossus hulls on their slips. --------------------------------------------
+door F kraftwerk_rohbau door closed 56 104 64 108
+room RB 20 108 108 284 h=36 s=4 | Rohbau (zwei halbfertige Rümpfe)
+fill h 36 132 84 156
+fill h 36 228 84 252
+fill c 28 184 40 196
+fill c 88 268 100 276
+marker rumpf_1 60 164 90 wreck
+marker rumpf_2 60 220 270 wreck
+light rb RB off
+
+// ---- Section 5: the assembly hall and its Leitstand. ---------------------------------------------------------------------
+// The gate the hulls come in by, 28 m: it opens once the power is on, and the trio stands behind the Goliath.
+door W rohbautor gate locked 108 196 112 224
+room MH 112 148 296 260 h=40 s=5 | Montagehalle (der schlafende Goliath)
+// The cradle: two gantry rows, the Goliath between them (a lane of 44 m), facing east.
+fill h 128 180 136 188
+fill h 160 180 168 188
+fill h 192 180 200 188
+fill h 128 232 136 240
+fill h 160 232 168 240
+fill h 192 232 200 240
+marker spawn_goliath 152 210 0 goliath clamp
+marker wiege_klammer_n 164 192 270 switch
+marker wiege_klammer_s 164 228 90 switch
+// Part racks and a crane foot along the walls; the middle stays clear for the Goliath. A catwalk along the north wall
+// leads to the Leitstand's door.
+fill = 112 252 220 260
+fill h 224 244 256 256
+fill h 268 232 284 256
+fill c 232 152 256 160
+fill c 120 152 132 160
+// The Leitstand north of the hall, grates over the cradle. L-7's duct V1 comes from the frame shop.
+duct V1 108 276 164 279 s=5 | Kabelschacht (Rohbau -> Leitstand)
+room LS 164 264 244 292 h=8 s=5 | Leitstand (Weckkonsole)
+door I halle_leitstand door locked 200 260 208 264
+fill g 172 260 196 264
+fill g 212 260 236 264
+fill c 176 284 232 288
+marker weckkonsole 204 280 90 terminal hack
+light mh MH off
+light ls LS emergency
+
+// ---- Section 6: the way out. --------------------------------------------------------------------------------------------
+door X hallentor gate locked 296 156 300 184
+room AU 300 80 404 196 h=36 s=6 | Auslieferung (Prüfstand)
+door Y werkstor gate locked 344 76 372 80
+// Test targets and crate rows along the north and east walls; the lane from X to Y stays clear.
+fill h 316 176 348 188
+fill h 364 176 396 188
+fill c 388 120 396 144
+fill c 308 92 316 104
+marker goliath_ziel 358 48 270 route goliath
+light au AU off

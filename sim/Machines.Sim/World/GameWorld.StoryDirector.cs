@@ -58,9 +58,9 @@ public sealed partial class GameWorld
 
     /// <summary>
     /// A machine the story is done with taken off the map without a trace: no wreck, no blast, not counted as lost (act 1's
-    /// Schlepper, gone with the night). The view lets its model go.
+    /// night watch, gone with the night). The view lets its model go.
     /// </summary>
-    internal void WithdrawForStory(int id)
+    public void WithdrawForStory(int id)
     {
         if (Find<Machine>(id) is { } machine)
             RemoveQuietly(machine);

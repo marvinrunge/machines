@@ -9,8 +9,8 @@ using Xunit.Abstractions;
 namespace Machines.Tests.Story;
 
 // Section 2's Thresher (plan stufe7 §4 S, design-stealth §3.6, §8, §13): his rounds take the time the design gives them,
-// the guard looks back, no checkpoint starts him near the trio or looking at it, he cannot get where the trio hides, and two
-// peers playing it keep the same checksum.
+// the guard looks back, no checkpoint starts him near the trio or looking at it, on his round he cannot get where the trio
+// hides (hunting he can, where he visibly fits: PrologueThresherChaseTests), and two peers playing it keep the same checksum.
 public class PrologueThresherTests(ITestOutputHelper output)
 {
     private static readonly Lazy<GameData> DataLoader = new(() => GameData.Load(RepoPaths.OriginalDataFolder()));
@@ -19,7 +19,7 @@ public class PrologueThresherTests(ITestOutputHelper output)
         MatchSetup.Create(DataLoader.Value, StoryOptions.Prologue, StoryOptions.Prologue,
             new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = Controller.Ai }, seed,
             // Checkpoint 1 past the pass through the first corridor (its own tests: PrologueScriptTests): him on deck A's round.
-            new MatchOptions { Story = new StoryOptions { Checkpoint = checkpoint, Entry = checkpoint == 1 ? Prologue.PastThePass : null }, FogOfWar = false });
+            new MatchOptions { Story = new StoryOptions { Checkpoint = checkpoint, Entry = checkpoint == 1 ? Prologue.PastThePass : "" }, FogOfWar = false });
 
     private static Machine Thresher(GameWorld world) => world.Story!.Director.Of(world, Prologue.ThresherRole).Single();
 
@@ -156,20 +156,46 @@ public class PrologueThresherTests(ITestOutputHelper output)
         Assert.Contains(StoryMarks.Stealth, run.Flags);
     }
 
+    // On his round the trio's hiding places are out of his way, as ever. Hunting, and in the search after a hunt, he squeezes
+    // as a Reaper does (StorySight.HuntSize; play test 2026-12-12, P-10: "maybe a few lanes are too narrow for him by the
+    // program, but not at all to the eye"): then the Nordgang, its wait places and the rows' empty gaps and bays are his. What
+    // looks too narrow for him stays shut to him whatever he does: the 3-m ducts, the island's 6-m Gasse and its crawl way,
+    // the 8-m Graben behind a gantry, the E-Nische, the Leitstand and the first corridor's niche.
     [Theory]
-    [InlineData("graben")]
-    [InlineData("nordgang")]
-    [InlineData("A1")]
-    [InlineData("niche_l7")]
-    [InlineData("ENi")]
-    public void He_cannot_get_where_the_trio_hides(string place)
+    [InlineData("nordgang", true)]
+    [InlineData("wait_w", true)]
+    [InlineData("wait_c", true)]
+    [InlineData("wait_o", true)]
+    [InlineData("clampB_5", true)]
+    [InlineData("clampA_n4", true)]
+    [InlineData("190,76", false)]
+    [InlineData("A1", false)]
+    [InlineData("niche_l7", false)]
+    [InlineData("ENi", false)]
+    [InlineData("hide_e", false)]
+    [InlineData("V1a", false)]
+    [InlineData("V1b", false)]
+    [InlineData("V1c", false)]
+    [InlineData("gasse", false)]
+    [InlineData("crawl_b", false)]
+    public void He_gets_where_the_trio_hides_only_hunting_and_only_where_he_visibly_fits(string place, bool hunting)
     {
         var world = Chapter(1);
         var thresher = Thresher(world);
         var at = StoryMarks.Locate(world.Deck, place)!.Value;
-        var path = world.Nav.FindPath(thresher.Position, at, GameWorld.MobilityOf(thresher));
-        var end = path.Count > 0 ? path[^1] : thresher.Position;
-        Assert.True(Vector2.Distance(end, at) > 3, $"he gets within {Vector2.Distance(end, at):0.0} m of {place}");
+        float Short()
+        {
+            var path = world.Nav.FindPath(thresher.Position, at, GameWorld.MobilityOf(thresher));
+            return Vector2.Distance(path.Count > 0 ? path[^1] : thresher.Position, at);
+        }
+        Assert.Null(thresher.Squeeze);
+        Assert.True(Short() > 3, $"on his round he gets within {Short():0.0} m of {place}");
+        // As the chase sets him (GameWorld.StoryChase).
+        thresher.Squeeze = StorySight.HuntSize;
+        if (hunting)
+            Assert.True(Short() <= 3, $"hunting he stays {Short():0.0} m short of {place}");
+        else
+            Assert.True(Short() > 3, $"hunting he gets within {Short():0.0} m of {place}");
     }
 
     [Fact]

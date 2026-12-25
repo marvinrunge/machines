@@ -384,7 +384,9 @@ public partial class GroundScatter : Node3D
                         image.SetPixel(px, y, new Color(light, light, light, 1));
             }
         }
-        image.GenerateMipmaps();
+        // The smaller mipmaps keep as much of each pixel above the shader's cut (0.3) as the full picture has: plain
+        // averaging thinned the blades away into the ground long before the tufts fade out.
+        image.GenerateMipmaps(preserveAlphaTestCoverage: true, alphaTestThreshold: 0.3f);
         return ImageTexture.CreateFromImage(image);
     });
 

@@ -148,9 +148,10 @@ public partial class MultiplayerPage(MenuScreens screens, Action? backTo = null)
         _lobby = Column(16,
             MenuTheme.Label("ROOMS", 26, MenuTheme.Bright),
             _rooms,
-            Line(16, Button("Refresh", () => NetLink.Send(new ListRooms()), 70, 26), _join, Spring(),
-                Button("Story together", () => NetLink.Send(StoryRoom()), 70, 26),
-                Button("Open a room", () => screens.ShowSkirmish(forRoom: true), 70, 26)));
+            Line(16, [Button("Refresh", () => NetLink.Send(new ListRooms()), 70, 26), _join, Spring(),
+                // A build without the story (StoryGate) opens no story rooms.
+                .. StoryGate.Open ? [Button("Story together", () => NetLink.Send(StoryRoom()), 70, 26)] : Array.Empty<Control>(),
+                Button("Open a room", () => screens.ShowSkirmish(forRoom: true), 70, 26)]));
 
         _roomTitle = MenuTheme.Paragraph("", 26, MenuTheme.Bright);
         _seats = Column(4);
@@ -266,6 +267,9 @@ public partial class MultiplayerPage(MenuScreens screens, Action? backTo = null)
             switch (message)
             {
                 case RoomList list:
+                    // A build without the story (StoryGate) neither lists nor joins the story rooms of builds that have it.
+                    if (!StoryGate.Open)
+                        list = list with { Rooms = [.. list.Rooms.Where(room => room.Mode != RoomSummary.Story)] };
                     _roomList = list;
                     _rooms.Clear();
                     foreach (var room in list.Rooms)
@@ -626,14 +630,18 @@ public partial class MultiplayerPage(MenuScreens screens, Action? backTo = null)
             row.AddChild(number);
         }
         var player = line.Player;
+        // In a story room a Grunt's seat goes by the Grunt, Ike or Bob whoever hosts, with its player's name behind it as on
+        // its card in the match: "Ike (Marvin)" (play test 2026-12-12, G-01 and decision E8).
+        var grunt = RoomSeating.StoryGrunt(state, line.Index);
         var text = player is null ? Lang.T(line.Seat.Use.ToString())
-            : $"{player.Name}{(player.ClientId == state.HostId ? "   " + Lang.T("(host)") : "")}{(player.Ready ? "   " + Lang.T("ready") : "")}";
+            : $"{grunt ?? player.Name}{(player.ClientId == state.HostId ? "   " + Lang.T("(host)") : "")}{(player.Ready ? "   " + Lang.T("ready") : "")}";
         // A battle seat has a hero: the player's, or a bot's if nobody sits there ("bot" from ten a side, where a team's
         // column is at its least width).
         if (battle)
             text += "   ·   " + (player is null ? Lang.T(RoomSeating.BotSeat(state)) : HeroText(player.Hero, state.Options.Battle?.Arena is not null));
-        // A story seat says whose it is: the Locator's, or the Grunt's the host named; a Grunt nobody plays is a bot.
-        if (RoomSeating.StoryRole(state, line.Index) is { } role)
+        // A story seat says whose it is: the Locator's before its player, Ike's or Bob's before what an empty one is for (a
+        // Grunt nobody plays is a bot); a Grunt's seat with its player says so already.
+        if (RoomSeating.StoryRole(state, line.Index) is { } role && (grunt is null || player is null))
             text = $"{Lang.T(role)}   ·   " + (player is null ? Lang.T(line.Seat.Use == SeatUse.Open ? "open, else a bot" : "a bot") : text);
         var label = MenuTheme.Label(text, compact ? 18 : 22, player is null ? MenuTheme.Dim : MenuTheme.Text);
         label.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
@@ -673,9 +681,9 @@ public partial class MultiplayerPage(MenuScreens screens, Action? backTo = null)
         : $"{HangarText.Name(hero.Chassis)}, {Lang.T("Tier {0}", BattleDraft.Roman(BattleCatalogue.Tier(hero.Chassis)))}";
 
     /// <summary>
-    /// The story room this player opens as host (decision 5 of the prologue's build): the chapter, checkpoint and Grunts' names
-    /// of their own story (the host's progress, plan WP-K: <see cref="StoryProgress.Next"/>, where the story page's Continue
-    /// goes on), for up to three. MACHINES_MP's story=&lt;chapter&gt;[,checkpoint=&lt;n&gt;] asks for another chapter or checkpoint.
+    /// The story room this player opens as host (decision 5 of the prologue's build): the chapter and checkpoint of their
+    /// own story (the host's progress, plan WP-K: <see cref="StoryProgress.Next"/>, where the story page's Continue goes on),
+    /// for up to three. MACHINES_MP's story=&lt;chapter&gt;[,checkpoint=&lt;n&gt;] asks for another chapter or checkpoint.
     /// </summary>
     private static CreateRoom StoryRoom(string? chapter = null, int checkpoint = 0)
     {
@@ -915,7 +923,11 @@ public partial class MultiplayerPage(MenuScreens screens, Action? backTo = null)
     {
         var options = was.Options;
         if (_storyFrom is { } from && options.Story is { } story)
-            options = options with { Story = story with { Chapter = from.Chapter, Checkpoint = from.Checkpoint } };
+        {
+            // The host's story as it stands now: what was found, gathered and put on since the room was opened goes along.
+            var now = StoryProgress.Load().Options(from.Chapter, from.Checkpoint);
+            options = options with { Story = now with { Difficulty = story.Difficulty, Race = story.Race, Ship = story.Ship } };
+        }
         _storyFrom = null;
         if (was.HostId == NetLink.ClientId)
         {
@@ -1070,7 +1082,7 @@ public partial class MultiplayerPage(MenuScreens screens, Action? backTo = null)
                 return;
             if (host)
             {
-                var story = asked.TryGetValue("story", out var chapter) ? StoryRoom(chapter, Number("checkpoint", 0)) : null;
+                var story = StoryGate.Open && asked.TryGetValue("story", out var chapter) ? StoryRoom(chapter, Number("checkpoint", 0)) : null;
                 if ((story ?? ArenaRoom() ?? BattleRoom() ?? SkirmishPage.LastRoom(Number("seats", 1))) is { } room)
                     NetLink.Send(room);
                 var players = Math.Max(2, Number("players", 2));

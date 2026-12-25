@@ -23,10 +23,11 @@ public static class GameOptions
     /// <summary>The third-person camera's distance's range, times its standard arm.</summary>
     public const float ChaseDistanceLowest = 0.7f, ChaseDistanceHighest = 1.5f;
 
-    private static bool _read, _reverseKeys, _reverseMouse, _selection2d, _sound3d = true, _classicDriving, _filmLook, _classicMouse, _classicKeys, _weaponButtons, _transitions = true, _fireWaits = true, _softScares;
+    private static bool _read, _reverseKeys, _reverseMouse, _selection2d, _sound3d = true, _classicDriving, _filmLook, _classicMouse, _classicKeys, _weaponButtons, _transitions = true, _fireWaits = true, _softScares, _mouseLook = true;
     private static Captions _subtitles = Captions.Normal;
     private static float _gamma = 1, _mouseSpeed = 1, _hudSize = 1, _crosshairOpacity = Machines.Game.CrosshairOpacity.Default, _chaseDistance = 1;
     private static bool _thirdPerson = true;
+    private static bool _storyDrone;
     private static Blur _depthOfField;
     private static string? _playerName, _publicRelay;
 
@@ -162,6 +163,18 @@ public static class GameOptions
     }
 
     /// <summary>
+    /// Whether the mouse turns the view of a machine driven in first or third person (Mouse look, not in the original): on at
+    /// first, as ever. Off, the cursor is free and the view stays, and the keys that turn the machine turn the view with it.
+    /// Switched in the match with its key (<see cref="KeyMap.Act.MouseLook"/>) and kept as last used; a 0.9.2 tester asked
+    /// for camera turning they could switch off. A story always looks with the mouse. Kept as <c>mouse_look</c>.
+    /// </summary>
+    public static bool MouseLook
+    {
+        get { Read(); return _mouseLook; }
+        set => Keep(ref _mouseLook, value, "controls", "mouse_look");
+    }
+
+    /// <summary>
     /// How far the view turns in first person for a move of the mouse, times the standard speed (F.P. Mouse Speed, not
     /// in the original). Kept as <c>mouse_speed</c>.
     /// </summary>
@@ -172,9 +185,9 @@ public static class GameOptions
     }
 
     /// <summary>
-    /// Whether the hero of a Wired run or a battle is driven from behind and above (third person, the default) rather than
-    /// from its faceplate, with the Modern layout; switched in the match with its key (<see cref="KeyMap.Act.ChaseView"/>) or
-    /// the mouse wheel, and kept as last used. Not in the original. Kept as <c>hero_view = third</c> or <c>first</c>.
+    /// Whether the hero of a Wired run or a battle, and a machine driven in a skirmish's first person, is seen from behind and
+    /// above (third person, the default) rather than from its faceplate, with the Modern layout; switched in the match with the
+    /// mouse wheel or, in a run, its key (<see cref="KeyMap.Act.ChaseView"/>), and kept as last used. Not in the original. Kept as <c>hero_view = third</c> or <c>first</c>.
     /// </summary>
     public static bool ThirdPerson
     {
@@ -188,6 +201,28 @@ public static class GameOptions
             var config = new ConfigFile();
             config.Load(Settings);
             config.SetValue("controls", "hero_view", value ? "third" : "first");
+            config.Save(Settings);
+        }
+    }
+
+    /// <summary>
+    /// Whether a story's hero is seen from its camera drone, behind and above, once the story has it (Game.StoryDrone; play
+    /// test 2026-12-12, A1-38) rather than from its faceplate: the story's own choice, apart from <see cref="ThirdPerson"/>
+    /// of runs and battles, switched in the story with its key (<see cref="KeyMap.Act.DroneView"/>) or the mouse wheel and
+    /// kept as last used, so a checkpoint started again and the next chapter have it. Kept as <c>story_view = drone</c> or <c>first</c>.
+    /// </summary>
+    public static bool StoryDrone
+    {
+        get { Read(); return _storyDrone; }
+        set
+        {
+            Read();
+            if (_storyDrone == value)
+                return;
+            _storyDrone = value;
+            var config = new ConfigFile();
+            config.Load(Settings);
+            config.SetValue("controls", "story_view", value ? "drone" : "first");
             config.Save(Settings);
         }
     }
@@ -356,7 +391,9 @@ public static class GameOptions
             _classicKeys = (bool)config.GetValue("controls", "classic_keys", false);
             _weaponButtons = (bool)config.GetValue("controls", "weapon_buttons", false);
             _fireWaits = (bool)config.GetValue("controls", "fire_waits_for_gun", true);
+            _mouseLook = (bool)config.GetValue("controls", "mouse_look", true);
             _thirdPerson = (string)config.GetValue("controls", "hero_view", "third") != "first";
+            _storyDrone = (string)config.GetValue("controls", "story_view", "first") == "drone";
             _chaseDistance = Mathf.Clamp((float)(double)config.GetValue("controls", "chase_distance", 1.0), ChaseDistanceLowest, ChaseDistanceHighest);
             _hudSize = Mathf.Clamp((float)(double)config.GetValue("display", "hud_size", 1.0), HudSizes[0], HudSizes[^1]);
             // Settings saved before the crosshair's opacity was there read the default.
@@ -386,10 +423,12 @@ public static class GameOptions
                 case "classic_keys": _classicKeys = on; break;
                 case "weapon_buttons": _weaponButtons = on; break;
                 case "fire_waits": _fireWaits = on; break;
+                case "mouse_look": _mouseLook = on; break;
                 case "soft_scares": _softScares = on; break;
                 case "soft_list": _softList = on; break;
                 case "subtitles" when Enum.TryParse<Captions>(value, true, out var shown): _subtitles = shown; break;
                 case "hero_view": _thirdPerson = value != "first"; break;
+                case "story_view": _storyDrone = value == "drone"; break;
                 case "chase_distance" when float.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var chase):
                     _chaseDistance = Mathf.Clamp(chase, ChaseDistanceLowest, ChaseDistanceHighest);
                     break;

@@ -19,9 +19,9 @@ public class StoryRoomTests
     private static PlayerId P(int value) => new(value);
 
     // From the repair station: Ike and Bob awake (the director keeps them asleep before the first checkpoint) and no hunter near.
-    private static readonly StoryOptions Named = new() { IkeName = "Rust", BobName = "Bolt", Checkpoint = 5 };
+    private static readonly StoryOptions Awake = new() { Checkpoint = 5 };
 
-    private static CreateRoom Room(StoryOptions? story = null) => RoomOptions.StoryRoom("Story", story ?? Named);
+    private static CreateRoom Room(StoryOptions? story = null) => RoomOptions.StoryRoom("Story", story ?? Awake);
 
     /// <summary>A story room the first of <paramref name="names"/> opens and the others join, in that order.</summary>
     private static async Task<(RoomState Room, List<RelayClient> Clients)> Opened(RelayClients relay, string[] names)
@@ -56,9 +56,12 @@ public class StoryRoomTests
         Assert.Equal([Race.Red, Race.Red, Race.Red], room.Seats.Select(s => s.Race));
         Assert.Equal([host.Id, anna.Id, ben.Id], room.Seats.Select(s => s.ClientId));
         Assert.True(room.FillWithAi);
-        Assert.Equal((VictoryCondition.Story, false, Named), (room.Options.Victory, room.Options.FogOfWar, room.Options.Story));
+        Assert.Equal((VictoryCondition.Story, false, Awake), (room.Options.Victory, room.Options.FogOfWar, room.Options.Story));
         Assert.Null(room.Options.Battle);
-        Assert.Equal(["Locator", "Rust", "Bolt"], Enumerable.Range(0, 3).Select(i => RoomSeating.StoryRole(room, i)!));
+        Assert.Equal(["Locator", "Ike", "Bob"], Enumerable.Range(0, 3).Select(i => RoomSeating.StoryRole(room, i)!));
+        // The list names a Grunt's seat by the Grunt with its player behind it (play test 2026-12-12, G-01 and decision E8);
+        // the Locator's seat is not named so.
+        Assert.Equal([null, "Ike (Anna)", "Bob (Ben)"], Enumerable.Range(0, 3).Select(i => RoomSeating.StoryGrunt(room, i)));
 
         // The lobby shows it as a story room of three.
         var lou = await relay.Connect("Lou", web: false);
@@ -80,6 +83,8 @@ public class StoryRoomTests
         host.Connection.Send(new SetSeat(1, SeatUse.Closed));
         var state = await host.Next<RoomState>(s => s.Seats[1].Use != SeatUse.Open);
         Assert.Equal(SeatUse.Computer, state.Seats[1].Use);
+        // The computer's Grunt is Ike alone; Anna sits at Bob's now.
+        Assert.Equal([null, "Ike", "Bob (Anna)"], Enumerable.Range(0, 3).Select(i => RoomSeating.StoryGrunt(state, i)));
         Assert.Equal([SeatUse.Open, SeatUse.Computer], RoomSeating.Uses(state, 1));
         Assert.Empty(RoomSeating.Uses(state, 0));
         Assert.False(RoomSeating.MayTake(state, host.Id, 1));
@@ -97,16 +102,16 @@ public class StoryRoomTests
         await using var relay = await RelayClients.Start();
         var host = await relay.Connect("Host", web: false);
 
-        host.Connection.Send(Room(Named with { Chapter = "akt9" }));
+        host.Connection.Send(Room(Awake with { Chapter = "akt9" }));
         Assert.Equal("no such chapter", await Refusal(host));
-        host.Connection.Send(Room(Named with { Ship = Race.Red }));
+        host.Connection.Send(Room(Awake with { Ship = Race.Red }));
         Assert.Equal("no such side", await Refusal(host));
         host.Connection.Send(Room() with { Options = Room().Options with { Battle = new() } });
         Assert.Equal("a story is no battle", await Refusal(host));
-        // Whatever a room names for its map and seats, a story room is its chapter's, with blank names the Grunts' own.
-        host.Connection.Send(Room(Named with { IkeName = " " }) with { Scenario = "m_desert", Planet = "m_desert", Slots = [Race.Blue, Race.Green] });
+        // Whatever a room names for its map and seats, a story room is its chapter's.
+        host.Connection.Send(Room() with { Scenario = "m_desert", Planet = "m_desert", Slots = [Race.Blue, Race.Green] });
         var room = await host.Next<RoomState>();
-        Assert.Equal((StoryOptions.Prologue, 3, "Ike"), (room.Scenario, room.Seats.Count, room.Options.Story!.IkeName));
+        Assert.Equal((StoryOptions.Prologue, 3), (room.Scenario, room.Seats.Count));
     }
 
     [Fact]
@@ -116,8 +121,8 @@ public class StoryRoomTests
         var (room, clients, match) = await Started(relay, ["Host", "Anna"]);
         var (host, anna) = (clients[0], clients[1]);
 
-        // The host is the Locator, Anna Ike, Bob the computer's bot under the name the host gave him; the ship the computer's.
-        Assert.Equal([(P(0), false, "Host"), (P(4), false, "Anna"), (P(5), true, "Bolt"), (P(1), true, "Ship")],
+        // The host is the Locator, Anna Ike, Bob the computer's bot under his own name; the ship the computer's.
+        Assert.Equal([(P(0), false, "Host"), (P(4), false, "Anna"), (P(5), true, "Bob"), (P(1), true, "Ship")],
             match.Players.Select(p => (p.Player!.Value, p.Ai, p.Name)));
         Assert.Equal((P(0), P(4)), (host.Me, anna.Me));
         Assert.Equal([PlayerKind.Human, PlayerKind.Human, PlayerKind.Bot, PlayerKind.Ai], match.Table().Rows.Select(r => r.Kind));
@@ -170,12 +175,12 @@ public class StoryRoomTests
             Assert.Equal(new PlayerSeat(P(5), Race.Red, PlayerKind.Human, "Zoe"), client.World.Players[P(5)]);
             Assert.Equal(bob, client.World.HeroOf(P(5))!.Id);
             Assert.Empty(client.World.Story!.Bots);
-            Assert.Equal("Zoe", client.World.StorySeatName(P(5)));
+            Assert.Equal("Bob (Zoe)", client.World.StorySeatName(P(5)));
         }
         Assert.Contains(host.Session.Played, t => t.Player == P(5) && t.Tick >= joined.FromTick && t.Commands.Count > 0);
         Assert.Equal("Una: no seat to join in that story", (await Assert.ThrowsAsync<InvalidOperationException>(() => relay.LateJoin("Una", web: false, room.Id))).Message);
 
-        // Anna quits: the computer takes Ike over in every world, under the host's name for him; her seat stays hers.
+        // Anna quits: the computer takes Ike over in every world, Ike alone again; her seat stays hers.
         await clients[1].Leave();
         clients.RemoveAt(1);
         await RelayClients.PlayTo(800, clients);
@@ -192,7 +197,7 @@ public class StoryRoomTests
                 var sneaks = client.World.Story.Stealth.Bots.TryGetValue(4, out var sneak) && sneak.Goal is not null && ike.Order is StandGroundOrder or MoveOrder;
                 Assert.True(sneaks || ike.Order == new FollowOrder(locator.Id), $"Ike's order {ike.Order}");
             }
-            Assert.Equal("Rust", client.World.StorySeatName(P(4)));
+            Assert.Equal("Ike", client.World.StorySeatName(P(4)));
         }
 
         // By name she is back as herself, and drives Ike again.
@@ -204,7 +209,7 @@ public class StoryRoomTests
         foreach (var client in clients.Where(c => c.InMatch))
         {
             Assert.Empty(client.World.Story!.Bots);
-            Assert.Equal("Anna", client.World.StorySeatName(P(4)));
+            Assert.Equal("Ike (Anna)", client.World.StorySeatName(P(4)));
         }
         Assert.Equal([typeof(PlayerJoined), typeof(PlayerLeft), typeof(PlayerReturned)], host.Session.Presence.Select(m => m.GetType()));
         Assert.True(RelayClients.AssertAgree(clients) >= 1100 / 20);

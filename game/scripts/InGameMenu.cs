@@ -109,13 +109,14 @@ public partial class InGameMenu(Game game, bool statistics = false, bool debrief
             Button(7304, "Briefing", ShowBriefing),
             Button(7307, "Save Game", ShowSave, game.CanSave),
             Button(7305, "Restart", () => _stage.Message("Start this match again from the beginning?",
-                ("Restart", () => LoadingScreen.Show(game.GetTree(), LoadingScreen.MapName(MatchRequest.Current), "RESTART", game.Restart)), ("Cancel", null)), game.CanSave),
+                ("Restart", () => LoadingScreen.Show(game.GetTree(), LoadingScreen.MapName(MatchRequest.Current), "RESTART", game.Restart)), ("Cancel", null)), game.CanRestart),
             Button(7310, "Load Game", ShowLoad, !game.Online),
             Button(7306, "Hot Keys", ShowHotkeys),
             Button(7303, "Exit Game", () => _stage.Message(
                 // A battle cannot be saved, and one left before its end is not counted.
                 game.World.Battle is { Over: false } ? "Leave the battle? It will not be counted."
-                : game.Online ? "Leave the match?" : "Leave the match? What is not saved is lost.",
+                : game.Online ? "Leave the match?"
+                : game.World.Story is not null && game.CanSave ? "Leave the story? It is saved where you are: Continue goes on right here." : "Leave the match? What is not saved is lost.",
                 ("Leave", Leave), ("Stay", null))),
         })
             grid.AddChild(button);
@@ -233,15 +234,21 @@ public partial class InGameMenu(Game game, bool statistics = false, bool debrief
         [
             ("Drive", DriveKeys), ("Turn", Lang.T("{0}, mouse", K(KeyMap.Act.Left, KeyMap.Act.Right))),
             ("Turn upper body", game.WeaponButtons ? Lang.T("Shift with {0} or mouse", K(KeyMap.Act.Left, KeyMap.Act.Right)) : Lang.T("Shift with {0} or mouse, right mouse", K(KeyMap.Act.Left, KeyMap.Act.Right))),
-            ("Upper body forward", K(KeyMap.Act.CentreView)), ("Look up and down", "Mouse, Shift with arrows"), .. FiringKeys,
+            ("Upper body forward", K(KeyMap.Act.CentreView)), ("Look up and down", "Mouse, Shift with arrows"), .. MouseLookKeys, .. FiringKeys,
         ]
         :
         [
             ("Drive", DriveKeys), ("Step sideways", Lang.T("{0} (legs, hover, flight)", K(KeyMap.Act.Left, KeyMap.Act.Right))),
             ("Turn", Lang.T("{0}, {1}, slowly with Ctrl", K(KeyMap.Act.TurnLeft, KeyMap.Act.TurnRight), K(KeyMap.Act.Left, KeyMap.Act.Right))),
             ("Look round", "Mouse (the machine follows)"), ("Upper body forward", K(KeyMap.Act.CentreView)), ("Look up and down", "Mouse, Shift with arrows"),
+            .. MouseLookKeys,
+            // Outside a run the wheel alone switches the view from behind (F leaves first person); a run lists its key below.
+            .. game.World.Wired is null && ChaseCamera.Allowed(game.World.Story) ? new[] { ("First or third person", "Mouse wheel") } : [],
             .. FiringKeys,
         ];
+
+    // The mouse look's switch (GameOptions.MouseLook), which a story has not: it always looks with the mouse.
+    private (string Action, string Keys)[] MouseLookKeys => game.World.Story is null ? [("Mouse look on/off", K(KeyMap.Act.MouseLook))] : [];
 
     // How first person fires and is left, as the options' Mouse button per weapon has it, and in a run what its driver has besides.
     private (string Action, string Keys)[] FiringKeys => game.WeaponButtons
@@ -254,8 +261,10 @@ public partial class InGameMenu(Game game, bool statistics = false, bool debrief
             game.World.Story is not null ?
             [
                 ("Hack / use", K(KeyMap.Act.Use)), ("Scanner pulse", K(KeyMap.Act.Scan)), ("Lamp", K(KeyMap.Act.Light)),
-                .. Machines.Sim.Story.StoryOptions.OnCrashPlanet(game.World.Story.Options.Chapter) ? new[] { ("Back to the pod", K(KeyMap.Act.Recall)) } : [],
+                .. Machines.Sim.Story.StoryOptions.OnCrashPlanet(game.World.Story.Options.Chapter) ? new[] { ("Back to the pod", K(KeyMap.Act.Recall)), ("Quest log", K(KeyMap.Act.Log)), ("Map", K(KeyMap.Act.Map)) } : [],
+                .. Machines.Sim.Story.StoryMarks.ThirdPersonUnlocked(game.World.Story) ? new[] { ("Camera drone", K(KeyMap.Act.DroneView)) } : [],
                 ("Grunts: follow", K(KeyMap.Act.GruntFollow)), ("Grunts: wait here", K(KeyMap.Act.GruntWait)), ("Grunts: distract", K(KeyMap.Act.GruntDistract)),
+                .. game.World.BarrelsLive(game.World.Story) ? new[] { ("Grunts: carry a barrel", K(KeyMap.Act.GruntCarry)) } : [],
                 .. game.World.Story.Squad.Recruits.Count > 0 ? new[] { ("Squad: attack my target", K(KeyMap.Act.SquadStrike)) } : [],
             ] :
             game.World.Arena is not null ?

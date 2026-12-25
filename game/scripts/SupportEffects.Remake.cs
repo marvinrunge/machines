@@ -42,21 +42,23 @@ public partial class SupportEffects
     /// The electric charger's lightning for the original's half second: a jagged bolt from the muzzle to the target
     /// with a fork or two, drawn anew along another path every twentieth of a second, and a flash of light.
     /// </summary>
-    private void Bolt(Vector3 from, Vector3 to)
+    /// <remarks>The virus's jump is such a bolt too, in its yellow (SupportEffects.Virus.cs).</remarks>
+    private void Bolt(Vector3 from, Vector3 to, Color? colour = null, float seconds = 0.5f)
     {
         if (from.DistanceTo(to) < 0.5f)
             return;
+        var tint = colour ?? Electric;
         var root = new Node3D { Name = "Lightning" };
         AddChild(root);
         root.GlobalTransform = Transform3D.Identity;
-        var light = new OmniLight3D { LightColor = new Color(0.32f, 0.86f, 1f), LightEnergy = 4, OmniRange = 12 };
+        var light = new OmniLight3D { LightColor = colour ?? new Color(0.32f, 0.86f, 1f), LightEnergy = 4, OmniRange = 12 };
         root.AddChild(light);
         light.GlobalPosition = (from + to) / 2;
         var shown = -1;
         _timed.Add(new Timed
         {
             Node = root,
-            Duration = 0.5f,
+            Duration = seconds,
             Update = age =>
             {
                 var frame = (int)(age * 20);
@@ -66,15 +68,16 @@ public partial class SupportEffects
                 foreach (var old in root.GetChildren().OfType<MeshInstance3D>())
                     old.QueueFree();
                 var main = Jagged(from, to, 14, 0.12f);
-                root.AddChild(FxShaders.NewRibbon(main, Electric, 4, 0.6f));
+                root.AddChild(FxShaders.NewRibbon(main, tint, 4, 0.6f));
                 for (var fork = 0; fork < 2; fork++)
                 {
                     var start = main[GD.RandRange(3, main.Count - 4)];
                     var reach = from.DistanceTo(to) * (float)GD.RandRange(0.15, 0.3);
                     var off = (to - from).Normalized() + new Vector3((float)GD.RandRange(-1, 1), (float)GD.RandRange(-0.6, 0.6), (float)GD.RandRange(-1, 1));
-                    root.AddChild(FxShaders.NewRibbon(Jagged(start, start + off.Normalized() * reach, 6, 0.18f), Electric, 3, 0.3f));
+                    root.AddChild(FxShaders.NewRibbon(Jagged(start, start + off.Normalized() * reach, 6, 0.18f), tint, 3, 0.3f));
                 }
-                light.LightEnergy = 3 + (float)GD.RandRange(0, 2);            },
+                light.LightEnergy = 3 + (float)GD.RandRange(0, 2);
+            },
         });
     }
 

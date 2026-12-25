@@ -12,8 +12,9 @@ namespace Machines.Game;
 /// CD's track numbers less one. The folder is picked in the menu and kept in <c>user://settings.cfg</c>; until
 /// one is picked, a <c>music</c> folder beside the game serves. The remake's own tracks come with the game
 /// (<c>res://assets/music/remake</c>, loudness matched to the original's), each marked in its <c>titel.txt</c> for
-/// the menus, ordinary matches, the Battle mode or Wired's boss fights (<see cref="TrackMoods"/>): its menu tune over
-/// the menus, the others at random in a match by its kind, the boss tracks while a boss stands on the map. They are all
+/// the menus, ordinary matches, the Battle mode, Wired's boss fights or the end of a match (<see cref="TrackMoods"/>): its
+/// menu tunes over the menus, taking turns, the others at random in a match by its kind, the boss tracks while a boss
+/// stands on the map, and its victory or defeat tune once when a match is over. They are all
 /// kept at the level of the original's in-game tracks, and a remake track over the menus plays <see cref="MenuDb"/>
 /// quieter, as the original's menu tune is, so that the file may mark any of them for anything.
 /// MACHINES_SOUNDTRACK=Original|Both|Remake sets the soundtrack for one run, unsaved.
@@ -29,6 +30,13 @@ public partial class Music : Node
     // The original's menu tune is about 6 LU quieter than its in-game tracks (-16.3 against -9.5 LUFS); the remake's
     // tracks are all kept at the in-game level (-10.1), so over the menus one plays this much quieter.
     private const float MenuDb = -6f;
+
+    /// <summary>
+    /// How far below its volume the music plays in a match. Measured, the tracks run at -11 to -14 dB without a pause, the
+    /// guns and blasts at -16 to -28 dB even close by: with both at full volume the music drowned the battle (the user's
+    /// play test, 2026-12-10). Lowered so, the two are about as loud as each other with the same setting.
+    /// </summary>
+    private const float MatchDb = -10f;
 
     private enum Phase
     {
@@ -233,11 +241,15 @@ public partial class Music : Node
         var originals = _tracks.Keys;
         return wanted.Phase switch
         {
+            // A menu tune playing plays on from one screen to the next (and from a match into the menus); the menus
+            // begin on the first.
+            Phase.Menu when _playing is { } tune && tune != Tune.Original(SoundtrackChoice.Intro)
+                && SoundtrackChoice.MenuTunes(mode, originals, _moods).Contains(tune) => tune,
             Phase.Menu => SoundtrackChoice.Menu(mode, _introPlayed, originals, _moods),
             Phase.Match when _fresh => SoundtrackChoice.Match(mode, mood, wanted.ScenarioMusic, originals, _moods, Random),
             Phase.Match when _playing is { } tune && SoundtrackChoice.InGame(mode, mood, originals, _moods).Contains(tune) => tune,
             Phase.Match => SoundtrackChoice.Next(mode, mood, _playing, originals, _moods, Random),
-            _ => SoundtrackChoice.End(mode, wanted.Won, originals),
+            _ => SoundtrackChoice.End(mode, wanted.Won, originals, _moods),
         };
     }
 
@@ -270,14 +282,22 @@ public partial class Music : Node
         Play(tune, fade);
     }
 
-    /// <summary>Whether <paramref name="tune"/> plays over and over: a menu tune does, the intro and a match's tracks once.</summary>
-    private bool Loops(Tune tune) => _wanted is { Phase: Phase.Menu } && tune != Tune.Original(SoundtrackChoice.Intro);
+    /// <summary>
+    /// Whether <paramref name="tune"/> plays over and over: the menus' only tune does; the intro, menu tunes that take
+    /// turns and a match's tracks play once.
+    /// </summary>
+    private bool Loops(Tune tune) => _wanted is { Phase: Phase.Menu } && tune != Tune.Original(SoundtrackChoice.Intro)
+        && SoundtrackChoice.MenuTunes(Mode, _tracks.Keys, _moods).Count <= 1;
 
-    /// <summary>How far below the music's volume <paramref name="tune"/> plays: a remake track over the menus by <see cref="MenuDb"/>.</summary>
-    private float Gain(Tune tune) => tune.IsRemake && _wanted is { Phase: Phase.Menu } ? MenuDb : 0f;
+    /// <summary>
+    /// How far below the music's volume <paramref name="tune"/> plays: a remake track over the menus by <see cref="MenuDb"/>,
+    /// any track in a match by <see cref="MatchDb"/>.
+    /// </summary>
+    private float Gain(Tune tune) => _wanted is not { Phase: Phase.Menu } ? MatchDb : tune.IsRemake ? MenuDb : 0f;
 
     /// <summary>The player's level for the tune playing: the music's volume with its <see cref="Gain"/>.</summary>
-    private float Level => Mathf.LinearToDb(Volume) + _gainDb;
+    /// <remarks>Never below -80 dB, which is silent: at volume 0 it was minus infinity, and a fade from there set "NaN" frame after frame.</remarks>
+    private float Level => Mathf.Max(Mathf.LinearToDb(Mathf.Max(Volume, 1e-4f)) + _gainDb, -80f);
 
     private void Play(Tune? tune, float fade)
     {
@@ -296,7 +316,7 @@ public partial class Music : Node
     {
         _fade?.Kill();
         _fade = CreateTween();
-        _fade.TweenProperty(_player, "volume_db", -40f, seconds);
+        _fade.TweenProperty(_player, "volume_db", Mathf.Min(-40f, _player.VolumeDb), seconds);
         _fade.TweenCallback(Callable.From(() =>
         {
             _fade = null;
@@ -360,9 +380,9 @@ public partial class Music : Node
 
     private void OnFinished()
     {
-        // The intro gives way to the menu tune; a match's track to the next at random.
+        // The intro gives way to the first menu tune, a menu tune to another at random; a match's track to the next at random.
         if (_wanted is { Phase: Phase.Menu })
-            Apply(FadeSeconds);
+            Play(SoundtrackChoice.Menu(Mode, _introPlayed, _tracks.Keys, _moods, _playing is { IsRemake: true } menu ? menu : null, Random), FadeSeconds);
         else if (_wanted is { Phase: Phase.Match } wanted && _playing is { } track)
             Play(SoundtrackChoice.Next(Mode, MoodOf(wanted), track, _tracks.Keys, _moods, Random), FadeSeconds);
     }

@@ -39,8 +39,7 @@ public partial class FilesPage : MenuPage
     {
         try
         {
-            var saved = Replay.Load(path);
-            MatchRequest.Current = MatchRequest.FromMatch(saved.Match, clientId: -1) with { Saved = saved };
+            MatchRequest.Current = MatchRequest.ForSaved(path);
             LoadingScreen.Show(tree, System.IO.Path.GetFileNameWithoutExtension(path).ToUpperInvariant(),
                 $"{Lang.T("SAVED GAME")}   ·   {LoadingScreen.MapName(MatchRequest.Current)}");
             return null;

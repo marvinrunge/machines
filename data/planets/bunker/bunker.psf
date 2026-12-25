@@ -1,0 +1,6027 @@
+PLANET_SIZE 43 28
+TILE_SIZE 8
+TILE_CELLS 2 2
+TILE_BOUNDS -4 -4 4 4
+BACKGROUND_FILE none
+
+// The old bunker under the graveyard: flat tiles under the deck (344 x 224 m). Floors, walls and doors come from bunker.deck.
+
+// Tile(0,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,0)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,1)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,2)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,3)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,4)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,5)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,6)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,7)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,8)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,9)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,10)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,11)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,12)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,13)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,14)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,15)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,16)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,17)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,18)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,19)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,20)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,21)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,22)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,23)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,24)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,25)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,26)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(0,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(1,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(2,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(3,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(4,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(5,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(6,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(7,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(8,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(9,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(10,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(11,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(12,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(13,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(14,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(15,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(16,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(17,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(18,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(19,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(20,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(21,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(22,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(23,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(24,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(25,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(26,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(27,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(28,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(29,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(30,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(31,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(32,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(33,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(34,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(35,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(36,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(37,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(38,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(39,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(40,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(41,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod
+
+// Tile(42,27)
+ROTATION 0
+HEIGHT 0
+TILE lodlack.lod

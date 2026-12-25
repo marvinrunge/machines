@@ -5,7 +5,7 @@ The game rules come from the GPLv3 data files of the original source release; th
 your own copy of the game.
 
 **[Website](https://marvinrunge.github.io/machines/)** ·
-**[Download](https://github.com/marvinrunge/machines/releases)** ·
+**[Download](https://marvinrunge.github.io/machines/#download)** ·
 **[Report a problem](https://github.com/marvinrunge/machines/issues)**
 
 > This is a test build. Expect rough edges, and tell us about them.
@@ -32,27 +32,27 @@ your own copy of the game.
 
 ## Install
 
-You need Windows 10 or 11 (64-bit) and your own *Machines: Wired for War*: its CDs, disc images of them (`.iso`) or
-the game installed from them (it is not sold anywhere today).
+You need Windows 10 or 11 (64-bit) or 64-bit Linux with Vulkan, and your own *Machines: Wired for War* CD 1, or a
+disc image of it (`.iso`); a copy installed on the hard disk does not count (the game is not sold anywhere today).
 
-1. **Download** `Machines-Remake-<version>-setup.exe` from the
-   [latest release](https://github.com/marvinrunge/machines/releases).
-2. **Run it.** It installs for you alone, without administrator rights, and adds a start menu entry. If Windows warns
-   about an unknown publisher, choose **More info**, then **Run anyway**.
-3. **Start the game and import.** Put CD 1 in the drive (or keep its `.iso` in Downloads, Desktop or Documents), or
-   have the game installed: the first start finds it, press **Import**. Found nothing? Pick the disc image with
-   **Disc image** or the installed game's folder with **Folder**. With CD 2 in the drive or its image beside CD 1's,
-   the campaign's films come along; later, **From CD** in the options adds them. The import takes a few minutes.
-4. **Music** (optional): the remake brings its own soundtrack. For the original's, pick a folder with it as MP3s
+1. **Download** the game for your system from the [website](https://marvinrunge.github.io/machines/#download):
+   **Standard** (the stable test version) or **Experimental** (with the story chapters and HD machines being made).
+   It is one archive with the game only.
+2. **Extract it** anywhere (Windows: right click, **Extract All**; Linux: `tar xzf`). The folder in it is the game,
+   with your saves and replays; nothing is installed.
+3. **Put in CD 1** or mount its disc image (on Windows a double click on the `.iso`; on Linux the desktop's disc
+   image mounter or `mount -o loop`). The game needs it at every start.
+4. **Start** `Machines.exe` (`Machines.x86_64` on Linux). The first start downloads the remake's assets, locked, and
+   opens them with the CD: about 3 GB for Standard, with a bar that shows how far it is; an interrupted download goes
+   on where it stopped. Later starts only ask whether anything changed and download just that. Without internet the
+   game starts with the assets it has. If Windows warns about an unknown publisher, choose **More info**, then
+   **Run anyway**.
+5. **Music** (optional): the remake brings its own soundtrack. For the original's, pick a folder with it as MP3s
    (`Track 00 - Intro.mp3` and the others), for example ripped from the CD's audio tracks; **Soundtrack** in the
    options plays the original's, the remake's or both.
 
-Prefer no installer? Unzip `Machines-Remake-<version>-windows.zip` anywhere and run `Machines.exe`.
-
-Updating keeps your import, saves and replays. Uninstall it in Windows' list of apps.
-
-Without a copy of the game you can still start the remake, but machines are simple shapes and the ground is stand-in
-terrain.
+To update, extract the new version over the old folder (it has the same name): the assets, saves and replays stay,
+and the game downloads only the assets that changed.
 
 ## Play online
 
@@ -85,7 +85,7 @@ A screenshot helps, and so does the log from `%APPDATA%\Godot\app_userdata\Machi
 
 ## Building from source
 
-You need the .NET 10 SDK and Godot 4.7.2, .NET edition.
+You need the .NET 10 SDK and Godot 4.8, .NET edition.
 
 ```bash
 dotnet test Machines.sln

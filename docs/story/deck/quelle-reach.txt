@@ -1,0 +1,32 @@
+Reachability on quelle.deck (tools/deck/deck.mjs). Rooms are the ZONES tagged room; 4-connected cells.
+
+## Doors as they start (only DOORS marked open)
+- Locator (A, crawls) from spawn_l7: reaches AN
+    not: WH RW RN RS RE B1 B2 B3 B4 AK TG V1a V1b N1 N3 N2 SC KA V2 NS SS
+- Grunt (A, wheels) from spawn_ike: reaches AN
+    not: WH RW RN RS RE B1 B2 B3 B4 AK TG V1a V1b N1 N3 N2 SC KA V2 NS SS
+- Reaper/Commander (B) from spawn_reaper_1: reaches RW RN RS RE B1 B2 B3 N1
+    not: AN WH B4 AK TG V1a V1b N3 N2 SC KA V2 NS SS
+- Thresher (C) from spawn_thresher: reaches KA
+    not: AN WH RW RN RS RE B1 B2 B3 B4 AK TG V1a V1b N1 N3 N2 SC V2 NS SS
+
+## Every door open
+- Locator (A, crawls) from spawn_l7: reaches AN WH RW RN RS RE B1 B2 B3 B4 AK TG V1a V1b N1 N3 N2 SC KA V2 NS SS
+    not: -
+- Grunt (A, wheels) from spawn_ike: reaches AN WH RW RN RS RE B1 B2 B3 B4 AK N1 N3 N2 SC KA SS
+    not: TG V1a V1b V2 NS
+- Reaper/Commander (B) from spawn_reaper_1: reaches AN WH RW RN RS RE B1 B2 B3 B4 N1 N3 N2 SC KA
+    not: AK TG V1a V1b V2 NS SS
+- Thresher (C) from spawn_thresher: reaches RE SC KA
+    not: AN WH RW RN RS B1 B2 B3 B4 AK TG V1a V1b N1 N3 N2 V2 NS SS
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, doors as they start
+- reaches AN
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, every door open
+- reaches AN WH RW RN RS RE B1 B2 B3 B4 AK N1 N3 N2 SC KA SS
+
+## Checks (every door open, unless they say otherwise)
+PASS the Locator reaches every room
+PASS Grunts reach no duct
+PASS Grunts reach every room but the ducts and the rooms tagged nogrunt

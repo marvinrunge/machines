@@ -62,6 +62,11 @@ public static class KeyMap
         AutoGuns,
         ArenaRecall,
         ArenaMap,
+        Log,
+        Map,
+        GruntCarry,
+        DroneView,
+        MouseLook,
     }
 
     /// <summary>Where an action's key works. Two actions that work in the same place cannot share a key.</summary>
@@ -136,10 +141,13 @@ public static class KeyMap
         [Act.GruntFollow] = new("Grunts: follow", Key.Z, Where.FirstPerson | Where.Story),
         [Act.GruntWait] = new("Grunts: wait here", Key.V, Where.FirstPerson | Where.Story),
         [Act.GruntDistract] = new("Grunts: distract", Key.X, Where.FirstPerson | Where.Story),
+        // The armoury's barrels (play test 2026-12-12, P-14): a Grunt fetches one to where the sight rests. Y, which nothing in
+        // first person has: beside X on a German keyboard, beside T on an English one.
+        [Act.GruntCarry] = new("Grunts: carry a barrel", Key.Y, Where.FirstPerson | Where.Story),
         // Act 2's squad of recruits (follow and wait are the Grunts' keys, which order it too): what the sight rests on, attacked.
         [Act.SquadStrike] = new("Squad: attack my target", Key.T, Where.FirstPerson | Where.Story),
         // First or third person for the hero: on the key that leaves first person elsewhere, which a run keeps the driver in.
-        // A story's Hack / use shares it: a story is played from the faceplate until it lets the hero out (Game.StoryView).
+        // A story's Hack / use shares it: a story has a key of its own for this view (DroneView, Game.StoryDrone).
         [Act.ChaseView] = new("Third person", Key.F, Where.FirstPerson | Where.Run),
         // The story's creep (package S): held, the hero goes at half its pace and is barely heard. On Ctrl, which first person
         // had hard-wired for going slow before: the one action that may keep that key (Refuses), or leave it for another.
@@ -150,7 +158,20 @@ public static class KeyMap
         [Act.AutoGuns] = new("Automatic guns", Key.K, Where.FirstPerson | Where.Run),
         // An arena's: the way home to the own core, on the key the story goes back to its pod by, and the corner map near or whole.
         [Act.ArenaRecall] = new("Back to the core", Key.B, Where.FirstPerson | Where.Run),
-        [Act.ArenaMap] = new("Whole map or radar", Key.M, Where.FirstPerson | Where.Run),
+        [Act.ArenaMap] = new("Whole map or radar", Key.N, Where.FirstPerson | Where.Run),
+        // The quest log of the crash planet (StoryHud.Log; play test 2026-12-12, A1-06): K, which nothing in first person has.
+        [Act.Log] = new("Quest log", Key.K, Where.FirstPerson | Where.Story),
+        // The crash planet's map (StoryHud.Map; play test 2026-12-12, A1-02: "Auf Tab eine große Karte"). Tab is first person's
+        // Next weapons too, which gives way to it there (Apart; Game's first-person keys).
+        [Act.Map] = new("Map", Key.Tab, Where.FirstPerson | Where.Story),
+        // The camera drone of the crash planet (Game.StoryDrone; play test 2026-12-12, A1-38): from the faceplate to the
+        // drone's view behind the hero and back, once it is found. U, which nothing in first person has; a run's key for
+        // the same view (ChaseView) is F, the story's Hack / use.
+        [Act.DroneView] = new("Camera drone", Key.U, Where.FirstPerson | Where.Story),
+        // The mouse's look switched off and on again in first and third person (GameOptions.MouseLook; a 0.9.2 tester's wish).
+        // M for mouse, which first person had no use for; it came after the players' own choices, so one of theirs on M
+        // stands and this moves to a spare key (Later).
+        [Act.MouseLook] = new("Mouse look on/off", Key.M, Where.FirstPerson),
     };
 
     /// <summary>
@@ -194,6 +215,12 @@ public static class KeyMap
 
     /// <summary>What works only in a story chapter.</summary>
     public static bool IsStory(Act act) => (Entries[act].Where & Where.Story) != 0;
+
+    /// <summary>
+    /// What came after the players' own choices of keys: a run's and the story's actions, and the mouse look's switch. A key
+    /// a player gave one of the first actions stands, and one of these on it moves to a spare key (<see cref="MakeWay"/>).
+    /// </summary>
+    private static bool Later(Act act) => IsRun(act) || act == Act.MouseLook;
 
     /// <summary>A mouse button as the map keeps it.</summary>
     public static Key Mouse(MouseButton button) => (Key)(MouseKeys + (long)button);
@@ -360,9 +387,9 @@ public static class KeyMap
     /// </summary>
     private static void MakeWay(Dictionary<Act, Key> keys)
     {
-        foreach (var act in All.Where(IsRun))
+        foreach (var act in All.Where(Later))
         {
-            if (!All.Any(other => !IsRun(other) && Standing(other, keys) == keys[act] && Crosses(other, act)))
+            if (!All.Any(other => !Later(other) && Standing(other, keys) == keys[act] && Crosses(other, act)))
                 continue;
             if (Spare.Where(key => !keys.ContainsValue(key)).Select(key => (Key?)key).FirstOrDefault() is { } free)
             {
@@ -373,7 +400,7 @@ public static class KeyMap
     }
 
     /// <summary>What was there before Wired: a key it shares with what came later does not count against a player's old choice.</summary>
-    private static bool Overlap(Act a, Act b) => !IsRun(a) && !IsRun(b) && (Entries[a].Where & Entries[b].Where) != 0;
+    private static bool Overlap(Act a, Act b) => !Later(a) && !Later(b) && (Entries[a].Where & Entries[b].Where) != 0;
 
     // The views an action's key works in; the hangar's in both.
     private static Where Views(Act act) => (Entries[act].Where & Where.Both) is var views && views != 0 ? views : Where.Both;
@@ -391,7 +418,7 @@ public static class KeyMap
     /// nothing keeps the driver in it, and the hero's view switches only in a run or a battle, which keeps the driver in the hero.
     /// </summary>
     private static bool Apart(Act story, Act other) =>
-        (story, other) is (Act.FirstPerson, Act.ChaseView) or (Act.ChaseView, Act.FirstPerson)
+        (story, other) is (Act.FirstPerson, Act.ChaseView) or (Act.ChaseView, Act.FirstPerson) or (Act.Map, Act.Weapons)
         || IsStory(story) && !IsStory(other) && ((Entries[other].Where & Where.Run) != 0 || other == Act.FirstPerson);
 
     private static string Setting(Act act) =>
@@ -423,7 +450,7 @@ public static class KeyMap
             // leave only a run's actions on their first keys.
             if (All.Any(a => All.Any(b => a < b && chosen[a] == chosen[b] && Overlap(a, b))))
                 return _keys;
-            var run = All.Where(IsRun).ToList();
+            var run = All.Where(Later).ToList();
             if (!KeyClash.Settle(chosen, run, named, Crosses, Spare, _gaveWay))
             {
                 _gaveWay.Clear();

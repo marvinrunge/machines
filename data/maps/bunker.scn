@@ -1,0 +1,58 @@
+// The story's bunker: written by tools/deck/deck.mjs from data/planets/bunker/bunker.deck; edit the deck, not this.
+// RED is the trio (the story's heroes), BLUE the ship. No machines: the story's director sets everything down.
+// Doors closed at the start and the props that move or break are artefacts (ids: doors 1000 + 10 a door in DOORS order,
+// the second leaf one more, so they never meet a prop; props as the deck gives them, all below 1000).
+RACES_DEFAULT
+	RED PC
+	BLUE AI
+ENDRACES_DEFAULT
+
+ARTEFACTS
+MODELS models/planet/bunker/bunker.arf
+ACTIVE door_leaf_8 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 16 BOUNDARY 4 -1 4 1 -4 1 -4 -1
+AT 244 150 0 0 ID 1000	// door A door_8 (locked)
+AT 252 150 0 0 ID 1001	// door A door_8 (locked)
+AT 280 186 0 0 ID 1010	// door B door_9 (locked)
+AT 288 186 0 0 ID 1011	// door B door_9 (locked)
+AT 316 150 0 0 ID 1020	// door C door_10 (locked)
+AT 324 150 0 0 ID 1021	// door C door_10 (locked)
+AT 280 182 0 0 ID 1040	// door E door_67 (locked)
+AT 288 182 0 0 ID 1041	// door E door_67 (locked)
+AT 184 26 0 0 ID 1070	// door H door_77 (locked)
+AT 192 26 0 0 ID 1071	// door H door_77 (locked)
+ACTIVE door_leaf_4 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 8 BOUNDARY 2 -1 2 1 -2 1 -2 -1
+AT 110 150 0 90 ID 1030	// door D door_32 (locked)
+AT 110 154 0 90 ID 1031	// door D door_32 (locked)
+AT 178 14 0 90 ID 1080	// door I door_86 (closed)
+AT 178 18 0 90 ID 1081	// door I door_86 (closed)
+ACTIVE door_leaf_4_shot COST 0 HP 300 ARMOUR 5 IDS 0 HEIGHT 8 BOUNDARY 2 -1 2 1 -2 1 -2 -1
+AT 94 94 0 0 ID 1050	// door F door_68 (locked)
+AT 98 94 0 0 ID 1051	// door F door_68 (locked)
+AT 114 106 0 0 ID 1060	// door G door_69 (locked)
+AT 118 106 0 0 ID 1061	// door G door_69 (locked)
+ACTIVE secret_wall_12_4_16 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 16 BOUNDARY 6 -2 6 2 -6 2 -6 -2
+AT 118 166 0 0 ID 1090	// door J secret_24 (locked)
+AT 130 178 0 90 ID 1100	// door K secret_27 (locked)
+ACTIVE secret_wall_4_4_16 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 16 BOUNDARY 2 -2 2 2 -2 2 -2 -2
+AT 238 98 0 0 ID 1110	// door L secret_58 (locked)
+AT 330 98 0 0 ID 1120	// door M secret_59 (locked)
+ACTIVE secret_wall_32_4_16 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 16 BOUNDARY 16 -2 16 2 -16 2 -16 -2
+AT 274 204 0 90 ID 1130	// door N secret_63 (locked)
+AT 294 204 0 90 ID 1140	// door O secret_64 (locked)
+ACTIVE secret_wall_16_4_16 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 16 BOUNDARY 8 -2 8 2 -8 2 -8 -2
+AT 188 150 0 0 ID 1150	// door P secret_71 (locked)
+ACTIVE secret_wall_8_4_16 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 16 BOUNDARY 4 -2 4 2 -4 2 -4 -2
+AT 130 16 0 90 ID 1160	// door Q secret_83 (locked)
+ENDARTEFACTS
+
+RACE RED none
+CAMERA_POS 118 38 1.5 90 0 0 GROUND
+NBMU 0
+NORE 0
+ENDRACE
+
+RACE BLUE none
+CAMERA_POS 172 112 100 -90 55 0 ZENITH
+NBMU 0
+NORE 0
+ENDRACE

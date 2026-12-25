@@ -65,6 +65,10 @@ MARKERS = [
     ("guardian", 80, 122, 270, "guardian"),
     ("record", 80, 144, 270, "find"),
     ("upgrade", 74, 140, 270, "find"),
+    # Prototype 0, the old Locator spider (L-7's bigger chassis), lying on the vault's east side.
+    ("spider", 86, 140, 200, "find"),
+    # The workshop (Workshop.cs): the prologue's repair station in the guardian's hall, west of the vault's door; it opens the hangar.
+    ("workshop", 53, 126, 0, "repair"),
 ]
 
 LIGHTS = [

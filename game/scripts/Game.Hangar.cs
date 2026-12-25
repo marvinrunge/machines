@@ -188,7 +188,9 @@ public partial class Game
         ((Control?)_storyHangar ?? (Control?)_proving ?? _hangar)!.GetParent().QueueFree();
         (_hangar, _storyHangar, _proving) = (null, null, null);
         _rig.Active = _driven is null && !_heroDown;
-        if (_driven is not null || _heroDown && World.Arena is not null && !MatchOver)
+        if (_driven is not null)
+            CaptureDrivingMouse();
+        else if (_heroDown && World.Arena is not null && !MatchOver)
             Input.MouseMode = Input.MouseModeEnum.Captured;
         GetViewport().GuiReleaseFocus();
     }

@@ -15,7 +15,9 @@ public static partial class Act1
     /// <summary>
     /// The roamers, each a role with its machines (one per place it is set down at) and its round: an old Grunt 1 over the
     /// graveyard's east side, two Grunt 1 on the plain between the graveyard and the mast's ramp, a Grunt 2 on the mast's
-    /// plateau, and a Grunt 1 before the top of the way into the crater.
+    /// plateau, a Grunt 1 before the top of the way into the crater, and a second pair of Grunt 1 over the graveyard's west
+    /// side and its middle, where the trio comes onto it from the pod (play test 2026-12-12, A1-39: "Es könnten mehr Grunts
+    /// über den Friedhof fahren"). New roles go at the end: the tests and the tomb's charges count on the order.
     /// </summary>
     public static readonly IReadOnlyList<Guard> Roamers =
     [
@@ -23,12 +25,13 @@ public static partial class Act1
         new("roam_plain", new StoryUnit("AGGRESSOR", "GRUNT", 2, "L_BOLTER"), "roam_plain", ["1700,2250", "2000,2350", "2200,2200", "1950,2050"]),
         new("roam_mast", new StoryUnit("AGGRESSOR", "GRUNT", 2, "L_BOLTER"), "roam_mast", ["2550,1750", "2700,1700", "2650,1550", "2520,1600"]),
         new("roam_rim", new StoryUnit("AGGRESSOR", "GRUNT", 1, "R_BOLTER"), "roam_rim", ["2000,1550", "2150,1500", "2100,1650"]),
+        new("roam_grave_w", new StoryUnit("AGGRESSOR", "GRUNT", 1, "R_BOLTER"), "roam_grave_w", ["820,1700", "780,1500", "950,1400", "1000,1620"]),
     ];
 
     /// <summary>How many machines each role sets down, six metres apart (one where a role is not named).</summary>
     private static readonly IReadOnlyDictionary<string, int> RoamCount = new Dictionary<string, int>(StringComparer.Ordinal)
     {
-        ["roam_grave"] = 2, ["roam_plain"] = 2, ["roam_mast"] = 2, ["roam_rim"] = 2,
+        ["roam_grave"] = 2, ["roam_plain"] = 2, ["roam_mast"] = 2, ["roam_rim"] = 2, ["roam_grave_w"] = 2,
     };
 
     /// <summary>How far beyond the furthest place of its round a roamer hunts or searches before it gives up, metres.</summary>
@@ -39,10 +42,10 @@ public static partial class Act1
     /// furthest place and <see cref="RoamLeash"/> beyond. (Counted from the middle alone, the places at the round's ends lay
     /// beyond it: a roamer that saw the trio there was sent back each second and never drove nor fired.)
     /// </summary>
-    public static float RoamReach(Guard roamer)
+    public static float RoamReach(Guard roamer, float leash = RoamLeash)
     {
         var middle = RoundMiddle(roamer);
-        return roamer.Places.Max(p => Vector2.Distance(Place(p), middle)) + RoamLeash;
+        return roamer.Places.Max(p => Vector2.Distance(Place(p), middle)) + leash;
     }
 
     /// <summary>The middle of a round's places.</summary>
@@ -85,23 +88,29 @@ public static partial class Act1
     private static StoryBeat[] RoamerBeats =>
     [
         new("roamers", Open, new Always(), [
-            .. Roamers.SelectMany(r => (StoryAction[])[new Spawn(r.Role, r.Unit, RoamSpawns(r)), new Round(r.Role, r.Round, Now: true)]),
+            .. Roamers.SelectMany(r => (StoryAction[])[
+                // Those beaten before a visit below stay beaten (Act1.Beaten.cs).
+                new Run("roamers set down", (world, run, director) => new Spawn(r.Role, r.Unit, NotBeaten(run, r.Role, RoamSpawns(r))).Do(world, run, director)),
+                new Round(r.Role, r.Round, Now: true)]),
             new Run("the roamers' hits count whole", (world, _, director) =>
             {
                 foreach (var machine in Roamers.SelectMany(r => director.Of(world, r.Role)))
                     world.StoryWatch(machine).Harm = RoamHarm;
             }),
         ], ["explore"]),
-        new("roamers_home", Open, new Always(), [new Run("the roamers keep to their rounds", (world, run, director) => RoamersHome(world, director))],
+        new("roamers_home", Open, new Always(), [new Run("the roamers keep to their rounds", (world, _, director) => KeepToRounds(world, director, Roamers, RoamLeash))],
             ["roamers"], Repeat: true, Every: 1),
     ];
 
-    /// <summary>A roamer that hunted or searched too far from its round gives up: calm again, back on its round.</summary>
-    private static void RoamersHome(GameWorld world, StoryDirector director)
+    /// <summary>
+    /// A roamer (or one of the night watch) that hunted or searched too far from its round gives up: calm again, back on
+    /// its round. Too far is its round's furthest place and <paramref name="leash"/> beyond, from the round's middle.
+    /// </summary>
+    private static void KeepToRounds(GameWorld world, StoryDirector director, IReadOnlyList<Guard> guards, float leash)
     {
-        foreach (var roamer in Roamers)
+        foreach (var roamer in guards)
         {
-            var (middle, reach) = (RoundMiddle(roamer), RoamReach(roamer));
+            var (middle, reach) = (RoundMiddle(roamer), RoamReach(roamer, leash));
             foreach (var machine in director.Of(world, roamer.Role).ToList())
             {
                 if (Vector2.Distance(machine.Position, middle) <= reach || machine.Order is not (AttackOrder or SearchOrder))

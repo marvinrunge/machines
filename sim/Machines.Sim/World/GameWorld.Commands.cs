@@ -212,7 +212,11 @@ public sealed partial class GameWorld
                 var why = WhyCannotResearch(research.Race, research.Item, lab);
                 if (why is not null)
                     return why;
-                if (Constructions.Any(c => c.Race == research.Race && c.ResearchQueue.Contains(research.Item)))
+                // As in the original only this lab's own queue is checked (MatchOptions.SharedResearch): another lab may
+                // take on the same item, and both then work on it together, as its progress is the race's.
+                if (Options.SharedResearch && lab.ResearchQueue.Contains(research.Item))
+                    return "already queued in this lab";
+                if (!Options.SharedResearch && Constructions.Any(c => c.Race == research.Race && c.ResearchQueue.Contains(research.Item)))
                     return "already being researched";
                 lab.ResearchQueue.Add(research.Item);
                 if (lab.ResearchQueue.Count == 1)
@@ -543,7 +547,17 @@ public sealed partial class GameWorld
     /// room it needs and whether it crawls through ducts (<see cref="Navigation.Mobility"/>). The original planets' grid
     /// asks only the water of it.
     /// </summary>
-    public static Navigation.Mobility MobilityOf(Machine machine) => machine.NavSize is { } size
+    public static Navigation.Mobility MobilityOf(Machine machine)
+    {
+        var own = OwnMobilityOf(machine);
+        return machine.Squeeze is { } squeeze && squeeze < own.Size ? own with { Size = squeeze } : own;
+    }
+
+    /// <summary>
+    /// How a machine gets about when it does not squeeze (<see cref="Machine.Squeeze"/>): by its radius, or by the size
+    /// class the story cast it with (<see cref="Machine.NavSize"/>). Where this fits, a chase's squeeze may end.
+    /// </summary>
+    public static Navigation.Mobility OwnMobilityOf(Machine machine) => machine.NavSize is { } size
         ? Navigation.Mobility.Of(machine.Stats, machine.Radius) with { Size = size }
         : Navigation.Mobility.Of(machine.Stats, machine.Radius);
 
@@ -582,6 +596,9 @@ public sealed partial class GameWorld
         var entries = Data.ConstructionOrder.Entries.Take(best + 1);
         if (Options.RestrictConstruction && state?.Locked.Count > 0)
             entries = entries.Where(e => !state.Locked.Contains(e));
+        // Without superweapons nobody builds a nuclear silo (MatchOptions.Superweapons).
+        if (!Options.Superweapons)
+            entries = entries.Where(e => !IsSilo(e.Type, e.SubType));
         return entries.ToList();
     }
 
@@ -615,15 +632,16 @@ public sealed partial class GameWorld
     /// <summary>Whether any of these machines is a hero of the Wired match.</summary>
     private bool HoldsWiredHero(IEnumerable<int> machines) => Wired is { } run && machines.Any(id => run.Heroes.Values.Any(s => s.Hero == id));
 
+    /// <param name="bank">Whether the bank must hold the BMUs to place it; a computer asks without, to know whether a mine waits for them.</param>
     /// <returns>null if the building may go there, otherwise why not.</returns>
-    public string? WhyCannotPlace(Race race, string type, string? subType, int level, Vector2 position, int orientation)
+    public string? WhyCannotPlace(Race race, string type, string? subType, int level, Vector2 position, int orientation, bool bank = true)
     {
         // A Wired match has no building of the original's kind; its towers go by WiredTowerCommand. A series bypasses Apply.
         if (Wired is not null)
             return NotInWired;
         if (!Buildable(race).Any(e => e.Type == type && e.SubType == subType && e.HardwareLevel == level))
             return "your constructors cannot build that yet";
-        if (Races[race].Bmu < MinimumBmuToPlace)
+        if (bank && Races[race].Bmu < MinimumBmuToPlace)
             return $"{MinimumBmuToPlace} BMUs required to place a construction";
 
         var spec = Data.Parm.Construction(subType is null ? type : $"{type} {subType}");

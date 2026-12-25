@@ -656,6 +656,13 @@ def main():
                 continue
             result = upgrade(os.path.join(folder, name), os.path.join(classic, "remake", "models", race, name))
             print(f"{race}/{name[:-5]}: {result}", flush=True)
+        # The remake's own machines (tools/wired-models) wear their textures as they are painted and stay as built, unless
+        # one is named: the Demon Warlord stands beside the original's commanders and is rounded as they are.
+        own = os.path.join(classic, "wired", "models", race)
+        for name in sorted(only):
+            if os.path.exists(os.path.join(own, name + ".json")) and not os.path.exists(os.path.join(folder, name + ".json")):
+                result = upgrade(os.path.join(own, name + ".json"), os.path.join(classic, "remake", "models", race, name + ".json"))
+                print(f"{race}/{name} (wired): {result}", flush=True)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,21 @@
+{
+  "name": "ctrl_pillar",
+  "kind": "kit",
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -0.5,
+      0.0,
+      -0.5
+    ],
+    "max": [
+      0.5,
+      8.0,
+      0.5
+    ]
+  },
+  "height": 8.0,
+  "tris": 4004,
+  "source": "tools/blender/control_relief.py: control's textures redrawn by Gemini, the faces in relief (sunk into the box)",
+  "note": "control's stpip_b in relief: pipes and flanges round to the face"
+}

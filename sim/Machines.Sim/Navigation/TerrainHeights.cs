@@ -37,14 +37,17 @@ public sealed class TerrainHeights
     /// door slots) the floor at 0. Vertices every half metre, at the cells' corners, edges and middles: a vertex in a cell's
     /// middle has the cell's height, one on an edge or corner the lowest of the cells it touches, so the floor stays flat up to
     /// a wall's face and even a wall one cell thick rises to its full height in its middle. Outside the deck is wall.
+    /// On a deck with floors at different heights (<see cref="Deck.Grounds"/>) these stand on the floor; its walls all stand
+    /// as high as over the highest floor, so no shot passes over one from a higher floor to a lower.
     /// </summary>
     public static TerrainHeights FromDeck(Deck deck)
     {
-        static float HeightOf(DeckCell cell) => cell switch
+        var wall = DeckWallHeight + deck.Highest;
+        float HeightOf(DeckCell cell, float floor) => cell switch
         {
-            DeckCell.Wall or DeckCell.High => DeckWallHeight,
-            DeckCell.Cover => DeckCoverHeight,
-            _ => 0,
+            DeckCell.Wall or DeckCell.High => wall,
+            DeckCell.Cover => floor + DeckCoverHeight,
+            _ => floor,
         };
         var heights = new float[2 * deck.Width + 1, 2 * deck.Depth + 1];
         for (var vx = 0; vx < heights.GetLength(0); vx++)
@@ -55,9 +58,10 @@ public sealed class TerrainHeights
                 var (x0, x1) = vx % 2 == 1 ? (vx / 2, vx / 2) : (vx / 2 - 1, vx / 2);
                 var (y0, y1) = vy % 2 == 1 ? (vy / 2, vy / 2) : (vy / 2 - 1, vy / 2);
                 var lowest = float.MaxValue;
+                var at = new Vector2(vx / 2f, vy / 2f);
                 for (var x = x0; x <= x1; x++)
                     for (var y = y0; y <= y1; y++)
-                        lowest = MathF.Min(lowest, HeightOf(deck.Cell(x, y)));
+                        lowest = MathF.Min(lowest, HeightOf(deck.Cell(x, y), deck.Ground(x, y)?.At(at) ?? 0));
                 heights[vx, vy] = lowest;
             }
         }

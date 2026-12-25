@@ -18,7 +18,7 @@ public sealed partial class GameWorld
         {
             var d = Vector2.Distance(spot.At, hero.Position);
             if (d <= StoryField.Reach + hero.Radius)
-                near.Add(new(StoryField.Target + name, StoryUseKind.Device, d));
+                near.Add(new(StoryField.Target + name, StoryUseKind.Device, d, spot.At));
         }
     }
 

@@ -253,6 +253,13 @@ public sealed partial class GameWorld
         // Only once held, so every match that never holds it keeps its checksum.
         if (HeldHour is { } held)
             hash = hash * 31 + BitConverter.SingleToInt32Bits(held);
+        // Likewise only once let run another way (act 1's slow day from midnight).
+        if (SkyRate != 1 || SkyHour != 0)
+        {
+            hash = hash * 31 + BitConverter.SingleToInt32Bits(SkyHour);
+            hash = hash * 31 + BitConverter.SingleToInt32Bits(SkyFrom);
+            hash = hash * 31 + BitConverter.SingleToInt32Bits(SkyRate);
+        }
         return hash;
     }
 
@@ -406,7 +413,7 @@ public sealed partial class GameWorld
             var crate = WiredPickups[i];
             if (Vector2.DistanceSquared(hero.Position, crate.Position) > reach * reach || state.Inventory.Count() >= WiredBalance.InventoryLimit)
                 continue;
-            var (catalogue, mk) = WiredDirector.Crate(crate.Wave, ChipsToFind(state), Random);
+            var (catalogue, mk) = WiredDirector.Crate(crate.Wave, ChipsToFind(state), Random, Options.DemonWarlord);
             state.AddLoot(catalogue, mk);
             WiredPickups.RemoveAt(i--);
             state.Stats.CratesCollected++;
@@ -549,7 +556,8 @@ public sealed partial class GameWorld
             share *= StoryHarm(target, shooter);
         if (share != 1 && damage > 0)
             damage = Math.Max(1, WholeDamage(damage * share));
-        return true;
+        // The armoury's boss holds the trio's rounds off (GameWorld.StoryBarrels): a tenth gets through.
+        return Story is null || StoryDent(target, ref damage, shooter);
     }
 
     /// <summary>
@@ -709,7 +717,8 @@ public sealed partial class GameWorld
     /// <summary>Fills the shop with new offers: as many as there are of what the wave allows, each once, at random.</summary>
     private void RollOffer(WiredState state)
     {
-        var pool = WiredCatalogue.ForSale(Wired!.ShopWave);
+        // The virus where the match has the Demon Warlord (a run recorded before him draws as it did).
+        var pool = WiredCatalogue.ForSale(Wired!.ShopWave, Options.DemonWarlord);
         state.Offer.Clear();
         while (state.Offer.Count < WiredBalance.OfferSize && pool.Count > 0)
         {

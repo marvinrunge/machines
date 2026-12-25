@@ -41,9 +41,33 @@ public static class Props
             .Distinct()
             .Order(StringComparer.Ordinal);
 
+    /// <summary>
+    /// Whether the prop belongs to a deck kit other than the one in use (DeckLook.Kit): a kit is a prefix with a floor of its
+    /// own (ctrl_floor), the ship's kit_ excepted. The warm-up leaves those out: a ship deck never shows control's twenty
+    /// pieces, and each brings 2048 px textures of its own to the card.
+    /// </summary>
+    public static bool OfOtherKit(string name)
+    {
+        var cut = name.IndexOf('_');
+        if (cut <= 0)
+            return false;
+        var prefix = name[..cut];
+        return prefix != "kit" && prefix != DeckLook.Current.Kit && Exists(prefix + "_floor");
+    }
+
     /// <summary>The prop of that name, loaded once; null when there is none.</summary>
     public static Model? Get(string name)
     {
+        // A deck built from another kit (DeckLook.Kit) takes its pieces in place of the ship's (kit_wall: ctrl_wall), and its own
+        // version of any other prop it has one of (crate_large: ctrl_crate_large); its ceiling only if the deck is shut above (DeckLook.Roof).
+        if (DeckLook.Current.Kit is { Length: > 0 } kit)
+        {
+            var own = kit + (name.StartsWith("kit_", StringComparison.Ordinal) ? name["kit".Length..] : "_" + name);
+            if (name == "kit_ceiling" && !(DeckLook.Current.Roof && Exists(own)))
+                return null;
+            if (Exists(own))
+                name = own;
+        }
         lock (Lock)
         {
             if (Loaded.TryGetValue(name, out var known))
@@ -60,8 +84,9 @@ public static class Props
     /// </summary>
     public static (string Name, Model Model)? Frame(DeckFrame frame)
     {
+        // Under the kit's name too: a ship deck's frame and a ctrl deck's, alike in their fit, are not the same mesh.
         var name = string.Create(System.Globalization.CultureInfo.InvariantCulture,
-            $"kit_door_frame@{frame.Half:F2},{frame.Open:F2},{frame.Depth:F2},{frame.PostMinus:F3},{frame.PostPlus:F3},{frame.Lintel:F3}");
+            $"{DeckLook.Current.Kit}kit_door_frame@{frame.Half:F2},{frame.Open:F2},{frame.Depth:F2},{frame.PostMinus:F3},{frame.PostPlus:F3},{frame.Lintel:F3}");
         lock (Lock)
         {
             if (Loaded.TryGetValue(name, out var known))
@@ -141,7 +166,8 @@ public static class Props
             var mesh = Footless(Turned(imported), offset);
             if (name == "pod_cradle")
                 mesh = Opened(mesh, offset);
-            var jambs = name == "kit_door_frame" && Darken(mesh, JambFaces);
+            // Another kit's frame (ctrl_door_frame) has its jambs where the ship's has them, and they show as light.
+            var jambs = name.EndsWith("_door_frame", StringComparison.Ordinal) && Darken(mesh, JambFaces);
             for (var surface = 0; surface < mesh.GetSurfaceCount(); surface++)
                 if ((part.GetSurfaceOverrideMaterial(surface) ?? mesh.SurfaceGetMaterial(surface)) is BaseMaterial3D material)
                 {
@@ -344,7 +370,8 @@ public static class Props
     /// <summary>
     /// A glowing face over the terminal's dark display (Meshy painted it black), so a terminal is plainly something to hack at:
     /// green console lines typed at the bottom and scrolling up under a header, a blinking cursor, scan lines and a little
-    /// flicker (<see cref="ScreenShader"/>), each terminal at its own place in the text (by where it stands).
+    /// flicker (<see cref="ScreenShader"/>), each terminal at its own place in the text (by where it stands). A terminal
+    /// without power shows nothing: its instance's <see cref="ScreenPower"/> at 0 (the pod's console before its power is back).
     /// </summary>
     private static void AddScreen(ArrayMesh mesh, Transform3D offset)
     {
@@ -364,11 +391,17 @@ public static class Props
         mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, new ShaderMaterial { Shader = ScreenShader.Value });
     }
 
+    /// <summary>The instance parameter of a terminal's screen: 1 (as it is unless set) shows its picture, 0 a dead display.</summary>
+    public static readonly StringName ScreenPower = "power";
+
     private static readonly Lazy<Shader> ScreenShader = new(() => new Shader
     {
         Code = """
             shader_type spatial;
             render_mode cull_disabled;
+
+            // 0: no power, the display is dead; 1: its picture.
+            instance uniform float power = 1.0;
 
             varying float seed;
 
@@ -425,7 +458,7 @@ public static class Props
                 ALBEDO = vec3(0.01);
                 ROUGHNESS = 0.15;
                 SPECULAR = 0.6;
-                EMISSION = vec3(0.25, 1.0, 0.45) * (0.07 + lit * 1.6) * scan * flicker * vignette;
+                EMISSION = vec3(0.25, 1.0, 0.45) * (0.07 + lit * 1.6) * scan * flicker * vignette * power;
             }
             """,
     });
@@ -476,6 +509,7 @@ public static class Props
     {
         "door_small" => "kit_door_small",
         "vent_cover" => "kit_vent_cover",
+        _ when type.StartsWith("secret_wall", StringComparison.Ordinal) => "kit_wall",
         _ when type.StartsWith("door_leaf", StringComparison.Ordinal) => "kit_door_leaf",
         _ when type.StartsWith("gate_leaf", StringComparison.Ordinal) => "kit_grate_wall",
         // The escape's hold (package E): the containers and the rack until their rails take them over (DeckView.Escape),
@@ -487,11 +521,16 @@ public static class Props
         "gas_main" => "pipe_run",
         // The Kühlschlange's crate walls (GameWorld.UpdateBarricades): crates stacked across the lane (CrateWall).
         "barricade" => "crate_large",
+        // The armoury's explosive barrels (GameWorld.StoryBarrels): the kit's barrel, with warning bands (Hazard).
+        "fuel_barrel" => "barrel",
         // A prop under another name, so a map can set the same prop at several sizes (one artefact type each):
         // "debris_panel@big" shows debris_panel.
         _ when type.IndexOf('@') is > 0 and var at => Exists(type[..at]) ? type[..at] : null,
         _ => Exists(type) ? type : null,
     };
+
+    /// <summary>Props shown at their own size, their boxes only what is hit (see <see cref="Artefact"/>).</summary>
+    private static readonly HashSet<string> OwnSize = ["bunker_entry", "bunker_door"];
 
     /// <summary>
     /// A deck's artefact as its prop, fitted to the artefact's box (BOUNDARY across and deep, HEIGHT up) and placed and turned as
@@ -501,8 +540,16 @@ public static class Props
     {
         if (ForArtefact(placement.TypeName) is not { } name || Get(name) is not { } model)
             return null;
+        // On the crash's plain a wreck piece of its own (Wreckage) at its own proportions, as big as the box lets it be.
+        var whole = false;
+        if (Wreckage(placement.TypeName, at) is { } piece && Get(piece) is { } charred)
+        {
+            (name, model, whole) = (piece, charred, true);
+        }
         if (placement.TypeName == "barricade")
             return CrateWall(type, placement, at, model);
+        if (placement.TypeName.StartsWith("secret_wall", StringComparison.Ordinal))
+            return SecretWall(type, placement, at, model);
         var size = model.Size;
         var scale = Vector3.One;
         if (type is { Boundary.Count: > 0 } box)
@@ -511,13 +558,117 @@ public static class Props
             var deep = box.Boundary.Max(p => p.Y) - box.Boundary.Min(p => p.Y);
             var thin = name is "kit_door_small" or "kit_door_leaf" or "kit_grate_wall" or "kit_vent_cover";
             scale = new Vector3(across / Mathf.Max(size.X, 0.01f), (type.Height ?? size.Y) / Mathf.Max(size.Y, 0.01f), thin ? 1 : deep / Mathf.Max(size.Z, 0.01f));
+            if (whole)
+                scale = Vector3.One * Mathf.Min(scale.X, scale.Z);
         }
+        // Shown at their own size about their own origin, whatever their box: the bunker's entrance and its door, whose boxes
+        // cover only what is to be hit (the entrance's body without its ramp, the door before it; tools/blender/bunker_door.py).
+        if (OwnSize.Contains(name))
+            scale = Vector3.One;
         // The scenario turns an artefact by its orientation; the prop's own frame is then the artefact's.
         var turn = new Basis(Vector3.Up, -Mathf.DegToRad(placement.Orientation));
         if (placement.TypeName.EndsWith("@old", StringComparison.Ordinal))
             turn = Lean(placement.Position.X, placement.Position.Y) * turn;
         var place = new Transform3D(turn * Basis.FromScale(scale), at) * model.Offset;
-        return new MeshInstance3D { Name = placement.TypeName, Mesh = model.Mesh, Transform = place };
+        // A curved hull plate stands slanted, one long edge driven deep into the sand and the other up in the air (user
+        // 2026-12-15: lying on its rims it floated, the ground showing under it; on its back it did not convince either):
+        // turned about its length by 125 degrees, its hollow towards the sky, and let down so its lowest edge is a third of
+        // its slanted height under the ground.
+        if (whole && name == "debris_hull_plate")
+        {
+            var slant = new Basis(Vector3.Right, Mathf.DegToRad(125));
+            var bounds = model.Offset * model.Mesh.GetAabb();
+            float low = float.MaxValue, high = float.MinValue;
+            for (var i = 0; i < 8; i++)
+            {
+                var y = (slant * bounds.GetEndpoint(i)).Y;
+                low = Mathf.Min(low, y);
+                high = Mathf.Max(high, y);
+            }
+            place = new Transform3D(turn * Basis.FromScale(scale), at) * new Transform3D(slant, Vector3.Up * (-low - (high - low) / 3)) * model.Offset;
+        }
+        var shown = new MeshInstance3D { Name = placement.TypeName, Mesh = model.Mesh, Transform = place };
+        if (placement.TypeName == Machines.Sim.Story.StoryBarrels.Type)
+            Hazard(shown);
+        // The lift cabin behind the bunker's doorway is lit by the panel in its ceiling (tools/blender/bunker_lift.py), which
+        // only glows by itself; its shadows keep the light off the sand about the bunker.
+        if (name == "bunker_entry")
+        {
+            shown.AddChild(new OmniLight3D
+            {
+                Name = "lift_lamp", LightColor = new Color(1f, 0.82f, 0.6f), LightEnergy = 3, OmniRange = 8, OmniAttenuation = 1,
+                ShadowEnabled = true, DistanceFadeEnabled = true, DistanceFadeBegin = 70, DistanceFadeLength = 20, DistanceFadeShadow = 45,
+                Position = new Vector3(0, 4.1f, -1.7f),
+            });
+        }
+        return shown;
+    }
+
+    /// <summary>
+    /// A secret wall (tools/dungeon): a block as deep as its slot, on its two long sides the wall modules the deck's walls
+    /// have, the vented and the plain in turn, flush with the wall beside it, so that nothing gives it away until it sinks.
+    /// </summary>
+    private static MeshInstance3D SecretWall(ArtefactType? type, ArtefactPlacement placement, Vector3 at, Model model)
+    {
+        var box = type!.Boundary;
+        var (across, deep, tall) = (box.Max(p => p.X) - box.Min(p => p.X), box.Max(p => p.Y) - box.Min(p => p.Y), type.Height ?? model.Size.Y);
+        var body = new MeshInstance3D
+        {
+            Name = placement.TypeName,
+            Mesh = new BoxMesh { Size = new Vector3(across - 0.04f, tall, MathF.Max(0.2f, deep - 2 * model.Size.Z - 0.02f)) },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.12f, 0.11f, 0.1f), Roughness = 0.8f, Metallic = 0.2f },
+            Transform = new Transform3D(new Basis(Vector3.Up, -Mathf.DegToRad(placement.Orientation)), at + Vector3.Up * tall / 2),
+        };
+        var count = Math.Max(1, (int)MathF.Round(across / DeckLayout.Module));
+        var rows = Math.Max(1, (int)MathF.Round(tall / model.Size.Y));
+        var scale = new Vector3(across / count / model.Size.X, tall / rows / model.Size.Y, 1);
+        var plain = Get("kit_wall_plain");
+        foreach (var side in new[] { 1, -1 })
+            for (var i = 0; i < count; i++)
+                for (var row = 0; row < rows; row++)
+                {
+                    var module = (i + row) % 2 == 1 && plain is not null ? plain : model;
+                    var place = new Vector3((i + 0.5f) * across / count - across / 2, row * tall / rows - tall / 2, side * (deep - module.Size.Z) / 2);
+                    body.AddChild(new MeshInstance3D { Mesh = module.Mesh, Transform = Place(module, place, side * 90, scale) });
+                }
+        return body;
+    }
+
+    /// <summary>
+    /// Marks a barrel as one that goes off (play test 2026-12-12, P-14): two warning-yellow bands round it, a third and two
+    /// thirds up, a little wider than the drum, so it is told from the ship's plain barrels at a glance. No new asset: two
+    /// short cylinders in the mesh's own frame, which is turned and scaled with it.
+    /// </summary>
+    public static void Hazard(MeshInstance3D barrel)
+    {
+        var box = barrel.Mesh.GetAabb();
+        var paint = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(0.95f, 0.7f, 0.05f),
+            Roughness = 0.6f,
+            EmissionEnabled = true,
+            Emission = new Color(0.95f, 0.55f, 0.05f),
+            EmissionEnergyMultiplier = 0.35f,
+        };
+        var band = new CylinderMesh
+        {
+            TopRadius = Mathf.Max(box.Size.X, box.Size.Z) * 0.52f,
+            BottomRadius = Mathf.Max(box.Size.X, box.Size.Z) * 0.52f,
+            Height = box.Size.Y * 0.12f,
+            RadialSegments = 16,
+            Rings = 1,
+            Material = paint,
+        };
+        foreach (var up in (ReadOnlySpan<float>)[1f / 3, 2f / 3])
+        {
+            barrel.AddChild(new MeshInstance3D
+            {
+                Name = "hazard",
+                Mesh = band,
+                Position = new Vector3(box.GetCenter().X, box.Position.Y + box.Size.Y * up, box.GetCenter().Z),
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            });
+        }
     }
 
     /// <summary>
@@ -531,6 +682,47 @@ public static class Props
         var towards = Share(0) * Mathf.Tau;
         var by = Mathf.DegToRad(9 + 17 * Share(8));
         return new Basis(new Vector3(Mathf.Cos(towards), 0, Mathf.Sin(towards)), by);
+    }
+
+    /// <summary>The large charred wreck pieces that lie on the crash's plain (user 2026-12-15), flat ones and long ones.</summary>
+    private static readonly string[] WreckPlates = ["debris_hull_ribs", "debris_hull_plate", "debris_deck"];
+    private static readonly string[] WreckLongs = ["debris_truss", "debris_boxbeam", "debris_spine"];
+
+    /// <summary>
+    /// Which charred wreck piece lies where a map of the crash's plain sets a hull panel or a beam (debris_panel@…,
+    /// debris_beam@…, tools/planet-maker/wrackoede.py): one of three of the same build for each, picked by the place, the
+    /// same every match; null for any other artefact, and for the decks' plain panels and beams (no @size).
+    /// </summary>
+    public static string? Wreckage(string type, Vector3 at)
+    {
+        var pieces = type.StartsWith("debris_panel@", StringComparison.Ordinal) ? WreckPlates
+            : type.StartsWith("debris_beam@", StringComparison.Ordinal) ? WreckLongs : null;
+        if (pieces is null)
+            return null;
+        var seed = (uint)(Mathf.RoundToInt(at.X * 3) * 73856093 ^ Mathf.RoundToInt(at.Z * 3) * 19349663);
+        var name = pieces[(seed >> 7) % (uint)pieces.Length];
+        return Exists(name) ? name : null;
+    }
+
+    /// <summary>
+    /// Tips a prop standing on the plain as it lies where it was thrown (user 2026-12-15: the crates stood too straight in
+    /// the sand): by <paramref name="least"/> to <paramref name="most"/> degrees towards a side of its own, about the point
+    /// <paramref name="at"/> on the ground, the same every match, and sinks it by what its low side would lift off the
+    /// ground, so no edge hangs in the air (<paramref name="sinkShare"/> of that: a flat wide piece of wreckage would go under
+    /// whole, so it lies with one edge raised instead). The side and the slant follow <paramref name="seedAt"/> (else <paramref name="at"/>).
+    /// </summary>
+    public static void Tip(MeshInstance3D prop, Vector3 at, float least, float most, Vector3? seedAt = null, float sinkShare = 1)
+    {
+        var spot = seedAt ?? at;
+        var seed = (uint)(Mathf.RoundToInt(spot.X * 5) * 83492791 ^ Mathf.RoundToInt(spot.Z * 5) * 2654435761u);
+        float Share(int shift) => ((seed >> shift) & 0xFF) / 255f;
+        var towards = Share(3) * Mathf.Tau;
+        var by = Mathf.DegToRad(least + (most - least) * Share(13));
+        var tip = new Basis(new Vector3(Mathf.Cos(towards), 0, Mathf.Sin(towards)), by);
+        var placed = prop.Transform;
+        var reach = prop.Mesh is { } mesh ? (placed.Basis * mesh.GetAabb().Size).Abs() : Vector3.One;
+        var lift = Mathf.Sin(by) * Mathf.Max(reach.X, reach.Z) / 2 * sinkShare;
+        prop.Transform = new Transform3D(tip * placed.Basis, at + tip * (placed.Origin - at) + Vector3.Down * lift);
     }
 
     /// <summary>
@@ -563,4 +755,8 @@ public static class Props
         }
         return wall;
     }
+
+    /// <summary>How deep a prop standing in the open sinks into the sand, metres of its own frame (user 2026-12-15: the crates stood clean on the ground, as if pasted in).</summary>
+    public const float SandSink = 0.08f;
+
 }

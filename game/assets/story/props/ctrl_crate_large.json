@@ -1,0 +1,21 @@
+{
+  "name": "ctrl_crate_large",
+  "kind": "kit",
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -1.5,
+      0.0,
+      -1.1
+    ],
+    "max": [
+      1.5,
+      2.1,
+      1.1
+    ]
+  },
+  "height": 2.1,
+  "tris": 3006,
+  "source": "tools/blender/control_relief.py: control's textures redrawn by Gemini, the faces in relief (sunk into the box)",
+  "note": "control's stpip_b in relief and rust_b"
+}

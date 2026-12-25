@@ -23,6 +23,28 @@ public sealed record DeckFace(Vector2 From, Vector2 To, Vector2 Normal, float Bo
     public float Length => Vector2.Distance(From, To);
 }
 
+/// <summary>
+/// A box standing on the deck: [<see cref="X0"/>, <see cref="X1"/>] x [<see cref="Y0"/>, <see cref="Y1"/>] (deck metres),
+/// from <see cref="Bottom"/> to <see cref="Top"/> metres up.
+/// </summary>
+public readonly record struct DeckBox(float X0, float Y0, float X1, float Y1, float Bottom, float Top)
+{
+    /// <summary>Whether its heights are the world's; else they are over the deck's floor there (a ceiling, a stack).</summary>
+    public bool Stands { get; init; }
+
+    /// <summary>Whether a point of the deck's floor plan lies in the box or on its edge.</summary>
+    public bool Covers(float x, float y) => x >= X0 && x <= X1 && y >= Y0 && y <= Y1;
+}
+
+/// <summary>A side of a rectangle of the deck, by the way it faces.</summary>
+public enum DeckSide
+{
+    West,
+    East,
+    South,
+    North,
+}
+
 /// <summary>A ceiling over a rectangle of open cells at <see cref="Height"/> metres.</summary>
 public sealed record DeckCeiling(DeckRect Rect, float Height);
 
@@ -118,15 +140,16 @@ public enum DeckLampKind
 /// room and down), and whether it casts shadows. Only a few do (in the tall rooms); the others would shine through walls, so
 /// each cone is kept narrow enough that it falls on no floor behind a wall (<see cref="DeckLayout.ClearReach"/>).
 /// </summary>
-public sealed record DeckLamp(string Group, DeckLampKind Kind, Vector3 Position, float Angle, float Range, float Spread, bool Shadowed);
+public sealed record DeckLamp(string Group, DeckLampKind Kind, Vector3 Position, float Angle, float Range, float Spread, bool Shadowed, bool OnWall = false);
 
 /// <summary>
 /// What the view of a ship deck (<see cref="Deck"/>) is built from: how high each open cell's ceiling is, the wall faces, the
 /// ceilings and floors, the door slots and grate walls, the lamps of each light group, the boxes that hide what is behind
-/// the walls, and the set pieces dressing the rooms. Free of Godot, so the tests can check it; DeckView puts it up with the
-/// story's kit (game/assets/story/props). The story is the remake's own.
+/// the walls, the boxes that stop the light where the sim's sight stops (DeckLayout.Shadows), and the set pieces dressing
+/// the rooms. Free of Godot, so the tests can check it; DeckView puts it up with the story's kit
+/// (game/assets/story/props). The story is the remake's own.
 /// </summary>
-public sealed class DeckLayout
+public sealed partial class DeckLayout
 {
     /// <summary>The kit's modules are this many metres square (floor, ceiling, wall width).</summary>
     public const int Module = 4;
@@ -142,9 +165,14 @@ public sealed class DeckLayout
 
     private readonly float[] _height;
 
-    public DeckLayout(Deck deck)
+    /// <param name="deck">The deck.</param>
+    /// <param name="open">Whether the deck is drawn without a ceiling (<see cref="Open"/>).</param>
+    /// <param name="roof">Whether an open deck has a ceiling all the same (DeckLook.Roof), which its big rooms' lamps hang from.</param>
+    public DeckLayout(Deck deck, bool open = false, bool roof = false)
     {
         Deck = deck;
+        Open = open;
+        Roof = roof;
         _height = new float[deck.Width * deck.Depth];
         Openings = FindOpenings();
         Heights();
@@ -154,6 +182,9 @@ public sealed class DeckLayout
         Covers = Rects((x, y) => Deck.Cell(x, y) == DeckCell.Cover, (_, _) => 0);
         Stacks = Rects((x, y) => Deck.Cell(x, y) == DeckCell.High, (_, _) => 0);
         Occluders = Rects((x, y) => Deck.Cell(x, y) == DeckCell.Wall, (_, _) => 0);
+        (WallShadows, CeilingShadows) = FindShadows();
+        StackShadows = [.. Stacks.Select(StackShadow)];
+        Lids = [.. Stacks.Select(Lid).Where(lid => lid.HasValue).Select(lid => lid!.Value)];
         Rooms = [.. Deck.Zones.Where(z => z.Tags.Contains("room"))];
         Lamps = FindLamps();
         Pieces = Dress();
@@ -204,6 +235,19 @@ public sealed class DeckLayout
 
     public Deck Deck { get; }
 
+    /// <summary>
+    /// Whether the deck is drawn open above, without a ceiling: built from a kit that has none (DeckLook.Kit, control's,
+    /// black above as the original's planet is). Its lamps then hang on the walls, as there is nothing to hang them from
+    /// (they hung in the air before), and stand out from the walls past the machinery on them (<see cref="WallLampOut"/>).
+    /// </summary>
+    public bool Open { get; }
+
+    /// <summary>
+    /// Whether an open deck's kit has a ceiling (the old bunker's and the tomb's). Lamps on the walls do not reach the middle of a room wider
+    /// than two of their reaches (<see cref="OpenLampRange"/>): under a ceiling such a room's hang from it, as on the ship.
+    /// </summary>
+    public bool Roof { get; }
+
     /// <summary>The rooms (zones tagged <c>room</c>), in the deck's order.</summary>
     public IReadOnlyList<DeckZone> Rooms { get; }
 
@@ -230,9 +274,21 @@ public sealed class DeckLayout
     }
 
     /// <summary>
-    /// The set pieces of a high stack, filling its cells to 8 m: in a row (zone tag <c>row</c>) a clamp gantry, four posts and
-    /// pipe beams on both faces; in the hold (zone tag <c>hold</c>) containers two high; a stack two metres thin or less a bank
-    /// of pipes; anything else towers of crates three high, a tower at most <see cref="StackTile"/> metres a side.
+    /// The kit's own measures the pipe blocks are built to, metres: how tall a pipe run stands (the model 1.9153, a hair
+    /// under this), how far behind a block's side its pipe runs' middles stand (their handwheels 0.15 m behind the posts'
+    /// fronts, their back plates 0.85 m in), and how far behind a block's end its wall modules' middles stand (their
+    /// fronts 0.15 m behind the posts', so no rib of theirs shows through a post).
+    /// </summary>
+    public const float PipeRunHeight = 1.9155f, PipeSetback = 0.5f, EndWallSetback = 0.65f;
+
+    /// <summary>How many pipe runs stand on one another up a pipe block's side: all that fit under the stack's 8 m.</summary>
+    public const int PipeLevels = 4;
+
+    /// <summary>
+    /// The set pieces of a high stack, filling its cells to 8 m: in a row (zone tag <c>row</c>) a clamp gantry and a stack
+    /// two metres thin or less a bank of pipes, both built as a pipe block (<see cref="PipeBlock"/>); in the hold (zone tag
+    /// <c>hold</c>) containers two high; anything else towers of crates three high, a tower at most
+    /// <see cref="StackTile"/> metres a side.
     /// </summary>
     private IEnumerable<DeckPiece> Stack(DeckRect stack)
     {
@@ -241,22 +297,10 @@ public sealed class DeckLayout
         var facing = alongX ? 90f : 0f;
         Vector2 At(float t, float s) => alongX ? new Vector2(stack.X0 + t, stack.Y0 + s) : new Vector2(stack.X0 + s, stack.Y0 + t);
         var kind = StackKind(stack);
-        if (kind == "gantry")
+        if (kind is "gantry" or "pipes")
         {
-            foreach (var (t, s) in new[] { (0.5f, 0.5f), (length - 0.5f, 0.5f), (0.5f, across - 0.5f), (length - 0.5f, across - 0.5f) })
-                yield return new DeckPiece("kit_pillar", new Vector3(At(t, s), 0), facing, new Vector3(1, StackHeight / 8, 1));
-            for (var level = 0; level < 3; level++)
-                foreach (var s in new[] { 0.5f, across - 0.5f })
-                    yield return new DeckPiece("pipe_run", new Vector3(At(length / 2, s), 1.5f + 2.2f * level), facing, new Vector3((length - 1) / 4f, 1, 1));
-            yield break;
-        }
-        if (kind == "pipes")
-        {
-            var runs = Math.Max(1, (int)MathF.Round(length / 4f));
-            for (var i = 0; i < runs; i++)
-                for (var level = 0; level < 4; level++)
-                    yield return new DeckPiece("pipe_run", new Vector3(At((i + 0.5f) * length / runs, across / 2f), 2f * level), facing,
-                        new Vector3(length / (float)runs / 4f, 1, across));
+            foreach (var piece in PipeBlock(stack))
+                yield return piece;
             yield break;
         }
         var tiers = kind == "containers" ? 2 : 3;
@@ -268,11 +312,100 @@ public sealed class DeckLayout
                 for (var k = 0; k < tiers; k++)
                 {
                     // Each tier a little in from the one below, turned now and then: stacked by hand, not cast in one piece.
-                    var shrink = 1 - 0.04f * k;
-                    var flip = Hash(stack.X0 + i, stack.Y0 + j, k) % 2 == 0 ? 0 : 180;
+                    // On an open deck (control's kit) the tiers are blocks of machinery, whose pipes must run on straight
+                    // up the stack: flush and all one way (user 2026-12-15: "nach oben hin nicht versetzt").
+                    var shrink = Open ? 1 : 1 - 0.04f * k;
+                    var flip = Open || Hash(stack.X0 + i, stack.Y0 + j, k) % 2 == 0 ? 0 : 180;
                     yield return new DeckPiece("crate_large", new Vector3(At((i + 0.5f) * tl, (j + 0.5f) * ta), k * th), facing + flip,
                         new Vector3(tl * shrink / 3f, th / 2.078f, ta * shrink / 2f));
                 }
+    }
+
+    /// <summary>
+    /// A pipe block: a row's clamp gantry or a thin bank of pipes, as solid to the eye as the sim counts its cells (a wall
+    /// 8 m high for sight, shots and movement). A post on each corner; on each long side that shows
+    /// (<see cref="StackSideShows"/>) pipe runs end to end from the floor up, <see cref="PipeLevels"/> of them on one
+    /// another, their back plates closing the side; on each end that shows, where it is wider than its two posts, wall
+    /// modules; a block one metre thin is a row of posts. No piece is scaled: whole pieces are set between the posts
+    /// (<see cref="Tile"/>). Its roof is the view's own plate (<see cref="Lids"/>).
+    /// Before, a gantry was four posts and one pipe run a side at three heights, stretched to the gantry's length (2.75
+    /// to 7.25 times), open at both ends and below 1.5 m: the Thresher's light and the eye went through what hid a machine
+    /// from the sim, and the pipes' handwheels were ovals (play test 2026-12-12, P-06 and P-09).
+    /// </summary>
+    private IEnumerable<DeckPiece> PipeBlock(DeckRect stack)
+    {
+        var alongX = stack.Width >= stack.Depth;
+        var (length, across) = alongX ? (stack.Width, stack.Depth) : (stack.Depth, stack.Width);
+        Vector2 At(float t, float s) => alongX ? new Vector2(stack.X0 + t, stack.Y0 + s) : new Vector2(stack.X0 + s, stack.Y0 + t);
+        DeckPiece Post(float t, float s) => new("kit_pillar", new Vector3(At(t, s), 0), alongX ? 90f : 0f, Vector3.One);
+        if (across == 1)
+        {
+            for (var t = 0; t < length; t++)
+                yield return Post(t + 0.5f, 0.5f);
+            yield break;
+        }
+        foreach (var (t, s) in new[] { (0.5f, 0.5f), (length - 0.5f, 0.5f), (0.5f, across - 0.5f), (length - 0.5f, across - 0.5f) })
+            yield return Post(t, s);
+        var (near, far, start, end) = alongX
+            ? (DeckSide.South, DeckSide.North, DeckSide.West, DeckSide.East)
+            : (DeckSide.West, DeckSide.East, DeckSide.South, DeckSide.North);
+        foreach (var side in new[] { near, far })
+        {
+            if (!StackSideShows(stack, side))
+                continue;
+            var (runs, posts) = Tile(length - 2);
+            foreach (var t in runs)
+                for (var level = 0; level < PipeLevels; level++)
+                    yield return new DeckPiece("pipe_run", new Vector3(At(1 + t, side == near ? PipeSetback : across - PipeSetback), level * PipeRunHeight),
+                        Degrees(Outward(side)), Vector3.One);
+            foreach (var t in posts)
+                yield return Post(1 + t, side == near ? 0.5f : across - 0.5f);
+        }
+        if (across <= 2)
+            yield break;
+        foreach (var side in new[] { start, end })
+        {
+            if (!StackSideShows(stack, side))
+                continue;
+            var (modules, posts) = Tile(across - 2);
+            // The vented module and the plain one in turn, as the walls have them.
+            for (var i = 0; i < modules.Count; i++)
+                yield return new DeckPiece(i % 2 == 1 ? "kit_wall_plain" : "kit_wall",
+                    new Vector3(At(side == start ? EndWallSetback : length - EndWallSetback, 1 + modules[i]), 0), Degrees(Outward(side)), Vector3.One);
+            foreach (var s in posts)
+                yield return Post(side == start ? 0.5f : length - 0.5f, 1 + s);
+        }
+    }
+
+    /// <summary>
+    /// How the <paramref name="inner"/> whole metres between two posts are filled with the kit's 4 m pieces, none of them
+    /// scaled: the pieces' middles and the middles of posts set among them, metres from the first post's inner side.
+    /// Whole pieces stand in the run's middle; what they have over at each end (a metre at most) stands inside the posts,
+    /// which are a metre wide and hide it. Where that would be more (one metre over a whole number of pieces), a post in
+    /// the run's middle takes the metre instead.
+    /// </summary>
+    public static (IReadOnlyList<float> Pieces, IReadOnlyList<float> Posts) Tile(int inner)
+    {
+        var pieces = new List<float>();
+        var posts = new List<float>();
+        if (inner <= 0)
+            return (pieces, posts);
+        if (inner % Module == 1)
+        {
+            var count = inner / Module;
+            var before = count / 2;
+            for (var i = 0; i < count; i++)
+                pieces.Add((i < before ? 0 : 1) + (i + 0.5f) * Module);
+            posts.Add(before * Module + 0.5f);
+        }
+        else
+        {
+            var count = (inner + Module - 1) / Module;
+            var first = (inner - count * Module) / 2f;
+            for (var i = 0; i < count; i++)
+                pieces.Add(first + (i + 0.5f) * Module);
+        }
+        return (pieces, posts);
     }
 
     /// <summary>The walls as rectangles, for boxes that hide what stands behind them (occlusion culling).</summary>
@@ -367,6 +500,8 @@ public sealed class DeckLayout
             {
                 "vent" => VentHeight,
                 "gate" => GateHeight,
+                // A secret wall is wall up to the ceiling.
+                "secret" => float.MaxValue,
                 "blast" => width >= 16 ? WideBlastHeight : BlastHeight,
                 _ => DoorHeight,
             };
@@ -584,6 +719,12 @@ public sealed class DeckLayout
             var height = ZoneHeight(zone) ?? Height((int)zone.Centre().X, (int)zone.Centre().Y);
             var (min, max) = (zone.Min, zone.Max);
             var size = max - min;
+            if (Open && !(Roof && Math.Min(size.X, size.Y) > 2 * OpenLampRange))
+            {
+                lamps.AddRange(OpenLamps(light.Name, zone, height));
+                lamps.AddRange(WallLamps(light.Name, zone, height));
+                continue;
+            }
             // Ceiling lamps hang under the ceiling, in tall rooms on drop cables at most 12 m up; they reach the floor.
             var nx = Math.Max(1, (int)MathF.Round(size.X / LampSpacing));
             var ny = Math.Max(1, (int)MathF.Round(size.Y / LampSpacing));
@@ -626,7 +767,7 @@ public sealed class DeckLayout
             for (var i = 0; i < count; i++)
                 if (OnWall(start, along, inward, (i + 0.5f) * length / count, length) is { } at)
                 {
-                    var lamp = at + inward * 0.12f;
+                    var lamp = at + inward * (Open ? WallLampOut : 0.12f);
                     // Shining into the room: only floor in front of its wall could be behind another.
                     var range = Math.Max(3, ClearReach(lamp, WallLampRange, inward));
                     yield return new DeckLamp(group, DeckLampKind.Wall, new Vector3(lamp, up), Degrees(inward), range, WallLampSpread, false);
@@ -634,8 +775,39 @@ public sealed class DeckLayout
         }
     }
 
+    /// <summary>
+    /// The lamps of a group on a deck without a ceiling (<see cref="Open"/>): on the zone's walls, about every
+    /// <see cref="LampSpacing"/> metres of each side where a wall is behind, <see cref="OpenLampHeight"/> up (lower in a low
+    /// room), shining into the room and down. They are its ceiling lamps all the same (<see cref="DeckLampKind.Ceiling"/>): lit
+    /// while the group is on.
+    /// </summary>
+    private IEnumerable<DeckLamp> OpenLamps(string group, DeckZone zone, float height)
+    {
+        var up = Math.Min(OpenLampHeight, height - 1.5f);
+        foreach (var (start, along, inward, length) in Sides(zone))
+        {
+            var count = Math.Max(1, (int)MathF.Round(length / LampSpacing));
+            for (var i = 0; i < count; i++)
+                if (OnWall(start, along, inward, (i + 0.5f) * length / count, length) is { } at)
+                {
+                    var lamp = at + inward * WallLampOut;
+                    var range = Math.Max(up + 2, ClearReach(lamp, OpenLampRange, inward));
+                    yield return new DeckLamp(group, DeckLampKind.Ceiling, new Vector3(lamp, up), Degrees(inward), range, OpenLampSpread, false, OnWall: true);
+                }
+        }
+    }
+
     /// <summary>How wide the ceiling lamps' cones open at least and at most, the shadowed lamps' and the wall lamps' (half angles, degrees).</summary>
     public const float MinSpread = 25, MaxSpread = 70, ShadowedSpread = 65, WallLampSpread = 60;
+
+    /// <summary>
+    /// A deck without a ceiling (<see cref="Open"/>): how high its lamps hang on the walls (under the pipe runs along a room's
+    /// long walls, 5.5 m up in an 8 m room), how far they reach at most and how wide they open (half the angle, degrees),
+    /// metres; and how far out from a wall's face every lamp of it stands, past the
+    /// machinery control's walls carry up to 0.35 m proud (tools/blender/CONTROL-KIT.md), its bracket reaching back to the
+    /// face (tools/blender/control_props.py).
+    /// </summary>
+    public const float OpenLampHeight = 5, OpenLampRange = 20, OpenLampSpread = 62, WallLampOut = 0.45f;
 
     /// <summary>How far a wall lamp reaches at most, metres.</summary>
     public const float WallLampRange = 14;
@@ -731,6 +903,10 @@ public sealed class DeckLayout
         ["terminal"] = "clamp_terminal",
         ["hack"] = "core_console",
         ["pickup"] = "weapon_rack",
+        // A find's, with nothing for the sim to hack or take up by itself (the bunker's chambers).
+        ["console"] = "core_console",
+        ["shelf"] = "weapon_rack",
+        ["engine"] = "generator",
     };
 
     /// <summary>
@@ -807,7 +983,13 @@ public sealed class DeckLayout
                 if (length < 0.5f)
                     continue;
                 var alongX = MathF.Abs(b.X - a.X) >= MathF.Abs(b.Y - a.Y);
-                yield return new DeckPiece("pipe_run", new Vector3((a + b) / 2, z), alongX ? 90f : 0f, new Vector3(length / 4f, 1, 1));
+                // Whole pieces end to end, each scaled alike all round so that they fill the run. One piece stretched
+                // along the run alone (9 and 14 times its length on deck B) made ovals metres wide of its handwheel
+                // (play test 2026-12-12, P-09).
+                var count = Math.Max(1, (int)MathF.Round(length / Module));
+                var scale = length / (count * Module);
+                for (var i = 0; i < count; i++)
+                    yield return new DeckPiece("pipe_run", new Vector3(Vector2.Lerp(a, b, (i + 0.5f) / count), z), alongX ? 90f : 0f, new Vector3(scale, scale, scale));
             }
         }
     }
@@ -831,9 +1013,12 @@ public sealed class DeckLayout
     private List<DeckFrame> FindFrames()
     {
         var frames = new List<DeckFrame>();
-        foreach (var opening in Openings.Where(o => o.Kind is "blast" or "door" or "gate"))
+        foreach (var opening in Openings.Where(o => o.Kind is "blast" or "door" or "gate" or "shot"))
         {
             var rect = opening.Rect;
+            // A door as wide as the passage before and behind it has no wall for a frame: its posts would lie in the passage's sides.
+            if (Deck.GapScale == 1 && Snug(rect, opening.AlongX, -1) && Snug(rect, opening.AlongX, 1))
+                continue;
             var (thick, centre) = (opening.AlongX ? rect.Depth : rect.Width, rect.Centre);
             var room = Math.Min(Beside(rect, opening.AlongX, -1), Beside(rect, opening.AlongX, 1));
             var open = opening.Height - CeilingSlab(opening.Height) - DeckFrame.Gap;
@@ -844,6 +1029,14 @@ public sealed class DeckLayout
                 Post(-1), Post(1), lintel));
         }
         return frames;
+    }
+
+    /// <summary>Whether the passage a slot leads into on one side of its way through is no wider than the slot: wall, or a secret one, to both sides.</summary>
+    private bool Snug(DeckRect rect, bool alongX, int side)
+    {
+        bool Wall(int x, int y) => !IsOpen(x, y) || Openings.Any(o => o.Kind == "secret" && x >= o.Rect.X0 && x < o.Rect.X1 && y >= o.Rect.Y0 && y < o.Rect.Y1);
+        var (x, y) = (side < 0 ? rect.X0 - 1 : rect.X1, side < 0 ? rect.Y0 - 1 : rect.Y1);
+        return alongX ? Wall(rect.X0 - 1, y) && Wall(rect.X1, y) : Wall(x, rect.Y0 - 1) && Wall(x, rect.Y1);
     }
 
     /// <summary>

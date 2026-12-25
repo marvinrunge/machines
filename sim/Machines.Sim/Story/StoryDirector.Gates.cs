@@ -65,7 +65,7 @@ public sealed partial class StoryDirector
     }
 
     // Whether a point lies in one of the zones a door waits for, named with commas between ("R8,R9": the antechamber or the core).
-    private static bool InAnyZone(GameWorld world, string zones, Vector2 point)
+    internal static bool InAnyZone(GameWorld world, string zones, Vector2 point)
     {
         foreach (var name in zones.Split(','))
         {
@@ -234,6 +234,76 @@ public static partial class Then
     public sealed record Release(string Role) : StoryAction
     {
         internal override void Do(GameWorld world, StoryRun run, StoryDirector director) => director.Posts.Remove(Role);
+    }
+
+    /// <summary>
+    /// The Grunts close up through a door that waits for the trio (play test 2026-12-12, P-11: "wer zu spät ist, soll noch
+    /// durchkommen, denn die Grunts brauchen manchmal ewig"): each Grunt that is up and has no job gets the job to go to its
+    /// own place past the door (<see cref="CompanionTask.Go"/>; the first place is Ike's, the second Bob's), which the
+    /// computer carries out while it plays the seat. The job comes before the section's sneaking and before the Locator's
+    /// last order: following the sneaking way, a Grunt froze for good in the beam of a Thresher the director kept blind to
+    /// it, parked in the door's frame behind a Locator that had stopped, or stood where a valve's bang had left it. A beat
+    /// that repeats gives a Grunt put together again its job back. <see cref="BringIn"/> is the deadline that goes with it,
+    /// <see cref="FallIn"/> its end.
+    /// </summary>
+    public sealed record CloseUp(params string[] Places) : StoryAction
+    {
+        internal override void Do(GameWorld world, StoryRun run, StoryDirector director)
+        {
+            for (var i = 1; i < run.Seats.Count && i <= Places.Length; i++)
+            {
+                var seat = run.Seats[i];
+                if (run.Crew.Of(seat).Task != CompanionTask.None || world.HeroOf(seat) is null || world.CompanionDown(seat) || world.CompanionDormant(seat))
+                    continue;
+                world.AssignCompanion(seat, CompanionTask.Go, Places[i - 1]);
+                // What it kept of its sneaking goes: it walks, it does not creep, and no bang waits for it afterwards.
+                run.Stealth.Creep.Remove(seat.Value);
+                var bot = run.Stealth.Bot(seat.Value);
+                (bot.FrozenAt, bot.ClearAt, bot.Holding, bot.HoldSince, bot.Bang) = (-1, -1, false, -1, null);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The deadline of a door that waits for the trio (play test 2026-12-12, P-11): each Grunt the computer plays that is up
+    /// and still outside the zones the door waits for (named with commas between) is set down at its place of
+    /// <see cref="CloseUp"/>, on free ground of that room, and goes on from there. It is what the escape does with a
+    /// computer's Grunt lost far behind (CompanionBot.CatchUpUnseen; the user's word: bots may cheat where it makes things
+    /// simpler). A person's Grunt and one lying down are not moved: the door goes on waiting for them, as every door that
+    /// waits for the trio does.
+    /// </summary>
+    public sealed record BringIn(string Zones, params string[] Places) : StoryAction
+    {
+        internal override void Do(GameWorld world, StoryRun run, StoryDirector director)
+        {
+            for (var i = 1; i < run.Seats.Count && i <= Places.Length; i++)
+            {
+                var seat = run.Seats[i];
+                if (!world.StoryBotPlays(seat) || world.HeroOf(seat) is not { } grunt || world.CompanionDown(seat) || world.CompanionDormant(seat)
+                    || StoryDirector.InAnyZone(world, Zones, grunt.Position))
+                    continue;
+                world.SetBackForStory(grunt, Where(world, Places[i - 1]), sameRoom: true);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The door of a <see cref="CloseUp"/> is shut: each Grunt still on that job (at its place, or on its way there) is let
+    /// go and follows the Locator again, whatever it was told before the door opened.
+    /// </summary>
+    public sealed record FallIn(params string[] Places) : StoryAction
+    {
+        internal override void Do(GameWorld world, StoryRun run, StoryDirector director)
+        {
+            for (var i = 1; i < run.Seats.Count && i <= Places.Length; i++)
+            {
+                var companion = run.Crew.Of(run.Seats[i]);
+                if (companion.Task != CompanionTask.Go || companion.Place != Places[i - 1])
+                    continue;
+                world.AssignCompanion(run.Seats[i], CompanionTask.None);
+                companion.Order = CompanionOrder.Follow;
+            }
+        }
     }
 
     private static Vector2 DoorMiddle(GameWorld world, char letter)

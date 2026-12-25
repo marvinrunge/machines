@@ -258,6 +258,28 @@ public sealed class NavGrid
         return targets.Count == 0;
     }
 
+    /// <summary>The cells buildings and artefacts cover, and how many each (a saved state's, <see cref="World.WorldState"/>).</summary>
+    internal IReadOnlyList<(int Cell, int By)> Blocked()
+    {
+        var blocked = new List<(int, int)>();
+        for (var i = 0; i < _buildings.Length; i++)
+        {
+            if (_buildings[i] != 0)
+                blocked.Add((i, _buildings[i]));
+        }
+        return blocked;
+    }
+
+    /// <summary>Exactly these cells covered, whatever was before: the grid of a saved state put back.</summary>
+    internal void Block(IReadOnlyList<(int Cell, int By)> blocked)
+    {
+        StopAhead(wait: true);
+        Array.Clear(_buildings);
+        foreach (var (cell, by) in blocked)
+            _buildings[cell] = by;
+        Changed(0, 0, Width - 1, Depth - 1);
+    }
+
     /// <summary>Cells in a box were blocked or opened: the room round them is measured again, and the regions and fields forgotten.</summary>
     private void Changed(int x0, int y0, int x1, int y1)
     {

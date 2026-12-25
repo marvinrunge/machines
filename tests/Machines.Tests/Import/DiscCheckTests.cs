@@ -11,7 +11,7 @@ namespace Machines.Tests.Import;
 /// here are made up, with an InstallShield 5 cabinet written as the game's CD 1 has it, and checked against fingerprints
 /// of their own made-up files; the real CDs are checked when MACHINES_DISC_ISO names them.
 /// </summary>
-public class DiscCheckTests : IDisposable
+public partial class DiscCheckTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), $"disc-check-{Guid.NewGuid():N}");
 

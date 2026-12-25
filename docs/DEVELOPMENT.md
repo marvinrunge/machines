@@ -17,6 +17,20 @@ Design doc: [Machines Remake — Game Design Document](https://claude.ai/artifac
     Timed games go to the original score.
   - Area weapons with the original radii: vortex, bee bomb, gorilla punch, ion cannon and nuclear missile.
     Pods arm their ion cannon once it is researched.
+  - The Demon Warlord, whose Virus Accelerator the original drew but never finished: researched after the level 5 Commander
+    with a Brainbox and built in the level 3 military factory, for what a Judas costs. His virus drains a machine over ten
+    seconds and jumps to others near it, five at most; it turns nobody (`VirusRules`, `GameWorld.Virus.cs`). On Normal
+    and Hard about every third commander of a computer is one. He is left out of the campaign and of recordings from
+    before him (`MatchOptions.DemonWarlord`), and the panel's pictures of him are photographed as a match begins
+    (`OwnPictures`). The virus looks like a short circuit, in its yellow: a crackling bolt, arcs over every infected
+    machine that leap all over it at each second's drain while it flickers dark and smokes, and a yellow bolt of
+    lightning where it jumps (`VirusArcs`, `SupportEffects.Virus.cs`, `Game.ShowVirus`). The original had no sound for it
+    either: its own recordings in `game/assets/sounds/virus`, made game-ready as the story's sounds are (the processing of
+    `tools/sfx/generate.py`), are defined beside the original's (`SoundTable.Own`): the bolt fired, the tick as it strikes
+    and at each drain, the snap of a jump, and the buzz a few infected machines hum with.
+    In Wired and in battles the virus is the spies' weapon (Spy 3, Spy 5, Phantom), one on a slot, in the shop and crates
+    from wave 12 (`WiredWeapon.SpyOnly`); a hero takes half its drain and a boss a fifth. It is offered only where the
+    match has the Demon Warlord (`WiredCatalogue.Offered`), so older runs draw as they did, and no battle bot takes it.
   - Support work: healing, the orb of treachery, repair, capture, deconstruction, recycling, garrisons and
     self-destruct.
   - The original terrain on every skirmish planet, loaded from your game copy by the classic exporter
@@ -250,8 +264,9 @@ Design doc: [Machines Remake — Game Design Document](https://claude.ai/artifac
   It is your view only: the AI never had it, in the original either.
 - **First start:** the game asks its few questions before the main menu: the game copy to import from
   (`GameLocator` finds it in Steam's libraries, GOG's games, Windows' list of programs and the usual folders,
-  and offers it with one button; otherwise the player picks its folder; in the complete package the import
-  opens the sealed asset pack with it, see "The complete package and the asset pack" under Releases), the look (Classic or Overhauled, the default, each shown on the same machines turning side by
+  and offers it with one button; otherwise the player picks its folder; packaged builds import nothing:
+  they start only with CD 1 in a drive, download their sealed assets and open them with it, see "Two variants"
+  under Releases), the look (Classic or Overhauled, the default, each shown on the same machines turning side by
   side) and the soundtrack's folder. Each can be left for later; the options change every answer.
 - **Keys:** **Change keys** in the options moves the camera's and first person's moves and the commands
   (initiative, assembly point, pause, menus, the views ...) to keys of the player's choice; a key already in
@@ -259,7 +274,28 @@ Design doc: [Machines Remake — Game Design Document](https://claude.ai/artifac
   `user://settings.cfg`).
 - **How well the AI plays:** skirmishes and rooms choose easy, normal or hard. Easy AIs think every other
   second, earn two thirds and set out later; hard ones earn half as much again and set out sooner; normal ones
-  play as before and as every older recording.
+  play as before and as every older recording. The opponent is the **Remake AI**, which pays for everything as the
+  players do, or the **Original AI**, which has the one help the 1999 game gave its computers: a factory goes on
+  building when the bank is empty, 1 BMU each 2.5 s (24 a minute), for nothing (MachLogFactory::update,
+  `MatchOptions.OriginalAi`). The level applies to both. Since 0.8.2 both see to their money
+  (`MatchOptions.SkirmishEconomy`, `AiController.Economy.cs`; skirmishes only, recordings from before play
+  without it): carriers leave a dry mine for one that digs and are built as the mines and their way to a store
+  need, a mine far from every store or a bank full for a minute gets a smelter (and a race of dozers a builder for
+  it), the first two mines come before the scenario's plans, locators look round the pod and leave deposits nearer
+  another pod alone, saving for a mine lets go after 90 s without progress, and labs take two items at a time,
+  what the squads want first. And both play on into the late game (`MatchOptions.SkirmishLateGame`,
+  `AiController.LateGame.cs`, the same way off for recordings from before): a squad whose script's DO is spent is
+  built again after a pause (hard 1.5, normal 3, easy 5 minutes), squads that are ready wait for each other and set
+  out as a wave that grows with the time played (normal from 6 fighters, hard from 8; easy goes alone), the next
+  level of the squads' fighters is researched and built for their places (hard the best, normal a level short, easy
+  two), the factory or technician a squad's machines need comes before the scenario's plans, a bank full for a minute
+  buys another factory, a lab of level 3 and technicians for its stations, and a squad told to use the ion cannon or
+  nukes gets them 20 minutes before it sets out. The plan and the measurements are in `docs/SKIRMISH-KI.md`.
+- **Superweapons** (the remake's own, a 0.9.2 tester's wish): skirmishes and rooms switch them off for everyone,
+  the computers included (`MatchOptions.Superweapons`, `GameWorld.IsSuperweapon`): the pod's ion cannon and the
+  nuclear silo, the two the original warned every race of, are then not offered to any lab, no constructor builds a
+  silo, a map's own silos and silo plans are left out and its pods get no cannon. On at first; recordings and saves
+  that do not name it have them. It came with protocol 28.
 - **German:** the options and the first start choose English or Deutsch (at first the system's). The German
   is in `game/lang/de.po`, keyed by the English; the original's own texts come from your game copy, in its
   language.
@@ -280,16 +316,16 @@ Design doc: [Machines Remake — Game Design Document](https://claude.ai/artifac
 | `game/` | The Godot 4 client: terrain, units, RTS camera, selection and orders, build menus, HUD, minimap, first person |
 | `tools/classic-export` | Exports the original models from your own copy of the game (see its README) |
 | `tools/sim-bench` | The performance gate: four players with 200 machines each, timed tick by tick (`dotnet run -c Release --project tools/sim-bench`) |
-| `tools/asset-pack` | Seals `classic/` into the complete package's asset pack, opens it, and compares installations byte for byte (the release check; see Releases) |
+| `tools/asset-pack` | Seals `classic/` and the original's files the game reads into the asset pack, makes its list for R2, downloads and opens it as the game does, and compares installations byte for byte (the release check; see Releases) |
 | `tools/cinematic` | Records the trailer as an MP4 (`render.sh`, needs the ffmpeg of `tools/film-upscale`) |
 | `data/original` | Original design data, copied unchanged (see `data/README.md`) |
-| `classic/` | Local-only (git-ignored): models and planet terrain exported from your game copy, and every look made from them; the complete package carries it sealed (`pack/`) |
+| `classic/` | Local-only (git-ignored): models and planet terrain exported from your game copy, and every look made from them; the packaged game downloads it sealed from R2 (see Releases) |
 | `references/` | Local-only (git-ignored): OpenMachines mod, fan Blender models, screenshots, manual scans |
 
 ## Requirements
 
 - .NET 10 SDK
-- Godot 4.7.2, **.NET edition** (the standard edition cannot run C# scripts)
+- Godot 4.8, **.NET edition** (the standard edition cannot run C# scripts)
 - Optional: your own copy of the game and the classic exporter, for the original models and textures.
   Without them the client shows simple race-coloured shapes.
 
@@ -318,7 +354,9 @@ writes the same machines as one picture sheet per look (`Studio.Lineup.cs`).
 For automated checks, `MACHINES_MAP=<scenario>,<planet>` skips the menu, `MACHINES_SCREENSHOT=<file.png>`
 saves a screenshot and quits (without fog of war unless `MACHINES_FOG=1`),
 `MACHINES_LOOK=<look>[,terrain=original|sharpened|painted,models=original|overhauled|hd,lighting=on|off,effects=on|off,weather=on|off,scenery=on|off]`
-picks the look for one run without saving it, `MACHINES_QUALITY=fastest|low|medium|high|ultra` the graphics quality (see
+picks the look for one run without saving it, `MACHINES_FPS_LOG=<file.csv>[,label]` measures the frames from 8 s into the match for 10 s, appends a line
+to the file and quits (`Game.FpsProbe.cs`; `tools/bench/story-fps.ps1` runs it at three places of act 1 with each part of the look off in turn),
+`MACHINES_STEP_LOG=1` prints how evenly each moving machine is drawn between the sim's ticks (`MACHINES_STEP_SPRING=1` brings the old spring back), `MACHINES_QUALITY=fastest|low|medium|high|ultra` the graphics quality (see
 `GraphicsQuality.cs`; until the player chooses one, the first start measures the computer and picks it, see
 `QualityProbe.cs`, and `MACHINES_QUALITY_PROBE=1` prints that measurement without keeping it), and `MACHINES_SCREENSHOT_PLAY=punchA,3` plays an animation 3 s in (see `Game.cs` and
 `MenuScreens.cs` for the other `MACHINES_*` switches; `MACHINES_MENU_SCREENSHOT=<file.png>,<page>,<W>x<H>` saves a
@@ -331,14 +369,26 @@ the AI against a simple driver of the player's side, and writes how each went.
 `MACHINES_TAA=0` leaves the remake light's temporal smoothing out for a run (see `PlanetLook.Smooth`), and
 `MACHINES_SCREENSHOT_EXPLODE=<seconds>,<size>` blows something of that size up where the camera looks, that far into the match.
 `MACHINES_SCREENSHOT_STAND=x,y,towardsX,towardsY` with `MACHINES_SCREENSHOT_FIRSTPERSON=1` sets the driven machine down at a
-point of the planet, facing another, to look at a place of a map from where it shows best.
+point of the planet, facing another, to look at a place of a map from where it shows best; `MACHINES_SCREENSHOT_STILL=1`
+keeps the real mouse from looking or turning, so the same picture comes out each run (for before and after comparisons).
+`MACHINES_SCREENSHOT_RESEARCHED=1` has the player's machines all researched, to look at what a factory offers, and with a
+weapon combo (`L_PULSE_CANNON_R_VIRUS`) all but those that carry it, to look at them in a lab (which needs a Brainbox).
+The remake's own skirmish maps are listed in `data/maps/maps.txt` (scenario, planet, title; the title is translated in
+`game/lang/de.po`) and appear under TEST MAPS on the skirmish page. The **test range** (`testgelaende` on `m_moon`, Skirmish →
+TEST MAPS → "Test range", or `MACHINES_MAP=testgelaende,m_moon`) gives whichever start you take every building and every
+machine the research tree offers (each chassis level and weapon variant, the Demon Warlord too) in rows from the pod, all
+research done (`data/maps/testgelaende.rsi`; `GameData.LoadResearch` takes a research file from `data/maps` before the
+original's) and 10000 BMUs. The other starts hold the same arsenal with no AI script and no allies: targets that stand
+still and only fight what comes near them; nothing of theirs is built or sent out. `dotnet run --project tools/test-range [-- <planet>]` writes the
+map anew (after a change of the research tree or the model list); `TestRangeMapTests` checks it.
 The remake's own planets with heights of their own (`data/planets/<name>` with `heights.bin`, `materials.png` and
 `sky.txt`) are made by `tools/planet-maker` (act 1's crash planet: `python tools/planet-maker/wrackoede.py`, then
 `MACHINES_MAP=akt1,wrackoede`); the game builds their ground from the heights (`ClassicAssets.OwnPlanets.cs`) and sets
 story props named by a scenario's artefacts on them.
 `MACHINES_OPTIONS=gamma=1.8,reverse_keys=on,reverse_mouse=on,selection_2d=on,sound_3d=off,dof=strong,film=on` sets
 the options (see `GameOptions.cs`) for one run without saving them, `MACHINES_LANG=de` or `en` the language,
-and `MACHINES_AI=easy`, `normal` or `hard` how well the AIs of a `MACHINES_MAP` run play. `MACHINES_PERF=<seconds>`
+and `MACHINES_AI=easy`, `normal` or `hard` how well the AIs of a `MACHINES_MAP` run play, `MACHINES_ORIGINAL_AI=1`
+that they play as the original AI. `MACHINES_PERF=<seconds>`
 logs what each second's frames cost for that long, then sums it up and ends the game (see `PerfLog.cs`); each
 second it also says what the slowest frame spent its time on (the tick, the collector's pause, path searches),
 `MACHINES_PERF_SIM=1` adds the parts of the tick, and `using var _ = PerfLog.Timed("...")` in a node times it too.
@@ -517,19 +567,38 @@ pod). It fits a hero of the trio out by `StoryRefitCommand` (chassis and a weapo
 owns together (`StoryParts`: the seats' own chassis, the pod's stock `Act1.PodStock` of two Grunt 2 chassis, and the
 host's kept salvage, `StoryProgress.Salvaged`, which goes into the match as `StoryOptions.Salvage` for every chapter after
 the prologue); the world refuses parts not owned or worn by another, a chassis of the wrong kind (the Locator stays a
-locator), and anyone outside the pod. `MACHINES_SCREENSHOT_STORY_HANGAR=l7|ike|bob|both` (with `MACHINES_STORY=akt1,2` and the trio set
+locator), anyone outside the pod, and a chassis put on for the first time without the BMU for it: half its Wired price
+(`StoryParts.Price`, user 2026-12-19, "BMU ersetzt Erfahrung"; the seats' own chassis and the pod's stock are free), paid
+once for the story and kept as the silent mark `paid:<chassis>` in the salvage. The screen shows the trio's BMU at its
+head and the price on each chassis not paid for yet. Modules and abilities (user 2026-12-19: all found, none bought) are
+parts too (`module:<id>`, `ability:<id>`, Wired's catalogue): the refit carries them as slot lists (`Modules`,
+`Abilities`, comma-joined, blank = empty slot, null = keep), checked against the chassis' module slots and the two ability
+slots, one of each to a hero; the outfit an option carries is `chassis|left|right|top|modules|abilities` (an old one of four
+fields still dresses). Act 1's finds: `Act1.ModuleFinds` (night vision at the old Locator, plates in the stern field,
+repair at the workshop, each a spot; the view draws a torn-off junction box with a pulsing light, `Game.StoryAct1.Modules`),
+the canyon store's drive (`Act1.OutpostDrive`), the bunker's targeting computer (`Bunker.Targeting`) and the tomb
+guardian's Supercharge (`Tomb.Supercharge`), the last three each by a beat that also gives it to one who took the store,
+the cannon or beat the guardian before. Supercharge in the story mends the others of the trio in reach as well. The HUD
+draws the hero's abilities beside the BMU (`StoryHud.Abilities`); `AnnounceStoryFind` says a module or ability kept.
+`MACHINES_SCREENSHOT_STORY_HANGAR=l7|ike|bob|both` (with `MACHINES_STORY=akt1,2` and the trio set
 down at the console, e.g. `MACHINES_SCREENSHOT_STORY=603,2514,180,-6`) uses the console at once and puts that hero on the
 bench, a Grunt fitted out with Grunt 2 (`both`: Ike, then Bob, then Done, and seven seconds later the morning), printing
 `act 1 hangar: ...` lines; from checkpoint 3 `bolter` puts an old Bolter on Ike and `old` puts Bob on the old Grunt with
-one and closes the hangar four seconds later, given the finds by `MACHINES_STORY_SALVAGE=<find>,...` (a chapter after the prologue starts with these as if the save
+one and closes the hangar four seconds later, `module` puts the first module found into Ike's module slot with that shelf
+shown, `ability` the first ability into the Locator's first slot and closes the hangar, given the finds by `MACHINES_STORY_SALVAGE=<find>,...` (a chapter after the prologue starts with these as if the save
 had kept them, e.g. `weapon:BOLTER@grave_bolter_a,chassis:grunt_proto@grave_chassis_a`).
-Scene 4: both Grunts above Grunt 1, five seconds later the beat `dawn`, with no cut: the flag `dawning` set, the beat
-`dawning` moves the held hour from `Act1.Midnight` to `Act1.Morning` over `Act1.DawnSeconds` (210 s, every quarter of a
-second), the storm flag goes at `Act1.StormEnds` and the view's storm dies down before it (`Act1.StormLeft`, Weather.Asked),
-and the Schlepper is sent off blind (`Withdraw` to `Act1.SchlepperOff`) and taken off the map once 220 m from all the trio
-or 90 s after the morning (`schlepper_off`). At `Act1.Sunrise` (the sun at the horizon) the beat `morning`: the stealth
-flag goes, daylight comes, L-7 says `A1_L7_DAWN`, checkpoint 3; nobody is moved. `SetUp` for checkpoint 3 holds the hour
-at `Act1.Morning` and sets the trio before the pod's door (`Act1.MorningSpawns`), with the hangar's console open and both Grunts on the pod's Grunt 2. The open middle's three
+Act 1's sky runs (user 2026-12-19): `GameWorld.RunSky(hour, rate)` lets the sky go from an hour at a share of the game's
+time (`SkyTime = SkyHour + (Time - SkyFrom) * SkyRate`, saved and checksummed like the rest; `HeldHour` still wins where
+set, as in act 2). `Act1.Night` runs it from `Act1.Midnight` at `Act1.SkyRate` (a third), `Act1.Day` (checkpoints 3 and
+4) from `Act1.Morning`. The beat `storm_over` drops the storm flag at `Act1.StormEnds` (the view's storm dies down before
+it, `Act1.StormLeft`, Weather.Asked); the beat `sunrise` fires on `Act1.Light` (the planet's darkness under half, some
+14 minutes after midnight; `Act1.Sunrise`, the sun at the horizon, comes 2.5 minutes earlier and is still pitch dark):
+the stealth flag goes, daylight comes, L-7 says `A1_L7_DAWN`, and the night watch (`Act1.NightPatrols` in `Act1.Night.cs`: two Grunt 1 on the debris field's north round, one on its
+south round, a Reaper 2 with a plasma rifle on the wide round, searchlights on, kept to their rounds by `night_home`; the
+Schlepper's place until 2026-12-19) is sent off blind (`Withdraw` to `Act1.NightOff`) and taken off the map once 220 m
+from all the trio or 90 s after sunrise (`night_off`), whatever the night's progress. Scene 4: both Grunts above Grunt 1,
+`Act1.FittedSeconds` (1 s) later the beat `morning`, by night or by day: checkpoint 3; nobody is moved. `SetUp` for checkpoint 3 runs the sky
+from `Act1.Morning` and sets the trio before the pod's door (`Act1.MorningSpawns`), with the hangar's console open and both Grunts on the pod's Grunt 2. The open middle's three
 goals stand at once (`Act1.Goals`: graveyard, radio mast, wreck, each with its done flag `graveyard_done`, `mast_done`,
 `wreck_done`); the objective "Explore: ... (n/3)" has no place of its own but goals (`StoryMarks.SetGoals`/`Goals`, flags
 `goal:<n>:<name>@<place>` cleared with the objective), which the HUD marks each by name in the view and as gold notches on
@@ -603,9 +672,14 @@ The finale (`Act1.Finale.cs`, scene 7 "Der Kraterrand"): with all three goals do
 `A1_L7_RIM` (text only) and sets the objective "To the crater's rim" at `Act1.RimView` (2298,1248, the rim's crest just
 east of the breach, out of the crater and beyond the guards' leash, with nothing of the rim between it and the camp or the
 bow; `GoalsObjective` no longer sets the count once all three are done). The Locator within `Act1.RimViewReach` (14 m) of it
-fires `crater_rim`: the objective goes, the trio is held (`Hold`) and the cue `cutscene kraterrand` plays the film
+fires `crater_rim`: the objective goes and the cue `rim view` is given. Since 2026-12-19 (user: the Löscher's scene out
+for now, act 1 does not end there, "A") no film plays and no card stands: `Act1.RimLookSeconds` (4) later the beat
+`act_end` travels on into act 2 from its start (`Then.Travel` to `akt2`, 0, as the tomb and the bunker are entered), and
+`FollowStoryTravel` notes act 1 done and act 2 reached in the host's progress before act 2 is built behind the loading
+screen with what the story kept, the BMU and the outfits. What follows describes the film as it was, unplayed now and
+kept for act 2: the trio held (`Hold`) and the cue `cutscene kraterrand` played the film
 (`data/planets/wrackoede/kraterrand.cut`, its outside part, in the act's own match, ending black: `StoryFilm.Of(akt1)` is the
-act's last cutscene, without a film outside). `Act1.FinaleSeconds` (25) later the beat `act_end` ends the act
+act's last cutscene, without a film outside). `Act1.FinaleSeconds` (25) later the beat `act_end` ended the act
 (`StoryEnding.Escaped`); the view's `FollowStoryEnd` then notes act 1 done in the host's progress and shows the act's card
 over the black ("Act 1 complete", „Gestrandet“, "Act 2 is coming.": `StoryProgress.Completion`), and Continue leaves for
 the story page. Leaving for the menus is deferred to the frame's end (`LeaveStoryFilm`): changing the scene at once from
@@ -684,17 +758,46 @@ the hull and drives to the nearest clamp still holding its machine (`TeamThink`)
 lost as a recruit. The factory's blueprint is the spot `hull_blueprint` at the console (`MACHINES_SCREENSHOT_STORY_USE=hull_blueprint`
 takes it for pictures), kept as `blueprint:factory1` (cue `blueprint factory1`, "Blueprint found: Factory"). With it kept
 and no clamp holding its machine, the objective is "Back to the pod with the squad"; the Locator within 26 m of the pod's
-door with every recruit within 40 m of it is checkpoint 2, and `Act2.StageEnd` (6 s) later the act ends as won. Section 2 is
+door with every recruit within 40 m of it is checkpoint 2, where section 2, "Brückenkopf", begins (`Act2.Base.cs`,
+`StoryBase`, the view in `Game.StoryAct2.Base.cs`, `Act2BaseTests`). Its state is `run.Base` and what stands is kept as
+finds (`base:dozer`, `base:<site>`, the fabricator's Grunts as `recruit:grunt1@fab_<n>`). Spots: `fab_dozer` and
+`fab_grunt` at `Act2.Fabricator` in the pod, `site_<name>` at each of `Act2.Sites`' posts, `watch` at the pod's door;
+a beat every half second (`BaseThink`) offers them, drives the Dozer and runs the night's raid (role `raid`, cues
+`dozer out`, `site ordered|building|built <name>`, `act2 dusk`, `raid wave <n>`, `act2 held`). The watch kept is
+checkpoint 3 (the held hour runs to `Act2.Night`; `StoryMarks.Daylight` stays set, the fight is an open one), the
+morning after the raid checkpoint 4. For pictures: `MACHINES_STORY=akt2,2` or `,3` with
+`MACHINES_STORY_SALVAGE=blueprint:dozer1,blueprint:factory1,base:dozer,base:wall_n,base:light_ne,...` and
+`MACHINES_SCREENSHOT_STORY=x,y,angle,ahead`. `Act2.StageEnd` (6 s) after checkpoint 4 the act ends as won. Section 3 is
 not built yet: `StoryFilm.Of(akt2)` has no film, its card says "Act 2: to be continued", and `FollowStoryEnd` notes the
-chapter reached at checkpoint 2 instead of done (`StoryProgress.ToBeContinued`), so Continue goes on from there (and,
-until section 2 exists, ends again after those six seconds). Act 1's card leads on into act 2 (`StoryProgress.Chapters`
+chapter reached at checkpoint 4 instead of done (`StoryProgress.ToBeContinued`), so Continue goes on from there (and,
+until section 3 exists, ends again after those six seconds). Act 1's card leads on into act 2 (`StoryProgress.Chapters`
 has `akt2`; "Act 2 follows: Continue on the Story page."). A chapter lost goes on from its checkpoint with what the story
 kept since the match began (`Game.FromCheckpoint` passes the run's salvage, not the options' first), so a recruit freed or
 lost before the Locator fell counts. No `NetJson.Protocol` change: the story relay offers the prologue only.
+
+Played alone, the story has saved games that restore the exact state (`Game.StorySave.cs`). `WorldState` (sim) writes the
+whole `GameWorld` by reflection, all but what it was built from (`Anchors`: data, planet, options, script) and fields
+marked `[Kept]`; it is loaded into a world freshly built from the same match, and the checksum must agree. A new field
+of the sim is saved without doing anything; one that only the view or a cache needs may be `[Kept]`. `Replay` carries it
+(`State`, with the `StoryProgress` in `Story`) in an ordinary `.msave`. A state that does not fit this version
+(`StateMismatchException`) goes on from the checkpoint it had reached. The view is told nothing: what it shows must be
+worked out from the world, or put right in `ShowPutBack`. The game saves by itself to `saves/Story Autosave.msave` (the
+one before: `Story Autosave 2`); `StoryProgress.LastSave` names the one Continue loads. For checks:
+`MACHINES_AUTOSAVE=<seconds>` saves that often, also while pictures are taken, and `MACHINES_SAVED=<file>` loads one.
+What the trio wears goes from level to level in `StoryOptions.Outfits` (`StoryParts.Dress`).
+Each save of the game's own is said for a moment in the top right corner (`StoryHud.Saved`). A level is built anew on the
+way between act 1 and the bunker or tomb; what act 1 keeps of itself goes along as marks in `StoryRun.Salvage` with no
+cue, so they are no finds of `StoryProgress.Salvaged` (`Act1.Beaten.cs`): `beaten:<role>#<n>` for each roamer and stern
+guard gone (set down that many fewer), and `act1:rim` once the way's top was reached (`Then.Travel` brings the trio up
+at checkpoint 4, still before the way out it came by).
+The quest log (`StoryLog`, drawn by `StoryHud.Log.cs`) names only the main task's next step and a side goal or step
+once the trio has come upon it (silent `seen:<name>` marks, `Act1.Seen.cs`); the rules are the skill
+`.claude/skills/quest-log`. `MACHINES_STORY_LOG=1` opens the log at the start, for pictures (with
+`MACHINES_STORY_SALVAGE=seen:graveyard,...` for what was come upon).
 The prologue's section 2 (the Thresher) has two switches of its own, with `MACHINES_STORY=prolog,<checkpoint>` and
 `MACHINES_MAP=prolog`. `MACHINES_STORY_STOMP_TEST=1` (offline) puts L-7 in the niche off deck A (`=x,y` elsewhere), its
 lamp off, unseen and unhurt, while the Thresher walks his round past it, and prints a line for each plant of his feet: the
-gap since the last, front or rear, distance, the walls and grates between, gain, low-pass and how much of the near samples
+gap since the last, distance, the walls and grates between, gain, the shares of the near, middle and far families and whether the sub came with it
 (see `Game.StoryStealth.cs`, `StorySounds.Thresher.cs`). With `MACHINES_STORY_DRIVE`, `MACHINES_STORY_DRIVE_STEALTH=caught`
 tells the Grunts to wait on deck A's lane once, so one goes down and is put together again, and `=die` walks L-7 into his
 light with its lamp on until it is lost, then says how far he is after the restart; without it the driver fails the run
@@ -705,8 +808,8 @@ for it draws two or three frames a second, the world runs at half pace and slowe
 While it waits it says every half minute who stands where (`story drive: waiting for <what> at <s> s: ...`).
 The driver plays act 1 too: `MACHINES_MAP=akt1 MACHINES_STORY=akt1[,<checkpoint>] MACHINES_STORY_DRIVE=<folder>`
 (`StoryDriver.Act1.cs`; the whole act takes half an hour, from checkpoint 3, the morning, some 25 minutes, from 4 five). By night it puts Bob
-together, takes the six cells from the debris while it keeps off the Schlepper (it plans its way round him and waits where
-he stands by a cell), puts them in at the pod's back, calls both Grunts into the pod and opens the hangar at the console;
+together, takes the six cells from the debris while it keeps off the nearest of the night watch (it plans its way round
+it and waits where one stands by a cell), puts them in at the pod's back, calls both Grunts into the pod and opens the hangar at the console;
 in the hangar it clicks each Grunt onto the Grunt 2 chassis through the page's own cards (`hangar: Ike on grunt2`) and
 waits for the morning. By day it takes the graveyard's cores, fragment and computer, hacks the radio mast, mends and wakes
 the workshop's old Grunts while the BMUs last (with too few for the first it hunts a roamer), goes down the way into the crater, takes the
@@ -737,10 +840,43 @@ shoved into the Graben (`CompanionStealthTests`). A hack's panel can carry a not
 title (`HackNotes.Of` in `HackBoard.cs`): the core's goal, Ike's "Update pending: 0 %" and Bob's "Update broken off at 12 %"
 (`Prologue.BobUpdate`). The armoury's stash marks the electric charge alone (`StoryDirector.Armoury.cs`). Act 1: the first
 night's remarks and the morning's plan are beats in `Act1.cs` (`came_to`, `bob_up`, `why_cells`, `storm_remark`,
-`schlepper_heard`, `power`, `hangar`, `fitted`, `plan`); the mast's bar is followed by the line that the decryption stands
+`power`, `hangar`, `fitted`, `plan`); the mast's bar is followed by the line that the decryption stands
 halted (`StoryHud.Restore(percent, halted)`), and the finale shows the bar again at `Act1.CoreRestoreRim` for everyone,
 with `A1_L7_RIM` for who hacked the mast and `A1_L7_RIM_FIRST` for who did not; act 2's morning likewise says
 `A2_L7_RADIO` or `A2_L7_SEEN`.
+
+The interiors of the acts after the prologue are decks too (`data/planets/<chapter>/<chapter>.deck`; docs/MAPS.md lists
+them): greyboxes without a script yet. `node tools/deck/build.mjs tools/deck/plans/<chapter>.plan` builds a deck from its
+room plan (one line a room, door, marker; the plan language is at the top of `build.mjs`), and
+`node tools/deck/deck.mjs data/planets/<chapter>/<chapter>.deck` writes its greybox, scenario, picture and reach report as
+for the prologue. `MACHINES_STORY=<chapter>` starts one to walk it: the trio at its spawns, and every door open, since a
+chapter without a script has nobody to open them (`StoryScripts.SetUp`). With it,
+`MACHINES_DECK_MAP=<file.png>,x0,y0,x1,y1[,pixels per metre[,cut]]` saves the game's own view straight down on that part
+of the deck and quits (`Game.DeckMap.cs`), 6 s into the match or `MACHINES_DECK_MAP_AFTER=<seconds>` into it; with the sight test
+(`MACHINES_STORY_SIGHT_TEST`), `MACHINES_STORY_SIGHT_THRESHER=x,y[,angle]` stands the Thresher at a place instead of sending him on his
+round, to see from above how he fits there; in an unattended run add `MACHINES_SCREENSHOT=<file>` with
+`MACHINES_SCREENSHOT_AFTER=40`, which takes the loading screen's key press. `GreyboxDeckTests` loads every such deck as
+a chapter.
+
+Decks hang together by their exits (`StoryExits`): a zone tagged `to=<chapter>` leads there, with `at=<entry>` to the
+markers `arrive_<entry>_l7`, `_ike` and `_bob` instead of that deck's spawns. While the run's mark `exits_open` is set (a
+chapter without a script has it from its start), the Locator stepping into one ends the chapter as
+`StoryEnding.Left` with `StoryRun.Exit`, and the game starts the next behind the loading screen (`Game.FollowStoryExit`;
+alone only, and the player's progress is not touched). `MACHINES_STORY=<chapter>,at=<entry>` starts at a way in;
+`MACHINES_SCREENSHOT_STORY=x,y` on an exit walks the change in an unattended run (it does not move the trio on the deck
+come into). So far act 2's decks are joined (docs/MAPS.md has the table). Each deck has its own light in
+`data/planets/<chapter>/<chapter>.look` (`DeckLook.cs` has the format: ambient, haze and its glow, fog, the far dark,
+lamp and emergency colours); it is the view's alone, and a deck without the file has the prologue ship's.
+
+The story's maps outdoors are scenarios on planets of the original (`data/maps/story.txt` lists them: scenario, planet,
+title; so far the six planets of act 4). `MACHINES_MISSION=<scenario>[,<planet>]` plays one as a mission: its races as its
+RACES_DEFAULT has them, its own script deciding it (`MatchRequest.ForMission`; nothing goes into the campaign's progress).
+Each is built from a plan: `node tools/maps/build.mjs tools/maps/plans/<map>.plan` writes `data/maps/<map>.scn`, the other
+sides' AI scripts (`data/maps/<map>-<race>.spl`; `GameData.LoadAiScript` looks there before the original's) and the map
+from above (`docs/story/maps/<map>.png`). It reads the ground from the game copy (`classic/planets`), so it runs only
+where that is. Change the plan and build again, not the scenario. `node tools/maps/ground.mjs <planet> <out.png>
+[scenario]` draws a planet's ground to plan on. StoryMapTests loads every map, checks that its places are reached and
+that its script decides it as its plan says. The story itself (hero, sight, companions) runs on decks only so far.
 
 | Control | Does |
 | --- | --- |
@@ -751,7 +887,7 @@ with `A1_L7_RIM` for who hacked the mast and `A1_L7_RIM_FIRST` for who did not; 
 | Ctrl + right click | Attack-move |
 | Shift + a target | More points or targets, one after the other |
 | Build buttons (constructors selected) | Place a building: R rotates, right click cancels, Shift keeps placing |
-| Factory / lab selected | Buttons to build machines or start research |
+| Factory / lab selected | Buttons to build machines or start research; the button top right of its picture selects the machines inside (technicians), as the original's did |
 | W A S D, edges, Q / E, wheel | Pan, rotate, zoom |
 | F | Drive the selected machine in first person: W/S drive, Q/E turn, A/D step sideways where the machine can, else turn (always turn with the options' classic keys), the mouse looks and the machine follows, left mouse fires |
 | Ctrl+S, P, Esc | Stop, pause (not online), give up what is in hand or open the menus |
@@ -762,11 +898,23 @@ with `A1_L7_RIM` for who hacked the mast and `A1_L7_RIM_FIRST` for who did not; 
 | Ctrl+F5 to F8, F5 to F8 | Keep the camera's place, go back to it; Shift+H the start, Ctrl+Shift+H the last place |
 | Backspace, Ctrl+Shift+Backspace | Cancel what is marked in a queue (a click marks); self-destruct |
 | Space, 0 and 2 on the pad, right double click | In first person: fire; back to the ground or zenith camera; leave |
+| M | In first and third person: the mouse look off and on again (the options' Mouse look, kept as last used); off, the cursor is free and the keys turn the view and the machine follows |
 
 These are the first keys; **Change keys** in the options moves them. **Classic Mouse** in the options gives every order
 with the left button as the original did, a short right click deselects and a right drag moves the camera. **Classic Keys**
 puts the original's layout on: the arrows, Delete, End, Page Up and Page Down move the camera, and S A D Q E P F W are commands
 as well.
+
+### The story props' textures and the graphics memory
+
+Godot takes the textures of `game/assets/story/props/*.glb` out of the models as it imports them, beside them and never
+committed. They are imported compressed for the graphics card (BC7, `[importer_defaults]` in `project.godot`): all of
+them take 1.3 GB there, uncompressed 5.4 GB, and the prologue's warm-up, which loads every prop, then fails on a card
+with 6 GB (thousands of `Couldn't create Vulkan image ... VkResult error -2` at about 56 % of the loading bar). The
+first import takes some 13 minutes for it. The default only counts for textures not imported before, so a checkout from
+before 2026-12-16 has to be switched once, in Git Bash, and imported again (`godot --headless --path game --import`):
+
+    sed -i 's/^compress\/mode=0/compress\/mode=2/; s/^compress\/high_quality=false/compress\/high_quality=true/' game/assets/story/props/*.jpg.import
 
 ## Wired
 
@@ -807,7 +955,9 @@ Runs and battles are seen from behind and above the hero by default (third perso
 the wheel steps the camera nearer or further. The camera keeps behind the hero on the line of the view, so the crosshair
 still means exactly where the hero aims; it stands over the hero's top by at least 0.15 of its arm, so a foe beyond a tall hero is seen over its back, and buildings and hills bring it closer (the pivot coming down with it, the camera tipping down when a hill lifts it, so the hero stays in the picture). A red cross
 marks where a hill stops the gun's line short of the dot. With the Classic
-layout, and inside buildings, it is first person. A story's prologue and first act are played from the faceplate alone, whatever the option says (F is Hack / use there, the wheel does nothing): the story lets its hero out later, when L-7 finds a small flying machine (the one switch `StoryMarks.ThirdPerson`, set by nothing yet). `MACHINES_WIRED_SCENE=<folder>,chase` pictures a row of chassis from
+layout, and inside buildings, it is first person. A skirmish's (or any other match's) first person has the same view from
+behind with the Modern layout, as the option says: there the mouse wheel alone switches and steps it, since F leaves first
+person. A story's prologue and first act are played from the faceplate alone, whatever the option says (F is Hack / use there, the wheel does nothing): the story lets its hero out later, when L-7 finds a small flying machine (the one switch `StoryMarks.ThirdPerson`, set by nothing yet). `MACHINES_WIRED_SCENE=<folder>,chase` pictures a row of chassis from
 behind (Game.ChaseScene.cs).
 
 The hangar's tree holds the original's chassis and Wired's own, each of these with something of its own: Sarge's third slot,
@@ -920,75 +1070,154 @@ the service's account needs `roles/secretmanager.secretAccessor` on them, and `-
 
 For automated checks, `MACHINES_MP=host,<address>` (or `serve` to host the relay in the game, `join` to join
 the first room) drives the lobby, and `MACHINES_CHECKSUM_AT=<tick>` prints the world checksum at that tick.
-`MACHINES_REPLAY=<file.mreplay>` watches a replay. `MACHINES_WIRED_DRIVE=<folder>[,<option>...]` plays a whole Wired run
+`MACHINES_REPLAY=<file.mreplay>` watches a replay. `MACHINES_HUD_PREVIEW=beside|under|foot[,demo]` shows Wired's abilities, thrusters and special right of the weapons' panels or in a row under them instead of in the bar at the foot (a preview for the play test's G-05, `WiredHud.DrawFoot`; `demo` gives a hero without any two abilities and the thrusters to show). `MACHINES_WIRED_DRIVE=<folder>[,<option>...]` plays a whole Wired run
 from the main menu with the real keys and mouse, logging the world's checksum every 100 ticks, and over a replay prints the
 same lines for comparison (options in `game/scripts/WiredDriver.cs`).
 
 ## Releases
 
-GitHub Actions (`.github/workflows/build.yml`) runs the tests on every push and pull request, builds the
-classic exporter against the original engine, and exports a Windows build. Pushing a tag such as `v0.1.0`
-publishes that build as a pre-release (notes in `tools/release/NOTES.md`).
+Since 0.9.3 the download is only the game: one archive per system and variant, which players extract and start with
+CD 1 in a drive. The game downloads its assets itself, sealed, from Cloudflare R2 at its first start and after updates,
+and opens them with the CD (`game/scripts/AssetDownload.cs`). Nothing of the original game is in the archive, in the
+repository or in CI.
 
-The zip holds the game, `data/original` and the exporter with its DLLs, but nothing from the original game.
-Players who own it press **Import from your game copy…** in the menu; the import writes `classic/` next
-to `Machines.exe`, as `tools/classic-export/run.sh` does in the repository.
+GitHub Actions (`.github/workflows/build.yml`) runs the tests on every push and pull request and builds the standard
+variant's archives for Windows and Linux (the Linux one is exported on the same Windows runner; the 4.8 .NET templates'
+`windows_*` and `linux_*`). A tag such as `v0.9.3`, or a run started by hand with a version, puts them on R2 with
+`tools/release/publish-game.sh standard <version>` and creates the GitHub release with `tools/release/NOTES.md` as its
+text and no files (the website offers the archives from R2). Publishing needs the repository **secrets**
+`R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` and the **variables** `R2_ACCOUNT_ID`, `R2_BUCKET` and `R2_PUBLIC_URL` (secrets of these names work as well);
+without them (a fork) the job says so in a notice and the archives stay the run's artifacts. The classic exporter is
+still built there as an artifact for developers' own imports (`tools/classic-export/run.sh`); no release carries it.
 
-Beside the zip comes `Machines-Remake-<version>-setup.exe`, an Inno Setup installer of the same folder
-(`tools/release/setup.iss`). It installs per user without administrator rights into
-`%LOCALAPPDATA%\Programs\Machines Remake`, since the game writes its import, saves and replays next to
-`Machines.exe`, adds the start menu entry and an uninstaller that asks before it removes the import.
+The standard download has no story for now (since 0.9.2): a build whose `variant.txt` says `standard` closes
+`StoryGate` and with it the Story button, the lobby's story rooms, the story's keys page and its rows in the options.
+Up to 0.9.3 the export preset's feature `no_story` (`custom_features` in `game/export_presets.cfg`) did it, and it still
+closes the story where a preset carries it; since the story came into main the preset has none, so the variant decides
+(0.9.4). The experimental download and a run from the editor or the checkout keep the story. `MACHINES_STORY=1` opens
+it in a released build, `MACHINES_STORY=0` closes it anywhere. To release the story in the standard download, take the
+variant's check out of `StoryGate`.
 
-A local build needs the Godot 4.7.2 .NET export templates, and for the installer Inno Setup 6
-(`winget install JRSoftware.InnoSetup`; without it the build makes the zip alone):
+### Two variants: standard and experimental (for players who own the CD)
+
+- **standard**, built from main (no story: its `variant.txt` closes `StoryGate`): all of `classic/` but the HD models
+  (`classic/built`, `classic/meshy`), so the Classic and Overhauled looks with the upscaled originals; much smaller.
+- **experimental**, built from the story branch: everything, the HD models too, and the story. Without
+  `classic/built` and `classic/meshy` no look offers the HD models (`GraphicsSettings.HdSetThere`), and a machine without
+  an HD model shows its overhauled one in any case.
+
+A packaged build names its variant in `variant.txt` beside the program, which `build-windows.sh` and `build-linux.sh`
+write (their third argument, by default `standard` where the export preset has `no_story`, else `experimental`; CI
+passes `standard`). A
+file rather than an export feature, so that one export preset and one set of scripts serve both branches, and a
+build without it (the editor, a checkout, a plain export) simply has no download and no CD gate.
+
+**The asset pack** (`game/scripts/AssetPack.cs`) has two parts, each a folder with its manifest:
+`build/asset-pack/<variant>/classic` (all of `classic/` the variant carries, opened into `classic/`) and
+`build/asset-pack/original` (the original's own files the running game reads, `AssetPack.OriginalNeeded`: its
+textures, interface pictures, sounds, films with CD 2's, data and campaign texts; not its programs, libraries, help,
+installer files, saved games, `models.bin` or the planets' `.psb`; opened into `game-copy/`, which the game then reads
+instead of `classic/game_path.txt`). Every file is AES-256-GCM-sealed with its path bound in, under a key that only the
+game's own files give: SHA-256 over a label and the length and bytes of `models.bin`, `pdata\m_green.psb` and
+`pdata\roller.psb` (`GameDisc.Known`), which CD 1 packs in its InstallShield cabinet (`data1.hdr`, `data1.cab`). The key
+is the same unpacked from CD 1's cabinet as read from a copy its setup installed (`AssetPack.Key(IDiscFiles)`); the
+key's files are not in the pack, and their published fingerprints do not give it. Sealing is deterministic since
+manifest version 2: the nonce is the first 12 bytes of an HMAC-SHA256 (with a key derived from the pack's key) over the
+path and the plain SHA-256, so the same file at the same path always seals to the same bytes (and two different files
+never share a nonce). The standard and the experimental pack therefore share every file they have alike, and sealing
+again changes nothing on R2. Files sealed with drawn nonces still open (the nonce is stored in each file); a pack of
+version 1 is sealed anew as a whole.
+
+**On R2** (bucket over the S3 API, public read at `AssetDownload.PublicUrl`):
+
+- `objects/<ab>/<sha256>`: a sealed file, named by the SHA-256 of its sealed bytes (shared by both variants);
+- `packs/<variant>.json`: the variant's list (`AssetDownload.Remote`: format, variant, created, the key's `check`, an
+  `id` that changes with any file, the parts' manifest ids, and per file part, path, size, plain SHA-256, time, object
+  and sealed size), written last, so that a half-finished upload never shows;
+- `downloads/<variant>/`: the newest game archives and `latest.json` (version, date, commit, per file system, name,
+  address, size and SHA-256, and `assetsSize`, what the first start downloads), which the website reads. CORS lets
+  `https://marvinrunge.github.io` read them (`tools/release/r2-cors.sh`, once; it needs an Admin Read & Write token,
+  else it prints the policy to paste into the bucket's settings).
+
+Only the newest pack and archives of each variant are kept (the free tier is 10 GB). The access for the scripts comes
+from the environment or `~/.machines-r2` (lines `R2_ACCOUNT_ID=`, `R2_ACCESS_KEY_ID=`, `R2_SECRET_ACCESS_KEY=`,
+`R2_BUCKET=`, `R2_PUBLIC_URL=`; the environment wins); `tools/release/r2.py` signs its requests itself (SigV4) and
+never prints the keys.
 
 ```bash
-tools/release/build-windows.sh <Godot console exe> 0.1.0 <folder made by tools/classic-export/package.sh>
+tools/release/seal-pack.sh standard                     # seals build/asset-pack/standard/classic and original (never in CI)
+tools/release/publish-pack.sh standard [--dry-run]      # uploads what R2 lacks, then packs/standard.json, then deletes unused objects
+tools/release/build-windows.sh <Godot console exe> 0.9.3 [standard]   # build/Machines-Remake-0.9.3-standard-windows.zip
+TESTS=0 tools/release/build-linux.sh <Godot console exe> 0.9.3        # build/Machines-Remake-0.9.3-standard-linux.tar.gz
+tools/release/check-install.sh build/windows/Machines-Remake-standard "<CD 1 .iso>"
+tools/release/publish-game.sh standard 0.9.3 build/Machines-Remake-0.9.3-standard-* --dry-run   # CI does it for real
+# the experimental one, from the story branch's checkout:
+tools/release/seal-pack.sh experimental && tools/release/publish-pack.sh experimental
+tools/release/build-windows.sh <Godot console exe> 0.9.3 experimental
+TESTS=0 tools/release/build-linux.sh <Godot console exe> 0.9.3 experimental
+tools/release/publish-game.sh experimental 0.9.3 build/Machines-Remake-0.9.3-experimental-*
+uv run --no-project python tools/release/hd-models.py   # site/hd-models.json, from the story branch
 ```
 
-### The complete package and the asset pack (private, for players who own the CD)
+`seal-pack.sh <standard|experimental>` seals `classic/` of the main checkout (or `CLASSIC=<folder>`) and the original's
+files of the copy `classic/game_path.txt` names (or `COPY=<folder>`, an installed copy with CD 2's films in `flics/`),
+refusing an import whose format (`ClassicImport.Format`) or HD textures (`HdTextures.Format`) are older than the
+build's, or that lacks a folder the variant carries; only changed files are sealed again; logs, `hd-work`,
+half-written caches and `classic/shelved` stay out (the compressed `.dds` caches go in). It compares the pack with the
+checkout and writes the list (`build/asset-pack/<variant>.json`). `PARTS=models,remake,...` seals only those folders
+(for a quick test). Sealing lowers the risk but is no licence: the pack is made from the original's assets, which
+belong to Night Dive Studios, and is meant only for players who own the game; `seal-pack.sh` and `publish-pack.sh`
+refuse to run in CI. `publish-pack.sh` makes the list anew from the sealed parts, uploads the objects R2 does not have
+(six at a time, each checked against its name), writes the list unless it lists the same files, and deletes every
+object no list in `packs/` names (reading the other variant's list for that).
 
-A clean installation that imports from the CD makes only part of what a developer's checkout has: the
-exporter writes `classic/models` and `classic/planets`, and the HD textures are upscaled on the player's
-graphics card (other cards, drivers or versions give other pixels), but the overhauled models
-(`classic/remake`, the Grunt's tyres among them), the HD models (`built`, `meshy`), the Wired machines,
-the HD films and the minimaps are made by tools of the checkout and never by the import. So it looks
-blurrier and differs in places.
+`build-windows.sh` and `build-linux.sh` export the game (no exporter, no upscaler, no installer) with the remake's
+data, ground textures, trees and rocks (`release-files.sh`), `variant.txt` and the README (`readme.sh` from
+`README.txt` and `README-package.txt`, with the size of the first download). The archive holds the folder
+`Machines-Remake-<variant>`, the same for every version, so a new version extracts over the old one and keeps its
+assets. The Godot console may stay open for minutes after `--export-release` while MSBuild's servers run; the build
+scripts end them (`dotnet build-server shutdown`).
 
-The complete package carries all of `classic/` ready made, sealed, as the asset pack (`pack/` beside
-`Machines.exe`, `game/scripts/AssetPack.cs`): every file AES-256-GCM-sealed with its path bound in,
-under a key that only the game's own files give (SHA-256 over a label and the bytes of `models.bin` and two
-planets' terrain, `GameDisc.Known`; their published fingerprints do not give it). The original's files
-themselves are not in the package. The import works as before (CD in a drive, disc image, folder or
-installed copy; the CDs are unpacked into `game-copy/`, CD 2's films added), then checks the copy
-(`GameDisc.Check`) and opens the pack into `classic/` instead of exporting and upscaling: every file
-checked against its SHA-256 and given the time it was made with, files of the assets the pack lacks
-removed, `classic/pack.txt` naming the pack. The result is the checkout's `classic/` byte for byte, and
-no graphics card work is needed. An update with a new pack asks for the import again
-(`ClassicImport.PackWaiting`); it opens with the copy imported before, without the CD. Sealing lowers the
-risk but is no licence: the pack is made from the original's assets, which belong to Night Dive Studios,
-so the package is passed on privately to players who own the game and never published.
-`build-complete.sh` refuses to run in CI, and GitHub's releases stay `build-windows.sh`'s, without it.
+**The CD gate and the download** (`game/scripts/DiscGate.cs`, `AssetDownload.cs`, the page `DiscGatePage.cs`): a
+packaged build imports nothing and starts only with CD 1 in a drive: on Windows a drive of type CD-ROM (a mounted
+`.iso` is one), on Linux a mount of an ISO 9660 or UDF file system (`/proc/self/mounts`; a drive's CD or a disc image
+mounted under `/media`, `/run/media/<user>` or `/mnt`). A copy installed on a hard disk does not count. Before the menus
+the page looks every two seconds for CD 1 (whose key's check must be the list's), then asks R2 for
+`packs/<variant>.json` with the ETag of the list it has (`If-None-Match`: a 304 when nothing changed) and compares it
+with what is there. `assets.json` beside the program records every file the downloads opened with its length, time
+and SHA-256; a file is taken as it is where length and time are as recorded, and hashed only where they differ (the
+first start after an older version hashes once), so a normal start reads no assets. What is missing or different is
+downloaded five at a time into `assets-download/` (kept after an interruption and resumed with HTTP ranges, a stalled
+connection given up after 30 seconds and retried), checked against its sealed SHA-256, opened with the CD's key
+straight into place, checked against its plain SHA-256 and given its time (the `.dds` caches are read only while not
+older than their pictures). Files the list no longer has are deleted, but only those `assets.json` names: never saves,
+settings or caches the game made. The room is checked before (the opened files plus five downloads). The page shows
+a bar with MB done of all, the speed and the files left; it tells no internet, a server error, a list that changed
+while downloading and a full disk apart, with Try again, and Play without update where the assets there are still
+complete as their kept list (`assets-list.json`) has them. Without internet a complete set plays at once. The setup's
+import step and the options' import buttons are left out of a packaged game.
 
-```bash
-tools/release/build-windows.sh <Godot console exe> 0.8.1 <exporter folder>   # the base: build/Machines-Remake-0.8.1
-tools/release/build-complete.sh 0.8.1 [name]                                   # + pack/ -> build/Machines-Remake-0.8.1[-name]-komplett(.zip)
-tools/release/check-install.sh build/Machines-Remake-0.8.1-komplett "<CD 1 .iso>" ["<CD 2 .iso>"]
-```
+Switches: `MACHINES_NO_CD_CHECK=1` skips the gate for automated runs and tests (the assets must be there);
+`MACHINES_IMPORT=<CD 1 .iso, drive or folder of the CD>` downloads and opens the assets with it before the menus, and
+with `MACHINES_IMPORT_QUIT=1` quits after that (exit code 1 on a failure; the release check runs it with `--headless`);
+`MACHINES_ASSETS_URL=<url or folder>` takes the assets from another server or from a folder laid out as the bucket
+(offline or private use); `MACHINES_MENU_SCREENSHOT=<png>,cd` saves the gate's page, `<png>,cd-download` with a
+made-up download under way. On Linux the original's files keep the case Windows gave them; the game finds them
+regardless (`CaseFiles.Resolve`).
 
-`build-complete.sh` seals `classic/` of the main checkout (or `CLASSIC=<folder>`) with the key of the copy
-`classic/game_path.txt` names (or `COPY=<folder>`), refusing an import whose format (`ClassicImport.Format`)
-or HD textures (`HdTextures.Format`) are older than the build's, or that lacks a look. The pack is kept in
-`build/asset-pack` and only changed files are sealed again; logs, `hd-work` and half-written caches stay
-out. It then compares the pack with the checkout. `TRAILER=<file>` adds the trailer, `LINK=1` hardlinks
-instead of copying, `ZIP=0` leaves the zip out, `PARTS=models,remake,...` seals only those folders (for a
-quick test).
-
-`check-install.sh` is the release check: it installs the package into a throwaway folder, imports from
-the CD with the real game (`MACHINES_IMPORT`, a fresh user folder) and compares every asset of the
-installation with the checkout, byte for byte (`classic/`, `textures/polyhaven`, `textures/ambientcg`,
-`models/nature`), listing what is missing or different; it fails on any. `tools/asset-pack` does the work
-(`dotnet run --project tools/asset-pack -- pack|unpack|scan|compare ...`) and can compare any two folders,
-packs or lists. `AssetPackTests` and `DiscCheckTests` check sealing, opening and the CD check on made-up
-copies and CDs; with `MACHINES_DISC_ISO="<CD 1 .iso>;<CD 2 .iso>"` and `MACHINES_DISC_COPY=<installed
-copy>` the real ones are checked too.
+`check-install.sh <release folder> <CD 1>` is the release check: it copies the Windows build into a throwaway folder,
+lets the real game download and open the assets from R2 headless, compares `classic/` byte for byte with the checkout
+(without the HD models for standard) and `game-copy/` with the sealed original part's list, and starts it again, which
+must download nothing. `tools/asset-pack` does the work (`dotnet run --project tools/asset-pack --
+pack|pack-original|unpack|scan|compare|remote|download ...`; `pack` takes `-meshy,-built` to leave folders out;
+`download <variant> <folder> <CD 1> [<url or folder>]` downloads and opens as the game does, without Godot) and can
+compare any two folders, packs or lists. `AssetPackTests`, `AssetDownloadTests` and `DiscCheckTests` check sealing
+(and that it is deterministic), opening, the key from the cabinet, the download against a made-up server (first start,
+the 304, an update that fetches only what changed and deletes only what it put there, the skip logic, resuming with a
+range, broken files, offline play, server errors, a folder as the bucket), the gate's decisions, Linux mount tables and
+case-blind file lookup on made-up copies and CDs; with `MACHINES_DISC_ISO="<CD 1 .iso>;<CD 2 .iso>"` and
+`MACHINES_DISC_COPY=<installed copy>` the real ones are checked too (the CD's key and the installed copy's are the
+same). The website (`site/index.html`) reads both variants' `latest.json` (`?mock=<folder>` reads
+`<folder>/downloads/<variant>/latest.json` instead, to check the page without the bucket) and lists the HD models from
+`site/hd-models.json` (`tools/release/hd-models.py`, run in the story branch's checkout: `classic/built` is what the HD
+look shows).

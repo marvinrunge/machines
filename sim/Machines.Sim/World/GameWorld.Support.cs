@@ -108,7 +108,8 @@ public sealed partial class GameWorld
     {
         var target = Find<Machine>(heal.Target);
         var charger = healer.Weapons.FirstOrDefault(w => w.IsHealer);
-        if (target is null || target.IsDead || target.Inside is not null || charger is null || target.HitPoints >= target.MaxHitPoints)
+        if (target is null || target.IsDead || target.Inside is not null || charger is null
+            || target.HitPoints >= target.MaxHitPoints && !IsInfected(target))
         {
             healer.Order = Order.Idle;
             return;
@@ -127,6 +128,8 @@ public sealed partial class GameWorld
         // As in an attack, a healer that turns its upper body aims with that (MachLogHealOperation).
         if (!healer.CanTurnUpperBody)
             Face(healer, target.Position);
+        // Its beam ends the virus at once.
+        EndInfection(target, healed: true);
         // MachLogSuperCharger: DAMAGE hit points per second while the beam holds.
         AddHitPoints(target, charger.Spec.Damage * Dt);
         if (target.HitPoints >= target.MaxHitPoints && SoundTable.VoiceOf(healer) is { } voice)
@@ -139,7 +142,7 @@ public sealed partial class GameWorld
         if (Tick % 10 != healer.Id % 10)
             return;
         var patient = Machines
-            .Where(m => m.Race == healer.Race && m.Id != healer.Id && m.Inside is null && m.HitPoints < m.MaxHitPoints && !m.IsDead)
+            .Where(m => m.Race == healer.Race && m.Id != healer.Id && m.Inside is null && (m.HitPoints < m.MaxHitPoints || IsInfected(m)) && !m.IsDead)
             .Where(m => healer.DistanceTo(m) <= healer.Stats.ScannerRange)
             .MinBy(m => healer.DistanceTo(m));
         if (patient is not null)

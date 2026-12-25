@@ -1,0 +1,21 @@
+{
+  "name": "ctrl_pa_speaker",
+  "kind": "prop",
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -0.4,
+      -0.095,
+      -0.5
+    ],
+    "max": [
+      0.4,
+      0.7,
+      0.587
+    ]
+  },
+  "height": 0.795,
+  "tris": 190,
+  "source": "tools/blender/control_props.py: modelled, control's textures redrawn by Gemini",
+  "note": "in place of pa_speaker: rust_b horn on a bracket"
+}

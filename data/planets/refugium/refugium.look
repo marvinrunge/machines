@@ -1,0 +1,9 @@
+// The light of the deck refugium (game/scripts/DeckLook.cs has the format; the view's alone, a first draft). Akt 5,
+// the Refugium: the Erbauer's shelter with its capsules. Quiet, pale and bright, the Erbauer's teal.
+ambient 0.082 0.102 0.112 3.0
+haze 0.72 0.86 0.92 0.010
+fog 40 240
+lamp 0.86 0.98 1.00 1.8
+emergency 0.30 0.82 1.00 0.8
+dark 0.055 0.085 0.095
+glow 0.65 0.92 1.00 0.045

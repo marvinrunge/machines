@@ -28,11 +28,10 @@ public partial class Game
             Booting = () => World.Story?.Flags.Contains(Machines.Sim.Story.StoryMarks.Boot) == true,
             Daylight = () => World.Story?.Flags.Contains(Machines.Sim.Story.StoryMarks.Daylight) == true,
             Fighting = StoryFight,
-            LocatorHealth = () => World.HeroOf(locator) is { MaxHitPoints: > 0 } hero ? (float)hero.HitPoints / hero.MaxHitPoints : 1,
             Shown = () => !Hidden,
             Over = () => World.Story?.Over ?? true,
             Chapter = story.Options.Chapter,
-            StartCheckpoint = story.Options.Checkpoint,
+            StartCheckpoint = StoryFrom,
             CountdownLeft = () => World.Story?.Timers.TryGetValue(Machines.Sim.Story.StoryMarks.Countdown, out var ends) == true ? MathF.Max(0, ends - World.Time) : null,
         };
         AddChild(_storyAudio);

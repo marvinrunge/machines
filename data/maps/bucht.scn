@@ -1,0 +1,50 @@
+// The story's bucht: written by tools/deck/deck.mjs from data/planets/bucht/bucht.deck; edit the deck, not this.
+// RED is the trio (the story's heroes), BLUE the ship. No machines: the story's director sets everything down.
+// Doors closed at the start and the props that move or break are artefacts (ids: doors 1000 + 10 a door in DOORS order,
+// the second leaf one more, so they never meet a prop; props as the deck gives them, all below 1000).
+RACES_DEFAULT
+	RED PC
+	BLUE AI
+ENDRACES_DEFAULT
+
+ARTEFACTS
+MODELS models/planet/bucht/bucht.arf
+ACTIVE crate_large COST 0 HP 150 ARMOUR 5 IDS 0 HEIGHT 2.2 BOUNDARY 1.5 -1 1.5 1 -1.5 1 -1.5 -1
+AT 148 72 0 0 ID 301	// prop lager_1
+AT 148 92 0 0 ID 302	// prop lager_2
+AT 164 72 0 90 ID 303	// prop lager_3
+AT 204 150 0 0 ID 305	// prop pile_1
+AT 210 150 0 0 ID 306	// prop pile_2
+AT 204 190 0 0 ID 307	// prop pile_3
+ACTIVE crate_small COST 0 HP 60 ARMOUR 2 IDS 0 HEIGHT 1.5 BOUNDARY 0.75 -0.75 0.75 0.75 -0.75 0.75 -0.75 -0.75
+AT 166 92 0 0 ID 304	// prop lager_4
+ACTIVE door_leaf_4 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 8 BOUNDARY 2 -1 2 1 -2 1 -2 -1
+AT 82 34 0 0 ID 1000	// door A g1_schaltraum (locked)
+AT 86 34 0 0 ID 1001	// door A g1_schaltraum (locked)
+AT 126 46 0 90 ID 1010	// door B schaltraum_g2 (closed)
+AT 126 50 0 90 ID 1011	// door B schaltraum_g2 (closed)
+AT 178 46 0 90 ID 1020	// door C g2_bucht (closed)
+AT 178 50 0 90 ID 1021	// door C g2_bucht (closed)
+AT 178 78 0 90 ID 1030	// door F bucht_lager (closed)
+AT 178 82 0 90 ID 1031	// door F bucht_lager (closed)
+AT 254 22 0 0 ID 1040	// door G bucht_leitstand (locked)
+AT 258 22 0 0 ID 1041	// door G bucht_leitstand (locked)
+ACTIVE door_leaf_6 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 14 BOUNDARY 3 -1 3 1 -3 1 -3 -1
+AT 227 142 0 0 ID 1050	// door D bucht_ladehalle (closed)
+AT 233 142 0 0 ID 1051	// door D bucht_ladehalle (closed)
+ACTIVE gate_leaf_10 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 16 BOUNDARY 5 -1 5 1 -5 1 -5 -1
+AT 282 165 0 90 ID 1060	// door E ladetor (closed)
+AT 282 175 0 90 ID 1061	// door E ladetor (closed)
+ENDARTEFACTS
+
+RACE RED none
+CAMERA_POS 26 28 1.5 90 0 0 GROUND
+NBMU 0
+NORE 0
+ENDRACE
+
+RACE BLUE none
+CAMERA_POS 150 105 100 -90 55 0 ZENITH
+NBMU 0
+NORE 0
+ENDRACE

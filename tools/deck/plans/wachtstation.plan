@@ -1,0 +1,139 @@
+// Akt 4 "Die Suche", Wacht (docs/STORY.md, Die Suche im Detail, Pflicht-Planeten): a defence station of the builders in
+// orbit of the red moon, the ion cannon's control. A builders' terminal that needs the Altschlüssel (from Hain) stands
+// before its heart; inside, the targeting room that gives the ion cannon, and a map of the ice planet (Hinweis 3).
+// The one idea: a ring round a sealed heart. From the lock one sees the map room through a grate at once, 12 m away;
+// the way to it is the whole ring, round to the far side, and through the builders' door.
+//   node tools/deck/build.mjs tools/deck/plans/wachtstation.plan && node tools/deck/deck.mjs data/planets/wachtstation/wachtstation.deck
+deck wachtstation 300 270
+title Akt 4 "Die Suche", Wacht: the builders' defence station (docs/STORY.md, Die Suche im Detail)
+note The way: the docking bay, the lock, the ring's south side. A hull breach in the east has shut the ring's bulkheads
+note (C west, D east; behind D the ring is airless and blocked by wreckage). L-7 crawls the service duct V1 past the heart
+note (a grate lets it look in) to the bulkhead control and frees C. The Grunts go round the west side, through the
+note capacitor bank or along the ring, to the north side; L-7 leaves the control room by H and meets them. The anteroom
+note with the builders' terminal: the Altschlüssel opens the heart's door I. Inside the targeting room (the ion cannon),
+note and south of it the map room with the ice planet's map.
+
+// ---- Section 1: docking bay and lock. -----------------------------------------------------------------------------------
+room DK 108 8 196 48 h=16 s=1 | Andockbucht
+door A dock_schleuse blast closed 144 48 160 52
+room SL 132 52 172 72 h=10 s=1 | Schleuse
+door B schleuse_ring blast closed 144 72 160 76
+prop dock_1 crate_large 116 16 0 301
+prop dock_2 crate_large 116 24 0 302
+prop dock_3 crate_small 186 40 0 303
+fill c 180 16 188 28
+fill h 112 36 124 44
+marker spawn_l7 152 22 90 hero
+marker spawn_ike 140 14 90 hero
+marker spawn_bob 164 14 90 hero
+light dk DK emergency
+light sl SL emergency
+
+// ---- Section 2: the ring, 16 m wide, round the heart. ---------------------------------------------------------------------
+room RS 40 76 264 92 h=10 s=2 | Ring Süd
+room RW 40 92 56 244 h=10 s=2 | Ring West
+room RN 40 244 264 260 h=10 s=2 | Ring Nord
+room RO 248 92 264 244 h=10 s=2 | Ring Ost (Leck)
+// The bulkheads the breach shut: C to the west side, D to the breached east side.
+door C schott_west blast locked 80 76 84 92
+door D schott_ost blast locked 220 76 224 92
+// The breach: wreckage across the east ring, and the torn gun cupola outside it. The ring between D and the wreckage is airless.
+fill h 248 124 264 156
+room KO 264 108 284 148 h=10 s=2 | Kuppel Ost (aufgerissen)
+fill h 264 124 284 148
+zone leck 224 76 264 124 vacuum
+// A depot off the airless stretch: what the trio gets for crossing it (door D must be open: after the control room).
+room DP 212 96 244 144 h=10 s=2 | Depot (im luftleeren Abschnitt)
+door L ring_depot door closed 244 104 248 112
+prop depot_1 crate_large 220 104 0 304
+prop depot_2 crate_large 220 112 0 305
+prop depot_3 crate_small 236 136 0 306
+fill h 216 124 232 132
+marker depot_fund 236 124 0 pickup
+light dp DP off
+// The ring's outer corners are cut (the station is eight-sided), and frames narrow it every 60 m or so: cover.
+fill # 40 76 48 80
+fill # 40 80 44 84
+fill # 256 76 264 80
+fill # 260 80 264 84
+fill # 40 256 48 260
+fill # 40 252 44 256
+fill # 256 256 264 260
+fill # 260 252 264 256
+fill c 112 76 116 80
+fill c 112 88 116 92
+fill c 196 76 200 80
+fill c 196 88 200 92
+fill c 40 136 44 140
+fill c 52 136 56 140
+fill c 40 196 44 200
+fill c 52 196 56 200
+fill c 96 244 100 248
+fill c 96 256 100 260
+fill c 204 244 208 248
+fill c 204 256 208 260
+fill c 248 172 252 176
+fill c 260 172 264 176
+// The grate in the ring's inner wall: the map room, seen from where one comes in.
+fill g 140 92 164 96
+marker karte_sicht 152 88 90 screen
+// The west cupola: a window on the ice planet and the fleet's guard ring round it.
+room KW 20 152 40 184 h=10 s=2 | Kuppel West (Blick auf den Eisplaneten)
+marker wachring_blick 28 168 180 screen
+// The capacitor bank inside the ring's west side: a second way north between the rows.
+room SP 60 108 100 228 h=14 s=2 | Speicherbank
+door E ring_speicher_sued door closed 56 116 60 124
+door F ring_speicher_nord door closed 56 208 60 216
+fill h 72 128 88 136
+fill h 72 148 88 156
+fill h 72 168 88 176
+fill h 72 188 88 196
+fill c 64 220 72 224
+// L-7's way: the service duct from the ring's south side, east past the map room, north along the heart's east wall
+// (the grate at 200..204 looks into the targeting room) into the bulkhead control.
+duct V1a 188 92 191 120 s=2 | Wartungsschacht (Ring Süd -> Schottsteuerung, am Herz vorbei)
+duct V1b 188 117 207 120 s=2
+duct V1c 204 117 207 180 s=2
+fill g 200 152 204 168
+room ST 204 180 244 228 h=10 s=2 | Schottsteuerung
+door H steuerung_ring door locked 244 196 248 204
+fill c 228 212 240 224
+fill c 212 216 220 224
+marker schott_konsole 232 206 270 terminal hack switch
+light rs RS emergency
+light rw RW off
+light rn RN off
+light ro RO off
+light ko KO off
+light kw KW off
+light sp SP off
+light st ST emergency
+
+// ---- Section 3: the anteroom with the builders' terminal. ---------------------------------------------------------------
+door G ring_vorraum blast closed 144 240 160 244
+room TR 124 212 180 240 h=10 s=3 | Vorraum (Erbauer-Terminal)
+fill c 132 216 140 224
+fill c 164 216 172 224
+marker erbauer_terminal 152 218 270 terminal altschluessel hack
+door I herztor blast locked 144 208 160 212
+light tr TR on
+
+// ---- Section 4: the heart: the targeting room. --------------------------------------------------------------------------
+room HE 104 136 200 208 h=24 s=4 | Zielraum (Herz: die Ionenkanone)
+// The projector in the middle, a desk arc either side.
+fill c 144 164 160 180
+fill c 120 152 128 192
+fill c 176 152 184 192
+fill h 104 136 116 148
+fill h 188 196 200 208
+fill h 104 196 116 208
+marker zielpult 152 188 270 terminal hack
+marker ionenkanone 152 156 90 pickup
+light he HE off
+
+// ---- Section 5: the map room. -------------------------------------------------------------------------------------------
+door K herz_karte door closed 148 132 156 136
+room KR 124 96 180 132 h=12 s=5 | Kartenraum (Karte des Eisplaneten)
+fill c 140 108 164 116
+marker eiskarte 152 122 270 screen terminal
+light kr KR on

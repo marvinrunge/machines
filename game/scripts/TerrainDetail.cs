@@ -85,7 +85,7 @@ public static class TerrainDetail
                 sum += small.GetPixel(x, y).Luminance;
         mean = sum / 64;
         image.GenerateMipmaps();
-        image.Compress(Image.CompressMode.S3Tc, source);
+        TextureSqueeze.Compress(image, source);
         return image;
     }
 

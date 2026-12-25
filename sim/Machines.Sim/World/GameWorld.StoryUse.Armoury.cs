@@ -55,9 +55,9 @@ public sealed partial class GameWorld
                 continue;
             var id = grunt.Value.ToString(CultureInfo.InvariantCulture);
             if ((machine.HitPoints < machine.MaxHitPoints || machine.Armour < machine.MaxArmour) && d - machine.Radius < strip)
-                near.Add(new(MendTarget + id, StoryUseKind.Mend, d));
+                near.Add(new(MendTarget + id, StoryUseKind.Mend, d, machine.Position, machine.Radius));
             if (armoury && waves.Carried is not null && machine.Weapons.Count == 0)
-                near.Add(new(MountTarget + id, StoryUseKind.Mount, d));
+                near.Add(new(MountTarget + id, StoryUseKind.Mount, d, machine.Position, machine.Radius));
         }
         if (!armoury)
             return;
@@ -65,7 +65,7 @@ public sealed partial class GameWorld
         {
             var d = Vector2.Distance(wreck.Position, hero.Position);
             if (d <= StoryWaves.Reach + hero.Radius && StripYield(run, wreck) is not null)
-                near.Add(new(StoryMarks.WreckTarget + id.ToString(CultureInfo.InvariantCulture), StoryUseKind.Strip, d));
+                near.Add(new(StoryMarks.WreckTarget + id.ToString(CultureInfo.InvariantCulture), StoryUseKind.Strip, d, wreck.Position, 2));
         }
     }
 

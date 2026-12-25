@@ -1,0 +1,45 @@
+// The story's schiff: written by tools/deck/deck.mjs from data/planets/schiff/schiff.deck; edit the deck, not this.
+// RED is the trio (the story's heroes), BLUE the ship. No machines: the story's director sets everything down.
+// Doors closed at the start and the props that move or break are artefacts (ids: doors 1000 + 10 a door in DOORS order,
+// the second leaf one more, so they never meet a prop; props as the deck gives them, all below 1000).
+RACES_DEFAULT
+	RED PC
+	BLUE AI
+ENDRACES_DEFAULT
+
+ARTEFACTS
+MODELS models/planet/schiff/schiff.arf
+ACTIVE crate_large COST 0 HP 150 ARMOUR 5 IDS 0 HEIGHT 2.2 BOUNDARY 1.5 -1 1.5 1 -1.5 1 -1.5 -1
+AT 94 54 0 0 ID 301	// prop ha_kiste_1
+AT 98 54 0 0 ID 302	// prop ha_kiste_2
+AT 42 26 0 90 ID 304	// prop wk_kiste_1
+AT 58 132 0 0 ID 306	// prop lg_kiste_1
+AT 58 136 0 0 ID 307	// prop lg_kiste_2
+AT 90 152 0 90 ID 308	// prop lg_kiste_3
+ACTIVE crate_small COST 0 HP 60 ARMOUR 2 IDS 0 HEIGHT 1.5 BOUNDARY 0.75 -0.75 0.75 0.75 -0.75 0.75 -0.75 -0.75
+AT 146 54 0 0 ID 303	// prop ha_kiste_3
+AT 66 24 0 0 ID 305	// prop wk_kiste_2
+ACTIVE barrel COST 0 HP 40 ARMOUR 2 IDS 0 HEIGHT 1.2 BOUNDARY 0.5 -0.5 0.5 0.5 -0.5 0.5 -0.5 -0.5
+AT 110 152 0 0 ID 309	// prop lg_fass_1
+AT 112 150 0 0 ID 310	// prop lg_fass_2
+ACTIVE door_leaf_4 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 8 BOUNDARY 2 -1 2 1 -2 1 -2 -1
+AT 50 118 0 90 ID 1080	// door I triebwerk_lager (closed)
+AT 50 122 0 90 ID 1081	// door I triebwerk_lager (closed)
+AT 154 30 0 90 ID 1090	// door J hangar_schleuse (closed)
+AT 154 34 0 90 ID 1091	// door J hangar_schleuse (closed)
+ACTIVE gate_leaf_4 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 8 BOUNDARY 2 -1 2 1 -2 1 -2 -1
+AT 178 30 0 90 ID 1100	// door X aussenluke (locked)
+AT 178 34 0 90 ID 1101	// door X aussenluke (locked)
+ENDARTEFACTS
+
+RACE RED none
+CAMERA_POS 120 76 1.5 90 0 0 GROUND
+NBMU 0
+NORE 0
+ENDRACE
+
+RACE BLUE none
+CAMERA_POS 120 90 100 -90 55 0 ZENITH
+NBMU 0
+NORE 0
+ENDRACE

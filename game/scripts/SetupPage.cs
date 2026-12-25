@@ -42,8 +42,11 @@ public partial class SetupPage(MenuScreens screens, SetupPage.Step step)
         }
     }
 
-    /// <summary>The first question to ask: the import where this build can run it and it has not run, else the look.</summary>
-    public static Step First => ClassicImport.Available && (!ClassicImport.Imported || ClassicImport.PackWaiting) ? Step.Import : Step.Look;
+    /// <summary>
+    /// The first question to ask: the import where this build can run it and it has not run, else the look. A download
+    /// with the asset pack imports nothing: the CD opened the pack before the menus (<see cref="DiscGate"/>).
+    /// </summary>
+    public static Step First => !ClassicImport.Packed && ClassicImport.Available && !ClassicImport.Imported ? Step.Import : Step.Look;
 
     public override void Back()
     {
@@ -103,16 +106,11 @@ public partial class SetupPage(MenuScreens screens, SetupPage.Step step)
         var found = installed ?? disc;
         page.AddChild(Top("Welcome"));
         page.AddChild(Words(
-            ClassicImport.Packed
-                ? "Machines Remake rebuilds Machines: Wired for War (1999). Its looks come with this download, locked: your own " +
-                  "copy of the game unlocks them, and the original's sounds and films come from it."
-                : "Machines Remake rebuilds Machines: Wired for War (1999). It brings nothing of the original along: its models, " +
-                  "planets, sounds and films come from your own copy of the game.",
+            "Machines Remake rebuilds Machines: Wired for War (1999). It brings nothing of the original along: its models, " +
+            "planets, sounds and films come from your own copy of the game.",
             installed is not null
-                ? ClassicImport.Packed
-                    ? "Your copy was found on this computer. The import unlocks the remake's looks with it and takes a few minutes."
-                    : "Your copy was found on this computer. The import takes a few minutes and makes the remake's sharper " +
-                      "textures on your graphics card as it goes."
+                ? "Your copy was found on this computer. The import takes a few minutes and makes the remake's sharper " +
+                  "textures on your graphics card as it goes."
             : disc is not null
                 ? "Your Machines CD was found. The import copies the game from it and takes a few minutes. Put in CD 2 as " +
                   "well, or keep its disc image beside, and the campaign's films come along."

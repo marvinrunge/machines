@@ -3,28 +3,55 @@
 # Eine Zeile pro Stück:   name = markierungen
 #   name          der Dateiname ohne .ogg (wie in diesem Ordner)
 #   markierungen  durch Kommas getrennt, eine oder mehrere von:
-#                 menu      läuft in den Menüs (das erste so markierte Stück, in Dauerschleife)
-#                 normal    gewöhnliche Matches: Kampagne, Gefecht, online, Wired-Wellen
-#                 schlacht  der Modus Schlacht (Battle), wo es hektischer zugeht
-#                 boss      Wired-Bosswellen (jede 5.), solange ein Boss auf der Karte steht
-#   (menu, normal, battle und boss gehen auch auf Englisch)
+#                 menu        läuft in den Menüs: das erste so markierte Stück zuerst, danach die
+#                             Menü-Stücke abwechselnd (ein einziges läuft in Dauerschleife)
+#                 normal      gewöhnliche Matches: Kampagne, Gefecht, online, Wellen im Überlebensmodus
+#                 schlacht    der Modus Schlacht (Battle); ohne so markierte Stücke laufen die normalen
+#                 boss        Bosswellen im Überlebensmodus (jede 5.), solange ein Boss auf der Karte steht
+#                 sieg        einmal am Ende eines gewonnenen Matches (das erste so markierte Stück)
+#                 niederlage  einmal am Ende eines verlorenen Matches (das erste so markierte Stück)
+#   (menu, normal, battle, boss, victory und defeat gehen auch auf Englisch)
 # Zeilen mit # sind Kommentare. Ein Stück, das hier fehlt oder nichts Bekanntes trägt, zählt als normal.
 # Gilt nur für die Soundtrack-Einstellung Remake oder Beides; Original spielt wie das Original.
 # Bei Beides mischen sich die Original-Stücke nur in normale Matches, nicht in Schlacht und Boss.
 # Alle Stücke sind gleich laut abgelegt; in den Menüs spielt das Spiel sie leiser, wie das Original sein Menüstück.
+# Die Story hat ihre eigene Musik und liest diese Datei nicht.
 #
-# Die Markierungen unten sind Vorschläge aus einer Messung (Anschläge pro Sekunde, Helligkeit,
-# Unruhe des Klangs): die hektischsten für schlacht und boss. Bitte nach Gehör korrigieren.
+# Die Ordner der Vorlage (Machines Remake/Music): Menu -> menu, Skirmish -> normal, Fight -> boss,
+# Victory -> sieg, Defeat -> niederlage. Deep Drift liegt dort in Menu und Skirmish.
 
-deep_drift_v1 = menu
-deep_drift_v2 = normal
-warm_ticks = normal
-glitching_dark_v2 = normal
-static_dread_v1 = normal
+# Menu
+deep_drift_v1 = menu, normal
+deep_drift_v2 = menu, normal
+shadowed_bassline_v1 = menu
+shadowed_bassline_v2 = menu
+
+# Skirmish
+deep_clean_v2 = normal
+deep_groove_v1 = normal
+deep_groove_v2 = normal
+deep_groove_v1_track06 = normal
+deep_groove_v2_track06 = normal
+desert_machine = normal
+dust_circuit = normal
+glass_ruin_v1 = normal
+glass_ruin_v2 = normal
 glitching_dark_v1 = normal
-static_dread_v2 = normal
-iron_gears_v1 = normal, schlacht
-iron_gears_v2 = schlacht
-circuitry_v1 = schlacht
-circuitry_v2 = schlacht, boss
-sovereign_circuit_v1 = schlacht, boss
+glitching_dark_v2 = normal
+metallic_aftermath_v1 = normal
+orbital_rust = normal
+orbital_rust_full = normal
+sovereign_circuit_v1 = normal
+steel_lungs = normal
+sub_bass_drift_v2 = normal
+sub_deep_v2 = normal
+subgroove_v1 = normal
+warm_ticks = normal
+
+# Fight
+static_dread_v1 = boss
+static_dread_v2 = boss
+
+# Victory und Defeat
+victory_v1 = sieg
+defeat_v2 = niederlage

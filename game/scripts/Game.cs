@@ -477,6 +477,12 @@ public partial class Game : Node3D
         _seed = request.Seed ?? (Cinematic.Asked is not null ? 1 : (int)(Time.GetUnixTimeFromSystem() % int.MaxValue));
         // The world is built from exactly the players the match records, in their order (a replay or save from its rows).
         World = MatchSetup.Create(data, request.Scenario, request.Planet, request.Players, _seed, request.Options);
+        // A story's saved game: the world as it stood then.
+        if (request.Saved is { State: not null } savedStory)
+            request = PutBack(request, savedStory);
+        // What the story's saves name rather than write is worked out here, behind the loading screen.
+        else if (World.Story is not null)
+            WorldState.Prepare(World);
         // The searches the next tick's commands need run between the ticks, on other threads, not in the tick's frame.
         World.Nav.Ahead = true;
         GiftForChecks();
@@ -510,7 +516,7 @@ public partial class Game : Node3D
         var surface = World.Planet.Surface;
         HeightField.Current = _assets.PlanetHeights(request.Planet) is { } heights
             ? HeightField.FromExport(heights, surface.Width, surface.Depth)
-            : new HeightField(surface);
+            : World.Deck is { Grounds.Count: > 0 } uneven ? HeightField.FromDeck(uneven) : new HeightField(surface);
         // How much sky each point of the painted ground sees, in the remake's light (SkyView).
         SkyView.Bake(GraphicsSettings.Lighting && GraphicsSettings.Terrain == TerrainLook.Painted ? HeightField.Current : null);
         // The simulation stops shots at the same ground, from the same game copy. A match played together, watched
@@ -535,6 +541,7 @@ public partial class Game : Node3D
         AddChild(BuildGround(request, map));
         if (data.LoadScenario(request.Scenario).Artefacts is { } artefacts)
             AddChild(Artefacts(_artefactSection = artefacts));
+        ShowPutBack();
         AddLighting();
         // The weather follows what the camera looks at (or the camera, driving), and its own time is the match's.
         // Act 1's first night blows a sandstorm while its director keeps the flag up, dying down as the dawn runs on.
@@ -625,6 +632,9 @@ public partial class Game : Node3D
             AddChild(_warmup);
         else
             HitchLog.Playing = true;
+        // Its model is loaded by then.
+        if (World.Options.HasDemon && World.Wired is null && World.Story is null)
+            AddChild(new OwnPictures(_assets, World.Races.Keys.Select(Look), () => !Warming));
     }
 
     private Warmup? _warmup;
@@ -641,9 +651,14 @@ public partial class Game : Node3D
     private FilmLook? _filmLook;
     private ProjectileViews _projectiles = null!;
 
+    // The driver's focus so far, metres from its camera (0 until the first look), and how far it looks for something to focus on.
+    private float _focusNow;
+    private const float FocusReach = 800;
+
     /// <summary>
     /// The options' film look and depth of field on the camera in use: the strategy camera sharp around the ground it
-    /// looks at, the first-person view sharp up to the middle distance.
+    /// looks at, the driver's view sharp on what its crosshair rests on and blurred behind it (user 2026-12-18: "dass man
+    /// immer das Ziel, was man anvisiert, scharf sieht").
     /// </summary>
     private void ShowFilmLook()
     {
@@ -652,7 +667,17 @@ public partial class Game : Node3D
         _filmLook.Visible = GameOptions.FilmLook;
         var blur = (float)GameOptions.DepthOfField;
         if (_driven is not null)
-            FilmLook.Focus(_firstPersonCamera, 45, blur, near: false);
+        {
+            if (blur > 0)
+            {
+                // The point under the crosshair (a model, a wall or the ground, else far off in the air); the focus follows it
+                // quickly but not in one frame, so a sweep across near and far ground does not flicker.
+                var (point, _) = SightAt(GunSightAt, FocusReach);
+                var wanted = Mathf.Clamp(_firstPersonCamera.GlobalPosition.DistanceTo(point), 2, FocusReach);
+                _focusNow = _focusNow <= 0 ? wanted : Mathf.Lerp(_focusNow, wanted, 1 - Mathf.Exp(-10 * (float)GetProcessDeltaTime()));
+            }
+            FilmLook.Focus(_firstPersonCamera, _focusNow > 0 ? _focusNow : 45, blur, near: false, behind: true);
+        }
         else
             FilmLook.Focus(_rig.Camera, _rig.Distance, blur);
     }
@@ -707,6 +732,19 @@ public partial class Game : Node3D
                     // A relic of a seeding centuries old (name@old, act 1's graveyard) is faded and dusted.
                     if (placement.TypeName.EndsWith("@old", StringComparison.Ordinal))
                         Weathered(prop);
+                    // Out on the plain a prop stands in the sand, not on it (user 2026-12-15: the crates looked pasted in).
+                    if (prop.MaterialOverlay is null && placement.TypeName != "barricade")
+                    {
+                        prop.Position += Vector3.Down * Props.SandSink;
+                        // Crates thrown out of the ship lie tipped, each its own way, and so does its wreckage.
+                        if (placement.TypeName.StartsWith("crate_", StringComparison.Ordinal))
+                            Props.Tip(prop, ground, 5, 16);
+                        else if (Props.Wreckage(placement.TypeName, ground) is not null)
+                            Props.Tip(prop, ground, 3, 10, sinkShare: 0.2f);
+                        // In a hollow of its own, with a low wall of sand round it.
+                        if (SandRim.Around(prop, ground.Y) is { } rim)
+                            root.AddChild(rim);
+                    }
                     root.AddChild(prop);
                     _artefactModels[index] = prop;
                 }
@@ -816,7 +854,11 @@ public partial class Game : Node3D
         {
             if (!_artefactModels.TryGetValue(artefact.Placement, out var model) || model is not VisualInstance3D shape)
                 continue;
-            var box = shape.GlobalTransform * shape.GetAabb();
+            // One put together of several models (a crate wall's crates, Props.CrateWall) has no mesh of its own, and its own
+            // box is a point at its foot: it is met on all of them (play test 2026-12-12, P-16: "muss man genau auf eine
+            // Stelle zielen, erst dann erscheint das Fadenkreuz-Ziel").
+            var own = shape is MeshInstance3D { Mesh: null } ? ActorView.MeshBounds(shape, Transform3D.Identity) ?? shape.GetAabb() : shape.GetAabb();
+            var box = shape.GlobalTransform * own;
             if (box.IntersectsSegment(from, from + direction * camera.Far) && from.DistanceTo(box.GetCenter()) < nearest)
             {
                 nearest = from.DistanceTo(box.GetCenter());
@@ -966,15 +1008,20 @@ public partial class Game : Node3D
         UpdateFirstPersonCamera();
         CutsceneIfAsked(delta);
         FollowStoryEnd(delta);
+        FollowStoryExit();
         FollowStoryFilm(delta);
         FollowStealth(delta);
         FollowEraser(delta);
         FollowAct1();
+        FollowTombSpider();
+        FollowStoryFuse();
         FollowStoryTravel();
+        FollowStorySaves(delta);
         UpdateTowerMode();
         ShowFilmLook();
         ShowInteriors();
         ShowHealing();
+        ShowVirus();
         if (Fog is not null)
         {
             // A cutscene is seen and heard as from inside a machine: the fog of war does not darken it.
@@ -1297,6 +1344,7 @@ public partial class Game : Node3D
     private void TakeScreenshotIfAsked(double delta)
     {
         TakeDeckMapIfAsked(delta);
+        ProbeFpsIfAsked(delta);
         FollowHangar();
         ScriptHangar();
         ScriptProving();
@@ -1364,6 +1412,10 @@ public partial class Game : Node3D
         if (_runTime == 0 && float.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_HURT"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var hurtShare))
             foreach (var machine in World.Machines)
                 machine.HitPoints = Math.Max(1, (int)(machine.MaxHitPoints * hurtShare));
+        // MACHINES_SCREENSHOT_RESEARCHED=1: all the player may research is, to look at what a factory offers; with a weapon
+        // combo instead of the 1, all but the machines that carry it, to look at them in a lab.
+        if (_runTime == 0 && System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_RESEARCHED") is { Length: > 0 } unresearched)
+            World.Races[Player].Researched.UnionWith(World.Races[Player].Available.Where(k => k.WeaponCombo != unresearched));
         // e.g. "HARDWARE_LAB,CIVILIAN,1": a finished building of the player's where it fits nearest the camera, a lab with
         // something to research and the player's technicians going in.
         // several with ';', another race's as "Blue:FACTORY,MILITARY,1", moved that many metres east and south with two more numbers.
@@ -1580,6 +1632,17 @@ public partial class Game : Node3D
         // MACHINES_SCREENSHOT_CHAT=<said>|<typed> in a multiplayer match: says one to everyone, then types the other.
         if (_runTime == 0 && Online && System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_CHAT")?.Split('|') is [var said, var typed])
             _hud.Chat.Automate(said, typed);
+        // MACHINES_SCREENSHOT_MISSILES=<seconds>[,<metres off>[,<metres apart>[,<launcher>]]]: the launchers' missiles (or one launcher's, 8 the large one) one above the
+        // other before the camera, that far into the match, that far off (30) and apart (3.5).
+        if (System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_MISSILES")?.Split(',') is [var missilesWhen, .. var missilesHow]
+            && double.TryParse(missilesWhen, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var missilesAt)
+            && _runTime < missilesAt && _runTime + delta >= missilesAt && GetViewport().GetCamera3D() is { } lens)
+        {
+            float Asked(int at, float otherwise) => missilesHow.Length > at && float.TryParse(missilesHow[at], System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var asked) ? asked : otherwise;
+            var view = lens.GlobalBasis;
+            _projectiles.ShowMissiles(Player, lens.GlobalPosition - view.Z * Asked(0, 30) - view.X * ProjectileViews.PosedSpeed * 1.3f, view.X, view.Y, Asked(1, 3.5f), (int)Asked(2, 0) - 1);
+        }
         // MACHINES_SCREENSHOT_EXPLODE=<seconds>,<size>: something that size blows up where the camera looks, that far in.
         if (System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_EXPLODE")?.Split(',') is [var explodeAt, var explodeSize]
             && _runTime < double.Parse(explodeAt, System.Globalization.CultureInfo.InvariantCulture)
@@ -1632,6 +1695,9 @@ public partial class Game : Node3D
         if (!_viewsSynced && _assets.EffectMesh("debris") is { } wreck)
             Scrap(wreck);
         var room = World.Arena is not null && _viewsSynced && _catchingUpSince is null ? TroopsShownPerTick : int.MaxValue;
+        // The tick the views go to, and how far the frame is into the next (ActorView's even step between ticks).
+        ActorView.StepTick = World.Tick;
+        ActorView.StepCarry = (float)Math.Clamp(_accumulator, 0, GameWorld.Dt);
         foreach (var actor in World.Actors)
         {
             // Captured or turned actors are rebuilt in their new colours.
@@ -1876,6 +1942,13 @@ public partial class Game : Node3D
                         _audio.PlayGui("gui/sounds/machhit.wav");
                     _audio.Play(SoundTable.HitSound(weapon, Random.Shared.Next(1, 5)), at);
                     break;
+                // The virus jumps from one machine to the next (not where its bolt brought it): a yellow bolt of lightning between them.
+                case GameEventKind.VirusCaught when e.Other is { } source && World.Infections.TryGetValue(e.Actor, out var caught)
+                                                    && source != caught.Outbreak.Carrier
+                                                    && _views.TryGetValue(source, out var sourceView) && _views.TryGetValue(e.Actor, out var nextView):
+                    _support.VirusJumps(sourceView.Centre, nextView.Centre);
+                    _audio.Play("SID_VIRUS_JUMP", nextView.Centre);
+                    break;
                 case GameEventKind.Blast when e.Detail is { } weapon:
                     _audio.Play(SoundTable.BlastSound(weapon), at);
                     // The nuke and the punch shake the earth (MachPhysNuclearBomb, MachPhysPunchBlast).
@@ -2008,6 +2081,11 @@ public partial class Game : Node3D
                     _hud.Message("Mineral site found");
                     _audio.Say("VID_GEO_MINERAL_LOCATED");
                     break;
+                // In a story only the hero's near-death warning is spoken (Machines.Sim.Story.StoryReports), and not over a story line.
+                case GameEventKind.VoiceMail when World.Story is not null:
+                    if (Machines.Sim.Story.StoryReports.Heard(World, Me, e) && !StoryAudio.Speaking)
+                        _audio.Say(e.Detail!, speaker: e.Actor, story: true);
+                    break;
                 case GameEventKind.VoiceMail when e.Other == (int)Player && e.Detail is { } mail:
                     // The mission script's mails wait their turn rather than being dropped.
                     _audio.Say(mail, queue: true, speaker: e.Actor);
@@ -2137,6 +2215,54 @@ public partial class Game : Node3D
             healing.Add((healer.Id, healerView.Muzzle(charger.Mounting, charger.Spec, 0) ?? healerView.Centre, patientView));
         }
         _support.ShowHealing(healing);
+    }
+
+    // The second of its infection each infected machine was last shown at, so each second's drain jolts it once.
+    private readonly Dictionary<int, int> _virusSeconds = [];
+
+    // The buzz infected machines hum with, of so many at most: more would drown the battle.
+    private readonly Dictionary<int, GameAudio.LoopSound> _virusHums = [];
+    private const int VirusHums = 4;
+
+    /// <summary>
+    /// The machines with the virus crackle with its arcs (SupportEffects.Virus.cs); at each second's drain, as the simulation
+    /// takes it (GameWorld.UpdateVirus), the arcs leap all over one, it crackles, flickers dark and smoke comes from its
+    /// faceplate. A few of them hum with the virus's buzz. One indoors or aboard a transport, where the virus takes nothing,
+    /// shows none of it.
+    /// </summary>
+    private void ShowVirus()
+    {
+        var infected = new List<ActorView>();
+        foreach (var (id, infection) in World.Infections)
+        {
+            if (World.Find<Machine>(id) is not { Inside: null, IsDead: false } || !_views.TryGetValue(id, out var view))
+                continue;
+            infected.Add(view);
+            var second = (World.Tick - infection.Since) / GameWorld.TicksPerSecond;
+            if (_virusSeconds.TryGetValue(id, out var shown) && shown != second && second > 0)
+            {
+                _support.VirusDrains(view);
+                _effects.FaceplateSmoke(view, 0);
+                _audio.Play("SID_VIRUS_HIT", view.Centre);
+            }
+            _virusSeconds[id] = second;
+            if (!_virusHums.ContainsKey(id) && _virusHums.Count < VirusHums)
+            {
+                var hum = _audio.Loop("VirusHum");
+                view.AddChild(hum.Player);
+                hum.Play("SID_VIRUS_HUM");
+                _virusHums[id] = hum;
+            }
+        }
+        foreach (var gone in _virusSeconds.Keys.Where(id => !World.Infections.ContainsKey(id)).ToList())
+            _virusSeconds.Remove(gone);
+        foreach (var (id, hum) in _virusHums.Where(h => !infected.Any(v => v.ActorId == h.Key)).ToList())
+        {
+            if (IsInstanceValid(hum.Player))
+                hum.Player.QueueFree();
+            _virusHums.Remove(id);
+        }
+        _support.ShowVirus(infected);
     }
 
     /// <summary>
@@ -2451,16 +2577,14 @@ public partial class Game : Node3D
     }
 
     /// <summary>
-    /// A seat as a notice names what it plays: in a battle its hero ("3 · Torque"), in the story the Grunt by the host's name
-    /// for it, else the name its row started with.
+    /// A seat as a notice names what it plays: in a battle its hero ("3 · Torque"), in the story the Grunt, Ike or Bob, else
+    /// the name its row started with.
     /// </summary>
     private string HeroOrSeatName(PlayerId player) =>
         World.Battle is { } run ? HeroLabel(run, player) : StoryGruntName(player) ?? World.Players.Rows.FirstOrDefault(r => r.Id == player)?.Name ?? player.ToString();
 
-    /// <summary>The name the host gave the Grunt at a seat of the story (Ike's, Bob's); null for the Locator's and outside a story.</summary>
-    private string? StoryGruntName(PlayerId player) => World.Story is { } story && story.Seats.IndexOf(player) is > 0 and var seat
-        ? seat == 1 ? story.Options.IkeName : story.Options.BobName
-        : null;
+    /// <summary>The Grunt at a seat of the story, Ike or Bob (<see cref="StoryReadout.NameOf"/>); null for the Locator's and outside a story.</summary>
+    private string? StoryGruntName(PlayerId player) => World.Story is { } story && story.Seats.IndexOf(player) > 0 ? StoryReadout.NameOf(story, player) : null;
 
     /// <summary>
     /// This player's turns came too late for too long and the relay handed them over (P2 design §2.6): in a battle a bot
@@ -2492,7 +2616,7 @@ public partial class Game : Node3D
             return;
         if (joined && World.Battle is { } run)
             _hud.Message(Lang.T("You take over {0}", HeroLabel(run, Me)));
-        // A story's late joiner takes over a Grunt the computer played, by the name the host gave it.
+        // A story's late joiner takes over a Grunt the computer played, Ike or Bob.
         else if (joined && StoryGruntName(Me) is { } grunt)
             _hud.Message(Lang.T("You take over {0}", grunt));
         if (World.Wired is not null)
@@ -2649,7 +2773,8 @@ public partial class Game : Node3D
     /// </summary>
     private void SaveReplay()
     {
-        if (_replaySaved || Watching || World.Tick == 0)
+        // A match gone on from a saved state has no recording of what came before it.
+        if (_replaySaved || Watching || World.Tick == 0 || _putBack)
             return;
         _replaySaved = true;
         try
@@ -2726,14 +2851,19 @@ public partial class Game : Node3D
         _menu.GetParent().QueueFree();
         _menu = null;
         _rig.Active = _driven is null && !_heroDown && _watched is null;
-        if (_driven is not null || _heroDown || _watched is not null)
+        if (_driven is not null && !_heroDown && _watched is null)
+            CaptureDrivingMouse();
+        else if (_heroDown || _watched is not null)
             Input.MouseMode = Input.MouseModeEnum.Captured;
         if (!Online)
             Paused = _pausedBeforeMenu;
     }
 
-    /// <summary>Whether this match can be saved, restarted or swapped for a saved one: a game on this machine.</summary>
-    public bool CanSave => !Online && !Watching && World.Winner is null && World.Wired is not { Phase: Machines.Sim.Survival.WiredPhase.Ended } && World.Battle is null;
+    /// <summary>Whether this match can be restarted: a game on this machine, still going on.</summary>
+    public bool CanRestart => !Online && !Watching && World.Winner is null && World.Wired is not { Phase: Machines.Sim.Survival.WiredPhase.Ended } && World.Battle is null;
+
+    /// <summary>Whether it can be saved now; a story not under a film or once the chapter is over.</summary>
+    public bool CanSave => CanRestart && (World.Story is null || CanSaveStory);
 
     /// <summary>The match so far, saved under <paramref name="name"/>; null when it went well, otherwise why not.</summary>
     public string? SaveGame(string name)
@@ -2741,13 +2871,19 @@ public partial class Game : Node3D
         try
         {
             Directory.CreateDirectory(SaveFolder);
+            if (World.Story is not null)
+            {
+                var chosen = System.IO.Path.GetInvalidFileNameChars();
+                SaveStory(SaveFile(new string(name.Select(c => chosen.Contains(c) ? '_' : c).ToArray())), wait: true);
+                return null;
+            }
             var match = MatchRequest.Current.ToMatchInfo(_seed, _session.InputDelay, World.Terrain?.Fingerprint());
             var invalid = System.IO.Path.GetInvalidFileNameChars();
             var file = System.IO.Path.Combine(SaveFolder, new string(name.Select(c => invalid.Contains(c) ? '_' : c).ToArray()) + SaveExtension);
             new Replay(match, _session.Played, World.Tick, _session.Presence).Save(file);
             return null;
         }
-        catch (IOException exception)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException)
         {
             return exception.Message;
         }
@@ -2759,8 +2895,7 @@ public partial class Game : Node3D
         try
         {
             // The saved game's first person plays on.
-            var saved = Replay.Load(path);
-            MatchRequest.Current = MatchRequest.FromMatch(saved.Match, clientId: -1) with { Saved = saved };
+            MatchRequest.Current = MatchRequest.ForSaved(path);
             GetTree().ChangeSceneToFile("res://scenes/Main.tscn");
             return null;
         }
@@ -2783,6 +2918,7 @@ public partial class Game : Node3D
     /// <summary>The same, and with <paramref name="home"/> to the main page itself rather than where the match was set up.</summary>
     public void ExitToMenus(bool home)
     {
+        SaveStoryOnLeaving();
         SaveReplay();
         if (Online)
         {
@@ -3523,7 +3659,7 @@ public partial class Game : Node3D
         _firstPersonCamera.Current = true;
         _lookPitch = 0;
         _headTarget = 0;
-        Input.MouseMode = Input.MouseModeEnum.Captured;
+        CaptureDrivingMouse();
         _weaponSelect = int.MaxValue;
         // A panel button keeping the focus would take Tab for moving the focus on.
         GetViewport().GuiReleaseFocus();
@@ -3534,6 +3670,7 @@ public partial class Game : Node3D
             _audio.PlayGui("gui/sounds/weapchng.wav");
         _aimYaw = machine.Facing;
         ForgetGun();
+        // No hint of the keys comes up: the hot keys page in the menus lists them.
     }
 
     // Which camera first person came from, and goes back to unless told otherwise.
@@ -3635,10 +3772,15 @@ public partial class Game : Node3D
     private bool TurningHead => GameOptions.ClassicDriving && _driven is { CanTurnUpperBody: true }
         && (ShiftLooks || !WeaponButtons && Input.IsMouseButtonPressed(MouseButton.Right));
 
+    private static readonly bool StillForScreenshot = System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_STILL") == "1";
+
     private void FirstPersonInput(InputEvent @event)
     {
         // Behind the menus (opened over a run's first person) the mouse neither looks nor turns.
         if (_screen.Lost || MenuShown is not null)
+            return;
+        // MACHINES_SCREENSHOT_STILL=1: the real mouse neither looks nor turns, so a picture comes out the same each run.
+        if (@event is InputEventMouseMotion && StillForScreenshot)
             return;
         switch (@event)
         {
@@ -3666,7 +3808,7 @@ public partial class Game : Node3D
             case InputEventKey { Pressed: true, Echo: false } key when KeyMap.Is(key, KeyMap.Act.Pause) && !TakenInFirstPerson(key.Keycode):
                 TogglePause();
                 break;
-            case InputEventKey { Pressed: true, Echo: false } key when KeyMap.Is(key, KeyMap.Act.Weapons) && !WeaponButtons:
+            case InputEventKey { Pressed: true, Echo: false } key when KeyMap.Is(key, KeyMap.Act.Weapons) && !WeaponButtons && !StoryMapKey(key):
                 SelectNextWeapons();
                 break;
             // N switches the goggles of a machine that has them.
@@ -3679,12 +3821,19 @@ public partial class Game : Node3D
                 if (_driven is { } centred)
                     _aimYaw = centred.Facing;
                 break;
-            // In a run or a battle the hero is seen from its faceplate or from behind (Game.Chase.cs): its key, or the wheel; a
-            // story keeps to the faceplate until it lets the hero out (ChaseAllowed), and F is its Hack / use.
-            case var pressed when KeptInFirstPerson && ChaseAllowed && KeyMap.Is(pressed, KeyMap.Act.ChaseView):
+            // The driven machine is seen from its faceplate or from behind (Game.Chase.cs): in a run or a battle with its key or
+            // the wheel, in any other match (a skirmish) with the wheel, as F leaves first person there; a story keeps to the
+            // faceplate until it lets the hero out (ChaseAllowed), F is its Hack / use, and its own key switches (Game.StoryDrone).
+            case var pressed when KeptInFirstPerson && World.Story is null && ChaseAllowed && KeyMap.Is(pressed, KeyMap.Act.ChaseView):
                 ToggleChase();
                 break;
-            case InputEventMouseButton { Pressed: true } wheel when KeptInFirstPerson && ChaseWheel(wheel):
+            case InputEventMouseButton { Pressed: true } wheel when ChaseWheel(wheel):
+                break;
+            case var pressed when World.Story is null && KeyMap.Is(pressed, KeyMap.Act.MouseLook):
+                ToggleMouseLook();
+                break;
+            // With the mouse look off the mouse neither looks nor turns: the cursor is free.
+            case InputEventMouseMotion when !MouseLooks:
                 break;
             case InputEventMouseMotion motion when FreeLook:
                 _aimYaw = Mathf.Wrap(_aimYaw + motion.Relative.X * LookPerPixel, -Mathf.Pi, Mathf.Pi);
@@ -3718,6 +3867,34 @@ public partial class Game : Node3D
                 RunInput(@event);
                 break;
         }
+    }
+
+    /// <summary>
+    /// Whether the mouse turns the driven machine's view (the options' Mouse look, <see cref="GameOptions.MouseLook"/>): a
+    /// story always looks with it.
+    /// </summary>
+    private bool MouseLooks => GameOptions.MouseLook || World.Story is not null;
+
+    /// <summary>
+    /// With the modern keys, whether the keys turn the view and the machine follows it, its upper body at once and its hull at
+    /// its rate, as for a machine without an upper body: the story's Locator (HullFollowsView), and any machine while the
+    /// mouse look is off, which would otherwise leave an upper body's view where it stood.
+    /// </summary>
+    private bool ViewOnKeys(Machine machine) => HullFollowsView(machine) || !MouseLooks;
+
+    /// <summary>The mouse as driving wants it: held for looking, or free with the mouse look off.</summary>
+    private void CaptureDrivingMouse() =>
+        Input.MouseMode = MouseLooks ? Input.MouseModeEnum.Captured : Input.MouseModeEnum.Visible;
+
+    /// <summary>The mouse look's key: off, the cursor comes free and the view stays where it is; on, the mouse looks again.</summary>
+    private void ToggleMouseLook()
+    {
+        GameOptions.MouseLook = !GameOptions.MouseLook;
+        _mouseTurn = 0;
+        CaptureDrivingMouse();
+        _hud.Message(GameOptions.MouseLook
+            ? Lang.T("Mouse look on ({0} frees the cursor)", KeyMap.Name(KeyMap.Act.MouseLook))
+            : Lang.T("Mouse look off: the keys turn ({0} looks again)", KeyMap.Name(KeyMap.Act.MouseLook)));
     }
 
     // The mouse looks down as it comes back, up with the options' Reverse F.P. Mouse (MachGuiFirstPerson).
@@ -3802,10 +3979,10 @@ public partial class Game : Node3D
             // Modern: Q and E turn; A and D step sideways where the machine can (legs, hover, flight), else turn too.
             if (machine.CanStrafe)
                 strafe = keys;
-            if (machine.CanTurnUpperBody && HullFollowsView(machine))
+            if (machine.CanTurnUpperBody && ViewOnKeys(machine))
             {
-                // The story's Locator: its head looks where the view looks at once, and its legs turn after it as a hull
-                // without an upper body does (user 2026-12-03: the turret's own keys felt wholly changed).
+                // The story's Locator, and any machine while the mouse look is off: its head looks where the view looks at once,
+                // and its legs or hull turn after it as a hull without an upper body does (user 2026-12-03: the turret's own keys felt wholly changed).
                 turn = FollowTurn(machine, out _);
                 _headTarget = Mathf.Wrap(_aimYaw - machine.Facing, -Mathf.Pi, Mathf.Pi);
             }
@@ -3902,6 +4079,7 @@ public partial class Game : Node3D
     /// Where the line of sight through a point of the screen first meets a model (not the driven machine's) or the
     /// ground, at most <paramref name="range"/> metres from the camera, else where it ends in the air
     /// (MachPhys1stPersonDriver::aimData); with the actor it met, if any. In the dark of the fog it meets no actor.
+    /// Of the artefacts it meets, in a story, those that can be shot to pieces or are struck on their own ground only (the escape's crate walls, act 1's crates and wrecks, the bunker's door and entrance: <see cref="ShootableArtefactAt"/>).
     /// </summary>
     private (Vector3 Point, Actor? Actor) SightAt(Vector2 screen, float range)
     {
@@ -3918,6 +4096,8 @@ public partial class Game : Node3D
                 if (view.ActorId != _driven?.Id && view.Hit(from, direction) is { } distance && distance < nearest)
                     (nearest, met) = (distance, view);
             }
+            if (ShootableArtefactAt(from, direction, nearest) is { } wall)
+                return (from + direction * wall.Distance, wall.Wall);
         }
         return (from + direction * nearest, met is null ? null : World.Find(met.ActorId));
     }
@@ -3975,7 +4155,7 @@ public partial class Game : Node3D
             LookWithKeys();
         // With the modern keys a machine without an upper body turns its view with the keys, smoothly, and the hull
         // follows it at the same rate.
-        if (FreeLook && (!machine.CanTurnUpperBody || HullFollowsView(machine)) && (!Paused || Online) && !ScreenOver && !InCutscene)
+        if (FreeLook && (!machine.CanTurnUpperBody || ViewOnKeys(machine)) && (!Paused || Online) && !ScreenOver && !InCutscene)
             _aimYaw = Mathf.Wrap(_aimYaw - KeyTurn(machine) * HullTurnRate(machine, SlowHeld()) * (float)GetProcessDeltaTime(),
                 -Mathf.Pi, Mathf.Pi);
         // A sighted driver's gun as it will stand, and where its sight is drawn; the upper body points there at once.
@@ -3988,8 +4168,8 @@ public partial class Game : Node3D
         if (machine.CanTurnUpperBody && !aimsGun)
             view.UpperBodyAngle = _headTarget;
         var head = HeadNow(machine);
-        // From behind the hero (Game.Chase.cs), or from its faceplate; a story's prologue and first act only ever from the
-        // faceplate (ChaseShown, Game.StoryView).
+        // From behind the hero (Game.Chase.cs), or from its faceplate; a story only ever from the faceplate until its hero
+        // has the camera drone (ChaseShown, Game.StoryDrone.cs).
         var chased = ChaseShown;
         if (chased)
             PlaceChaseCamera(machine, view, GetProcessDeltaTime());
@@ -4038,6 +4218,7 @@ public partial class Game : Node3D
         _hud.Weapons.Waiting = act => aimsGun && _waiting.Contains(act);
         _hud.Weapons.ShowTriggers(WeaponButtons ? GunPlaces(machine) : null);
         _hud.Weapons.ShowAutoGuns(machine.AutoGuns, _autoGunsHeld);
+        _hud.Weapons.ShowTool(StoryTool(machine));
         _hud.Radar.Driven = machine;
         // A sighted driver's radar turns with the view, its arrow showing where the hull goes from there.
         _hud.Radar.Head = aimsGun ? Mathf.Wrap(_aimYaw - machine.Facing, -Mathf.Pi, Mathf.Pi) : head;
@@ -4067,7 +4248,7 @@ public partial class Game : Node3D
         // The compass reads the heading as the original's azimuth: degrees anticlockwise from its x axis.
         _hud.Crosshair.Heading = Mathf.RadToDeg(FreeLook ? _aimYaw : machine.Facing + head);
         _hud.Crosshair.Aim = aimed is null ? Crosshair.Sight.None
-            : !World.AreEnemies(Player, aimed.Race) ? Crosshair.Sight.Friend
+            : !Foe(aimed) ? Crosshair.Sight.Friend
             : WeaponsBear(machine, view.Eye, sighted) ? Crosshair.Sight.Enemy
             : Crosshair.Sight.Miss;
     }

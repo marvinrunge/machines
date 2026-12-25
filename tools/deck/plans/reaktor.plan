@@ -1,0 +1,180 @@
+// Akt 2, Abschnitt 4b "Reaktordeck" (docs/STORY.md, Akt 2 im Detail): the reactor leaks. Reroute power, flood the
+// cooling, seal rooms; a power and switch puzzle with time pressure in waves. The energy cell is the part to take.
+//   node tools/deck/build.mjs tools/deck/plans/reaktor.plan && node tools/deck/deck.mjs data/planets/reaktor/reaktor.deck
+// The deck is a wheel: the reactor hall in the middle, a ring corridor round it with a bulkhead at each corner, and the
+// work rooms outside the ring. The four corner rooms (switch rooms, valve room, pump chamber) each open onto two legs of
+// the ring, so a sealed bulkhead is walked round through a room; the middle rooms (tanks, heat exchanger) open onto one.
+// North is the hub (map wrack): in at the foot of its shaft (exit_reaktor: the fallen bridge as a ramp, down to this
+// deck) and through the lock, out by the freight lift behind the cell store in the south.
+// Size classes: L-7 crawls the ducts V1-V4 (3 m), which join the outer rooms behind the ring's back, and slips through
+// the 4 m gap beside the rubble in the south leg; the Grunts take the 8 m doors and the 12 m bulkheads. No machine of the
+// ship's is set here: the enemy is the reactor and the clock.
+// The deck is not even: the leak sits in the hall's north-east and has burnt through into the east leg, so the east side
+// (switch room east, heat exchanger, the pump chamber's door M) is the hot side and is sealed first with D and E; the
+// pump chamber keeps its cold door N. The south leg is broken east of the hall's door, so with the east leg sealed the
+// switch room east is L-7's alone (the gap, the door P; or the duct V3 from the cell store).
+deck reaktor 420 300
+title Akt 2 "Drei Teile", 4b Reaktordeck: the leaking reactor, the ring and its bulkheads (docs/STORY.md, Akt 2 im Detail, Abschnitt 4b)
+note The way: in from the hub at the foot of the shaft (EIN) and the lock (SL) onto the ring, face to face with the reactor hall. The
+note loop: switch room west S1 (power), tanks KT and valve room RV (flood the cooling), switch room east S2 and pump
+note chamber PK, round the ring RN RE RS RW or through the corner rooms once the bulkheads C D E F are shut. The cell
+note store EL in the south opens with the power rerouted; out by the freight lift LL.
+
+// ---- In: the shaft foot and the lock (north) --------------------------------------------------------------------------------
+room EIN 184 256 232 288 h=12 s=4 | Schachtfuß (die Rampe vom Wrack herab)
+room SL 196 228 220 252 h=10 s=4 | Schleuse
+door A einstieg_schleuse door closed 204 252 212 256
+door B schleuse_ring door closed 204 224 212 228
+marker spawn_l7 208 272 270 hero
+marker spawn_ike 196 280 270 hero
+marker spawn_bob 220 280 270 hero
+marker entry_hub 208 284 270 route
+// Back to the hub the way the trio came: up the ramp to the wreck's shaft.
+zone exit_hub_zone 200 280 216 288 trigger to=wrack at=reaktor
+light einstieg EIN emergency
+light schleuse SL on
+
+// ---- The ring: four legs, 12 m wide, a bulkhead (blast door, open, to be sealed) at each corner ------------------------
+room RN 136 212 280 224 h=12 s=4 | Ringgang Nord
+room RS 136 80 280 92 h=12 s=4 | Ringgang Süd
+room RW 136 96 148 208 h=12 s=4 | Ringgang West
+room RE 268 96 280 208 h=12 s=4 | Ringgang Ost
+door C schott_nordwest blast open 136 208 148 212
+door D schott_nordost blast open 268 208 280 212
+door E schott_suedost blast open 268 92 280 96
+door F schott_suedwest blast open 136 92 148 96
+fill h 244 84 256 92              // the south leg has come down east of the reactor door: a 4 m gap is left, L-7's only
+fill c 160 220 168 224
+fill c 276 120 280 128
+fill . 264 176 268 188            // the leak has burnt through the hall's wall into the east leg: 12 m of wall are gone
+fill c 136 168 140 176
+marker schott_c 142 204 270 switch
+marker schott_d 274 204 270 switch
+marker schott_e 274 100 90 switch
+marker schott_f 142 100 90 switch
+light ring_nord RN emergency
+light ring_sued RS emergency
+light ring_west RW emergency
+light ring_ost RE emergency
+
+// ---- The reactor hall: the vessel in the middle, a catwalk round it, the leak on its north-east side ---------------------
+room RH 152 96 264 208 h=40 s=4 | Reaktorhalle
+door G reaktor_nord blast open 200 208 216 212
+door H reaktor_sued blast open 200 92 216 96
+door I reaktor_west door open 148 148 152 156
+door J reaktor_ost door open 264 148 268 156
+fill = 176 120 240 184            // the catwalk round the vessel (over the sump the cooling floods)
+fill h 192 128 224 176            // the reactor vessel
+fill h 184 136 232 168
+fill h 160 104 172 116            // coolant pump heads in the hall's corners
+fill h 244 104 256 116
+fill h 160 188 172 200
+fill c 248 192 256 196            // the north-east pump head is gone: the leak
+fill c 204 100 212 104
+// Grate windows from the ring into the hall: the glow of the vessel goes with the trio round the ring.
+fill g 148 112 152 136
+fill g 148 168 152 192
+fill g 264 112 268 136
+fill g 168 208 192 212
+fill g 224 92 248 96
+marker leck 238 182 45 leak
+marker console_reaktor 208 112 90 terminal
+marker screen_reaktor 208 200 270 screen
+zone leck_zone 224 168 280 208 hazard    // the hot corner: the hall's north-east and the east leg's north end
+zone flut_reaktor 176 120 240 184 flood
+light reaktor RH emergency
+
+// ---- West: power and coolant ---------------------------------------------------------------------------------------------
+// Switch room west (the corner room north-west): rows of switch cabinets, the reroute puzzle's first half.
+room S1 64 184 132 244 h=10 s=4 | Schaltraum West
+door K schaltraum_west_ring door closed 132 188 136 196
+door L schaltraum_west_nord door closed 132 212 136 220
+fill h 76 200 80 232
+fill h 92 200 96 232
+fill h 108 200 112 232
+fill # 64 184 76 196              // the room's south-west corner has caved in
+marker schalter_w1 70 224 180 switch
+marker schalter_w2 86 216 180 switch
+marker schalter_w3 102 216 180 switch
+marker hauptschalter_west 122 238 90 terminal hack
+light schaltraum_west S1 off
+// The coolant tanks (the middle room west): three tanks, the tank valve at the far end.
+room KT 24 132 132 172 h=16 s=4 | Kühlmitteltanks
+door S tanks_ring door closed 132 148 136 156
+fill h 44 140 64 164
+fill h 76 140 96 164
+fill h 108 140 124 164
+marker tankventil 32 152 180 valve
+marker wreck_tanks 100 168 0 wreck      // a maintenance machine still topping up a tank that has run dry
+light tanks KT off
+// The valve room (the corner room south-west): the valves that flood the reactor's sump; one is held open by a Grunt.
+room RV 64 60 132 120 h=10 s=4 | Ventilraum
+door Q ventilraum_ring door closed 132 108 136 116
+door R ventilraum_sued door closed 132 80 136 88
+fill h 76 68 84 80
+fill h 76 100 84 112
+fill h 100 84 112 96
+marker ventil_1 70 90 180 valve
+marker ventil_2 92 114 270 valve hold
+marker ventil_3 120 66 270 valve
+light ventilraum RV off
+// L-7's ducts behind the west rooms: tanks - switch room, tanks - valve room.
+duct V1a 40 172 43 215 s=4 | Kriechschacht (Tanks - Schaltraum West)
+duct V1b 40 212 64 215 s=4
+duct V2a 40 89 43 132 s=4 | Kriechschacht (Tanks - Ventilraum)
+duct V2b 40 89 64 92 s=4
+
+// ---- East: pumps, heat exchanger, the second switch room -------------------------------------------------------------------
+// Pump chamber (the corner room north-east): the two feed pumps to start once the valves stand open.
+room PK 284 184 372 252 h=14 s=4 | Pumpenkammer
+door M pumpen_ring door closed 280 188 284 196
+door N pumpen_nord door closed 280 212 284 220
+fill h 300 200 316 216
+fill h 332 224 348 240
+fill c 356 192 364 196
+marker pumpe_1 322 208 180 switch
+marker pumpe_2 326 232 0 switch
+light pumpen PK off
+// Heat exchanger (the middle room east): the exchanger blocks by the door, the cooling pool behind them under a catwalk.
+room WT 284 128 396 176 h=16 s=4 | Wärmetauscher
+door T tauscher_ring door closed 280 148 284 156
+fill h 296 132 312 148
+fill h 296 156 312 172
+fill = 328 148 388 156
+fill h 328 132 340 140
+fill h 376 164 388 172
+marker tauscher_bypass 384 152 0 valve
+zone becken 320 128 396 176 pool
+light tauscher WT emergency
+// Switch room east (the corner room south-east): the reroute puzzle's second half and the bulkheads' master desk.
+room S2 284 64 336 120 h=10 s=4 | Schaltraum Ost
+door O schaltraum_ost_ring door closed 280 108 284 116
+door P schaltraum_ost_sued door closed 280 80 284 88
+fill h 300 76 304 104
+fill h 316 76 320 104
+marker schalter_o1 310 90 0 switch
+marker schalter_o2 328 90 0 switch
+marker schottpult 292 70 270 terminal hack
+light schaltraum_ost S2 off
+// L-7's ducts in the east: from the shaft foot to the pump chamber, and from the switch room east to the cell store.
+duct V4a 300 252 303 272 s=4 | Kriechschacht (Einstieg - Pumpenkammer)
+duct V4b 232 269 303 272 s=4
+duct V3a 300 45 303 64 s=4 | Kabelschacht (Schaltraum Ost - Zellenlager)
+duct V3b 248 45 303 48 s=4
+
+// ---- South: the cell store and the way out ----------------------------------------------------------------------------------
+room EL 168 32 248 76 h=14 s=4 | Zellenlager (Energiezelle)
+door U zellenlager blast locked 200 76 216 80
+prop regal_1 rack 184 62 0 301
+prop regal_2 rack 232 62 0 302
+fill c 196 40 200 48
+fill c 216 40 220 48
+marker pickup_energiezelle 208 46 90 pickup
+marker console_zelle 208 68 270 terminal
+light zellenlager EL off
+room LL 192 8 224 28 h=14 s=4 | Lastenlift (zurück zum Wrack)
+door V zellenlager_lift door closed 204 28 212 32
+marker exit_lift 208 16 270 route
+// The freight lift comes out in the wreck's hold (wrack: arrive_lift, the Lastenlift R15b).
+zone exit_lift_zone 196 8 220 20 trigger to=wrack at=lift
+light lastenlift LL emergency

@@ -1,0 +1,32 @@
+Reachability on bug.deck (tools/deck/deck.mjs). Rooms are the ZONES tagged room; 4-connected cells.
+
+## Doors as they start (only DOORS marked open)
+- Locator (A, crawls) from spawn_l7: reaches EIN
+    not: N0 N0b N1 V1 N2 G3 V2a V2b V2c NK KO HG E0 VE1a VE1b VE1c Ks K SK VE2a VE2b VE2c SN ST SP1 SP2 LK
+- Grunt (A, wheels) from spawn_ike: reaches EIN
+    not: N0 N0b N1 V1 N2 G3 V2a V2b V2c NK KO HG E0 VE1a VE1b VE1c Ks K SK VE2a VE2b VE2c SN ST SP1 SP2 LK
+- Reaper/Commander (B) from spawn_reaper_1: reaches HG SK ST
+    not: EIN N0 N0b N1 V1 N2 G3 V2a V2b V2c NK KO E0 VE1a VE1b VE1c Ks K VE2a VE2b VE2c SN SP1 SP2 LK
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: EIN N0 N0b N1 V1 N2 G3 V2a V2b V2c NK KO HG E0 VE1a VE1b VE1c Ks K SK VE2a VE2b VE2c SN ST SP1 SP2 LK
+
+## Every door open
+- Locator (A, crawls) from spawn_l7: reaches EIN N0 N0b N1 V1 N2 G3 V2a V2b V2c NK KO HG E0 VE1a VE1b VE1c Ks K SK VE2a VE2b VE2c SN ST SP1 SP2 LK
+    not: -
+- Grunt (A, wheels) from spawn_ike: reaches EIN N0 N0b N1 N2 G3 NK KO HG E0 Ks K SK SN ST SP1 SP2 LK
+    not: V1 V2a V2b V2c VE1a VE1b VE1c VE2a VE2b VE2c
+- Reaper/Commander (B) from spawn_reaper_1: reaches EIN N1 KO HG SK ST
+    not: N0 N0b V1 N2 G3 V2a V2b V2c NK E0 VE1a VE1b VE1c Ks K VE2a VE2b VE2c SN SP1 SP2 LK
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: EIN N0 N0b N1 V1 N2 G3 V2a V2b V2c NK KO HG E0 VE1a VE1b VE1c Ks K SK VE2a VE2b VE2c SN ST SP1 SP2 LK
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, doors as they start
+- reaches EIN
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, every door open
+- reaches EIN N0 N0b N1 N2 G3 NK KO HG E0 Ks K SK SN ST SP1 SP2 LK
+
+## Checks (every door open, unless they say otherwise)
+PASS the Locator reaches every room
+PASS Grunts reach no duct
+PASS Grunts reach every room but the ducts and the rooms tagged nogrunt

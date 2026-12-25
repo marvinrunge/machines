@@ -1,0 +1,162 @@
+// Akt 3 "Funkstille", Abschnitte 1 "Taufe" and 2 "Das Echo" (docs/STORY.md, Akt 3 im Detail): the trio's own ship in
+// flight, seen from inside for the first time. Patched together from the escape pod, the engine and wreck parts; the
+// hangar hangs in its belly. The base of the later game: walk it, hangar, workbench, star map.
+//   node tools/deck/build.mjs tools/deck/plans/schiff.plan && node tools/deck/deck.mjs data/planets/schiff/schiff.deck
+deck schiff 240 180
+title Akt 3 "Taufe" and "Das Echo", the trio's ship from inside (docs/STORY.md, Akt 3 im Detail, Abschnitte 1 and 2)
+note The bow is east. The spine runs from the engine room (west) through the pod, the ship's heart, to the bridge with the
+note star map; the hangar hangs south of the pod (the belly) with the workshop beside it, a piece of the wreck's hold lies
+note north. Two loops for the Grunts (engine - workshop - hangar - pod, engine - hold - pod). Section 2's beacon sits in the
+note nav core's niche NK behind the bridge's north wall: seen through a grate from the bridge, reached by L-7 alone through
+note the crawl spaces (from the hold behind a stack, or from the neck G2).
+
+// ---- Section 1 "Taufe": the ship as the base --------------------------------------------------------------------
+// The pod, the heart: an octagon round its core column. The trio starts here.
+room POD 96 64 144 112 h=20 s=1 | Der Pod (das Herz des Schiffs)
+fill # 96 64 108 68
+fill # 96 68 104 72
+fill # 96 72 100 76
+fill # 132 64 144 68
+fill # 136 68 144 72
+fill # 140 72 144 76
+fill # 96 108 108 112
+fill # 96 104 104 108
+fill # 96 100 100 104
+fill # 132 108 144 112
+fill # 136 104 144 108
+fill # 140 100 144 104
+fill h 116 84 124 92                    // the pod's core column
+fill c 104 72 112 76                    // the pod's two benches
+fill c 128 72 136 76
+marker spawn_l7 120 76 270 hero
+marker spawn_ike 108 98 0 hero
+marker spawn_bob 132 98 180 hero
+marker pod_ruhe 120 102 90 safe         // where the trio stands to talk
+light pod POD on
+
+// The spine west: a cable corridor from the wreck, 16 m wide, to the engine room.
+room G1 52 80 92 96 h=8 s=1 | Rückgrat West (Kabelgang aus dem Wrack)
+door B rueckgrat_pod door open 92 84 96 92
+fill c 60 80 68 84
+fill c 76 92 84 96
+light g1 G1 emergency
+
+// The engine room: the engine from the wreck's stern sticks in from the west wall.
+room TW 12 56 48 128 h=16 s=1 | Maschinenraum (das Triebwerk)
+door A triebwerk_rueckgrat door open 48 84 52 92
+fill h 12 72 32 104                     // the engine block
+fill = 32 72 36 104                     // the walkway along its face
+fill c 32 120 44 124
+fill c 16 60 24 64
+marker triebwerk 34 88 180 terminal     // the engine's console (section 3: the jump only reaches the system's rim)
+marker tw_ventil 20 68 180 valve
+light tw TW on
+
+// The neck to the bridge: 8 m, a piece of pipe. Grunts pass, nothing bigger.
+room G2 148 84 176 92 h=8 s=1 | Hals zur Brücke
+door C pod_hals door open 144 84 148 92
+door D hals_bruecke door open 176 84 180 92
+light g2 G2 emergency
+
+// The bridge: the star map table in the middle (empty but for one point), the helm at the bow window (a grate: sight
+// passes), the scanner bench on the south wall. The bow tapers.
+room BR 180 56 224 120 h=12 s=1 | Brücke (Sternkarte)
+fill # 212 56 224 64
+fill # 216 64 224 72
+fill # 220 72 224 76
+fill # 212 112 224 120
+fill # 216 104 224 112
+fill # 220 100 224 104
+fill g 224 80 228 96                    // the bow window
+fill c 196 84 204 92                    // the star map table
+fill c 216 80 220 96                    // the helm
+fill c 196 56 208 60                    // the scanner bench
+marker sternkarte 193 88 0 screen terminal
+marker steuer 213 88 0 terminal
+marker scanner 202 62 270 screen        // reports the pulse (section 2)
+marker taufe 208 100 180 screen         // the naming of the ship, if the host has not done it in act 2
+marker post_ike 186 104 0 safe
+marker post_bob 186 72 0 safe
+zone sternkarte 188 76 212 100 trigger
+light bruecke BR on
+
+// The hangar in the belly: the trio's three cradles and a free one along the south wall, the hangar's board in the middle.
+room HA 88 12 152 60 h=16 s=1 | Hangar (im Bauch)
+door E pod_hangar door open 116 60 124 64
+fill h 100 12 104 20
+fill h 116 12 120 20
+fill h 132 12 136 20
+fill c 116 36 124 40                    // the hangar's board (ChipBoard)
+fill = 112 48 128 60                    // the lift platform down from the pod
+marker hangar 120 42 270 terminal
+marker cradle_ike 94 16 90 clamp
+marker cradle_l7 110 16 90 clamp
+marker cradle_bob 126 16 90 clamp
+marker cradle_frei 144 16 90 clamp
+prop ha_kiste_1 crate_large 94 54 0 301
+prop ha_kiste_2 crate_large 98 54 0 302
+prop ha_kiste_3 crate_small 146 54 0 303
+zone hangar 108 28 132 48 trigger
+light hangar HA on
+
+// The workshop with the workbench, between the engine room and the hangar.
+room WK 36 20 84 52 h=10 s=1 | Werkstatt (Werkbank)
+door G triebwerk_werkstatt door open 36 52 44 56
+door F werkstatt_hangar door open 84 32 88 40
+fill c 52 44 72 48                      // the workbench
+fill h 76 20 80 28                      // parts racks
+fill h 48 20 56 24
+marker werkbank 62 42 90 terminal repair
+marker repair_station 70 30 0 repair
+prop wk_kiste_1 crate_large 42 26 90 304
+prop wk_kiste_2 crate_small 66 24 0 305
+light werkstatt WK on
+
+// The hold: a piece of the mothership's cargo deck, stacked with what the wreck gave. The stack at the east wall hides
+// the mouth of the crawl space V1 (a 4 m gap behind it: L-7 only).
+room LG 52 116 132 156 h=12 s=1 | Frachtstück (Wrackteil, Schrottlager)
+door H pod_lager door open 116 112 124 116
+door I triebwerk_lager door closed 48 116 52 124
+fill h 64 128 76 136
+fill h 84 140 100 148
+fill h 104 124 112 132
+fill h 120 140 128 152
+fill # 52 144 60 156                    // the torn corner of the piece
+fill # 60 152 68 156
+fill c 72 148 80 152
+marker schrott 90 132 0 pickup
+prop lg_kiste_1 crate_large 58 132 0 306
+prop lg_kiste_2 crate_large 58 136 0 307
+prop lg_kiste_3 crate_large 90 152 90 308
+prop lg_fass_1 barrel 110 152 0 309
+prop lg_fass_2 barrel 112 150 0 310
+light lager LG off
+
+// The airlock beside the hangar: the way out when the ship docks (section 3, then the hull).
+room SL 156 20 176 44 h=8 s=3 | Schleuse (Ausstieg)
+door J hangar_schleuse door closed 152 28 156 36
+door X aussenluke gate locked 176 28 180 36
+marker ausstieg 170 32 0 route
+light schleuse SL emergency
+
+// ---- Section 2 "Das Echo": the beacon -----------------------------------------------------------------------------
+// The nav core's niche. No door: the builders of the ship (the trio) walled the core in. From the bridge it shows through
+// the grate in the north wall, where the bearing is warmest and the Grunts can only watch; L-7 crawls.
+room NK 192 124 212 144 h=6 s=2 nogrunt | Nische des Navigationskerns (der Peilsender)
+fill g 196 120 208 124
+fill h 200 136 204 140                  // the nav core from the mothership's bow
+marker peilsender 202 131 90 hack terminal
+marker gitter_navkern 202 116 90 screen // the bridge's side of the grate: Ike blinks, Bob watches
+zone echo 184 120 216 148 trigger
+zone peilung_gitter 192 104 212 120 trigger
+light navkern NK emergency
+
+// The crawl spaces (3 m, L-7 only).
+duct V1 132 148 196 151 s=2 | Kriechgang Nord (vom Frachtstück zur Nische)
+duct V1a 193 144 196 151 s=2
+duct V4 160 92 163 148 s=2 | Steigschacht (vom Hals hinauf in den Kriechgang Nord)
+duct V2 152 48 192 51 s=2 | Bauchschacht (Hangar - Brücke)
+duct V2a 189 48 192 56 s=2
+duct V3 48 68 92 71 s=2 | Kabelschacht (Maschinenraum - Hangar)
+duct V3a 89 60 92 71 s=2
+marker echo_falsch 190 60 90 noise      // where the Bauchschacht surfaces beside the scanner bench: loud on the scanner, cold on the bearing

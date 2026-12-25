@@ -29,20 +29,6 @@ public partial class WiredHud
     // The plates the prompts took in the frame before, which the pointers keep clear of, and in this one.
     private List<Rect2> _prompted = [], _prompting = [];
 
-    private static readonly Lazy<Texture2D> Edge = new(() => new GradientTexture2D
-    {
-        Fill = GradientTexture2D.FillEnum.Radial,
-        FillFrom = new Vector2(0.5f, 0.5f),
-        FillTo = new Vector2(1.02f, 0.5f),
-        Width = 256,
-        Height = 256,
-        Gradient = new Gradient
-        {
-            Offsets = [0.55f, 1f],
-            Colors = [new Color(1, 1, 1, 0), new Color(1, 1, 1, 1)],
-        },
-    });
-
     /// <summary>The wave has begun, with what its boss is called.</summary>
     public void WaveBegins(int wave, string? boss) =>
         Announce(Lang.T("Wave {0}", wave).Caps(), boss is null ? null : Lang.T("Boss: {0}", Lang.T(boss)), boss is null ? Gold : Danger, 3.2f);
@@ -129,19 +115,9 @@ public partial class WiredHud
 
     // ---- over the view ----------------------------------------------------------------------------
 
-    /// <summary>The red at the edges of a hero nearly gone, and the arcs towards what hit it.</summary>
+    /// <summary>The arcs towards what hit the hero. (No red at the picture's edges, here or in the story: user 2026-12-16.)</summary>
     private void DrawDanger()
     {
-        // An arena goes without (the user wants no red edges: 2026-12-16): its foot and a prompt say that the hero is hurt.
-        if (_arena is null && _game.World.HeroOf(Game.Me) is { } hero && Driving)
-        {
-            var health = hero.HitPoints / (float)Math.Max(1, hero.MaxHitPoints);
-            if (health < 0.35f)
-            {
-                var beat = 0.65f + 0.35f * MathF.Sin((float)_time * (health < 0.15f ? 9 : 5));
-                DrawTextureRect(Edge.Value, new Rect2(Vector2.Zero, _size), false, new Color(Danger, (0.35f - health) / 0.35f * 0.8f * beat));
-            }
-        }
         var (centre, radius) = (_size / 2, 250 * _u);
         foreach (var (angle, since) in _hits)
         {

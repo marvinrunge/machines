@@ -48,6 +48,12 @@ public enum CompanionTask
     Crane,
     /// <summary>Stage 7, the escape: shoot a deck's prop (by its name, the job's place) until it is gone: Ike and the gas main.</summary>
     Shoot,
+    /// <summary>
+    /// Fetch a barrel from the armoury's store and set it down where the Locator pointed (<see cref="Companion.Point"/>), or
+    /// into Old Iron's way (<see cref="Companion.Place"/> is <see cref="StoryBarrels.AtBoss"/>); then back off and take up the
+    /// last order again (play test 2026-12-12, P-14; GameWorld.OrderBarrel, CompanionBot.Barrel).
+    /// </summary>
+    Barrel,
 }
 
 /// <summary>
@@ -273,6 +279,8 @@ public static class CompanionBarks
         Pod,
         Vent,
         Wake,
+        /// <summary>Off to fetch a barrel (play test 2026-12-12, P-14).</summary>
+        Barrel,
     }
 
     /// <summary>The line of a cue for a seat (1 Ike, 2 Bob), or null where that Grunt says nothing to it.</summary>
@@ -301,6 +309,8 @@ public static class CompanionBarks
         (Cue.Vent, 1) => "P_IKE_VENT",
         (Cue.Wake, 1) => "P_IKE_WAKE",
         (Cue.Wake, 2) => "P_BOB_WAKE",
+        (Cue.Barrel, 1) => "P_IKE_BARREL",
+        (Cue.Barrel, 2) => "P_BOB_BARREL",
         _ => null,
     };
 
@@ -333,5 +343,7 @@ public static class CompanionBarks
         ["P_IKE_VENT"] = "I don't fit in there. We'll take the long way. Open up for us!",
         ["P_IKE_WAKE"] = "Ike? I like. Who are we knocking over?",
         ["P_BOB_WAKE"] = "Confirmed. Designation: Bob.",
+        ["P_IKE_BARREL"] = "Barrel coming! Nobody shoot it. Yet.",
+        ["P_BOB_BARREL"] = "Fetching a barrel.",
     };
 }

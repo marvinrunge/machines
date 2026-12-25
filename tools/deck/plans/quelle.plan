@@ -1,0 +1,211 @@
+// Finale "Quelle" (docs/STORY.md: Handlungsbogen Finale, "Die Quelle und die drei Enden", Horror-Level "Finale – Quelle"):
+// the control station of the builders' network, where the Wachstumsdirektive came from and from where every machine can
+// be written to. STORY.md gives what it is and the three endings, no rooms: a first draft.
+//   node tools/deck/build.mjs tools/deck/plans/quelle.plan && node tools/deck/deck.mjs data/planets/quelle/quelle.deck
+//
+// The builders' plan again: one axis west to east (dock, waiting hall, the source's chamber, its threshold), and a ring
+// round the chamber. The chamber's door lies on the far side, so the ring has to be gone round: north past the guns
+// behind their grate (L-7's way: he crawls into the gallery and shuts them off), or south through the shutters and the
+// guards' niches (the Grunts' way: a fight). "Ein Echo des Prologs": the waiting hall is a maintenance bay with clamps.
+// Who fits where: the ring is 16 m wide with 16 m doors (Reaper class: the guards walk it); the short cut C/D and the
+// writing room have 8 m doors (Grunts); the gun gallery and the builders' emergency switch are duct-only (L-7).
+deck quelle 480 360
+title Finale "Quelle", the control station of the builders' network (docs/STORY.md, "Die Quelle und die drei Enden")
+note The way: the dock (1), the waiting hall, a bay of clamps like the prologue's (2), the ring round the source: north the
+note gun gallery behind its grate, south the shutters and the guards' niches (3), the threshold on the far side (4) and
+note the chamber of the source with the terminal where the ending is chosen (5). C and D are the short cut of those who
+note loaded the copy's knowledge in act 2.
+
+// ---- Section 1: the dock. The trio arrives.
+room AN 8 148 56 212 h=16 s=1 | Andockschleuse
+fill c 40 152 48 160
+fill c 40 200 48 208
+marker spawn_l7 28 180 0 hero
+marker spawn_ike 18 168 0 hero
+marker spawn_bob 18 192 0 hero
+door A andockschleuse blast closed 56 172 60 188
+light andockschleuse AN emergency
+
+// ---- Section 2: the waiting hall: two rows of clamp gantries (h) with machines in them, a console island, the screens
+// that call for the update. The prologue's first room, grown.
+room WH 60 124 156 236 h=18 s=2 | Wartehalle (ein Echo der Wartungsbucht)
+fill h 68 212 76 220
+fill h 92 212 100 220
+fill h 116 212 124 220
+fill h 140 212 148 220
+fill h 68 140 76 148
+fill h 92 140 100 148
+fill h 116 140 124 148
+fill h 140 140 148 148
+fill c 100 176 116 184
+marker klammer_n1 84 216 270 clamp
+marker klammer_n2 108 216 270 clamp
+marker klammer_n3 132 216 270 clamp
+marker klammer_s1 84 144 90 clamp
+marker klammer_s2 108 144 90 clamp
+marker klammer_s3 132 144 90 clamp
+marker schirm_aktualisierung 150 204 180 screen
+marker console_wartehalle 108 188 270 terminal
+zone t_wartehalle 60 164 84 196 trigger
+door B wartehalle_ring blast closed 156 172 160 188
+light wartehalle WH emergency
+
+// ---- Section 3: the ring, the source's defences. From door B north or south round to the threshold in the east.
+room RW 160 44 176 316 h=12 s=3 | Ring West
+room RN 160 300 440 316 h=12 s=3 | Ring Nord (Geschützgang)
+room RS 160 44 440 60 h=12 s=3 | Ring Süd (Sperrgang)
+room RE 424 44 440 316 h=12 s=3 | Ring Ost
+zone t_ring 160 164 176 196 trigger
+// Four bastions at the ring's corners (32 m, a pier in each outer corner): room to turn and to fight, a guard post each.
+room B1 144 28 176 60 h=12 s=3 | Bastion Südwest
+room B2 144 300 176 332 h=12 s=3 | Bastion Nordwest
+room B3 424 300 456 332 h=12 s=3 | Bastion Nordost
+room B4 424 28 456 60 h=12 s=3 | Bastion Südost
+fill h 144 28 152 36
+fill h 144 324 152 332
+fill h 448 324 456 332
+fill h 448 28 456 36
+marker posten_b1 156 40 45 hostile patrol
+marker posten_b2 156 320 315 hostile patrol
+marker posten_b3 444 320 225 hostile patrol
+marker posten_b4 444 40 135 hostile patrol
+// Piers along the west and east runs: cover, 12 m stay free.
+fill c 172 84 176 92
+fill c 160 124 164 132
+fill c 160 228 164 236
+fill c 172 244 176 252
+fill c 424 84 428 92
+fill c 436 132 440 140
+fill c 436 220 440 228
+fill c 424 260 428 268
+// East of the ring, behind a grate opposite the threshold's door: the transmitter shaft with its mast, to look at only
+// (no room: nothing walks there). From here the source's word goes out; the script lights it for the ending.
+fill g 440 164 444 196
+fill . 444 152 472 208
+fill h 452 172 464 188
+zone sendeschacht 444 152 472 208 view
+light sendeschacht sendeschacht off
+// The short cut: a service passage straight through to the chamber, both doors locked (8 m: the trio, nothing bigger).
+door C abkuerzung_ring door locked 176 176 180 184
+room AK 180 164 236 196 h=8 s=3 | Wartungsgang (Abkürzung aus dem Wissen der Kopie)
+fill c 204 164 212 172
+fill c 204 188 212 196
+door D abkuerzung_quelle door locked 236 176 240 184
+// North: four guns in a gallery behind the grate, which shots pass. The gallery has no door: L-7 crawls V1 from the ring's
+// west side to its console. Cover for the Grunts along the outer wall.
+fill g 200 296 232 300
+fill g 248 296 280 300
+fill g 296 296 328 300
+fill g 344 296 376 300
+room TG 184 284 404 296 h=6 s=3 nogrunt | Geschützgalerie (hinter dem Gitter)
+duct V1a 176 264 192 267 s=3 | Kabelschacht in die Geschützgalerie
+duct V1b 189 264 192 284 s=3
+marker geschuetz_1 216 290 90 hostile turret
+marker geschuetz_2 264 290 90 hostile turret
+marker geschuetz_3 312 290 90 hostile turret
+marker geschuetz_4 360 290 90 hostile turret
+marker console_geschuetze 396 290 0 terminal hack
+fill c 236 312 244 316
+fill c 284 312 292 316
+fill c 332 312 340 316
+fill c 380 312 388 316
+// The gun court: the ring widens where the four guns cross their fire.
+fill . 252 316 356 328
+fill c 268 324 276 328
+fill c 332 324 340 328
+// South: three shutters across the ring (they fall shut again: a Grunt holds each) and three niches of guards in clamps,
+// who wake. The reach report starts the Reaper class in the first niche.
+room N1 208 60 232 84 h=12 s=3 | Wachnische 1
+room N3 288 20 312 44 h=12 s=3 | Wachnische 2
+room N2 368 60 392 84 h=12 s=3 | Wachnische 3
+door E sperre_1 shutter closed 256 44 260 60
+door F sperre_2 shutter closed 336 44 340 60
+door G sperre_3 shutter closed 424 108 440 112
+marker spawn_reaper_1 220 72 270 reaper hostile clamp
+marker wache_2 300 30 90 reaper hostile clamp
+marker spawn_reaper_2 380 72 270 reaper hostile clamp
+marker halten_sperre_1 250 52 0 switch hold
+marker halten_sperre_2 330 52 0 switch hold
+marker halten_sperre_3 432 102 90 switch hold
+light ring_west RW off
+light ring_nord RN emergency
+light ring_sued RS off
+light ring_ost RE off
+light wartungsgang AK off
+light geschuetzgalerie TG off
+light wachnische_1 N1 off
+light wachnische_2 N3 off
+light wachnische_3 N2 off
+light bastion_sw B1 off
+light bastion_nw B2 emergency
+light bastion_no B3 emergency
+light bastion_so B4 off
+
+// ---- Section 4: the threshold, the chamber's antechamber on the far side. The Grunts hold it while L-7 goes in.
+room SC 372 148 420 212 h=16 s=4 | Schwelle (Vorraum der Quelle)
+door H ring_schwelle blast locked 420 172 424 188
+door I schwelle_quelle blast locked 368 172 372 188
+fill c 396 152 404 164
+fill c 396 196 404 208
+marker halten_ike 410 166 0 route hold
+marker halten_bob 410 194 0 route hold
+zone t_schwelle 400 164 420 196 trigger
+light schwelle SC emergency
+
+// ---- Section 5: the chamber of the source: an octagon, 128 m across, the source (the core) on a catwalk dais in its
+// middle, four data pylons (h), low cover for the last fight. The terminal stands east of the core, facing the door:
+// whoever chooses there has the chamber at his back. For the Auslöschung ending the Grunts come in by door I and stand at
+// wende_ike and wende_bob, between the terminal and the way out. The reach report starts the largest class in the
+// chamber's west half (a boss, if the script wants one). Two small rooms hang on the chamber: north, the builders' own
+// emergency switch, which only L-7 reaches (duct V2; the Opfer ending); south, the writing room, where the directive was
+// written and the script can say by whom.
+room KA 240 116 368 244 h=30 s=5 | Kammer der Quelle
+fill # 240 116 256 120
+fill # 240 120 252 124
+fill # 240 124 248 128
+fill # 240 128 244 132
+fill # 352 116 368 120
+fill # 356 120 368 124
+fill # 360 124 368 128
+fill # 364 128 368 132
+fill # 240 240 256 244
+fill # 240 236 252 240
+fill # 240 232 248 236
+fill # 240 228 244 232
+fill # 352 240 368 244
+fill # 356 236 368 240
+fill # 360 232 368 236
+fill # 364 228 368 232
+fill = 284 160 324 200
+prop quelle core 304 180 0 301
+fill h 264 140 272 148
+fill h 336 140 344 148
+fill h 264 212 272 220
+fill h 336 212 344 220
+fill c 296 128 312 132
+fill c 296 228 312 232
+fill c 256 172 260 188
+fill c 344 156 348 168
+fill c 344 192 348 204
+marker console_quelle 318 180 180 terminal hack ending
+marker wende_l7 322 180 0 turn
+marker wende_ike 354 168 180 turn
+marker wende_bob 354 192 180 turn
+marker welle_q_1 262 132 45 hostile
+marker welle_q_2 262 228 315 hostile
+marker welle_q_3 346 132 135 hostile
+marker welle_q_4 346 228 225 hostile
+marker spawn_thresher 270 180 0 thresher boss hostile
+zone wende 324 148 368 212 turn
+zone t_quelle 348 164 368 196 trigger
+duct V2 302 244 305 252 s=5 | Kriechgang zum Notschalter
+room NS 288 252 320 280 h=5 s=5 nogrunt | Notschalter der Erbauer
+marker notschalter 304 272 90 terminal switch ending
+door J schreibstube door closed 300 112 308 116
+room SS 284 76 324 112 h=6 s=5 | Schreibstube (hier wurde die Direktive geschrieben)
+fill c 288 80 300 84
+fill c 308 80 320 84
+marker console_schreibstube 304 90 270 terminal screen
+light quelle KA on
+light notschalter NS emergency
+light schreibstube SS off

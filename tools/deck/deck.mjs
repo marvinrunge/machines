@@ -40,7 +40,7 @@ function applyVariant(deck, variant) {
 
 function parseDeckAsDrawn(text) {
   const lines = text.split(/\r?\n/);
-  const deck = { name: '', width: 0, height: 0, rows: [], doors: [], markers: [], props: [], zones: [], lights: [], cams: [], rails: [], slides: [], variant: null };
+  const deck = { name: '', width: 0, height: 0, rows: [], doors: [], markers: [], props: [], zones: [], lights: [], cams: [], rails: [], slides: [], ground: [], scale: 1, variant: null };
   const fail = (i, why) => { throw new Error(`line ${i + 1}: ${why}`); };
   const words = (line) => line.replace(/\/\/.*$/, '').trim().split(/\s+/).filter(Boolean);
   const num = (i, w) => { const v = Number(w); if (!Number.isFinite(v)) fail(i, `'${w}' is no number`); return v; };
@@ -51,7 +51,7 @@ function parseDeckAsDrawn(text) {
     const [key] = head;
     if (key === 'DECK') {
       if (head.length !== 4 && head.length !== 5) fail(i, 'expected DECK name width depth [scale]');
-      [deck.name, deck.width, deck.height] = [head[1], num(i, head[2]), num(i, head[3])];
+      [deck.name, deck.width, deck.height, deck.scale] = [head[1], num(i, head[2]), num(i, head[3]), num(i, head[4] ?? String(GapScale))];
       continue;
     }
     if (key === 'GRID') {
@@ -63,7 +63,7 @@ function parseDeckAsDrawn(text) {
       if (deck.rows.length !== deck.height) fail(i, `the grid has ${deck.rows.length} rows, not ${deck.height}`);
       continue;
     }
-    const section = { DOORS: 'doors', MARKERS: 'markers', PROPS: 'props', ZONES: 'zones', LIGHTS: 'lights', CAMS: 'cams', RAILS: 'rails', SLIDES: 'slides' }[key];
+    const section = { DOORS: 'doors', MARKERS: 'markers', PROPS: 'props', ZONES: 'zones', LIGHTS: 'lights', CAMS: 'cams', RAILS: 'rails', SLIDES: 'slides', GROUND: 'ground' }[key];
     if (!section) fail(i, `unexpected '${key}'`);
     for (i++; i < lines.length && words(lines[i])[0] !== `END${key}`; i++) {
       const w = words(lines[i]);
@@ -83,6 +83,9 @@ function parseDeckAsDrawn(text) {
           deck.cams.push({ name: w[0], x: num(i, w[1]), y: num(i, w[2]), z: num(i, w[3]), yaw: num(i, w[4]), pitch: num(i, w[5]) }); break;
         case 'rails': if (w.length < 7 || (w.length - 1) % 3 !== 0) fail(i, 'expected name x y z x y z ...');
           deck.rails.push({ name: w[0], points: w.slice(1).map((v) => num(i, v)) }); break;
+        // The pieces of floor at other heights (DeckGround): the sim's and the view's; nothing here goes by them.
+        case 'ground': if (w.length !== 6 && w.length !== 8) fail(i, 'expected name x0 y0 x1 y1 height, or x|y low high');
+          deck.ground.push({ name: w[0], x0: num(i, w[1]), y0: num(i, w[2]), x1: num(i, w[3]), y1: num(i, w[4]) }); break;
         case 'slides': if (w.length < 6) fail(i, 'expected name prop x0 y0 x1 y1 [tags]');
           deck.slides.push({ name: w[0], prop: w[1], x0: num(i, w[2]), y0: num(i, w[3]), x1: num(i, w[4]), y1: num(i, w[5]), tags: w.slice(6) }); break;
       }
@@ -145,8 +148,12 @@ function check(deck, rects) {
 const DoorTagBase = 1000;
 const doorTag = (index) => DoorTagBase + 10 * index;
 
-/** The kinds a door may be: a shutter closes by itself and is held in its frame (the escape's X; its behaviour is the sim's). */
-const DoorKinds = ['door', 'blast', 'gate', 'vent', 'shutter'];
+/**
+ * The kinds a door may be: secret is a piece of the wall from floor to ceiling, as deep as its slot, that sinks into the
+ * floor; shot a door with few hit points, to be shot open; a shutter closes by itself and is held in its frame (the escape's X; its behaviour
+ * is the sim's).
+ */
+const DoorKinds = ['door', 'blast', 'gate', 'vent', 'shutter', 'secret', 'shot'];
 
 /** Artefact ids given twice in the scenario's pieces. */
 function duplicateIds(pieces) {
@@ -241,16 +248,46 @@ const Types = {
   // The Kühlschlange's crate walls (play test 2026-11-25: the escape had nothing to stop the trio while the pack came on): a
   // wall of crates two high across a 16 m lane, to be shot through; the pack bursts what still stands when it comes up.
   barricade: { w: 16, d: 2, h: 4.4, hp: 40, armour: 0, shot: true },
+  // The armoury's explosive barrels (play test 2026-12-12, P-14: Old Iron's armour holds Bolters off, barrels decide the
+  // fight): a drum a Grunt carries, which goes off after a few Bolter rounds or when his charge runs into it
+  // (GameWorld.StoryBarrels). The scenario sets them down last (Last), so no older artefact's place in it shifts.
+  // Small enough on the floor that four of them along the freight ramp's wall leave the Thresher its 13 m.
+  fuel_barrel: { w: 1.2, d: 1.2, h: 1.8, hp: 10, armour: 0 },
 };
+
+/** The types whose artefacts the scenario lists after all others, the doors' leaves too: an artefact's id is its place there. */
+const Last = ['fuel_barrel'];
 
 /** How tall a door's leaves stand for a door of this width: a Grunt's door 8 m, a Reaper's blast door or gate 14-16 m. */
 const DoorLeafHeight = (width) => (width <= 8 ? 8 : width <= 14 ? 14 : 16);
 
-/** The type of a door leaf of this width, made on first use. */
-function leafType(kind, width, leaf) {
-  const type = `${kind === 'gate' ? 'gate_leaf_' : 'door_leaf_'}${String(leaf).replace('.', '')}`;
-  Types[type] ??= { w: leaf, d: 2, h: DoorLeafHeight(width), hp: 30000, armour: 100 };
+/**
+ * The type of a door leaf of this width, made on first use. On a deck drawn without a ceiling (its .look names a kit, as
+ * the tomb's control kit) a leaf stands no taller than the higher of the rooms its door joins (zones with height=), so it
+ * does not rise out of the walls into the black above (user 2026-12-15: the tomb's 12 m blast doors stood 14 m in 8 m
+ * rooms); one cut down so is its own type (door_leaf_6_8). Under a ceiling the slab hides the rest, and leaves keep their
+ * heights (and their type names, which the sim knows: door_leaf_8).
+ */
+function leafType(kind, width, leaf, room = Infinity) {
+  const h = Math.min(DoorLeafHeight(width), room);
+  const type = `${kind === 'gate' ? 'gate_leaf_' : 'door_leaf_'}${String(leaf).replace('.', '')}${h < DoorLeafHeight(width) ? `_${String(h).replace('.', '')}` : ''}`;
+  Types[type] ??= { w: leaf, d: 2, h, hp: 30000, armour: 100 };
   return type;
+}
+
+/**
+ * The height of the highest room (a zone with height=) beside this door slot, so a duct beside a hall cuts nothing; Infinity
+ * where no zone says, or where the deck has a ceiling (no "kit" line in data/planets/<name>/<name>.look).
+ */
+function roomHeightAt(deck, r) {
+  let look = '';
+  try { look = readFileSync(join(repo, 'data', 'planets', deck.name, `${deck.name}.look`), 'utf8'); } catch { /* no look: the ship's kit */ }
+  if (!/^kit\s+\S+/m.test(look)) return Infinity;
+  const heights = deck.zones
+    .filter((z) => z.x0 <= r.x1 + 1 && z.x1 >= r.x0 - 1 && z.y0 <= r.y1 + 1 && z.y1 >= r.y0 - 1)
+    .map((z) => Number(z.tags.find((t) => t.startsWith('height='))?.slice(7)))
+    .filter((h) => h > 0);
+  return heights.length ? Math.max(...heights) : Infinity;
 }
 
 const fmt = (v) => String(Math.round(v * 1000) / 1000);
@@ -279,10 +316,21 @@ function doorArtefacts(deck, rects) {
     const [cx, cy] = [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2];
     const angle = alongX ? 0 : 90;
     const id = doorTag(index);
+    if (door.kind === 'secret') {
+      const room = roomHeightAt(deck, r), h = room === Infinity ? 16 : room, deep = alongX ? r.y1 - r.y0 : r.x1 - r.x0;
+      const type = `secret_wall_${width}_${deep}_${h}`;
+      Types[type] ??= { w: width, d: deep, h, hp: 30000, armour: 100 };
+      out.push({ type, x: cx, y: cy, angle, id, door });
+      return;
+    }
     if (door.kind === 'vent') { out.push({ type: 'vent_cover', x: cx, y: cy, angle, id, door }); return; }
     if (width <= 4) { out.push({ type: 'door_small', x: cx, y: cy, angle, id, door }); return; }
     const leaf = width / 2;
-    const type = leafType(door.kind, width, leaf);
+    let type = leafType(door.kind, width, leaf, roomHeightAt(deck, r));
+    if (door.kind === 'shot') {
+      Types[`${type}_shot`] ??= { ...Types[type], hp: 300, armour: 5 };
+      type += '_shot';
+    }
     for (const [k, side] of [[0, -1], [1, 1]]) {
       const off = side * leaf / 2;
       out.push({ type, x: alongX ? cx + off : cx, y: alongX ? cy : cy + off, angle, id: id + k, door });
@@ -302,7 +350,7 @@ function scn(deck, rects) {
     'RACES_DEFAULT', '\tRED PC', '\tBLUE AI', 'ENDRACES_DEFAULT', '',
     'ARTEFACTS', `MODELS models/planet/${deck.name}/${deck.name}.arf`,
   ];
-  for (const type of Object.keys(Types)) {
+  for (const type of [...Object.keys(Types).filter((t) => !Last.includes(t)), ...Last]) {
     const placed = pieces.filter((p) => p.type === type);
     if (placed.length === 0) continue;
     const t = Types[type];
@@ -326,7 +374,8 @@ function scn(deck, rects) {
 // classes' gaps grow with it. A class that passed a gap of g m on the old deck passes (g x GapScale - 1) m now: Grunts 5,
 // Reapers and the Commander 9, the Thresher 13 (their drawn bodies are about 4.5-6.5, 10-11 and 15 m wide). The ducts kept
 // 3 m wide (play test 2026-11-24, narrowed from 4 so a Grunt plainly cannot fit), the crawling Locator's need of 1.5 m (a 3 m gap) exactly.
-// The deck says so on its DECK line (DECK prolog 630 420 2), which the sim reads (Deck.GapScale, NavGrid.Room).
+// The deck says so on its DECK line (DECK prolog 630 420 2), which the sim reads (Deck.GapScale, NavGrid.Room). On a deck of scale 1 (the
+// dungeon editor's) it goes by a machine's size class: a Grunt 2 (4.3 m wide) needs the same 2.5 m there, an old Grunt 1 (3.2 m) 1.5.
 export const GapScale = 2;
 const need = (gap) => (gap * GapScale - 1) / 2;
 const Classes = [
@@ -398,11 +447,22 @@ function stage7Checks(deck) {
   const has = (name) => deck.zones.some((z) => z.name === name);
   if (!has('nordgang')) return [];
   const checks = [];
-  // The Thresher, doors as they start (section 2): never in the Graben, the Nordgang, the niches or the Leitstand.
+  // The Thresher on his round, doors as they start (section 2): never in the Graben, the Nordgang, the niches or the Leitstand.
   const thresher = reachFrom(deck, cls('Thresher'), false, 'spawn_thresher');
   const kept = deck.zones.filter((z) => z.tags.includes('nothresher') || ['A1', 'A2', 'ENi'].includes(z.name));
-  checks.push(['the Thresher (doors as they start) keeps to R4\'s lane, WL, EL and R6 south of row B',
+  checks.push(['the Thresher on his round (doors as they start) keeps to R4\'s lane, WL, EL and R6 south of row B',
     kept.filter((z) => inZone(deck, thresher, z)).map((z) => z.name)]);
+  // Hunting one of the trio, and in the search after a hunt, he squeezes as a Reaper does (StorySight.HuntSize; play test
+  // 2026-12-12, P-10): what looks wide enough for him is. Then the rows' gaps, the Nordgang and its wait places are his; what
+  // looks too narrow stays shut: the ducts, the island's Gasse and crawl way, the Leitstand's niches, the E-Nische. (The
+  // flood knows nothing of the machines hanging in the clamps: a gap with one in it is shut to him in the game.)
+  const hunting = reachFrom(deck, cls('Reaper'), false, 'spawn_thresher');
+  checks.push(['the Thresher hunting (a Reaper\'s size, doors as they start) reaches the Nordgang and its wait places',
+    [...(inZone(deck, hunting, deck.zones.find((z) => z.name === 'nordgang')) ? [] : ['nordgang']),
+      ...['wait_w', 'wait_c', 'wait_o'].filter((m) => !reachesMarker(deck, hunting, m))]]);
+  const narrow = deck.zones.filter((z) => /^V/.test(z.name) || ['A1', 'A2', 'ENi', 'gasse', 'crawl_b'].includes(z.name));
+  checks.push(['the Thresher hunting never gets into a duct, the Gasse, the crawl way, the niches or the E-Nische',
+    narrow.filter((z) => inZone(deck, hunting, z)).map((z) => z.name)]);
   const route = (what, c, from, to, within, doors = true) =>
     checks.push([what, reachesMarker(deck, reachFrom(deck, cls(c), doors, from, within), to) ? [] : [`${from} does not reach ${to}`]]);
   route('Grunts go D -> E-Nische -> E -> S -> g1/g5 -> Nordgang -> H', 'Grunt', 'niche_ike', 'squad_i_3', ['A2', 'R0', 'R4', 'ENi', 'S', 'R6', 'R8']);
@@ -554,7 +614,18 @@ function reachReport(deck, coarseGrid) {
   const all = rooms(deck).map((z) => z.name);
   const ducts = all.filter((n) => /^V/.test(n));
   const get = (cls) => result[`${Classes.find((c) => c.name.startsWith(cls)).name}|true`];
-  const checks = [
+  // The prologue's own rules name its rooms; another chapter's deck (tools/deck/build.mjs) is held to the general ones:
+  // the Locator gets everywhere, the Grunts everywhere but the ducts and the rooms tagged nogrunt.
+  const prologue = deck.name === 'prolog';
+  const noGrunt = rooms(deck).filter((z) => z.tags.includes('nogrunt')).map((z) => z.name);
+  // There a duct is a room drawn of duct cells, whatever its name (a Vorhalle is no duct).
+  const ductCells = (z) => { let n = 0; for (let y = z.y0; y < z.y1; y++) for (let x = z.x0; x < z.x1; x++) if ('v^'.includes(at(deck, x, y))) n++; return n >= (z.x1 - z.x0) * (z.y1 - z.y0) / 2; };
+  if (!prologue) ducts.splice(0, ducts.length, ...rooms(deck).filter(ductCells).map((z) => z.name));
+  const checks = !prologue ? [
+    ['the Locator reaches every room', all.filter((n) => !get('Locator').includes(n))],
+    ['Grunts reach no duct', get('Grunt').filter((n) => ducts.includes(n))],
+    ['Grunts reach every room but the ducts and the rooms tagged nogrunt', all.filter((n) => !ducts.includes(n) && !noGrunt.includes(n) && !get('Grunt').includes(n))],
+  ] : [
     ['the Locator reaches every room', all.filter((n) => !get('Locator').includes(n))],
     ['Grunts reach no duct', get('Grunt').filter((n) => ducts.includes(n))],
     ['Grunts reach every room but the ducts, the Lager and the Schaltraum (R5 behind the grate F, R7: ducts only)', all.filter((n) => !ducts.includes(n) && n !== 'R5' && n !== 'R7' && !get('Grunt').includes(n))],
@@ -566,8 +637,9 @@ function reachReport(deck, coarseGrid) {
   ];
   lines.push('## Checks (every door open, unless they say otherwise)');
   for (const [what, wrong] of checks) lines.push(`${wrong.length === 0 ? 'PASS' : 'FAIL'} ${what}${wrong.length ? `: ${wrong.join(' ')}` : ''}`);
-  lines.push('', 'Note: with every door open the Reapers reach the decks through R8 (12 m doors); in the story the blast doors H and I',
-    'and the barricades keep them in R9, R10, P1, P2 and R12.');
+  if (prologue)
+    lines.push('', 'Note: with every door open the Reapers reach the decks through R8 (12 m doors); in the story the blast doors H and I',
+      'and the barricades keep them in R9, R10, P1, P2 and R12.');
   return { text: lines.join('\n') + '\n', failed: checks.filter(([, wrong]) => wrong.length > 0).length };
 }
 
@@ -671,6 +743,9 @@ const Font = {
   G: '011100101101011', H: '101101111101101', I: '111010010010111', K: '101101110101101', L: '100100100100111', M: '101111111101101',
   N: '110101101101101', O: '010101101101010', P: '110101110100100', R: '110101110101101', S: '011100010001110', T: '111010010010010',
   V: '101101101101010', W: '101101111111101', a: '000011101101011', s: '000011110011110',
+  J: '001001001101010', Q: '010101101011001', U: '101101101101111', X: '101101010101101', Y: '101101010010010', Z: '111001010100111',
+  b: '100100110101110', c: '000011100100011', d: '001001011101011', e: '000111111100011', g: '000011101011110', k: '100101110110101',
+  m: '000111111101101', n: '000110101101101', o: '000010101101010', w: '000101101111111',
   0: '111101101101111', 1: '010110010010111', 2: '110001010100111', 3: '110001010001110', 4: '101101111001001', 5: '111100110001110',
   6: '011100111101111', 7: '111001010010010', 8: '111101111101111', 9: '111101111001110',
 };
@@ -699,6 +774,17 @@ function png(deck, rects) {
       if (glyph) for (let k = 0; k < 15; k++) if (glyph[k] === '1') for (let s = 0; s < 4; s++) put(tx + (k % 3) * 2 + (s & 1), y0 + 3 + Math.floor(k / 3) * 2 + (s >> 1), [20, 20, 120]);
       tx += 8;
     }
+  }
+  // Props as their footprints (the core round), so a deck's crates, containers and cores show where they start.
+  for (const p of deck.props) {
+    const t = Types[p.type];
+    if (!t) continue;
+    const across = Math.abs(Math.sin(p.angle * Math.PI / 180)) > 0.5;
+    const [hw, hd] = t.round ? [t.round, t.round] : across ? [t.d / 2, t.w / 2] : [t.w / 2, t.d / 2];
+    const colour = t.round ? [200, 60, 200] : [176, 124, 64];
+    for (let y = Math.round((deck.height - p.y - hd) * scale); y < Math.round((deck.height - p.y + hd) * scale); y++)
+      for (let x = Math.round((p.x - hw) * scale); x < Math.round((p.x + hw) * scale); x++)
+        if (!t.round || Math.hypot(x / scale - p.x, deck.height - y / scale - p.y) <= t.round) put(x, y, colour);
   }
   // Markers as small squares, coloured by their first known tag.
   for (const m of deck.markers) {

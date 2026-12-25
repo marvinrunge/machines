@@ -1,0 +1,88 @@
+// The story's wrack: written by tools/deck/deck.mjs from data/planets/wrack/wrack.deck; edit the deck, not this.
+// RED is the trio (the story's heroes), BLUE the ship. No machines: the story's director sets everything down.
+// Doors closed at the start and the props that move or break are artefacts (ids: doors 1000 + 10 a door in DOORS order,
+// the second leaf one more, so they never meet a prop; props as the deck gives them, all below 1000).
+RACES_DEFAULT
+	RED PC
+	BLUE AI
+ENDRACES_DEFAULT
+
+ARTEFACTS
+MODELS models/planet/wrack/wrack.arf
+ACTIVE vent_cover COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 3 BOUNDARY 2 -1 2 1 -2 1 -2 -1
+AT 225 267.5 0 90 ID 1110	// door V core_vent (closed)
+ACTIVE crate_large COST 0 HP 150 ARMOUR 5 IDS 0 HEIGHT 2.2 BOUNDARY 1.5 -1 1.5 1 -1.5 1 -1.5 -1
+AT 181 222 0 0 ID 301	// prop pile_1
+AT 181 215 0 0 ID 302	// prop pile_2
+AT 203 222 0 0 ID 303	// prop pile_3
+AT 203 215 0 0 ID 304	// prop pile_4
+AT 176 291 0 0 ID 307	// prop crate_r9_3
+AT 208 291 0 0 ID 308	// prop crate_r9_4
+AT 192 287 0 0 ID 313	// prop crate_r9_5
+AT 218 284 0 90 ID 309	// prop cover_r9_1
+AT 218 289 0 90 ID 310	// prop cover_r9_2
+AT 428 230 0 0 ID 314	// prop crate_r13_1
+AT 430 258 0 0 ID 315	// prop crate_r13_2
+AT 466 244 0 0 ID 316	// prop crate_r13_3
+AT 444 228 0 0 ID 317	// prop crate_r13_4
+AT 446 236 0 0 ID 318	// prop crate_r13_5
+AT 458 252 0 0 ID 319	// prop crate_r13_6
+AT 556 108 0 0 ID 320	// prop pile_bay_1
+AT 556 104 0 0 ID 321	// prop pile_bay_2
+AT 560 108 0 0 ID 322	// prop pile_bay_3
+ACTIVE crate_small COST 0 HP 60 ARMOUR 2 IDS 0 HEIGHT 1.5 BOUNDARY 0.75 -0.75 0.75 0.75 -0.75 0.75 -0.75 -0.75
+AT 166.4 125.6 0 0 ID 311	// prop stack_1
+AT 169.6 125.6 0 0 ID 312	// prop stack_2
+ACTIVE barrel COST 0 HP 40 ARMOUR 2 IDS 0 HEIGHT 1.2 BOUNDARY 0.5 -0.5 0.5 0.5 -0.5 0.5 -0.5 -0.5
+AT 596 100 0 0 ID 341	// prop barrel_1
+AT 596 104 0 0 ID 342	// prop barrel_2
+AT 592 108 0 0 ID 343	// prop barrel_3
+AT 596 112 0 0 ID 344	// prop barrel_4
+ACTIVE barricade COST 0 HP 40 ARMOUR 0 IDS 0 HEIGHT 4.4 BOUNDARY 8 -1 8 1 -8 1 -8 -1
+AT 560 252 0 0 ID 346	// prop barricade_1
+AT 600 236 0 0 ID 347	// prop barricade_2
+ACTIVE door_leaf_4 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 8 BOUNDARY 2 -1 2 1 -2 1 -2 -1
+AT 234 82 0 0 ID 1040	// door E service_passage (locked)
+AT 238 82 0 0 ID 1041	// door E service_passage (locked)
+AT 382 234 0 90 ID 1120	// door Q d5 (locked)
+AT 382 238 0 90 ID 1121	// door Q d5 (locked)
+AT 418 242 0 90 ID 1150	// door R kreuzung_werkstatt (locked)
+AT 418 246 0 90 ID 1151	// door R kreuzung_werkstatt (locked)
+ACTIVE door_leaf_6 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 14 BOUNDARY 3 -1 3 1 -3 1 -3 -1
+AT 187 210 0 0 ID 1050	// door H deckB_vorraum (locked)
+AT 193 210 0 0 ID 1051	// door H deckB_vorraum (locked)
+AT 126 307 0 90 ID 1230	// door S bugschott (closed)
+AT 126 313 0 90 ID 1231	// door S bugschott (closed)
+AT 610 271 0 90 ID 1240	// door Y heckschott (locked)
+AT 610 277 0 90 ID 1241	// door Y heckschott (locked)
+ACTIVE door_leaf_8 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 16 BOUNDARY 4 -1 4 1 -4 1 -4 -1
+AT 188 298 0 0 ID 1070	// door J core_spine (locked)
+AT 196 298 0 0 ID 1071	// door J core_spine (locked)
+AT 510 156 0 90 ID 1190	// door P notgang_fracht (locked)
+AT 510 164 0 90 ID 1191	// door P notgang_fracht (locked)
+AT 350 140 0 90 ID 1200	// door X fracht_galerie (locked)
+AT 350 148 0 90 ID 1201	// door X fracht_galerie (locked)
+ACTIVE door_leaf_7 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 14 BOUNDARY 3.5 -1 3.5 1 -3.5 1 -3.5 -1
+AT 226 247.5 0 90 ID 1090	// door M core_p2 (locked)
+AT 226 254.5 0 90 ID 1091	// door M core_p2 (locked)
+AT 259.5 298 0 0 ID 1100	// door L spine_p1 (locked)
+AT 266.5 298 0 0 ID 1101	// door L spine_p1 (locked)
+ACTIVE gate_leaf_7 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 14 BOUNDARY 3.5 -1 3.5 1 -3.5 1 -3.5 -1
+AT 382 247.5 0 90 ID 1130	// door O g2 (locked)
+AT 382 254.5 0 90 ID 1131	// door O g2 (locked)
+ACTIVE gate_leaf_6 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 14 BOUNDARY 3 -1 3 1 -3 1 -3 -1
+AT 295 142 0 0 ID 1220	// door F bruch_tor (locked)
+AT 301 142 0 0 ID 1221	// door F bruch_tor (locked)
+ENDARTEFACTS
+
+RACE RED none
+CAMERA_POS 56 24 1.5 90 0 0 GROUND
+NBMU 0
+NORE 0
+ENDRACE
+
+RACE BLUE none
+CAMERA_POS 315 210 100 -90 55 0 ZENITH
+NBMU 0
+NORE 0
+ENDRACE

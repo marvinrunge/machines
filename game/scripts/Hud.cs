@@ -54,7 +54,7 @@ public partial class Hud : CanvasLayer
     /// <summary>The control panel, with the prompt line beside it.</summary>
     public ClassicPanel Panel => _panel;
 
-    /// <summary>Driving in first person: a crosshair, and no control panel over the view.</summary>
+    /// <summary>Driving in first person: a crosshair, and no control panel or figures line over the view.</summary>
     public bool FirstPerson
     {
         set
@@ -71,6 +71,8 @@ public partial class Hud : CanvasLayer
             // The story has the motion tracker in the radar's place: the radar would show the hunters through the walls.
             Radar.Visible = value && Story is null;
             _panel.Visible = !value;
+            // The machines, score and time stay over the map: the view from a machine shows only what it sees.
+            _figures.Visible = !value && Wired is null && Story is null;
         }
     }
 
@@ -130,8 +132,7 @@ public partial class Hud : CanvasLayer
         {
             Story = new StoryHud(_game, this);
             root.AddChild(Story);
-            var names = _game.World.Story.Options;
-            Subtitles = new Subtitles { IkeName = names.IkeName, BobName = names.BobName };
+            Subtitles = new Subtitles();
             // On a layer of their own: above the hack's board (layer 10), which hid the lines said while it was up, and
             // standing while a cutscene hides the panel (a CanvasLayer's visibility does not reach the layers under it).
             Captions = new CanvasLayer { Layer = 11, Name = "Captions" };

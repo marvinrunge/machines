@@ -131,7 +131,13 @@ public partial class Game
         if (Props.Get(piece.What) is { } prop)
         {
             var node = new Node3D { Name = "Camp_" + piece.What, Position = at };
-            node.AddChild(new MeshInstance3D { Mesh = prop.Mesh, Transform = Props.Place(prop, Vector3.Zero, piece.Turn, Vector3.One * piece.Size) });
+            node.AddChild(new MeshInstance3D
+            {
+                Mesh = prop.Mesh, Transform = Props.Place(prop, Vector3.Down * Props.SandSink * piece.Size, piece.Turn, Vector3.One * piece.Size),
+            });
+            // Stores the survivors dragged together still stand a little out of true.
+            if (piece.What.StartsWith("crate_", StringComparison.Ordinal) && node.GetChild(0) is MeshInstance3D crate)
+                Props.Tip(crate, Vector3.Zero, 2, 7, at);
             return node;
         }
         if (SceneModel(piece.What) is not { } model)

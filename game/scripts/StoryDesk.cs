@@ -11,8 +11,9 @@ namespace Machines.Game;
 /// <summary>
 /// The story's hangar (act 1's pod, scene 3) on the hangar's screen: one hero of the trio at a time (<see cref="Seat"/>, the
 /// bar's buttons switch between L-7, Ike and Bob as far as this player may fit them out), its chassis and weapons taken from
-/// the parts the trio owns (<see cref="StoryParts"/>: the pod's stock and what the story kept). No bank, prices, shop or
-/// research: the shelves hold what nobody wears. Everything done here is a <see cref="StoryRefitCommand"/> for the whole
+/// the parts the trio owns (<see cref="StoryParts"/>: the pod's stock and what the story kept), its modules and abilities
+/// too, each found out there (none is bought). No shop or research: the shelves hold what nobody wears; a chassis put on for
+/// the first time costs BMU (<see cref="StoryParts.Price"/>). Everything done here is a <see cref="StoryRefitCommand"/> for the whole
 /// hero, which the world checks (<see cref="GameWorld.WhyNotStoryRefit"/>) and the screen sees land by the loadout changing.
 /// </summary>
 public sealed class StoryDesk(Game game, ClassicAssets assets) : HangarDesk
@@ -35,28 +36,33 @@ public sealed class StoryDesk(Game game, ClassicAssets assets) : HangarDesk
 
     public override HeroLoadout Loadout => State.Loadout;
 
-    public override int Bank => 0;
+    /// <summary>The trio's BMU, which pay for a chassis put on for the first time (<see cref="StoryParts.Price"/>).</summary>
+    public override int Bank => World.Story is { } run && GameWorld.ScrapCounts(run) ? (int)run.Scrap : 0;
 
-    public override string BankText => "";
+    public override string BankText => World.Story is { } run && GameWorld.ScrapCounts(run) ? $"{Bank} BMU" : "";
 
     public override string Title => "Pod";
 
     public override string Hint => "Right click takes off.";
 
-    public override IReadOnlyList<HangarShelf> Shelves => [HangarShelf.Chassis, HangarShelf.Weapons];
+    public override IReadOnlyList<HangarShelf> Shelves => [HangarShelf.Chassis, HangarShelf.Weapons, HangarShelf.Modules, HangarShelf.Abilities];
 
     public override HangarShelf FirstShelf => HangarShelf.Chassis;
 
     public override bool HasTree => false;
 
-    /// <summary>The heroes wear chassis and weapons alone here: no modules, abilities or chips.</summary>
-    public override bool HasSlot(WiredSlot slot, WiredChassis chassis) => slot.Kind == WiredSlotKind.Weapon;
+    /// <summary>The heroes wear chassis, weapons, modules and abilities here: no chips.</summary>
+    public override bool HasSlot(WiredSlot slot, WiredChassis chassis) => slot.Kind != WiredSlotKind.Chip;
 
-    public override (string None, string How)? Empty(HangarShelf shelf) => shelf == HangarShelf.Weapons
-        ? ("No weapons in the pod.", "What the trio finds out there and takes off waits here.")
-        : ("No other chassis.", "What the trio finds out there and takes off waits here.");
+    public override (string None, string How)? Empty(HangarShelf shelf) => shelf switch
+    {
+        HangarShelf.Weapons => ("No weapons in the pod.", "What the trio finds out there and takes off waits here."),
+        HangarShelf.Modules => ("No modules found yet.", "Modules are not bought: the trio finds them out there."),
+        HangarShelf.Abilities => ("No abilities found yet.", "Abilities are not bought: the trio finds them out there."),
+        _ => ("No other chassis.", "What the trio finds out there and takes off waits here."),
+    };
 
-    // Another hero's refit changes what lies on the shelves, and so does the bench's hero.
+    // Another hero's refit changes what lies on the shelves, and so do the bench's hero and the trio's BMU.
     public override int Stamp
     {
         get
@@ -64,8 +70,12 @@ public sealed class StoryDesk(Game game, ClassicAssets assets) : HangarDesk
             var hash = new HashCode();
             hash.Add(Seat);
             if (World.Story is { } run)
+            {
                 foreach (var (part, count) in StoryParts.Free(World, run))
                     hash.Add((part, count));
+                // The BMU, which say what a chassis costs and whether there is enough.
+                hash.Add((int)run.Scrap);
+            }
             return hash.ToHashCode();
         }
     }
@@ -73,19 +83,20 @@ public sealed class StoryDesk(Game game, ClassicAssets assets) : HangarDesk
     /// <summary>What nobody of the trio wears, a card for each one there is; chassis the hero cannot wear say why.</summary>
     public override IEnumerable<HangarGood> Goods(WiredKind kind)
     {
-        if (World.Story is not { } run || kind is not (WiredKind.Chassis or WiredKind.Weapon))
+        if (World.Story is not { } run || StoryParts.Part(kind, "") is not { } prefix)
             return [];
-        var prefix = kind == WiredKind.Chassis ? StoryParts.ChassisKind : StoryParts.WeaponKind;
         var seat = run.Seats.IndexOf(Seat);
         var goods = new List<HangarGood>();
         foreach (var (part, count) in StoryParts.Free(World, run).Where(p => p.Key.StartsWith(prefix, StringComparison.Ordinal)))
         {
             var id = part[prefix.Length..];
-            if (kind == WiredKind.Chassis ? WiredCatalogue.FindChassis(id) is null : WiredCatalogue.FindWeapon(id) is null)
+            if (WiredCatalogue.KindOf(id) != kind)
                 continue;
             var locked = kind == WiredKind.Chassis ? StoryParts.WhyNotSeat(seat, WiredCatalogue.FindChassis(id)!) : null;
+            // A chassis not paid for yet shows what putting it on costs.
+            int? price = kind == WiredKind.Chassis && GameWorld.ScrapCounts(run) && StoryParts.Price(run, id, Loadout.Chassis.Catalogue) is > 0 and var cost ? cost : null;
             for (var i = 0; i < count; i++)
-                goods.Add(new HangarGood(new WiredItem(-1000 - goods.Count, kind, id), Locked: locked is null ? null : HangarText.Reason(locked)));
+                goods.Add(new HangarGood(new WiredItem(-1000 - goods.Count, kind, id), price, Locked: locked is null ? null : HangarText.Reason(locked)));
         }
         return goods.OrderBy(g => g.Locked is null ? 0 : 1);
     }
@@ -94,16 +105,22 @@ public sealed class StoryDesk(Game game, ClassicAssets assets) : HangarDesk
 
     public override bool Reached(string chassis) => false;
 
-    /// <summary>The hero as the bench has it: its chassis, the weapon on each mounting (Left, Right, Top).</summary>
-    private (string Chassis, string?[] Weapons) Now() =>
-        (Loadout.Chassis.Catalogue, Mountings.Driven.Select(m => Loadout.Weapon(m)?.Catalogue).ToArray());
+    /// <summary>
+    /// The hero as the bench has it: its chassis, the weapon on each mounting (Left, Right, Top), what is in each module and
+    /// ability slot.
+    /// </summary>
+    private sealed record Hero(string Chassis, string?[] Weapons, string?[] Modules, string?[] Abilities);
 
-    private StoryRefitCommand Command((string Chassis, string?[] Weapons) hero) =>
-        new(Game.Player, Seat, hero.Chassis, hero.Weapons[(int)Mounting.Left], hero.Weapons[(int)Mounting.Right], hero.Weapons[(int)Mounting.Top]);
+    private Hero Now() => new(Loadout.Chassis.Catalogue, Mountings.Driven.Select(m => Loadout.Weapon(m)?.Catalogue).ToArray(),
+        Loadout.Modules.Select(m => m?.Catalogue).ToArray(), Loadout.Abilities.Select(a => a?.Catalogue).ToArray());
 
-    private string? Why((string Chassis, string?[] Weapons) hero) => World.WhyNotStoryRefit(Game.Me, Command(hero));
+    private StoryRefitCommand Command(Hero hero) =>
+        new(Game.Player, Seat, hero.Chassis, hero.Weapons[(int)Mounting.Left], hero.Weapons[(int)Mounting.Right], hero.Weapons[(int)Mounting.Top],
+            string.Join(',', hero.Modules.Select(m => m ?? "")), string.Join(',', hero.Abilities.Select(a => a ?? "")));
 
-    private string? Send((string Chassis, string?[] Weapons) hero)
+    private string? Why(Hero hero) => World.WhyNotStoryRefit(Game.Me, Command(hero));
+
+    private string? Send(Hero hero)
     {
         if (Why(hero) is { } why)
             return why;
@@ -111,23 +128,38 @@ public sealed class StoryDesk(Game game, ClassicAssets assets) : HangarDesk
         return null;
     }
 
-    /// <summary>The hero with a good on a slot: one worn elsewhere on the hero moves there.</summary>
-    private (string Chassis, string?[] Weapons)? With(HangarGood good, WiredSlot slot)
+    /// <summary>The places of a kind of slot on the bench's hero.</summary>
+    private static string?[]? Places(Hero hero, WiredSlotKind kind) => kind switch
     {
-        if (good.Item.Kind != WiredKind.Weapon || slot.Kind != WiredSlotKind.Weapon)
+        WiredSlotKind.Weapon => hero.Weapons,
+        WiredSlotKind.Module => hero.Modules,
+        WiredSlotKind.Ability => hero.Abilities,
+        _ => null,
+    };
+
+    /// <summary>The hero with a good on a slot: one worn elsewhere on the hero moves there.</summary>
+    private Hero? With(HangarGood good, WiredSlot slot)
+    {
+        if (good.Item.Kind != slot.Takes)
             return null;
         var hero = Now();
-        if (Loadout.SlotOf(good.Item.Id) is { Kind: WiredSlotKind.Weapon } from)
-            hero.Weapons[from.Index] = null;
-        hero.Weapons[slot.Index] = good.Item.Catalogue;
+        if (Places(hero, slot.Kind) is not { } places || slot.Index >= places.Length)
+            return null;
+        if (Loadout.SlotOf(good.Item.Id) is { } from && from.Kind == slot.Kind)
+            places[from.Index] = null;
+        places[slot.Index] = good.Item.Catalogue;
         return hero;
     }
 
-    /// <summary>The hero on another chassis: each weapon stays on its mounting or finds another that takes it (HeroLoadout.OnChassis).</summary>
-    private (string Chassis, string?[] Weapons) On(string chassis)
+    /// <summary>
+    /// The hero on another chassis: each weapon stays on its mounting or finds another that takes it, the modules as far as
+    /// it has slots for them (HeroLoadout.OnChassis).
+    /// </summary>
+    private Hero On(string chassis)
     {
         var probe = Loadout.OnChassis(new WiredItem(-1, WiredKind.Chassis, chassis));
-        return (chassis, Mountings.Driven.Select(m => probe.Weapon(m)?.Catalogue).ToArray());
+        return new(chassis, Mountings.Driven.Select(m => probe.Weapon(m)?.Catalogue).ToArray(),
+            probe.Modules.Select(m => m?.Catalogue).ToArray(), probe.Abilities.Select(a => a?.Catalogue).ToArray());
     }
 
     public override string? WhyNot(HangarGood good, WiredSlot slot, bool replace = false)
@@ -145,14 +177,14 @@ public sealed class StoryDesk(Game game, ClassicAssets assets) : HangarDesk
         ? "the hero is on that chassis" : Why(On(chassis.Item.Catalogue)));
 
     public override string? Put(HangarGood good, WiredSlot slot, bool replace = false) =>
-        WhyNot(good, slot, replace) ?? Send(With(good, slot)!.Value);
+        WhyNot(good, slot, replace) ?? Send(With(good, slot)!);
 
     public override string? TakeOff(WiredItem item)
     {
-        if (Loadout.SlotOf(item.Id) is not { Kind: WiredSlotKind.Weapon } slot)
-            return "that is not on the hero";
         var hero = Now();
-        hero.Weapons[slot.Index] = null;
+        if (Loadout.SlotOf(item.Id) is not { } slot || Places(hero, slot.Kind) is not { } places)
+            return "that is not on the hero";
+        places[slot.Index] = null;
         return Send(hero);
     }
 
@@ -169,10 +201,8 @@ public sealed class StoryDesk(Game game, ClassicAssets assets) : HangarDesk
 
     public override string? GiveBack(HangarGood good) => "that stays in the pod";
 
-    /// <summary>A hero's name as the trio calls it: L-7, and the Grunts as the host named them.</summary>
-    public string Name(PlayerId seat) => World.Story is { } run && run.Seats.IndexOf(seat) is var at and > 0
-        ? at == 1 ? run.Options.IkeName : run.Options.BobName
-        : "L-7";
+    /// <summary>A hero's name as the trio calls it: L-7, Ike and Bob (<see cref="StoryReadout.NameOf"/>).</summary>
+    public string Name(PlayerId seat) => World.Story is { } run && run.Seats.IndexOf(seat) > 0 ? StoryReadout.NameOf(run, seat) : StoryReadout.LocatorName;
 }
 
 /// <summary>

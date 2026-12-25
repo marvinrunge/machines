@@ -159,6 +159,28 @@ public class DeckLayoutTests
     }
 
     [Fact]
+    public void A_deck_without_a_ceiling_hangs_every_lamp_on_a_wall_under_the_pipes()
+    {
+        // The tomb is built from control's kit, open above (DeckLook.Kit): its ceiling lamps hung in the air.
+        var deck = DeckParser.Load(Repo("data", "planets", "grabkammer", "grabkammer.deck"));
+        var open = new DeckLayout(deck, open: true);
+        Assert.True(open.Open);
+        Assert.False(new DeckLayout(deck).Open);
+        foreach (var light in deck.Lights)
+            Assert.Contains(open.Lamps, l => l.Group == light.Name && l.Kind == (light.State == "emergency" ? DeckLampKind.Wall : DeckLampKind.Ceiling));
+        var pipes = open.Pieces.Where(p => p.Prop == "pipe_run").ToList();
+        foreach (var lamp in open.Lamps)
+        {
+            var at = new Vector2(lamp.Position.X, lamp.Position.Y);
+            var back = at - new Vector2(MathF.Cos(lamp.Angle * MathF.PI / 180), MathF.Sin(lamp.Angle * MathF.PI / 180)) * (DeckLayout.WallLampOut + 0.1f);
+            Assert.True(open.IsOpen((int)MathF.Floor(at.X), (int)MathF.Floor(at.Y)), $"{lamp.Group}: lamp at {at} in a wall");
+            Assert.False(open.IsOpen((int)MathF.Floor(back.X), (int)MathF.Floor(back.Y)), $"{lamp.Group}: lamp at {at} stands off its wall");
+            // Under the pipe runs along the walls (5.5 m up), with room for its housing.
+            Assert.All(pipes.Where(p => Vector2.Distance(new Vector2(p.Position.X, p.Position.Y), at) < 3), p => Assert.True(lamp.Position.Z + 0.3f < p.Position.Z));
+        }
+    }
+
+    [Fact]
     public void The_set_pieces_stand_at_their_markers_and_where_machines_cannot_drive_through_them()
     {
         var pieces = Layout.Pieces;
@@ -261,5 +283,7 @@ public class DeckLayoutTests
         Assert.Equal(Layout.Ceilings, again.Ceilings);
         Assert.Equal(Layout.Lamps, again.Lamps);
         Assert.Equal(Layout.Pieces, again.Pieces);
+        Assert.Equal(Layout.Shadows, again.Shadows);
+        Assert.Equal(Layout.Lids, again.Lids);
     }
 }

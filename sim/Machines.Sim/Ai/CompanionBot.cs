@@ -64,6 +64,9 @@ public sealed partial class CompanionBot(GameWorld world, PlayerId seat)
             case CompanionTask.Go:
                 GoTo(run, companion, grunt);
                 return;
+            case CompanionTask.Barrel:
+                Barrel(run, companion, grunt);
+                return;
         }
         // Stage 7: the section's own behaviour, then an armed Grunt fires (CompanionBot.Stealth, .Armoury, .Escape, .Fire).
         if (ThinkStealth(run, companion, grunt) || ThinkArmoury(run, companion, grunt) || ThinkEscape(run, companion, grunt) || FireIfArmed(run, grunt))

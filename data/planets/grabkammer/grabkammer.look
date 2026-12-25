@@ -1,0 +1,12 @@
+// The light of the tomb (game/scripts/DeckLook.cs has the format): built from the kit in the style of the original's
+// "control" planet (tools/blender/control_kit.py), rusted and dim, a red glow in the haze, and shut above like the bunker
+// (user 2026-12-18: "grabkammer decke einfuegen"): the kit's riveted ceiling, its lamps on the walls.
+kit ctrl
+roof
+ambient 0.110 0.085 0.070 3.5
+haze 0.62 0.38 0.26 0.010
+glow 1.00 0.32 0.14 0.012
+fog 30 170
+dark 0 0 0
+lamp 1.00 0.80 0.60 1.7
+emergency 1.00 0.20 0.08 0.9

@@ -17,12 +17,16 @@ public class AiAttackTests
     private static readonly Vector2 Field = new(800, 800);
     private static readonly Vector2 Point = new(700, 700);
 
-    /// <summary>m_desert with Blue on the squads given, which gather at <see cref="Point"/>, and nothing of its own in them.</summary>
+    /// <summary>
+    /// m_desert with Blue on the squads given, which gather at <see cref="Point"/>, and nothing of its own in them; by the
+    /// scripts' rules, without the late game's waves and squads built again (<see cref="MatchOptions.SkirmishLateGame"/>, in SkirmishAiTests).
+    /// </summary>
     private static GameWorld Match(string squads)
     {
         var data = DataLoader.Value;
         var world = MatchSetup.Create(data, "m_desert", "m_desert",
-            new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = Controller.Ai }, seed: 7);
+            new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = Controller.Ai }, seed: 7,
+            new MatchOptions { SkirmishLateGame = false });
         var setup = data.LoadScenario("m_desert").Races.Single(r => r.Race == Race.Blue);
         world.AiControllers.Clear();
         world.AiControllers.Add(new AiController(Race.Blue, AiScriptParser.Parse($"PRODUCTION LIST\nEND PRODUCTION LIST\n{squads}"),

@@ -107,22 +107,27 @@ public class HeroDraftTests
     }
 
     [Fact]
-    public void The_grunts_weapon_stays_on_a_reaper_and_the_reapers_second_falls_off_on_the_way_back()
+    public void The_grunts_weapon_moves_to_the_reapers_one_slot_and_a_second_copy_falls_off_on_the_way_back()
     {
         var draft = NewDraft("reaper2");
 
+        // The Reaper 2 has one weapon slot, on the left: the free bolter moves there from the grunt's right.
         draft.Wear("reaper2");
         Assert.Equal("reaper2", draft.Chassis);
         Assert.Equal([WiredBalance.StartWeapon], Worn(draft));
+        Assert.Equal(WiredBalance.StartWeapon, draft.State.Loadout.Weapon(Mounting.Left)!.Catalogue);
+        Assert.Null(draft.State.Loadout.Weapon(Mounting.Right));
         Assert.Equal(draft.Capital, draft.Bank);
 
-        Assert.Null(draft.Buy("FLAME_THROWER2", Left));
+        // A second weapon can only join the left slot's battery: there is no slot on the antenna arm.
+        Assert.Equal("this chassis has no such slot", draft.WhyNotBuy("FLAME_THROWER2", Right));
+        Assert.Null(draft.Buy(WiredBalance.StartWeapon, Left));
         var bank = draft.Bank;
         Assert.Equal(2, Worn(draft).Length);
 
         draft.Wear(WiredBalance.StartChassis);
         Assert.Equal([WiredBalance.StartWeapon], Worn(draft));
-        Assert.Contains("FLAME_THROWER2", Spares(draft));
+        Assert.Equal([WiredBalance.StartWeapon], Spares(draft));
         Assert.Equal(bank, draft.Bank);
     }
 
@@ -266,11 +271,11 @@ public class HeroDraftTests
 
     private static string[] SpareGuns(HeroDraft draft) => Guns(draft).Select(i => i.Catalogue).ToArray();
 
-    /// <summary>The Reaper of the draft: a medium left slot, its free bolter on the light right one.</summary>
-    private static HeroDraft OnTheReaper()
+    /// <summary>The Overseer 3 of the draft: a medium left slot, its free bolter on the light right one.</summary>
+    private static HeroDraft OnTheOverseer()
     {
-        var draft = NewDraft("reaper2");
-        draft.Wear("reaper2");
+        var draft = NewDraft("overseer3");
+        draft.Wear("overseer3");
         Assert.Equal(["BOLTER"], Battery(draft, Mounting.Right));
         return draft;
     }
@@ -278,7 +283,7 @@ public class HeroDraftTests
     [Fact]
     public void The_same_weapon_bought_onto_its_slot_joins_the_battery_and_each_copy_is_paid()
     {
-        var draft = OnTheReaper();
+        var draft = OnTheOverseer();
         var price = draft.Price("BOLTER");
 
         Assert.Null(draft.Buy("BOLTER", Left));
@@ -294,7 +299,7 @@ public class HeroDraftTests
     [Fact]
     public void A_full_battery_refuses_another_copy_and_nothing_is_paid()
     {
-        var draft = OnTheReaper();
+        var draft = OnTheOverseer();
         draft.Buy("BOLTER", Left);
         draft.Buy("BOLTER", Left);
         var bank = draft.Bank;
@@ -310,7 +315,7 @@ public class HeroDraftTests
     [Fact]
     public void Replacing_takes_the_whole_battery_off_into_the_inventory()
     {
-        var draft = OnTheReaper();
+        var draft = OnTheOverseer();
         draft.Buy("BOLTER", Left);
         draft.Buy("BOLTER", Left);
 
@@ -324,7 +329,7 @@ public class HeroDraftTests
     [Fact]
     public void Another_weapon_replaces_a_battery_without_being_told_to()
     {
-        var draft = OnTheReaper();
+        var draft = OnTheOverseer();
         draft.Buy("BOLTER", Left);
         draft.Buy("BOLTER", Left);
 
@@ -337,7 +342,7 @@ public class HeroDraftTests
     [Fact]
     public void A_spare_put_onto_its_weapons_slot_joins_the_battery_and_costs_nothing_more()
     {
-        var draft = OnTheReaper();
+        var draft = OnTheOverseer();
         draft.Buy("BOLTER", null);
         draft.Buy("BOLTER", Left);
         var bank = draft.Bank;
@@ -353,7 +358,7 @@ public class HeroDraftTests
     [Fact]
     public void The_free_bolter_joins_a_battery_and_stays_free()
     {
-        var draft = OnTheReaper();
+        var draft = OnTheOverseer();
         draft.Buy("BOLTER", Left);
         var bank = draft.Bank;
 
@@ -370,7 +375,7 @@ public class HeroDraftTests
     [Fact]
     public void Taking_off_takes_one_copy_and_the_battery_stays_together()
     {
-        var draft = OnTheReaper();
+        var draft = OnTheOverseer();
         draft.Buy("BOLTER", Left);
         draft.Buy("BOLTER", Left);
         var bank = draft.Bank;
@@ -411,7 +416,7 @@ public class HeroDraftTests
     [Fact]
     public void A_battery_moves_with_its_chassis_and_what_the_new_slot_cannot_carry_falls_off()
     {
-        var draft = OnTheReaper();
+        var draft = OnTheOverseer();
         draft.Buy("BOLTER", Left);
         draft.Buy("BOLTER", Left);
         var bank = draft.Bank;
@@ -421,7 +426,7 @@ public class HeroDraftTests
         Assert.Equal(["BOLTER"], Battery(draft, Mounting.Right));
         Assert.Equal(["BOLTER", "BOLTER"], SpareGuns(draft));
 
-        draft.Wear("reaper2");
+        draft.Wear("overseer3");
         Assert.Null(draft.Put(Guns(draft).First().Id, Left));
         Assert.Null(draft.Put(Guns(draft).Single().Id, Left));
         Assert.Equal(["BOLTER", "BOLTER"], Battery(draft, Mounting.Left));
@@ -431,7 +436,7 @@ public class HeroDraftTests
     [Fact]
     public void What_the_draft_shows_with_a_battery_is_what_the_run_starts_with()
     {
-        var draft = OnTheReaper();
+        var draft = OnTheOverseer();
         draft.Buy("BOLTER", Left);
         draft.Buy("BOLTER", Left);
 

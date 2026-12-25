@@ -155,10 +155,10 @@ public partial class Game
         // A bigger shake (a door's slam) is not cut short by his feet.
         if (strength > 0.02f && FrameClock.Now >= _bigShakeUntil)
             CameraRig.Shake(at, 2.5f * strength, 0.35f);
-        if (distance <= StoryStalker.BreathWithin)
+        if (distance <= StoryStalker.DustWithin)
         {
             var ahead = -camera.GlobalBasis.Z with { Y = 0 };
-            _effects.CeilingDust(at + Vector3.Up * 3.5f + ahead.Normalized() * 3, (int)(4 + 10 * (1 - distance / StoryStalker.BreathWithin)));
+            _effects.CeilingDust(at + Vector3.Up * 3.5f + ahead.Normalized() * 3, (int)(4 + 10 * (1 - distance / StoryStalker.DustWithin)));
         }
     }
 
@@ -177,8 +177,7 @@ public partial class Game
     /// MACHINES_STORY_STOMP_TEST=1 (with MACHINES_STORY=prolog,1 and MACHINES_MAP=prolog), offline: the Locator is put in the
     /// niche off deck A (niche_l7) with its lamp off, out of his sight and unhurt, and the Thresher walks his round past it,
     /// in and out of the deck's walls; =x,y puts it there instead (metres of the deck). Each plant prints a line: the time,
-    /// the gap since the last, front or rear, distance, walls and grates between, gain, low-pass, how much of the near
-    /// samples, and whether the sub came with it.
+    /// the gap since the last, distance, walls and grates between, gain, the shares of the near, middle and far families and whether the sub came with it.
     /// </summary>
     private void StompTestIfAsked(StalkerLook? look)
     {

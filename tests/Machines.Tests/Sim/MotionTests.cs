@@ -13,9 +13,9 @@ public class MotionTests
 {
     private static readonly Lazy<GameData> DataLoader = new(() => GameData.Load(RepoPaths.OriginalDataFolder()));
 
-    private static GameWorld NewMatch(MatchOptions? options = null) =>
+    private static GameWorld NewMatch(MatchOptions? options = null, Controller blue = Controller.Ai) =>
         MatchSetup.Create(DataLoader.Value, "m_moon", "m_moon",
-            new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = Controller.Ai }, seed: 7, options);
+            new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = blue }, seed: 7, options);
 
     /// <summary>The middle of an open square of ground <paramref name="size"/> metres across.</summary>
     private static Vector2 OpenGround(GameWorld world, float size = 220)
@@ -184,7 +184,8 @@ public class MotionTests
     [Fact]
     public void Turning_to_face_a_target_takes_its_time()
     {
-        var world = NewMatch();
+        // Blue's computer would put a constructor it was given to work (MatchOptions.SkirmishEconomy), so no one plays blue.
+        var world = NewMatch(blue: Controller.Player);
         var at = OpenGround(world);
         // BODY_TURN_LINK none for a level-1 Grunt: it turns its whole self to the target.
         var grunt = world.AddMachine(Race.Red, at, "AGGRESSOR", "GRUNT", 1, "R_BOLTER");

@@ -18,4 +18,11 @@ public static class StoryScrap
 
     /// <summary>What the pod's mending of the Locator from nothing to whole costs, in BMUs.</summary>
     public const float PodCost = 30;
+
+    /// <summary>
+    /// Set once a foe's wreck has lain on the map in this match (GameWorld.UpdateStoryScrap, before the wreck can be picked
+    /// up): a chapter's script hangs on it what the trio is told at its first wreck (act 1: what its parts are and what
+    /// they pay for, the view's hint <c>scrap</c>; play test 2026-12-12, A1-05: nobody had said where BMU come from).
+    /// </summary>
+    public const string WreckSeen = "scrap_wreck_seen";
 }

@@ -20,18 +20,21 @@ public sealed partial class GameWorld
         && (Players[seat].Kind == PlayerKind.Bot || Players.Away(seat));
 
     /// <summary>
-    /// The name a seat of the story shows (HUD cards, lines, the lobby): the person's who plays it, else what the host named
-    /// the Grunt (<see cref="StoryOptions.IkeName"/>, <see cref="StoryOptions.BobName"/>), so a Grunt carries the host's name
-    /// again once its player left (docs/STORY.md: "Steigt er aus, trägt der Grunt wieder den Namen des Hosts"). Null for a
-    /// player who is no seat of the story.
+    /// The name a seat of the story is told apart by: the Locator's seat its person's, as it always was (the HUD calls its
+    /// hero L-7); a Grunt's seat Ike or Bob (<see cref="StorySeats.Names"/>), whatever its row is called, with the name of
+    /// the person playing it behind it, "Ike (Marvin)" (<see cref="StorySeats.Shown"/>), and alone while the computer plays
+    /// it, so also once its player left. The HUD writes it on a Grunt's card, and the lobby words its seats the same way
+    /// (play test 2026-12-12, G-01 and decision E8: the Grunts' names are no host's or player's to give any more; the lines
+    /// and subtitles say Ike and Bob whoever plays, only the card tells who that is). Null for a player who is no seat of
+    /// the story.
     /// </summary>
     public string? StorySeatName(PlayerId seat)
     {
         if (Story is not { } run || run.Seats.IndexOf(seat) is var index && index < 0)
             return null;
-        if (index > 0 && StoryBotPlays(seat))
-            return index == 1 ? run.Options.IkeName : run.Options.BobName;
-        return Players[seat].Name;
+        if (index == 0)
+            return Players[seat].Name;
+        return StorySeats.Shown(StorySeats.Names[index], StoryBotPlays(seat) ? null : Players[seat].Name);
     }
 
     /// <summary>

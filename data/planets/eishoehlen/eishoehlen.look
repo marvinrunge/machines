@@ -1,0 +1,9 @@
+// The light of the deck eishoehlen (game/scripts/DeckLook.cs has the format; the view's alone, a first draft). Akt 5,
+// the ice caves: the long way round. The ice carries what light there is: blue-white, with a cold mist.
+ambient 0.072 0.102 0.142 3.0
+haze 0.72 0.86 1.00 0.018
+fog 28 160
+lamp 0.82 0.93 1.00 1.6
+emergency 0.40 0.72 1.00 0.8
+dark 0.050 0.085 0.140
+glow 0.60 0.82 1.00 0.055

@@ -65,7 +65,7 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
         page.AddChild(columns);
 
         var chip = new ChipPanel { CustomMinimumSize = new Vector2(820, 0), Padding = 28, SizeFlagsVertical = SizeFlags.ShrinkBegin };
-        var rows = Column(20);
+        var rows = Column(15);
         chip.AddChild(rows);
         columns.AddChild(chip);
 
@@ -86,16 +86,17 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
         look.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         rows.AddChild(lookNote);
 
-        // Which soundtrack plays shares the music's row: one more would push Back off the screen.
+        // A row for each volume, long enough to set it finely.
+        rows.AddChild(Setting("Music", Volume(Music.Volume, value => Music.Volume = value)));
+        rows.AddChild(Setting("Sounds", Volume(GameAudio.SoundVolume, value => GameAudio.SoundVolume = value)));
+        rows.AddChild(Setting("Voices", Volume(GameAudio.VoiceVolume, value => GameAudio.VoiceVolume = value)));
+        // Which soundtrack plays shares a row with the 3D sound: one more would push Back off the screen.
         var soundtracks = Enum.GetValues<Soundtrack>();
         var soundtrack = new ChipChoice(soundtracks.Select(s => s.ToString()), Array.IndexOf(soundtracks, Music.Mode));
         soundtrack.TooltipText = Lang.T("Original: the original soundtrack from your own MP3s. Remake: the remake's own soundtrack. Both: the two mixed.");
-        var musicVolume = Slider(Music.Volume, value => Music.Volume = value);
-        var soundtrackRow = Setting("Soundtrack", soundtrack, 0);
-        rows.AddChild(Setting("Music", Line(28, musicVolume, soundtrackRow)));
-        musicVolume.SizeFlagsHorizontal = soundtrackRow.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        rows.AddChild(Setting("Sounds", Slider(GameAudio.SoundVolume, value => GameAudio.SoundVolume = value)));
-        rows.AddChild(Setting(Text(7098, "3D Sound"), Switch(GameOptions.Sound3d, on => GameOptions.Sound3d = on)));
+        var around = Setting(Text(7098, "3D Sound"), Switch(GameOptions.Sound3d, on => GameOptions.Sound3d = on), 0);
+        rows.AddChild(Setting("Soundtrack", Line(28, soundtrack, around)));
+        soundtrack.SizeFlagsHorizontal = around.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 
         // Two lines at most: on one it pushed the other column off the screen until a folder was picked, on three the page.
         var tracks = MenuTheme.Label("", 20, MenuTheme.Dim);
@@ -249,6 +250,22 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
         return slider;
     }
 
+    /// <summary>A volume's slider with its per cent beside it, so that two can be set alike.</summary>
+    private static Control Volume(float value, Action<float> changed)
+    {
+        var shown = MenuTheme.Label($"{value * 100:0} %", 22, MenuTheme.Text, HorizontalAlignment.Right);
+        shown.CustomMinimumSize = new Vector2(76, 0);
+        shown.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        var slider = Slider(value, v =>
+        {
+            changed(v);
+            shown.Text = $"{v * 100:0} %";
+        });
+        slider.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        slider.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        return Line(10, slider, shown);
+    }
+
     private static ChipChoice Switch(bool on, Action<bool> changed)
     {
         var choice = new ChipChoice(["Off", "On"], on ? 1 : 0);
@@ -286,7 +303,7 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
 
         var gamma = Slider(GameOptions.Gamma, value => GameOptions.Gamma = value, GameOptions.GammaLowest, GameOptions.GammaHighest);
         var picture = new ClassicAssets(Paths.Root).GameFolder is { } game
-            && System.IO.Path.Combine(game, "gui", "menu", "gammacal.bmp") is var file && File.Exists(file)
+            && CaseFiles.Resolve(System.IO.Path.Combine(game, "gui", "menu", "gammacal.bmp")) is var file && File.Exists(file)
             && ClassicAssets.DecodeBmp(File.ReadAllBytes(file)) is { } image
             ? new TextureRect { Texture = ImageTexture.CreateFromImage(image), CustomMinimumSize = new Vector2(image.GetWidth(), image.GetHeight()) * 1.5f, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, TextureFilter = CanvasItem.TextureFilterEnum.Nearest }
             : null;
@@ -296,13 +313,17 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
 
         // Side by side, or Back would leave the screen.
         var reverseMouse = Setting(Text(6994, "Reverse F.P. Mouse"), Switch(GameOptions.ReverseMouse, on => GameOptions.ReverseMouse = on), 0);
-        rows.AddChild(Setting(Text(6995, "Reverse Up/Down Keys"), Line(28, Switch(GameOptions.ReverseKeys, on => GameOptions.ReverseKeys = on), reverseMouse), 260));
+        // Whether the mouse turns a driven machine's view (the remake's own; a 0.9.2 tester's wish): its key switches it in the
+        // match too, and it is kept as last used, so the switch shows what the key left.
+        var mouseLook = Setting("Mouse look", Switch(GameOptions.MouseLook, on => GameOptions.MouseLook = on), 0);
+        mouseLook.TooltipText = Lang.T("In first and third person the mouse turns the view. Off, the cursor is free and the keys turn the machine. {0} switches it while driving.", KeyMap.Name(KeyMap.Act.MouseLook));
+        rows.AddChild(Setting(Text(6995, "Reverse Up/Down Keys"), Line(28, Switch(GameOptions.ReverseKeys, on => GameOptions.ReverseKeys = on), reverseMouse, mouseLook), 260));
         // The HUD's size shares the mouse speed's row: one more would push Back off the screen.
         var mouseSpeed = Slider(GameOptions.MouseSpeed, value => GameOptions.MouseSpeed = value, GameOptions.MouseSpeedLowest, GameOptions.MouseSpeedHighest);
         rows.AddChild(Setting("F.P. Mouse Speed", Line(28, mouseSpeed, hudSize), 260));
         mouseSpeed.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         mouseSpeed.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        // A run's and a battle's hero from its faceplate or from behind, and how far behind (the remake's own).
+        // A run's and a battle's hero, and a skirmish's driven machine, from its faceplate or from behind, and how far behind (the remake's own).
         var heroView = new ChipChoice(["First person", "Third person"], GameOptions.ThirdPerson ? 1 : 0);
         heroView.ItemSelected += i => GameOptions.ThirdPerson = i == 1;
         var chaseDistance = Slider(GameOptions.ChaseDistance, value => GameOptions.ChaseDistance = value, GameOptions.ChaseDistanceLowest, GameOptions.ChaseDistanceHighest);
@@ -316,14 +337,18 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
         rows.AddChild(Setting(Text(6996, "2D Selection box"), Line(28, Switch(GameOptions.Selection2d, on => GameOptions.Selection2d = on), fireWaits), 260));
         var classicKeys = Setting("Classic Keys", Switch(GameOptions.ClassicKeys, on => GameOptions.ClassicKeys = on), 0);
         rows.AddChild(Setting("Classic Mouse", Line(28, Switch(GameOptions.ClassicMouse, on => GameOptions.ClassicMouse = on), classicKeys), 260));
-        // The story's: its lines at the foot of the view, and its frights made milder (less static, softer stings).
-        var subtitles = new ChipChoice(["Off", "Small", "Normal", "Large"], (int)GameOptions.Subtitles);
-        subtitles.ItemSelected += i => GameOptions.Subtitles = (GameOptions.Captions)i;
-        var softScares = Setting("Soften scares", Switch(GameOptions.SoftScares, on => GameOptions.SoftScares = on), 0);
-        rows.AddChild(Setting("Subtitles", Line(28, subtitles, softScares), 260));
-        subtitles.SizeFlagsHorizontal = softScares.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        // The escape's list leans the view less, for players the swaying makes queasy (GameOptions.SoftList).
-        rows.AddChild(Setting("Soften the list", Switch(GameOptions.SoftList, on => GameOptions.SoftList = on), 260));
+        // The story's, where the build has it (StoryGate): its lines at the foot of the view, and its frights made milder
+        // (less static, softer stings).
+        if (StoryGate.Open)
+        {
+            var subtitles = new ChipChoice(["Off", "Small", "Normal", "Large"], (int)GameOptions.Subtitles);
+            subtitles.ItemSelected += i => GameOptions.Subtitles = (GameOptions.Captions)i;
+            var softScares = Setting("Soften scares", Switch(GameOptions.SoftScares, on => GameOptions.SoftScares = on), 0);
+            rows.AddChild(Setting("Subtitles", Line(28, subtitles, softScares), 260));
+            subtitles.SizeFlagsHorizontal = softScares.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            // The escape's list leans the view less, for players the swaying makes queasy (GameOptions.SoftList).
+            rows.AddChild(Setting("Soften the list", Switch(GameOptions.SoftList, on => GameOptions.SoftList = on), 260));
+        }
         // The keys themselves are on their own page.
         rows.AddChild(MenuTheme.Paragraph(Lang.T("Classic F.P. Keys drive as the original did, Classic Mouse gives orders with the left button, Classic Keys puts commands on their letters.")
             + " " + Lang.T("Mouse button per weapon: left, right and the wheel each fire a weapon; always on in Wired."), 18, MenuTheme.Dim));
@@ -337,9 +362,17 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
     private ChipPanel Import()
     {
         var chip = new ChipPanel { SizeFlagsHorizontal = SizeFlags.ExpandFill, Padding = 8 };
-        var status = MenuTheme.Paragraph(ClassicImport.Imported && ClassicImport.PackWaiting
-                ? "This version brings new assets for the looks. Import again to unlock them."
-                : ClassicImport.Outdated
+        // A packaged build imports nothing: it downloaded the pack and the CD opened it before the menus (DiscGate).
+        if (ClassicImport.Packed)
+        {
+            var packed = Column(6, MenuTheme.Label("ORIGINAL MODELS AND TERRAIN", 24, MenuTheme.Bright), MenuTheme.Paragraph(
+                "The game downloaded them, locked, and your Machines CD 1 opened them; it brings them up to date by itself. Keep the CD in the drive, or its disc image mounted, whenever you start the game.",
+                22, MenuTheme.Text));
+            packed.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            chip.AddChild(packed);
+            return chip;
+        }
+        var status = MenuTheme.Paragraph(ClassicImport.Outdated
                 ? "Imported by an older version. Import again for the right lighting."
                 : ClassicImport.Imported && !HdTextures.Made
                     ? "Imported. Import again for the remake's sharper textures."

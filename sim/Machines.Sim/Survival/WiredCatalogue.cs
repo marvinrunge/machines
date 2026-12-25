@@ -98,9 +98,17 @@ public sealed record WiredChassis(string Id, string Type, string? SubType, int L
 /// <summary>
 /// A real weapon (<see cref="WeaponSpec"/>, by its name in parmdata) as an item; size, load, power and price are Wired's own.
 /// <paramref name="FromWave"/> is the first wave the shop offers it for. <paramref name="Single"/> keeps it from forming a
-/// battery: it never comes more than once on a slot.
+/// battery: it never comes more than once on a slot. <paramref name="SpyOnly"/> fits it to the spies alone.
 /// </summary>
-public sealed record WiredWeapon(string Id, SlotSize Size, int Load, int Power, int Price, int FromWave, bool GliderOnly = false, bool Single = false);
+public sealed record WiredWeapon(string Id, SlotSize Size, int Load, int Power, int Price, int FromWave, bool GliderOnly = false, bool Single = false,
+    bool SpyOnly = false)
+{
+    /// <summary>Whether it fits a slot of its size on any chassis, not only the Boss line's top or the spies.</summary>
+    public bool Anywhere => !GliderOnly && !SpyOnly;
+
+    /// <summary>The virus (<see cref="VirusRules"/>), which a match offers only where its options let it (<see cref="WiredCatalogue.Offered"/>).</summary>
+    public bool IsVirus => Id == VirusRules.Weapon;
+}
 
 /// <summary>What a module does for each Mk: shares of the chassis' values, and whole points.</summary>
 public sealed record ModuleEffect
@@ -175,7 +183,9 @@ public static class WiredCatalogue
         new("grunt1", "AGGRESSOR", "GRUNT", 1, [Right(L)], 1, 6, 6, 0, []),
         new("grunt2", "AGGRESSOR", "GRUNT", 2, [Left(L)], 1, 8, 7, 110, ["grunt1"]),
         new("grunt3", "AGGRESSOR", "GRUNT", 3, [Left(M), Right(M)], 2, 12, 9, 240, ["grunt2"]),
-        new("reaper2", "AGGRESSOR", "ASSASSIN", 2, [Left(M), Right(L)], 2, 12, 10, 300, ["grunt2"]),
+        // The Reaper 2 carries its one weapon on the left; its right arm holds the antenna and no slot (user 2026-12-20: "reaper 2
+        // soll an dem antennen arm kein slot haben").
+        new("reaper2", "AGGRESSOR", "ASSASSIN", 2, [Left(M)], 2, 12, 10, 300, ["grunt2"]),
         new("reaper3", "AGGRESSOR", "ASSASSIN", 3, [Left(M), Right(M)], 2, 15, 12, 480, ["reaper2", "grunt3"]),
         new("overseer2", "ADMINISTRATOR", "OVERSEER", 2, [Left(L), Right(L)], 3, 10, 14, 320, ["grunt2"]),
         new("overseer3", "ADMINISTRATOR", "OVERSEER", 3, [Left(M), Right(L)], 3, 12, 16, 480, ["overseer2"]),
@@ -302,6 +312,9 @@ public static class WiredCatalogue
         new("WASP_LIGHT_STING", L, 2, 2, 200, 6, GliderOnly: true, Single: true),
         new("WASP_METAL_STING", M, 4, 3, 450, 9, GliderOnly: true, Single: true),
         new("BEE_BOMB", H, 7, 5, 800, 12, GliderOnly: true, Single: true),
+        // The virus of the Demon Warlord, the remake's own (VirusRules), as the spies' weapon, light enough for every one of
+        // them: it drains and spreads rather than hitting hard, and it plants it from afar, as a spy should. One on a slot.
+        new(VirusRules.Weapon, L, 3, 4, 650, 12, Single: true, SpyOnly: true),
     ];
 
     public static readonly IReadOnlyList<WiredModule> Modules =
@@ -387,10 +400,19 @@ public static class WiredCatalogue
     public static int Price(string id) =>
         FindChassis(id)?.Price ?? FindWeapon(id)?.Price ?? FindModule(id)?.Prices[0] ?? FindAbility(id)?.Price ?? 0;
 
-    /// <summary>What the shop may offer for a wave: weapons, modules and abilities whose time has come, in catalogue order.</summary>
-    public static List<string> ForSale(int wave) =>
+    /// <summary>
+    /// Whether a match offers a weapon: every one, but the virus only where its options have the Demon Warlord
+    /// (<see cref="World.MatchOptions.DemonWarlord"/>), so a run or battle recorded before it draws as it did.
+    /// </summary>
+    public static bool Offered(WiredWeapon weapon, bool virus) => virus || !weapon.IsVirus;
+
+    /// <summary>
+    /// What the shop may offer for a wave: weapons, modules and abilities whose time has come, in catalogue order; the virus
+    /// with <paramref name="virus"/> alone (<see cref="Offered"/>).
+    /// </summary>
+    public static List<string> ForSale(int wave, bool virus = true) =>
     [
-        .. Weapons.Where(w => w.FromWave <= wave).Select(w => w.Id),
+        .. Weapons.Where(w => w.FromWave <= wave && Offered(w, virus)).Select(w => w.Id),
         .. Modules.Where(m => m.FromWave <= wave).Select(m => m.Id),
         .. Abilities.Where(a => a.FromWave <= wave).Select(a => a.Id),
     ];
@@ -406,6 +428,8 @@ public static class WiredCatalogue
         // room for the stings and the bomb.
         if (weapon.GliderOnly && !(chassis.Glider && mounting == Mounting.Top))
             return "that fits only the top slot of the Boss line";
+        if (weapon.SpyOnly && chassis.Type != "SPY_LOCATOR")
+            return "that fits only the spies";
         return weapon.Size > slot.Size || weapon.Load > chassis.HeaviestWeapon ? "the weapon is too big for this slot" : null;
     }
 

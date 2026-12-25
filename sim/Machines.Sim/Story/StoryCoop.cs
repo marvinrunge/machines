@@ -8,7 +8,7 @@ namespace Machines.Sim.Story;
 /// </summary>
 public static class StoryCoop
 {
-    /// <summary>The seat names the lobby and the HUD give the story's three places, before any person or Grunt name.</summary>
+    /// <summary>The names the lobby gives the story's three places, before any person's: the Locator's by its kind, the Grunts' their own.</summary>
     public static IReadOnlyList<string> Roles { get; } = ["Locator", "Ike", "Bob"];
 
     /// <summary>A player's place among the story's seats (0 the Locator, 1 Ike, 2 Bob), or -1 for one who is none of them.</summary>
@@ -16,7 +16,7 @@ public static class StoryCoop
         StorySeats.Of(players, story.Race).ToList().IndexOf(player);
 
     /// <summary>
-    /// Whether the game of <paramref name="me"/> keeps the story's progress (checkpoints, the Grunts' names, saves/story.json):
+    /// Whether the game of <paramref name="me"/> keeps the story's progress (checkpoints, what was kept, saves/story.json):
     /// only the Locator's, which is the host's. "Der Fortschritt gehört zum Spielstand des Hosts, auch der der Grunts." A Grunt's
     /// player plays along in the host's story and keeps nothing of it; a recording watched keeps nothing either.
     /// </summary>

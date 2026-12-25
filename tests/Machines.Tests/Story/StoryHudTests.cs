@@ -11,7 +11,7 @@ namespace Machines.Tests.Story;
 
 /// <summary>
 /// The story's HUD (plan WP-J), as far as it is Godot-free: what the readout says of a prologue (the Locator is L-7, the
-/// Grunts by their names, their marks, the objective and its way through the deck, the alarm and the countdown, what can be
+/// Grunts Ike and Bob, on their cards with the person playing them, their marks, the objective and its way through the deck, the alarm and the countdown, what can be
 /// done where the hero stands, the tracker's contacts), the way through the deck, the subtitles' timing, and that every word
 /// the story's screens say has its German in de.po.
 /// </summary>
@@ -34,23 +34,76 @@ public class StoryHudTests
     // ---- the readout ----------------------------------------------------------------------------------
 
     [Fact]
-    public void The_Locator_is_L7_whoever_plays_it_and_the_Grunts_go_by_their_names()
+    public void The_Locator_is_L7_whoever_plays_it_and_the_Grunts_are_Ike_and_Bob()
     {
-        var world = Prologue(new StoryOptions { IkeName = "Rusty", BobName = "Bolt" });
+        var world = Prologue();
         var now = Readout(world);
 
         Assert.Equal(StoryReadout.LocatorName, now.HeroName);
         Assert.True(now.IsLocator);
-        Assert.Equal(["Rusty", "Bolt"], now.Grunts.Select(g => g.Name));
+        Assert.Equal(["Ike", "Bob"], now.Grunts.Select(g => g.Name));
         Assert.All(now.Grunts, g => Assert.Equal(1, g.Health));
         // A Grunt's own readout names the Locator L-7 too, never the host's name.
         var ike = Readout(world, 1);
-        Assert.Equal("Rusty", ike.HeroName);
+        Assert.Equal("Ike", ike.HeroName);
         Assert.False(ike.IsLocator);
         Assert.Equal(StoryReadout.LocatorName, ike.Grunts[0].Name);
         // Nothing is outside a story.
         Assert.Null(StoryReadout.Of(MatchSetup.Create(Data, "m_desert", "m_desert",
             new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = Controller.Ai }, 3), PlayerId.Of(Race.Red)));
+    }
+
+    [Fact]
+    public void An_old_save_that_names_the_Grunts_otherwise_plays_Ike_and_Bob()
+    {
+        // saves/story.json as the story page wrote it while it had its two name fields (play test 2026-12-12, G-01).
+        var progress = StoryProgress.FromJson("""{ "CheckpointVersion": 2, "Chapter": "prolog", "Checkpoint": 1, "Begun": ["prolog"], "IkeName": "Rost", "BobName": "Bolzen" }""")!;
+        var (chapter, checkpoint) = progress.Next;
+        var world = Prologue(progress.Options(chapter, checkpoint));
+
+        Assert.Equal(1, world.Story!.Checkpoint);
+        Assert.Equal(["Ike", "Bob"], Readout(world).Grunts.Select(g => g.Name));
+        Assert.Equal(["Ike", "Bob"], world.Story.Seats.Skip(1).Select(seat => StoryReadout.NameOf(world.Story, seat)));
+    }
+
+    [Fact]
+    public void A_Grunt_a_person_plays_has_that_persons_name_on_its_card_and_none_before_its_lines()
+    {
+        // The story played together: Anna plays Ike, the computer Bob, whose row an older game's relay still calls by the
+        // name its host gave him.
+        var (locator, ikeSeat, bobSeat) = (PlayerId.Of(Race.Red), new PlayerId(4), new PlayerId(5));
+        var world = MatchSetup.Create(Data, StoryOptions.Prologue, StoryOptions.Prologue, new PlayerTable([
+            new PlayerSeat(locator, Race.Red, PlayerKind.Human, "Host"),
+            new PlayerSeat(ikeSeat, Race.Red, PlayerKind.Human, "Anna"),
+            new PlayerSeat(bobSeat, Race.Red, PlayerKind.Bot, "Bolt"),
+            new PlayerSeat(PlayerId.Of(Race.Blue), Race.Blue, PlayerKind.Ai, "Ship")]), 3,
+            new MatchOptions { Story = new StoryOptions { Checkpoint = 1 }, FogOfWar = false });
+        var run = world.Story!;
+
+        // The Locator's player sees who plays Ike on his card (decision E8), and Bob alone: the computer's.
+        var host = Readout(world);
+        Assert.Equal(["Ike (Anna)", "Bob"], host.Grunts.Select(g => g.Name));
+        Assert.Equal([true, false], host.Grunts.Select(g => g.Person));
+        // Anna's own plate says Ike; the Locator's card stays L-7, without the host's name.
+        var anna = Readout(world, 1);
+        Assert.Equal("Ike", anna.HeroName);
+        Assert.Equal([StoryReadout.LocatorName, "Bob"], anna.Grunts.Select(g => g.Name));
+        // The prompts, the hangar and the subtitles say Ike and Bob whoever plays.
+        Assert.Equal([StoryReadout.LocatorName, "Ike", "Bob"], run.Seats.Select(seat => StoryReadout.NameOf(run, seat)));
+        Assert.Equal([StoryReadout.LocatorName, "Ike", "Bob"],
+            new[] { StorySpeaker.Locator, StorySpeaker.Ike, StorySpeaker.Bob }.Select(SubtitleQueue.TrioName));
+        Assert.Equal(StoryReadout.LocatorName, StorySeats.Names[0]);
+        Assert.All((StorySpeaker[])[StorySpeaker.Ship, StorySpeaker.Auto, StorySpeaker.Whisper, StorySpeaker.Hud, StorySpeaker.Thought], s => Assert.Null(SubtitleQueue.TrioName(s)));
+
+        // Anna leaves: the computer plays Ike, and his card says Ike alone until she is back.
+        world.ChangePresence([new PresenceChange(ikeSeat, Away: true)]);
+        Assert.Equal(["Ike", "Bob"], Readout(world).Grunts.Select(g => g.Name));
+        world.ChangePresence([new PresenceChange(ikeSeat, Away: false)]);
+        Assert.Equal(["Ike (Anna)", "Bob"], Readout(world).Grunts.Select(g => g.Name));
+        // Zoe joins Bob's seat late: his card is hers from then on.
+        world.ChangePresence([new PresenceChange(bobSeat, Away: false, Joins: "Zoe")]);
+        Assert.Equal(["Ike (Anna)", "Bob (Zoe)"], Readout(world).Grunts.Select(g => g.Name));
+        Assert.Equal("Bob", Readout(world, 2).HeroName);
     }
 
     [Fact]
@@ -236,14 +289,14 @@ public class StoryHudTests
     [Fact]
     public void Each_of_the_others_has_its_machine_and_place_for_its_label_the_scrap_heap_while_down()
     {
-        var world = Prologue(new StoryOptions { Checkpoint = 1, IkeName = "Rusty" });
+        var world = Prologue(new StoryOptions { Checkpoint = 1 });
         var run = world.Story!;
         var locator = world.HeroOf(run.Locator)!;
         var ike = world.HeroOf(run.Seats[1])!;
         ike.Position = locator.Position + new Vector2(5, 0);
 
         var label = Readout(world).Grunts[0];
-        Assert.Equal("Rusty", label.Name);
+        Assert.Equal("Ike", label.Name);
         Assert.Equal(ike.Id, label.Actor);
         Assert.Equal(ike.Position, label.Position);
         Assert.Equal(5, label.Distance!.Value, 3);
@@ -399,7 +452,7 @@ public class StoryHudTests
 
     /// <summary>The story's screens: every English word they put through the translation is in de.po.</summary>
     private static readonly string[] StoryScreens =
-        ["StoryHud.cs", "StoryHud.Boot.cs", "StoryHud.Demo.cs", "StoryHud.Labels.cs", "StoryHud.Shutdown.cs", "StoryHud.Holds.cs", "StoryHud.Stealth.cs", "StoryPage.cs", "StoryProgress.cs", "StoryFilm.cs", "Subtitles.cs"];
+        ["StoryHud.cs", "StoryHud.Boot.cs", "StoryHud.Demo.cs", "StoryHud.Labels.cs", "StoryHud.Shutdown.cs", "StoryHud.Holds.cs", "StoryHud.Stealth.cs", "StoryHud.Log.cs", "StoryHud.Map.cs", "StoryPage.cs", "StoryProgress.cs", "StoryFilm.cs", "Subtitles.cs"];
 
     [Fact]
     public void Every_word_of_the_storys_screens_and_every_line_of_the_table_has_its_German()
@@ -423,7 +476,7 @@ public class StoryHudTests
                 missing.Add(line.GetProperty("id").GetString()!);
         // The story's keys, by the names KeyMap gives them (KeyMap is Godot's: read from its source).
         var keys = Regex.Matches(File.ReadAllText(Repo("game/scripts/KeyMap.cs")), @"new\(""([^""]+)"", Key\.\w+, [^)]*Where\.Story\)").Select(m => m.Groups[1].Value).ToList();
-        Assert.Equal(9, keys.Count);
+        Assert.Equal(13, keys.Count);
         missing.AddRange(keys.Where(key => !known.Contains(key)));
         Assert.Empty(missing);
     }

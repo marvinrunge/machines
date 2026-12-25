@@ -19,6 +19,8 @@ namespace Machines.Import.Planets;
 /// CAMS     name x y z yaw pitch               ENDCAMS
 /// RAILS    name x y z x y z ...               ENDRAILS
 /// SLIDES   name prop x0 y0 x1 y1 [tags]       ENDSLIDES
+/// GROUND   name x0 y0 x1 y1 height            ENDGROUND
+///          name x0 y0 x1 y1 x|y low high      (a ramp: low at its west or south edge, high across from it)
 /// </code>
 /// The grid's characters are <see cref="DeckCell"/>'s; <c>//</c> starts a comment. Every letter in the grid must be a
 /// door, every door in the grid, every light's zone a zone, every slide's prop a prop, and every prop's id unique and below
@@ -47,6 +49,7 @@ public static class DeckParser
         List<DeckCamera> cameras = [];
         List<DeckRail> rails = [];
         List<DeckSlide> slides = [];
+        List<DeckGround> grounds = [];
 
         for (var i = 0; i < lines.Count; i++)
         {
@@ -165,6 +168,22 @@ public static class DeckParser
                     }
                     break;
 
+                case "GROUND":
+                    foreach (var entry in Section(lines, ref i, "ENDGROUND"))
+                    {
+                        Count(entry, 5, 7);
+                        var (min, max) = (new Vector2(Float(entry, 0), Float(entry, 1)), new Vector2(Float(entry, 2), Float(entry, 3)));
+                        if (min.X >= max.X || min.Y >= max.Y)
+                            throw new ParmFormatException("a piece of floor must run from low to high", entry.LineNumber);
+                        if (entry.Args.Count == 5)
+                            grounds.Add(new DeckGround(entry.Keyword, min, max, true, Float(entry, 4), Float(entry, 4), entry.LineNumber));
+                        else if (entry.Args.Count == 7 && entry.Args[4] is "x" or "y")
+                            grounds.Add(new DeckGround(entry.Keyword, min, max, entry.Args[4] == "x", Float(entry, 5), Float(entry, 6), entry.LineNumber));
+                        else
+                            throw new ParmFormatException("a ramp runs along x or y, from one height to another", entry.LineNumber);
+                    }
+                    break;
+
                 default:
                     throw new ParmFormatException($"unexpected '{line.Keyword}'", line.LineNumber);
             }
@@ -176,7 +195,7 @@ public static class DeckParser
             Fill(cells, width, depth, zones, variant);
         Check(cells, doors, zones, lights);
         CheckProps(props, slides);
-        return new Deck(name, width, depth, cells, doors, markers, props, zones, lights, cameras, rails, gapScale, slides, variant);
+        return new Deck(name, width, depth, cells, doors, markers, props, zones, lights, cameras, rails, gapScale, slides, variant, grounds);
     }
 
     /// <summary>Fills the zones of a variant (<c>variant=name cells=c</c>) with their character.</summary>

@@ -462,7 +462,7 @@ public partial class Warmup : Node3D
             }
         // A deck's props, one of each (the deck itself stands mostly out of sight), the hull of the mothership made small.
         if (_world.Deck is not null)
-            foreach (var name in Props.Names())
+            foreach (var name in Props.Names().Where(n => !Props.OfOtherKit(n)))
             {
                 if (Props.Get(name) is { } prop)
                 {
@@ -485,7 +485,7 @@ public partial class Warmup : Node3D
         // A story's film shows the story's props as they were made (FilmCamera.SceneModel), not as the deck shows them:
         // the mothership the film opens on held its first frame up for 200 ms. Each is kept loaded for the film.
         if (MatchRequest.Current.Film is not null)
-            foreach (var name in Props.Names())
+            foreach (var name in Props.Names().Where(n => !Props.OfOtherKit(n)))
             {
                 if (GD.Load<PackedScene>($"{Props.Folder}/{name}.glb") is { } scene && scene.Instantiate() is Node3D prop)
                 {

@@ -1,0 +1,9 @@
+// The light of the deck schiff (game/scripts/DeckLook.cs has the format; the view's alone, a first draft). Akt 3, the
+// trio's own ship in flight: patched together, but home. Warm and the brightest deck of the story so far.
+ambient 0.092 0.080 0.064 3.0
+haze 0.62 0.56 0.50 0.006
+fog 40 220
+lamp 1.00 0.86 0.66 1.9
+emergency 1.00 0.60 0.14 0.7
+dark 0.045 0.036 0.026
+glow 1.00 0.85 0.65 0.020

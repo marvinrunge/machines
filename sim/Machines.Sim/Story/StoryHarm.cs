@@ -30,6 +30,21 @@ public sealed class StoryHarm
     /// <summary>Seconds between the Thresher's counted shots: a round of the same burst sooner than this glances off.</summary>
     public const float Gap = 0.5f;
 
+    /// <summary>
+    /// How much of a hit the trio's Grunts take on the crash planet, by the difficulty (play test 2026-12-12, A1-40: Ike and Bob
+    /// were too strong, Ike beat the Grunt 3 almost alone; user 2026-12-13: on Hard as strong as the foes' Grunts, on Easy
+    /// somewhat stronger, up to twice). A hero's hull is three times its machine's (WiredBalance.HeroHitPoints: 75 hit points
+    /// and 45 armour for a Grunt 2, against the 25 and 15 of a foe's). So on Hard a hit counts threefold, which makes them a
+    /// foe's Grunt 2; on Normal twofold, one and a half times a foe's; on Easy one and a half times, twice a foe's. Their fire
+    /// is the foes' own (the same Bolter). The Locator, the old Grunts woken in act 1 and the prologue are as they were.
+    /// </summary>
+    public static float GruntHarm(StoryDifficulty difficulty) => difficulty switch
+    {
+        StoryDifficulty.Easy => 1.5f,
+        StoryDifficulty.Hard => 3,
+        _ => 2,
+    };
+
     /// <summary>The roles whose hits on the trio follow the rule.</summary>
     public static readonly IReadOnlyList<string> ShotRoles = [Prologue.ThresherRole];
 

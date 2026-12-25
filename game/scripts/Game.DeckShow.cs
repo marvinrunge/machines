@@ -85,11 +85,13 @@ public partial class Game
             pod.SetMeta("marker", marker.Name);
             PodLamps(_deckView, marker.Position);
         }
-        // The weapon on each rack (the markers pickup_<weapon>), until it is taken.
+        // The weapon on each rack (the markers pickup_<weapon>, or a find's tagged holds=<weapon>), until it is taken.
         _rackWeapons.Clear();
-        foreach (var marker in deck.Markers.Where(m => m.Tags.Contains("pickup") && m.Name.StartsWith("pickup_", StringComparison.Ordinal)))
+        foreach (var marker in deck.Markers)
         {
-            if (RackWeapon(marker) is not { } shown)
+            var held = marker.Tags.Contains("pickup") && marker.Name.StartsWith("pickup_", StringComparison.Ordinal) ? marker.Name["pickup_".Length..]
+                : marker.Tags.FirstOrDefault(t => t.StartsWith("holds=", StringComparison.Ordinal))?["holds=".Length..];
+            if (held is null || RackWeapon(marker, held.ToUpperInvariant()) is not { } shown)
                 continue;
             _deckView.AddChild(shown);
             _rackWeapons[marker.Name] = shown;
@@ -126,9 +128,8 @@ public partial class Game
     /// The weapon a rack holds, as the machines carry it (the mount of the model it is taken from, Wired's hangar pictures
     /// do the same), lying on the rack beside the marker with its barrel along the rack.
     /// </summary>
-    private Node3D? RackWeapon(Machines.Import.Model.DeckMarker marker)
+    private Node3D? RackWeapon(Machines.Import.Model.DeckMarker marker, string id)
     {
-        var id = marker.Name["pickup_".Length..].ToUpperInvariant();
         if ((HeroDonors.For(id, Machines.Sim.Combat.Mounting.Left) ?? HeroDonors.For(id, Machines.Sim.Combat.Mounting.Right)
                 ?? HeroDonors.For(id, Machines.Sim.Combat.Mounting.Top)) is not { } donor
             || _assets.RigFor(donor.Model, Look(Player)) is not { } rig || _deckView is null || Props.Get("weapon_rack") is not { } rackModel)
@@ -249,6 +250,9 @@ public partial class Game
     /// <summary>How much of the ambient and of the emergency lamps' light the dark start keeps.</summary>
     private const float GloomShare = 0.45f;
 
+    /// <summary>The same for the old bunker without its generator, and with it (its lamps then that much brighter too).</summary>
+    private const float BunkerGloom = 0.3f, BunkerLight = 3.4f;
+
     // Whether the gloom was set this match: at first it is set at once, after that it changes slowly.
     private bool _gloomKnown;
 
@@ -266,8 +270,11 @@ public partial class Game
             weapon.Visible = !story.Flags.Contains(StoryMarks.Done(marker));
         // The dark start (sections 1 and 2, the bays and the dark maintenance decks): the ambient lower and the emergency
         // lamps weaker, a few of them dead; it lifts over a few seconds once the trio is through to the core.
-        var gloom = story.Section <= 2 ? GloomShare : 1;
-        PlanetLook.Gloom = _gloomKnown ? Mathf.MoveToward(PlanetLook.Gloom, gloom, (float)delta * 0.2f) : gloom;
+        // The prologue's, and the old bunker's: any other deck has its own light (DeckLook) from its start.
+        var gloom = story.Options.Chapter == StoryOptions.Prologue && story.Section <= 2 ? GloomShare
+            // The old bunker is darker yet until its generator is fed (user 2026-12-16).
+            : story.Options.Chapter == StoryOptions.Bunker ? BunkerLit ? BunkerLight : BunkerGloom : 1;
+        PlanetLook.Gloom = _gloomKnown ? Mathf.MoveToward(PlanetLook.Gloom, gloom, (float)delta * (gloom > 1 ? 1.2f : 0.2f)) : gloom;
         _gloomKnown = true;
         _deckView.SetGloom(PlanetLook.Gloom);
         for (var i = 1; i < story.Seats.Count; i++)
@@ -288,7 +295,7 @@ public partial class Game
         if (World.HeroOf(seat) is not { } grunt || !_views.TryGetValue(grunt.Id, out var view))
             return;
         var companion = story.Crew.Grunts.GetValueOrDefault(seat.Value);
-        view.Carry(companion?.Carrying is { } crate ? Props.ForArtefact(crate.Type.Name) ?? "crate_large" : null);
+        view.Carry(companion?.Carrying is { } crate ? Props.ForArtefact(crate.Type.Name) ?? "crate_large" : null, GameWorld.IsBarrel(companion?.Carrying));
         var down = World.CompanionDown(seat);
         if (!_downedViews.TryGetValue(grunt.Id, out var shown))
         {

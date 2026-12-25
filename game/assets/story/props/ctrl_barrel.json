@@ -1,0 +1,21 @@
+{
+  "name": "ctrl_barrel",
+  "kind": "prop",
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -0.412,
+      0.0,
+      -0.412
+    ],
+    "max": [
+      0.412,
+      1.41,
+      0.412
+    ]
+  },
+  "height": 1.41,
+  "tris": 492,
+  "source": "tools/blender/control_props.py: modelled, control's textures redrawn by Gemini",
+  "note": "in place of barrel: rust_b drum, spine2_b hoops"
+}

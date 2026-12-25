@@ -32,14 +32,19 @@ public sealed partial class GameWorld
             ?? throw new ArgumentException($"chapter {options.Chapter} is played on a deck, which planet {Planet.Name} has none of") : null;
         Wired = new WiredRun(new WiredOptions()) { Phase = WiredPhase.Story, Enemy = options.Ship };
         var run = Story = new StoryRun(options);
+        // The crash planet's map starts as far uncovered as the host's story has seen it (StoryFog).
+        if (deck is null && StoryOptions.OnCrashPlanet(options.Chapter))
+            run.Fog.Open(Planet.Surface.Width, Planet.Surface.Depth, options.Seen);
         var seats = StorySeats.Of(Players, options.Race);
+        // At the chapter's spawns, or where the way in from the deck it left comes out (StoryOptions.Entry).
+        var starts = deck is null ? null : StorySeats.StartsOn(deck, options.Entry);
         for (var i = 0; i < seats.Count; i++)
         {
             var player = seats[i];
             var state = WiredState.ForStory(options.Race, StorySeats.Chassis[i], player);
             Wired.Heroes[player] = state;
             run.Seats.Add(player);
-            var (at, angle) = open is not null ? open[i] : (deck!.Marker(StorySeats.Spawns[i]).Position, deck.Marker(StorySeats.Spawns[i]).Angle);
+            var (at, angle) = open is not null ? open[i] : (starts![i].Position, starts[i].Angle);
             var hero = AddHero(options.Race, at, HeroBuild.Resolve(Data, state.Loadout), player);
             hero.Facing = angle * MathF.PI / 180;
             state.Hero = hero.Id;
@@ -68,8 +73,25 @@ public sealed partial class GameWorld
         TellDirector(run);
         Timed("  story director", () => run.Director.Update(this, run));
         UpdateSkyfall(run);
+        run.Fog.Update(this, run);
         // Last, so the sprint the director freed this tick and the heat of this tick's moves count from the next.
         Timed("  story drives", UpdateDrives);
+        LeaveByExit(run);
+    }
+
+    /// <summary>
+    /// The deck's exits (<see cref="StoryExits"/>), while they are open (<see cref="StoryMarks.ExitsOpen"/>): the Locator
+    /// standing in one ends the chapter there (<see cref="StoryEnding.Left"/>), and the run tells where the exit leads. The
+    /// Grunts come along wherever they stand.
+    /// </summary>
+    private void LeaveByExit(StoryRun run)
+    {
+        if (run.Over || !run.Flags.Contains(StoryMarks.ExitsOpen) || Planet.Deck is not { } deck || HeroOf(run.Locator) is not { } locator)
+            return;
+        if (StoryExits.At(deck, locator.Position) is not { } exit)
+            return;
+        run.Exit = exit;
+        run.Ending = StoryEnding.Left;
     }
 
     /// <summary>
@@ -95,8 +117,8 @@ public sealed partial class GameWorld
         if (Story is not { Over: true } run || Wired is not { Phase: not WiredPhase.Ended } heroes)
             return;
         heroes.Phase = WiredPhase.Ended;
-        // Got away: the trio's race wins the chapter.
-        if (run.Ending == StoryEnding.Escaped)
+        // Got away, or on to the next deck: the trio's race wins the chapter.
+        if (run.Ending is StoryEnding.Escaped or StoryEnding.Left)
         {
             Winner = run.Options.Race;
             return;

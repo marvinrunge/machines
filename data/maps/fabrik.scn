@@ -1,0 +1,51 @@
+// The story's fabrik: written by tools/deck/deck.mjs from data/planets/fabrik/fabrik.deck; edit the deck, not this.
+// RED is the trio (the story's heroes), BLUE the ship. No machines: the story's director sets everything down.
+// Doors closed at the start and the props that move or break are artefacts (ids: doors 1000 + 10 a door in DOORS order,
+// the second leaf one more, so they never meet a prop; props as the deck gives them, all below 1000).
+RACES_DEFAULT
+	RED PC
+	BLUE AI
+ENDRACES_DEFAULT
+
+ARTEFACTS
+MODELS models/planet/fabrik/fabrik.arf
+ACTIVE crate_large COST 0 HP 150 ARMOUR 5 IDS 0 HEIGHT 2.2 BOUNDARY 1.5 -1 1.5 1 -1.5 1 -1.5 -1
+AT 280 64 0 0 ID 301	// prop teile_1
+AT 280 72 0 0 ID 302	// prop teile_2
+ACTIVE crate_small COST 0 HP 60 ARMOUR 2 IDS 0 HEIGHT 1.5 BOUNDARY 0.75 -0.75 0.75 0.75 -0.75 0.75 -0.75 -0.75
+AT 218 130 0 0 ID 303	// prop teile_3
+ACTIVE door_leaf_4 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 8 BOUNDARY 2 -1 2 1 -2 1 -2 -1
+AT 314 42 0 90 ID 1000	// door A pforte (closed)
+AT 314 46 0 90 ID 1001	// door A pforte (closed)
+AT 246 54 0 0 ID 1010	// door B gang_lager (closed)
+AT 250 54 0 0 ID 1011	// door B gang_lager (closed)
+AT 210 42 0 90 ID 1020	// door C gang_presswerk (closed)
+AT 210 46 0 90 ID 1021	// door C gang_presswerk (closed)
+AT 210 98 0 90 ID 1030	// door D lager_presswerk (closed)
+AT 210 102 0 90 ID 1031	// door D lager_presswerk (closed)
+AT 110 58 0 90 ID 1040	// door E presswerk_kraftwerk (closed)
+AT 110 62 0 90 ID 1041	// door E presswerk_kraftwerk (closed)
+AT 58 106 0 0 ID 1050	// door F kraftwerk_rohbau (closed)
+AT 62 106 0 0 ID 1051	// door F kraftwerk_rohbau (closed)
+AT 202 262 0 0 ID 1070	// door I halle_leitstand (locked)
+AT 206 262 0 0 ID 1071	// door I halle_leitstand (locked)
+ACTIVE gate_leaf_14 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 16 BOUNDARY 7 -1 7 1 -7 1 -7 -1
+AT 110 203 0 90 ID 1060	// door W rohbautor (locked)
+AT 110 217 0 90 ID 1061	// door W rohbautor (locked)
+AT 298 163 0 90 ID 1080	// door X hallentor (locked)
+AT 298 177 0 90 ID 1081	// door X hallentor (locked)
+AT 351 78 0 0 ID 1090	// door Y werkstor (locked)
+AT 365 78 0 0 ID 1091	// door Y werkstor (locked)
+ENDARTEFACTS
+
+RACE RED none
+CAMERA_POS 336 44 1.5 90 0 0 GROUND
+NBMU 0
+NORE 0
+ENDRACE
+
+RACE BLUE none
+CAMERA_POS 210 150 100 -90 55 0 ZENITH
+NBMU 0
+NORE 0
+ENDRACE

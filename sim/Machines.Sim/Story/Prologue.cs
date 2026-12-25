@@ -16,6 +16,7 @@ public static class StoryScripts
         StoryOptions.Act1 => Act1.Script,
         StoryOptions.Act2 => Act2.Script,
         StoryOptions.Tomb => Tomb.Script,
+        StoryOptions.Bunker => Bunker.Script,
         _ => [],
     };
 
@@ -30,6 +31,19 @@ public static class StoryScripts
             Act2.SetUp(world, run, run.Checkpoint);
         else if (run.Options.Chapter == StoryOptions.Tomb)
             Tomb.SetUp(world, run, run.Checkpoint);
+        else if (run.Options.Chapter == StoryOptions.Bunker)
+            Bunker.SetUp(world, run, run.Checkpoint);
+        else if (Of(run.Options.Chapter).Count == 0 && world.Deck is { } deck)
+        {
+            // A chapter without a script yet is a greybox to be walked (tools/deck/build.mjs; MACHINES_STORY=<chapter>):
+            // nothing would open its doors, so they stand open.
+            foreach (var door in deck.Doors)
+                world.OpenDoor(door.Letter, instant: true);
+            // And nothing would let the trio on to the next deck: its exits are open too (StoryExits).
+            run.Flags.Add(StoryMarks.ExitsOpen);
+        }
+        // The camera drone among what the story kept: the view from behind, on the crash planet (Act1.Drone.cs).
+        Act1.DroneCarried(run);
     }
 
     /// <summary>
@@ -277,6 +291,9 @@ public static partial class Prologue
             BobDoorT = "P_BOB_DOOR_T", BobDoorN = "P_BOB_DOOR_N", BobZap = "P_BOB_ZAP", BobMounted = "P_BOB_MOUNTED",
             BobClearShort = "P_BOB_CLEAR_SHORT", BobBig = "P_BOB_BIG", BobTwo = "P_BOB_TWO", BobClear = "P_BOB_CLEAR", BobGlitch2 = "P_BOB_GLITCH_2",
             L7Strip = "P_L7_STRIP", L7Stash = "P_L7_STASH", HudSealed = "P_HUD_SEALED", HudBatch = "P_HUD_BATCH", HudSalvage = "P_HUD_SALVAGE";
+
+        /// <summary>Section 6: Old Iron's armour holds the Bolters off, and a Grunt points at the barrels (play test 2026-12-12, P-14; text only).</summary>
+        public const string IkeBarrels = "P_IKE_BARRELS";
 
         /// <summary>Section 7, the escape (package E), and the Notabschaltung (F: <see cref="L7Restart"/>, the cable lines, the shutdown's HUD).</summary>
         public const string AutoT240 = "P_AUTO_T240", AutoShut = "P_AUTO_SHUT", AutoPod1 = "P_AUTO_POD1", L7Thresher = "P_L7_THRESHER",

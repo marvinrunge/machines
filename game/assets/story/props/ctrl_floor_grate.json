@@ -1,0 +1,21 @@
+{
+  "name": "ctrl_floor_grate",
+  "kind": "kit",
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -2.0,
+      0.0,
+      -2.0
+    ],
+    "max": [
+      2.0,
+      0.3,
+      2.0
+    ]
+  },
+  "height": 0.3,
+  "tris": 12,
+  "source": "tools/blender/control_kit.py: flat, control's textures redrawn by Gemini",
+  "note": "control's floor_b"
+}

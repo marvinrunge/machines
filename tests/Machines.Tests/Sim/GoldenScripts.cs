@@ -105,20 +105,49 @@ internal sealed record GoldenCase(string Name, MatchInfo Match, int[] Ticks, Fun
 
     /// <summary>
     /// G13: G2 as a match plays since the computers' skirmish rules (<see cref="MatchOptions.SkirmishAi"/>), in fitted
-    /// bodies, with the computers on hard; ten minutes, so they find their deposits, save for mines and build.
+    /// bodies, with the computers on hard; ten minutes, so they find their deposits, save for mines and build. It keeps
+    /// the computers' economy from before (<see cref="MatchOptions.SkirmishEconomy"/> false), as a recording from then plays back,
+    /// and so do G14 to G16 the carriers' put-down from before whole ore (<see cref="MatchOptions.WholeOre"/> false).
     /// </summary>
-    public static GoldenCase SkirmishAiFourWay => new("G13 four-way of the skirmish AI", Relayed("fortmult", "fortmult", new MatchOptions { AiLevel = AiLevel.Hard }, 3, [Race.Red, Race.Yellow], [Race.Blue, Race.Green]),
+    public static GoldenCase SkirmishAiFourWay => new("G13 four-way of the skirmish AI", Relayed("fortmult", "fortmult", new MatchOptions { AiLevel = AiLevel.Hard, SkirmishEconomy = false, DemonWarlord = false, WholeOre = false }, 3, [Race.Red, Race.Yellow], [Race.Blue, Race.Green]),
         [1000, 2000, 4000, 12000], () => [new SkirmishScript(Race.Red, 201, alliances: true), new SkirmishScript(Race.Yellow, 202, alliances: true)],
         new PlayerLeft(PlayerId.Of(Race.Yellow), 600), new PlayerReturned(PlayerId.Of(Race.Yellow), 1400));
 
-    public static IReadOnlyList<GoldenCase> All => [Skirmish, FourWay, Wired, Battle, BotBattle, LeaverBattle, ReturningBattle, Orders, WiredOrders, FittedSkirmish, FittedWired, FittedBattle, SkirmishAiFourWay];
+    /// <summary>
+    /// G14: G13 with the computers' economy (<see cref="MatchOptions.SkirmishEconomy"/>), without their late game
+    /// (<see cref="MatchOptions.SkirmishLateGame"/> false), as a recording from then plays back.
+    /// </summary>
+    public static GoldenCase SkirmishEconomyFourWay => SkirmishAiFourWay with
+    {
+        Name = "G14 four-way of the skirmish AI's economy",
+        Match = SkirmishAiFourWay.Match with { Options = SkirmishAiFourWay.Match.Options with { SkirmishEconomy = true, SkirmishLateGame = false } },
+    };
+
+    /// <summary>
+    /// G15: G14 with the computers' late game (<see cref="MatchOptions.SkirmishLateGame"/>), without the hard ones' war
+    /// (<see cref="MatchOptions.SkirmishWar"/> false), as a recording from then plays back.
+    /// </summary>
+    public static GoldenCase SkirmishLateGameFourWay => SkirmishEconomyFourWay with
+    {
+        Name = "G15 four-way of the skirmish AI's late game",
+        Match = SkirmishEconomyFourWay.Match with { Options = SkirmishEconomyFourWay.Match.Options with { SkirmishLateGame = true, SkirmishWar = false } },
+    };
+
+    /// <summary>G16: G15 with the hard computers' war (<see cref="MatchOptions.SkirmishWar"/>), as every skirmish played until the Demon Warlord (<see cref="MatchOptions.DemonWarlord"/>, false from G13 on).</summary>
+    public static GoldenCase SkirmishWarFourWay => SkirmishLateGameFourWay with
+    {
+        Name = "G16 four-way of the skirmish AI's war",
+        Match = SkirmishLateGameFourWay.Match with { Options = SkirmishLateGameFourWay.Match.Options with { SkirmishWar = true } },
+    };
+
+    public static IReadOnlyList<GoldenCase> All => [Skirmish, FourWay, Wired, Battle, BotBattle, LeaverBattle, ReturningBattle, Orders, WiredOrders, FittedSkirmish, FittedWired, FittedBattle, SkirmishAiFourWay, SkirmishEconomyFourWay, SkirmishLateGameFourWay, SkirmishWarFourWay];
 
     /// <summary>
     /// The options of G1 to G9, taken before machines had fitted bodies and before the computers' skirmish rules: the
-    /// original's circles and the AI as it was, as a recording from then plays back (<see cref="Replay.Load"/>), so their
+    /// original's circles and the AI as it was, without the Demon Warlord, as a recording from then plays back (<see cref="Replay.Load"/>), so their
     /// sums stay as they were taken.
     /// </summary>
-    private static MatchOptions Circles => new() { FittedBodies = false, SkirmishAi = false };
+    private static MatchOptions Circles => new() { FittedBodies = false, SkirmishAi = false, DemonWarlord = false, WholeOre = false };
 
     private static MatchInfo CommandedBattle(bool fitted = false) =>
         RelayedBattle("m_desert", new BattleOptions { Tier = 3, Lives = 2 }, 5, fitted, (Race.Red, 3), (Race.Green, 2));

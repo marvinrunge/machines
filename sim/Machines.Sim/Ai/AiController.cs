@@ -1,5 +1,6 @@
 using System.Numerics;
 using Machines.Import.Model;
+using Machines.Sim.Combat;
 using Machines.Sim.World;
 
 namespace Machines.Sim.Ai;
@@ -12,7 +13,9 @@ namespace Machines.Sim.Ai;
 /// The operations follow the script's parameters. Construction follows MachLogAIController: a prioritised list of
 /// the scenario's plans, mines on found sites and destroyed REBUILD buildings. Without the original's free
 /// BMUs the AI saves up before building and puts mines first when its bank runs dry. Which carriers serve which
-/// mine is a simple rule here. A squad's attack is in AiController.Attack.cs.
+/// mine is a simple rule here, and with <see cref="MatchOptions.SkirmishEconomy"/> one by need, with the rest of the
+/// economy, in AiController.Economy.cs; its late game (<see cref="MatchOptions.SkirmishLateGame"/>) is in
+/// AiController.LateGame.cs. A squad's attack is in AiController.Attack.cs.
 /// </remarks>
 public sealed partial class AiController(Race race, AiScript script, RaceSetup setup)
 {
@@ -50,6 +53,12 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
 
         /// <summary>The squad wants no more machines (MachLogSquadron::removeAllDesiredMachines): what it loses stays lost.</summary>
         public bool Abandoned { get; set; }
+
+        /// <summary>When its DO was spent (<see cref="Reinforce"/>).</summary>
+        public float AbandonedAt { get; set; }
+
+        /// <summary>Since when it has stood gathered, waiting for a wave (<see cref="Gather"/>); -1 while it does not.</summary>
+        public float ReadySince { get; set; } = -1;
     }
 
     // How often an easy AI has been asked to think: it does every other time (MatchOptions.AiLevel).
@@ -65,14 +74,23 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
 
         var mine = world.Machines.Where(m => m.Race == Race && !m.IsDead).ToList();
         _tuned = world.Options.TunedAi;
+        _free = world.Options.OriginalAi && !StandsIn;
+        _economy = world.Options.EconomyAi && !StandsIn;
+        _lateGame = world.Options.LateGameAi && !StandsIn;
+        _war = world.Options.WarAi && !StandsIn && !WithoutWar;
         if (_tuned)
             SaveForMine(world, mine);
-        _upgrades = _tuned && world.Options.AiLevel == AiLevel.Hard && !StandsIn;
+        _upgrades = _tuned && (world.Options.AiLevel == AiLevel.Hard || _lateGame) && !StandsIn;
         _rival = _tuned ? RivalOf(world) : null;
+        if (_lateGame)
+            Reinforce(world);
         AssignToSquads(world, mine);
         SetDefCons(mine);
         StaffLabs(world, mine);
-        Research(world);
+        if (_economy)
+            ResearchByNeed(world);
+        else
+            Research(world);
         Garrison(world, mine);
         Produce(world, mine);
         PlanConstructions(world);
@@ -88,6 +106,8 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
                 {
                     case LocateOperation locate: Locate(world, state, locate, members); break;
                     case ConstructOperation: Construct(world, members); break;
+                    // A hard computer's fighters are one army (MakeWar, SkirmishWar).
+                    case AttackOperation when _war && OfArmy(state): break;
                     case AttackOperation attack: Attack(world, state, attack, members); break;
                     case DropMinesOperation drop: DropMines(world, state, drop, members); break;
                     case PatrolOperation patrol: Patrol(world, patrol, members); break;
@@ -95,7 +115,14 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
             }
         }
 
-        Transport(world, mine.Where(m => m.Spec.Type == "RESOURCE_CARRIER" && !m.IsScavenger).ToList());
+        if (_war)
+            MakeWar(world, mine);
+
+        var carriers = mine.Where(m => m.Spec.Type == "RESOURCE_CARRIER" && !m.IsScavenger).ToList();
+        if (_economy)
+            Haul(world, carriers);
+        else
+            Transport(world, carriers);
     }
 
     // ---- squads and production ------------------------------------------------------------------
@@ -110,13 +137,18 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
             foreach (var state in _squads.Values.Where(s => !s.Abandoned))
             {
                 var wanted = state.Squad.Members.Where(o => Matches(o.Machine, machine)).Sum(o => o.Count);
-                if (_tuned ? Lacks(state, machine, machines) : wanted > have[state.Squad.Number])
+                if (_tuned ? Lacks(world, state, machine, machines) : wanted > have[state.Squad.Number])
                 {
                     machine.Squad = state.Squad.Number;
                     have[state.Squad.Number]++;
                     break;
                 }
             }
+            // A constructor no squad asked for, the one it got to build smelters (SkirmishEconomy), builds with the first
+            // squad that constructs.
+            if (_economy && machine.Spec.Type == "CONSTRUCTOR" && (machine.Squad is null || !_squads.ContainsKey(machine.Squad.Value))
+                && _squads.Values.FirstOrDefault(s => s.Squad.Operations.Any(o => o is ConstructOperation)) is { } builders)
+                machine.Squad = builders.Squad.Number;
         }
     }
 
@@ -125,9 +157,9 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
     /// orders them. Without <see cref="MatchOptions.TunedAi"/> the squad's other members filled the place too: in a
     /// squad of several kinds the machine never joined, and the squad ordered it again and again.
     /// </summary>
-    private bool Lacks(SquadState state, Machine machine, List<Machine> machines) =>
+    private bool Lacks(GameWorld world, SquadState state, Machine machine, List<Machine> machines) =>
         state.Squad.Members.Where(o => Fills(state, o.Machine, KeyOf(machine))).GroupBy(o => o.Machine)
-            .Any(places => machines.Count(m => m.Squad == state.Squad.Number && Fills(state, places.Key, KeyOf(m))) < places.Sum(o => o.Count));
+            .Any(places => machines.Count(m => m.Squad == state.Squad.Number && Fills(state, places.Key, KeyOf(m))) < Places(world, state, places.Key, places.Sum(o => o.Count)));
 
     private static ResearchKey KeyOf(Machine machine) =>
         new(machine.Spec.Type, machine.Spec.SubType, machine.Stats.HardwareLevel, machine.WeaponCombo);
@@ -145,10 +177,17 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
         place.Type == kind.Type && place.SubType == kind.SubType
         && (place.HardwareLevel == kind.HardwareLevel && (place.WeaponCombo is null || place.WeaponCombo == kind.WeaponCombo)
             || _tuned && place.Type == "GEO_LOCATOR" && state.Squad.Operations.Any(o => o is LocateOperation)
-            || _upgrades && Fighter(place) && kind.HardwareLevel > place.HardwareLevel);
+            || _upgrades && Fighter(place) && kind.HardwareLevel > place.HardwareLevel
+            || kind == VirusRules.Demon);
 
     /// <summary>Whether the match plays by <see cref="MatchOptions.TunedAi"/>; set each think.</summary>
     private bool _tuned;
+
+    /// <summary>
+    /// Whether its factories build on for nothing when the bank gives them nothing (<see cref="MatchOptions.OriginalAi"/>),
+    /// so that saving for a mine holds none of them; set each think.
+    /// </summary>
+    private bool _free;
 
     private static bool Fighter(ResearchKey key) => key.Type is "AGGRESSOR" or "ADMINISTRATOR";
 
@@ -156,19 +195,29 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
     /// What a hard computer builds for a fighter's place (<see cref="MatchOptions.TunedAi"/>): the highest level of the
     /// same machine its race has researched and a factory of its can build, with the place's weapons where that level
     /// has them, else the first that level has in the research tree. The scripts ask for the levels the original
-    /// could afford with its free BMUs; without them the squads asked for early stay at level 1 and 2 all game.
+    /// could afford with factories that built on at an empty bank (<see cref="MatchOptions.OriginalAi"/>); without that
+    /// the squads asked for early stay at level 1 and 2 all game. With <see cref="MatchOptions.SkirmishLateGame"/> every
+    /// computer does, a normal one a level short of that and an easy one two (<see cref="UpgradeLag"/>).
     /// </summary>
     private ResearchKey Upgrade(GameWorld world, RaceState state, List<Construction> factories, ResearchKey place)
     {
         if (!_upgrades || state.Hold || !Fighter(place))
             return place;
+        bool Builds(ResearchKey key) => key.Type == place.Type && key.SubType == place.SubType && key.HardwareLevel > place.HardwareLevel
+            && state.Researched.Contains(key) && factories.Any(f => world.Data.FactoryOffer(f.Spec.SubType!, f.Stats.HardwareLevel).Contains(key));
+        var highest = int.MaxValue;
+        if (_lateGame)
+        {
+            var top = world.Data.ResearchTree.Items.Where(i => Builds(i.Key)).Select(i => i.Key.HardwareLevel).DefaultIfEmpty(0).Max();
+            highest = top - UpgradeLag(world.Options.AiLevel);
+        }
         ResearchKey? best = null;
         foreach (var item in world.Data.ResearchTree.Items)
         {
             var key = item.Key;
-            if (key.Type != place.Type || key.SubType != place.SubType || key.HardwareLevel <= place.HardwareLevel
+            if (key.HardwareLevel > highest
                 || best is { } so && (key.HardwareLevel < so.HardwareLevel || key.HardwareLevel == so.HardwareLevel && (so.WeaponCombo == place.WeaponCombo || key.WeaponCombo != place.WeaponCombo))
-                || !state.Researched.Contains(key) || !factories.Any(f => world.Data.FactoryOffer(f.Spec.SubType!, f.Stats.HardwareLevel).Contains(key)))
+                || !Builds(key))
                 continue;
             best = key;
         }
@@ -182,14 +231,19 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
     public static bool BuildsWhileSaving(RaceState state, ResearchKey key) => !state.Hold || !state.HoldEarners && Earns(key);
 
     /// <summary>
-    /// The 1999 AI could not run dry (its factories had free BMUs), so it never had to save; the remake's does
+    /// The 1999 AI's factories built on at an empty bank (<see cref="MatchOptions.OriginalAi"/>), so it never had to save; the remake's does
     /// (<see cref="MatchOptions.TunedAi"/>). Without a mine working and with under 200 BMUs, or nearly broke with a mine
     /// to place or finish, its factories hold (<see cref="RaceState.Hold"/>) and what is queued and not yet started is
     /// taken off, but for the machines that bring money in; while a mine waits for its BMUs its labs hold too
     /// (<see cref="RaceState.HoldResearch"/>), and while one is being built the machines that bring money in as well,
     /// but for a constructor where the race has none (<see cref="RaceState.HoldEarners"/>). Else they take the pod's
     /// trickle as it comes and the bank never holds the price of a mine. A stand-in for a player who left does not
-    /// save: it leaves the player's queues as they were.
+    /// save: it leaves the player's queues as they were. The original AI (<see cref="MatchOptions.OriginalAi"/>) saves
+    /// too, but its factories keep their queues and go on at the free rate without touching the bank. With
+    /// <see cref="MatchOptions.SkirmishEconomy"/> a mine works only while it digs, a mine waits only where one can be placed
+    /// now on a place of its own (<see cref="CanPlaceMine"/>), a race without a mine and with nothing to place saves only
+    /// until its locators find something, and the saving lets go after a while (<see cref="Saves"/>): a mine planned on a
+    /// deposit it could never build on held all its fighters for the rest of the game.
     /// </summary>
     private void SaveForMine(GameWorld world, List<Machine> machines)
     {
@@ -199,14 +253,22 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
             state.Hold = state.HoldResearch = state.HoldEarners = false;
             return;
         }
-        var working = world.Constructions.Any(c => c.Race == Race && c.Complete && c.IsType("MINE"));
+        var working = world.Constructions.Any(c => c.Race == Race && c.Complete && c.IsType("MINE") && (!_economy || Yields(world, c)));
         var building = world.Constructions.Any(c => c.Race == Race && !c.Complete && c.IsType("MINE"));
-        var mineWaits = building
-            || Plans(world).Any(p => p.Type == "MINE" && p.Sites.Any(s => world.Sites.Any(x => x.DiscoveredBy.Contains(Race) && Vector2.DistanceSquared(x.Position, s.Position) < 1)));
-        state.Hold = !working && state.Bmu < SavingFloor || state.Bmu < GameWorld.MinimumBmuToPlace * 2 && mineWaits;
+        var mineWaits = building || (_economy
+            ? Plans(world).Any(p => p.Type == "MINE" && CanPlaceMine(world, p))
+            : Plans(world).Any(p => p.Type == "MINE" && p.Sites.Any(s => world.Sites.Any(x => x.DiscoveredBy.Contains(Race) && Vector2.DistanceSquared(x.Position, s.Position) < 1))));
+        // With SkirmishEconomy a race building its first two mines keeps what they still want: the factories took it as it
+        // came, and m_contrl's blue waited eight minutes for a mine half built.
+        var saving = !working && state.Bmu < SavingFloor && (!_economy || mineWaits || !world.Sites.Any(s => s.DiscoveredBy.Contains(Race)))
+            || state.Bmu < GameWorld.MinimumBmuToPlace * 2 && mineWaits
+            || _economy && building && state.Bmu < MinesToPay(world) && OwnMines(world).Count(m => Yields(world, m)) < 2;
+        state.Hold = _economy ? Saves(world, saving) : saving;
         state.HoldResearch = state.Hold && mineWaits;
-        state.HoldEarners = state.Hold && building && machines.Any(m => m.Spec.Type == "CONSTRUCTOR");
-        if (!state.Hold)
+        // With SkirmishEconomy only for its first mine: a race with mines that dig wants the carriers for them most of all.
+        state.HoldEarners = state.Hold && building && machines.Any(m => m.Spec.Type == "CONSTRUCTOR") && !(_economy && working);
+        // The original AI's factories go on at the free rate while it saves, so nothing is taken off their queues.
+        if (!state.Hold || _free)
             return;
         foreach (var factory in world.Constructions.Where(c => c.Race == Race && c.Complete && c.IsType("FACTORY")))
         {
@@ -256,6 +318,19 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
         var technicians = machines.Count(m => m.Spec.Type == "TECHNICIAN") + queued.Count(k => k.Type == "TECHNICIAN");
         for (var i = technicians; i < labs.Count; i++)
             wants.Add(technician);
+        // Then a carrier, as many as the mines need, and a constructor that builds smelters where it has none (MatchOptions.SkirmishEconomy).
+        if (_economy && CarrierWanted(world, state, machines, queued, factories) is { } carrier)
+            wants.Add(carrier);
+        if (_economy && _smelterWanted && SmelterBuilder(world) is { } builder && !machines.Any(m => KeyOf(m) == builder) && !queued.Contains(builder))
+            wants.Add(builder);
+        // And one that builds the factory it wants, and the technician its research wants (SkirmishLateGame).
+        if (_lateGame && _factoryReach >= 0 && BuilderFor(world, _factoryReach) is { } factoryBuilder && !machines.Any(m => KeyOf(m) == factoryBuilder) && !queued.Contains(factoryBuilder))
+            wants.Add(factoryBuilder);
+        if (_lateGame && TechnicianWanted(world) is { } better && !queued.Contains(better))
+            wants.Add(better);
+        // And, where its money lies idle, the best technician it builds for a free station of a lab (SkirmishLateGame).
+        if (_lateGame && StationWanted(world, machines, labs, factories) is { } station && !queued.Contains(station))
+            wants.Add(station);
 
         // Each squad sees to its own places (MachLogSquadron::update); what is on order goes to the first that needs it.
         var onOrder = queued.GroupBy(k => k).ToDictionary(g => g.Key, g => g.Count());
@@ -266,7 +341,7 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
             foreach (var places in squad.Squad.Members.OrderBy(o => o.Priority).GroupBy(o => o.Machine))
             {
                 var have = machines.Count(m => m.Squad == squad.Squad.Number && Fills(squad, places.Key, KeyOf(m)));
-                for (var i = have; i < places.Sum(o => o.Count); i++)
+                for (var i = have; i < Places(world, squad, places.Key, places.Sum(o => o.Count)); i++)
                 {
                     if (_tuned)
                     {
@@ -274,7 +349,7 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
                         if (ordered >= 0)
                             pending.RemoveAt(ordered);
                         else
-                            wants.Add(Upgrade(world, state, factories, places.Key));
+                            wants.Add(OrDemon(world, state, machines, factories, queued, wants, Upgrade(world, state, factories, places.Key)));
                     }
                     else if (onOrder.GetValueOrDefault(places.Key) > 0)
                         onOrder[places.Key]--;
@@ -284,26 +359,34 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
             }
         }
 
+        if (_war)
+            wants.InsertRange(Math.Min(wants.Count, 1), BuildersWanted(world, machines, queued));
+        _unplaced.Clear();
         foreach (var key in wants.Distinct())
         {
-            if (!state.Researched.Contains(key) || _tuned && !BuildsWhileSaving(state, key))
+            var held = _tuned && !_free;
+            if (!state.Researched.Contains(key) || held && !BuildsWhileSaving(state, key))
                 continue;
 
             var factory = factories
-                .Where(f => f.ProductionQueue.Count < 2 && world.Data.FactoryOffer(f.Spec.SubType!, f.Stats.HardwareLevel).Contains(key) && !(_tuned && HeldHalfBuilt(state, f)))
+                .Where(f => f.ProductionQueue.Count < 2 && world.Data.FactoryOffer(f.Spec.SubType!, f.Stats.HardwareLevel).Contains(key) && !(held && HeldHalfBuilt(state, f)))
                 .MinBy(f => f.ProductionQueue.Count);
             if (factory is not null)
             {
                 world.Issue(new BuildMachineCommand(Race, factory.Id, key));
                 queued.Add(key);
             }
+            else if (_lateGame)
+                _unplaced.Add(key); // no factory builds it, or all that do are full (PlanFactory)
         }
+        if (_war)
+            KeepBusy(world, machines, factories, queued);
     }
 
     /// <summary>
     /// Every lab with a technician in it takes on all that is open to it, whatever the squads want
-    /// (MachLogAIController::handleIdleTechnician, MachLogHardwareLab::update). The remake's labs do not share an
-    /// item, so each goes to the lab with the least to do.
+    /// (MachLogAIController::handleIdleTechnician, MachLogHardwareLab::update). The original's labs each queued all of
+    /// it and so worked on the same items together; the remake's computer gives each item to the lab with the least to do.
     /// </summary>
     private void Research(GameWorld world)
     {
@@ -410,7 +493,10 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
     /// <summary>
     /// MachLogTaskLocateOperation::doUpdate: the original's AI knew where the deposits were and sent its locator straight
     /// to the nearest one not yet found, within RANGE_POD of it. One it does not reach in thrice the drive there (at the
-    /// half speed of a locator searching) and a minute more is given up, so it goes on to the next.
+    /// half speed of a locator searching) and a minute more is given up, so it goes on to the next. With
+    /// <see cref="MatchOptions.SkirmishEconomy"/> RANGE_POD is measured from the pod, as its name says, not from the locator,
+    /// which wandered off from deposit to deposit into the enemy's base, and a deposit of another race's
+    /// (<see cref="Foreign"/>) is left alone.
     /// </summary>
     private void LocateNearest(GameWorld world, LocateOperation locate, List<Machine> members)
     {
@@ -433,8 +519,9 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
             }
             _locating.Remove(locator.Id);
 
+            var from = _economy ? Pod(world)?.Position ?? locator.Position : locator.Position;
             var nearest = world.Sites.Where(s => !s.DiscoveredBy.Contains(Race) && s.Ore > 0 && !_unreachable.Contains(s.Id)
-                    && Vector2.Distance(s.Position, locator.Position) < locate.MaxRangeFromPod)
+                    && Vector2.Distance(s.Position, from) < locate.MaxRangeFromPod && !(_economy && Foreign(world, s.Position)))
                 .MinBy(s => Vector2.DistanceSquared(s.Position, locator.Position));
             if (nearest is null)
             {
@@ -453,13 +540,21 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
     {
         var state = world.Races[Race];
 
-        // The 1999 AI could not run dry: it had free BMUs (a cheat the remake leaves out). So an AI with an empty
-        // bank takes its constructors off buildings it cannot pay for whenever a mine is waiting to be built,
-        // because only mines bring money in.
+        // The 1999 AI's factories built on at an empty bank (MatchOptions.OriginalAi, which the remake's own AI goes
+        // without), but its constructors paid as everyone's. So an AI with an empty bank takes its constructors off
+        // buildings it cannot pay for whenever a mine is waiting to be built, because only mines bring money in.
         var broke = state.Bmu < 1;
-        var mineWaiting = Plans(world).Any(p => p.Type == "MINE");
+        var mineWaiting = Plans(world).Any(p => p.Type == "MINE" && (!_economy || CanPlaceMine(world, p)));
+        // So too, with SkirmishEconomy, until its first two mines are under way: m_contrl's blue found its deposit while
+        // its constructors put up four factories, and these took the BMUs the mine was to have.
+        var opening = _economy && MinesUnderWay(world) < 2;
+        var leave = (broke || opening) && mineWaiting;
+        // But for a factory that is to build its first carriers: m_moon's blue left its civilian factory for two mines and
+        // had no carrier for them till the sixth minute.
+        var carrierFactory = !_economy || world.Constructions.Any(c => c.Race == Race && c.Complete && c.IsType("FACTORY") && BuildsCarriers(world, c));
         var idle = members.Where(m => m.Spec.Type == "CONSTRUCTOR" && (m.Order is IdleOrder
-            || broke && mineWaiting && m.Order is ConstructOrder work && world.Find<Construction>(work.Construction) is { } site && !site.IsType("MINE")))
+            || leave && m.Order is ConstructOrder work && world.Find<Construction>(work.Construction) is { } site && !site.IsType("MINE")
+                && (carrierFactory || !(site.IsType("FACTORY") && BuildsCarriers(world, site)))))
             .ToList();
         if (idle.Count == 0)
             return;
@@ -468,7 +563,7 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
         var unfinished = world.Constructions.Where(c => c.Race == Race && !c.Complete && (c.IsType("MINE") || !broke))
             .OrderByDescending(c => c.IsType("MINE"))
             .FirstOrDefault();
-        if (unfinished is not null && !(broke && mineWaiting && !unfinished.IsType("MINE")))
+        if (unfinished is not null && !(leave && !unfinished.IsType("MINE") && (carrierFactory || !(unfinished.IsType("FACTORY") && BuildsCarriers(world, unfinished)))))
         {
             world.Issue(new ConstructCommand(Race, idle.Select(m => m.Id).ToList(), unfinished.Id));
             return;
@@ -481,7 +576,9 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
         var buildable = world.Buildable(Race);
         // A mine brings nothing in while the bank is at least half full, so then it waits behind the scenario's plans
         // (TunedAi): else a race starting rich puts all its constructors on mines and stands with no base when attacked.
-        var minesFirst = !world.Options.TunedAi || state.Bmu < world.BmuCapacity(Race) / 2;
+        // Its first two come first all the same (SkirmishEconomy): a race starting with more than its bank holds built four
+        // factories, spent all, and had no mine to pay for what they were to build.
+        var minesFirst = !world.Options.TunedAi || state.Bmu < world.BmuCapacity(Race) / 2 || _economy && MinesUnderWay(world) < 2;
         int PriorityOf(Planned plan) => plan.Type == "MINE" && !minesFirst ? 0 : plan.Priority;
         Planned? best = null;
         (Vector2 Position, int Orientation) bestSite = default;
@@ -503,9 +600,14 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
             return;
         var typeName = best.SubType is null ? best.Type : $"{best.Type} {best.SubType}";
         // Save up rather than start something else: a mine once a quarter of it is in the bank, anything
-        // else only when it can be paid for in full, so the AI does not strand itself.
+        // else only when it can be paid for in full, so the AI does not strand itself; with SkirmishEconomy, while no
+        // mine of its digs, with the price of its first mine left over.
         var cost = world.Data.Parm.Construction(typeName).Level(best.Level).Cost;
-        if (state.Bmu < (best.Type == "MINE" ? cost / 4f : cost))
+        var reserve = _economy && best.Type != "MINE" && !OwnMines(world).Any(m => Yields(world, m)) ? OpeningReserve : 0;
+        // With SkirmishLateGame anything once a quarter is in the bank, as a mine, while two mines dig: its squads, built
+        // again and again, leave the bank no time to fill, and its constructors take their share as they build.
+        var quarter = best.Type == "MINE" || _lateGame && OwnMines(world).Count(m => Yields(world, m)) >= 2;
+        if (state.Bmu < (quarter ? cost / 4f : cost + reserve))
             return;
         _plans!.Remove(best);
         if (best.Rebuild)
@@ -539,7 +641,10 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
     /// <summary>
     /// What the 1999 AI added to its list itself (MachLogAIController::update, every 15 seconds): a mine on each
     /// found site with more than 100 ore and none on it yet, of level 3 or 5 when researched, rich enough and
-    /// nearly affordable; and every destroyed REBUILD building, again where it stood.
+    /// nearly affordable; and every destroyed REBUILD building, again where it stood. With
+    /// <see cref="MatchOptions.SkirmishEconomy"/> no mine on another race's ground (<see cref="Foreign"/>), and a smelter
+    /// where one is wanted (<see cref="PlanSmelter"/>); with <see cref="MatchOptions.SkirmishLateGame"/> a factory
+    /// (<see cref="PlanFactory"/>), a lab (<see cref="PlanLab"/>) and a silo (<see cref="PlanSilo"/>).
     /// </summary>
     private void PlanConstructions(GameWorld world)
     {
@@ -566,11 +671,22 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
                 plans.Add(plan); // destroyed (a captured building is not rebuilt)
         }
 
+        var full = world.Races[Race].Bmu >= world.BmuCapacity(Race) * FullBank;
+        _fullSince = !full ? -1 : _fullSince < 0 ? world.Time : _fullSince;
+
         if (world.Time < _nextSiteCheck)
             return;
         _nextSiteCheck = world.Time + 15;
         var bmu = world.Races[Race].Bmu;
         var buildable = world.Buildable(Race);
+        if (_economy)
+            PlanSmelter(world, plans, buildable);
+        if (_lateGame)
+        {
+            PlanFactory(world, plans, buildable);
+            PlanLab(world, plans, buildable);
+            PlanSilo(world, plans, buildable);
+        }
         // Sites it found itself, without a mine of its own yet (MachLogAIController::hasMineOnSite); a site taken by
         // someone else's mine is only skipped when that mine stands in the way.
         foreach (var site in world.Sites.Where(s => s.DiscoveredBy.Contains(Race) && s.Ore > 100
@@ -583,6 +699,8 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
                 continue;
             if (world.WhyCannotPlace(Race, "MINE", null, 1, site.Position, 0) is "obstacles or uneven terrain")
                 continue; // occupied
+            if (_economy && Foreign(world, site.Position))
+                continue;
             var level = 1;
             foreach (var candidate in new[] { 3, 5 })
             {

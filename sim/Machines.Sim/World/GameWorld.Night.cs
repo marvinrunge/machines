@@ -29,8 +29,27 @@ public sealed partial class GameWorld
     /// </summary>
     public float? HeldHour { get; set; }
 
-    /// <summary>The time the sky shows: the game's, or the hour held (<see cref="HeldHour"/>).</summary>
-    public float SkyTime => HeldHour ?? Time;
+    /// <summary>
+    /// The hour the sky showed at <see cref="SkyFrom"/>, and how fast it runs on from there, a share of the game's time: 0 and 1
+    /// in every match but act 1's, whose day starts at midnight and runs slower (<see cref="RunSky"/>).
+    /// </summary>
+    public float SkyHour { get; private set; }
+
+    /// <inheritdoc cref="SkyHour"/>
+    public float SkyFrom { get; private set; }
+
+    /// <inheritdoc cref="SkyHour"/>
+    public float SkyRate { get; private set; } = 1;
+
+    /// <summary>The time the sky shows: the hour held (<see cref="HeldHour"/>), or the game's, as fast and from where <see cref="RunSky"/> set it.</summary>
+    public float SkyTime => HeldHour ?? SkyHour + (Time - SkyFrom) * SkyRate;
+
+    /// <summary>The sky let go from an hour now, to run on at a share of the game's time (act 1: midnight, a third as fast).</summary>
+    public void RunSky(float hour, float rate)
+    {
+        HeldHour = null;
+        (SkyHour, SkyFrom, SkyRate) = (hour, Time, rate);
+    }
 
     private void UpdateDarkness()
     {

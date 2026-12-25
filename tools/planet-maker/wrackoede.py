@@ -62,8 +62,13 @@ POD_ROLL, POD_PITCH = 4.0, 1.5                             # degrees the pod lea
 TRAIL = ((170, 860), (420, 620), (640, 400))            # quadratic curve of the crash's debris
 GRAVEYARD = (360, 520, 170, 115)                         # ellipse: centre, radii
 UPLAND = [(60, 85), (530, 75), (575, 170), (490, 320), (430, 392), (220, 398), (60, 430)]
-CANYON = [(300, 425), (285, 395), (255, 360), (215, 320), (205, 270), (215, 215), (250, 180), (290, 150), (300, 120)]
-CAVE = (300, 112)
+# Shortened 2026-12-18 (user: "Der Canyon ist sehr lang und sieht langweilig aus"): some 620 m instead of 1,140 m.
+CANYON = [(300, 425), (288, 392), (262, 355), (252, 315), (265, 280), (285, 262), (290, 245)]
+CAVE = (291, 237)
+# The canyon's middle (act 1, Act1.Canyon.cs): a rockfall across it, leaving a narrow way along its west wall (plan pixels:
+# the heap's centre, its radius and height in metres), an old tower on top of it. Act1.Rockfall keeps its middle in metres,
+# for the blocks the game lays on it (Game.StoryAct1.Rockfall.cs).
+ROCKFALL = (254, 318, 24, 11)
 CRATER = (760, 250, 160)                                 # centre, radius
 # The one way down into the crater (act 1, the wreck): a cut from the plain south of the rim, through the rim (the breach),
 # straight down to the crater's floor south-east of the stern, where the stern field lies (an ellipse: centre, radii).
@@ -289,6 +294,13 @@ def make(base_picture=None, base_metres=30.0, seed=7):
     materials[inside & (walls < 0.08)] = SAND
     cave = np.hypot(px - CAVE[0], py - CAVE[1])
     h = np.where(cave < 12, np.minimum(h, floor - 8 * smoothstep(12, 4, cave)), h)
+    # The rockfall in its middle: a heap of blocks from the east wall, as steep as a cliff, its west foot leaving a narrow way.
+    fall = np.hypot(px - ROCKFALL[0], py - ROCKFALL[1]) * PX
+    fall_rng = np.random.default_rng(seed + 2500)  # its own draws, so nothing else of the planet changes
+    blocks = 1.6 * fbm(fall_rng, 12, shape, 2) + 1.2 * (ridged(fall_rng, 9, shape) - 0.5)
+    heap = ROCKFALL[3] * smoothstep(ROCKFALL[2], ROCKFALL[2] * 0.45, fall + 2.5 * blocks)
+    h = np.where(fall < ROCKFALL[2] + 6, np.maximum(h, h + heap), h)
+    materials[(fall < ROCKFALL[2]) & (heap > 1.5)] = ROCK
 
     # The graveyard: a wide pale plain, almost flat.
     gx, gy, grx, gry = GRAVEYARD
@@ -388,6 +400,11 @@ def make(base_picture=None, base_metres=30.0, seed=7):
     level = float(h[beyond <= 0].mean())
     pad = smoothstep(14, 4, beyond)
     h = h * (1 - pad) + level * pad
+
+    # The bunker's entrance (grave_bunker): level at its point's height under the lift cabin behind its door, or the sand
+    # stands through the cabin's floor; blending into the plain within 10 m.
+    level = float(h[int(round(BUNKER_AT[1] / SPACING)), int(round(BUNKER_AT[0] / SPACING))])
+    h = h * (1 - bunker_pad(x_m, y_m)) + level * bunker_pad(x_m, y_m)
     return h.astype(np.float32), materials
 
 
@@ -577,6 +594,30 @@ DEBRIS = [
 ACT1_KEEP = [(608, 2508), (608, 2478), (608, 2456), (705, 2425), (512, 2392), (772, 2548)]
 
 
+# What a prop of the plain takes and leaves (user 2026-12-15: "Alle Teile sollten kaputt machbar sein. Und einige davon
+# sollen dann BMU droppen ... die Kisten und Fässer ein bisschen was ... die Kisten ein bisschen mehr ... Generatoren
+# sollten auch was"): hit points and the BMUs its wreck pays the trio (GameWorld.DropDebris), by the prop's kind. A Grunt
+# has some 60 hit points and armour, its wreck pays 17. What is not listed (the pod's walls, the relics, the mast, the
+# console, the pit's rack and terminal) cannot be destroyed.
+WORTH = {
+    "barrel": (12, 2),
+    "crate_small": (20, 3),
+    "crate_large": (40, 5),
+    "generator": (80, 8),
+    "pipe_run": (60, 0),
+    "debris_panel": (120, 0),
+    "debris_beam": (120, 0),
+}
+
+
+def worth(name):
+    """The COST, HP and ARMOUR words of a prop's ACTIVE line."""
+    if (taken := WORTH.get(name.split("@")[0])) is None:
+        return "COST 0 HP 30000 ARMOUR 100"
+    hit_points, bmu = taken
+    return f"COST {bmu} HP {hit_points} ARMOUR 0"
+
+
 def debris_field(h, seed=11):
     """The crash's debris round the pod: pieces from 30 to 190 m off it, most towards the north-east (the way the ship
     came down), none on steep ground or closer than 9 m to another, sunk a little and turned at random; a few of them
@@ -588,7 +629,7 @@ def debris_field(h, seed=11):
     lines, placed, burning = [], [], []
     for name, _, across, deep, height, sink, count in DEBRIS:
         half_x, half_y = across / 2, deep / 2
-        lines.append(f"ACTIVE {name} COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT {height:g} BOUNDARY "
+        lines.append(f"ACTIVE {name} {worth(name)} IDS 0 HEIGHT {height:g} BOUNDARY "
                      f"{half_x:g} {-half_y:g} {half_x:g} {half_y:g} {-half_x:g} {half_y:g} {-half_x:g} {-half_y:g}")
         done = tries = 0
         while done < count and tries < 4000:
@@ -625,6 +666,10 @@ def debris_field(h, seed=11):
 # the original's Dozer, Behemoth and Locator. Their footprint (across, deep) and height in metres, how deep they are sunk,
 # and how many. Each kind is placed in turn from the same draws, so the prototypes split what were 6 old Grunts and 3
 # Grunt 2s at the same spots: the walker's footprint is the Grunt 2's it took over, though it kneels wider.
+# Of the old pods only the first is set down (user 2026-12-15: "Auf dem Friedhof sollten nicht so viele Pods sein. Nur
+# 1 oder maximal 2"); all six are still drawn, so the other relics lie where they lay, clear of where the rest stood.
+SHOWN_PODS = 1
+
 RELICS = [
     ("pod_drop@old", 22, 22, 34, 10.0, 6),
     ("relic@grunt", 3.2, 3.2, 2.6, 0.7, 4),
@@ -649,10 +694,10 @@ def graveyard_field(h, seed=23):
     rng = np.random.default_rng(seed)
     gx, gy, grx, gry = (v * PX for v in GRAVEYARD)
     slope = slope_degrees(h)
-    lines, placed = [], []
+    lines, placed, pit_done = [], [], set()
     for name, across, deep, height, sink, count in RELICS:
         half_x, half_y = across / 2, deep / 2
-        lines.append(f"ACTIVE {name} COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT {height:g} BOUNDARY "
+        lines.append(f"ACTIVE {name} {worth(name)} IDS 0 HEIGHT {height:g} BOUNDARY "
                      f"{half_x:g} {-half_y:g} {half_x:g} {half_y:g} {-half_x:g} {half_y:g} {-half_x:g} {-half_y:g}")
         done = tries = 0
         while done < count and tries < 4000:
@@ -672,12 +717,15 @@ def graveyard_field(h, seed=23):
                 continue
             placed.append(point)
             ground = float(h[row, col])
-            lines.append(f"AT {point[0]:.1f} {point[1]:.1f} {ground - sink:.2f} {rng.uniform(0, 360):.0f}")
+            turn = rng.uniform(0, 360)
+            if not name.startswith("pod_drop") or done < SHOWN_PODS:
+                lines.append(f"AT {point[0]:.1f} {point[1]:.1f} {ground - sink:.2f} {turn:.0f}")
             done += 1
         # The workshop's dead old machines on the mine's floor (pit_workshop), sunk only a little.
-        for dx, dy, angle in PIT_RELICS.get(name, []):
+        for dx, dy, angle in ([] if name in pit_done else PIT_RELICS.get(name, [])):
             x, y = PIT_WORKSHOP_AT[0] + dx, PIT_WORKSHOP_AT[1] + dy
             lines.append(f"AT {x:.1f} {y:.1f} {float(h[int(round(y / SPACING)), int(round(x / SPACING))]) - 0.3:.2f} {angle}")
+        pit_done.add(name)
     return lines
 
 
@@ -838,7 +886,7 @@ def stern_field(h, seed=31):
     lines = []
     for name, across, deep, height, sink, _ in STERN_DEBRIS:
         half_x, half_y = across / 2, deep / 2
-        lines.append(f"ACTIVE {name} COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT {height:g} BOUNDARY "
+        lines.append(f"ACTIVE {name} {worth(name)} IDS 0 HEIGHT {height:g} BOUNDARY "
                      f"{half_x:g} {-half_y:g} {half_x:g} {half_y:g} {-half_x:g} {half_y:g} {-half_x:g} {-half_y:g}")
         lines += at[name]
     if burning:
@@ -903,7 +951,7 @@ def pit_workshop(h, at=None, props=None):
         kind = "ACTIVE" if blocks else "DUMB"
         boundary = f"{half_x:g} {-half_y:g} {half_x:g} {half_y:g} {-half_x:g} {half_y:g} {-half_x:g} {-half_y:g}"
         # A DUMB artefact has no box: it shows its prop at the prop's own size (the across, deep and height given are those).
-        lines.append(f"{kind} {name} COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT {height:g} BOUNDARY {boundary}" if blocks else f"{kind} {name}")
+        lines.append(f"{kind} {name} {worth(name)} IDS 0 HEIGHT {height:g} BOUNDARY {boundary}" if blocks else f"{kind} {name}")
         for dx, dy, angle in places:
             x, y = wx + dx, wy + dy
             ground = float(h[int(round(y / SPACING)), int(round(x / SPACING))])
@@ -922,6 +970,92 @@ def grave_computer(h):
     ground = float(h[int(round(y / SPACING)), int(round(x / SPACING))])
     return ["ACTIVE core_console@grave COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 2 BOUNDARY 2 -0.9 2 0.9 -2 0.9 -2 -0.9",
             f"AT {x:.1f} {y:.1f} {ground - 0.2:.2f} 180"]
+
+
+# The entrance of the old bunker under the graveyard (game/assets/story/props/bunker_entry.glb, user 2026-12-15: a new
+# building in the original's manner, variant A of its sheet): on the plain's north side, north of the old Locator's pod, its
+# door and ramp to the south (turn 0). Behind the door stands a lift cabin (tools/blender/bunker_lift.py), which the trio
+# drives into and takes down (sim/Machines.Sim/Story/Act1.Bunker.cs).
+BUNKER_AT = (1094, 1420)
+
+
+def bunker_pad(x_m, y_m):
+    beyond = np.maximum(np.abs(x_m - BUNKER_AT[0]) - 6, np.abs(y_m - (BUNKER_AT[1] - 2)) - 6)
+    return smoothstep(10, 2, beyond)
+
+
+def grave_bunker(h):
+    x, y = BUNKER_AT
+    ground = float(h[int(round(y / SPACING)), int(round(x / SPACING))])
+    # The entrance and its door are shown at their own size (game/scripts/Props.cs, OwnSize), their boxes only what is hit:
+    # the entrance's body round the cabin behind its doorway, 5.9 m wide and 6.9 deep (its back, and two side pieces nothing
+    # shows), and the door, two leaves 1.7 to 2.25 m in front of the point, to be shot open (tools/blender/bunker_door.py;
+    # user 2026-12-15: "Ja, Tür abtrennen"). Set so deep that the doorway's sill and the cabin's floor lie on the ground.
+    # The side pieces reach 2.1 m out: the way's 4 m cells beside the door have their middles at 2 m, and with those free one
+    # slipped past the shut door aslant (play test 2026-12-16).
+    at = f"AT {x:.1f} {y:.1f} {ground - 0.64:.2f} 0"
+    solid = "COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 10.7 BOUNDARY"
+    return [f"ACTIVE bunker_entry@grave {solid} 7.9 -11 7.9 -5.2 -7.9 -5.2 -7.9 -11", at,
+            "ACTIVE bunker_door@grave COST 0 HP 30 ARMOUR 0 IDS 0 HEIGHT 4.5 BOUNDARY 2.98 1.7 2.98 2.25 -2.97 2.25 -2.97 1.7", at,
+            f"ACTIVE bunker_side_e@grave {solid} 7.9 -5.2 7.9 2.1 2.95 2.1 2.95 -5.2", at,
+            f"ACTIVE bunker_side_w@grave {solid} -2.95 -5.2 -2.95 2.1 -7.9 2.1 -7.9 -5.2", at]
+
+
+# The looters' outpost inside the canyon's mouth (act 1, Act1.Outpost, metres): crates, barrels and a generator round their
+# store of BMU (kept clear, 3 m round it), a panel leant on the wall as a roof, and their fire.
+OUTPOST_AT = (884, 1189)
+OUTPOST = [
+    ("crate_large@camp", True, 3, 2.1, 2.1, 0.0, [(5, -2, 20), (6, 1.5, 75)]),
+    ("crate_small@camp", True, 1.4, 1.4, 1.5, 0.0, [(-4.5, -3.5, 40), (3.5, 4.5, 10)]),
+    ("barrel@camp", True, 0.85, 0.85, 1.4, 0.0, [(-4, 3.5, 0), (-5, 2.4, 0), (-3, 4.6, 0)]),
+    ("generator@camp", True, 4, 3.7, 3.6, 0.1, [(8, -7, 160)]),
+    ("debris_panel@camp", True, 6, 4.5, 0.8, 0.2, [(10, 3, 100)]),
+]
+OUTPOST_FIRE = (-7, -6)
+
+# The way of the dead machines before the tomb (act 1, Machines.Sim.Story.Act1.Canyon): the first seeding's old machines laid
+# out on both sides of the canyon's last stretch like gravestones, facing its middle, ever more of them towards the entrance.
+# Kept clear of the old probe (Act1.Probe) and of the entrance's front.
+ALLEY = ["relic@grunt", "relic@grunt_quad", "relic@grunt", "relic@walker", "relic@grunt_quad", "relic@locator", "relic@grunt",
+         "relic@dozer", "relic@grunt_quad", "relic@grunt", "relic@walker", "relic@grunt"]
+ALLEY_SIZES = {n: (a, d, ht, sk) for n, a, d, ht, sk, _ in RELICS}
+ALLEY_KEEP = [(842, 831), (885, 718), (876, 755)]
+
+
+def canyon_alley(h):
+    """The dead machines along the canyon's last 200 m: one every 14 to 20 m, by turns on its east and west side, 12 m out."""
+    pts = np.asarray(CANYON, dtype=float) * PX
+    lengths = np.hypot(*(pts[1:] - pts[:-1]).T)
+    total = lengths.sum()
+    lines, by_kind = [], {}
+    along, side, k = total - 200, 1, 0
+    while along < total - 30 and k < len(ALLEY):
+        i = int(np.searchsorted(np.cumsum(lengths), along))
+        start = along - (np.cumsum(lengths)[i] - lengths[i])
+        d = (pts[i + 1] - pts[i]) / lengths[i]
+        normal = np.array([-d[1], d[0]]) * side
+        p = pts[i] + d * start + normal * 12
+        if all(np.hypot(*(p - np.array(q))) > 12 for q in ALLEY_KEEP):
+            facing = math.degrees(math.atan2(-normal[1], -normal[0]))
+            by_kind.setdefault(ALLEY[k], []).append((p, facing))
+            k += 1
+        side = -side
+        # Closer together towards the entrance.
+        along += 20 - 6 * (along - (total - 200)) / 200
+    for name, places in by_kind.items():
+        across, deep, height, sink = ALLEY_SIZES[name]
+        lines.append(f"ACTIVE {name} {worth(name)} IDS 0 HEIGHT {height:g} BOUNDARY "
+                     f"{across / 2:g} {-deep / 2:g} {across / 2:g} {deep / 2:g} {-across / 2:g} {deep / 2:g} {-across / 2:g} {-deep / 2:g}")
+        for p, facing in places:
+            ground = float(h[int(round(p[1] / SPACING)), int(round(p[0] / SPACING))])
+            lines.append(f"AT {p[0]:.1f} {p[1]:.1f} {ground - sink * 0.6:.2f} {facing % 360:.0f}")
+    return lines
+
+
+def outpost(h):
+    x, y = OUTPOST_AT[0] + OUTPOST_FIRE[0], OUTPOST_AT[1] + OUTPOST_FIRE[1]
+    ground = float(h[int(round(y / SPACING)), int(round(x / SPACING))])
+    return pit_workshop(h, OUTPOST_AT, OUTPOST) + ["DUMB fx_fire_2", f"AT {x:.1f} {y:.1f} {ground + 0.3:.1f} 0"]
 
 
 def scenario(h):
@@ -946,7 +1080,10 @@ def scenario(h):
     lines += radio_mast(h)
     lines += pit_workshop(h)
     lines += pit_workshop(h, SHED_AT, SHED)
+    lines += outpost(h)
+    lines += canyon_alley(h)
     lines += grave_computer(h)
+    lines += grave_bunker(h)
     lines += ["ENDARTEFACTS", "", "RACE RED none", f"CAMERA_POS {POD[0] * PX:.0f} {POD[1] * PX + 120:.0f} 80 -90 41 0 ZENITH", "CONSTRUCTIONS",
               f"POD 1 {at(*POD)} 0 T_ION_ORBITAL_CANNON", "MACHINES",
               f"GEO_LOCATOR 1 1 {at(POD[0] + 12, POD[1] - 10)} 45",
@@ -984,7 +1121,7 @@ def preview(h, materials, blocked):
         font = ImageFont.truetype("segoeuib.ttf", 15)
     except OSError:
         font = ImageFont.load_default()
-    for text, (x, y) in [("Pod", POD), ("Friedhof", (GRAVEYARD[0], GRAVEYARD[1])), ("Canyon", (250, 260)),
+    for text, (x, y) in [("Pod", POD), ("Friedhof", (GRAVEYARD[0], GRAVEYARD[1])), ("Canyon", (268, 335)),
                          ("Grabkammer", CAVE), ("Krater", (CRATER[0], CRATER[1])), ("Tafelberg", (860, 545)),
                          ("Tagebau", (PIT[0], PIT[1])), ("Abstieg", (722, 425)), ("Hüllenstück", HULL), ("Hochland", (130, 200))]:
         draw.text((x, y), text, fill=(20, 20, 20), font=font, anchor="mm", stroke_width=2, stroke_fill=(255, 255, 255))

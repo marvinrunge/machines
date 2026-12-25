@@ -46,7 +46,7 @@ public partial class ActorView
     public float TopOverFeet => _bounds.End.Y;
 
     /// <summary>A crate (a story prop) carried on the machine's back, or none.</summary>
-    public void Carry(string? prop)
+    public void Carry(string? prop, bool hazard = false)
     {
         if (prop is null || Props.Get(prop) is not { } model)
         {
@@ -65,6 +65,9 @@ public partial class ActorView
             Mesh = model.Mesh,
             Transform = new Transform3D(new Basis(Vector3.Up, 0.2f).Scaled(Vector3.One * scale), new Vector3(_bounds.GetCenter().X - 0.2f, Top - 0.25f, _bounds.GetCenter().Z)) * model.Offset,
         };
+        // A barrel that goes off keeps its warning bands on the Grunt's back.
+        if (hazard)
+            Props.Hazard(_carried);
         AddChild(_carried);
     }
 }

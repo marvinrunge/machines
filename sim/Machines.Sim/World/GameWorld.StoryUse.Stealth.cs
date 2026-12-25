@@ -37,7 +37,7 @@ public sealed partial class GameWorld
         {
             var distance = Vector2.Distance(marker.Position, hero.Position);
             if (distance <= BangReach + hero.Radius)
-                near.Add(new(marker.Name, StoryUseKind.Device, distance));
+                near.Add(new(marker.Name, StoryUseKind.Device, distance, marker.Position));
         }
     }
 

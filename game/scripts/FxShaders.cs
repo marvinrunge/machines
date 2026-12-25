@@ -50,7 +50,9 @@ public static class FxShaders
                     side = length(side) > 0.001 ? normalize(side) : vec3(1.0, 0.0, 0.0);
                     along = 0.5 - VERTEX.y;
                     across = VERTEX.x * 2.0;
-                    vec3 world = origin + back * along * reach + side * VERTEX.x * thickness * mix(1.0, taper, along);
+                    // The quad keeps its full width and the streak narrows in the fragment: a quad drawn narrower at one
+                    // end is two triangles that disagree about "across", which showed as a slanted cut through the flame.
+                    vec3 world = origin + back * along * reach + side * VERTEX.x * thickness * max(1.0, taper);
                     POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(world, 1.0);
                     // Each flame wavers out of step with the others.
                     float phase = dot(origin, vec3(1.7, 3.1, 2.3));
@@ -58,9 +60,9 @@ public static class FxShaders
                 }
 
                 void fragment() {
-                    float a = abs(across);
+                    float a = abs(across) * max(1.0, taper) / max(mix(1.0, taper, along), 0.01);
                     float core = exp(-a * a * 28.0);
-                    float glow = exp(-a * a * 4.0) * (1.0 - a);
+                    float glow = exp(-a * a * 4.0) * max(1.0 - a, 0.0);
                     float even = smoothstep(0.0, 0.05, along) * smoothstep(1.0, 0.8, along);
                     // along can pass 1 by a hair between the vertices, and a power of a negative number is no number
                     // (a black square once the glow spreads it).

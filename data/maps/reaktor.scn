@@ -1,0 +1,57 @@
+// The story's reaktor: written by tools/deck/deck.mjs from data/planets/reaktor/reaktor.deck; edit the deck, not this.
+// RED is the trio (the story's heroes), BLUE the ship. No machines: the story's director sets everything down.
+// Doors closed at the start and the props that move or break are artefacts (ids: doors 1000 + 10 a door in DOORS order,
+// the second leaf one more, so they never meet a prop; props as the deck gives them, all below 1000).
+RACES_DEFAULT
+	RED PC
+	BLUE AI
+ENDRACES_DEFAULT
+
+ARTEFACTS
+MODELS models/planet/reaktor/reaktor.arf
+ACTIVE rack COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 5 BOUNDARY 8 -5 8 5 -8 5 -8 -5
+AT 184 62 0 0 ID 301	// prop regal_1
+AT 232 62 0 0 ID 302	// prop regal_2
+ACTIVE door_leaf_4 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 8 BOUNDARY 2 -1 2 1 -2 1 -2 -1
+AT 206 254 0 0 ID 1000	// door A einstieg_schleuse (closed)
+AT 210 254 0 0 ID 1001	// door A einstieg_schleuse (closed)
+AT 206 226 0 0 ID 1010	// door B schleuse_ring (closed)
+AT 210 226 0 0 ID 1011	// door B schleuse_ring (closed)
+AT 134 190 0 90 ID 1100	// door K schaltraum_west_ring (closed)
+AT 134 194 0 90 ID 1101	// door K schaltraum_west_ring (closed)
+AT 134 214 0 90 ID 1110	// door L schaltraum_west_nord (closed)
+AT 134 218 0 90 ID 1111	// door L schaltraum_west_nord (closed)
+AT 134 150 0 90 ID 1120	// door S tanks_ring (closed)
+AT 134 154 0 90 ID 1121	// door S tanks_ring (closed)
+AT 134 110 0 90 ID 1130	// door Q ventilraum_ring (closed)
+AT 134 114 0 90 ID 1131	// door Q ventilraum_ring (closed)
+AT 134 82 0 90 ID 1140	// door R ventilraum_sued (closed)
+AT 134 86 0 90 ID 1141	// door R ventilraum_sued (closed)
+AT 282 190 0 90 ID 1150	// door M pumpen_ring (closed)
+AT 282 194 0 90 ID 1151	// door M pumpen_ring (closed)
+AT 282 214 0 90 ID 1160	// door N pumpen_nord (closed)
+AT 282 218 0 90 ID 1161	// door N pumpen_nord (closed)
+AT 282 150 0 90 ID 1170	// door T tauscher_ring (closed)
+AT 282 154 0 90 ID 1171	// door T tauscher_ring (closed)
+AT 282 110 0 90 ID 1180	// door O schaltraum_ost_ring (closed)
+AT 282 114 0 90 ID 1181	// door O schaltraum_ost_ring (closed)
+AT 282 82 0 90 ID 1190	// door P schaltraum_ost_sued (closed)
+AT 282 86 0 90 ID 1191	// door P schaltraum_ost_sued (closed)
+AT 206 30 0 0 ID 1210	// door V zellenlager_lift (closed)
+AT 210 30 0 0 ID 1211	// door V zellenlager_lift (closed)
+ACTIVE door_leaf_8 COST 0 HP 30000 ARMOUR 100 IDS 0 HEIGHT 16 BOUNDARY 4 -1 4 1 -4 1 -4 -1
+AT 204 78 0 0 ID 1200	// door U zellenlager (locked)
+AT 212 78 0 0 ID 1201	// door U zellenlager (locked)
+ENDARTEFACTS
+
+RACE RED none
+CAMERA_POS 208 272 1.5 90 0 0 GROUND
+NBMU 0
+NORE 0
+ENDRACE
+
+RACE BLUE none
+CAMERA_POS 210 150 100 -90 55 0 ZENITH
+NBMU 0
+NORE 0
+ENDRACE

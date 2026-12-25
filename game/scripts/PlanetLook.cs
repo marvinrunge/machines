@@ -136,7 +136,8 @@ public partial class PlanetLook : Node
         Enclosed = Interior || GraphicsSettings.Lighting && (look._sunOrbit is { } fixedSun && fixedSun.MinElevation == fixedSun.MaxElevation
             || look._uniformSky is not null && fogStill < BlackHaze);
         // Indoors no sun shines: the deck's own lamps light it (DeckView).
-        look._sun = new DirectionalLight3D { ShadowEnabled = !PaintedShadows && !Interior, Name = "Sun", Visible = !Interior };
+        // No contact shadows unless the remake's light asks for them (below): the classic look stays as it was.
+        look._sun = new DirectionalLight3D { ShadowEnabled = !PaintedShadows && !Interior, ShadowContactShadowsAllow = false, Name = "Sun", Visible = !Interior };
         look._sky = new ProceduralSkyMaterial { SunAngleMax = 8, GroundCurve = 0.02f };
         look._environment = new Godot.Environment
         {
@@ -358,8 +359,21 @@ public partial class PlanetLook : Node
         _environment.SsaoPower = 1.6f;
         _environment.SsaoDetail = 0.8f;
         _environment.SsaoLightAffect = 0.35f;
-        _sun.LightAngularDistance = 1.2f;
+        // The sun's shadows are softened by a fixed blur, not by the size of its disc: with a disc (PCSS) a leaf lying just
+        // over another (the bushes' cards) shadowed it in a scatter of dots, whatever the sampling or the shadow map's
+        // size. The disc in the procedural sky is drawn by a twin that lights nothing (below).
+        _sun.LightAngularDistance = 0;
+        _sun.SkyMode = DirectionalLight3D.SkyModeEnum.LightOnly;
+        _sunDisc = new DirectionalLight3D { SkyMode = DirectionalLight3D.SkyModeEnum.SkyOnly, LightAngularDistance = 1.2f, Name = "SunDisc" };
+        _sun.AddChild(_sunDisc);
         _sun.ShadowBlur = 1.5f;
+        // Screen-space contact shadows: the grass, the stones and the machines' feet, too small for the shadow map.
+        // Under a low sun they are off (ContactShadows below).
+        _sun.ShadowContactShadowsAllow = QualityTiers.ContactShadows;
+        // Sharp: their blur is noise, and without smoothing over the frames it laid a checkerboard along the edges.
+        // How thick what they trace past counts is a project setting (surface_thickness, 0.005 against Godot's 0.01): at
+        // 0.01 each blade of grass shadowed the blades behind it and the tufts' roots showed hard black slits.
+        _sun.ShadowContactShadowsBlur = 0;
         _sun.DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel4Splits;
         _sun.DirectionalShadowBlendSplits = true;
         _softShadows = true;
@@ -412,13 +426,10 @@ public partial class PlanetLook : Node
     /// </summary>
     public static float Gloom { get; set; } = 1;
 
-    // Indoors: the ambient light, the dark the far end of a corridor fades into (metres), occlusion and bounced light about
-    // the size of a machine, and the haze.
-    private static readonly Color InteriorAmbient = new(0.04f, 0.042f, 0.05f);
-    private const float InteriorFogBegin = 25, InteriorFogEnd = 140;
+    // Indoors: occlusion and bounced light about the size of a machine, and how far the haze is worked out. The ambient
+    // light, the dark the far end of a corridor fades into and the haze itself are the deck's (DeckLook).
     private const float InteriorOcclusion = 1.5f, InteriorBounce = 2.5f;
-    private static readonly Color InteriorHaze = new(0.55f, 0.56f, 0.6f);
-    private const float InteriorHazeDensity = 0.012f, InteriorHazeLength = 60;
+    private const float InteriorHazeLength = 60;
 
     /// <summary>The look indoors (<see cref="Interior"/>), over what the planet's own light set.</summary>
     private void Indoors()
@@ -447,8 +458,8 @@ public partial class PlanetLook : Node
         _environment.VolumetricFogDetailSpread = 2;
         _environment.VolumetricFogSkyAffect = 0;
         _environment.VolumetricFogTemporalReprojectionEnabled = true;
-        _environment.VolumetricFogAlbedo = InteriorHaze;
-        _environment.VolumetricFogDensity = InteriorHazeDensity;
+        _environment.VolumetricFogAlbedo = DeckLook.Colour(DeckLook.Current.Haze);
+        _environment.VolumetricFogDensity = DeckLook.Current.HazeDensity;
         // Dark rooms are most of the picture: the remake's contrast would take them to black (see Update).
         _environment.AdjustmentContrast = 1;
     }
@@ -457,21 +468,24 @@ public partial class PlanetLook : Node
     private void UpdateIndoors()
     {
         _sun.LightEnergy = 0;
+        SyncSunDisc();
         foreach (var (_, _, quad, _) in _sprites)
             quad.Visible = false;
         if (!NightVision)
         {
-            _environment.AmbientLightColor = InteriorAmbient;
-            _environment.AmbientLightEnergy = Gloom;
+            _environment.AmbientLightColor = DeckLook.Colour(DeckLook.Current.Ambient);
+            _environment.AmbientLightEnergy = Gloom * DeckLook.Current.AmbientEnergy;
         }
-        _environment.FogLightColor = NightVision ? _nvgFog * 0.25f : Colors.Black;
+        _environment.FogLightColor = NightVision ? _nvgFog * 0.25f : DeckLook.Colour(DeckLook.Current.Dark);
         _environment.FogDensity = 1;
-        _environment.FogDepthBegin = NightVision ? InteriorFogBegin * 2 : InteriorFogBegin;
-        _environment.FogDepthEnd = NightVision ? InteriorFogEnd * 2 : InteriorFogEnd;
+        _environment.FogDepthBegin = NightVision ? DeckLook.Current.FogBegin * 2 : DeckLook.Current.FogBegin;
+        _environment.FogDepthEnd = NightVision ? DeckLook.Current.FogEnd * 2 : DeckLook.Current.FogEnd;
         if (_environment.VolumetricFogEnabled)
         {
-            _environment.VolumetricFogDensity = InteriorHazeDensity;
-            _environment.VolumetricFogAlbedo = NightVision ? _nvgFog : InteriorHaze;
+            _environment.VolumetricFogDensity = DeckLook.Current.HazeDensity;
+            _environment.VolumetricFogAlbedo = NightVision ? _nvgFog : DeckLook.Colour(DeckLook.Current.Haze);
+            _environment.VolumetricFogEmission = DeckLook.Colour(DeckLook.Current.Glow);
+            _environment.VolumetricFogEmissionEnergy = NightVision ? 0 : Mathf.Min(Gloom, 1) * DeckLook.Current.GlowEnergy;
             _environment.VolumetricFogSkyAffect = 0;
         }
         if (_softShadows)
@@ -479,6 +493,17 @@ public partial class PlanetLook : Node
     }
 
     private readonly List<(Satellite Satellite, DirectionalLight3D Disc)> _discs = [];
+
+    /// <summary>The remake's sun as the procedural sky draws it: turned with the sun (its child), as bright and coloured.</summary>
+    private DirectionalLight3D? _sunDisc;
+
+    private void SyncSunDisc()
+    {
+        if (_sunDisc is null)
+            return;
+        _sunDisc.LightColor = _sun.LightColor;
+        _sunDisc.LightEnergy = _sun.LightEnergy;
+    }
     private PhotoSky? _photo;
 
     /// <summary>The world's own clock, which goes on while the sky's hour is held (an alien sky's moons and wreckage follow it).</summary>
@@ -688,6 +713,7 @@ public partial class PlanetLook : Node
     {
         LackShader.Bounce = Colors.Black;
         InRoom = false;
+        GraphicsSettings.PictureChanged -= Smooth;
     }
 
     /// <summary>Whether something with a light of its own stands before the world (the hangar), which the ground does not light.</summary>
@@ -755,29 +781,36 @@ public partial class PlanetLook : Node
         {
             // The graphics quality's shadow maps and screen effects (a film sets its own).
             QualityTiers.Apply(GetViewport());
-            Smooth(GetViewport(), _softShadows);
+            Smooth();
+            GraphicsSettings.PictureChanged += Smooth;
         }
     }
 
+    private void Smooth() => Smooth(GetViewport(), _softShadows);
+
     /// <summary>
-    /// The remake's light is smoothed over time (FSR 2 at the window's own size): edges, the grass's cut-out blades
-    /// (alpha to coverage, which without multisampling shimmered) and sparkling highlights stay still from frame to
-    /// frame, and the screen effects' noise (occlusion, bounced light, reflections) settles. The original's look keeps
-    /// the project's edge smoothing (SMAA) on a picture as sharp as the original's. MACHINES_TAA=0 leaves it out for a run.
+    /// Every frame is smoothed by itself, with nothing left over from the one before: edges by SMAA, and with the remake's
+    /// light by multisampling too, which the grass's cut-out blades need (alpha to coverage; without it they shimmer).
+    /// Until 2026-12-10 the remake's light was smoothed over time (FSR 2): what stopped, turned or went away, a machine's
+    /// last pose or the box of a selected building, stayed on as a ghost and crumbled away over some frames (the user's play
+    /// test: "die Haltung von vorher ... so weggepixelt"). It is a choice of its own since (<see cref="GraphicsSettings.Upscaling"/>),
+    /// with the size the picture is drawn at; no quality brings it by itself.
     /// </summary>
-    public static void Smooth(Viewport viewport, bool temporal)
+    public static void Smooth(Viewport viewport, bool remake)
     {
-        temporal &= System.Environment.GetEnvironmentVariable("MACHINES_TAA") != "0";
-        if (!QualityTiers.Temporal)
+        var temporal = remake && GraphicsSettings.Upscaling == Upscaling.Fsr2;
+        // Lower qualities draw the 3D picture smaller; FSR 1 sharpens it up to the window's size, frame by frame. The fastest
+        // does so in every look, with the cheapest smoothing.
+        var fastest = GraphicsSettings.Quality == GraphicsQuality.Fastest;
+        var scale = remake || fastest ? GraphicsSettings.Resolution : 1;
+        viewport.Scaling3DMode = temporal ? Viewport.Scaling3DModeEnum.Fsr2 : scale < 1 ? Viewport.Scaling3DModeEnum.Fsr : Viewport.Scaling3DModeEnum.Bilinear;
+        viewport.Scaling3DScale = scale;
+        viewport.Msaa3D = remake && !temporal && !fastest ? QualityTiers.Multisampling : Viewport.Msaa.Disabled;
+        if (fastest && !temporal)
         {
-            // The fastest quality in every look: drawn smaller, sharpened up in one step, the cheapest smoothing.
-            (viewport.Scaling3DMode, viewport.Scaling3DScale) = (Viewport.Scaling3DModeEnum.Fsr, QualityTiers.RenderScale);
             viewport.ScreenSpaceAA = Viewport.ScreenSpaceAAEnum.Fxaa;
             return;
         }
-        viewport.Scaling3DMode = temporal ? Viewport.Scaling3DModeEnum.Fsr2 : Viewport.Scaling3DModeEnum.Bilinear;
-        // Lower qualities draw the 3D picture smaller and let FSR 2 bring it up to the window's size.
-        viewport.Scaling3DScale = temporal ? QualityTiers.RenderScale : 1;
         viewport.ScreenSpaceAA = temporal ? Viewport.ScreenSpaceAAEnum.Disabled : Viewport.ScreenSpaceAAEnum.Smaa;
     }
 
@@ -861,6 +894,8 @@ public partial class PlanetLook : Node
         {
             _sunSet = shining;
             _sun.Basis = Basis.LookingAt(shining, Vector3.Up);
+            if (_softShadows)
+                ContactShadows(Mathf.RadToDeg(lit));
         }
         var direct = Forced(Table(_sunSatellite?.DirectionalColourTable, elevation, Colors.White), Moonlight);
         // The goggles turn every light into their own colour, as bright as its strongest part (EnvNVGLightTransform).
@@ -873,6 +908,7 @@ public partial class PlanetLook : Node
         // Indoors the light overhead is dimmer too: the lamps of machines and buildings carry the place.
         if (Enclosed)
             _sun.LightEnergy *= EnclosedLight;
+        SyncSunDisc();
         // Every satellite adds its ambient light by its own height in the sky: the sun by day, the moon by night.
         var ambient = Colors.Black;
         foreach (var satellite in _env.Satellites)
@@ -1041,7 +1077,7 @@ public partial class PlanetLook : Node
     /// </summary>
     public static bool InRoom { get; set; }
 
-    private static readonly Color RoomAmbient = new(0.24f, 0.245f, 0.265f);
+    private static readonly Color RoomAmbient = new(0.24f, 0.245f, 0.265f), RoomAir = new(0.55f, 0.56f, 0.6f);
     private const float RoomHaze = 0.004f, RoomShade = 1.6f;
 
     // The outside's settings that Update does not set anew each frame, kept while the eye is in a room.
@@ -1075,7 +1111,7 @@ public partial class PlanetLook : Node
         _environment.FogEnabled = false;
         _environment.AdjustmentContrast = 1;
         if (_environment.VolumetricFogEnabled)
-            (_environment.VolumetricFogDensity, _environment.VolumetricFogAlbedo) = (RoomHaze, InteriorHaze);
+            (_environment.VolumetricFogDensity, _environment.VolumetricFogAlbedo) = (RoomHaze, RoomAir);
         if (NightVision)
             return;
         _environment.AmbientLightSource = Godot.Environment.AmbientSource.Color;
@@ -1116,6 +1152,25 @@ public partial class PlanetLook : Node
             // The table colours the picture as the original's material plan did; black would hide it.
             material.AlbedoColor = colour.R + colour.G + colour.B < 0.05f ? new Color(1, 1, 1, colour.A) : colour;        }
     }
+
+    /// <summary>
+    /// The contact shadows go off while the light stands low. They are traced on the screen by its depth alone, and over
+    /// ground that falls away almost along the light they took each flat face of it for shaded and left only the edges
+    /// between the faces lit: a grid over the crash planet's far slopes in the morning (user 2026-12-16), which neither
+    /// their thickness, their length nor the shadow map's biases took away. What they are for, the shadows of small
+    /// things, the shadow map draws itself under a low light, as they are long. Between the two angles they stay as
+    /// they are, so they do not flicker.
+    /// </summary>
+    private void ContactShadows(float height)
+    {
+        if (height < ContactShadowsOff)
+            _sun.ShadowContactShadowsAllow = false;
+        else if (height > ContactShadowsOn)
+            _sun.ShadowContactShadowsAllow = QualityTiers.ContactShadows;
+    }
+
+    /// <summary>The light's height in degrees under which there are no contact shadows, and over which there are again.</summary>
+    private const float ContactShadowsOff = 25, ContactShadowsOn = 28;
 
     private void UpdateShadowReach()
     {

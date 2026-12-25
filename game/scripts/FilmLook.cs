@@ -100,8 +100,9 @@ public partial class FilmLook : CanvasLayer
     /// Blurs what lies away from <paramref name="focus"/> metres in front of <paramref name="camera"/>:
     /// <paramref name="strength"/> 0 leaves it sharp, 1 is the options' Subtle, 2 their Strong, more blurs more.
     /// <paramref name="near"/> blurs what is nearer too; the first-person view leaves its own machine sharp.
+    /// <paramref name="behind"/> blurs from just behind the focus on, as the driver's view does behind what its crosshair rests on.
     /// </summary>
-    public static void Focus(Camera3D camera, float focus, float strength, bool near = true)
+    public static void Focus(Camera3D camera, float focus, float strength, bool near = true, bool behind = false)
     {
         if (strength <= 0)
         {
@@ -119,8 +120,9 @@ public partial class FilmLook : CanvasLayer
         // The sharp zone narrows as the blur grows: about from 0.55 to 1.4 times the focus at Subtle, 0.75 to 1.2 at Strong.
         var depth = 1 / (1 + 0.6f * strength);
         attributes.DofBlurFarEnabled = true;
-        attributes.DofBlurFarDistance = focus * (1 + 0.65f * depth);
-        attributes.DofBlurFarTransition = focus * 1.2f * depth;
+        // Behind the aimed-at: sharp a few metres past it (a machine's own depth), then blurring over about its distance again.
+        attributes.DofBlurFarDistance = behind ? focus * 1.08f + 4 : focus * (1 + 0.65f * depth);
+        attributes.DofBlurFarTransition = behind ? focus * 0.9f * depth + 6 : focus * 1.2f * depth;
         attributes.DofBlurNearEnabled = near;
         attributes.DofBlurNearDistance = focus * (1 - 0.7f * depth);
         attributes.DofBlurNearTransition = focus * 0.35f * depth;

@@ -33,6 +33,7 @@
   <ItemGroup>
     <!-- Godot-free on purpose, so what a hero's model is made of, its making and the profile can be tested here. -->
     <Compile Include="..\..\game\scripts\HeroParts.cs" Link="Sim\HeroParts.cs" />
+    <Compile Include="..\..\game\scripts\DeckLook.cs" Link="Story\DeckLook.cs" />
     <Compile Include="..\..\game\scripts\HeroSeat.cs" Link="Sim\HeroSeat.cs" />
     <Compile Include="..\..\game\scripts\HeroDraft.cs" Link="Sim\HeroDraft.cs" />
     <Compile Include="..\..\game\scripts\WiredProfile.cs" Link="Sim\WiredProfile.cs" />
@@ -55,9 +56,13 @@
     <Compile Include="..\..\game\scripts\GameLocator.cs" Link="Import\GameLocator.cs" />
     <Compile Include="..\..\game\scripts\GameDisc.cs" Link="Import\GameDisc.cs" />
     <Compile Include="..\..\game\scripts\AssetPack.cs" Link="Import\AssetPack.cs" />
+    <Compile Include="..\..\game\scripts\DiscGate.cs" Link="Import\DiscGate.cs" />
+    <Compile Include="..\..\game\scripts\AssetDownload.cs" Link="Import\AssetDownload.cs" />
+    <Compile Include="..\..\game\scripts\CaseFiles.cs" Link="Import\CaseFiles.cs" />
     <Compile Include="..\..\game\scripts\Soundtrack.cs" Link="Audio\Soundtrack.cs" />
     <Compile Include="..\..\game\scripts\SoundVariation.cs" Link="Audio\SoundVariation.cs" />
     <Compile Include="..\..\game\scripts\DeckLayout.cs" Link="Story\DeckLayout.cs" />
+    <Compile Include="..\..\game\scripts\DeckLayout.Shadows.cs" Link="Story\DeckLayout.Shadows.cs" />
     <Compile Include="..\..\game\scripts\DeckRoute.cs" Link="Story\DeckRoute.cs" />
     <Compile Include="..\..\game\scripts\StoryReadout.cs" Link="Story\StoryReadout.cs" />
     <Compile Include="..\..\game\scripts\GruntLabels.cs" Link="Story\GruntLabels.cs" />

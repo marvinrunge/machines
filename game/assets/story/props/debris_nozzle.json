@@ -1,0 +1,78 @@
+{
+  "name": "debris_nozzle",
+  "id": "P25",
+  "kind": "set",
+  "size_m": [
+    6,
+    6,
+    6
+  ],
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -2.285,
+      0.0,
+      -3.0
+    ],
+    "max": [
+      2.285,
+      5.67,
+      3.0
+    ]
+  },
+  "height": 5.67,
+  "tris": 842,
+  "footprint": [
+    [
+      -0.921,
+      1.647
+    ],
+    [
+      -0.554,
+      1.626
+    ],
+    [
+      -0.072,
+      1.614
+    ],
+    [
+      0.863,
+      1.635
+    ],
+    [
+      1.183,
+      1.696
+    ],
+    [
+      0.957,
+      1.733
+    ],
+    [
+      -0.844,
+      1.712
+    ],
+    [
+      -1.25,
+      1.684
+    ]
+  ],
+  "footprint_below_m": 0.5,
+  "source": "Meshy meshy-t2.5 smart-topology, renders/meshy/props/debris_nozzle/model.glb",
+  "target_polycount": 800,
+  "tris_raw": 842,
+  "decimated_from": null,
+  "islands": 1,
+  "dropped_scraps": 0,
+  "yaw": 0,
+  "flip": false,
+  "fit": {
+    "scale": 6.2534
+  },
+  "textures": [
+    [
+      1024,
+      1024
+    ]
+  ],
+  "glb_bytes": 398992
+}

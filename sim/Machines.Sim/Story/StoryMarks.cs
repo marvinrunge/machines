@@ -29,12 +29,20 @@ public static class StoryMarks
 
     /// <summary>
     /// The story's one switch for the view from behind (the third person of runs and battles, Game.Chase.cs): set once the
-    /// story lets its hero out of the faceplate. The prologue and the first act are played in first person alone, so nothing
-    /// sets it yet; a later act will, when L-7 finds the small flying machine that serves as its camera (not built yet, its
-    /// casting open). Until then, in a story, the Hero view option, the view's key (F, there the story's Hack / use) and the
-    /// mouse wheel leave the view at the faceplate.
+    /// story lets its hero out of the faceplate. The prologue and act 1's first night are played in first person alone; on
+    /// act 1's first morning L-7 finds the small flying machine that serves as its camera, the camera drone in the debris
+    /// before the pod (Act1.Drone.cs; play test 2026-12-12, A1-38), and taking it sets this, as does every later start on
+    /// the crash planet with the drone kept. Until then, in a story, the view's key and the mouse wheel leave the view at
+    /// the faceplate; and so they do on a deck (the tomb), where the drone has no room to fly.
     /// </summary>
     public const string ThirdPerson = "third_person";
+
+    /// <summary>
+    /// Set while the deck's exits are open (<see cref="StoryExits"/>): the Locator stepping into one ends the chapter there and
+    /// the story goes on on the deck it leads to. A chapter without a script has them open from its start; a script sets it
+    /// when the trio may leave.
+    /// </summary>
+    public const string ExitsOpen = "exits_open";
 
     /// <summary>Whether the story has let its hero be seen from behind (<see cref="ThirdPerson"/>).</summary>
     public static bool ThirdPersonUnlocked(StoryRun run) => run.Flags.Contains(ThirdPerson);
@@ -75,6 +83,12 @@ public static class StoryMarks
     public const string Stealth = "stealth";
 
     /// <summary>
+    /// The Thresher keeps his own size when he hunts (set as the blast door H opens): hunting, he squeezes through whatever
+    /// he visibly fits (play test 2026-12-12, P-10), and he would fit through H; he is to stand before it, as ever.
+    /// </summary>
+    public const string OwnSize = "own_size";
+
+    /// <summary>
     /// Open ground by day (act 2): the ship's machines see the trio as machines see each other in daylight, anything in their
     /// scanner's reach with a clear line; the sneaking's flag (<see cref="Stealth"/>) still wins where it is set.
     /// </summary>
@@ -111,6 +125,13 @@ public static class StoryMarks
 
     /// <summary>The flag of a place of the deck (a marker's name) that is done with: hacked, taken, used.</summary>
     public static string Done(string marker) => DonePrefix + marker;
+
+    /// <summary>
+    /// How much the trio has found so far in this match: the places done with (<see cref="Done"/>) and the hacks won. The
+    /// HUD watches it grow to know how long nothing has been found (the scanner pulse's reminder on open ground).
+    /// </summary>
+    public static int Found(StoryRun run) =>
+        run.Flags.Count(flag => flag.StartsWith(DonePrefix, StringComparison.Ordinal)) + run.Hacks.Done.Count;
 
     /// <summary>
     /// Sets what the trio is to do: <paramref name="text"/> (English, the HUD translates it) and where, a marker's or a zone's

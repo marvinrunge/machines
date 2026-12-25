@@ -1,0 +1,21 @@
+{
+  "name": "ctrl_generator",
+  "kind": "prop",
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -2.0,
+      0.0,
+      -1.87
+    ],
+    "max": [
+      2.0,
+      3.6,
+      1.87
+    ]
+  },
+  "height": 3.6,
+  "tris": 900,
+  "source": "tools/blender/control_props.py: modelled, control's textures redrawn by Gemini",
+  "note": "in place of generator: spine_b machinery and bands, rust_b, spine2_b pipes"
+}

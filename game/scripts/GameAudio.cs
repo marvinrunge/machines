@@ -28,7 +28,7 @@ public partial class GameAudio : Node
 
     private readonly Dictionary<string, SoundDefinition> _sounds = [];
     private readonly Dictionary<string, VoiceMailDefinition> _voiceMail = [];
-    private readonly Dictionary<string, AudioStreamWav?> _streams = [];
+    private readonly Dictionary<string, AudioStream?> _streams = [];
     private readonly List<AudioStreamPlayer3D> _players = [];
     private readonly Dictionary<AudioStreamPlayer3D, int> _priority = [];
     private readonly Dictionary<string, double> _lastPlayed = [];
@@ -69,6 +69,9 @@ public partial class GameAudio : Node
         {
             var config = new ConfigFile();
             config.Load("user://settings.cfg");
+            // The voices were part of the sounds until they had a volume of their own: they keep the one they had.
+            if (!config.HasSectionKey("audio", "voice_volume"))
+                config.SetValue("audio", "voice_volume", config.GetValue("audio", "sound_volume", 1.0));
             config.SetValue("audio", "sound_volume", (double)value);
             config.Save("user://settings.cfg");
             if (AudioServer.GetBusIndex("Effects") is var index and >= 0)
@@ -77,8 +80,60 @@ public partial class GameAudio : Node
         }
     }
 
+    /// <summary>The bus the spoken reports play on ("Grunt reporting"), so that they are set apart from the battle's sounds; made on first use.</summary>
+    public static StringName ReportsBus
+    {
+        get
+        {
+            const string name = "Reports";
+            if (AudioServer.GetBusIndex(name) < 0)
+            {
+                AudioServer.AddBus();
+                var index = AudioServer.BusCount - 1;
+                AudioServer.SetBusName(index, name);
+                AudioServer.SetBusSend(index, "Master");
+                AudioServer.SetBusVolumeDb(index, Mathf.LinearToDb(Mathf.Max(0.001f, VoiceVolume)));
+            }
+            return name;
+        }
+    }
+
+    /// <summary>The volume of all that is spoken, the reports and the story's voices, 0 to 1; until it is set, the sounds' volume, which it was part of.</summary>
+    public static float VoiceVolume
+    {
+        get
+        {
+            var config = new ConfigFile();
+            return config.Load("user://settings.cfg") == Error.Ok && config.HasSectionKey("audio", "voice_volume")
+                ? (float)(double)config.GetValue("audio", "voice_volume") : SoundVolume;
+        }
+        set
+        {
+            var config = new ConfigFile();
+            config.Load("user://settings.cfg");
+            config.SetValue("audio", "voice_volume", (double)value);
+            config.Save("user://settings.cfg");
+            if (AudioServer.GetBusIndex("Reports") is var index and >= 0)
+                AudioServer.SetBusVolumeDb(index, Mathf.LinearToDb(Mathf.Max(0.001f, value)));
+            StoryAudio.VoiceVolumeChanged(value);
+        }
+    }
+
+    /// <summary>
+    /// The Effects and Reports buses at the volumes the options keep, as their sliders set them. The buses live as long as
+    /// the game, so whatever left one lowered (a film's silence, play test 2026-12-12, A1-33) would keep every match after
+    /// it quiet; each match and the menus' sounds set them again when they begin (<see cref="Create"/>).
+    /// </summary>
+    public static void ApplyVolumes()
+    {
+        AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex(EffectsBus), Mathf.LinearToDb(Mathf.Max(0.001f, SoundVolume)));
+        AudioServer.SetBusVolumeDb(AudioServer.GetBusIndex(ReportsBus), Mathf.LinearToDb(Mathf.Max(0.001f, VoiceVolume)));
+        TraceBuses("set");
+    }
+
     public static GameAudio Create(string? gameFolder)
     {
+        ApplyVolumes();
         var audio = new GameAudio { Name = "Audio", _gameFolder = gameFolder };
         var definitions = System.IO.Path.Combine(Paths.OriginalData, "sounds", "snddef64.dat");
         var voiceMail = System.IO.Path.Combine(Paths.OriginalData, "sounds", "vemail", "vemail.dat");
@@ -90,7 +145,10 @@ public partial class GameAudio : Node
                 foreach (var mail in VoiceMailParser.Load(voiceMail))
                     audio._voiceMail[mail.Id] = mail;
         }
-        audio._voice = new AudioStreamPlayer { Name = "VoiceMail", Bus = EffectsBus };
+        // The remake's own, for what the original had no sound for (the virus): in the game itself, so without a game copy too.
+        foreach (var sound in SoundTable.Own)
+            audio._sounds[sound.Id] = sound;
+        audio._voice = new AudioStreamPlayer { Name = "VoiceMail", Bus = ReportsBus };
         audio._voice.Finished += audio.SpeakNext;
         audio.AddChild(audio._voice);
         return audio;
@@ -152,8 +210,24 @@ public partial class GameAudio : Node
     /// <summary>For automated checks: MACHINES_AUDIO_TRACE=1 prints every sound and report played.</summary>
     private static void Trace(string id)
     {
-        if (System.Environment.GetEnvironmentVariable("MACHINES_AUDIO_TRACE") == "1")
+        if (Tracing)
             GD.Print($"audio {id}");
+    }
+
+    /// <summary>Whether MACHINES_AUDIO_TRACE=1 asks for every sound, report and bus level to be printed.</summary>
+    public static bool Tracing { get; } = System.Environment.GetEnvironmentVariable("MACHINES_AUDIO_TRACE") == "1";
+
+    /// <summary>
+    /// For automated checks (MACHINES_AUDIO_TRACE=1): every bus's volume as <c>audio buses &lt;when&gt;: Master 0.0,
+    /// Effects -80.0, ...</c>, in decibels with a point whatever the system's language.
+    /// </summary>
+    public static void TraceBuses(string when)
+    {
+        if (!Tracing)
+            return;
+        var buses = Enumerable.Range(0, AudioServer.BusCount)
+            .Select(i => FormattableString.Invariant($"{AudioServer.GetBusName(i)} {AudioServer.GetBusVolumeDb(i):0.0}"));
+        GD.Print($"audio buses {when}: {string.Join(", ", buses)}");
     }
 
     /// <summary>
@@ -182,7 +256,7 @@ public partial class GameAudio : Node
     private Action<bool, Vector3> MachineThrust((string Blast, string Brake) sounds) =>
         (moving, at) => Play(moving ? sounds.Blast : sounds.Brake, at);
 
-    public sealed class EngineSound(AudioStreamPlayer3D player, SoundDefinition idle, AudioStreamWav idleStream, SoundDefinition move, AudioStreamWav moveStream)
+    public sealed class EngineSound(AudioStreamPlayer3D player, SoundDefinition idle, AudioStream idleStream, SoundDefinition move, AudioStream moveStream)
     {
         // A stop this short between the legs of a route is no landing.
         private const double ThrustGap = 1;
@@ -281,14 +355,15 @@ public partial class GameAudio : Node
     /// arrives while another is playing is dropped, as the original's voice-mail queue did for minor ones; with
     /// <paramref name="queue"/> it waits its turn instead, as the mission scripts' mails did (MachLogVoiceMailManager
     /// keeps every mail of the full-function kind). <paramref name="speaker"/> is the machine reporting, if one is.
+    /// With <paramref name="story"/> it speaks in a story too: the hero's near-death warning (Machines.Sim.Story.StoryReports).
     /// </summary>
-    public void Say(string id, bool queue = false, int speaker = 0)
+    public void Say(string id, bool queue = false, int speaker = 0, bool story = false)
     {
         // A film (Cinematic) has the battle and the music, no one talking: the reports and the base's mails ("BMUs
         // low", the machines reporting in) spoke over the trailer's first shots.
         // The story has its own voices (StoryAudio): the original's reports (a Grunt or the Locator damaged, selected,
-        // moving) do not speak there (play test 2026-11-24).
-        if (Film || MatchRequest.Current.Options.Story is not null || _voice.Playing && !queue)
+        // moving) do not speak there (play test 2026-11-24), all but the hero's near-death warning.
+        if (Film || MatchRequest.Current.Options.Story is not null && !story || _voice.Playing && !queue)
             return;
         var variants = _voiceMail.Keys.Where(k => k == id || k.Length == id.Length + 1 && k.StartsWith(id, StringComparison.Ordinal) && char.IsDigit(k[^1])).ToList();
         if (variants.Count == 0)
@@ -408,7 +483,7 @@ public partial class GameAudio : Node
     public IEnumerable<string> Files()
     {
         var files = _sounds.Values.Select(s => s.File).Concat(_voiceMail.Values.Select(m => m.File));
-        if (_gameFolder is not null && System.IO.Path.Combine(_gameFolder, "gui", "sounds") is var gui && Directory.Exists(gui))
+        if (_gameFolder is not null && CaseFiles.Resolve(System.IO.Path.Combine(_gameFolder, "gui", "sounds")) is var gui && Directory.Exists(gui))
             files = files.Concat(Directory.GetFiles(gui, "*.wav").Select(f => "gui/sounds/" + System.IO.Path.GetFileName(f)));
         return files.Distinct(StringComparer.OrdinalIgnoreCase);
     }
@@ -416,17 +491,20 @@ public partial class GameAudio : Node
     /// <summary>Loads a recording now, so that it plays at once when its time comes.</summary>
     public void Preload(string file) => Stream(file);
 
-    private AudioStreamWav? Stream(string file)
+    private AudioStream? Stream(string file)
     {
         // The definitions and the code spell the same file in different ways (Sounds\Bolter.wav, gui/sounds/waypoint.wav).
         var key = file.Replace('\\', '/').ToLowerInvariant();
         if (_streams.TryGetValue(key, out var cached))
             return cached;
         var start = HitchLog.Start;
-        AudioStreamWav? stream = null;
-        if (_gameFolder is not null)
+        AudioStream? stream = null;
+        // The remake's own sounds are the game's (SoundTable.Own), Ogg like the story's.
+        if (file.StartsWith("res://", StringComparison.Ordinal))
+            stream = ResourceLoader.Exists(file) ? GD.Load<AudioStream>(file) : null;
+        else if (_gameFolder is not null)
         {
-            var path = System.IO.Path.Combine(_gameFolder, file.Replace('\\', '/'));
+            var path = CaseFiles.Resolve(System.IO.Path.Combine(_gameFolder, file.Replace('\\', '/')));
             // The game ships Waypoint.wav beside waypoint names in the code: match regardless of case.
             if (!File.Exists(path) && System.IO.Path.GetDirectoryName(path) is { } folder && Directory.Exists(folder))
                 path = Directory.EnumerateFiles(folder).FirstOrDefault(f => System.IO.Path.GetFileName(f).Equals(System.IO.Path.GetFileName(path), StringComparison.OrdinalIgnoreCase)) ?? path;
@@ -488,18 +566,26 @@ public partial class GameAudio : Node
     }
 
     /// <summary>A second copy of the stream that loops over its whole length.</summary>
-    private AudioStreamWav? Looping(string file)
+    private AudioStream? Looping(string file)
     {
         var key = file + "#loop";
         if (_streams.TryGetValue(key, out var cached))
             return cached;
-        AudioStreamWav? loop = null;
-        if (Stream(file) is { } stream)
+        AudioStream? loop = null;
+        if (Stream(file) is AudioStreamWav wav)
         {
-            loop = (AudioStreamWav)stream.Duplicate();
-            loop.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
-            loop.LoopBegin = 0;
-            loop.LoopEnd = (int)(stream.GetLength() * stream.MixRate);
+            var copy = (AudioStreamWav)wav.Duplicate();
+            copy.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
+            copy.LoopBegin = 0;
+            copy.LoopEnd = (int)(wav.GetLength() * wav.MixRate);
+            loop = copy;
+        }
+        // The remake's own (SoundTable.Own) are Ogg.
+        else if (Stream(file) is AudioStreamOggVorbis ogg)
+        {
+            var copy = (AudioStreamOggVorbis)ogg.Duplicate();
+            copy.Loop = true;
+            loop = copy;
         }
         _streams[key] = loop;
         return loop;

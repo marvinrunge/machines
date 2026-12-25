@@ -379,6 +379,9 @@ public static class TerrainMaterials
     /// materials, and returns what lies where. Null for planets of no family (stations, industrial worlds) or when
     /// the textures have not been fetched; their ground keeps its detail (TerrainDetail).
     /// </summary>
+    /// <summary>A material the ground was last painted with (SandRim draws its walls with it); null before.</summary>
+    public static ShaderMaterial? GroundMaterial { get; private set; }
+
     public static Ground? Apply(Mesh terrain, TerrainGeometry.Part[] ground, string planet, float width, float depth)
     {
         if (Array.Find(Families, f => f.Planets.Contains(planet, StringComparer.OrdinalIgnoreCase)) is not { } family
@@ -504,6 +507,7 @@ public static class TerrainMaterials
                 shader.SetShaderParameter("context_size", new Vector2(context.Columns * ContextCell, context.Rows * ContextCell));
             }
             terrain.SurfaceSetMaterial(s, shader);
+            GroundMaterial = shader;
         }
         var slots = family.Slots.Select(s => (Materials[s.Material].Grass, Materials[s.Material].Stones, Color.FromHtml(s.Colour))).ToArray();
         return new Ground([.. natural.Keys], weights, columns, rows, cell, slots, lights, lightColumns, lightRows,
@@ -966,7 +970,7 @@ public static class TerrainMaterials
         if (image.GetWidth() != 1024 || image.GetHeight() != 1024)
             image.Resize(1024, 1024, Image.Interpolation.Cubic);
         image.GenerateMipmaps();
-        image.Compress(Image.CompressMode.S3Tc, source);
+        TextureSqueeze.Compress(image, source);
         return image;
     }
 
@@ -1012,7 +1016,7 @@ public static class TerrainMaterials
         mean = new Vector3((float)(r / pixels), (float)(g / pixels), (float)(b / pixels));
         var image = Image.CreateFromData(1024, 1024, false, Image.Format.Rgba8, data);
         image.GenerateMipmaps();
-        image.Compress(Image.CompressMode.S3Tc, Image.CompressSource.Srgb);
+        TextureSqueeze.Compress(image, Image.CompressSource.Srgb);
         return image;
     }
 

@@ -1,0 +1,134 @@
+# Akt 4, Wacht (STORY.md "Die Suche im Detail"): eine Abwehrstation der Erbauer. Wer sie übernimmt, hat die Ionenkanone,
+# und die Station hat eine Karte des Eisplaneten (Hinweis 3; innen: Deck wachtstation). Drinnen braucht es den
+# Altschlüssel von Hain.
+#
+# Gelände: m_moon (der rote Mond, Kraterfeld). Das eigene Schiff landet im Westen. Die Station steht in der Mitte; als
+# Stellvertreter steht dort ein Pod der Erbauer mit seiner Ionenkanone. Um sie liegt ein Ring alter Geschütze, die auf
+# alles schießen, was kommt. Im Südwesten ist ein Geschütz ausgefallen: die Lücke. Die Flotte belagert die Station von
+# Osten und läuft selbst gegen den Ring an.
+# Gewonnen: L-7 steht an der Station. Verloren: L-7 fällt.
+#
+# Erfunden für diese Karte: der Geschützring der Erbauer (eine eigene, dritte Seite ohne Maschinen), die Lücke, das
+# Belagerungslager der Flotte.
+# Besetzung (Vorschlag, nur Maschinen des Spiels): L-7 als Overseer 2, Ike und Bob als Grunts, vier Rekruten, ein Dozer,
+# ein Geo Locator, ein Resource Carrier. Flotte: Knights, Ballistas, Assassins, Grunts. Erbauer: nur Geschütze.
+planet m_moon
+title Wacht
+players RED PC BLUE AI YELLOW AI
+scenery m_moon
+research default.rsi
+
+# Erz am Landeplatz
+site 1 5000 399 1434
+site 1 5000 310 1269
+site 1 4000 446 1000
+site 1 4000 476 1562
+# Erz auf dem Weg
+site 1 3000 806 1360
+site 1 3000 855 384
+# Erz unter den Geschützen
+site 1 9000 1078 1209
+site 1 9000 1383 1269
+# Erz der Flotte
+site 1 12000 1784 688
+site 1 12000 1674 712
+site 1 4000 1804 1083
+
+place landeplatz 340 1360 80
+place luecke 1094 1306 70
+place station 1250 1190 45 ADMINISTRATOR
+place ring_ost 1470 1150 70
+place lager_flotte 1790 800 110
+
+condition LOW_UNIT_COUNT l7_gefallen RACE RED 1 ADMINISTRATOR
+action WON ON station RACE RED
+action LOST ON l7_gefallen RACE RED
+
+race RED
+  camera 340 1360
+  bmu 1200
+  beacon LEVEL_1_BEACON
+  build POD 1 311 1360 0 T_ION_ORBITAL_CANNON
+  unit ADMINISTRATOR 2 2 380 1360 OVERSEER LR_PULSE_RIFLE_X2
+  unit AGGRESSOR 1 1 395 1372 GRUNT R_BOLTER
+  unit AGGRESSOR 1 1 370 1376 GRUNT R_ELECTRIC_CHARGE
+  units 2 420 1340 AGGRESSOR 2 2 GRUNT L_BOLTER
+  units 2 420 1390 AGGRESSOR 2 2 ASSASSIN L_AUTO_CANNON
+  unit CONSTRUCTOR 1 1 370 1420 DOZER
+  unit GEO_LOCATOR 1 1 400 1425
+  unit RESOURCE_CARRIER 1 1 430 1430
+
+race YELLOW
+  camera 1250 1150
+  # Die Station (Stellvertreter) und ihr Geschützring; im Südwesten fehlt eines
+  build POD 1 1250 1150 0 T_ION_ORBITAL_CANNON
+  build MISSILE_EMPLACEMENT 3 1470 1150 0 TURRET LR_PULSE_RIFLE_X2
+  build MISSILE_EMPLACEMENT 2 1406 1306 0 TURRET LR_AUTO_CANNON_X2
+  build MISSILE_EMPLACEMENT 3 1250 1370 0 TURRET LR_PULSE_RIFLE_X2
+  build MISSILE_EMPLACEMENT 3 1030 1150 0 TURRET LR_PULSE_RIFLE_X2
+  build MISSILE_EMPLACEMENT 2 1094 994 0 TURRET LR_AUTO_CANNON_X2
+  build MISSILE_EMPLACEMENT 3 1250 930 0 TURRET LR_PULSE_RIFLE_X2
+  build MISSILE_EMPLACEMENT 2 1406 994 0 TURRET LR_AUTO_CANNON_X2
+  build MISSILE_EMPLACEMENT 4 1310 1240 0 LAUNCHER LR_LARGE_MISSILE_X2
+  build MISSILE_EMPLACEMENT 4 1190 1060 0 LAUNCHER LR_LARGE_MISSILE_X2
+
+race BLUE
+  camera 1790 800
+  bmu 3000
+  assembly AGGRESSOR 1650 1000
+  assembly AGGRESSOR 1000 1350
+  assembly ADMINISTRATOR 1650 1000
+  # Das Belagerungslager im Osten
+  build POD 1 1784 772 0 T_ION_ORBITAL_CANNON
+  build FACTORY 1 1750 821 0 MILITARY
+  build FACTORY 3 1791 868 0 MILITARY
+  build GARRISON 1 1879 817 0
+  build BEACON 1 1871 735 0
+  build SMELTER 1 1700 790 0
+  build MINE 1 1784 688 0
+  build MINE 1 1674 712 0
+  build MISSILE_EMPLACEMENT 2 1722 871 0 TURRET LR_AUTO_CANNON_X2
+  build MISSILE_EMPLACEMENT 2 1755 745 0 TURRET LR_AUTO_CANNON_X2
+  squad 0
+  units 2 1720 740 RESOURCE_CARRIER 2 2
+  # Die Belagerer vor dem Ring
+  squad 1
+  units 2 1640 1060 AGGRESSOR 3 3 BALLISTA T_MULTI_LAUNCHER1
+  units 2 1620 1020 AGGRESSOR 3 3 KNIGHT LR_HEAVY_BOLTER2_X2
+  # Die Lagerwache
+  squad 2
+  units 3 1800 830 AGGRESSOR 2 2 GRUNT L_BOLTER
+  # Die Streife um den Ring
+  squad 3
+  units 3 1500 800 AGGRESSOR 2 2 ASSASSIN L_AUTO_CANNON
+  squad -
+  script
+    PRODUCTION LIST
+    END PRODUCTION LIST
+    // 0: die Sammler des Lagers
+    SQUAD
+    NUMBER 2 0 RESOURCE_CARRIER 2
+    END SQUAD
+    // 1: die Belagerer, gegen die Geschütze des Rings
+    SQUAD
+    AI ATTACK DELAY 3 OBJECT MISSILE MINIMUM 3 ASSEMBLY 0
+    NUMBER 2 0 AGGRESSOR 3 BALLISTA T_MULTI_LAUNCHER1
+    NUMBER 2 0 AGGRESSOR 3 KNIGHT LR_HEAVY_BOLTER2_X2
+    END SQUAD
+    // 2: die Lagerwache
+    SQUAD
+    AI PATROL DELAY 0 1800 830 1720 880 1760 740 1880 780
+    NUMBER 3 0 AGGRESSOR 2 GRUNT L_BOLTER
+    END SQUAD
+    // 3: die Streife um den Ring, außerhalb seiner Reichweite
+    SQUAD
+    AI PATROL DELAY 0 1500 800 1250 700 900 850 800 1150 900 850 1250 700
+    NUMBER 3 0 AGGRESSOR 2 ASSASSIN L_AUTO_CANNON
+    END SQUAD
+    // 4: Wer landet, bekommt Besuch
+    SQUAD
+    AI ATTACK DELAY 10 MINIMUM 3 ASSEMBLY 1 DO 1
+    NUMBER 2 0 AGGRESSOR 2 ASSASSIN L_AUTO_CANNON
+    NUMBER 2 0 AGGRESSOR 3 GRUNT LR_HEAVY_BOLTER1_X2
+    END SQUAD
+  endscript

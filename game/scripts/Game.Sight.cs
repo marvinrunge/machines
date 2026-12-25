@@ -357,7 +357,13 @@ public partial class Game
 
     /// <summary>What a sight resting on an actor shows: an enemy, a friend, or nothing.</summary>
     private Crosshair.Sight Kind(Actor? actor) =>
-        actor is null ? Crosshair.Sight.None : World.AreEnemies(Player, actor.Race) ? Crosshair.Sight.Enemy : Crosshair.Sight.Friend;
+        actor is null ? Crosshair.Sight.None : Foe(actor) ? Crosshair.Sight.Enemy : Crosshair.Sight.Friend;
+
+    /// <summary>
+    /// Whether the sight shows an actor as something to shoot: an enemy, or an artefact, which is nobody's and may be shot
+    /// where the match lets artefacts be destroyed. The sight meets only a story's artefacts that can be shot to pieces or are struck on their own ground (<see cref="ShootableArtefactAt"/>).
+    /// </summary>
+    private bool Foe(Actor actor) => actor is Artefact ? World.CanAttack(Player, actor) : World.AreEnemies(Player, actor.Race);
 
     /// <summary>A point off the screen (less an inset all round) brought onto its edge along the way from the middle; null for one on it.</summary>
     private static Vector2? OntoScreen(Vector2 at, Vector2 size, float inset)

@@ -1,0 +1,9 @@
+// The light of the deck relais (game/scripts/DeckLook.cs has the format; the view's alone, a first draft). Akt 3,
+// inside the fleet's relay: radio silence. Cold machine light, teal, nothing warm in it.
+ambient 0.030 0.056 0.060 2.6
+haze 0.40 0.68 0.72 0.010
+fog 28 150
+lamp 0.76 0.96 1.00 1.6
+emergency 0.10 0.90 0.78 0.8
+dark 0.010 0.045 0.050
+glow 0.30 0.90 0.95 0.030

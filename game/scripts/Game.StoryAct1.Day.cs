@@ -54,6 +54,8 @@ public partial class Game
             "dozer" => _assets.RigFor("CONSTRUCTOR_1_DOZER", race),
             "behemoth" => _assets.RigFor("CONSTRUCTOR_4_BEHEMOTH", race),
             "locator" => _assets.RigFor("GEO_LOCATOR_1", race),
+            // Prototype 0 in the tomb's vault (Tomb.Spider): L-7's bigger spider, without a weapon.
+            "spider" => HeroRig.Compose(_assets, race, "geo_spider", [null, null, null]),
             _ => null,
         };
         if (rig is null)
@@ -201,19 +203,17 @@ public partial class Game
     {
         switch (words)
         {
-            // The night's end has no cut any more: the sky, the storm and the Schlepper follow the dawn (Act1.Dawn) as it runs.
-            case ["dawn"]:
-                GD.Print($"act 1: the dawn begins at {_runTime:0.0}");
+            // The night's end has no cut: the sky runs on by itself (Act1.SkyRate), and the night watch drives off at sunrise.
+            case ["sunrise"]:
+                GD.Print($"act 1: sunrise at {_runTime:0.0}");
                 return true;
             case ["morning"]:
                 GD.Print($"act 1: the morning at {_runTime:0.0}");
                 return true;
             case ["spot", var name] when Act1.IsGraveSpot(name):
-                // Torn loose, or the old Locator's casing opened: sparks where the find was.
-                _effects.SparkShower(at + Vector3.Up * 0.8f, Vector3.Up, name == Act1.FragmentSpot ? 10 : 28);
-                return true;
             case ["spot", Act1.ProbeSpot]:
-                _effects.SparkShower(at + Vector3.Up * 0.8f, Vector3.Up, 10);
+                // A find taken is simply gone, with its sound and the HUD's line: the shower of sparks that rose from where
+                // it lay looked odd for something picked up (play test 2026-12-12, A1-29).
                 return true;
             case ["spot", Act1.CapsuleSpot]:
                 // The capsule dug out of the sand: sparks where it broke open.
@@ -252,12 +252,16 @@ public partial class Game
                     StoryAudio.Play("strip_snap", at);
                     StoryAudio.Play("clamp_release", at);
                 }
+                if (find == Act1.DroneKept)
+                    StoryDroneTaken();
+                AnnounceStoryFind(find);
                 // The host keeps what was found at once, not only at a checkpoint (as the prologue's stash does).
                 if (World.Story is { } story && Me == story.Locator && !Watching)
                 {
                     var progress = StoryProgress.Load();
                     if (progress.AddSalvaged(find))
                         progress.Save();
+                    SaveStorySoon();
                 }
                 return true;
             case ["fragment"]:
@@ -271,6 +275,8 @@ public partial class Game
                     "workshop" => "The workshop",
                     _ => "The wreck",
                 }), MenuTheme.Glow, 3.5f);
+                // What is left of it stands in the quest log: its key, until it is opened (StoryHud.Log).
+                _hud.Story?.Hint(StoryHud.LogHint);
                 return true;
         }
         return false;

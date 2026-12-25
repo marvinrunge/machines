@@ -192,8 +192,10 @@ public static partial class MiniMaps
             if (_shadows.Count == 0)
                 foreach (var sun in game.FindChildren("*", "", true, false).OfType<DirectionalLight3D>())
                     _shadows[sun] = sun.ShadowEnabled;
+            // A light can be gone a frame later (the look puts up its own): it is left alone then.
             foreach (var sun in _shadows.Keys)
-                sun.ShadowEnabled = false;
+                if (IsInstanceValid(sun))
+                    sun.ShadowEnabled = false;
         }
 
         private static string MakeFolder(string file)

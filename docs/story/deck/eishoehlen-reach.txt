@@ -1,0 +1,32 @@
+Reachability on eishoehlen.deck (tools/deck/deck.mjs). Rooms are the ZONES tagged room; 4-connected cells.
+
+## Doors as they start (only DOORS marked open)
+- Locator (A, crawls) from spawn_l7: reaches C1 P1 P2 C2 E1 V1a V1b KK V2a V2b C3 P3 C4 C6 V3a V3b V3c C5 KS
+    not: -
+- Grunt (A, wheels) from spawn_ike: reaches C1 P1 P2 C2 E1
+    not: V1a V1b KK V2a V2b C3 P3 C4 C6 V3a V3b V3c C5 KS
+- Reaper/Commander (B) from spawn_reaper_1: reaches nothing
+    not: C1 P1 P2 C2 E1 V1a V1b KK V2a V2b C3 P3 C4 C6 V3a V3b V3c C5 KS
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: C1 P1 P2 C2 E1 V1a V1b KK V2a V2b C3 P3 C4 C6 V3a V3b V3c C5 KS
+
+## Every door open
+- Locator (A, crawls) from spawn_l7: reaches C1 P1 P2 C2 E1 V1a V1b KK V2a V2b C3 P3 C4 C6 V3a V3b V3c C5 KS
+    not: -
+- Grunt (A, wheels) from spawn_ike: reaches C1 P1 P2 C2 E1 C3 P3 C4 C6 C5 KS
+    not: V1a V1b KK V2a V2b V3a V3b V3c
+- Reaper/Commander (B) from spawn_reaper_1: reaches nothing
+    not: C1 P1 P2 C2 E1 V1a V1b KK V2a V2b C3 P3 C4 C6 V3a V3b V3c C5 KS
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: C1 P1 P2 C2 E1 V1a V1b KK V2a V2b C3 P3 C4 C6 V3a V3b V3c C5 KS
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, doors as they start
+- reaches C1 P1 P2 C2 E1
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, every door open
+- reaches C1 P1 P2 C2 E1 C3 P3 C4 C6 C5 KS
+
+## Checks (every door open, unless they say otherwise)
+PASS the Locator reaches every room
+PASS Grunts reach no duct
+PASS Grunts reach every room but the ducts and the rooms tagged nogrunt

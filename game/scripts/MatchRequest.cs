@@ -81,6 +81,23 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
     }
 
     /// <summary>
+    /// A saved game carried on by its first person. A story's brings the story's progress back to what it was with it, and is
+    /// the save the story goes on from now.
+    /// </summary>
+    public static MatchRequest ForSaved(string path)
+    {
+        var saved = Replay.Load(path);
+        if (saved is { Story: { } kept, Match.Options.Story: { } story })
+        {
+            var progress = StoryProgress.TakenUp(kept, StoryProgress.Load(), System.IO.Path.GetFileName(path));
+            progress.Save();
+            // At the difficulty chosen now: the world asks for it as it goes, it keeps nothing worked out from it.
+            saved = saved with { Match = saved.Match with { Options = saved.Match.Options with { Story = story with { Difficulty = progress.Difficulty } } } };
+        }
+        return FromMatch(saved.Match, clientId: -1) with { Saved = saved };
+    }
+
+    /// <summary>
     /// This match as the relay would describe it, for recording a replay or saving a single-player game, with the
     /// ground it is played on (<paramref name="terrain"/>, its fingerprint): a row for every player of <see cref="Players"/>
     /// in its order, each naming its player; the person at this computer under their name.
@@ -148,6 +165,22 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
         };
     }
 
+    /// <summary>
+    /// A map of the story outdoors (<see cref="StoryMaps"/>) or any other scenario with a script of its own, played as a
+    /// mission: the races as its RACES_DEFAULT has them, in their own colours, and its script alone decides it. It is no
+    /// mission of the original's campaign, so nothing of it goes into the campaign's progress.
+    /// </summary>
+    public static MatchRequest ForMission(string setting)
+    {
+        var parts = setting.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        var name = parts[0];
+        var planet = parts.Length > 1 ? parts[1] : StoryMaps.Of(Paths.Data, name)?.Planet ?? name;
+        var players = MissionScript.CampaignPlayers(Paths.Data.LoadScenario(name));
+        var local = players.Where(p => p.Value == Controller.Player).Select(p => p.Key).DefaultIfEmpty(players.Keys.Min()).First();
+        return new MatchRequest(name, planet, new StartPositions(local, players, players.Keys.ToDictionary(r => r, r => r)),
+            new MatchOptions { Victory = VictoryCondition.Scripted });
+    }
+
     /// <summary>The end of a story chapter this match only films (<see cref="ForStoryFilm"/>); null for every match played.</summary>
     public StoryFilm? Film { get; init; }
 
@@ -164,9 +197,15 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
         // The checks of the sight and the companions set their own scene up: the chapter without its director's script.
         static bool Asked(string name) => System.Environment.GetEnvironmentVariable(name) is { Length: > 0 } value && value != "0";
         var unscripted = Asked("MACHINES_STORY_SIGHT_TEST") || Asked("MACHINES_STORY_COMPANION_TEST");
+        // MACHINES_STORY=<chapter>,at=<entry>: the trio comes in by that way (StoryOptions.Entry), as from the deck before.
+        var entry = parts.FirstOrDefault(p => p.StartsWith("at=", StringComparison.Ordinal))?[3..] ?? "";
         var salvage = (System.Environment.GetEnvironmentVariable("MACHINES_STORY_SALVAGE") ?? "")
             .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-        return ForStory(new StoryOptions { Chapter = chapter, Checkpoint = checkpoint, Unscripted = unscripted, Salvage = salvage });
+        // MACHINES_STORY_OUTFITS=<chassis|left|right|top>;...: what the trio comes in wearing, in seat order (StoryOptions.Outfits),
+        // e.g. geo_spider|||HEAVY_BOLTER1 for L-7 on its spider; from act 1's morning on, where StoryParts.Dress reads it.
+        var outfits = (System.Environment.GetEnvironmentVariable("MACHINES_STORY_OUTFITS") ?? "")
+            .Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        return ForStory(new StoryOptions { Chapter = chapter, Checkpoint = checkpoint, Unscripted = unscripted, Entry = entry, Salvage = salvage, Outfits = outfits });
     }
 
     /// <summary>
@@ -237,12 +276,15 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
         // MACHINES_SAVED=<file> goes on with a saved game, played by its first person.
         if (System.Environment.GetEnvironmentVariable("MACHINES_SAVED") is { Length: > 0 } file)
         {
-            var saved = Replay.Load(file);
-            return FromMatch(saved.Match, clientId: -1) with { Saved = saved };
+            return ForSaved(file);
         }
         // MACHINES_CAMPAIGN=<mission> plays a campaign mission (tut01, commsat ...) for the campaign's current player.
         if (System.Environment.GetEnvironmentVariable("MACHINES_CAMPAIGN") is { Length: > 0 } mission && Campaign.Entry(mission) is { } entry)
             return Campaign.Request(entry, CampaignProgress.Load().CurrentPlayer ?? new CampaignPlayer());
+        // MACHINES_MISSION=<scenario>[,<planet>] plays a map of the remake's own as a mission: its races as its RACES_DEFAULT
+        // has them, decided by its own script. The planet is the one data/maps/story.txt names for it when not given.
+        if (System.Environment.GetEnvironmentVariable("MACHINES_MISSION") is { Length: > 0 } own)
+            return ForMission(own);
         // MACHINES_STORY_FILM=<chapter> plays the film a chapter ends with, then its card (StoryFilm).
         if (System.Environment.GetEnvironmentVariable("MACHINES_STORY_FILM") is { Length: > 0 } ending && StoryFilm.Of(ending, online: false) is { Outside: true } film)
             return ForStoryFilm(film);
@@ -284,6 +326,8 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
                 Resources = ResourceLevel.High,
                 // MACHINES_AI=easy, normal or hard sets how well the AIs play.
                 AiLevel = Enum.TryParse<AiLevel>(System.Environment.GetEnvironmentVariable("MACHINES_AI"), true, out var level) ? level : AiLevel.Normal,
+                // MACHINES_ORIGINAL_AI=1 plays them as the original AI, whose factories build on with an empty bank.
+                OriginalAi = System.Environment.GetEnvironmentVariable("MACHINES_ORIGINAL_AI") == "1",
                 // MACHINES_WIRED=1 makes it a run of Wired, the remake's own survival mode.
                 // MACHINES_PROVING=1 makes it the proving ground.
                 Wired = System.Environment.GetEnvironmentVariable("MACHINES_PROVING") == "1" ? new WiredOptions { Arena = scenario, Paint = PaintFromEnvironment(), Proving = true }

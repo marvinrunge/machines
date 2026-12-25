@@ -1,0 +1,10 @@
+// The light of the deck wachtstation (game/scripts/DeckLook.cs has the format; the view's alone, a first draft). Akt
+// 4, Wacht: the Erbauer's defence station over the red moon. The moon's red in the dark, the station's own light pale
+// teal.
+ambient 0.072 0.040 0.044 3.0
+haze 0.70 0.48 0.50 0.007
+fog 35 200
+lamp 0.80 1.00 0.96 1.7
+emergency 0.20 0.85 1.00 0.8
+dark 0.070 0.014 0.018
+glow 1.00 0.30 0.30 0.025

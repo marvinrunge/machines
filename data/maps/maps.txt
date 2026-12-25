@@ -1,3 +1,4 @@
 // The remake's own maps for the skirmish menu: scenario, planet, title.
+testgelaende m_moon Test range: every machine and building for you, all researched, targets that stand still
 showcase m_desert Showcase: every building and machine of every race
 akt1 wrackoede Akt 1: Wracköde (Test)

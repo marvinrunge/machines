@@ -129,9 +129,17 @@ public static class GraphicsSettings
     /// <summary>
     /// Whether the HD models are offered. Unfinished, they are left out of exported builds: no look, part or model viewer
     /// shows them, and a choice of them kept from before shows the overhauled models (the HD look the whole Overhauled
-    /// one). The editor and MACHINES_HD_MODELS=1 still have them.
+    /// one). The editor and MACHINES_HD_MODELS=1 still have them, where they are there at all (<see cref="HdSetThere"/>).
     /// </summary>
-    public static bool HdModels => OS.HasFeature("editor") || System.Environment.GetEnvironmentVariable("MACHINES_HD_MODELS") == "1";
+    public static bool HdModels => (OS.HasFeature("editor") || System.Environment.GetEnvironmentVariable("MACHINES_HD_MODELS") == "1") && HdSetThere;
+
+    /// <summary>
+    /// The HD models' files are there (<c>classic/built</c> or <c>classic/meshy</c>): the standard download leaves them
+    /// out of its asset pack, and without them no look offers them; a machine whose HD model is missing shows the
+    /// overhauled one in any case (<see cref="ClassicAssets"/>).
+    /// </summary>
+    public static bool HdSetThere =>
+        Directory.Exists(System.IO.Path.Combine(Paths.Classic, "built", "models")) || Directory.Exists(System.IO.Path.Combine(Paths.Classic, "meshy", "models"));
 
     /// <summary>The looks the menus offer, in their order.</summary>
     public static Look[] Looks => HdModels ? Enum.GetValues<Look>() : [Look.Classic, Look.Overhauled, Look.Custom];
@@ -293,7 +301,15 @@ public static class GraphicsSettings
             config.SetValue("graphics", "quality", value.ToString());
             // Chosen by hand: not measured for again.
             config.SetValue("graphics", "quality_measured_on", "");
+            // Each quality brings its own FSR and size; what was chosen for the last one goes.
+            foreach (var key in new[] { "fsr", "resolution" })
+            {
+                if (config.HasSectionKey("graphics", key))
+                    config.EraseSectionKey("graphics", key);
+            }
             config.Save(File);
+            (_upscaling, _resolution) = (null, null);
+            PictureChanged?.Invoke();
         }
     }
 
@@ -312,6 +328,57 @@ public static class GraphicsSettings
     {
         Quality = quality;
         Save("quality_measured_on", card.Length > 0 ? card : "unknown");
+    }
+
+    /// <summary>The picture's size or how it is brought up to the window's changed: a match under way takes it at once (PlanetLook.Smooth).</summary>
+    public static event Action? PictureChanged;
+
+    private static Upscaling? _upscaling;
+    private static float? _resolution;
+
+    /// <summary>The share of the window's size the 3D picture is drawn at, at the least and at the most.</summary>
+    public const float LowestResolution = 0.5f, HighestResolution = 1;
+
+    /// <summary>
+    /// Whether and how the 3D picture is drawn smaller and brought up to the window's size (the user's wish of
+    /// 2026-12-10, "fsr sollte einstellbar sein"): as chosen, else as the <see cref="Quality"/> has it, whose next choice
+    /// takes this one away. MACHINES_FSR sets it for one run (off, fsr1 or fsr2), unsaved.
+    /// </summary>
+    public static Upscaling Upscaling
+    {
+        get => _upscaling ??= Enum.TryParse<Upscaling>(System.Environment.GetEnvironmentVariable("MACHINES_FSR"), true, out var asked) ? asked
+            : Enum.TryParse<Upscaling>(Kept("fsr").AsString(), true, out var kept) ? kept
+            : QualityTiers.RenderScale < 1 ? Upscaling.Fsr1 : Upscaling.Off;
+        set
+        {
+            _upscaling = value;
+            Keep("fsr", value.ToString());
+        }
+    }
+
+    /// <summary>The share of the window's size the 3D picture is drawn at with FSR: as chosen, else as the quality has it; full size without FSR.</summary>
+    public static float Resolution
+    {
+        get => Upscaling == Upscaling.Off ? 1
+            : _resolution ??= Kept("resolution") is { VariantType: Variant.Type.Float or Variant.Type.Int } kept ? Math.Clamp(kept.AsSingle(), LowestResolution, HighestResolution)
+            : QualityTiers.RenderScale;
+        set
+        {
+            _resolution = Math.Clamp(value, LowestResolution, HighestResolution);
+            Keep("resolution", _resolution.Value);
+        }
+    }
+
+    private static Variant Kept(string key) =>
+        new ConfigFile() is var config && config.Load(File) == Error.Ok ? config.GetValue("graphics", key, "") : "";
+
+    private static void Keep(string key, Variant value)
+    {
+        var config = new ConfigFile();
+        config.Load(File);
+        config.SetValue("graphics", key, value);
+        config.Save(File);
+        PictureChanged?.Invoke();
     }
 
     /// <summary>How the look is called in the menus.</summary>

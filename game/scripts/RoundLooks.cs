@@ -21,8 +21,20 @@ public static class RoundLooks
         "PULSE_RIFLE" => Bolt(Pulse, 1.1f, 4.5f),
         "PULSE_CANNON" => Bolt(Pulse, 1.9f, 6.5f),
         "WASP_LIGHT_STING" => Bolt(Sting, 0.9f, 3.5f),
+        "VIRUS" => Virus(),
         _ => null,
     };
+
+    /// <summary>
+    /// The virus's bolt, which the original never drew (its virusblt was not made): a crackling ball of yellow light, a short
+    /// tail behind it and arcs leaping about it, the short circuit it brings (VirusArcs). In both looks.
+    /// </summary>
+    public static Node3D Virus()
+    {
+        var bolt = Bolt(VirusArcs.Yellow, 1.2f, 3f);
+        bolt.AddChild(VirusArcs.Over(new Aabb(-Vector3.One * 0.55f, Vector3.One * 1.1f), quiet: 60));
+        return bolt;
+    }
 
     /// <summary>A ball of light <paramref name="size"/> metres across with a tail <paramref name="tail"/> metres long behind it.</summary>
     private static Node3D Bolt(Color colour, float size, float tail)
@@ -57,28 +69,55 @@ public static class RoundLooks
     /// as about five times its body is wide, a glow in its nozzle, and a smoke trail (named "Trail", which
     /// <see cref="ProjectileViews"/> leaves to drift when the missile is gone).
     /// </summary>
-    public static void Exhaust(Node3D view, Mesh model)
+    public static void Exhaust(Node3D view, Mesh model, MissileLook? look = null)
     {
+        // Each missile burns in the colour of its own light and trails smoke tinged with its trail's; the first
+        // launcher's, which has no trail, burns clean with a longer flame.
+        var burn = look?.Glow ?? new Color(1, 0.6f, 0.15f);
+        var clean = look is { Trail: null };
+        var tint = look?.Trail ?? new Color(1, 1, 1);
         var bounds = model.GetAabb();
         var centre = bounds.GetCenter();
         // The body's width: its fins make the bounds wider, so no more than a sixth of its length.
         var width = Mathf.Min(Mathf.Min(bounds.Size.Y, bounds.Size.Z), bounds.Size.X * 0.16f);
         var tail = new Vector3(bounds.Position.X, centre.Y, centre.Z);
-        var flame = FxShaders.NewStreak(new Color(1, 0.6f, 0.15f), 4, width * 1.6f, width * 5, head: 1, taper: 0.3f, flicker: 0.35f);
+        // The flame is sized by the body but never a mere spark: the thin missiles' would hardly show.
+        var jet = Mathf.Max(width, 0.36f);
+        // Its shape is the original's flame part's (MissileLook.Flame): a long cone, a short wide one, a thin streak, or none.
+        var (reach, girth) = look is null ? (jet * 13, jet * 2.4f) : (look.Flame.Length * 1.3f, Mathf.Min(look.Flame.Width * 1.5f, look.Flame.Length * 0.75f));
+        var flame = FxShaders.NewStreak(burn, 3.2f, Mathf.Max(girth, 0.01f), Mathf.Max(reach, 0.01f), head: 1, taper: 0.3f, flicker: look is { Rotate: true } ? 0.6f : 0.35f, white: 0.12f);
+        flame.Name = "Jet";
+        flame.SetMeta("reach", reach);
+        flame.Visible = reach > 0;
         flame.Basis = Backwards;
         flame.Position = tail;
         view.AddChild(flame);
-        var glow = FxShaders.NewOrb(new Color(1, 0.7f, 0.35f), 3, width * 2.2f);
+        // A white-hot core in the flame, and the glow in the nozzle, which flickers in size as the original's flame does (named "Glow").
+        var core = FxShaders.NewStreak(burn.Lerp(Colors.White, clean ? 0.3f : 0.4f), clean ? 3 : 4, Mathf.Max(girth * 0.45f, 0.01f), Mathf.Max(reach * 0.5f, 0.01f), head: 1, taper: 0.2f, flicker: 0.5f, white: clean ? 0.35f : 0.55f);
+        core.Name = "JetCore";
+        core.SetMeta("reach", reach * 0.5f);
+        core.Visible = reach > 0;
+        core.Basis = Backwards;
+        core.Position = tail;
+        view.AddChild(core);
+        // The light at the tail as large as the original's sprite reads, a star where the original's is one.
+        var size = look is null ? jet * 3 : look.Rays > 0 ? look.GlowSize * 0.8f : look.GlowSize * 0.5f;
+        var glow = look is { Rays: > 0 } ? FxShaders.NewFlash(burn.Lerp(Colors.White, 0.2f), 2.6f, size, look.Rays) : FxShaders.NewOrb(burn.Lerp(Colors.White, 0.25f), 3.5f, size);
+        glow.Name = "Glow";
+        glow.SetMeta("size", size);
         glow.Position = tail;
         view.AddChild(glow);
-        var smoke = Mathf.Max(width * 7, 1.4f);
+        if (clean)
+            return;
+        var smoke = Mathf.Max(jet * 6, 1.8f);
         var trail = new GpuParticles3D
         {
             Name = "Trail",
-            Amount = bounds.Size.X > 5 ? 160 : 100,
-            Lifetime = bounds.Size.X > 5 ? 2.2f : 1.3f,
-            // A puff every metre or so at the missiles' 50 m/s, not one every frame of the default 30.
-            FixedFps = 60,
+            Amount = bounds.Size.X > 5 ? 420 : 300,
+            Lifetime = bounds.Size.X > 5 ? 3 : 2,
+            // A puff every third of a metre at the missiles' 50 m/s, so that the thin start of the trail is a line and not beads.
+            FixedFps = 0,
+            Interpolate = true,
             LocalCoords = false,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             DrawPass1 = Effects.Billboard(Effects.Particle("smoke_04"), additive: false),
@@ -86,19 +125,84 @@ public static class RoundLooks
             {
                 Spread = 180,
                 InitialVelocityMin = 0,
-                InitialVelocityMax = 0.5f,
+                InitialVelocityMax = 1.3f,
                 Gravity = new Vector3(0, 0.4f, 0),
                 DampingMin = 0.5f,
                 DampingMax = 1,
-                ScaleMin = smoke * 0.7f,
-                ScaleMax = smoke,
-                ScaleCurve = Effects.Grow(0.8f),
+                // Thin where it leaves the nozzle, swelling quickly and then slowly as it thins out behind (user
+                // 2026-12-14: the even tube looked dull), and curling a little in the air.
+                ScaleMin = smoke * 1.1f,
+                ScaleMax = smoke * 3.1f,
+                ScaleCurve = Effects.Swell(0.22f),
+                TurbulenceEnabled = true,
+                TurbulenceNoiseStrength = 0.7f,
+                TurbulenceNoiseScale = 2.5f,
+                TurbulenceInfluenceMin = 0.02f,
+                TurbulenceInfluenceMax = 0.07f,
                 AngleMin = -180,
                 AngleMax = 180,
-                ColorRamp = Effects.Ramp(new Color(0.88f, 0.87f, 0.85f, 0.8f), new Color(0.72f, 0.71f, 0.7f, 0.5f), new Color(0.6f, 0.6f, 0.6f, 0)),
+                // Lit by the flame where it leaves the nozzle, then its trail's colour thinning into grey.
+                ColorRamp = Effects.Ramp(burn.Lerp(Colors.White, 0.5f) with { A = 0.95f }, tint.Lerp(new Color(0.8f, 0.79f, 0.78f), 0.22f) with { A = 0.92f }, tint.Lerp(new Color(0.6f, 0.6f, 0.61f), 0.6f) with { A = 0 }, hold: 0.35f),
             },
         };
         trail.Position = tail - Vector3.Right * width * 2;
         view.AddChild(trail);
+        // The original's trail is sixteen puffs, each swelling from half of 1.5 m to five and a half times it in its
+        // weapon's colour (MachPhysVapourTrail): the same puffs ride on the remake's smoke, so that it billows in
+        // lumps as the original's does rather than running out as an even hose. Launcher 7's are of another smoke,
+        // as the original gives it a texture of its own.
+        var puffs = new GpuParticles3D
+        {
+            Name = "Puffs",
+            Amount = 16,
+            Lifetime = bounds.Size.X > 5 ? 2.2f : 1.6f,
+            FixedFps = 0,
+            Interpolate = true,
+            LocalCoords = false,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            DrawPass1 = Effects.Billboard(Effects.Particle(look is { Model: "mis7" } ? "smoke_07" : "smoke_08"), additive: false),
+            ProcessMaterial = new ParticleProcessMaterial
+            {
+                Spread = 180,
+                InitialVelocityMin = 0.2f,
+                InitialVelocityMax = 0.9f,
+                Gravity = new Vector3(0, 0.5f, 0),
+                ScaleMin = smoke * 3.2f,
+                ScaleMax = smoke * 4.2f,
+                ScaleCurve = Effects.Swell(0.1f),
+                AngleMin = -180,
+                AngleMax = 180,
+                // Unseen while it is still small at the nozzle, where it would sit as a dark ball on the flame.
+                ColorRamp = Effects.Ramp(tint.Lerp(Colors.White, 0.35f) with { A = 0 }, tint.Lerp(new Color(0.8f, 0.8f, 0.8f), 0.4f) with { A = 0.6f },
+                    tint.Lerp(new Color(0.6f, 0.6f, 0.61f), 0.6f) with { A = 0 }, hold: 0.45f),
+            },
+        };
+        puffs.Position = trail.Position;
+        view.AddChild(puffs);
+        // The first metres of the trail still glow in the flame's colour: sparks of light that shrink away in a third of a second.
+        var afterglow = new GpuParticles3D
+        {
+            Name = "Afterglow",
+            Amount = 60,
+            Lifetime = 0.3f,
+            FixedFps = 0,
+            Interpolate = true,
+            LocalCoords = false,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            DrawPass1 = Effects.Billboard(Effects.Soft, additive: true),
+            ProcessMaterial = new ParticleProcessMaterial
+            {
+                Spread = 180,
+                InitialVelocityMin = 0,
+                InitialVelocityMax = 0.3f,
+                Gravity = Vector3.Zero,
+                ScaleMin = Mathf.Min(smoke * 0.45f, 1.1f),
+                ScaleMax = Mathf.Min(smoke * 0.7f, 1.6f),
+                ScaleCurve = Effects.Shrink(),
+                ColorRamp = Effects.Ramp(burn.Lerp(Colors.White, 0.4f) with { A = 0.8f }, burn with { A = 0.45f }, burn with { A = 0 }),
+            },
+        };
+        afterglow.Position = tail - Vector3.Right * width;
+        view.AddChild(afterglow);
     }
 }

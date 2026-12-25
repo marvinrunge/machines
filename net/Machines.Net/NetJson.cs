@@ -32,7 +32,19 @@ public static class NetJson
     /// of a wall, so a client of 19 would play another deck. 21: the crawl ducts 3 m wide instead of 4 (only L-7 fits, a Grunt
     /// standing at a mouth plainly does not), so a client of 20 would play another deck. 22: the escape's obstacles (0.8.1:
     /// the Kühlschlange's crate walls, door P jammed by the breach and hacked open, Ike calling and shooting the gas main, the
-    /// escape only after the armoury's waves), so a client of 21 would play another escape. (23 to 29 are main's.)
+    /// escape only after the armoury's waves), so a client of 21 would play another escape. 23: the original AI (the options'
+    /// OriginalAi: a computer's factory builds on an empty bank as the 1999 game's did), so a client of 22 would play the
+    /// computers without it. 24: the computers' economy (the options' SkirmishEconomy: carriers by need, smelters, mines
+    /// first, locators round the pod, a hold that lets go, research by need), so a client of 23 would play the computers as before.
+    /// 25: the computers' late game (the options' SkirmishLateGame: squads built again, waves, better fighters on every level,
+    /// the factories they need), so a client of 24 would play the computers without it. 26: the hard computers' war (the options' SkirmishWar: one army,
+    /// bands that win, a base defended, more factories), so a client of 25 would play them without it.
+    /// 27: the Demon Warlord and what his virus does (the options' DemonWarlord), so a client of 26 could not build him.
+    /// 28: carriers put down whole ore and the superweapons can be switched off (the options' WholeOre: a carrier waiting at a
+    /// full bank no longer keeps it full on nothing; Superweapons: off, nobody has the ion cannon or the nuclear silo), so a
+    /// client of 27 would play another economy and know nothing of a room without superweapons.
+    /// 29: two labs may research the same item at once (the options' SharedResearch, as in the original), so a client of 28
+    /// would refuse the second lab's order.
     /// 30: Wired's Imperator, Manta and Bumblebee with their automatic mounts (three more places in a hero's loadout, guns
     /// that fire by themselves, the key that holds them), so a client of 29 could neither show nor play them, and bots that
     /// pick from the longer list would be other bots there; and a hero's own colours (<see cref="Machines.Sim.Survival.HeroPaint"/>),

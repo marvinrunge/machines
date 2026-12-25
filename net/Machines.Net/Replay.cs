@@ -12,12 +12,35 @@ namespace Machines.Net;
 /// </summary>
 /// <param name="Format">The protocol the recording was saved with (<see cref="NetJson.Protocol"/>); a file from before
 /// <see cref="OldestFormat"/> does not load.</param>
-public sealed record Replay(MatchInfo Match, IReadOnlyList<Turn> Turns, long Ticks, IReadOnlyList<NetMessage>? Presence = null, int Format = 0)
+/// <param name="State">A saved game of the story: the world as it stood at <paramref name="Ticks"/> (<see cref="WorldState"/>,
+/// packed), in place of the turns that led there; null for a recording.</param>
+/// <param name="Look">With it, where the first-person view looked: its heading and pitch, radians.</param>
+/// <param name="Story">With it, the story's progress as it stood then (the game's StoryProgress).</param>
+public sealed record Replay(MatchInfo Match, IReadOnlyList<Turn> Turns, long Ticks, IReadOnlyList<NetMessage>? Presence = null, int Format = 0,
+    byte[]? State = null, string? Story = null, IReadOnlyList<float>? Look = null)
 {
     public const string Extension = ".mreplay";
 
     /// <summary>The oldest recordings that still play: those from 13 on, whose turns and comings and goings are by player.</summary>
     public const int OldestFormat = 13;
+
+    /// <summary>A world's state made small for <see cref="State"/>.</summary>
+    public static byte[] Pack(byte[] state)
+    {
+        using var packed = new MemoryStream();
+        using (var into = new System.IO.Compression.BrotliStream(packed, System.IO.Compression.CompressionLevel.Fastest))
+            into.Write(state);
+        return packed.ToArray();
+    }
+
+    /// <summary>The saved world's state as <see cref="WorldState.Load"/> takes it.</summary>
+    public byte[] UnpackedState()
+    {
+        using var from = new System.IO.Compression.BrotliStream(new MemoryStream(State ?? []), System.IO.Compression.CompressionMode.Decompress);
+        using var state = new MemoryStream();
+        from.CopyTo(state);
+        return state.ToArray();
+    }
 
     /// <summary>Writes the recording, stamped with today's protocol.</summary>
     public void Save(string path) => File.WriteAllBytes(path, JsonSerializer.SerializeToUtf8Bytes(this with { Format = NetJson.Protocol }, NetJson.Options));
@@ -34,13 +57,25 @@ public sealed record Replay(MatchInfo Match, IReadOnlyList<Turn> Turns, long Tic
             throw new RecordingTooOldException();
         var replay = JsonSerializer.Deserialize<Replay>(json, NetJson.Options) ?? throw new JsonException("empty replay");
         // A match recorded before machines had fitted bodies played with the original's circles, one recorded before the
-        // computers' skirmish rules with the AI as it was, and a Wired run recorded before brisk waves had none; each plays
-        // back so: its options lack the field, which would otherwise read as today's default.
+        // computers' skirmish rules, their economy, their late game or the hard ones' war with the AI as it was, one recorded before the Demon Warlord could be built without him, one recorded before carriers put down whole ore with the bank topped up for nothing (MatchOptions.WholeOre), one recorded before two labs could research the same item at once with labs that could not (MatchOptions.SharedResearch), and a Wired run recorded before brisk waves had
+        // none; each plays back so: its options lack the field, which would otherwise read as today's default.
         var options = replay.Match.Options;
         if (stamp.Match?.Options?.FittedBodies is null)
             options = options with { FittedBodies = false };
         if (stamp.Match?.Options?.SkirmishAi is null)
             options = options with { SkirmishAi = false };
+        if (stamp.Match?.Options?.SkirmishEconomy is null)
+            options = options with { SkirmishEconomy = false };
+        if (stamp.Match?.Options?.SkirmishLateGame is null)
+            options = options with { SkirmishLateGame = false };
+        if (stamp.Match?.Options?.SkirmishWar is null)
+            options = options with { SkirmishWar = false };
+        if (stamp.Match?.Options?.WholeOre is null)
+            options = options with { WholeOre = false };
+        if (stamp.Match?.Options?.SharedResearch is null)
+            options = options with { SharedResearch = false };
+        if (stamp.Match?.Options?.DemonWarlord is null)
+            options = options with { DemonWarlord = false };
         if (options.Wired is { } wired && stamp.Match?.Options?.Wired?.BriskWaves is null)
             options = options with { Wired = wired with { BriskWaves = false } };
         // A recording from before the heroes' guns had their arc plays back without it, as it was played: one stamped before
@@ -58,13 +93,14 @@ public sealed record Replay(MatchInfo Match, IReadOnlyList<Turn> Turns, long Tic
 
     /// <summary>
     /// The fields of a recording read before the rest: its format, and which of the options added since its options name
-    /// (machines' fitted bodies, the computers' skirmish rules, the heroes' gun arcs, and whether a Wired run's waves are brisk ones).
+    /// (machines' fitted bodies, the computers' skirmish rules, their economy, their late game and the hard ones' war, the Demon Warlord, carriers' whole ore, labs' shared research, the heroes' gun arcs, and whether a Wired
+    /// run's waves are brisk ones).
     /// </summary>
     private sealed record Stamp(int Format = 0, StampedMatch? Match = null);
 
     private sealed record StampedMatch(StampedOptions? Options = null);
 
-    private sealed record StampedOptions(bool? FittedBodies = null, bool? SkirmishAi = null, bool? HeroGunArc = null, StampedWired? Wired = null);
+    private sealed record StampedOptions(bool? FittedBodies = null, bool? SkirmishAi = null, bool? SkirmishEconomy = null, bool? SkirmishLateGame = null, bool? SkirmishWar = null, bool? DemonWarlord = null, bool? WholeOre = null, bool? SharedResearch = null, bool? HeroGunArc = null, StampedWired? Wired = null);
 
     private sealed record StampedWired(bool? BriskWaves = null);
 
@@ -100,10 +136,11 @@ public sealed record Replay(MatchInfo Match, IReadOnlyList<Turn> Turns, long Tic
 
     /// <summary>
     /// A saved game carried on: the recorded turns bring the world back to where it was saved, and from there the
-    /// local player plays on.
+    /// local player plays on. With a <see cref="State"/> nothing is played again: the world stands there already.
     /// </summary>
-    public LockstepSession Resume(GameWorld world, PlayerId local) =>
-        Fill(new LockstepSession(world, local, Match.InputDelay, firstLocalTurn: Ticks));
+    public LockstepSession Resume(GameWorld world, PlayerId local) => State is not null
+        ? new LockstepSession(world, local, Match.InputDelay, firstLocalTurn: Ticks)
+        : Fill(new LockstepSession(world, local, Match.InputDelay, firstLocalTurn: Ticks));
 
     private LockstepSession Fill(LockstepSession session)
     {

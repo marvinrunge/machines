@@ -23,6 +23,8 @@ public partial class Game
     {
         var deck = World.Deck;
         PlanetLook.Interior = deck is not null;
+        // The deck's own light (its .look file; the ship's without one), before the look and the deck's view are made.
+        DeckLook.Current = deck is null ? DeckLook.Ship : DeckLook.Load(request.Planet);
         PlanetLook.Gloom = 1;
         _gloomKnown = false;
         // Occlusion culling only pays where walls hide most of the world; on open ground it would only cost.
@@ -93,7 +95,7 @@ public partial class Game
             if (World.FindTarget(Machines.Sim.World.Artefact.IdBase + index) is not Machines.Sim.World.Artefact { IsDead: false } standing
                 || System.Numerics.Vector2.DistanceSquared(standing.Position, new(placement.Position.X, placement.Position.Y)) > 0.01f)
                 continue;
-            var at = new Vector3(placement.Position.X, 0, placement.Position.Y);
+            var at = new Vector3(placement.Position.X, World.Deck?.FloorAt(new(placement.Position.X, placement.Position.Y)) ?? 0, placement.Position.Y);
             if (Props.Artefact(types.GetValueOrDefault(placement.TypeName), placement, at) is not { } model)
                 continue;
             root.AddChild(model);
@@ -103,6 +105,9 @@ public partial class Game
         }
         return root;
     }
+
+    /// <summary>In the bunker under the graveyard, its generator fed.</summary>
+    private bool BunkerLit => World.Story is { } run && run.Options.Chapter == Machines.Sim.Story.StoryOptions.Bunker && run.Salvage.Contains(Machines.Sim.Story.Bunker.Lit);
 
     // How the sim had each light group when the view last followed it.
     private readonly Dictionary<string, string> _deckLights = new(StringComparer.Ordinal);
@@ -120,6 +125,9 @@ public partial class Game
         {
             if (World.StoryLightState(light.Name) is not { } state)
                 continue;
+            // The bunker's lamps, lit for BMU, burn in the view alone: no fight goes otherwise for them (Machines.Sim.Story.Bunker).
+            if (BunkerLit)
+                state = "on";
             if (!_deckLights.TryGetValue(light.Name, out var shown))
                 _deckLights[light.Name] = shown = light.State;
             if (shown == state)
@@ -156,7 +164,18 @@ public partial class Game
             / Math.Max(1, leaves.Sum(s => s.Boundary.Count));
         var seconds = swing.Until - swing.From;
         var (from, pitch) = seconds <= DoorThudAt ? (DoorThudAt - seconds, 1f) : (0f, DoorThudAt / seconds);
-        StoryAudio.Play("door_open", new Vector3(middle.X, 2, middle.Y), from, pitch);
+        StoryAudio.Play("door_open", new Vector3(middle.X, 2, middle.Y), from, pitch, vary: false);
+    }
+
+    /// <summary>
+    /// The way a leaf goes to stand open, in the view: into the wall beside its doorway as the sim has it, but a secret wall
+    /// (kind <c>secret</c>) sinks into the floor, as it is a piece of the wall from the floor to the ceiling.
+    /// </summary>
+    private Vector3 LeafWay(char letter, System.Numerics.Vector2 slide)
+    {
+        if (World.Deck is { } deck && deck.Door(letter) is { Kind: "secret" })
+            return Vector3.Down * ((_deckView?.Layout.Openings.FirstOrDefault(o => o.Letter == letter)?.Height ?? 16) + 0.5f);
+        return new Vector3(slide.X, 0, slide.Y);
     }
 
     /// <summary>Each frame: the sliding leaves where the sim's slide has them now; one at rest in the wall is gone.</summary>
@@ -176,7 +195,7 @@ public partial class Game
                 _doorSlides.RemoveAt(i);
                 continue;
             }
-            model.Position = closed + new Vector3(swing.Slide.X, 0, swing.Slide.Y) * share;
+            model.Position = closed + LeafWay(swing.Letter, swing.Slide) * share;
         }
     }
 

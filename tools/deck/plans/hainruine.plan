@@ -1,0 +1,137 @@
+// Akt 4 "Die Suche", Hain (docs/STORY.md, Die Suche im Detail, Pflicht-Planeten): ruins of the builders under a thorn
+// tangle. In them the Altschlüssel (a hack module for the builders' technology), records that name the "Winterhalle",
+// and the launch codes for a missile silo (for Feste). The thorn walls are burnt away with the flame thrower from Glut.
+// The one idea: a court the thorns have cut into cells. Every thorn wall is a door of kind gate, locked, named
+// dornen_*: it opens when it is burnt. The builders' own doors (F, G) open to the Altschlüssel, which lies behind one of
+// them: L-7 reaches it through a root tunnel, and the key's first use is on the spot.
+//   node tools/deck/build.mjs tools/deck/plans/hainruine.plan && node tools/deck/deck.mjs data/planets/hainruine/hainruine.deck
+deck hainruine 330 270
+title Akt 4 "Die Suche", Hain: the builders' ruin under the thorns (docs/STORY.md, Die Suche im Detail)
+note The way: the forecourt, the thorn wall A, the hall of columns, the thorn wall B into the court's middle cell. West
+note through C to the archive (the records that name the Winterhalle; they also say where the key lies). East through D:
+note the key chamber's door F is the builders' and stays shut, so L-7 crawls the root tunnel V1 round it and takes the
+note Altschlüssel; with it F opens from inside. North through K to the builders' terminal before the code chamber: the
+note Altschlüssel opens G, and the launch codes are in the apse.
+note Thorn walls: doors of kind gate, locked (burnt with the flame thrower). Trunks and fallen masonry are high stacks,
+note thorn lattice one can see and shoot through is grate.
+
+// ---- Section 1: forecourt and hall of columns. ------------------------------------------------------------------------
+// The forecourt narrows to the first thorn wall: thickets (high stacks) close in from both sides.
+room HV 108 8 220 44 h=20 s=1 | Vorhof (unter dem Dornendach)
+fill h 108 28 128 44
+fill h 128 36 144 44
+fill h 200 24 220 44
+fill h 184 36 200 44
+fill c 120 12 128 20
+fill c 196 12 208 16
+marker spawn_l7 164 22 90 hero
+marker spawn_ike 150 14 90 hero
+marker spawn_bob 178 14 90 hero
+door A dornen_tor gate locked 156 44 172 48
+// Two rows of columns, an aisle of 32 m between them; the east row has half fallen, the north-east corner with it.
+room SH 132 48 196 104 h=16 s=1 | Säulenhalle
+fill h 144 56 148 60
+fill h 144 72 148 76
+fill h 144 88 148 92
+fill h 180 56 184 60
+fill c 172 68 188 76
+fill h 184 88 196 104
+fill c 176 80 184 88
+marker halle_bild 136 80 180 screen
+light hv HV on
+light sh SH off
+
+// ---- Section 2: the court. One yard of 160 x 96 m that thorn hedges (high stacks: trunks no flame clears) cut into a
+// west, a middle and an east cell and a niche in the north. The hedges wander; each has one wall thin enough to burn. -------
+door B dornen_hof gate locked 156 104 172 108
+room HOF 84 108 244 204 h=20 s=2 | Innenhof (vom Dornengeflecht geteilt)
+zone hof_mitte 136 108 192 172 cell
+zone hof_west 84 108 120 204 cell
+zone hof_ost 208 108 244 204 cell
+zone hof_nord 124 176 192 204 cell
+// Thickets in the corners take the yard's square edges.
+fill h 84 108 104 120
+fill h 84 120 92 132
+fill h 224 108 244 124
+fill h 236 124 244 136
+fill h 84 188 100 204
+fill h 84 180 92 188
+fill h 232 192 244 204
+// The west hedge: north from the south wall, a step east, north again (the thorn wall C in it), a step back west, on to
+// the north wall with a stretch of lattice.
+fill h 120 108 124 144
+fill h 120 140 136 144
+fill h 132 140 136 176
+fill h 120 172 136 176
+fill h 120 172 124 204
+door C dornen_west gate locked 132 148 136 164
+fill g 120 184 124 196
+// The east hedge: the thorn wall D low in it, a step west, then north with lattice before the key chamber's door.
+fill h 204 108 208 148
+fill h 192 144 208 148
+fill h 192 144 196 204
+door D dornen_ost gate locked 204 120 208 136
+fill g 192 152 196 168
+// The north hedge closes the middle cell; behind it the niche with the builders' terminal and the door G.
+fill h 136 172 192 176
+door K dornen_nord gate locked 156 172 172 176
+// The well in the middle cell; trunks and rubble in the cells.
+fill c 156 132 172 148
+fill h 136 108 144 116
+fill h 184 160 192 172
+fill h 96 164 108 176
+fill c 100 136 108 144
+fill h 104 196 116 204
+fill h 216 168 228 180
+fill c 220 136 228 144
+fill c 176 184 184 192
+marker hof_mitte 164 120 90 route
+marker siegel_terminal 148 196 90 terminal altschluessel
+light hof HOF on
+
+// ---- Section 3: the archive (west wing): the stacks, and the reading niche north of them with the records. ---------------
+room AR 20 124 80 188 h=10 s=3 | Archiv (Regale)
+door E hof_archiv door closed 80 152 84 160
+fill h 60 128 64 148
+fill h 60 164 64 184
+fill h 44 132 48 152
+fill h 44 160 48 180
+fill h 28 128 32 148
+fill h 28 164 32 184
+room ARa 20 192 60 232 h=8 s=3 | Lesenische (Aufzeichnungen: die Winterhalle)
+fill . 28 188 44 192
+fill c 28 216 44 224
+marker aufzeichnung 36 212 90 terminal
+marker archiv_karte 52 200 0 screen
+light ar AR off
+light ara ARa emergency
+
+// ---- Section 4: the key chamber (east wing). Its door is the builders'; the root tunnel V1 is L-7's way in. -------------
+room KA 248 124 308 188 h=10 s=4 | Schlüsselkammer (Altschlüssel)
+door F hof_kammer door locked 244 152 248 160
+duct V1a 228 204 231 224 s=4 | Wurzelgang (Hof Ost -> Schlüsselkammer)
+duct V1b 228 221 288 224 s=4
+duct V1c 285 188 288 224 s=4
+// The key on its plinth behind a lattice screen to the west and south, open to the north where the roots came through.
+fill g 264 140 268 172
+fill g 264 136 296 140
+fill c 276 152 284 160
+fill h 296 124 308 136
+fill c 252 176 260 184
+marker altschluessel 274 164 90 pickup hack
+marker kammer_innen 252 156 180 terminal altschluessel
+light ka KA emergency
+
+// ---- Section 5: the code chamber (north wing), behind the builders' door G; the codes in its apse. -----------------------
+door G siegeltor blast locked 156 204 172 208
+room KO 124 208 204 244 h=12 s=5 | Kodekammer
+room KOa 148 244 180 264 h=12 s=5 | Apsis (Startcodes)
+fill h 132 216 140 224
+fill h 188 216 196 224
+fill h 132 232 140 240
+fill h 188 232 196 240
+fill c 156 248 172 252
+marker startcodes 164 256 270 terminal hack
+marker silo_bild 140 228 180 screen
+light ko KO off
+light koa KOa emergency

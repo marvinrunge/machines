@@ -298,6 +298,14 @@ public partial class ClassicPanel(Game game, Texture2D? planetMap) : Control
                 _widgets.Add(new Widget(R(PanelWidth - 21, y, 20, 20), rect => DrawBitmap(rect, "misc/contents.bmp", "Out"),
                     () => game.Order(new StopCommand(Game.Player, ours)),
                     Lang.T("Let the {0} machines inside out", ours.Count)));
+            // Any other building of the player's with their machines in it, technicians at work in a lab say, offers to select
+            // them (MachGuiSelectInsideBuildingIcon; Ctrl adds them to the selection); a missile emplacement has none.
+            else if (actor is Construction { Race: var own } building && own == Game.Player && !building.IsType("MISSILE_EMPLACEMENT")
+                && world.Machines.Where(m => m.Inside == building.Id && m.Race == Game.Player && !m.IsDead && game.MayOrder(m))
+                    .Select(m => m.Id).ToList() is { Count: > 0 } inside)
+                _widgets.Add(new Widget(R(PanelWidth - 21, y, 20, 20), rect => DrawBitmap(rect, "misc/contents.bmp", "In"),
+                    () => game.Select(Input.IsKeyPressed(Key.Ctrl) ? game.Selection.Union(inside).ToList() : inside),
+                    Text(2030, "Select the machines inside")));
             return y + height;
         }
 

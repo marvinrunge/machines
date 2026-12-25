@@ -54,7 +54,7 @@ public partial class StoryHud : Control
         var world = _game.World;
         if (_route is null && world.Deck is { } deck)
             _route = new DeckRoute(deck);
-        _now = StoryReadout.Of(world, Game.Me, _route);
+        _now = StoryReadout.Of(world, Game.Me, _route, Game.LookYaw);
         if (_now is { } now && _demo is not null)
             _now = now = _demo.Apply(now, world, this);
         if (_now is { } shown)
@@ -64,11 +64,11 @@ public partial class StoryHud : Control
             FollowCheckpoint(shown);
             FollowBoot(shown);
             FollowTracker(shown);
+            FollowFog(shown);
             FollowSprint(shown);
-            if (_hud.Subtitles is { } subtitles && shown.Grunts.Count >= 2)
-                (subtitles.IkeName, subtitles.BobName) = Names(shown);
         }
         FollowCalls();
+        FollowLogAsked();
         QueueRedraw();
     }
 
@@ -80,25 +80,20 @@ public partial class StoryHud : Control
     {
         if (_checkpoint is { } last && now.Checkpoint > last && _demo is null && !_game.Watching)
         {
-            CheckpointReached();
+            if (_game.Online)
+                CheckpointReached();
+            else
+                _game.SaveStorySoon();
             if (now.IsLocator)
             {
                 var progress = StoryProgress.Load();
                 progress.Reached(now.Chapter, now.Checkpoint);
-                // The BMUs carried on from here (StoryOptions.Scrap).
-                if (_game.World?.Story is { } run)
-                    progress.Scrap = run.Scrap;
+                if (_game.World is { Story: { } run } world)
+                    progress.Carry(world, run);
                 progress.Save();
             }
         }
         _checkpoint = now.Checkpoint;
-    }
-
-    // The names of Ike's and Bob's seats as the cards have them, in seat order whoever plays.
-    private (string Ike, string Bob) Names(StoryReadout now)
-    {
-        var story = _game.World.Story!;
-        return (StoryReadout.NameOf(_game.World, story, story.Seats[1]), StoryReadout.NameOf(_game.World, story, story.Seats[2]));
     }
 
     public override void _Draw()
@@ -106,7 +101,6 @@ public partial class StoryHud : Control
         if (_size == Vector2.Zero || _now is not { } now)
             return;
         DrawBootView(now);
-        DrawDanger(now);
         DrawLabels(now);
         if (Shows(BootPart.Way))
         {
@@ -118,7 +112,10 @@ public partial class StoryHud : Control
             DrawPrompts(now);
         DrawCall();
         if (Shows(BootPart.Hero))
+        {
             DrawHero(now);
+            DrawAbilities();
+        }
         if (Shows(BootPart.Objective))
             DrawTop(now);
         if (Shows(BootPart.Grunts))
@@ -137,11 +134,41 @@ public partial class StoryHud : Control
         DrawStealth(now);
         // Act 1's spots on open ground: their marks, prompts and the hold's bar (StoryHud.Field).
         DrawField(now);
+        DrawAimed(now);
         DrawConsole();
         DrawHolds();
+        // The quest log on its key (StoryHud.Log).
+        DrawLog(now);
+        // The crash planet's map on Tab (StoryHud.Map).
+        DrawMap(now);
         DrawEnd(now);
+        DrawSaved();
         // Over everything: the Notabschaltung (StoryHud.Shutdown).
         DrawShutdown(now);
+    }
+
+    // When the game last saved by itself (user 2026-12-19: autosaves instead of checkpoints, and the player should see them).
+    private double _savedAt = double.NegativeInfinity;
+
+    /// <summary>The game saved the story by itself: said small in the top right corner for a moment.</summary>
+    public void Saved() => _savedAt = _time;
+
+    private void DrawSaved()
+    {
+        var age = (float)(_time - _savedAt);
+        if (age > 2.6f)
+            return;
+        var alpha = Mathf.Clamp(age / 0.25f, 0, 1) * Mathf.Clamp((2.6f - age) / 0.6f, 0, 1);
+        var at = new Vector2(_size.X - 28 * _u, 44 * _u);
+        // A disc turning while it fades in, as a save marker.
+        var turn = age * 5;
+        for (var i = 0; i < 8; i++)
+        {
+            var angle = turn + i * Mathf.Tau / 8;
+            DrawCircle(at + new Vector2(-12 * _u, -9 * _u) + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 7 * _u, 1.6f * _u,
+                new Color(MenuTheme.Glow, alpha * (0.3f + 0.7f * i / 7)));
+        }
+        _ink.Say(at + new Vector2(-28 * _u, 0), Lang.T("Autosaved").Caps(), 15, new Color(MenuTheme.Text, alpha * 0.9f), 1, outline: 2);
     }
 
     // ---- the hero and the objective -----------------------------------------------------------------
@@ -151,12 +178,14 @@ public partial class StoryHud : Control
     {
         var at = new Vector2(Left + 16 * _u, 6 * _u);
         var box = new Rect2(at, new Vector2(300, 52) * _u);
-        var hurt = now.Health < 0.3f;
-        _ink.Plate(box, HudInk.Plating, hurt ? HudInk.Danger : MenuTheme.Edge, 8);
-        _ink.Glyph(HangarGlyphs.All.GetValueOrDefault(now.IsLocator ? "GEO_LOCATOR" : "GRUNT"), new Rect2(at + new Vector2(8, 6) * _u, new Vector2(40, 40) * _u), hurt ? HudInk.Danger : MenuTheme.Glow);
+        // Low health is not signalled: the plate and the glyph keep their colours (user 2026-12-18: "keine warnung bei wenig
+        // leben"); only the original's near-death report is heard (Machines.Sim.Story.StoryReports). The bar is coloured by
+        // its level as the original's health bars were.
+        _ink.Plate(box, HudInk.Plating, MenuTheme.Edge, 8);
+        _ink.Glyph(HangarGlyphs.All.GetValueOrDefault(now.IsLocator ? "GEO_LOCATOR" : "GRUNT"), new Rect2(at + new Vector2(8, 6) * _u, new Vector2(40, 40) * _u), MenuTheme.Glow);
         _ink.Say(at + new Vector2(56, 23) * _u, _ink.Fit(now.HeroName.Caps(), 21, 230), 21, MenuTheme.Text);
         var health = new Rect2(at + new Vector2(56, 31) * _u, new Vector2(228, 8) * _u);
-        _ink.Bar(health, now.Health, hurt ? HudInk.Danger : now.Health < 0.6f ? HudInk.Warning : MenuTheme.Glow);
+        _ink.Bar(health, now.Health, now.Health < 0.3f ? HudInk.Danger : now.Health < 0.6f ? HudInk.Warning : MenuTheme.Glow);
         _ink.Thin(new Rect2(at + new Vector2(56, 43) * _u, new Vector2(228, 3) * _u), now.Armour, HudInk.Ice);
         DrawDrive(now, at + new Vector2(308, 0) * _u);
         if (_game.World.Story is { } run && GameWorld.ScrapCounts(run))
@@ -243,30 +272,6 @@ public partial class StoryHud : Control
 
     // ---- over the view ------------------------------------------------------------------------------
 
-    private static readonly Lazy<Texture2D> Edge = new(() => new GradientTexture2D
-    {
-        Fill = GradientTexture2D.FillEnum.Radial,
-        FillFrom = new Vector2(0.5f, 0.5f),
-        FillTo = new Vector2(1.02f, 0.5f),
-        Width = 256,
-        Height = 256,
-        Gradient = new Gradient { Offsets = [0.55f, 1f], Colors = [new Color(1, 1, 1, 0), new Color(1, 1, 1, 1)] },
-    });
-
-    /// <summary>The red at the edges of a hero nearly gone, and red at the edges while a hunter sees the trio.</summary>
-    private void DrawDanger(StoryReadout now)
-    {
-        if (!Driving || now.Ending is not null)
-            return;
-        if (now.Health < 0.35f)
-        {
-            var beat = 0.65f + 0.35f * MathF.Sin((float)_time * (now.Health < 0.15f ? 9 : 5));
-            DrawTextureRect(Edge.Value, new Rect2(Vector2.Zero, _size), false, new Color(HudInk.Danger, (0.35f - now.Health) / 0.35f * 0.8f * beat));
-        }
-        else if (now.Spotted)
-            DrawTextureRect(Edge.Value, new Rect2(Vector2.Zero, _size), false, new Color(HudInk.Danger, 0.18f + 0.1f * MathF.Sin((float)_time * 6)));
-    }
-
     /// <summary>
     /// The way: the next waypoint marked where it lies and the objective once it is in sight, by an arrow at the edge when
     /// out of view; an objective of several goals marks each by its name.
@@ -317,6 +322,9 @@ public partial class StoryHud : Control
         var screen = new Rect2(Left, 0, _size.X - Left, _size.Y);
         if (front && view.HasPoint(at))
         {
+            // A black edge under the diamond: gold on sand was hard to see (play test 2026-12-12, A1-08).
+            DrawPolyline([at + new Vector2(0, -r), at + new Vector2(r, 0), at + new Vector2(0, r), at + new Vector2(-r, 0), at + new Vector2(0, -r)],
+                new Color(MarkEdge, MarkEdge.A * tint.A), 5.5f * _u, true);
             _ink.Mark(at, r, tint);
             _ink.Tag(at + new Vector2(0, -r - 14 * _u), label, tint, screen);
             return;
@@ -398,6 +406,11 @@ public partial class StoryHud : Control
         }
     }
 
+    /// <summary>
+    /// A card of the trio: the machine's picture as the game's own first person shows it (the radar's green picture of the
+    /// driven machine, Radar.MachinePicture; play test 2026-12-12, A1-10) or, without the game copy's bitmap, the hangar's
+    /// line drawing; knocked down, the scrap heap.
+    /// </summary>
     private void DrawCard(GruntReadout grunt, Rect2 card, string glyph)
     {
         var (colour, edge) = grunt.Doing switch
@@ -408,10 +421,15 @@ public partial class StoryHud : Control
             _ => (grunt.Health < 0.3f ? HudInk.Danger : MenuTheme.Glow, grunt.Health < 0.3f ? HudInk.Danger : MenuTheme.Edge),
         };
         _ink.Plate(card, MenuTheme.Well, edge, 6);
-        _ink.Glyph(HangarGlyphs.All.GetValueOrDefault(grunt.Doing == GruntDoing.Down ? "scrap" : glyph), new Rect2(card.Position + new Vector2(4, 4) * _u, new Vector2(34, 34) * _u), colour);
-        _ink.Say(card.Position + new Vector2(44, 19) * _u, _ink.Fit(grunt.Name.Caps(), 15, CardWidth - 50), 15, grunt.Doing == GruntDoing.Dormant ? MenuTheme.Dim : MenuTheme.Text);
-        DrawDoing(grunt.Doing, card.Position + new Vector2(52, 33) * _u);
-        _ink.Say(card.Position + new Vector2(62, 38) * _u, _ink.Fit(Lang.T(DoingWord(grunt.Doing)).Caps(), 11, CardWidth - 66 - (grunt.Person ? 12 : 0)), 11, colour);
+        var picture = new Rect2((card.Position + new Vector2(3, 3) * _u).Round(), Vector2.One * Mathf.Round(40 * _u));
+        if (grunt.Doing != GruntDoing.Down && grunt.Actor is { } id && _game.World.Find<Machine>(id) is { } machine
+            && Radar.MachinePicture(machine, picture.Size.X) is { } shown)
+            DrawTextureRect(shown, picture, false, new Color(1, 1, 1, grunt.Doing == GruntDoing.Dormant ? 0.45f : 1));
+        else
+            _ink.Glyph(HangarGlyphs.All.GetValueOrDefault(grunt.Doing == GruntDoing.Down ? "scrap" : glyph), new Rect2(card.Position + new Vector2(4, 4) * _u, new Vector2(34, 34) * _u), colour);
+        _ink.Say(card.Position + new Vector2(48, 19) * _u, _ink.Fit(grunt.Name.Caps(), 15, CardWidth - 54), 15, grunt.Doing == GruntDoing.Dormant ? MenuTheme.Dim : MenuTheme.Text);
+        DrawDoing(grunt.Doing, card.Position + new Vector2(56, 33) * _u);
+        _ink.Say(card.Position + new Vector2(66, 38) * _u, _ink.Fit(Lang.T(DoingWord(grunt.Doing)).Caps(), 11, CardWidth - 70 - (grunt.Person ? 12 : 0)), 11, colour);
         if (grunt.Person)
             _ink.Say(new Vector2(card.End.X - 6 * _u, card.Position.Y + 38 * _u), "P", 11, MenuTheme.Dim, 1);
         var bar = new Rect2(card.Position + new Vector2(6, 48) * _u, new Vector2(CardWidth - 12, 7) * _u);
@@ -438,8 +456,10 @@ public partial class StoryHud : Control
         const float height = 26, sign = 20, gap = 8;
         float Wide(KeyMap.Act act) => Mathf.Max(_ink.Width(KeyMap.Name(act), 13) / _u + 8, 18);
         float Word(string word) => _ink.Width(Lang.T(word), 12) / _u;
-        // With a squad (act 2) its own order joins the tab.
+        // With a squad (act 2) its own order joins the tab; while Old Iron stands in the armoury, the order to carry a barrel.
         var orders = _game.World.Story?.Squad.Recruits.Count > 0 ? [.. Orders, (KeyMap.Act.SquadStrike, GruntDoing.Moving, "Attack")] : Orders;
+        if (_game.World.Story is { } story && _game.World.BarrelsLive(story))
+            orders = [.. orders, (KeyMap.Act.GruntCarry, GruntDoing.Moving, "Barrel")];
         var width = orders.Sum(order => Wide(order.Act) + sign + Word(order.Word) + gap * 2) + gap;
         var tab = new Rect2(at - new Vector2(0, height + 2) * _u, new Vector2(width, height) * _u);
         _ink.Plate(tab, HudInk.Plating, MenuTheme.Edge, 6);
@@ -528,49 +548,80 @@ public partial class StoryHud : Control
         var centre = device.Middle;
         var radius = TrackerRadius * _u;
         device.Plate();
-        device.Scale(4);
         var ping = (float)Math.Clamp((_time - _pinged) / 0.6, 0, 1);
+        var camera = GetViewport().GetCamera3D();
+        // On the crash planet the tracker shows the ground from above under the fog of war, out to MapRange, the view's way
+        // up (StoryHud.Map; play test 2026-12-12, A1-01); its inner ring is then how far it hears motion.
+        var self = _game.World?.HeroOf(Game.Me);
+        var ahead = MapAhead(camera);
+        var ground = _game.World is { Story.Fog.Any: true } && self is not null && ahead is not null;
+        var range = ground ? MapRange : StoryReadout.TrackerRange;
+        if (ground)
+            DrawTrackerGround(centre, radius, _game.World!, _game.World!.Story!.Fog, self!.Position, ahead!.Value);
+        // Which way a place lies from where the view looks: 0 ahead, positive to the right. Over the ground's picture
+        // from straight above, as the picture lies; else as the camera sees it.
+        float AngleTo(System.Numerics.Vector2 at)
+        {
+            if (ground)
+            {
+                var (d, a) = (at - self!.Position, ahead!.Value);
+                return MathF.Atan2(d.Y * a.X - d.X * a.Y, d.X * a.X + d.Y * a.Y);
+            }
+            var local = camera!.GlobalTransform.AffineInverse() * ActorView.World(at);
+            return MathF.Atan2(local.X, -local.Z);
+        }
+        if (ground)
+        {
+            DrawArc(centre, radius * StoryReadout.TrackerRange / range, 0, Mathf.Tau, 48, new Color(MenuTheme.Glow, 0.45f), Mathf.Max(1, _u), true);
+            DrawArc(centre, radius, 0, Mathf.Tau, 48, new Color(MenuTheme.Glow, 0.5f), Mathf.Max(1, _u), true);
+        }
+        else
+            device.Scale(4);
         // The ping going out from the middle.
         if (ping < 1)
             DrawArc(centre, radius * ping, 0, Mathf.Tau, 48, new Color(MenuTheme.Glow, 0.6f * (1 - ping)), 2 * _u, true);
         device.Own();
-        var camera = GetViewport().GetCamera3D();
         var lit = 1 - (float)Math.Clamp((_time - _pinged) / 1.1, 0, 1);
         foreach (var contact in now.Contacts)
         {
-            var angle = camera is not null ? Bearing(camera, contact) : contact.Bearing;
-            var reach = Mathf.Clamp(contact.Distance / StoryReadout.TrackerRange, 0, 1) * radius;
+            var angle = ground ? AngleTo(contact.Position) : camera is not null ? Bearing(camera, contact) : contact.Bearing;
+            var reach = Mathf.Clamp(contact.Distance / range, 0, 1) * radius;
             var at = centre + new Vector2(MathF.Sin(angle), -MathF.Cos(angle)) * reach;
             DrawCircle(at, 9 * _u, new Color(MenuTheme.Glow, 0.15f * lit + 0.05f));
+            // Over the ground's picture a blip keeps a dark rim, lit or not.
+            if (ground)
+                DrawCircle(at, 6.5f * _u, new Color(MarkEdge, 0.75f));
             DrawCircle(at, 4.5f * _u, new Color(MenuTheme.Glow.Lerp(Colors.White, 0.4f), 0.35f + 0.65f * lit));
         }
         // A notch on the rim towards a place beyond the tracker's reach.
         void Notch(System.Numerics.Vector2 at, Color colour)
         {
-            var local = camera!.GlobalTransform.AffineInverse() * ActorView.World(at);
-            var angle = MathF.Atan2(local.X, -local.Z);
+            var angle = AngleTo(at);
             var way = new Vector2(MathF.Sin(angle), -MathF.Cos(angle));
             var tip = centre + way * (radius + 2 * _u);
             var side = new Vector2(-way.Y, way.X) * 5 * _u;
-            DrawColoredPolygon([tip, tip - way * 9 * _u + side, tip - way * 9 * _u - side], colour);
+            Edged([tip, tip - way * 9 * _u + side, tip - way * 9 * _u - side], colour);
         }
         // Where a place within its reach lies on the tracker, or null beyond it.
         Vector2? OnTracker(System.Numerics.Vector2 at)
         {
             var hero = _game.World?.HeroOf(Game.Me);
-            if (hero is null || System.Numerics.Vector2.Distance(at, hero.Position) > StoryReadout.TrackerRange)
+            if (hero is null || System.Numerics.Vector2.Distance(at, hero.Position) > range)
                 return null;
-            var local = camera!.GlobalTransform.AffineInverse() * ActorView.World(at);
-            var angle = MathF.Atan2(local.X, -local.Z);
-            var reach = System.Numerics.Vector2.Distance(at, hero.Position) / StoryReadout.TrackerRange * radius;
+            var angle = AngleTo(at);
+            var reach = System.Numerics.Vector2.Distance(at, hero.Position) / range * radius;
             return centre + new Vector2(MathF.Sin(angle), -MathF.Cos(angle)) * reach;
         }
-        // The goals' bearings, gold notches on the rim.
+        // The goals' bearings, gold notches on the rim, with a black edge as every mark (play test 2026-12-12, A1-08).
         foreach (var (_, at) in now.Goals)
         {
             if (camera is null)
                 break;
-            Notch(at, HudInk.Gold);
+            // On the ground's picture a goal within reach stands where it lies.
+            if (ground && OnTracker(at) is { } near)
+                Diamond(near, 6 * _u, HudInk.Gold);
+            else
+                Notch(at, HudInk.Gold);
         }
         if (camera is not null)
         {
@@ -579,7 +630,7 @@ public partial class StoryHud : Control
                 foreach (var (at, share) in PulsedFinds(world, run))
                 {
                     if (OnTracker(at) is { } point)
-                        DrawColoredPolygon([point + new Vector2(0, -5) * _u, point + new Vector2(5, 0) * _u, point + new Vector2(0, 5) * _u, point + new Vector2(-5, 0) * _u], new Color(HudInk.Gold, share));
+                        Diamond(point, 5 * _u, new Color(HudInk.Gold, share));
                     else
                         Notch(at, new Color(HudInk.Gold, share));
                 }
@@ -590,11 +641,17 @@ public partial class StoryHud : Control
             foreach (var at in now.Radio)
             {
                 if (OnTracker(at) is { } point)
+                {
+                    DrawArc(point, 7 * _u, 0, Mathf.Tau, 20, MarkEdge, 4 * _u, true);
                     DrawArc(point, 7 * _u, 0, Mathf.Tau, 20, HudInk.Warning, 1.5f * _u, true);
+                }
                 else
                     Notch(at, HudInk.Warning);
             }
         }
+        // The pod on the ground's picture, a white square, while it lies within the tracker's reach.
+        if (ground && camera is not null && OnTracker(Act1.Pod) is { } pod)
+            Edged([pod + new Vector2(-4, -4) * _u, pod + new Vector2(4, -4) * _u, pod + new Vector2(4, 4) * _u, pod + new Vector2(-4, 4) * _u], Colors.White);
         var label = now.Contacts.Count > 0 ? $"{Mathf.RoundToInt(now.Contacts[0].Distance)} m" : "--";
         _ink.Say(new Vector2(device.Map.Position.X + 7 * _u, device.Map.End.Y - 7 * _u), Lang.T("Motion").Caps(), 13, MenuTheme.Dim, outline: 1);
         _ink.Say(new Vector2(device.Map.End.X - 7 * _u, device.Map.End.Y - 7 * _u), label, 16, now.Contacts.Count > 0 ? HudInk.Warning : MenuTheme.Dim, 1, outline: 1);
@@ -645,7 +702,7 @@ public partial class StoryHud : Control
 
     // ---- calls and floats ------------------------------------------------------------------------------
 
-    private sealed record Shout(string Title, string? Line, Color Colour, float Seconds);
+    private sealed record Shout(string Title, string? Line, Color Colour, float Seconds, bool Small = false);
 
     private readonly List<Shout> _calls = [];
     private bool _busy;
@@ -659,7 +716,7 @@ public partial class StoryHud : Control
     /// A call across the view: a section's title, the alarm, a checkpoint reached. A newer call under the same title (the next
     /// objective) takes the place of one still waiting and cuts one showing short, so the card never shows a step already done.
     /// </summary>
-    public void Announce(string title, string? line, Color colour, float seconds = 3)
+    public void Announce(string title, string? line, Color colour, float seconds = 3, bool small = false)
     {
         _calls.RemoveAll(call => call.Title == title && !ReferenceEquals(call, _calls[0]));
         if (_calls.Count > 0 && _calls[0].Title == title && _calls[0].Line != line)
@@ -669,7 +726,7 @@ public partial class StoryHud : Control
         }
         if (_calls.Count > 2)
             _calls.RemoveAt(1);
-        _calls.Add(new Shout(title, line, colour, seconds));
+        _calls.Add(new Shout(title, line, colour, seconds, small));
         if (_calls.Count == 1)
             _callStarted = _time;
     }
@@ -699,9 +756,11 @@ public partial class StoryHud : Control
         var opening = Mathf.Clamp(age / 0.22f, 0, 1);
         var alpha = opening * Mathf.Clamp((call.Seconds - age) / 0.45f, 0, 1);
         var middle = Left + (_size.X - Left) / 2;
-        var width = (_size.X - Left) * (_busy ? 0.24f : 0.42f) * (1 - (1 - opening) * (1 - opening));
-        _ink.Call(middle, _size.Y * (_busy ? 0.19f : 0.28f), width, call.Title, call.Line, call.Colour, alpha,
-            (_size.X - Left) / _u * (_busy ? 0.45f : 0.8f), _busy ? 0.5f : 1);
+        // A small call (an objective) stands high and narrow, as every call does while the alarm or a seeker is on.
+        var small = _busy || call.Small;
+        var width = (_size.X - Left) * (small ? 0.24f : 0.42f) * (1 - (1 - opening) * (1 - opening));
+        _ink.Call(middle, _size.Y * (small ? 0.19f : 0.28f), width, call.Title, call.Line, call.Colour, alpha,
+            (_size.X - Left) / _u * (small ? 0.45f : 0.8f), small ? 0.5f : 1);
     }
 
     private void DrawFloats()
@@ -723,7 +782,7 @@ public partial class StoryHud : Control
     public static (string Title, string Line, string Prompt) EndWords(StoryEnding ending, bool online, bool host) => (
         ending == StoryEnding.Crashed ? Lang.T("Crashed") : Lang.T("{0} lost", StoryReadout.LocatorName),
         ending == StoryEnding.Crashed ? Lang.T("The ship went down before the pod was away.") : Lang.T("Without the Locator there is no way out."),
-        !online ? Lang.T("From the checkpoint ({0})", Lang.T("Space"))
+        !online ? Lang.T("Load the last save ({0})", Lang.T("Space"))
             : host ? Lang.T("To the room, on from the checkpoint ({0})", Lang.T("Space"))
             : Lang.T("To the room, the host goes on from the checkpoint ({0})", Lang.T("Space")));
 
@@ -740,7 +799,8 @@ public partial class StoryHud : Control
         _ink.Say(new Vector2(middle, box.Position.Y + 108 * _u), _ink.Fit(line, 22, 640), 22, MenuTheme.Text, 0.5f);
         var beat = 0.75f + 0.25f * MathF.Sin((float)_time * 4);
         _ink.Prompt(new Vector2(middle, box.Position.Y + 146 * _u), prompt, new Color(MenuTheme.Glow, beat), 24);
-        _ink.Say(new Vector2(middle, box.End.Y - 14 * _u), Lang.T("Checkpoint {0}", now.Checkpoint), 15, MenuTheme.Dim, 0.5f);
+        if (_game.Online)
+            _ink.Say(new Vector2(middle, box.End.Y - 14 * _u), Lang.T("Checkpoint {0}", now.Checkpoint), 15, MenuTheme.Dim, 0.5f);
     }
 
     public override void _Input(InputEvent @event)
@@ -755,7 +815,7 @@ public partial class StoryHud : Control
         if (@event is InputEventKey { Pressed: true, Echo: false } key && key.Keycode is Key.Space or Key.Enter or Key.KpEnter)
         {
             GetViewport().SetInputAsHandled();
-            _game.FromCheckpoint();
+            _game.FromLastSave();
         }
     }
 }

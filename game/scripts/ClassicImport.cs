@@ -6,29 +6,21 @@ namespace Machines.Game;
 /// Imports the original models and terrain from the player's own copy of the game, as tools/classic-export/run.sh
 /// does: the exporter (shipped in <c>tools/classic-export</c>) loads <c>models.bin</c> and each planet's
 /// <c>pdata/*.psb</c> with the original engine and writes them to <c>classic/</c>. Nothing from the game is
-/// shipped with the remake; it only ever comes from the copy the player points at. A download that carries the
-/// asset pack (<see cref="AssetPack"/>, <c>tools/release/build-complete.sh</c>) opens it with the copy instead of
-/// exporting and upscaling, so that every look is there as it was made, byte for byte.
+/// shipped with the remake; it only ever comes from the copy the player points at. A packaged build (one with
+/// <c>variant.txt</c>, as the releases are since 0.9.3) imports nothing: it downloads the sealed asset pack and opens it
+/// with CD 1 in a drive before the menus (<see cref="AssetDownload"/>, <see cref="DiscGate"/>), and the original's files
+/// it reads come from the pack too (<c>game-copy/</c>), so <c>classic/game_path.txt</c> is not needed there.
 /// </summary>
 public static class ClassicImport
 {
     private static string ToolFolder => Path.Combine(Paths.Root, "tools", "classic-export");
     private static string Exporter => Path.Combine(ToolFolder, "classic_export.exe");
 
-    /// <summary>The exporter is part of this build (release builds for Windows), or the asset pack is.</summary>
+    /// <summary>The exporter is part of this build, or the build is a packaged one that downloads the asset pack.</summary>
     public static bool Available => Packed || (OperatingSystem.IsWindows() && File.Exists(Exporter) && File.Exists(Path.Combine(ToolFolder, "models.txt")));
 
-    /// <summary>The pack of every look's assets beside the game (<see cref="AssetPack"/>).</summary>
-    public static string PackFolder => Path.Combine(Paths.Root, AssetPack.FolderName);
-
-    /// <summary>This download carries the asset pack.</summary>
-    public static bool Packed => File.Exists(Path.Combine(PackFolder, AssetPack.ManifestName));
-
-    /// <summary>
-    /// The pack beside the game has not been opened into <c>classic/</c> yet (a first start, or an update that brought a
-    /// new pack): the import, or the copy imported before, opens it.
-    /// </summary>
-    public static bool PackWaiting => Packed && AssetPack.Read(PackFolder) is { } pack && AssetPack.Opened(Paths.Classic) != pack.Id;
+    /// <summary>This build is a packaged one: it downloads the asset pack and opens it with the CD (<see cref="DiscGate"/>).</summary>
+    public static bool Packed => DiscGate.Packaged(Paths.Root);
 
     public static bool Imported => Directory.Exists(Path.Combine(Paths.Classic, "models"));
 
@@ -56,22 +48,28 @@ public static class ClassicImport
     public static string DiscCopy => Path.Combine(Paths.Root, "game-copy");
 
     /// <summary>The copy the last import came from, while it is still there.</summary>
-    public static string? CurrentCopy
+    public static string? CurrentCopy => CopyIn(Paths.Root);
+
+    /// <summary>
+    /// The original's files the game in <paramref name="root"/> reads: with the asset pack those it opened into
+    /// <c>game-copy/</c>, else the copy the last import came from (<c>classic/game_path.txt</c>, a relative path from the
+    /// game's folder), while it is still there.
+    /// </summary>
+    public static string? CopyIn(string root)
     {
-        get
-        {
-            var file = Path.Combine(Paths.Classic, "game_path.txt");
-            if (!File.Exists(file))
-                return null;
-            var folder = File.ReadAllText(file).Trim();
-            if (!Path.IsPathRooted(folder))
-                folder = Path.GetFullPath(Path.Combine(Paths.Root, folder));
-            return Directory.Exists(folder) ? folder : null;
-        }
+        if (DiscGate.Packaged(root))
+            return Path.Combine(root, DiscGate.CopyFolder) is var unpacked && Directory.Exists(unpacked) ? unpacked : null;
+        var file = Path.Combine(root, "classic", "game_path.txt");
+        if (!File.Exists(file))
+            return null;
+        var folder = File.ReadAllText(file).Trim();
+        if (!Path.IsPathRooted(folder))
+            folder = Path.GetFullPath(Path.Combine(root, folder));
+        return Directory.Exists(folder) ? folder : null;
     }
 
-    /// <summary>The copy came from the CDs but CD 2's films are not in it yet.</summary>
-    public static bool FilmsMissing => CurrentCopy is { } copy
+    /// <summary>The copy came from the CDs but CD 2's films are not in it yet (never with the pack, which has them).</summary>
+    public static bool FilmsMissing => !Packed && CurrentCopy is { } copy
         && Path.GetFullPath(copy).Equals(Path.GetFullPath(DiscCopy), StringComparison.OrdinalIgnoreCase)
         && !GameDisc.HasFilms(copy);
 
@@ -93,6 +91,9 @@ public static class ClassicImport
     /// </summary>
     public static string? FromSource(string source, Action<string> progress)
     {
+        // A packaged build imports nothing: CD 1 only opens the downloaded pack (MACHINES_IMPORT does this way what the start does).
+        if (Packed)
+            return Unlock(source, progress);
         try
         {
             using var disc = GameDisc.Open(source);
@@ -137,7 +138,7 @@ public static class ClassicImport
     public static string? Run(string gameFolder, Action<string> progress)
     {
         if (Packed)
-            return Open(gameFolder, progress);
+            return Unlock(gameFolder, progress);
         var data = Paths.OriginalData;
         var sounds = Path.Combine(data, "sounds", "snddef64.dat");
         Directory.CreateDirectory(Paths.Classic);
@@ -171,24 +172,19 @@ public static class ClassicImport
     }
 
     /// <summary>
-    /// Opens the asset pack with the game copy in <paramref name="gameFolder"/> into <c>classic/</c>: the copy must be
-    /// the game's (<see cref="GameDisc.Check"/>), and its files are the key.
+    /// Downloads the asset pack and opens it with CD 1 at <paramref name="source"/> (see <see cref="DiscGate.UpdateFrom"/>).
+    /// Returns an error or null.
     /// </summary>
-    private static string? Open(string gameFolder, Action<string> progress)
+    private static string? Unlock(string source, Action<string> progress)
     {
-        if (GameDisc.Check(gameFolder) != GameDisc.Proof.Owned)
-            return Lang.T("That copy's files are not those of the Machines CD, so it cannot open the remake's assets.");
         try
         {
-            Directory.CreateDirectory(Paths.Classic);
-            AssetPack.Install(PackFolder, Paths.Classic, AssetPack.Key(gameFolder),
-                (done, total) => progress(Lang.T("Unlocking the remake's assets: {0} of {1}", done, total)));
+            DiscGate.UpdateFrom(Paths.Root, source, progress);
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException or AssetDownload.DownloadException)
         {
-            return Lang.T("Unlocking the remake's assets failed: {0}", exception.Message);
+            return Lang.T("Downloading the remake's assets failed: {0}", Lang.T(exception.Message));
         }
-        File.WriteAllText(Path.Combine(Paths.Classic, "game_path.txt"), Slashes(gameFolder));
         progress(Lang.T("Done."));
         return null;
     }

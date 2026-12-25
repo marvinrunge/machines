@@ -1,0 +1,402 @@
+// Akt 5 "Refugium" (docs/STORY.md: Handlungsbogen Akt 5, "Das Refugium", the obstacle table of "Die Suche im Detail", the
+// Akt 5 rows of "Entscheidungen pro Akt"): the builders' bunker under the ice, the largest dungeon of the game. A first
+// draft: STORY.md names the stations of the way in and what happens inside, not the rooms.
+//   node tools/deck/build.mjs tools/deck/plans/refugium.plan && node tools/deck/deck.mjs data/planets/refugium/refugium.deck
+//
+// The plan is the builders': one axis from west to east (entrance, lock, antechamber, steel door, main axis, rotunda,
+// reactor), a cross axis through the rotunda (north and south: two capsule sectors each, and at each end a chapel-like
+// room), and a service ring round the rotunda with the four switch rooms. Mirror lines: y = 300 and, inside, x = 548.
+// Who fits where:
+//   Goliath (20 m+)   the main axis only: gates and the steel door are 24 m, the axis 32 m wide, the lift gate 24 m.
+//   Reaper class      16 m blast doors: the cross axis and the capsule sectors, not the ring's rooms (8 m doors).
+//   Grunts            everything but the ducts and the lock's control room.
+//   L-7               the 3 m ducts: V1 (lock control), V2 (switch room A), V3 (into the iced-up sector B), V4 (switch room C).
+deck refugium 900 600
+title Akt 5 "Refugium", the builders' bunker under the ice (docs/STORY.md, Handlungsbogen Akt 5 and "Die Suche im Detail")
+note The way: the blasted entrance and its tunnel (1), the builders' lock, opened with the Altschlüssel from its control room (2),
+note the antechamber with the molten steel door C: the Goliath breaks it, or the trio leaves by the ice breach (exit_eishoehlen,
+note the map eishoehlen) and comes back at from_eishoehlen behind the door (3). Inside: emergency power by hand, the ring and
+note its four switch rooms, one feed each (4), the four capsule sectors, of which one is given up (5), the first capsule in
+note the apse, where the core's last layer opens (6), and the reactor, which ignites: the drill breach and the lift up (7).
+
+// ---- Section 1: the buried entrance, opened by the ion cannon: a ragged hole in rock and ice. Then the builders' tunnel,
+// with the dogleg and the dead-end pocket of a blast trap, so the lock does not lie in line with the entrance.
+room EIN 8 172 64 260 h=20 s=1 | Verschütteter Eingang (vom Ionenstrahl freigesprengt)
+fill # 8 172 28 184
+fill # 8 184 16 196
+fill # 8 240 20 260
+fill # 20 252 32 260
+fill # 44 172 64 188
+fill # 52 188 64 200
+fill # 48 248 64 260
+fill # 56 232 64 248
+fill h 32 188 40 196
+fill h 24 232 32 240
+room ZU 64 200 132 232 h=16 s=1 | Zufahrtsstollen
+room ZK 100 200 132 316 h=16 s=1 | Zufahrtsstollen, Knick (Druckfalle)
+room ZS 100 284 148 316 h=16 s=1 | Zufahrtsstollen vor der Schleuse
+fill . 104 316 128 336
+// Rockfall left in the tunnel: 24 m stay free beside each heap (the Goliath's lane).
+fill h 76 200 88 208
+fill h 124 252 132 264
+marker spawn_l7 40 216 0 hero
+marker spawn_ike 28 206 0 hero
+marker spawn_bob 28 226 0 hero
+marker wrack_druckfalle 116 328 270 wreck pickup
+zone t_eingang 64 200 80 232 trigger
+light eingang EIN off
+light zufahrt ZU off
+light zufahrt_knick ZK off
+light zufahrt_schleuse ZS emergency
+
+// ---- Section 2: the builders' lock. Its control room has no door a machine fits: L-7 crawls the cable duct V1 from
+// the tunnel's bend, looks down into the lock through the grate and opens the outer gate with the Altschlüssel.
+duct V1a 132 216 144 219 s=2 | Kabelschacht zur Schleusenwarte
+duct V1b 141 216 144 244 s=2
+duct V1c 141 241 156 244 s=2
+room SW 156 232 196 268 h=6 s=2 nogrunt | Schleusenwarte (nur durch den Kabelschacht)
+fill g 168 268 184 272
+fill c 164 236 188 240
+marker console_schleuse 176 258 90 terminal hack altschluessel
+door A schleuse_aussen gate locked 148 288 152 312
+room SL 152 272 232 328 h=16 s=2 | Schleuse der Erbauer
+fill c 196 272 204 280
+fill c 216 272 224 280
+fill c 160 320 168 328
+fill c 196 320 204 328
+fill c 216 320 224 328
+door B schleuse_innen gate closed 232 288 236 312
+zone t_schleuse 176 284 208 316 trigger
+light schleusenwarte SW emergency
+light schleuse SL emergency
+
+// ---- Section 3: the antechamber and the steel door whose electronics have melted (C, 24 m: the Goliath breaks it). The
+// grates beside it show the gate chamber behind. Without the Goliath: north through the store, whose back wall the ice
+// has burst, into the ice caves (exit_eishoehlen); that way comes back in the pump room behind the door (from_eishoehlen).
+room EH 236 240 348 360 h=20 s=3 | Vorhalle
+fill h 260 264 268 272
+fill h 316 264 324 272
+fill h 260 328 268 336
+fill h 316 328 324 336
+door C stahltuer blast locked 348 288 352 312
+fill g 348 268 352 280
+fill g 348 320 352 332
+fill c 332 320 340 328
+// The builders' reception desks, north and south of the lane.
+fill c 280 248 304 256
+fill c 280 344 304 352
+marker console_stahltuer 328 324 0 terminal dead
+marker goliath_stahltuer 320 300 0 goliath route
+zone t_stahltuer 324 284 348 316 trigger
+door D vorhalle_nordlager door closed 288 360 296 364
+room GN 260 364 324 404 h=10 s=3 | Gerätelager Nord (vom Eis aufgedrückt)
+room EB 272 404 312 448 h=8 s=3 | Eisbruch (Ausgang in die Eishöhlen)
+fill # 272 416 280 448
+fill # 280 432 284 448
+fill # 304 424 312 448
+fill h 308 388 320 400
+fill h 264 392 272 404
+fill c 264 368 276 376
+prop nordlager_1 crate_large 312 372 0 301
+prop nordlager_2 crate_small 304 372 0 302
+marker exit_eishoehlen 294 442 90 route exit
+zone t_eishoehlen 284 432 304 448 trigger exit
+// The south store, the north one's twin, is whole: supplies.
+fill . 288 236 296 240
+room GS 260 196 324 236 h=10 s=3 | Gerätelager Süd
+prop suedlager_1 crate_large 268 204 0 303
+prop suedlager_2 crate_large 268 212 0 304
+prop suedlager_3 crate_large 316 204 0 305
+prop suedlager_4 crate_small 314 226 0 306
+fill c 284 204 300 212
+marker pickup_suedlager 292 218 270 pickup
+light vorhalle EH emergency
+light nordlager GN off
+light eisbruch EB off
+light suedlager GS off
+
+// ---- Section 4: emergency power, by hand. Behind the steel door the gate chamber, the main axis and the rotunda with
+// the main distribution board. Round the rotunda the service ring (16 m, 8 m doors: Grunts, no Reaper) and in its four
+// corners the switch rooms, one feed each, each reached another way:
+//   A  door I locked; L-7 crawls the vent V2 from the main axis.
+//   B  door J locked; the breaker is shot through the grate in the north wall, from the ring.
+//   C  door K locked; L-7 crawls the cable duct V4 from the south passage (so only once sector C/D's side is reached).
+//   D  door L only closed: a Grunt holds the switch.
+// The loop: E -> A -> ring north -> (north passage, sectors A and B) -> B -> ring east, reactor control -> D -> ring south
+// -> (south passage, sectors C and D) -> C -> G back to the axis. The rotunda's blast doors M and N are the short cuts
+// that open with the power.
+room TR 352 264 384 336 h=16 s=4 | Torkammer (hinter der Stahltür)
+room HA 384 284 500 316 h=16 s=4 | Hauptachse West
+// Buttresses along the axis: cover, 24 m stay free between them.
+fill c 400 284 408 288
+fill c 400 312 408 316
+fill c 448 284 456 288
+fill c 448 312 456 316
+fill c 480 284 488 288
+fill c 480 312 488 316
+fill . 364 336 372 340
+room PK 356 340 412 376 h=10 s=3 | Pumpenkammer (Eisbruch: Rückweg aus den Eishöhlen)
+fill . 372 376 396 388
+fill . 376 388 388 396
+fill h 400 364 412 376
+marker from_eishoehlen 382 390 270 route entry
+zone t_rueckweg 372 376 396 396 trigger entry
+fill . 364 260 372 264
+room PS 356 224 412 260 h=10 s=4 | Werkstatt (Reparatur)
+fill c 392 228 408 236
+prop werkstatt_1 crate_large 362 230 90 307
+prop werkstatt_2 crate_small 362 252 0 308
+marker repair_werkstatt 384 244 0 repair safe
+door E ring_nordwest door closed 424 316 432 320
+room G1 420 320 436 396 h=8 s=4 | Versorgungsring Nordwest
+room G2 420 380 536 396 h=8 s=4 | Versorgungsring Nord (West)
+room G7 560 380 676 396 h=8 s=4 | Versorgungsring Nord (Ost)
+room G3 660 320 676 396 h=8 s=4 | Versorgungsring Nordost
+door F ring_nordost door closed 664 316 672 320
+door G ring_suedwest door locked 424 280 432 284
+room G6 420 204 436 280 h=8 s=4 | Versorgungsring Südwest
+room G5 420 204 536 220 h=8 s=4 | Versorgungsring Süd (West)
+room G8 560 204 676 220 h=8 s=4 | Versorgungsring Süd (Ost)
+room G4 660 204 676 280 h=8 s=4 | Versorgungsring Südost
+door H ring_suedost door locked 664 280 672 284
+// The ring crosses the north and south passages through 8 m mouths, so that nothing bigger than a Grunt gets into it.
+fill . 536 384 540 392
+fill . 556 384 560 392
+fill . 536 208 540 216
+fill . 556 208 560 216
+room S1 440 324 492 376 h=8 s=4 feed=a | Schaltraum A
+door I schaltraum_a door locked 460 376 468 380
+duct V2 464 316 467 324 s=4 | Lüftungsschacht in den Schaltraum A
+fill c 444 328 452 344
+fill c 480 356 488 372
+marker schalter_a 466 352 90 switch terminal noise
+room S2 604 324 656 376 h=8 s=4 feed=b | Schaltraum B
+door J schaltraum_b door locked 656 344 660 352
+fill g 624 376 632 380
+fill c 608 328 616 344
+fill c 644 356 652 372
+marker schalter_b 628 368 90 switch shoot noise
+room S3 440 224 492 276 h=8 s=4 feed=c | Schaltraum C
+door K schaltraum_c door locked 436 244 440 252
+duct V4 492 236 540 239 s=4 | Kabelschacht aus dem Südgang in den Schaltraum C
+fill c 444 256 452 272
+fill c 480 228 488 232
+marker schalter_c 466 252 90 switch terminal noise
+room S4 604 224 656 276 h=8 s=4 feed=d | Schaltraum D
+door L schaltraum_d door closed 624 220 632 224
+fill c 608 256 616 272
+fill c 644 228 652 244
+marker schalter_d 630 252 90 switch hold noise
+// The rotunda: an octagon, the distribution board in its middle, four console islands. 24 m stay free round the board.
+room RO 500 252 596 348 h=24 s=4 | Rotunde (Hauptverteiler)
+fill # 500 344 516 348
+fill # 500 340 512 344
+fill # 500 336 508 340
+fill # 500 332 504 336
+fill # 580 344 596 348
+fill # 584 340 596 344
+fill # 588 336 596 340
+fill # 592 332 596 336
+fill # 500 252 516 256
+fill # 500 256 512 260
+fill # 500 260 508 264
+fill # 500 264 504 268
+fill # 580 252 596 256
+fill # 584 256 596 260
+fill # 588 260 596 264
+fill # 592 264 596 268
+fill c 544 296 552 304
+fill c 516 264 528 272
+fill c 568 264 580 272
+fill c 516 328 528 336
+fill c 568 328 580 336
+marker console_verteiler 548 308 270 terminal hack decision
+door M rotunde_nord blast locked 540 348 556 352
+door N rotunde_sued blast locked 540 248 556 252
+zone t_rotunde 532 284 564 316 trigger
+light torkammer TR emergency
+light hauptachse HA emergency
+light pumpenkammer PK off
+light werkstatt PS off
+light ring_nw G1 off
+light ring_n G2 off
+light ring_n_ost G7 off
+light ring_no G3 off
+light ring_sw G6 off
+light ring_s G5 off
+light ring_s_ost G8 off
+light ring_so G4 off
+light schaltraum_a S1 off
+light schaltraum_b S2 off
+light schaltraum_c S3 off
+light schaltraum_d S4 off
+light rotunde RO emergency
+
+// ---- Section 5: the capsule sectors. Four halls of sleepers on four feeds (the zones carry feed=a..d); the power does
+// not reach for all, one is given up at the distribution board. Twelve banks of capsules (cover, 2 m) a hall, a 32 m aisle
+// from the door. North: A whole, B whole but its door iced shut (L-7 crawls V3 and frees it from inside). South: C dark,
+// a part of its capsules failed where the ice came through the roof; D whole. The south passage ends in the hall of names.
+room NG 540 352 556 460 h=12 s=5 | Nordgang
+room KN 524 460 572 508 h=16 s=5 | Kapselvorhalle Nord
+door O sektor_a blast closed 520 476 524 492
+room K1 360 404 520 564 h=14 s=5 feed=a | Kapselsektor A
+fill c 376 416 384 468
+fill c 400 416 408 468
+fill c 424 416 432 468
+fill c 448 416 456 468
+fill c 472 416 480 468
+fill c 496 416 504 468
+fill c 376 500 384 552
+fill c 400 500 408 552
+fill c 424 500 432 552
+fill c 448 500 456 552
+fill c 472 500 480 552
+fill c 496 500 504 552
+marker einspeisung_a 366 484 0 switch
+door P sektor_b blast locked 572 476 576 492
+room K2 576 404 736 564 h=14 s=5 feed=b | Kapselsektor B (Tor vereist)
+duct V3 556 420 576 423 s=5 | Kabelkanal in den Sektor B
+fill c 592 416 600 468
+fill c 616 416 624 468
+fill c 640 416 648 468
+fill c 664 416 672 468
+fill c 688 416 696 468
+fill c 712 416 720 468
+fill c 592 500 600 552
+fill c 616 500 624 552
+fill c 640 500 648 552
+fill c 664 500 672 552
+fill c 688 500 696 552
+fill c 712 500 720 552
+fill h 576 468 584 476
+fill h 576 492 584 500
+marker einspeisung_b 730 484 180 switch
+room SG 540 140 556 248 h=12 s=5 | Südgang
+room KS 524 92 572 140 h=16 s=5 | Kapselvorhalle Süd
+door Q sektor_c blast closed 520 108 524 124
+room K3 360 36 520 196 h=14 s=5 feed=c | Kapselsektor C (dunkel, zum Teil ausgefallen)
+fill c 376 132 384 184
+fill c 400 132 408 184
+fill c 424 132 432 184
+fill c 448 132 456 184
+fill c 472 132 480 184
+fill c 496 132 504 184
+fill c 424 48 432 100
+fill c 448 48 456 100
+fill c 472 48 480 100
+fill c 496 48 504 100
+// The ice through the roof of C: the south-west banks lie under it.
+fill h 360 36 392 60
+fill h 392 36 412 48
+fill h 368 60 384 84
+fill h 396 64 412 92
+fill c 376 92 384 100
+marker einspeisung_c 366 116 0 switch
+marker ausfall_c 392 104 225 screen dead
+door R sektor_d blast closed 572 108 576 124
+room K4 576 36 736 196 h=14 s=5 feed=d | Kapselsektor D
+fill c 592 132 600 184
+fill c 616 132 624 184
+fill c 640 132 648 184
+fill c 664 132 672 184
+fill c 688 132 696 184
+fill c 712 132 720 184
+fill c 592 48 600 100
+fill c 616 48 624 100
+fill c 640 48 648 100
+fill c 664 48 672 100
+fill c 688 48 696 100
+fill c 712 48 720 100
+marker einspeisung_d 730 116 180 switch
+door T halle_der_namen door closed 544 88 552 92
+room NH 524 24 572 88 h=20 s=5 | Halle der Namen (die Listen der Erbauer)
+fill # 524 24 536 32
+fill # 524 32 528 40
+fill # 560 24 572 32
+fill # 568 32 572 40
+fill c 528 48 532 80
+fill c 564 48 568 80
+marker namensliste 548 36 270 terminal screen
+light nordgang NG off
+light kapselvorhalle_nord KN emergency
+light sektor_a K1 emergency
+light sektor_b K2 emergency
+light suedgang SG off
+light kapselvorhalle_sued KS emergency
+light sektor_c K3 off
+light sektor_d K4 emergency
+light halle_der_namen NH off
+
+// ---- Section 6: the apse at the head of the north passage: the first capsule, alone on its dais. Here the last layer
+// of L-7's protected core opens. Its door S stays locked until the sectors are decided.
+door S erste_kapsel door locked 544 508 552 512
+room AP 524 512 572 576 h=20 s=6 | Apsis: die erste Kapsel
+fill # 524 568 536 576
+fill # 524 560 528 568
+fill # 560 568 572 576
+fill # 568 560 572 568
+fill = 536 536 560 564
+fill c 544 552 552 560
+marker kapsel_eins 548 544 90 terminal core
+zone t_erste_kapsel 536 536 560 552 trigger
+light apsis AP on
+
+// ---- Section 7: the reactor. The east axis with the reactor control (a grate window onto the hall) and the cooling
+// plant, the gate V, the hall with the vessel on its catwalk ring. When it is brought up it ignites and the fleet hears
+// it: the drill breaks through the south wall (X, shut until the script blows it; the reach report starts the fleet's
+// classes there), and the freight lift in the north takes the trio (and the Goliath) up onto the ice for the defence.
+room OA 596 284 740 316 h=16 s=7 | Hauptachse Ost (Reaktorgang)
+fill c 608 284 616 288
+fill c 608 312 616 316
+fill c 640 284 648 288
+fill c 640 312 648 316
+fill c 688 284 696 288
+fill c 688 312 696 316
+door U reaktorwarte door closed 708 316 716 320
+room RW 688 320 736 372 h=8 s=7 | Reaktorwarte
+fill g 736 332 744 364
+fill c 724 336 732 360
+marker console_reaktor 720 348 0 terminal hack
+fill . 708 280 716 284
+room KA 688 228 736 280 h=10 s=7 | Kühlzentrale (die Kälteanlage der Kapseln)
+fill g 736 236 744 268
+fill h 692 232 704 244
+fill h 720 232 732 244
+prop kuehl_1 barrel 696 268 0 309
+prop kuehl_2 barrel 700 270 0 310
+marker ventil_kuehlung 712 248 270 valve
+door V reaktortor blast locked 740 288 744 312
+room RK 744 228 888 372 h=30 s=7 | Reaktorhalle
+fill = 788 272 844 328
+fill h 800 284 832 316
+fill h 756 240 772 256
+fill h 860 240 876 256
+fill h 756 344 772 360
+fill h 860 344 876 360
+marker reaktor_kern 794 300 0 terminal core
+zone t_reaktor 744 284 788 316 trigger
+door W aufzugtor gate closed 804 372 828 376
+room AH 760 376 872 464 h=30 s=7 | Lastenaufzug zur Oberfläche
+fill = 792 400 840 440
+fill c 768 448 784 456
+fill c 848 448 864 456
+marker exit_oberflaeche 816 420 90 route exit
+zone t_aufzug 792 400 840 440 trigger exit
+door X bohrbruch blast locked 808 224 824 228
+room BB 764 136 868 224 h=14 s=7 | Bohrbruch (hier kommt der Bohrer der Flotte durch)
+fill # 764 136 788 152
+fill # 764 152 776 168
+fill # 848 136 868 148
+fill # 856 148 868 164
+fill # 764 208 780 224
+fill # 852 212 868 224
+fill h 804 140 828 164
+marker spawn_reaper_1 792 196 90 reaper hostile
+marker spawn_reaper_2 840 196 90 reaper hostile
+marker spawn_thresher 816 184 90 thresher hostile
+light reaktorgang OA emergency
+light reaktorwarte RW emergency
+light kuehlzentrale KA emergency
+light reaktorhalle RK emergency
+light aufzug AH off
+light bohrbruch BB off

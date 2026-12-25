@@ -29,22 +29,10 @@ public sealed partial class GameWorld
     /// </summary>
     public bool StoryEyeClear(Machine seeker, Machine hero)
     {
-        if (Deck is not { } deck)
+        if (Deck is null)
             return ClearShot(seeker, hero);
-        var (from, to) = (seeker.Position, hero.Position);
-        var length = Vector2.Distance(from, to);
-        if (length > 2)
-        {
-            var samples = (int)MathF.Ceiling(length / 0.5f);
-            for (var i = 1; i < samples; i++)
-            {
-                var at = Vector2.Lerp(from, to, i / (float)samples);
-                if (Vector2.Distance(at, from) < 1 || Vector2.Distance(at, to) < 1)
-                    continue;
-                if (deck.Cell((int)MathF.Floor(at.X), (int)MathF.Floor(at.Y)) is DeckCell.Wall or DeckCell.High)
-                    return false;
-            }
-        }
+        if (!DeckEyeLine(seeker.Position, hero.Position))
+            return false;
         var (a, b) = (AimPoint(seeker), AimPoint(hero));
         return FirstOnLine(a, b, actor => actor != seeker && actor != hero && (actor is not Machine || !AreEnemies(seeker.Race, actor.Race))) is null;
     }
@@ -136,7 +124,8 @@ public sealed partial class GameWorld
     {
         if (!StoryStalks(machine))
             return null;
-        if (run.Stealth.Rushing.Contains(machine.Id) || machine.Order is AttackOrder)
+        // The search after a hunt goes at the hunt's pace (play test 2026-12-12, P-10); a noise's at the search's.
+        if (run.Stealth.Rushing.Contains(machine.Id) || machine.Order is AttackOrder or SearchOrder { Chase: true })
             return StorySight.HuntPace;
         if (machine.Order is SearchOrder || machine.Order is MoveOrder && run.Stealth.Guards.ContainsKey(machine.Id))
             return StorySight.SearchPace;
@@ -148,7 +137,8 @@ public sealed partial class GameWorld
     {
         if (!StoryStalks(machine))
             return null;
-        if (run.Stealth.Rushing.Contains(machine.Id) || machine.Order is AttackOrder || run.Stealth.Guards.ContainsKey(machine.Id) && machine.Order is IdleOrder)
+        if (run.Stealth.Rushing.Contains(machine.Id) || machine.Order is AttackOrder or SearchOrder { Chase: true }
+            || run.Stealth.Guards.ContainsKey(machine.Id) && machine.Order is IdleOrder)
             return 1;
         // Standing at the end of a lane he pivots at his whole turn (as for the Rückblick); the patrol's slow turn is for
         // the curves he walks.

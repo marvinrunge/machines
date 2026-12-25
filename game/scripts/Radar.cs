@@ -294,8 +294,18 @@ public partial class Radar : Control
     /// The file in <c>gui/fstpersn/machines</c> that pictures a machine (MachActorBitmaps): of its kind, level and weapons
     /// where the original has it, else of its kind and level with other weapons, the unarmed first, else of the nearest level
     /// below, else above, so that a machine of a level the original never had (Wired's Phantom, Titan and its own grunts and
-    /// assassins, a geo locator's hero) still shows its kind; null for a kind without a picture.
+    /// assassins, a geo locator's hero) still shows its kind; null for a kind without a picture. MachinePicture is that
+    /// picture (the green one this radar shows of the driven machine) so many screen pixels wide and high, for the story's
+    /// cards of the trio (play test 2026-12-12, A1-10).
     /// </summary>
+    internal static Texture2D? MachinePicture(Machine machine, float pixels)
+    {
+        var key = machine.Key;
+        return PictureOf(key.Type, key.SubType, key.HardwareLevel, key.WeaponCombo) is { } file
+            ? HudArt.Get($"fstpersn/machines/{file}", pixels / PictureSize)
+            : null;
+    }
+
     private static string? PictureOf(string type, string? subType, int level, string? combo)
     {
         var (prefix, suffix) = (ClassicPanel.MachinePrefix(type, subType), ClassicPanel.WeaponSuffix(combo));

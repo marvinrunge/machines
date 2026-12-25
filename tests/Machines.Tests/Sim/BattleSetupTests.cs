@@ -238,7 +238,7 @@ public class BattleSetupTests
             // A heavy weapon on a light slot.
             Hero(Race.Blue, "grunt3", new BattleItem("PLASMA_CANNON2", WiredSlot.Weapon(Mounting.Left))),
             // A Mk III weapon on tier III, and an unknown chassis.
-            Hero(Race.Green, "reaper2", new BattleItem("AUTO_CANNON", WiredSlot.Weapon(Mounting.Right), 3)),
+            Hero(Race.Green, "reaper2", new BattleItem("AUTO_CANNON", WiredSlot.Weapon(Mounting.Left), 3)),
             Hero(Race.Yellow, "nonsense"),
         };
         Assert.All(heroes, h => Assert.NotNull(BattleBots.WhyNot(h, tier)));

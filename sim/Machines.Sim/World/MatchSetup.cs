@@ -1,5 +1,6 @@
 using System.Numerics;
 using Machines.Import.Model;
+using Machines.Sim.Combat;
 using Machines.Sim.Story;
 using Machines.Sim.Survival;
 
@@ -121,6 +122,9 @@ public static class MatchSetup
 
             foreach (var building in story is not null ? Enumerable.Empty<ScenarioConstruction>() : battle is not null ? BattlePod(setup, race, battle) : wired ? WiredBuildings(setup, players.HasHuman(race)) : setup.Constructions)
             {
+                // A match without superweapons puts up none of the map's silos, nor plans them (MatchOptions.Superweapons).
+                if (!options.Superweapons && GameWorld.IsSilo(building.Type, building.SubType))
+                    continue;
                 if (building.NotBuilt)
                 {
                     world.BuildingPlans[race].Add(building);
@@ -130,7 +134,7 @@ public static class MatchSetup
                     building.HardwareLevel, building.Orientation, complete: true, building.WeaponCombo);
                 placed.Height = building.Position.Z;
                 placed.DisplayAs = building.DisplayAs;
-                placed.IonCannonGranted = building.ActivateIonCannon && !bare;
+                placed.IonCannonGranted = building.ActivateIonCannon && !bare && options.Superweapons;
                 placed.Rebuild = building.Rebuild;
             }
 
@@ -162,6 +166,10 @@ public static class MatchSetup
                 _ => research.Default,
             };
             ApplyResearch(world, data.LoadResearch(file));
+            if (!options.Superweapons)
+                WithoutSuperweapons(world);
+            if (options.HasDemon)
+                OfferDemon(world);
         }
 
         // RESTRICT_CONSTRUCTION locks just the one entry for the races it names (MachLogScenario::parseRestrictConstruction);
@@ -256,6 +264,35 @@ public static class MatchSetup
                 if (entry.ResearchCostOverride is { } cost)
                     state.ResearchCostOverrides[entry.Key] = cost;
             }
+        }
+    }
+
+    /// <summary>
+    /// A match without superweapons (<see cref="MatchOptions.Superweapons"/>): the ion cannon and the nuclear silo are neither
+    /// offered to any lab nor researched from the start, whatever the map's research file says.
+    /// </summary>
+    private static void WithoutSuperweapons(GameWorld world)
+    {
+        foreach (var state in world.Races.Values)
+        {
+            state.Available.RemoveWhere(GameWorld.IsSuperweapon);
+            state.Researched.RemoveWhere(GameWorld.IsSuperweapon);
+        }
+    }
+
+    /// <summary>
+    /// The Demon Warlord, whom no scenario knows: open to every race that may have the commander he comes after, and
+    /// researched from the start where that one and the Judas are, as a map with everything researched means it.
+    /// </summary>
+    private static void OfferDemon(GameWorld world)
+    {
+        if (world.Data.ResearchTree.Find(VirusRules.Demon)?.Parent is not { } before)
+            return;
+        foreach (var state in world.Races.Values.Where(s => s.Available.Contains(before)))
+        {
+            state.Available.Add(VirusRules.Demon);
+            if (state.Researched.Contains(before) && state.Researched.Any(k => k.WeaponCombo == "L_MULTI_LAUNCHER5_R_TREACHERY"))
+                state.Researched.Add(VirusRules.Demon);
         }
     }
 

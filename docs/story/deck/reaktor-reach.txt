@@ -1,0 +1,32 @@
+Reachability on reaktor.deck (tools/deck/deck.mjs). Rooms are the ZONES tagged room; 4-connected cells.
+
+## Doors as they start (only DOORS marked open)
+- Locator (A, crawls) from spawn_l7: reaches EIN PK V4a V4b
+    not: SL RN RS RW RE RH S1 KT RV V1a V1b V2a V2b WT S2 V3a V3b EL LL
+- Grunt (A, wheels) from spawn_ike: reaches EIN
+    not: SL RN RS RW RE RH S1 KT RV V1a V1b V2a V2b PK WT S2 V4a V4b V3a V3b EL LL
+- Reaper/Commander (B) from spawn_reaper_1: reaches nothing
+    not: EIN SL RN RS RW RE RH S1 KT RV V1a V1b V2a V2b PK WT S2 V4a V4b V3a V3b EL LL
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: EIN SL RN RS RW RE RH S1 KT RV V1a V1b V2a V2b PK WT S2 V4a V4b V3a V3b EL LL
+
+## Every door open
+- Locator (A, crawls) from spawn_l7: reaches EIN SL RN RS RW RE RH S1 KT RV V1a V1b V2a V2b PK WT S2 V4a V4b V3a V3b EL LL
+    not: -
+- Grunt (A, wheels) from spawn_ike: reaches EIN SL RN RS RW RE RH S1 KT RV PK WT S2 EL LL
+    not: V1a V1b V2a V2b V4a V4b V3a V3b
+- Reaper/Commander (B) from spawn_reaper_1: reaches nothing
+    not: EIN SL RN RS RW RE RH S1 KT RV V1a V1b V2a V2b PK WT S2 V4a V4b V3a V3b EL LL
+- Thresher (C) from spawn_thresher: reaches nothing
+    not: EIN SL RN RS RW RE RH S1 KT RV V1a V1b V2a V2b PK WT S2 V4a V4b V3a V3b EL LL
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, doors as they start
+- reaches EIN
+
+## Greybox (4 m cells of the .csp), Locator from spawn_l7, every door open
+- reaches EIN SL RN RS RW RE RH S1 KT RV PK WT S2 EL LL
+
+## Checks (every door open, unless they say otherwise)
+PASS the Locator reaches every room
+PASS Grunts reach no duct
+PASS Grunts reach every room but the ducts and the rooms tagged nogrunt

@@ -13,6 +13,9 @@ namespace Machines.Game;
 /// Where each weapon has its own trigger, the remake's own, a mark under each panel shows what fires it, and a place of
 /// a hero's chassis without a gun has its panel, empty. A hero's battery, one gun that fires as often as it has copies, has
 /// one panel too: "×n" on its icon, the charge of the copy due next and a pip for each copy, lit while it is loaded.
+/// A tool of the driven machine that waits between uses (the story's scanner; play test 2026-12-12, A1-09) has a panel after
+/// the weapons': rings where a weapon's icon is, the bar filling as it comes back with the seconds left over the rings, and
+/// its key under it.
 /// </summary>
 public partial class WeaponDisplay : Control
 {
@@ -38,6 +41,15 @@ public partial class WeaponDisplay : Control
     private IReadOnlyList<GunPlace>? _places;
     private IReadOnlyList<AutoGun> _autos = [];
     private bool _autosHeld;
+
+    private ToolPlace? _tool;
+    private float _toolDrop;
+
+    /// <summary>A tool beside the weapons: how far its wait has come (1 once ready), the seconds left of it, whether its key would work now, and the key.</summary>
+    public sealed record ToolPlace(float Share, float SecondsLeft, bool Ready, KeyMap.Act Trigger);
+
+    /// <summary>The driven machine's tool that waits between uses, drawn after its weapons; null for none.</summary>
+    public void ShowTool(ToolPlace? tool) => _tool = tool;
 
     /// <summary>A place for a gun: what is on it, if anything, and what fires it.</summary>
     public sealed record GunPlace(Mounting Mounting, WeaponMount? Weapon, IReadOnlyList<KeyMap.Act> Triggers);
@@ -66,6 +78,7 @@ public partial class WeaponDisplay : Control
         var order = 0;
         foreach (var mounting in new[] { Mounting.Left, Mounting.Top, Mounting.Right })
             _drop[mounting] = -DropDelay * order++ / DropTime * DropFrames;
+        _toolDrop = -DropDelay * order / DropTime * DropFrames;
     }
 
     /// <summary>The driven machine's weapons, and which of them are selected to fire.</summary>
@@ -96,6 +109,7 @@ public partial class WeaponDisplay : Control
         foreach (var place in _places ?? [])
             if (place.Weapon is null)
                 Drop(place.Mounting, true);
+        _toolDrop = Mathf.Min(DropFrames, _toolDrop + (float)delta / DropTime * DropFrames);
         // Drawing it takes half a millisecond: thirty times a second is enough for what moves on it.
         _sinceDrawn += delta;
         if (_sinceDrawn < 1 / 30.0)
@@ -157,6 +171,14 @@ public partial class WeaponDisplay : Control
         }
         if (_autos.Count > 0)
             end = DrawAutoGuns(new Vector2(start.X + Mathf.Round(2 * scale), end.Y + Mathf.Round(4 * scale)), end, scale);
+        if (_tool is { } tool && Bitmap("weapon", scale) is { } panel)
+        {
+            if (_toolDrop >= DropFrames)
+                DrawTool(tool, panel, at, scale);
+            else if (Bitmap($"weap{Math.Max(0, (int)_toolDrop)}", scale) is { } dropping)
+                DrawTexture(dropping, at);
+            end = new Vector2(at.X + panel.GetWidth(), Mathf.Max(end.Y, Mathf.Max(at.Y + panel.GetHeight(), Bottom)));
+        }
         Area = new Rect2(start, end - start);
     }
 
@@ -187,6 +209,41 @@ public partial class WeaponDisplay : Control
         }
         Bottom = at.Y + box.Y;
         return new Vector2(Mathf.Max(end.X, at.X), Bottom);
+    }
+
+    /// <summary>The tool's panel: the scanner's rings in a weapon's place, dim with the seconds over them while it waits, the bar as far as the wait has come, its key under it.</summary>
+    private void DrawTool(ToolPlace tool, Texture2D panel, Vector2 at, float scale)
+    {
+        DrawTexture(panel, at);
+        // The panel is a frame: a dark ground behind the rings, as an empty place has, so that they read over bright sand.
+        DrawRect(new Rect2(at + new Vector2(8, 33) * scale, new Vector2(panel.GetWidth() - 16 * scale, 34 * scale)), new Color(0, 0, 0, 0.55f));
+        var colour = tool.Ready ? MenuTheme.Glow : MenuTheme.Dim;
+        var centre = at + new Vector2(panel.GetWidth() / 2f, 50 * scale);
+        DrawCircle(centre, 1.6f * scale, colour);
+        foreach (var radius in new[] { 5f, 9.5f, 14f })
+            DrawArc(centre, radius * scale, 0, Mathf.Tau, 32, new Color(colour, radius < 6 ? 1 : radius < 10 ? 0.8f : 0.55f), Mathf.Max(1, scale), true);
+        DrawLine(centre, centre + new Vector2(10, -10) * scale, colour, Mathf.Max(1, scale), true);
+        if (!tool.Ready && tool.SecondsLeft > 0)
+        {
+            var size = Mathf.RoundToInt(13 * scale);
+            var seconds = $"{Mathf.CeilToInt(tool.SecondsLeft)}";
+            var font = MenuTheme.Font;
+            var baseline = centre + new Vector2(-font.GetStringSize(seconds, HorizontalAlignment.Left, -1, size).X / 2, 4.5f * scale);
+            DrawStringOutline(font, baseline, seconds, HorizontalAlignment.Left, -1, size, Mathf.Max(2, Mathf.RoundToInt(2 * scale)), Colors.Black);
+            DrawString(font, baseline, seconds, HorizontalAlignment.Left, -1, size, Colors.White);
+        }
+        if (Bitmap("chrgey", scale) is { } charge)
+        {
+            var width = charge.GetWidth() * Mathf.Clamp(tool.Share, 0, 1);
+            DrawTextureRectRegion(charge, new Rect2((at + new Vector2(9, 19) * scale).Round(), new Vector2(width, charge.GetHeight())),
+                new Rect2(0, 0, width, charge.GetHeight()));
+        }
+        var capSize = Mathf.RoundToInt(8 * scale);
+        var name = KeyMap.Name(tool.Trigger);
+        var wide = MenuTheme.Font.GetStringSize(name, HorizontalAlignment.Left, -1, capSize).X + 6 * scale;
+        var top = at + new Vector2(panel.GetWidth() / 2f, panel.GetHeight() + 3 * scale);
+        DrawKeyCap(name, new Rect2(top.X - wide / 2, top.Y + 2 * scale, wide, 13 * scale), !tool.Ready ? MenuTheme.Dim : Held(tool.Trigger) ? Colors.White : MenuTheme.Glow, capSize, scale);
+        Bottom = Mathf.Max(Bottom, top.Y + 19 * scale);
     }
 
     /// <summary>A battery's marks on its panel: "×n" in the icon's top right corner, and between bar and icon a pip for each copy, lit while loaded.</summary>

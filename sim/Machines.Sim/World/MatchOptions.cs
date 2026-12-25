@@ -120,6 +120,34 @@ public sealed record MatchOptions
     public bool OriginalBank { get; init; } = true;
 
     /// <summary>
+    /// Whether the match has the superweapons (the skirmish menu's Superweapons, the remake's own; a tester of 0.9.2 asked for
+    /// it): the pod's ion cannon (T_ION_ORBITAL_CANNON) and the nuclear silo (MISSILE_EMPLACEMENT ICBM), the two the original
+    /// warned every race of (MachLogRaces::builtIonCannon, builtNuclearWeapon). Off, no race can research or build either, the
+    /// computers no more than the players: a map's silos are not put up, its pods get no cannon, the labs do not offer them
+    /// and no constructor builds a silo (<see cref="GameWorld.IsSuperweapon(ResearchKey)"/>). On at first, as every match was
+    /// before, so recordings and saved games that say nothing have them.
+    /// </summary>
+    public bool Superweapons { get; init; } = true;
+
+    /// <summary>
+    /// Whether a carrier puts down only whole ore, as much as the bank has room for, as the original's bank of whole BMUs
+    /// took it (MachLogRaces::smartAddBMUs). Before 0.9.3 a carrier waiting at a full bank topped up each tick's sliver of
+    /// room the factories and labs drew, while only whole BMUs came off its cargo, so the bank stood full on nothing for as
+    /// long as one waited there (a tester: "getting max and than never drop down"). Recordings and saved games made before
+    /// say nothing and play without it.
+    /// </summary>
+    public bool WholeOre { get; init; } = true;
+
+    /// <summary>
+    /// Whether two labs of a race may research the same item at once, as in the original: a lab refuses only what its own
+    /// queue holds (MachLogHardwareLab::addResearchItem), and as the item's progress is the race's, both labs work on it
+    /// together; once it is done, it leaves every lab's queue wherever it stands there (MachLogHardwareLab::update). Before
+    /// 0.9.4 a lab refused an item that any lab of the race had queued (a player: "in original it was possible to parallel
+    /// tech discovering"). Recordings made before say nothing and play without it.
+    /// </summary>
+    public bool SharedResearch { get; init; } = true;
+
+    /// <summary>
     /// Whether the scenario's RESTRICT_CONSTRUCTION lines keep their building from a race, as in the original
     /// (MachLogScenario::parseRestrictConstruction, MachLogConstructionItem::activationLocked): neither its
     /// constructors' menu nor its AI offers it. Recordings made before say false, so they play back as they were played.
@@ -158,6 +186,79 @@ public sealed record MatchOptions
     /// <summary>Whether the computers play as <see cref="SkirmishAi"/> says: in a skirmish, never in a campaign mission.</summary>
     [JsonIgnore]
     public bool TunedAi => SkirmishAi && Victory != VictoryCondition.Scripted;
+
+    /// <summary>
+    /// Whether the computers of a skirmish see to their money as since 0.8.2 (<see cref="EconomyAi"/>), on top of
+    /// <see cref="SkirmishAi"/>: a carrier whose mine has run dry goes to the mine that needs it most; a computer builds
+    /// as many carriers as its mines and their way to the smelter need, of the level that carries most for its price; it
+    /// puts up a smelter when its bank stays full or a mine lies far from a store, and gets a constructor that can where
+    /// it has none; it builds its first two mines before the scenario's plans however rich it starts, and keeps the
+    /// constructors and the BMUs they want; its geo locators look round its pod and leave deposits nearer another race's
+    /// pod alone; saving for a mine counts only a mine it can place and lets go after a minute and a half in which no mine
+    /// went on being built; and its labs take two items at a time, first what its squads and its money want. Recordings
+    /// and saved games made before say nothing and play without it.
+    /// </summary>
+    public bool SkirmishEconomy { get; init; } = true;
+
+    /// <summary>Whether the computers see to their money as <see cref="SkirmishEconomy"/> says: in a skirmish, never in a campaign mission.</summary>
+    [JsonIgnore]
+    public bool EconomyAi => SkirmishEconomy && TunedAi;
+
+    /// <summary>
+    /// Whether the computers of a skirmish play on into the late game as since 0.8.2 (<see cref="LateGameAi"/>), on top of
+    /// <see cref="SkirmishEconomy"/>: a squad whose script's DO is spent is built again after a pause, shorter the harder
+    /// the computer; squads that are ready set out together once the wave, growing with the time played, is strong enough;
+    /// a computer of any level researches the next level of its squads' fighters and builds better ones than its script
+    /// asks for, a normal one a level short of its best and an easy one two; it puts up the factory a machine it wants
+    /// needs where it has none, and the technician its research needs; with its bank full it builds another factory, a lab
+    /// of level 3 and technicians for the labs' free stations; and a race with a squad told to use the ion cannon or nukes
+    /// researches the one and builds a silo for the other in time. Recordings and saved games made before say nothing and
+    /// play without it.
+    /// </summary>
+    public bool SkirmishLateGame { get; init; } = true;
+
+    /// <summary>Whether the computers play on as <see cref="SkirmishLateGame"/> says: with their economy, in a skirmish.</summary>
+    [JsonIgnore]
+    public bool LateGameAi => SkirmishLateGame && EconomyAi;
+
+    /// <summary>
+    /// Whether the hard computers of a skirmish make war as since 0.9.1 (<see cref="WarAi"/>), on top of
+    /// <see cref="SkirmishLateGame"/>: their fighters are one army, which sets out only in a band stronger than the guard of
+    /// what it goes for, badly guarded mines and carriers first, breaks off a fight it is losing, and comes home when the
+    /// base is attacked; they want more fighters than their scripts as the match goes on, and a military factory for each
+    /// mine that digs and one more. Easy and normal computers play as before. Recordings and saved games made before say
+    /// nothing and play without it.
+    /// </summary>
+    public bool SkirmishWar { get; init; } = true;
+
+    /// <summary>Whether the computers make war as <see cref="SkirmishWar"/> says: the hard ones, with their late game, in a skirmish.</summary>
+    [JsonIgnore]
+    public bool WarAi => SkirmishWar && LateGameAi && AiLevel == AiLevel.Hard;
+
+    /// <summary>
+    /// Whether the Demon Warlord (<see cref="Combat.VirusRules.Demon"/>), the remake's own addition, can be researched and built
+    /// (<see cref="HasDemon"/>): by every race whose scenario lets it have the commander of his level with two pulse
+    /// cannons. Recordings and saved games made before say nothing and play without him.
+    /// </summary>
+    public bool DemonWarlord { get; init; } = true;
+
+    /// <summary>Whether the match offers the Demon Warlord as <see cref="DemonWarlord"/> says: never in a campaign mission, which stays the original's.</summary>
+    [JsonIgnore]
+    public bool HasDemon => DemonWarlord && Victory != VictoryCondition.Scripted;
+
+    /// <summary>
+    /// Whether the computers get the one help the 1999 game gave them (the menu's "Original AI"): a factory of a race its
+    /// computer plays goes on building when the bank gives it nothing, 1 BMU of the machine each update of 2.5 s
+    /// (<see cref="FreeBuildRate"/>), which the original's source calls a "cheat for the AI (since it is so stupid)"
+    /// (MachLogFactory::update). It is the only one: constructors and labs pay as everyone does. A computer saving for a
+    /// mine (<see cref="TunedAi"/>) leaves its bank to the mine and lets its factories go on at that rate alone. Off, the
+    /// remake's AI, the computers pay for everything as the players do. Not for a stand-in playing a player who left.
+    /// Recordings and saved games made before say nothing and play without it.
+    /// </summary>
+    public bool OriginalAi { get; init; }
+
+    /// <summary>What an original AI's factory builds a second on an empty bank (<see cref="OriginalAi"/>): 1 BMU an update of 2.5 s.</summary>
+    public const float FreeBuildRate = 1 / 2.5f;
 
     /// <summary>For a campaign mission: what it takes over from the missions the player won before.</summary>
     public CampaignCarry? Campaign { get; init; }

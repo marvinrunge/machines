@@ -23,6 +23,12 @@ internal sealed class ArmouryPlay
     /// <summary>The Locator's fire: hit points a second on the nearest foe within 40 m (0: it does not fire).</summary>
     public float Fire { get; set; } = 8;
 
+    /// <summary>
+    /// Whether the player uses the barrels against the boss (play test 2026-12-12, P-14): every five seconds the order to
+    /// carry one to him, and the Locator's fire on a barrel he stands in the blast of once the trio is clear of it.
+    /// </summary>
+    public bool Barrels { get; set; } = true;
+
     /// <summary>Whether the Locator works at the workbench (and puts Grunts together).</summary>
     public bool Works { get; set; } = true;
 
@@ -111,6 +117,18 @@ internal sealed class ArmouryPlay
     {
         if (World.HeroOf(Run.Locator) is not { IsDead: false } locator || World.LocatorShutDown)
             return;
+        if (Barrels && World.BarrelsLive(Run) && World.Find<Machine>(Waves.Boss) is { } boss)
+        {
+            if (World.Tick % (5 * GameWorld.TicksPerSecond) == 0)
+                World.Issue(new StoryOrderCommand(Race.Red, CompanionOrder.Distract, default, Target: StoryBarrels.OrderTarget));
+            var barrel = World.StandingBarrels().FirstOrDefault(b => Vector2.Distance(b.Position, boss.Position) <= StoryBarrels.Radius + boss.Radius - 0.5f
+                && !Run.Seats.Select(World.HeroOf).OfType<Machine>().Any(h => Vector2.Distance(h.Position, b.Position) <= StoryBarrels.Radius + h.Radius + 0.5f));
+            if (barrel is not null && Fire > 0 && World.Tick % (GameWorld.TicksPerSecond / 4) == 0)
+            {
+                World.Damage(barrel, Math.Max(1, (int)MathF.Round(Fire / 4)), Race.Red, locator, "BOLTER");
+                return;
+            }
+        }
         if (Fire > 0 && World.Tick % (GameWorld.TicksPerSecond / 4) == 0)
         {
             var foe = Waves.Foes.Keys.Select(id => World.Find<Machine>(id)).OfType<Machine>().Where(m => !m.IsDead)

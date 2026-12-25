@@ -6,7 +6,7 @@ using Machines.Sim.World;
 
 namespace Machines.Game;
 
-/// <summary>Shows one simulation actor: its model, a wireframe box when selected or pointed at, and a health bar.</summary>
+/// <summary>Shows one simulation actor: its model, and a wireframe box when selected or pointed at, which shows a selected one's health by its colour.</summary>
 public partial class ActorView : Node3D
 {
     private MeshInstance3D _marker = null!;
@@ -16,10 +16,48 @@ public partial class ActorView : Node3D
     private GpuParticles3D? _dust;
     private Light3D? _lamp;
     private float _lampEnergy;
-    private MeshInstance3D _health = null!;
-    private MeshInstance3D _armour = null!;
     private Vector3 _target;
     private float _targetYaw;
+
+    // Between two ticks of the sim the view goes evenly from where the tick before left the actor to where the last one
+    // has it (play test 2026-12-12, A1-37: the weapon and legs trembled in first person, the whole model in third). Until
+    // then it chased the last tick's place with a spring, which starts fast after each tick and slows towards the next:
+    // at 20 ticks a second the drawn speed swung by about a third either way twenty times a second, and the walk, the sway
+    // and the camera, all measured from how the view moved, swung with it. The view is one tick behind the sim, as before.
+    /// <summary>The sim's tick the views are being synced to, and how far into the next the frame is, seconds: set by the game before it syncs.</summary>
+    public static int StepTick { get; set; } = -1;
+    public static float StepCarry { get; set; }
+    private Vector3 _from;
+    private float _fromYaw, _stepSince = float.MaxValue;
+    private int _stepTick = int.MinValue;
+    private bool _stepFresh;
+
+    // MACHINES_STEP_SPRING=1 chases with the old spring instead, to compare by eye; MACHINES_STEP_LOG=1 prints, every two
+    // seconds for each view that moved, the slowest and fastest speed it was drawn at in a frame against the mean.
+    private static readonly bool StepSpring = System.Environment.GetEnvironmentVariable("MACHINES_STEP_SPRING") == "1";
+    private static readonly bool StepLog = System.Environment.GetEnvironmentVariable("MACHINES_STEP_LOG") == "1";
+    private float _logSlow = float.MaxValue, _logFast, _logWay, _logTime;
+    private int _logFrames;
+
+    private void LogStep(float delta)
+    {
+        if (!StepLog || !_placed || delta <= 0)
+            return;
+        var speed = new Vector2(Position.X - _lastPosition.X, Position.Z - _lastPosition.Z).Length() / delta;
+        (_logSlow, _logFast, _logWay, _logTime, _logFrames) = (Mathf.Min(_logSlow, speed), Mathf.Max(_logFast, speed), _logWay + speed * delta, _logTime + delta, _logFrames + 1);
+        if (_logTime < 2)
+            return;
+        var mean = _logWay / _logTime;
+        if (mean > 1)
+            GD.Print($"step: actor {ActorId} mean {mean:0.00} m/s, slowest {_logSlow:0.00}, fastest {_logFast:0.00} (swing {(_logFast - _logSlow) / mean * 50:0} % either way) over {_logFrames} frames{(StepSpring ? ", spring" : "")}");
+        (_logSlow, _logFast, _logWay, _logTime, _logFrames) = (float.MaxValue, 0, 0, 0, 0);
+    }
+
+    /// <summary>How far a view may be from where a tick has its actor and still walk there; farther off it is set down (a teleport, a pod's drop).</summary>
+    private const float StepReach = 12;
+
+    /// <summary>How far between its two ticks the view is drawn, 0 to 1.</summary>
+    private float StepShare => Mathf.Clamp(_stepSince / (float)Machines.Sim.World.GameWorld.Dt, 0, 1);
     private bool _placed;
 
     public int ActorId { get; private set; }
@@ -307,7 +345,11 @@ public partial class ActorView : Node3D
 
     // A constructor at work (MachPhysConstructor::startConstructing): per jet a torch beam reaching for the
     // building's centre, sparks, and a flickering light.
-    private readonly List<(string Jet, Node3D Torch, Node3D Sparks, OmniLight3D Light, MeshInstance3D? Patch)> _jets = [];
+    // Jet is the part's name in the model, or null for a jet in place of one (see JetAt); Left says whose flicker it keeps.
+    private readonly List<(string? Jet, bool Left, Node3D Torch, Node3D Sparks, OmniLight3D Light, MeshInstance3D? Patch)> _jets = [];
+
+    // The models whose constructors were found without jets, told of once each.
+    private static readonly HashSet<string> JetlessModels = [];
 
     /// <summary>How far a patch of light lies above the ground, "plus the z-buffer resolution" (MachPhysWeapon::lighting).</summary>
     public const float GroundLightHeight = 0.066f;
@@ -343,10 +385,8 @@ public partial class ActorView : Node3D
         if (_jets.Count > 0)
             return;
         _remadeJets = GraphicsSettings.Effects;
-        foreach (var jet in new[] { "l_jet", "r_jet" })
+        foreach (var (jet, left) in Jets())
         {
-            if (_rigView.PartTransform(jet) is null)
-                continue;
             if (_remadeJets)
             {
                 // Green, as the original's torch glows (its emissive 0, 1, 0).
@@ -357,7 +397,7 @@ public partial class ActorView : Node3D
                 AddChild(flowing);
                 AddChild(shower);
                 AddChild(glare);
-                _jets.Add((jet, flowing, shower, glare, null));
+                _jets.Add((jet, left, flowing, shower, glare, null));
                 continue;
             }
             var beam = new MeshInstance3D { Mesh = torch ?? new BoxMesh { Size = new Vector3(5, 0.15f, 0.15f) }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
@@ -371,8 +411,51 @@ public partial class ActorView : Node3D
             var patch = groundLight is null ? null : new MeshInstance3D { Mesh = groundLight, TopLevel = true, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
             if (patch is not null)
                 AddChild(patch);
-            _jets.Add((jet, beam, spray, light, patch));
+            _jets.Add((jet, left, beam, spray, light, patch));
         }
+    }
+
+    /// <summary>
+    /// The jets a constructor's torches burn from: the model's l_jet and r_jet (MachPhysConstructor), else parts named as
+    /// jets in some other way, else two in place of them at its flanks (see <see cref="JetAt"/>), so that every
+    /// constructor at work is seen to build. A Behemoth was seen building with none (review of 0.7.6); a model without
+    /// its jets is named in the log once.
+    /// </summary>
+    private List<(string? Jet, bool Left)> Jets()
+    {
+        var named = new List<(string? Jet, bool Left)>();
+        foreach (var jet in new[] { "l_jet", "r_jet" })
+            if (_rigView!.Find(jet) >= 0)
+                named.Add((jet, jet == "l_jet"));
+        if (named.Count > 0)
+            return named;
+        var parts = _rigView!.Rig.Nodes.Select(n => n.Name).ToArray();
+        foreach (var name in parts.Where(n => n.Contains("jet", StringComparison.OrdinalIgnoreCase)).Take(2))
+            named.Add((name, named.Count == 0));
+        if (JetlessModels.Add(ModelId))
+            GD.Print($"constructor {ModelId}: no l_jet or r_jet, the torches burn from "
+                + (named.Count > 0 ? string.Join(" and ", named.Select(j => j.Jet)) : "its flanks")
+                + $"; building cycle {(_rigView.Rig.Animations.ContainsKey("construct") ? "yes" : "none")}; parts: {string.Join(", ", parts)}");
+        return named.Count > 0 ? named : [(null, true), (null, false)];
+    }
+
+    /// <summary>
+    /// Where a jet stands now: its part, or for one in place of a part, high on the model's flank towards
+    /// <paramref name="target"/>, a little to the left or right of the line to it.
+    /// </summary>
+    private Vector3? JetAt(string? jet, bool left, Vector3 target)
+    {
+        if (jet is not null)
+            return _rigView?.PartTransform(jet)?.Origin;
+        var centre = GlobalTransform * _bounds.GetCenter();
+        var toward = new Vector3(target.X - centre.X, 0, target.Z - centre.Z);
+        var along = toward.LengthSquared() > 0.01f ? toward.Normalized() : GlobalBasis.X.Normalized();
+        var across = along.Cross(Vector3.Up);
+        // The box's half width and length as shown; the jets sit within them, so on the model's skin or just inside.
+        var half = Mathf.Min((GlobalBasis * new Vector3(_bounds.Size.X / 2, 0, 0)).Length(), (GlobalBasis * new Vector3(0, 0, _bounds.Size.Z / 2)).Length());
+        var high = (GlobalTransform * new Vector3(0, _bounds.Position.Y + _bounds.Size.Y * 0.7f, 0)).Y;
+        var at = centre + along * (half * 0.8f) + across * (left ? -half * 0.4f : half * 0.4f);
+        return new Vector3(at.X, high, at.Z);
     }
 
     private void UpdateJets(double delta)
@@ -384,11 +467,10 @@ public partial class ActorView : Node3D
         var t = _constructTime % 1.1;
         var leftLit = t < 0.3 || t is >= 0.5 and < 0.6 || t is >= 0.8 and < 0.9;
         var rightLit = t < 0.1 || t is >= 0.2 and < 0.5 || t is >= 0.8 and < 0.9;
-        foreach (var (jet, torch, sparks, light, patch) in _jets)
+        foreach (var (jet, left, torch, sparks, light, patch) in _jets)
         {
-            if (_rigView.PartTransform(jet) is not { } at)
+            if (JetAt(jet, left, target) is not { } from)
                 continue;
-            var from = at.Origin;
             // Level, as the original flattened the beam's direction, and stretched to reach: the torch is 5 m long.
             var reach = new Vector3(target.X - from.X, 0, target.Z - from.Z);
             var length = reach.Length();
@@ -415,7 +497,7 @@ public partial class ActorView : Node3D
                 sparks.GlobalTransform = new Transform3D(new Basis(Vector3.Up, (float)GD.RandRange(0, Mathf.Tau)), from);
                 sparks.Visible = GD.Randf() < 0.8f;
             }
-            var lit = _remadeJets || jet == "l_jet" ? leftLit : rightLit;
+            var lit = _remadeJets || left ? leftLit : rightLit;
             light.GlobalPosition = from;
             light.Visible = lit;
             if (patch is not null && HeightField.Current is { } ground)
@@ -731,12 +813,6 @@ public partial class ActorView : Node3D
             view.AddChild(view._dust);
         }
 
-        view._health = Bar(new Color(0.2f, 0.9f, 0.2f));
-        view._armour = Bar(new Color(0.4f, 0.7f, 1f));
-        view._health.Position = new Vector3(0, size.Y + 2.5f, 0);
-        view._armour.Position = new Vector3(0, size.Y + 3.1f, 0);
-        view.AddChild(view._health);
-        view.AddChild(view._armour);
         return view;
     }
 
@@ -778,19 +854,6 @@ public partial class ActorView : Node3D
         }
         return bounds;
     }
-
-    private static MeshInstance3D Bar(Color colour) => new()
-    {
-        Mesh = new BoxMesh { Size = new Vector3(1, 0.35f, 0.35f) },
-        MaterialOverride = new StandardMaterial3D { AlbedoColor = colour, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded },
-        Visible = false,
-    };
-
-    /// <summary>Whether hurt and selected actors show their health and armour bars; a cinematic leaves them out.</summary>
-    public static bool Bars { get; set; } = true;
-
-    /// <summary>A run's driver is looking out, where the bars over the actors stand as slabs in the view: the sight and the plates say it all.</summary>
-    public static bool Driver { get; set; }
 
     /// <summary>Whether every machine is an old one, as in the story, whose paint is worn from the start.</summary>
     public static bool Weathered { get; set; }
@@ -864,8 +927,8 @@ public partial class ActorView : Node3D
     {
         if (_marker2d != GameOptions.Selection2d)
             BuildMarker();
-        // Its driver, seeing it from behind, needs no box round it; back on the field it stands again.
-        _marker.Visible = !_driven && (_selected || _highlighted);
+        // The machine driven has none: from behind it (Game.Chase.cs, a skirmish's selected machine) it would stand in a box.
+        _marker.Visible = (_selected || _highlighted) && !_driven;
         // The original picked one of 20 shades, each standing for a twentieth of the hit points.
         var shade = (int)(20 * Mathf.Clamp(_healthShare, 0, 1) * 100 / 100.1f);
         var colour = _selected ? HealthColour(100f * shade / 19) : MarkerBlue;
@@ -1012,6 +1075,28 @@ public partial class ActorView : Node3D
         return made;
     }
 
+    /// <summary>
+    /// How far along the ray, within <paramref name="reach"/> metres, it first meets the triangles of a mesh under
+    /// <paramref name="root"/>, or null: for what one stands in the box of without touching it (the bunker's ramp).
+    /// </summary>
+    public static float? TrianglesHit(Node root, Vector3 from, Vector3 direction, float reach)
+    {
+        float? nearest = null;
+        var to = from + direction * reach;
+        foreach (var mesh in root.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>().Append(root as MeshInstance3D).OfType<MeshInstance3D>())
+        {
+            if (mesh.Mesh is not { } shape || !mesh.IsVisibleInTree() || BoxHit(mesh.GlobalTransform, shape.GetAabb(), from, to - from) is not <= 1
+                || Triangles.GetValue(shape, made => made.GenerateTriangleMesh()) is not { } triangles)
+                continue;
+            var place = mesh.GlobalTransform;
+            var inverse = place.AffineInverse();
+            var hit = triangles.IntersectSegment(inverse * from, inverse * to);
+            if (hit.Count > 0 && from.DistanceTo(place * hit["position"].AsVector3()) is var distance && (nearest is null || distance < nearest))
+                nearest = distance;
+        }
+        return nearest;
+    }
+
     /// <summary>How far along the ray it first meets the box of a mesh under <paramref name="root"/>, or null.</summary>
     public static float? PartsHit(Node root, Vector3 from, Vector3 direction)
     {
@@ -1088,7 +1173,18 @@ public partial class ActorView : Node3D
         StorySyncStealth(actor);
         StorySyncArmoury(actor);
         StorySyncEscape(actor);
+        if (StepTick != _stepTick)
+        {
+            // A new tick: from where the last one had the actor, which the view reaches in this very frame when the ticks come
+            // one after the other in their time (the frame before it was short of it by less than a frame); from where it is
+            // drawn when ticks were skipped or come early, catching up.
+            var there = _placed && StepTick == _stepTick + 1 && StepShare >= 0.3f;
+            (_from, _fromYaw) = there ? (_target, _targetYaw) : (Position, _yaw);
+            (_stepTick, _stepFresh) = (StepTick, true);
+        }
         _target = World(actor.Position);
+        if (_placed && _from.DistanceSquaredTo(_target) > StepReach * StepReach)
+            _from = _target;
         // The upper body's (or a tower head's) angle relative to the hull, in the original's sense
         // (counter-clockwise); with nothing to aim at it turns back to the front.
         var facing = actor switch
@@ -1114,6 +1210,7 @@ public partial class ActorView : Node3D
         {
             Position = _target;
             _yaw = _targetYaw;
+            (_from, _fromYaw) = (_target, _targetYaw);
             Stand();
             // Motion is measured from here, not from the origin.
             _lastPosition = Position;
@@ -1142,8 +1239,6 @@ public partial class ActorView : Node3D
             _lastTarget = _target;
         }
 
-        var hurt = actor.HitPoints < actor.MaxHitPoints || actor.Armour < actor.MaxArmour;
-        _health.Visible = _armour.Visible = Bars && !Driver && (hurt || Selected);
         // The marker of a selected actor takes the colour of its health, and the kind the options ask for.
         var share = actor.HitPoints / (float)Mathf.Max(1, actor.MaxHitPoints);
         if (share != _healthShare || _marker2d != GameOptions.Selection2d)
@@ -1151,8 +1246,6 @@ public partial class ActorView : Node3D
             _healthShare = share;
             ShowMarker();
         }
-        _health.Scale = new Vector3(Mathf.Max(0.05f, Size * actor.HitPoints / Mathf.Max(1, actor.MaxHitPoints)), 1, 1);
-        _armour.Scale = new Vector3(Mathf.Max(0.05f, Size * actor.Armour / Mathf.Max(1, actor.MaxArmour)), 1, 1);
 
         // Unfinished buildings stand as a pulsing green hologram, more solid as the work goes on.
         Hologram(actor is Construction { Complete: false } site ? 100 * site.Built / Mathf.Max(1, site.Stats.Cost) : null);
@@ -1269,9 +1362,21 @@ public partial class ActorView : Node3D
         }
         if (_plateTurns && _rigView is { } turning)
             _plate!.Transform = turning.TurnedAboutHead();
-        var t = 1 - Mathf.Exp(-12 * (float)delta);
-        Position = Position.Lerp(_target, t);
-        _yaw = Mathf.LerpAngle(_yaw, _targetYaw, t);
+        // The frame a tick came in is as far into it as the game's clock was left over; from there on with the frames.
+        _stepSince = _stepFresh ? StepCarry : _stepSince + (float)delta;
+        _stepFresh = false;
+        if (_placed && StepSpring)
+        {
+            var t = 1 - Mathf.Exp(-12 * (float)delta);
+            Position = Position.Lerp(_target, t);
+            _yaw = Mathf.LerpAngle(_yaw, _targetYaw, t);
+        }
+        else if (_placed)
+        {
+            Position = _from.Lerp(_target, StepShare);
+            _yaw = Mathf.LerpAngle(_fromYaw, _targetYaw, StepShare);
+        }
+        LogStep((float)delta);
         Stand();
         Sway((float)delta);
         Smoke();
@@ -1325,12 +1430,6 @@ public partial class ActorView : Node3D
         }
         _lastPosition = Position;
         _lastYaw = _yaw;
-        // Bars face the camera.
-        if (GetViewport().GetCamera3D() is { } camera)
-        {
-            _health.GlobalRotation = new Vector3(0, camera.GlobalRotation.Y, 0);
-            _armour.GlobalRotation = new Vector3(0, camera.GlobalRotation.Y, 0);
-        }
     }
 
     /// <summary>

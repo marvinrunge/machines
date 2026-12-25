@@ -12,6 +12,41 @@ public sealed record StoryLook(float Until, float Heading);
 /// <summary>A valve's clang on its way along the pipe: when it comes out at the far end, which source it came from, where it sounds, how loud.</summary>
 public sealed record StoryPipe(float Due, string Source, string Far, float Loud);
 
+/// <summary>
+/// The Thresher's chase of one of the trio (play test 2026-12-12, P-10; GameWorld.StoryChase), from the hunt's start until he
+/// has calmed down and stands where his own size fits again.
+/// </summary>
+public sealed class StoryChase
+{
+    /// <summary>Where he stood when the chase began, a place of his own size: there he can always go back to.</summary>
+    public Vector2 Home { get; set; }
+
+    /// <summary>Where the quarry was last, as far as he knows: what his search looks for places to look at.</summary>
+    public Vector2 Aim { get; set; }
+
+    /// <summary>The watchdog's mark: where he was when he last made way or fired, and when.</summary>
+    public Vector2 ProgressAt { get; set; }
+    public float ProgressSince { get; set; }
+
+    /// <summary>The places he has looked from in this search, in their order.</summary>
+    public List<Vector2> Looked { get; } = [];
+
+    internal void MixInto(WiredHash hash)
+    {
+        foreach (var point in new[] { Home, Aim, ProgressAt })
+        {
+            hash.Mix(BitConverter.SingleToInt32Bits(point.X));
+            hash.Mix(BitConverter.SingleToInt32Bits(point.Y));
+        }
+        hash.Mix(BitConverter.SingleToInt32Bits(ProgressSince));
+        foreach (var place in Looked)
+        {
+            hash.Mix(BitConverter.SingleToInt32Bits(place.X));
+            hash.Mix(BitConverter.SingleToInt32Bits(place.Y));
+        }
+    }
+}
+
 /// <summary>What a computer's Grunt keeps of its sneaking (CompanionBot.Stealth), by seat.</summary>
 public sealed class StoryBotStealth
 {
@@ -63,15 +98,13 @@ public sealed class StoryStealth
     /// and at S's grate windows; "b" the oval round deck B's island.
     /// </summary>
     public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> Rounds =
-        new SortedDictionary<string, IReadOnlyList<string>>(new Dictionary<string, IReadOnlyList<string>>(Act1.GuardRounds), StringComparer.Ordinal)
+        new SortedDictionary<string, IReadOnlyList<string>>(new Dictionary<string, IReadOnlyList<string>>(Act1.GuardRounds), StringComparer.Ordinal) // act 1's (open ground)
     {
         ["a"] = ["patrol_a_1", "patrol_a_2", "patrol_a_3", "patrol_a_4"],
         // The pass through the first corridor (Prologue.PassRound): once, in through D and out again.
         [Prologue.PassRound] = ["pass_1", "pass_2", "pass_3", "pass_4", "pass_5"],
         ["ring"] = ["136,52", "patrol_ring_r5", "128,151", "256,151", "patrol_ring_r2", "256,52"],
         ["b"] = ["patrol_b_1", "patrol_b_2", "patrol_b_3", "patrol_b_4"],
-        // Act 1's Schlepper, round the debris field by the pod, and (above) the stern field's guards' (places on open ground).
-        [Act1.RoundName] = Act1.RoundPlaces,
     };
 
     /// <summary>The round each seeker is on (by actor id), and how many times it has gone all round it.</summary>
@@ -89,6 +122,9 @@ public sealed class StoryStealth
 
     /// <summary>The seekers on a scripted rush (<see cref="Then.Rush"/>): they go at the hunt's pace until they are there.</summary>
     public SortedSet<int> Rushing { get; } = [];
+
+    /// <summary>The seekers chasing one of the trio, or on their way out of where a chase took them (<see cref="StoryChase"/>), by actor id.</summary>
+    public SortedDictionary<int, StoryChase> Chases { get; } = [];
 
     /// <summary>When each noise source was banged within <see cref="StorySight.Escalate"/> seconds, by its marker's name.</summary>
     public SortedDictionary<string, List<float>> Bangs { get; } = new(StringComparer.Ordinal);
@@ -193,6 +229,11 @@ public sealed class StoryStealth
         {
             hash.Mix(seat | 0xA0000);
             bot.MixInto(hash);
+        }
+        foreach (var (id, chase) in Chases)
+        {
+            hash.Mix(id | 0xB0000);
+            chase.MixInto(hash);
         }
         return hash.Value;
     }

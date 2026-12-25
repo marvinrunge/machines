@@ -7,17 +7,18 @@ namespace Machines.Game;
 
 // The HUD of open ground (act 1): a mark over each spot left to use within 60 m (StoryField), the Locator's prompt at one
 // ("Take the power cell (E)", "Put the cells in (E)", "Open the hangar (E)", the graveyard's "Take the old Bolter (E)" ...),
-// and the hold's bar while Use is held.
+// and the hold's ring round the sight while Use is held (StoryHud.Holds, the one shape every hold has).
 public partial class StoryHud
 {
     private void DrawField(StoryReadout now)
     {
-        // The way back to the pod while its key is held (Act1.Recall): its bar under the middle.
+        // The way back to the pod while its key is held (Act1.Recall): its name under the middle, its ring round the sight.
+        _fieldHold = null;
         if (_game.World is { Story: { } calling } calledFrom && now.IsLocator && Act1.RecallShare(calledFrom, calling) is { } recall)
         {
             var centre = Left + (_size.X - Left) / 2;
             _ink.Prompt(new Vector2(centre, _size.Y * 0.58f), Lang.T("Back to the pod"), MenuTheme.Glow, 24);
-            _ink.Bar(new Rect2(new Vector2(centre - 160 * _u, _size.Y * 0.58f + 16 * _u), new Vector2(320, 10) * _u), recall, MenuTheme.Glow);
+            _fieldHold = recall;
         }
         if (_game.World is not { Story: { } run } world || run.Field.Spots.Count == 0 && run.Hacks.Registered.Count == 0)
             return;
@@ -27,7 +28,7 @@ public partial class StoryHud
         var middle = Left + (_size.X - Left) / 2;
         if (world.StoryFieldProgress(Game.Me) is { } done)
         {
-            _ink.Bar(new Rect2(new Vector2(middle - 160 * _u, _size.Y * 0.64f + 16 * _u), new Vector2(320, 10) * _u), done, MenuTheme.Glow);
+            _fieldHold = done;
             return;
         }
         if ((FieldPrompt(world, run) ?? HackPrompt(world, run)) is { } prompt)
@@ -39,12 +40,12 @@ public partial class StoryHud
     {
         if (world.HeroOf(Game.Me) is not { } hero || run.Hacks.OpenBy(Game.Me) is not null)
             return null;
-        var near = run.Hacks.Registered.Where(t => !run.Hacks.Done.Contains(t.Key) && !run.Hacks.Locked.Contains(t.Key)
-            && NVector2.Distance(t.Value.Position, hero.Position) <= GameWorld.HackReach).Select(t => t.Key).FirstOrDefault();
+        var near = Game.AimedHack(world);
         return near == Act1.MastTarget ? Lang.T("Hack the radio mast ({0})", KeyMap.Name(KeyMap.Act.Use))
             : near == Act1.ComputerTarget ? Lang.T("Hack the old computer ({0})", KeyMap.Name(KeyMap.Act.Use))
             : near is not null && Act1.StandOf(near) is not null ? Lang.T("Wake the old Grunt ({0})", KeyMap.Name(KeyMap.Act.Use))
             : near is not null && Act2.ClampOf(near) is not null ? Lang.T("Hack the clamp ({0})", KeyMap.Name(KeyMap.Act.Use))
+            : near is not null && run.Options.Chapter == StoryOptions.Bunker ? Lang.T(near == Bunker.LightTarget ? "Switch on the light: hack the console ({0})" : "Hack the console ({0})", KeyMap.Name(KeyMap.Act.Use))
             : near == Tomb.InnerTarget ? Lang.T("Hack the inner door ({0})", KeyMap.Name(KeyMap.Act.Use))
             : near == Tomb.GuardianTarget ? Lang.T("Hack the guardian ({0})", KeyMap.Name(KeyMap.Act.Use)) : null;
     }
@@ -52,7 +53,7 @@ public partial class StoryHud
     /// <summary>The prompt of the spot the Locator stands at, with the key; null when none.</summary>
     private static string? FieldPrompt(GameWorld world, StoryRun run)
     {
-        if (world.StoryUseTarget(Game.Me) is not { } target || !target.StartsWith(StoryField.Target, System.StringComparison.Ordinal))
+        if (Game.AimedUse(world) is not { } target || !target.StartsWith(StoryField.Target, System.StringComparison.Ordinal))
             return null;
         var key = KeyMap.Name(KeyMap.Act.Use);
         var name = target[StoryField.Target.Length..];
@@ -62,15 +63,31 @@ public partial class StoryHud
             return kind == Tomb.SmallCharge ? Lang.T("It takes a small charge: the looters carry them")
                 : Lang.T("Mending it takes an old Grunt's core: strip the graveyard's wrecks");
         if (run.Field.Spots.GetValueOrDefault(name) is { Bmu: > 0 } costly && costly.Bmu > run.Scrap)
-            return name == Tomb.GeneratorSpot ? Lang.T("The generator takes {0} BMU", costly.Bmu.ToString("0"))
+            return name is Tomb.GeneratorSpot or Bunker.GeneratorSpot ? Lang.T("The generator takes {0} BMU", costly.Bmu.ToString("0"))
+                : name == Act2.GruntSpot ? Lang.T("A Grunt takes {0} BMU: take the foes' wrecks", costly.Bmu.ToString("0"))
                 : Lang.T("Mending it takes {0} BMU: take the foes' wrecks", costly.Bmu.ToString("0"));
+        if (run.Options.Chapter == StoryOptions.Bunker)
+        {
+            return name switch
+            {
+                Bunker.RecorderSpot => Lang.T("Read the flight recorder ({0})", key),
+                Bunker.WeaponSpot => Lang.T("Take the old Gatling ({0})", key),
+                Bunker.GeneratorSpot => Lang.T("Feed the generator ({0}) · {1} BMU", key, Bunker.LightBmu.ToString("0")),
+                Bunker.BolterSpot => Lang.T("Take the old Bolter ({0})", key),
+                _ when Bunker.IsCache(name) => Lang.T("Take the BMU ({0})", key),
+                _ when Bunker.IsLever(name) => Lang.T("Pull the lever ({0})", key),
+                _ => Lang.T("Take the lift up ({0})", key),
+            };
+        }
         return name switch
         {
+            Act1.LiftSpot => Lang.T("Take the lift down ({0})", key),
             Act1.PowerSpot => Lang.T("Put the cells in ({0})", key),
             Act1.HangarSpot => Lang.T("Open the hangar ({0})", key),
             Act1.FragmentSpot => Lang.T("Read the old Locator ({0})", key),
             Act1.ProbeSpot => Lang.T("Read the old probe ({0})", key),
             Act1.CapsuleSpot => Lang.T("Dig out the capsule ({0})", key),
+            Act1.DroneSpot => Lang.T("Take the camera drone ({0})", key),
             Act1.ShedSpot => Lang.T("Take a big charge ({0})", key),
             Act1.SetChargeSpot => Lang.T("Set the charge ({0})", key),
             Act1.EnterSpot => Lang.T("Go into the tomb ({0})", key),
@@ -88,10 +105,42 @@ public partial class StoryHud
             Act1.BlueprintSpot => Lang.T("Download the Dozer's blueprint ({0})", key),
             _ when Act1.StandOf(name) is not null => Lang.T("Mend the old Grunt ({0}) · {1} BMU", key, Act1.ProtoMendBmu.ToString("0")),
             Act2.BlueprintSpot => Lang.T("Take the factory's blueprint ({0})", key),
+            Act2.DozerSpot => Lang.T("Build the Dozer ({0})", key),
+            Act2.GruntSpot => Lang.T("Build a Grunt ({0}) · {1} BMU", key, Act2.GruntBmu.ToString("0")),
+            Act2.WatchSpot => Lang.T("Keep watch until night: the raid will come ({0})", key),
+            _ when name.StartsWith("site_", System.StringComparison.Ordinal) && Act2.SiteOf(name[5..]) is { } site =>
+                site.Light ? Lang.T("Have a searchlight built here ({0})", key) : Lang.T("Have a barricade built here ({0})", key),
             "stern_charge" => Lang.T("Take the electric charge ({0})", key),
             "stern_chassis" => Lang.T("Strip the Grunt 3 ({0})", key),
             _ => Lang.T("Take the power cell ({0})", key),
         };
+    }
+
+    /// <summary>
+    /// Gold brackets round what Use or the hack would act on now: the thing in reach the player looks at (Game.UseLook; play
+    /// test 2026-12-12, G-02: what is used is marked, and only what is looked at is used). They stand at its place, a
+    /// little above the ground, as wide as it shows from here, and breathe slowly.
+    /// </summary>
+    private void DrawAimed(StoryReadout now)
+    {
+        if (!Driving || now.Ending is not null || _game.World is not { Story: not null } world || GetViewport().GetCamera3D() is not { } camera
+            || Game.AimedAt(world) is not { } aimed)
+            return;
+        var middle = ActorView.World(aimed.At) + Vector3.Up * 1.2f;
+        if (camera.IsPositionBehind(middle))
+            return;
+        var screen = camera.UnprojectPosition(middle);
+        if (!float.IsFinite(screen.X) || !float.IsFinite(screen.Y) || !new Rect2(Vector2.Zero, _size).HasPoint(screen))
+            return;
+        var beside = camera.UnprojectPosition(middle + camera.GlobalBasis.X * Mathf.Max(1.6f, aimed.Radius));
+        var half = Mathf.Clamp(screen.DistanceTo(beside), 28 * _u, 170 * _u);
+        var arm = half * 0.34f;
+        var colour = new Color(HudInk.Gold, 0.72f + 0.28f * Mathf.Sin(Time.GetTicksMsec() / 1000f * 3.2f));
+        foreach (var (x, y) in new[] { (-1, -1), (1, -1), (1, 1), (-1, 1) })
+        {
+            var corner = screen + new Vector2(x, y) * half;
+            DrawPolyline([corner - new Vector2(x * arm, 0), corner, corner - new Vector2(0, y * arm)], colour, 2.5f * _u, true);
+        }
     }
 
     private static bool GruntNear(GameWorld world, StoryRun run, NVector2 at) =>
@@ -123,7 +172,8 @@ public partial class StoryHud
                 continue;
             var colour = new Color(HudInk.Gold, near ? 1 : shown);
             var size = near ? 7 : 9;
-            DrawPolygon([screen + new Vector2(0, -size) * _u, screen + new Vector2(size, 0) * _u, screen + new Vector2(0, size) * _u, screen + new Vector2(-size, 0) * _u], [colour]);
+            // With a black edge: gold on sand was hard to see (play test 2026-12-12, A1-08; StoryHud.Map's Diamond).
+            Diamond(screen, size * _u, colour);
             if (!near)
                 _ink.Say(screen + new Vector2(0, 24) * _u, $"{Mathf.RoundToInt(NVector2.Distance(place, me.Position))} m", 14, colour, 0.5f, outline: 1);
         }

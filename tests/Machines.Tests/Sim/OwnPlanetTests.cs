@@ -31,7 +31,7 @@ public class OwnPlanetTests
         var places = new Dictionary<string, Vector2>
         {
             ["graveyard"] = Plan(360, 520),
-            ["canyon's end"] = Plan(300, 135),
+            ["canyon's end"] = Plan(288, 258),
             ["mesa top"] = Plan(870, 540),
             ["crater rim"] = Plan(790, 415),
             ["open pit floor"] = Plan(690, 790),

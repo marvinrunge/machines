@@ -299,6 +299,9 @@ msgstr "Ton"
 msgid "Sounds"
 msgstr "Geräusche"
 
+msgid "Voices"
+msgstr "Stimmen"
+
 msgid "3D Sound"
 msgstr "3D-Sound"
 
@@ -540,6 +543,18 @@ msgstr "Bildschirm"
 
 msgid "Show frames per second"
 msgstr "Bilder pro Sekunde zeigen"
+
+msgid "FSR and 3D resolution"
+msgstr "FSR und 3D-Auflösung"
+
+msgid "Drawn at full size."
+msgstr "In voller Größe gezeichnet."
+
+msgid "Drawn smaller and sharpened up: faster, without ghosts."
+msgstr "Kleiner gezeichnet und nachgeschärft: schneller, ohne Geisterbilder."
+
+msgid "Built from several frames: smoother edges, but moving things leave a ghost."
+msgstr "Aus mehreren Bildern gebaut: glattere Kanten, aber Bewegtes zieht Geisterbilder nach."
 
 msgid "For older graphics cards: drawn smaller and sharpened up, simple shadows, no ambient occlusion, bounced light, reflections or haze, half the grass and weather."
 msgstr "Für ältere Grafikkarten: kleiner gezeichnet und nachgeschärft, einfache Schatten, ohne Umgebungsverdeckung, indirektes Licht, Spiegelungen und Dunst, halb so viel Gras und Wetter."
@@ -806,6 +821,9 @@ msgstr "{0}, Pfeile, Ränder"
 msgid "Saved: {0}"
 msgstr "Gespeichert: {0}"
 
+msgid "Autosaved"
+msgstr "Automatisch gespeichert"
+
 # Skirmish
 
 msgid "Players"
@@ -853,6 +871,18 @@ msgstr "Normal"
 msgid "Hard"
 msgstr "Schwer"
 
+msgid "Opponent"
+msgstr "Gegner"
+
+msgid "Remake AI"
+msgstr "Remake-KI"
+
+msgid "Original AI"
+msgstr "Original-KI"
+
+msgid "Remake AI: the computers pay for everything, as you do. Original AI: as in 1999, their factories go on building slowly when they have no BMUs left."
+msgstr "Remake-KI: Die Computer bezahlen alles, wie du. Original-KI: wie 1999, ihre Fabriken bauen langsam weiter, wenn ihnen die BMU ausgehen."
+
 msgid "Free slots"
 msgstr "Freie Plätze"
 
@@ -888,6 +918,12 @@ msgstr "Mehrspielerkarten"
 
 msgid "TEST MAPS"
 msgstr "TESTKARTEN"
+
+msgid "Test range: every machine and building for you, all researched, targets that stand still"
+msgstr "Testgelände: jede Maschine und jedes Gebäude für dich, alles erforscht, Ziele, die stillhalten"
+
+msgid "Showcase: every building and machine of every race"
+msgstr "Schaukasten: jedes Gebäude und jede Maschine jeder Rasse"
 
 msgid "Map overviews and descriptions come from your own game copy (Options, Import)."
 msgstr "Kartenübersichten und Beschreibungen kommen aus deiner eigenen Spielkopie (Optionen, Importieren)."
@@ -1728,6 +1764,9 @@ msgstr "Techniker {0}/{1}"
 msgid "Let the {0} machines inside out"
 msgstr "Die {0} Maschinen darin aussteigen lassen"
 
+msgid "Select the machines inside"
+msgstr "Die Maschinen darin auswählen"
+
 msgid "Lay land mines (Shift for more points): {0} carried"
 msgstr "Landminen legen (Umschalt für mehr Punkte): {0} an Bord"
 
@@ -2064,6 +2103,12 @@ msgstr "Standard"
 
 msgid "Fog of war"
 msgstr "Kriegsnebel"
+
+msgid "Superweapons"
+msgstr "Superwaffen"
+
+msgid "Off: nobody, the computers included, can research the ion cannon or build the nuclear silo."
+msgstr "Aus: Niemand, auch kein Computer, kann die Ionenkanone erforschen oder das Atomsilo bauen."
 
 msgid "Broadcast alliances"
 msgstr "Bündnisse bekanntgeben"
@@ -4428,6 +4473,21 @@ msgstr "eine Batterie braucht einen Waffenslot"
 msgid "Fire waits for the gun"
 msgstr "Feuer wartet auf die Kanone"
 
+msgid "Mouse look"
+msgstr "Maussicht"
+
+msgid "Mouse look on/off"
+msgstr "Maussicht an/aus"
+
+msgid "In first and third person the mouse turns the view. Off, the cursor is free and the keys turn the machine. {0} switches it while driving."
+msgstr "In der Ego- und Verfolgerperspektive dreht die Maus die Sicht. Aus: Der Mauszeiger ist frei, und die Tasten drehen die Maschine. {0} schaltet sie beim Fahren um."
+
+msgid "Mouse look on ({0} frees the cursor)"
+msgstr "Maussicht an ({0} gibt den Mauszeiger frei)"
+
+msgid "Mouse look off: the keys turn ({0} looks again)"
+msgstr "Maussicht aus: Die Tasten drehen ({0} schaltet sie wieder an)"
+
 msgid "This recording is from an older version of the game and can no longer be played."
 msgstr "Diese Aufnahme stammt aus einer älteren Version des Spiels und lässt sich nicht mehr abspielen."
 
@@ -5347,15 +5407,6 @@ msgstr "Noch nicht begonnen"
 msgid "A maintenance unit wakes in its clamp aboard a ship of the machines. Its update is pending. Two Grunts in the bays beside it wake with it."
 msgstr "Eine Wartungseinheit erwacht in ihrer Klammer an Bord eines Schiffs der Maschinen. Ihre Aktualisierung steht aus. Zwei Grunts in den Buchten daneben erwachen mit ihr."
 
-msgid "First Grunt"
-msgstr "Erster Grunt"
-
-msgid "Second Grunt"
-msgstr "Zweiter Grunt"
-
-msgid "The names the two Grunts wake with. The Locator is always {0}."
-msgstr "Die Namen, mit denen die beiden Grunts erwachen. Der Locator heißt immer {0}."
-
 msgid "Start the prologue anew? The checkpoint reached is given up."
 msgstr "Den Prolog neu beginnen? Der erreichte Kontrollpunkt geht verloren."
 
@@ -5394,6 +5445,18 @@ msgstr "Grunts: hier warten"
 
 msgid "Grunts: distract"
 msgstr "Grunts: ablenken"
+
+msgid "Grunts: carry a barrel"
+msgstr "Grunts: Fass tragen"
+
+msgid "Barrel"
+msgstr "Fass"
+
+msgid "No barrel to carry now"
+msgstr "Jetzt gibt es kein Fass zu tragen"
+
+msgid "The barrel store is empty"
+msgstr "Das Fasslager ist leer"
 
 msgid "Creep"
 msgstr "Schleichen"
@@ -5785,6 +5848,9 @@ msgstr "Wer im Dunkeln stillsteht, bleibt so gut wie unsichtbar"
 
 msgid "[{0}] Scanner pulse: shows the hunters near you, and they hear it"
 msgstr "[{0}] Scanner-Puls: zeigt die Jäger in deiner Nähe, aber sie hören ihn"
+
+msgid "[{0}] Scanner pulse: shows what there is to find near you"
+msgstr "[{0}] Scanner-Puls: zeigt, was in deiner Nähe zu finden ist"
 
 msgid "Only you fit through the ducts: the Grunts take the long way"
 msgstr "Nur du passt durch die Schächte: die Grunts nehmen den langen Weg"
@@ -6257,6 +6323,12 @@ msgstr "Er lädt sich auf, bevor er zuschlägt: ramm ihn, schieß auf ihn oder s
 msgid "When the heavy one revs, sprint out of its line: it cannot turn once it runs"
 msgstr "Heult der Schwere auf, sprinte aus seiner Bahn: Wenn er läuft, kann er nicht mehr wenden"
 
+msgid "[{0}] A Grunt fetches a barrel to where you look. Bolters hardly dent him: shoot a barrel beside him, or let him charge into it"
+msgstr "[{0}] Ein Grunt holt ein Fass dorthin, wohin du blickst. Bolter kratzen ihn kaum an: Schieß auf ein Fass neben ihm oder lass ihn hineinrennen"
+
+msgid "Drive into a barrel to take it up, back up to set it down. Hit while you carry it, it goes off"
+msgstr "Fahr in ein Fass, um es aufzunehmen, setz zurück, um es abzustellen. Wirst du mit dem Fass getroffen, geht es hoch"
+
 msgid "Stand on the valve: the jet stays off"
 msgstr "Auf dem Ventil stehen: die Düse bleibt aus"
 
@@ -6423,11 +6495,8 @@ msgstr "Dein Exemplar wurde auf diesem Computer gefunden. Der Import schließt d
 msgid "That copy's files are not those of the Machines CD, so it cannot open the remake's assets."
 msgstr "Die Dateien dieses Exemplars sind nicht die der Machines-CD, daher kann es die Assets des Remakes nicht öffnen."
 
-msgid "Unlocking the remake's assets: {0} of {1}"
-msgstr "Schließe die Assets des Remakes auf: {0} von {1}"
-
-msgid "Unlocking the remake's assets failed: {0}"
-msgstr "Das Aufschließen der Assets des Remakes ist fehlgeschlagen: {0}"
+msgid "Downloading the remake's assets failed: {0}"
+msgstr "Das Herunterladen der Assets des Remakes ist fehlgeschlagen: {0}"
 
 msgid "Pick the CD's drive, or the folder Machines is installed in"
 msgstr "Wähle das Laufwerk der CD oder den Ordner, in dem Machines installiert ist"
@@ -6518,6 +6587,9 @@ msgstr "davon hat das Trio nichts"
 
 msgid "the others wear every one there is of that"
 msgstr "die anderen tragen schon alle, die es davon gibt"
+
+msgid "too few BMU for this chassis ({0} BMU)"
+msgstr "zu wenig BMU für dieses Chassis ({0} BMU)"
 
 msgid "the Locator stays a locator"
 msgstr "der Locator bleibt ein Locator"
@@ -6693,6 +6765,9 @@ msgstr "Wartungsprotokoll: Prototyp 0 versiegelt. Wächter bleibt aktiv. Niemand
 msgid "A booster for my scanner. Now I can hear further."
 msgstr "Ein Verstärker für meinen Scanner. Jetzt höre ich weiter."
 
+msgid "Prototype 0. A locator like me, only bigger. Its chassis still holds. At the pod I can put it on."
+msgstr "Prototyp 0. Ein Locator wie ich, nur größer. Sein Fahrgestell trägt noch. Am Pod kann ich es anlegen."
+
 msgid "They heard the call. And didn't answer."
 msgstr "Sie haben den Ruf gehört. Und nicht geantwortet."
 
@@ -6795,6 +6870,9 @@ msgstr "Der Bauplan des Läufers. Aber ohne seinen Kern ist er nichts wert. Der 
 msgid "Old Grunt"
 msgstr "Alter Grunt"
 
+msgid "Locator spider"
+msgstr "Locator-Spinne"
+
 msgid "data fragment"
 msgstr "Datenfragment"
 
@@ -6819,35 +6897,65 @@ msgstr "Planet ungeeignet. Rückruf erbeten. Keine Antwort."
 msgid "Hack the radio mast ({0})"
 msgstr "Funkmast hacken ({0})"
 
-msgid "Hold the stern field: download 90 %"
-msgstr "Das Heckfeld halten: Download 90 %"
+msgid "Stay near the console: download 90 %"
+msgstr "Bei der Konsole bleiben: Download 90 %"
 
-msgid "Hold the stern field: download 80 %"
-msgstr "Das Heckfeld halten: Download 80 %"
+msgid "Download interrupted: too far away (90 %)"
+msgstr "Download unterbrochen: zu weit weg (90 %)"
 
-msgid "Hold the stern field: download 70 %"
-msgstr "Das Heckfeld halten: Download 70 %"
+msgid "Stay near the console: download 80 %"
+msgstr "Bei der Konsole bleiben: Download 80 %"
 
-msgid "Hold the stern field: download 60 %"
-msgstr "Das Heckfeld halten: Download 60 %"
+msgid "Download interrupted: too far away (80 %)"
+msgstr "Download unterbrochen: zu weit weg (80 %)"
 
-msgid "Hold the stern field: download 50 %"
-msgstr "Das Heckfeld halten: Download 50 %"
+msgid "Stay near the console: download 70 %"
+msgstr "Bei der Konsole bleiben: Download 70 %"
 
-msgid "Hold the stern field: download 40 %"
-msgstr "Das Heckfeld halten: Download 40 %"
+msgid "Download interrupted: too far away (70 %)"
+msgstr "Download unterbrochen: zu weit weg (70 %)"
 
-msgid "Hold the stern field: download 30 %"
-msgstr "Das Heckfeld halten: Download 30 %"
+msgid "Stay near the console: download 60 %"
+msgstr "Bei der Konsole bleiben: Download 60 %"
 
-msgid "Hold the stern field: download 20 %"
-msgstr "Das Heckfeld halten: Download 20 %"
+msgid "Download interrupted: too far away (60 %)"
+msgstr "Download unterbrochen: zu weit weg (60 %)"
 
-msgid "Hold the stern field: download 10 %"
-msgstr "Das Heckfeld halten: Download 10 %"
+msgid "Stay near the console: download 50 %"
+msgstr "Bei der Konsole bleiben: Download 50 %"
 
-msgid "Hold the stern field: download 0 %"
-msgstr "Das Heckfeld halten: Download 0 %"
+msgid "Download interrupted: too far away (50 %)"
+msgstr "Download unterbrochen: zu weit weg (50 %)"
+
+msgid "Stay near the console: download 40 %"
+msgstr "Bei der Konsole bleiben: Download 40 %"
+
+msgid "Download interrupted: too far away (40 %)"
+msgstr "Download unterbrochen: zu weit weg (40 %)"
+
+msgid "Stay near the console: download 30 %"
+msgstr "Bei der Konsole bleiben: Download 30 %"
+
+msgid "Download interrupted: too far away (30 %)"
+msgstr "Download unterbrochen: zu weit weg (30 %)"
+
+msgid "Stay near the console: download 20 %"
+msgstr "Bei der Konsole bleiben: Download 20 %"
+
+msgid "Download interrupted: too far away (20 %)"
+msgstr "Download unterbrochen: zu weit weg (20 %)"
+
+msgid "Stay near the console: download 10 %"
+msgstr "Bei der Konsole bleiben: Download 10 %"
+
+msgid "Download interrupted: too far away (10 %)"
+msgstr "Download unterbrochen: zu weit weg (10 %)"
+
+msgid "Stay near the console: download 0 %"
+msgstr "Bei der Konsole bleiben: Download 0 %"
+
+msgid "Download interrupted: too far away (0 %)"
+msgstr "Download unterbrochen: zu weit weg (0 %)"
 
 msgid "Storm the stern field. Prepare: graveyard, radio mast, workshop (3/3)"
 msgstr "Das Heckfeld stürmen. Vorbereiten: Friedhof, Funkmast, Werkstatt (3/3)"
@@ -6872,9 +6980,6 @@ msgstr "Alter Läufer"
 
 msgid "Flat old Grunt"
 msgstr "Flacher alter Grunt"
-
-msgid "Locator spider"
-msgstr "Locator-Spinne"
 
 msgid "Download the Dozer's blueprint ({0})"
 msgstr "Den Bauplan des Dozers herunterladen ({0})"
@@ -7029,8 +7134,122 @@ msgstr "Weiter mit Akt 2: auf der Story-Seite „Weiter“."
 msgid "Act 2: to be continued"
 msgstr "Akt 2 – Fortsetzung folgt"
 
-msgid "The bridgehead at the pod is coming."
-msgstr "Als Nächstes: der Brückenkopf am Pod."
+msgid "The rift into the wreck is coming."
+msgstr "Als Nächstes: der Riss ins Wrack."
+
+msgid "The pod stays where it fell. So this is where we hold. Its fabricator has the Dozer's blueprint: I start with that."
+msgstr "Der Pod bleibt, wo er gefallen ist. Also halten wir hier. Seine Fertigung hat den Bauplan des Dozers: Damit fange ich an."
+
+msgid "A Dozer. It builds where I tell it to: walls of wreckage, and lights for the night."
+msgstr "Ein Dozer. Er baut, wo ich es ihm sage: Wälle aus Trümmern und Lichter für die Nacht."
+
+msgid "It doesn't shoot. I like it anyway."
+msgstr "Er schießt nicht. Ich mag ihn trotzdem."
+
+msgid "The factory's blueprint works. A new machine from old scrap, and nothing in it but what I put there."
+msgstr "Der Bauplan der Fabrik funktioniert. Eine neue Maschine aus altem Schrott, und nichts in ihr als das, was ich hineingelegt habe."
+
+msgid "Lights from the crater. They are coming. This is for the stern field."
+msgstr "Lichter vom Krater her. Sie kommen. Das ist für das Heckfeld."
+
+msgid "More of them! From the east this time!"
+msgstr "Noch mehr! Diesmal von Osten!"
+
+msgid "From the north. The heavy one is with them."
+msgstr "Von Norden. Der Schwere ist dabei."
+
+msgid "The pod has held. Now they know that we are staying."
+msgstr "Der Pod hat gehalten. Jetzt wissen sie, dass wir bleiben."
+
+msgid "Build a Dozer at the pod's fabricator"
+msgstr "Baue in der Fertigung des Pods einen Dozer"
+
+msgid "The fabricator is building the Dozer"
+msgstr "Die Fertigung baut den Dozer"
+
+msgid "Fortify the pod (0/6), then keep watch at its door"
+msgstr "Befestige den Pod (0/6), dann halte an seiner Tür Wache"
+
+msgid "Fortify the pod (1/6), then keep watch at its door"
+msgstr "Befestige den Pod (1/6), dann halte an seiner Tür Wache"
+
+msgid "Fortify the pod (2/6), then keep watch at its door"
+msgstr "Befestige den Pod (2/6), dann halte an seiner Tür Wache"
+
+msgid "Fortify the pod (3/6), then keep watch at its door"
+msgstr "Befestige den Pod (3/6), dann halte an seiner Tür Wache"
+
+msgid "Fortify the pod (4/6), then keep watch at its door"
+msgstr "Befestige den Pod (4/6), dann halte an seiner Tür Wache"
+
+msgid "Fortify the pod (5/6), then keep watch at its door"
+msgstr "Befestige den Pod (5/6), dann halte an seiner Tür Wache"
+
+msgid "Keep watch at the pod's door for the night"
+msgstr "Halte an der Tür des Pods Wache bis zur Nacht"
+
+msgid "Night is falling: hold the pod"
+msgstr "Die Nacht kommt: Halte den Pod"
+
+msgid "Hold the pod (wave 1/3)"
+msgstr "Halte den Pod (Welle 1/3)"
+
+msgid "Hold the pod (wave 2/3)"
+msgstr "Halte den Pod (Welle 2/3)"
+
+msgid "Hold the pod (wave 3/3)"
+msgstr "Halte den Pod (Welle 3/3)"
+
+msgid "Build the Dozer ({0})"
+msgstr "Dozer bauen ({0})"
+
+msgid "Build a Grunt ({0}) · {1} BMU"
+msgstr "Grunt bauen ({0}) · {1} BMU"
+
+msgid "Keep watch until night: the raid will come ({0})"
+msgstr "Wache halten bis zur Nacht: Der Überfall kommt ({0})"
+
+msgid "Have a searchlight built here ({0})"
+msgstr "Hier einen Scheinwerfer bauen lassen ({0})"
+
+msgid "Have a barricade built here ({0})"
+msgstr "Hier eine Barrikade bauen lassen ({0})"
+
+msgid "A Grunt takes {0} BMU: take the foes' wrecks"
+msgstr "Ein Grunt kostet {0} BMU: sammle die Wracks der Gegner ein"
+
+msgid "Hold [{0}] at a marked place: the Dozer builds there. Keep watch at the pod's door when the base is ready"
+msgstr "[{0}] an einem markierten Platz halten: Dort baut der Dozer. Halte an der Tür des Pods Wache, wenn der Stützpunkt bereit ist"
+
+msgid "The fabricator is at work"
+msgstr "Die Fertigung arbeitet"
+
+msgid "Built"
+msgstr "Gebaut"
+
+msgid "Dozer lost"
+msgstr "Dozer verloren"
+
+msgid "Searchlight built"
+msgstr "Scheinwerfer gebaut"
+
+msgid "Barricade built"
+msgstr "Barrikade gebaut"
+
+msgid "Nightfall"
+msgstr "Die Nacht kommt"
+
+msgid "The camp will come for the stern field"
+msgstr "Das Lager kommt wegen des Heckfelds"
+
+msgid "Raid"
+msgstr "Überfall"
+
+msgid "Wave {0} of {1}"
+msgstr "Welle {0} von {1}"
+
+msgid "The pod has held"
+msgstr "Der Pod hat gehalten"
 
 msgid "To the torn-off hull"
 msgstr "Zum abgerissenen Hüllenstück"
@@ -7107,6 +7326,9 @@ msgstr "Zu wenig BMU"
 msgid "Not enough BMU to mend {0}: take the foes' wrecks"
 msgstr "Zu wenig BMU, um {0} zu flicken: sammle die Wracks der Gegner ein"
 
+msgid "The foes' wrecks are BMU: drive over them. BMU pay for mending and for waking old Grunts"
+msgstr "Die Wracks der Gegner sind BMU: einfach drüberfahren. BMU bezahlen das Flicken und das Wecken alter Grunts"
+
 msgid "Mend ({0}): {1} {2} % · {3} BMU"
 msgstr "Flicken ({0}): {1} {2} % · {3} BMU"
 
@@ -7136,6 +7358,15 @@ msgstr "Der Hauptrechner brennt. Die Kopie mit ihm. Der Schlüssel auch. Was ich
 
 msgid "An electric charge. It fits a Grunt. We take it along."
 msgstr "Eine Elektroladung. Sie passt auf einen Grunt. Wir nehmen sie mit."
+
+msgid "Our Bolters just tickle him! The barrels. Get him onto a barrel!"
+msgstr "Unsere Bolter kitzeln ihn nur! Die Fässer. Lock ihn auf ein Fass!"
+
+msgid "Barrel coming! Nobody shoot it. Yet."
+msgstr "Fass kommt! Keiner schießt drauf. Noch nicht."
+
+msgid "Fetching a barrel."
+msgstr "Hole ein Fass."
 
 msgid "Impact survived. No power in the pod. A storm outside."
 msgstr "Aufprall überstanden. Kein Strom im Pod. Draußen Sturm."
@@ -7467,3 +7698,409 @@ msgstr "W"
 
 msgid "NW"
 msgstr "NW"
+
+msgid "Quest log"
+msgstr "Questlog"
+
+msgid "[{0}] close"
+msgstr "[{0}] schließen"
+
+msgid "all done"
+msgstr "alles erledigt"
+
+msgid "done, more to find"
+msgstr "erledigt, es gibt noch mehr"
+
+msgid "side goal"
+msgstr "Nebenziel"
+
+msgid "open"
+msgstr "offen"
+
+msgid "[{0}] Quest log: what is done and what is still to find"
+msgstr "[{0}] Questlog: was geschafft ist und was noch fehlt"
+
+msgid "Old Grunts' cores taken"
+msgstr "Kerne der alten Grunts geborgen"
+
+msgid "Old computer hacked: the old chassis' blueprints"
+msgstr "Alter Rechner gehackt: Baupläne der alten Chassis"
+
+msgid "Old Locator's data fragment read"
+msgstr "Datenfragment des alten Locators gelesen"
+
+msgid "Radio mast hacked: the survivors' radio heard"
+msgstr "Funkmast gehackt: der Funk der Überlebenden wird mitgehört"
+
+msgid "Old Grunts mended"
+msgstr "Alte Grunts repariert"
+
+msgid "Old Grunts woken"
+msgstr "Alte Grunts geweckt"
+
+msgid "Wreck: the stern field"
+msgstr "Wrack: das Heckfeld"
+
+msgid "Top of the way into the crater reached"
+msgstr "Oberes Ende des Wegs in den Krater erreicht"
+
+msgid "Dozer's blueprint downloaded"
+msgstr "Bauplan des Dozers heruntergeladen"
+
+msgid "Electric charge taken"
+msgstr "Elektroladung mitgenommen"
+
+msgid "Grunt 3 stripped for its chassis"
+msgstr "Grunt 3 zerlegt: sein Chassis"
+
+msgid "At the crater's rim"
+msgstr "Am Kraterrand"
+
+msgid "The first night"
+msgstr "Die erste Nacht"
+
+msgid "Bob put back together"
+msgstr "Bob wieder zusammengesetzt"
+
+msgid "Out of the pod"
+msgstr "Raus aus dem Pod"
+
+msgid "Power cells found in the debris"
+msgstr "Energiezellen in den Trümmern gefunden"
+
+msgid "Cells put into the pod"
+msgstr "Zellen in den Pod eingesetzt"
+
+msgid "Pod's hangar opened"
+msgstr "Hangar des Pods geöffnet"
+
+msgid "Bob and Ike fitted out"
+msgstr "Bob und Ike ausgerüstet"
+
+msgid "The old walker"
+msgstr "Der alte Läufer"
+
+msgid "Blueprint from the graveyard's computer"
+msgstr "Bauplan aus dem Rechner des Friedhofs"
+
+msgid "Core dug out of the buried capsule"
+msgstr "Kern aus der vergrabenen Kapsel ausgegraben"
+
+msgid "Old probe's log read"
+msgstr "Logbuch der alten Sonde gelesen"
+
+msgid "The tomb"
+msgstr "Die Grabkammer"
+
+msgid "Entrance blown open with a big charge"
+msgstr "Eingang mit einer großen Ladung aufgesprengt"
+
+msgid "Looters' small charges taken"
+msgstr "Kleine Ladungen der Plünderer erbeutet"
+
+msgid "West side: rubble blown away"
+msgstr "Westseite: Schutt weggesprengt"
+
+msgid "West side: BMU cache taken"
+msgstr "Westseite: BMU-Vorrat mitgenommen"
+
+msgid "West side: old record read"
+msgstr "Westseite: alte Aufzeichnung gelesen"
+
+msgid "East side: rubble blown away"
+msgstr "Ostseite: Schutt weggesprengt"
+
+msgid "East side: electric charge taken"
+msgstr "Ostseite: Elektroladung mitgenommen"
+
+msgid "Generator fed: the inner door has power"
+msgstr "Generator gespeist: die innere Tür hat Strom"
+
+msgid "Guardian defeated"
+msgstr "Wächter besiegt"
+
+msgid "Guardian hacked: it joins the squad"
+msgstr "Wächter gehackt: er schließt sich dem Trupp an"
+
+msgid "Vault: the record read"
+msgstr "Kammer: die Aufzeichnung gelesen"
+
+msgid "Vault: scanner booster taken"
+msgstr "Kammer: Scannerverstärker mitgenommen"
+
+msgid "Looters at the canyon's mouth beaten"
+msgstr "Plünderer am Ausgang der Schlucht besiegt"
+
+msgid "The torn-off hull"
+msgstr "Der abgerissene Rumpf"
+
+msgid "Hull reached"
+msgstr "Rumpf erreicht"
+
+msgid "Machines freed from the clamps"
+msgstr "Maschinen aus den Klammern befreit"
+
+msgid "Factory's blueprint taken"
+msgstr "Bauplan der Fabrik mitgenommen"
+
+msgid "Back at the pod with the squad"
+msgstr "Mit dem Trupp zurück am Pod"
+
+msgid "The bridgehead at the pod"
+msgstr "Der Brückenkopf am Pod"
+
+msgid "Dozer built at the fabricator"
+msgstr "Dozer am Fabrikator gebaut"
+
+msgid "Barricades built"
+msgstr "Barrikaden gebaut"
+
+msgid "Searchlights built"
+msgstr "Scheinwerfer gebaut"
+
+msgid "Night raid held off"
+msgstr "Nächtlichen Überfall abgewehrt"
+
+msgid "Morning after the raid"
+msgstr "Der Morgen nach dem Überfall"
+
+msgid "[{0}] Map: where you have been, your goals and the quest log"
+msgstr "[{0}] Karte: wo du warst, deine Ziele und das Questlog"
+
+msgid "Uncovered: {0} %"
+msgstr "Aufgedeckt: {0} %"
+
+# The camera drone (play test 2026-12-12, A1-38)
+msgid "Camera drone"
+msgstr "Kameradrohne"
+
+msgid "Take the camera drone ({0})"
+msgstr "Kameradrohne mitnehmen ({0})"
+
+msgid "Camera drone taken from the debris by the pod"
+msgstr "Kameradrohne aus den Trümmern am Pod mitgenommen"
+
+msgid "[{0}] Camera drone: third person, or first person again"
+msgstr "[{0}] Kameradrohne: Verfolgerperspektive oder wieder Ego-Perspektive"
+
+msgid "No camera drone yet"
+msgstr "Noch keine Kameradrohne"
+
+msgid "The camera drone waits outside the pod"
+msgstr "Die Kameradrohne wartet vor dem Pod"
+
+msgid "A camera drone, and it still flies. With it I can see us from outside."
+msgstr "Eine Kameradrohne, und sie fliegt noch. Mit ihr sehe ich uns von außen."
+
+msgid "The Bunker"
+msgstr "Der Bunker"
+
+msgid "The bunker"
+msgstr "Der Bunker"
+
+msgid "flight recorder"
+msgstr "Flugschreiber"
+
+msgid "Read the flight recorder ({0})"
+msgstr "Den Flugschreiber auslesen ({0})"
+
+msgid "Take the old Gatling ({0})"
+msgstr "Die alte Gatling nehmen ({0})"
+
+msgid "Take the lift up ({0})"
+msgstr "Mit dem Aufzug nach oben ({0})"
+
+msgid "Take the lift down ({0})"
+msgstr "Mit dem Aufzug nach unten ({0})"
+
+msgid "Search the old bunker"
+msgstr "Den alten Bunker durchsuchen"
+
+msgid "Take the lift back up"
+msgstr "Mit dem Aufzug zurück nach oben"
+
+msgid "Door shot open"
+msgstr "Tür aufgeschossen"
+
+msgid "Old Bolter taken"
+msgstr "Alter Bolter genommen"
+
+msgid "Flight recorder read"
+msgstr "Flugschreiber ausgelesen"
+
+msgid "Light switched on (not needed)"
+msgstr "Licht eingeschaltet (freiwillig)"
+
+msgid "Pull the lever ({0})"
+msgstr "Hebel umlegen ({0})"
+
+msgid "Hack the console ({0})"
+msgstr "Konsole hacken ({0})"
+
+msgid "Switch on the light: hack the console ({0})"
+msgstr "Licht einschalten: Konsole hacken ({0})"
+
+msgid "Old Gatling taken"
+msgstr "Alte Gatling genommen"
+
+msgid "A bunker. The door is old. A few hits and it falls."
+msgstr "Ein Bunker. Die Tür ist alt. Ein paar Treffer, und sie fällt."
+
+msgid "There's a lift behind it. It still has power."
+msgstr "Dahinter ist ein Aufzug. Er hat noch Strom."
+
+msgid "Emergency lights. Somebody still holds this post."
+msgstr "Notlicht. Jemand hält den Posten hier unten noch."
+
+msgid "Flight recorder, first seeding: landed off course. Call sent. Waiting for an answer."
+msgstr "Flugschreiber, erste Aussaat: Landung abseits des Kurses. Funkspruch gesendet. Warten auf Antwort."
+
+msgid "The last word is waiting. They are still waiting today."
+msgstr "Das letzte Wort ist warten. Sie warten heute noch."
+
+msgid "An old Gatling! That's coming to the hangar with me."
+msgstr "Eine alte Gatling! Die nehme ich mit in den Hangar."
+
+msgid "Generator fed: the light's console has power (not needed)"
+msgstr "Generator gespeist: die Licht-Konsole hat Strom (freiwillig)"
+
+msgid "A generator. Fed with BMU, the light could be switched on again at its console."
+msgstr "Ein Generator. Mit BMU gefüttert, ließe sich das Licht an der Konsole wieder einschalten."
+
+msgid "Light. Now we can see what sees us."
+msgstr "Licht. Jetzt sehen wir, was uns sieht."
+
+msgid "Load the last save ({0})"
+msgstr "Letzten Spielstand laden ({0})"
+
+msgid "Leave the story? It is saved where you are: Continue goes on right here."
+msgstr "Die Story verlassen? Sie wird hier gespeichert: Mit Fortsetzen geht es genau hier weiter."
+
+msgid "Start the prologue anew? The game saved by itself is replaced; your own saves stay."
+msgstr "Den Prolog neu beginnen? Der automatische Spielstand wird ersetzt, deine eigenen Spielstände bleiben."
+
+msgid "camera drone"
+msgstr "Kameradrohne"
+# The CD gate of the packaged game (DiscGatePage, DiscGate) and the options without the import.
+msgid "Machines CD"
+msgstr "Machines-CD"
+
+msgid "Machines Remake starts with your Machines CD: put CD 1 in the drive, or mount a disc image of it (.iso)."
+msgstr "Machines Remake startet mit deiner Machines-CD: Leg CD 1 ins Laufwerk oder binde ein Abbild davon (.iso) ein."
+
+msgid "On Windows a double click on the .iso mounts it as a drive. On Linux open it with the desktop's disc image mounter, or mount it with mount -o loop."
+msgstr "Unter Windows bindet ein Doppelklick auf die .iso sie als Laufwerk ein. Unter Linux öffne sie mit dem Abbild-Einbinder deines Desktops oder binde sie mit mount -o loop ein."
+
+msgid "The game goes on by itself once the CD is found. Nothing is copied from it: the first start downloads the remake's assets, locked, and opens them with the CD; later starts download only what an update changed. After that the CD only has to be there."
+msgstr "Sobald die CD gefunden ist, geht es von selbst weiter. Von ihr wird nichts kopiert: Der erste Start lädt die Assets des Remakes verschlossen herunter und schließt sie mit der CD auf; spätere Starts laden nur, was ein Update geändert hat. Danach muss die CD nur da sein."
+
+msgid "Looking for the CD…"
+msgstr "Suche die CD …"
+
+msgid "No Machines CD 1 found yet."
+msgstr "Noch keine Machines-CD 1 gefunden."
+
+msgid "The CD found is not the Machines CD 1 this version was made with."
+msgstr "Die gefundene CD ist nicht die Machines-CD 1, mit der diese Version gemacht wurde."
+
+msgid "Try again"
+msgstr "Erneut versuchen"
+
+msgid "That CD's files are not those of the Machines CD this version was made with."
+msgstr "Die Dateien dieser CD sind nicht die der Machines-CD, mit der diese Version gemacht wurde."
+
+msgid "That is not the first Machines CD, nor a disc image of it."
+msgstr "Das ist weder die erste Machines-CD noch ein Abbild davon."
+
+msgid "The game downloaded them, locked, and your Machines CD 1 opened them; it brings them up to date by itself. Keep the CD in the drive, or its disc image mounted, whenever you start the game."
+msgstr "Das Spiel hat sie verschlossen heruntergeladen, deine Machines-CD 1 hat sie aufgeschlossen; es hält sie von selbst aktuell. Lass die CD bei jedem Start im Laufwerk oder ihr Abbild eingebunden."
+
+msgid "Play without update"
+msgstr "Ohne Update spielen"
+
+msgid "Asking the server whether the assets changed…"
+msgstr "Frage den Server, ob sich die Assets geändert haben …"
+
+msgid "Downloading the remake's assets (first start)."
+msgstr "Lade die Assets des Remakes herunter (erster Start)."
+
+msgid "Downloading what the update changed."
+msgstr "Lade herunter, was das Update geändert hat."
+
+msgid "{0} of {1} MB{2} · {3} files left"
+msgstr "{0} von {1} MB{2} · noch {3} Dateien"
+
+msgid "The download server is not reached: is this computer online? The remake's assets are downloaded at the first start and after updates."
+msgstr "Der Download-Server ist nicht erreichbar: Ist dieser Computer online? Die Assets des Remakes werden beim ersten Start und nach Updates heruntergeladen."
+
+msgid "The download server answered with an error ({0}). Try again in a while."
+msgstr "Der Download-Server hat mit einem Fehler geantwortet ({0}). Versuch es in einer Weile noch einmal."
+
+msgid "The assets on the server changed while downloading. Try again."
+msgstr "Die Assets auf dem Server haben sich während des Herunterladens geändert. Versuch es noch einmal."
+
+msgid "Not enough room on the disk: the assets need {0}, {1} are free. Make room and try again."
+msgstr "Nicht genug Platz auf der Festplatte: Die Assets brauchen {0}, frei sind {1}. Schaff Platz und versuch es noch einmal."
+
+msgid "The disk is full. Make room and try again."
+msgstr "Die Festplatte ist voll. Schaff Platz und versuch es noch einmal."
+
+msgid "The assets on the server are for a newer version of the game: download the new version from the website."
+msgstr "Die Assets auf dem Server sind für eine neuere Version des Spiels: Lade die neue Version von der Website herunter."
+
+msgid "The assets of the last time are complete: Play without update starts with them."
+msgstr "Die Assets vom letzten Mal sind vollständig: „Ohne Update spielen“ startet mit ihnen."
+
+msgid "This build names no variant (variant.txt)."
+msgstr "Dieser Build nennt keine Variante (variant.txt)."
+
+msgid "Main task"
+msgstr "Hauptaufgabe"
+
+msgid "Side tasks"
+msgstr "Nebenaufgaben"
+
+msgid "Get to the wreck's stern field"
+msgstr "Zum Heckfeld des Wracks"
+
+msgid "Download the Dozer's blueprint in the stern field"
+msgstr "Im Heckfeld den Bauplan des Dozers herunterladen"
+
+msgid "The stern field's finds"
+msgstr "Funde im Heckfeld"
+
+msgid "No modules found yet."
+msgstr "Noch keine Module gefunden."
+
+msgid "Modules are not bought: the trio finds them out there."
+msgstr "Module kann man nicht kaufen: Das Trio findet sie draußen."
+
+msgid "No abilities found yet."
+msgstr "Noch keine Fähigkeiten gefunden."
+
+msgid "Abilities are not bought: the trio finds them out there."
+msgstr "Fähigkeiten kann man nicht kaufen: Das Trio findet sie draußen."
+
+msgid "Module found"
+msgstr "Modul gefunden"
+
+msgid "Ability found"
+msgstr "Fähigkeit gefunden"
+
+msgid "{0}: fit it in the pod's hangar"
+msgstr "{0}: im Hangar des Pods einbauen"
+
+msgid "this chassis has no room for another module"
+msgstr "dieses Chassis hat keinen Platz für ein weiteres Modul"
+
+msgid "no room for another ability"
+msgstr "kein Platz für eine weitere Fähigkeit"
+
+msgid "no such module"
+msgstr "dieses Modul gibt es nicht"
+
+msgid "no such ability"
+msgstr "diese Fähigkeit gibt es nicht"
+
+msgid "one of each to a hero"
+msgstr "jedes nur einmal pro Maschine"

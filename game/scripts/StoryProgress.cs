@@ -4,11 +4,16 @@ namespace Machines.Game;
 
 /// <summary>
 /// How far the story has come, kept in <c>saves/story.json</c> (StoryProgress.Files.cs): the chapter played last and the
-/// checkpoint reached in it, the chapters begun and played to their end, and the names given to the two Grunts. The story
-/// page's Continue and the co-op room the host opens start from it; a chapter goes on from its checkpoint as the deck's
-/// script sets the world up for it (Prologue.SetUp). Only the host's (the Locator's) game writes it. This part is plain
-/// data and rules, linked into the tests.
+/// checkpoint reached in it, the chapters begun and played to their end, and what the story kept. The story page's
+/// Continue and the co-op room the host opens start from it; a chapter goes on from its checkpoint as the deck's script
+/// sets the world up for it (Prologue.SetUp). Only the host's (the Locator's) game writes it. This part is plain data and
+/// rules, linked into the tests.
 /// </summary>
+/// <remarks>
+/// A file saved while the story page let the host name the Grunts holds <c>IkeName</c> and <c>BobName</c>. They are Ike and
+/// Bob now, always (play test 2026-12-12, G-01), so the progress has no place for names: such a file is read past them as
+/// any other, and is written without them the next time it is saved.
+/// </remarks>
 public sealed partial class StoryProgress
 {
     /// <summary>The chapter played last; null before the story was ever begun.</summary>
@@ -59,6 +64,44 @@ public sealed partial class StoryProgress
     /// </summary>
     public float Scrap { get; set; }
 
+    /// <summary>
+    /// What the story has seen of the crash planet's map (StoryFog.Text; play test 2026-12-12, A1-01: the fog of war belongs
+    /// to the saved game): acts 1 and 2 start with it uncovered (StoryOptions.Seen). Empty with nothing seen.
+    /// </summary>
+    public string Seen { get; set; } = "";
+
+    /// <summary>What the trio wore when the progress was last noted (StoryOptions.Outfits): a chapter from act 1's morning on starts so.</summary>
+    public List<string> Outfits { get; set; } = [];
+
+    /// <summary>The saved game the story goes on from (its file's name in saves/), the last made or loaded; null once a chapter was started instead.</summary>
+    public string? LastSave { get; set; }
+
+    /// <summary>This progress as a saved game carries it.</summary>
+    public string ToJson() => System.Text.Json.JsonSerializer.Serialize(this);
+
+    /// <summary>
+    /// The progress a saved game carries, taken up again in place of <paramref name="now"/>: what was kept, gathered and worn
+    /// goes back to what it was then; the chapters once begun or done, the boot once seen and the difficulty chosen stay.
+    /// </summary>
+    public static StoryProgress TakenUp(string saved, StoryProgress now, string file)
+    {
+        var then = FromJson(saved) ?? now;
+        then.Begun = [.. then.Begun.Union(now.Begun)];
+        then.Done = [.. then.Done.Union(now.Done)];
+        then.BootSeen |= now.BootSeen;
+        then.Difficulty = now.Difficulty;
+        then.LastSave = file;
+        return then;
+    }
+
+    /// <summary>What a run carries besides its finds, noted: its BMUs, the map it uncovered and, once the hangar works, what the trio wears.</summary>
+    public void Carry(Machines.Sim.World.GameWorld world, StoryRun run)
+    {
+        (Scrap, Seen) = (run.Scrap, run.Seen);
+        if (run.Options.Chapter != StoryOptions.Prologue && (run.Options.Chapter != StoryOptions.Act1 || run.Checkpoint >= 3))
+            Outfits = [.. StoryParts.Outfits(world, run)];
+    }
+
     /// <summary>A find the story kept is gone again (act 2's recruit destroyed: it is kept lost instead). True when it was kept.</summary>
     public bool RemoveSalvaged(string id) => Salvaged.Remove(id);
 
@@ -77,10 +120,6 @@ public sealed partial class StoryProgress
         return System.Text.Json.JsonSerializer.Deserialize<StoryProgress>(text, options);
     }
 
-    public string IkeName { get; set; } = "Ike";
-
-    public string BobName { get; set; } = "Bob";
-
     /// <summary>The chapters there are, in order, as the chapter list shows them.</summary>
     public static IReadOnlyList<string> Chapters { get; } = [StoryOptions.Prologue, StoryOptions.Act1, StoryOptions.Act2];
 
@@ -97,7 +136,7 @@ public sealed partial class StoryProgress
         StoryOptions.Prologue => ("Prologue complete", "Act 1 follows: Continue on the Story page."),
         StoryOptions.Act1 => ("Act 1 complete", "Act 2 follows: Continue on the Story page."),
         // Act 2 so far only to the squad back at the pod: section 2 ("Brückenkopf") is to come (ToBeContinued).
-        StoryOptions.Act2 => ("Act 2: to be continued", "The bridgehead at the pod is coming."),
+        StoryOptions.Act2 => ("Act 2: to be continued", "The rift into the wreck is coming."),
         _ => ("Chapter complete", ""),
     };
 
@@ -128,7 +167,7 @@ public sealed partial class StoryProgress
             Begun.Add(chapter);
         if (!Done.Contains(chapter))
             Done.Add(chapter);
-        (Chapter, Checkpoint, Ended) = (chapter, 0, true);
+        (Chapter, Checkpoint, Ended, LastSave) = (chapter, 0, true, null);
     }
 
     /// <summary>A chapter is begun or reached a checkpoint: it is the one to continue, from there.</summary>
@@ -137,21 +176,23 @@ public sealed partial class StoryProgress
         (Chapter, Checkpoint) = (chapter, checkpoint);
         if (!Begun.Contains(chapter))
             Begun.Add(chapter);
-        // Played again from its start or a checkpoint: it is under way until it ends again.
+        // Played again from its start, a checkpoint or a save: it is under way until it ends again.
         Ended = false;
     }
 
     /// <summary>
-    /// The options a chapter starts with from <paramref name="checkpoint"/>, with the Grunts' names given and, after the
+    /// The options a chapter starts with from <paramref name="checkpoint"/>, with the difficulty chosen and, after the
     /// prologue, what the story kept (<see cref="Salvaged"/>: the trio's parts, StoryOptions.Salvage).
     /// </summary>
     public StoryOptions Options(string chapter, int checkpoint) =>
         new()
         {
-            Chapter = chapter, Checkpoint = checkpoint, IkeName = StorySeats.Named(IkeName, "Ike"), BobName = StorySeats.Named(BobName, "Bob"),
+            Chapter = chapter, Checkpoint = checkpoint,
             Difficulty = AskedDifficulty ?? Difficulty,
             Salvage = chapter == StoryOptions.Prologue ? [] : [.. Salvaged],
             Scrap = chapter == StoryOptions.Prologue ? 0 : Scrap,
+            Seen = chapter == StoryOptions.Prologue ? "" : Seen,
+            Outfits = chapter == StoryOptions.Prologue ? [] : [.. Outfits],
         };
 
     /// <summary>

@@ -11,8 +11,9 @@ namespace Machines.Tests.Story;
 /// <summary>
 /// The story played together (plan WP-M, decision 5; docs/STORY.md "Koop"), in the world alone: three seats, the Locator a
 /// person's, Ike and Bob a person's or the computer's companion; a person who joins a Grunt's seat takes its hero over as it
-/// stands (the same actor), one who leaves hands it back to the computer and the Grunt carries the host's name again, one who
-/// comes back takes it again; the Locator's hero stands while its person is away. Bob's private lines show only on his
+/// stands (the same actor), one who leaves hands it back to the computer, one who comes back takes it again; a Grunt is Ike
+/// or Bob whoever plays it, with its person's name behind it while a person does (play test 2026-12-12, G-01 and decision
+/// E8); the Locator's hero stands while its person is away. Bob's private lines show only on his
 /// player's screen, the Grunts' barks only while the computer plays them, and only the Locator's game keeps the progress. A
 /// three-seat story with its comings and goings is deterministic, through a recording too, and its match goes over the wire.
 /// </summary>
@@ -28,12 +29,14 @@ public class StoryCoopTests
 
     // From the first checkpoint, where Ike and Bob are awake (the director keeps them asleep in their clamps before it).
     // Checkpoint 1 past the pass through the first corridor: the Grunts follow the Locator.
-    private static readonly StoryOptions Named = new() { IkeName = "Rust", BobName = "Bolt", Checkpoint = 1, Entry = Machines.Sim.Story.Prologue.PastThePass };
+    private static readonly StoryOptions Awake = new() { Checkpoint = 1, Entry = Machines.Sim.Story.Prologue.PastThePass };
 
     /// <summary>The prologue with the Locator a person's and Ike and Bob as <paramref name="ike"/> and <paramref name="bob"/> say, the ship the computer's.</summary>
     private static GameWorld Prologue(PlayerKind ike = PlayerKind.Bot, PlayerKind bob = PlayerKind.Bot, int seed = 5) =>
-        MatchSetup.Create(Data, StoryOptions.Prologue, StoryOptions.Prologue, Table(ike, bob), seed, new MatchOptions { Story = Named, FogOfWar = false });
+        MatchSetup.Create(Data, StoryOptions.Prologue, StoryOptions.Prologue, Table(ike, bob), seed, new MatchOptions { Story = Awake, FogOfWar = false });
 
+    // The computer's rows are called as an older game's host named its Grunts, and as its relay still names a bot's row
+    // (Rust, Bolt): a row's name is not the Grunt's, which is Ike or Bob whatever the row says.
     private static PlayerTable Table(PlayerKind ike, PlayerKind bob) => new([
         new PlayerSeat(Locator, Race.Red, PlayerKind.Human, "Host"),
         new PlayerSeat(Ike, Race.Red, ike, ike == PlayerKind.Human ? "Anna" : "Rust"),
@@ -69,17 +72,19 @@ public class StoryCoopTests
         Assert.Empty(run.Bots);
         Assert.All(run.Seats, seat => Assert.False(world.StoryBotPlays(seat)));
         Assert.All(run.Seats, seat => Assert.Equal(Order.Idle, Hero(world, seat).Order));
-        Assert.Equal(["Host", "Anna", "Ben"], run.Seats.Select(s => world.StorySeatName(s)!));
+        // A Grunt a person plays is told apart by that person's name behind its own; the Locator's seat is its person's.
+        Assert.Equal(["Host", "Ike (Anna)", "Bob (Ben)"], run.Seats.Select(s => world.StorySeatName(s)!));
     }
 
     [Fact]
-    public void Alone_the_computer_plays_both_grunts_under_the_hosts_names()
+    public void Alone_the_computer_plays_both_grunts_and_they_are_ike_and_bob_whatever_their_rows_are_called()
     {
         var world = Prologue();
         var run = world.Story!;
 
         Assert.Equal([Ike, Bob], run.Bots);
-        Assert.Equal(["Host", "Rust", "Bolt"], run.Seats.Select(s => world.StorySeatName(s)!));
+        Assert.Equal(["Rust", "Bolt"], run.Bots.Select(seat => world.Players[seat].Name));
+        Assert.Equal(["Host", "Ike", "Bob"], run.Seats.Select(s => world.StorySeatName(s)!));
         Assert.All(run.Bots, seat => Assert.Equal(Following(world), Hero(world, seat).Order));
         // The Locator's seat is never the computer's, and nobody else is a seat.
         Assert.False(world.StoryBotPlays(Locator));
@@ -102,7 +107,7 @@ public class StoryCoopTests
         Assert.Equal(new PlayerSeat(Ike, Race.Red, PlayerKind.Human, "Zoe"), world.Players[Ike]);
         Assert.Equal([Ike], world.Players.Joined);
         Assert.Equal([Bob], world.Story!.Bots);
-        Assert.Equal("Zoe", world.StorySeatName(Ike));
+        Assert.Equal("Ike (Zoe)", world.StorySeatName(Ike));
         // The computer's order is gone: the hero stands until its person drives it, and then it is theirs.
         Assert.Equal(Order.Idle, grunt.Order);
         Drive(world, Ike);
@@ -113,23 +118,23 @@ public class StoryCoopTests
     }
 
     [Fact]
-    public void A_leaver_hands_the_grunt_back_to_the_computer_which_carries_the_hosts_name_again()
+    public void A_leaver_hands_the_grunt_back_to_the_computer_and_it_is_ike_alone_again()
     {
         var world = Prologue(ike: PlayerKind.Human);
         Drive(world, Ike);
         var grunt = Hero(world, Ike);
         Assert.True(grunt.DrivenByPlayer);
-        Assert.Equal("Anna", world.StorySeatName(Ike));
+        Assert.Equal("Ike (Anna)", world.StorySeatName(Ike));
 
         world.ChangePresence([new PresenceChange(Ike, Away: true)]);
 
-        // The same hero, let go of and following the Locator, under the name the host gave it.
+        // The same hero, let go of and following the Locator, Ike without a person's name behind it.
         Assert.Same(grunt, Hero(world, Ike));
         Assert.False(grunt.DrivenByPlayer);
         Assert.Equal(Following(world), grunt.Order);
         Assert.Equal([Ike, Bob], world.Story!.Bots);
         Assert.True(world.StoryBotPlays(Ike));
-        Assert.Equal("Rust", world.StorySeatName(Ike));
+        Assert.Equal("Ike", world.StorySeatName(Ike));
         // The row stays Anna's: she may come back to it, and takes it over again as it stands.
         Assert.Equal("Anna", world.Players[Ike].Name);
         Run(world, 40);
@@ -139,7 +144,7 @@ public class StoryCoopTests
         Assert.Same(grunt, Hero(world, Ike));
         Assert.Equal(Order.Idle, grunt.Order);
         Assert.Equal([Bob], world.Story.Bots);
-        Assert.Equal("Anna", world.StorySeatName(Ike));
+        Assert.Equal("Ike (Anna)", world.StorySeatName(Ike));
     }
 
     [Fact]
@@ -154,7 +159,7 @@ public class StoryCoopTests
         Assert.Equal([Ike, Bob], world.Story!.Bots);
         Assert.False(Hero(world, Bob).DrivenByPlayer);
         Assert.Equal(Following(world), Hero(world, Bob).Order);
-        Assert.Equal("Bolt", world.StorySeatName(Bob));
+        Assert.Equal("Bob", world.StorySeatName(Bob));
     }
 
     [Fact]
@@ -229,11 +234,11 @@ public class StoryCoopTests
     {
         var players = Prologue(PlayerKind.Human, PlayerKind.Human).Players;
 
-        Assert.True(StoryCoop.KeepsProgress(players, Named, Locator));
-        Assert.False(StoryCoop.KeepsProgress(players, Named, Ike));
-        Assert.False(StoryCoop.KeepsProgress(players, Named, Bob));
-        Assert.False(StoryCoop.KeepsProgress(players, Named, null));
-        Assert.Equal([0, 1, 2, -1], new[] { Locator, Ike, Bob, PlayerId.Of(Race.Blue) }.Select(p => StoryCoop.SeatOf(players, Named, p)));
+        Assert.True(StoryCoop.KeepsProgress(players, Awake, Locator));
+        Assert.False(StoryCoop.KeepsProgress(players, Awake, Ike));
+        Assert.False(StoryCoop.KeepsProgress(players, Awake, Bob));
+        Assert.False(StoryCoop.KeepsProgress(players, Awake, null));
+        Assert.Equal([0, 1, 2, -1], new[] { Locator, Ike, Bob, PlayerId.Of(Race.Blue) }.Select(p => StoryCoop.SeatOf(players, Awake, p)));
     }
 
     // ---- determinism and the wire ---------------------------------------------------------------------
@@ -283,7 +288,7 @@ public class StoryCoopTests
     public void A_recording_of_a_three_seat_story_with_a_join_and_a_leave_plays_back_the_same()
     {
         // From the repair station, where no hunter is near: a Grunt driven about on deck A would meet the Thresher.
-        var match = new MatchInfo(StoryOptions.Prologue, StoryOptions.Prologue, new MatchOptions { Story = Named with { Checkpoint = 11 }, FogOfWar = false }, 21, 2,
+        var match = new MatchInfo(StoryOptions.Prologue, StoryOptions.Prologue, new MatchOptions { Story = Awake with { Checkpoint = 11 }, FogOfWar = false }, 21, 2,
         [
             new MatchPlayer(1, "Host", Race.Red, Race.Red, Ai: false, Locator),
             new MatchPlayer(2, "Anna", Race.Red, Race.Red, Ai: false, Ike),
@@ -320,7 +325,7 @@ public class StoryCoopTests
             }
             var story = playback.World.Story!;
             Assert.Empty(story.Bots);
-            Assert.Equal("Zoe", playback.World.StorySeatName(Bob));
+            Assert.Equal("Bob (Zoe)", playback.World.StorySeatName(Bob));
             Assert.Equal(hero, playback.World.HeroOf(Ike)!.Id);
             return seen;
         }).ToList();
@@ -329,12 +334,13 @@ public class StoryCoopTests
     }
 
     [Fact]
-    public void Story_commands_go_through_the_lockstep_and_the_protocol_is_twenty_two()
+    public void Story_commands_go_through_the_lockstep_and_the_protocol_is_twenty_seven()
     {
         // 15 brought the story, 16 the fitted bodies of every mode, 17 the computers' skirmish rules and the heroes' gun arcs.
         // 18 story stage 7 (checkpoints 0–14), 19 the play test's Thresher (slower round, crab walk). 20 the escape's Kühlschlange, 21 the 3-m crawl ducts,
-        // 22 the escape's obstacles (crate walls, door P hacked, the gas main called).
-        Assert.Equal(22, NetJson.Protocol);
+        // 22 the escape's obstacles (crate walls, door P hacked, the gas main called), 23 the original AI,
+        // 24 the computers' economy, 25 their late game, 26 the hard ones' war, 27 the Demon Warlord, 28 carriers' whole ore and the superweapons switch, 29 labs' shared research.
+        Assert.Equal(30, NetJson.Protocol);
         // Every command of the sim, a story command among them however deep it derives, is known to the JSON by its name.
         var known = NetJson.Options.GetTypeInfo(typeof(Command)).PolymorphismOptions!.DerivedTypes.Select(d => d.DerivedType).ToHashSet();
         var commands = typeof(Command).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Command)) && !t.IsAbstract).ToList();
@@ -344,7 +350,7 @@ public class StoryCoopTests
 
         // A story's match goes to every client whole: its options, and a table every world builds alike.
         var started = new MatchStarted(new MatchInfo(StoryOptions.Prologue, StoryOptions.Prologue,
-            new MatchOptions { Story = Named with { Checkpoint = 6 } }, 3, 2,
+            new MatchOptions { Story = Awake with { Checkpoint = 6 } }, 3, 2,
             [new MatchPlayer(1, "Host", Race.Red, Race.Red, Ai: false, Locator), new MatchPlayer(0, "Rust", Race.Red, Race.Red, Ai: true, Ike)]));
         var back = (MatchStarted)NetJson.Decode(NetJson.Encode(started));
         Assert.Equal(started.Match.Options.Story, back.Match.Options.Story);
@@ -352,6 +358,48 @@ public class StoryCoopTests
         var world = Replay.BuildWorld(Data, back.Match);
         Assert.Equal(6, world.Story!.Checkpoint);
         Assert.Equal([Ike, Bob], world.Story.Bots);
-        Assert.Equal(["Host", "Rust", "Bolt"], world.Story.Seats.Select(s => world.StorySeatName(s)!));
+        Assert.Equal(["Host", "Ike", "Bob"], world.Story.Seats.Select(s => world.StorySeatName(s)!));
+    }
+
+    [Fact]
+    public void A_match_and_a_recording_of_an_older_game_that_name_the_grunts_are_read_past_their_names()
+    {
+        // Today's options name no Grunt (play test 2026-12-12, G-01), on the wire and in a file.
+        var match = new MatchInfo(StoryOptions.Prologue, StoryOptions.Prologue, new MatchOptions { Story = Awake with { Checkpoint = 6 }, FogOfWar = false }, 3, 2,
+        [
+            new MatchPlayer(1, "Host", Race.Red, Race.Red, Ai: false, Locator),
+            new MatchPlayer(0, "Rust", Race.Red, Race.Red, Ai: true, Ike),
+            new MatchPlayer(0, "Bolt", Race.Red, Race.Red, Ai: true, Bob),
+            new MatchPlayer(0, "Ship", Race.Blue, Race.Blue, Ai: true, PlayerId.Of(Race.Blue)),
+        ]);
+        var today = System.Text.Encoding.UTF8.GetString(NetJson.Encode(new MatchStarted(match)));
+        Assert.DoesNotContain("IkeName", today);
+        Assert.DoesNotContain("BobName", today);
+
+        // What a game from before sends, and what the relay of before hands on: the names its host gave the Grunts in the
+        // story's options, and the bots' rows called by them. The same protocol, and the same options to this game.
+        string Older(string json) => json.Replace("\"Story\":{", "\"Story\":{\"IkeName\":\"Rust\",\"BobName\":\"Bolt\",");
+        Assert.NotEqual(today, Older(today));
+        var back = (MatchStarted)NetJson.Decode(System.Text.Encoding.UTF8.GetBytes(Older(today)));
+        Assert.Equal(match.Options.Story, back.Match.Options.Story);
+        Assert.Equal(match.Options.Story!.GetHashCode(), back.Match.Options.Story!.GetHashCode());
+        Assert.Equal(match.Table().Rows, back.Match.Table().Rows);
+
+        // Its recording (a saved game is one) loads, and plays Ike and Bob under their own names whatever the rows say.
+        var file = Path.Combine(Path.GetTempPath(), $"machines-older-story-{Guid.NewGuid():N}{Replay.Extension}");
+        try
+        {
+            var recording = JsonSerializer.Serialize(new Replay(match, [], 0, Format: NetJson.Protocol), NetJson.Options);
+            File.WriteAllText(file, Older(recording));
+            var replay = Replay.Load(file);
+            Assert.Equal(match.Options.Story, replay.Match.Options.Story);
+            var world = Replay.BuildWorld(Data, replay.Match);
+            Assert.Equal(["Rust", "Bolt"], world.Story!.Bots.Select(seat => world.Players[seat].Name));
+            Assert.Equal(["Host", "Ike", "Bob"], world.Story.Seats.Select(s => world.StorySeatName(s)!));
+        }
+        finally
+        {
+            File.Delete(file);
+        }
     }
 }

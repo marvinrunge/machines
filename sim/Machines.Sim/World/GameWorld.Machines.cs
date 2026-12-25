@@ -402,6 +402,9 @@ public sealed partial class GameWorld
         }
 
         var range = machine.Weapons.Where(w => w.DealsDamage || w.IsTreachery).Select(w => w.Spec.Range).DefaultIfEmpty(0).Min();
+        // The story's Thresher chasing one of the trio closes in by his own rule (GameWorld.StoryChase).
+        if (StoryCloses(machine, target, range))
+            return;
         // In range but behind cover, or too high or low for its weapons to tilt to, it moves closer (MachLogAttackOperation's
         // MOVE_CLOSER; friendly cover comes to the same, as the disposition set for that goes to a variable of its own).
         if (machine.DistanceTo(target) <= range * FiringRangeShare && ClearShot(machine, target)

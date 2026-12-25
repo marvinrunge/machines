@@ -15,6 +15,9 @@ public enum StoryEnding
 
     /// <summary>The trio got away: the chapter is won.</summary>
     Escaped,
+
+    /// <summary>The trio left the deck by one of its exits (<see cref="StoryRun.Exit"/>): the story goes on on another deck.</summary>
+    Left,
 }
 
 /// <summary>
@@ -56,6 +59,9 @@ public sealed class StoryRun(StoryOptions options)
 
     public bool Over => Ending is not null;
 
+    /// <summary>The exit the trio left the deck by (<see cref="StoryEnding.Left"/>): where it leads; null until then.</summary>
+    public StoryExit? Exit { get; set; }
+
     /// <summary>The chapter's hacks: what can be hacked, the boards under way, what is done (<see cref="HackDesk"/>).</summary>
     public HackDesk Hacks { get; } = new();
 
@@ -82,6 +88,9 @@ public sealed class StoryRun(StoryOptions options)
 
     public StoryWaves Waves { get; } = new();
 
+    /// <summary>The armoury's explosive barrels and what Old Iron's armour has held off (play test 2026-12-12, P-14).</summary>
+    public StoryBarrels Barrels { get; } = new();
+
     public StoryPack Pack { get; } = new();
 
     public StoryHazards Hazards { get; } = new();
@@ -97,8 +106,21 @@ public sealed class StoryRun(StoryOptions options)
     /// <summary>The wreckage that comes down on act 1's plain by day: its clock and the pieces on their way (<see cref="StorySkyfall"/>).</summary>
     public StorySkyfall Skyfall { get; } = new();
 
+    /// <summary>Act 2's base at the pod: the Dozer, the fabricator, the sites, the searchlights, the night's raid (<see cref="StoryBase"/>).</summary>
+    public StoryBase Base { get; } = new();
+
     /// <summary>What the harm seam keeps (GameWorld.StoryHarm: the Thresher's counted shots).</summary>
     public StoryHarm Harm { get; } = new();
+
+    /// <summary>The map's fog of war on the crash planet, uncovered by the Locator (<see cref="StoryFog"/>).</summary>
+    public StoryFog Fog { get; } = new();
+
+    /// <summary>
+    /// What the story has seen of the crash planet's map as things stand, for the host's save and the next match's options
+    /// (<see cref="StoryOptions.Seen"/>): the fog's cells on the crash planet; on a deck, which has no fog, what the options
+    /// carried in (the tomb hands it on to act 1).
+    /// </summary>
+    public string Seen => Fog.Any ? Fog.Text : Options.Seen;
 
     /// <summary>
     /// What the Locator stripped and marked in the wreck (plan stufe7 §7: <c>chassis:grunt2</c>, <c>weapon:ELECTRIC_CHARGE</c>).
@@ -169,6 +191,12 @@ public sealed class StoryRun(StoryOptions options)
             hash.Mix(Squad.Fingerprint());
         if (Skyfall.Any)
             hash.Mix(Skyfall.Fingerprint());
+        if (Base.Any)
+            hash.Mix(Base.Fingerprint());
+        if (Fog.Any)
+            hash.Mix(Fog.Fingerprint());
+        if (Barrels.Any)
+            hash.Mix(Barrels.Fingerprint());
         foreach (var (id, floor) in Spared)
         {
             hash.Mix(id);
@@ -178,6 +206,14 @@ public sealed class StoryRun(StoryOptions options)
             hash.Mix(travel.Chapter + "@" + travel.Checkpoint + travel.Entry);
         foreach (var part in Salvage)
             hash.Mix(part);
+        // Only for a run that came in by an exit or left by one, so every other keeps its checksum.
+        if (Options.Entry.Length > 0)
+            hash.Mix(Options.Entry);
+        if (Exit is { } exit)
+        {
+            hash.Mix(exit.Chapter);
+            hash.Mix(exit.Entry);
+        }
         // Only once there is any, so a run that never gathers scrap keeps its checksum.
         if (Scrap != 0)
             hash.Mix(BitConverter.SingleToInt32Bits(Scrap));

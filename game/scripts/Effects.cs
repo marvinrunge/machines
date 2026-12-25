@@ -384,7 +384,13 @@ public partial class Effects : Node3D
     /// The vapour a missile leaves behind it (MachPhysVapourTrail: sixteen puffs of about 1.5 m), white turning
     /// grey as the puffs swell and thin out; set it emitting at the missile's tail.
     /// </summary>
-    public static GpuParticles3D VapourTrail() => new()
+    public static GpuParticles3D VapourTrail() => VapourTrail(new Color(1, 1, 1));
+
+    /// <summary>
+    /// The trail in the colour its weapon gives it (parmdata.dat's TRAIL lines): each puff a sprite of 1.5 m that swells
+    /// from half its size to five and a half times it (MachPhysVapourPuff::scalePlanPtr).
+    /// </summary>
+    public static GpuParticles3D VapourTrail(Color colour) => new()
     {
         Name = "Trail",
         Amount = 16,
@@ -398,10 +404,11 @@ public partial class Effects : Node3D
             InitialVelocityMin = 0,
             InitialVelocityMax = 0.4f,
             Gravity = new Vector3(0, 0.3f, 0),
-            ScaleMin = 1.2f,
-            ScaleMax = 1.8f,
-            ScaleCurve = Grow(0.4f),
-            ColorRamp = Ramp(new Color(0.9f, 0.9f, 0.88f, 0.6f), new Color(0.75f, 0.75f, 0.74f, 0.4f), new Color(0.6f, 0.6f, 0.6f, 0)),
+            ScaleMin = 7.4f,
+            ScaleMax = 8.25f,
+            ScaleCurve = Grow(0.09f),
+            ColorRamp = Ramp(new Color(0.9f * colour.R, 0.9f * colour.G, 0.9f * colour.B, 0.6f), new Color(0.75f * colour.R, 0.75f * colour.G, 0.75f * colour.B, 0.4f),
+                new Color(0.6f * colour.R, 0.6f * colour.G, 0.6f * colour.B, 0)),
         },
     };
 
@@ -604,6 +611,7 @@ public partial class Effects : Node3D
         : weapon.Contains("FLAME") ? new Color(1f, 0.5f, 0.12f)
         : weapon.Contains("ELECTRIC") || weapon.Contains("PULSE") ? new Color(0.45f, 0.7f, 1f)
         : weapon.Contains("LASER") || weapon.Contains("STING") ? new Color(1f, 0.3f, 0.3f)
+        : weapon == "VIRUS" ? VirusArcs.Yellow
         : new Color(1f, 0.85f, 0.4f);
 
     private static StandardMaterial3D Emissive(Color colour, float energy) => new()
@@ -635,6 +643,25 @@ public partial class Effects : Node3D
     }
 
     /// <summary>A size that grows from <paramref name="start"/> of the particle's scale to all of it.</summary>
+    /// <summary>A particle's size over its life: from <paramref name="start"/> of it quickly to most and then slowly to all, as smoke swells.</summary>
+    internal static CurveTexture Swell(float start)
+    {
+        var curve = new Curve();
+        curve.AddPoint(new Vector2(0, start));
+        curve.AddPoint(new Vector2(0.25f, 0.55f));
+        curve.AddPoint(new Vector2(1, 1));
+        return new CurveTexture { Curve = curve };
+    }
+
+    /// <summary>A particle's size over its life: from all of it down to nothing.</summary>
+    internal static CurveTexture Shrink()
+    {
+        var curve = new Curve();
+        curve.AddPoint(new Vector2(0, 1));
+        curve.AddPoint(new Vector2(1, 0.05f));
+        return new CurveTexture { Curve = curve };
+    }
+
     internal static CurveTexture Grow(float start)
     {
         var curve = new Curve();

@@ -1,0 +1,21 @@
+{
+  "name": "ctrl_wall_low_corner",
+  "kind": "kit",
+  "frame": "GLB frame: metres, y up, the front faces +Z, origin at the bottom centre",
+  "bounds": {
+    "min": [
+      -0.4,
+      0.0,
+      -0.4
+    ],
+    "max": [
+      0.14,
+      4.0,
+      0.14
+    ]
+  },
+  "height": 4.0,
+  "tris": 802,
+  "source": "tools/blender/control_relief.py: control's textures redrawn by Gemini, the faces in relief (sunk into the box)",
+  "note": "control's rust_b, its seams as grooves"
+}

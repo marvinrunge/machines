@@ -34,10 +34,15 @@ public sealed partial class GameWorld
         int quantity;
         (Vector2 Min, Vector2 Max) boundary;
         var position = actor.Position;
+        var race = actor.Race;
         switch (actor)
         {
-            case Artefact artefact when Wired is null:
+            // In a story where scrap counts an artefact leaves its BMUs too (act 1's crates, barrels and generators, akt1.scn),
+            // as a wreck the trio picks up: not of its own race, which is red, as the trio may be (GameWorld.UpdateStoryScrap).
+            case Artefact artefact when Wired is null || Story is { } scrapping && ScrapCounts(scrapping):
                 quantity = artefact.Cost;
+                if (Story is { } owned && race == owned.Options.Race)
+                    race = owned.Options.Ship != race ? owned.Options.Ship : Race.Blue;
                 boundary = (artefact.Position - new Vector2(artefact.Radius), artefact.Position + new Vector2(artefact.Radius));
                 break;
             case Machine machine when (machine.Stats.Locomotion != Locomotion.Glider || Wired is not null) && !IsWiredEscort(machine):
@@ -65,7 +70,7 @@ public sealed partial class GameWorld
         // After the prologue a story's wrecks lie until the trio picks them up (StoryScrap).
         // An arena's are nobody's to collect, and there are many.
         var lifetime = Arena is not null ? ArenaDebrisTime : Wired is not null || Story is { } story && ScrapCounts(story) ? float.PositiveInfinity : Machines.Any(m => m.IsScavenger) ? DebrisBurnTime + quantity * 2 : DebrisBurnTime;
-        Debris.Add(new DebrisState(_nextDebrisId++, actor.Race, position, quantity, boundary, Time, Time + lifetime));
+        Debris.Add(new DebrisState(_nextDebrisId++, race, position, quantity, boundary, Time, Time + lifetime));
         // The armoury keeps what each wave unit's wreck was, for what stripping it yields (GameWorld.StoryUse.Armoury).
         if (Story is not null && actor is Machine dropped)
             StoryWreckDropped(dropped, _nextDebrisId - 1, position);

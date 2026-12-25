@@ -20,7 +20,10 @@ public enum GruntDoing
     Idle,
 }
 
-/// <summary>One of the trio beside the player's own hero: its seat, its name, its health 0 to 1, what it is about, whether a person plays it, and how far off it is.</summary>
+/// <summary>
+/// One of the trio beside the player's own hero: its seat, the name its card shows (<see cref="StoryReadout.CardName"/>: a
+/// Grunt's with its person's behind it), its health 0 to 1, what it is about, whether a person plays it, and how far off it is.
+/// </summary>
 public readonly record struct GruntReadout(PlayerId Seat, string Name, float Health, GruntDoing Doing, bool Person, float? Distance)
 {
     /// <summary>Its machine (the scrap heap while it is down), for its label over it in the view; null when there is none.</summary>
@@ -78,7 +81,7 @@ public sealed record StoryReadout
 
     public required int Section { get; init; }
 
-    /// <summary>The player's hero's name: <see cref="LocatorName"/> for the Locator's seat, else the Grunt's.</summary>
+    /// <summary>The player's hero's name: <see cref="LocatorName"/> for the Locator's seat, else Ike or Bob (<see cref="NameOf"/>).</summary>
     public required string HeroName { get; init; }
 
     /// <summary>Whether the player plays the Locator.</summary>
@@ -161,17 +164,29 @@ public sealed record StoryReadout
 
     public bool SprintFree { get; init; }
 
-    /// <summary>The figures for a player of a story; null without a story or for a player without a seat in it.</summary>
-    public static StoryReadout? Of(GameWorld world, PlayerId player, DeckRoute? route = null)
+    /// <summary>Whether the hero's lamp is on (GameWorld.StoryLampOn); off without a hero.</summary>
+    public bool LampOn { get; init; }
+
+    /// <summary>The game time the hero's scanner last sent out its pulse in this match; null while it never has.</summary>
+    public float? PulsedAt { get; init; }
+
+    /// <summary>How much the trio has found so far in this match (<see cref="StoryMarks.Found"/>).</summary>
+    public int Found { get; init; }
+
+    /// <summary>
+    /// The figures for a player of a story; null without a story or for a player without a seat in it. With the player's
+    /// <paramref name="look"/> (radians as a facing; the view's yaw) the prompts are of what it looks at only (UseLook).
+    /// </summary>
+    public static StoryReadout? Of(GameWorld world, PlayerId player, DeckRoute? route = null, float look = float.NaN)
     {
         if (world.Story is not { } run || !run.Seats.Contains(player))
             return null;
         var hero = world.HeroOf(player);
         var seat = run.Seats.IndexOf(player);
         var objective = StoryMarks.Objective(run);
-        // On the crash planet (acts 1 and 2) nothing marks where to go: the trio searches the open ground by its own eyes,
-        // the objective's words alone say what for.
-        var marked = !StoryOptions.OnCrashPlanet(run.Options.Chapter);
+        // On the crash planet (acts 1 and 2) on Hard nothing marks where to go: the trio searches the open ground by its
+        // own eyes, the objective's words alone say what for. On Easy and Normal it is marked as on a deck (StoryOptions.MarksTheWay).
+        var marked = run.Options.MarksTheWay;
         var place = marked ? StoryMarks.Locate(world.Deck, objective?.Place) : null;
         var waypoints = hero is not null && place is { } goal && route is not null ? route.Chain(hero.Position, goal) : [];
         var countdown = run.Timers.TryGetValue(StoryMarks.Countdown, out var ends) ? MathF.Max(0, ends - world.Time) : (float?)null;
@@ -181,7 +196,7 @@ public sealed record StoryReadout
             Chapter = run.Options.Chapter,
             Checkpoint = run.Checkpoint,
             Section = run.Section,
-            HeroName = NameOf(world, run, player),
+            HeroName = NameOf(run, player),
             IsLocator = seat == 0,
             Health = hero is null ? 0 : Share(hero.HitPoints, hero.MaxHitPoints),
             Armour = hero is null ? 0 : Share(hero.Armour, hero.MaxArmour),
@@ -201,7 +216,7 @@ public sealed record StoryReadout
             CountdownLeft = countdown,
             CountdownShare = countdown is { } left && from is { } start && ends > start ? Math.Clamp(left / (ends - start), 0, 1) : null,
             Grunts = run.Seats.Where(s => s != player).Select(s => GruntOf(world, run, s, hero)).ToList(),
-            Prompts = hero is null ? [] : PromptsOf(world, run, seat, hero),
+            Prompts = hero is null ? [] : PromptsOf(world, run, seat, hero, look),
             Boot = run.Flags.Contains(StoryMarks.Boot),
             BootSeconds = run.Flags.Contains(StoryMarks.Boot) && run.Director.Fired.TryGetValue("boot", out var booted) ? world.Time - booted : null,
             BootSkipped = run.Flags.Contains(StoryMarks.BootSkip),
@@ -210,6 +225,10 @@ public sealed record StoryReadout
             DriveHot = hero is not null && world.StoryDriveOf(hero.Id) is { Blocked: true },
             Sprinting = hero is not null && world.StoryDriveOf(hero.Id) is { Sprinting: true },
             SprintFree = world.StorySprintFree,
+            LampOn = hero is not null && world.StoryLampOn(hero.Id),
+            PulsedAt = world.Wired?.Heroes.GetValueOrDefault(player) is { } pulser && !float.IsNegativeInfinity(pulser.LocateReadyAt)
+                ? pulser.LocateReadyAt - Machines.Sim.Survival.WiredBalance.LocateCooldown : null,
+            Found = StoryMarks.Found(run),
             Squad = run.Flags.Contains(StoryMarks.Squad)
                 ? run.Director.Of(world, Prologue.CommanderRole).Concat(run.Director.Of(world, Prologue.ReaperRole)).FirstOrDefault()?.Position
                 : null,
@@ -217,11 +236,25 @@ public sealed record StoryReadout
     }
 
     /// <summary>
-    /// A seat's name as the HUD shows it: the Locator is always <see cref="LocatorName"/>, a Grunt has the name its seat
-    /// carries (the host's name for it while the computer plays it, a person's own while a person does).
+    /// A seat's hero as the story names it: the Locator is always <see cref="LocatorName"/>, the Grunts are Ike and Bob
+    /// (<see cref="StorySeats.Names"/>), whoever plays them and whatever their rows are called (play test 2026-12-12, G-01:
+    /// nobody names them any more). The player's own plate and the prompts say it, as the subtitles do.
     /// </summary>
-    public static string NameOf(GameWorld world, StoryRun run, PlayerId seat) =>
-        run.Seats.IndexOf(seat) is 0 ? LocatorName : world.Players.Contains(seat) ? world.Players[seat].Name : seat.ToString();
+    public static string NameOf(StoryRun run, PlayerId seat) => run.Seats.IndexOf(seat) switch
+    {
+        0 => LocatorName,
+        var at and > 0 when at < StorySeats.Names.Count => StorySeats.Names[at],
+        _ => seat.ToString(),
+    };
+
+    /// <summary>
+    /// A seat's name on its card beside the player's own hero, and on its label in the view: the Locator's is
+    /// <see cref="LocatorName"/>; a Grunt's its own with the name of the person playing it behind it, "Ike (Marvin)", so
+    /// that the players of a story played together tell each other apart, and its own alone while the computer plays it
+    /// (<see cref="GameWorld.StorySeatName"/>; play test 2026-12-12, decision E8).
+    /// </summary>
+    public static string CardName(GameWorld world, StoryRun run, PlayerId seat) =>
+        run.Seats.IndexOf(seat) > 0 && world.StorySeatName(seat) is { } shown ? shown : NameOf(run, seat);
 
     private static GruntReadout GruntOf(GameWorld world, StoryRun run, PlayerId seat, Machine? from)
     {
@@ -239,7 +272,7 @@ public sealed record StoryReadout
         var person = world.Players.Contains(seat) && world.Players[seat].Kind == PlayerKind.Human;
         // Down, its machine is the scrap heap the Locator puts together again (as the revive's prompt finds it).
         var body = grunt ?? world.Find<Machine>(world.Wired?.Heroes.GetValueOrDefault(seat)?.Hero ?? -1);
-        return new GruntReadout(seat, NameOf(world, run, seat), grunt is null || doing == GruntDoing.Down ? 0 : Share(grunt.HitPoints, grunt.MaxHitPoints), doing, person,
+        return new GruntReadout(seat, CardName(world, run, seat), grunt is null || doing == GruntDoing.Down ? 0 : Share(grunt.HitPoints, grunt.MaxHitPoints), doing, person,
             body is not null && from is not null ? Vector2.Distance(body.Position, from.Position) : null)
         {
             Actor = body?.Id,
@@ -289,7 +322,7 @@ public sealed record StoryReadout
         || world.DriveInput.TryGetValue(machine.Id, out var drive) && (drive.Forward != 0 || drive.Strafe != 0 || drive.Turn != 0);
 
     /// <summary>What the hero can do where it stands: markers of the deck still to be done within reach, and Grunts down beside it.</summary>
-    private static List<StoryPrompt> PromptsOf(GameWorld world, StoryRun run, int seat, Machine hero)
+    private static List<StoryPrompt> PromptsOf(GameWorld world, StoryRun run, int seat, Machine hero, float look)
     {
         var prompts = new List<StoryPrompt>();
         if (world.Deck is { } deck)
@@ -297,7 +330,8 @@ public sealed record StoryReadout
             foreach (var marker in deck.Markers)
             {
                 var distance = Vector2.Distance(marker.Position, hero.Position);
-                if (distance > PromptReach || run.Flags.Contains(StoryMarks.Done(marker.Name)) || KindOf(marker, seat, run, deck) is not { } kind)
+                if (distance > PromptReach || run.Flags.Contains(StoryMarks.Done(marker.Name)) || KindOf(marker, seat, run, deck) is not { } kind
+                    || !UseLook.Looks(hero.Position, look, marker.Position, 0, hero.Radius))
                     continue;
                 prompts.Add(new StoryPrompt(kind, marker.Name, distance));
             }
@@ -310,8 +344,8 @@ public sealed record StoryReadout
                 if (!run.Flags.Contains(StoryMarks.Down(other)) || world.Find<Machine>(world.Wired?.Heroes.GetValueOrDefault(other)?.Hero ?? -1) is not { } wreck)
                     continue;
                 var distance = Vector2.Distance(wreck.Position, hero.Position);
-                if (distance <= ReviveReach)
-                    prompts.Add(new StoryPrompt(StoryPromptKind.Revive, NameOf(world, run, other), distance));
+                if (distance <= ReviveReach && UseLook.Looks(hero.Position, look, wreck.Position, wreck.Radius, hero.Radius))
+                    prompts.Add(new StoryPrompt(StoryPromptKind.Revive, NameOf(run, other), distance));
             }
         }
         return prompts.OrderBy(p => p.Distance).ThenBy(p => p.Target, StringComparer.Ordinal).ToList();
@@ -337,4 +371,50 @@ public sealed record StoryReadout
     }
 
     private static float Share(float part, float whole) => whole <= 0 ? 0 : Math.Clamp(part / whole, 0, 1);
+}
+
+/// <summary>
+/// When the story's HUD reminds the Locator's player of the scanner's pulse on open ground (play test 2026-12-12, A1-07:
+/// what there is to find shows only after the pulse, and nothing said so): as the day begins, and again whenever nothing
+/// has been found and no pulse sent for <see cref="Quiet"/> seconds. Each reminder starts the wait anew, so they are at
+/// least that far apart, whatever comes between. Free of Godot and of the sim: it is told the moment's figures and keeps
+/// the game time the quiet began. It is the HUD's own, a match long, as the sprint's hint is; nothing of it is in the sim.
+/// </summary>
+public sealed class PulseReminder
+{
+    /// <summary>How long nothing must have been found, and no pulse sent, for the reminder to come again, seconds.</summary>
+    public const float Quiet = 240;
+
+    /// <summary>How long the reminder stays if the pulse is not sent, seconds; sent, it goes at once.</summary>
+    public const float Seconds = 30;
+
+    // The game time the quiet began (the first look, the last find, the last pulse or the last reminder), and what was found by then.
+    private float? _since;
+    private int _found;
+
+    /// <summary>
+    /// Looks at the moment, a frame of the HUD: true when the reminder is to be shown now.
+    /// </summary>
+    /// <param name="now">The game time, seconds.</param>
+    /// <param name="open">Whether it applies now (open ground by day, the Locator driven, something left to find); while not, none comes and the wait runs on.</param>
+    /// <param name="found">How much has been found so far (<see cref="StoryReadout.Found"/>): any change is a find.</param>
+    /// <param name="pulsedAt">The game time of the player's last pulse, if any (<see cref="StoryReadout.PulsedAt"/>).</param>
+    /// <param name="atStart">Whether the first look itself reminds (the first morning), unless a pulse went out within <see cref="Quiet"/> of it.</param>
+    public bool Due(float now, bool open, int found, float? pulsedAt, bool atStart)
+    {
+        if (!open)
+            return false;
+        if (_since is not { } since)
+        {
+            (_since, _found) = (now, found);
+            return atStart && !(pulsedAt is { } before && now - before < Quiet);
+        }
+        if (found != _found)
+            (since, _found) = (now, found);
+        if (pulsedAt is { } pulsed && pulsed > since)
+            since = pulsed;
+        var due = now - since >= Quiet;
+        _since = due ? now : since;
+        return due;
+    }
 }

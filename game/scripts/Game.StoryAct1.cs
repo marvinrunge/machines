@@ -5,7 +5,7 @@ namespace Machines.Game;
 
 // Act 1's view (Machines.Sim.Story.Act1): the pod the trio comes to in, the game's own Pod leaning on its pad, dark with
 // its door open until its power comes back; the cells lying in the debris; the hangar's console, which opens the pod's
-// hangar (StoryDesk) once the power is back; and the act's cues (a cell taken, the Schlepper coming and grabbing, the pod's
+// hangar (StoryDesk) once the power is back; and the act's cues (a cell taken, the night watch coming, the pod's
 // power, a hero refitted), each heard where it happens, some seen.
 public partial class Game
 {
@@ -18,8 +18,9 @@ public partial class Game
     private double _act1PowerAt = -1;
     private int _act1DoorStep;
 
-    // The hangar's console in the pod and its screen's light (dark until the power comes back).
+    // The hangar's console in the pod, its display and its screen's light (both dark until the power comes back).
     private Node3D? _act1Console;
+    private MeshInstance3D? _act1ConsoleScreen;
     private OmniLight3D? _act1ConsoleLight;
 
     /// <summary>The pod's lamps' brightness with its power on, each.</summary>
@@ -64,9 +65,11 @@ public partial class Game
         }
         FollowAct1Landing(story);
         FollowAct1Crater();
+        _act1Rockfall ??= Act1Rockfall();
         ShootSkyfall();
         FollowAct1Graveyard(story);
         FollowAct1Wreck(story);
+        FollowAct1Modules(story);
         FollowAct1Camp(story);
         ShootAct1Hangar(story);
         ShootAct1Use(story);
@@ -77,6 +80,7 @@ public partial class Game
         if (_act1Pod is { } podView)
             podView.ShowInterior = _driven is not null && podView.InInterior(_firstPersonCamera.GlobalPosition);
         FollowAct1Power(story.Flags.Contains(Act1.PodPower) || _runTime >= PowerShownAt);
+        FollowStoryDrone(story);
         foreach (var (name, node) in _act1Cells.ToList())
         {
             if (story.Field.Spots.ContainsKey(name))
@@ -152,7 +156,10 @@ public partial class Game
     /// desk as a click would (<c>both</c>: Ike, a second later Bob, a second after that Done, and five seconds later the
     /// night ends). From checkpoint 3, with MACHINES_STORY_SALVAGE giving the graveyard's finds, <c>bolter</c> puts an old
     /// Bolter on Ike, <c>old</c> Bob onto the old Grunt with an old Bolter and closes the hangar four seconds after, so a
-    /// later picture shows him on it beside the Locator. Each step is printed (<c>act 1 hangar: ...</c>).
+    /// later picture shows him on it beside the Locator; <c>module</c> puts the first module found into Ike's module slot with
+    /// the modules' shelf shown; <c>ability</c> the first ability found into
+    /// the Locator's first slot, and Done; <c>look</c> only puts Ike on the bench as he
+    /// came (MACHINES_STORY_OUTFITS). Each step is printed (<c>act 1 hangar: ...</c>).
     /// </summary>
     private void ShootAct1Hangar(StoryRun story)
     {
@@ -169,7 +176,31 @@ public partial class Game
         {
             _act1HangarStep = 2;
             _act1HangarAt = _runTime;
-            Bench(who switch { "ike" or "both" or "bolter" => 1, "bob" or "old" => 2, _ => 0 });
+            Bench(who switch { "ike" or "both" or "bolter" or "module" or "look" => 1, "bob" or "old" => 2, _ => 0 });
+        }
+        else if (_act1HangarStep == 2 && who == "ability" && StoryHangarOpen && _runTime - _act1HangarAt >= 1)
+        {
+            // An ability found into the Locator's first ability slot, then Done: the HUD shows it beside the hero's plates.
+            _act1HangarStep = 9;
+            var desk = _storyHangar!.Desk;
+            var why = desk.Goods(Machines.Sim.Survival.WiredKind.Ability).FirstOrDefault() is { } ability
+                ? desk.Put(ability, Machines.Sim.Survival.WiredSlot.Ability(0)) ?? $"{ability.Item.Catalogue} put in" : "no ability";
+            GD.Print($"act 1 hangar: at {_runTime:0.0}, an ability on {desk.Name(desk.Seat)}: {why}");
+        }
+        else if (_act1HangarStep == 9 && StoryHangarOpen && _runTime - _act1HangarAt >= 2)
+        {
+            _act1HangarStep = 10;
+            CloseHangar();
+        }
+        else if (_act1HangarStep == 2 && who == "module" && StoryHangarOpen && _runTime - _act1HangarAt >= 1)
+        {
+            // A module found (MACHINES_STORY_SALVAGE) into Ike's module slot, as a drag would, the modules' shelf shown.
+            _act1HangarStep = 8;
+            var desk = _storyHangar!.Desk;
+            _storyHangar.Page.ShowShelf(HangarShelf.Modules);
+            var why = desk.Goods(Machines.Sim.Survival.WiredKind.Module).FirstOrDefault() is { } module
+                ? desk.Put(module, Machines.Sim.Survival.WiredSlot.Module(0)) ?? $"{module.Item.Catalogue} put in" : "no module";
+            GD.Print($"act 1 hangar: at {_runTime:0.0}, a module on {desk.Name(desk.Seat)}: {why}");
         }
         else if (_act1HangarStep == 2 && who == "old" && StoryHangarOpen && _runTime - _act1HangarAt >= 1)
         {
@@ -222,7 +253,7 @@ public partial class Game
             var seat = story.Seats[Math.Clamp(at, 0, story.Seats.Count - 1)];
             _storyHangar!.Switch(seat);
             var desk = _storyHangar.Desk;
-            var why = seat == story.Locator ? "the Locator's own" : desk.Goods(Machines.Sim.Survival.WiredKind.Chassis)
+            var why = seat == story.Locator ? "the Locator's own" : who == "look" ? "as it came" : desk.Goods(Machines.Sim.Survival.WiredKind.Chassis)
                 .FirstOrDefault(g => g.Item.Catalogue == "grunt2" && g.Locked is null) is { } grunt2 ? desk.Wear(grunt2) ?? "fitted with grunt2" : "no grunt2";
             GD.Print($"act 1 hangar: at {_runTime:0.0}, {desk.Name(seat)} on the bench: {why}");
         }
@@ -238,14 +269,16 @@ public partial class Game
 
     /// <summary>
     /// The pod's hangar console (Act1.Console): the bay's clamp terminal, on the pod's floor at its west side, its screen
-    /// turned to the middle, with a faint light of its own that comes on with the pod's power.
+    /// turned to the middle, with a faint light of its own that comes on with the pod's power, as its display's picture does
+    /// (play test 2026-12-12, A1-14: the console showed its picture in the dead pod).
     /// </summary>
     private Node3D? Act1Console()
     {
         if (Props.Get("clamp_terminal") is not { } model)
             return null;
         var console = new Node3D { Name = "Act1Console", Position = ActorView.World(Act1.Console) + Vector3.Up * 0.04f };
-        console.AddChild(new MeshInstance3D { Mesh = model.Mesh, Transform = Props.Place(model, Vector3.Zero, 0, Vector3.One) });
+        console.AddChild(_act1ConsoleScreen = new MeshInstance3D { Mesh = model.Mesh, Transform = Props.Place(model, Vector3.Zero, 0, Vector3.One) });
+        _act1ConsoleScreen.SetInstanceShaderParameter(Props.ScreenPower, 0f);
         console.AddChild(_act1ConsoleLight = new OmniLight3D
         {
             LightColor = new Color(0.45f, 0.9f, 1f), LightEnergy = 0, OmniRange = 4, ShadowEnabled = false,
@@ -437,12 +470,14 @@ public partial class Game
             _act1PowerAt = -1;
             if (_act1Pod is { } dark)
                 dark.InteriorDark = true;
+            _act1ConsoleScreen?.SetInstanceShaderParameter(Props.ScreenPower, 0f);
             return;
         }
         if (_act1PowerAt < 0)
         {
-            // From checkpoint 2 on the power was back before the match began: the lamps burn steady and the door stands open.
-            var before = World.Story is { Options.Checkpoint: >= 2 } or { Options.Chapter: StoryOptions.Act2 };
+            // From checkpoint 2 on, and in a saved game with it, the power was back before the match began: the lamps burn steady
+            // and the door stands open.
+            var before = _putBack && _runTime < 1 || World.Story is { Options.Checkpoint: >= 2 } or { Options.Chapter: StoryOptions.Act2 };
             _act1PowerAt = before ? _runTime - 100 : _runTime;
             _act1DoorStep = before ? 2 : 0;
         }
@@ -453,6 +488,8 @@ public partial class Game
             lamp.LightEnergy = energy;
         if (_act1ConsoleLight is { } screen)
             screen.LightEnergy = energy / PodLampEnergy * 0.9f;
+        // The display comes on with the lamps, flickering as they do.
+        _act1ConsoleScreen?.SetInstanceShaderParameter(Props.ScreenPower, energy / PodLampEnergy);
         if (_act1Pod is not { } pod)
             return;
         pod.InteriorDark = energy == 0;
@@ -503,7 +540,7 @@ public partial class Game
             case ["fitted"]:
                 return true;
             case ["spot", var name] when name != Act1.PowerSpot:
-                // The cell wrenched out of the debris: the clatter the Schlepper hears.
+                // The cell wrenched out of the debris: the clatter the night watch hears.
                 StoryAudio.Play("strip_snap", at);
                 StoryAudio.Play("pipe_far_clang", at);
                 return true;
@@ -511,12 +548,8 @@ public partial class Game
                 // The cells put in at the pod's back.
                 StoryAudio.Play("pod_clamps", at);
                 return true;
-            case ["schlepper"]:
+            case ["night", "watch"]:
                 StoryAudio.Play("sting_dread");
-                return true;
-            case ["schlepper", "grab"]:
-                StoryAudio.Play("container_scrape", at);
-                StoryAudio.Play("metal_groan_big", at);
                 return true;
             case ["pod", "power"]:
                 StoryAudio.Play("restart_whine", ActorView.World(Act1.Pod));

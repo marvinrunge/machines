@@ -24,6 +24,9 @@ public sealed partial class SkyPiece : Node3D
     /// <summary>How long it lies where it struck before it is cleared away, seconds.</summary>
     public const float LiesFor = 150;
 
+    /// <summary>The pieces of the hull it may be (user 2026-12-14: charred, their torn edges glowing; the frame, the girder, the skin and the engine bell of the approved sheet).</summary>
+    private static readonly string[] Models = ["debris_rib", "debris_girder", "debris_skin", "debris_nozzle"];
+
     private readonly Vector3 _target;
     private readonly float _seconds, _reach;
     private readonly Effects _effects;
@@ -32,7 +35,7 @@ public sealed partial class SkyPiece : Node3D
     private MeshInstance3D? _fire, _trail;
     private OmniLight3D? _light, _markLight;
     private Decal? _mark;
-    private ShaderMaterial? _heat;
+    private ShaderMaterial? _heat, _char;
     private float _size = 6;
     private Vector3 _spinAxis = Vector3.Right;
     private float _spin;
@@ -59,13 +62,14 @@ public sealed partial class SkyPiece : Node3D
         AddChild(_chunk);
         _heat = new ShaderMaterial { Shader = FilmCamera.HeatShader.Value };
         _heat.SetShaderParameter("reach", _size * 1.5f);
-        if (Props.Get(dice.Randf() < 0.5f ? "debris_beam" : "debris_panel") is { } model)
+        if (Props.Get(Models[dice.RandiRange(0, Models.Length - 1)]) is { } model)
         {
             var scale = _size / Mathf.Max(Mathf.Max(model.Size.X, model.Size.Y), Mathf.Max(model.Size.Z, 0.5f));
             _chunk.AddChild(new MeshInstance3D
             {
                 Mesh = model.Mesh,
                 Transform = Props.Place(model, Vector3.Zero, 0, Vector3.One * scale),
+                MaterialOverride = Charred(model.Mesh),
                 MaterialOverlay = _heat,
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             });
@@ -129,6 +133,7 @@ public sealed partial class SkyPiece : Node3D
         }
         var hot = Mathf.Max(0.1f, Mathf.Exp(-since / 7));
         _heat?.SetShaderParameter("heat", hot);
+        _char?.SetShaderParameter("glow", Mathf.Max(0.25f, Mathf.Exp(-since / 40)));
         if (_light is not null)
             _light.LightEnergy = hot * 2.5f;
         if (since > LiesFor)
@@ -192,6 +197,45 @@ public sealed partial class SkyPiece : Node3D
         StoryAudio.Play("pod_impact", _target, 0, 1.3f, -2);
     }
 
+    // The piece's own look (user 2026-12-14: darker, blacker, more charred): its colour map pressed down to soot, with a
+    // little of the steel's grey left on what faces up, and only what the map paints as glowing (red far above blue) lit
+    // of itself, which fades to embers over the minutes it lies there.
+    private ShaderMaterial? Charred(Mesh mesh)
+    {
+        if (mesh.GetSurfaceCount() == 0 || mesh.SurfaceGetMaterial(0) is not BaseMaterial3D { AlbedoTexture: { } map } made)
+            return null;
+        _char = new ShaderMaterial { Shader = CharShader.Value };
+        _char.SetShaderParameter("map", map);
+        if (made.NormalTexture is { } bumps)
+            _char.SetShaderParameter("bumps", bumps);
+        _char.SetShaderParameter("glow", 1f);
+        return _char;
+    }
+
+    private static readonly Lazy<Shader> CharShader = new(() => new Shader
+    {
+        Code = """
+            shader_type spatial;
+            render_mode cull_disabled;
+            uniform sampler2D map : source_color, filter_linear_mipmap;
+            uniform sampler2D bumps : hint_normal, filter_linear_mipmap;
+            uniform float glow = 1.0;
+            void fragment() {
+                vec3 c = texture(map, UV).rgb;
+                float grey = dot(c, vec3(0.3, 0.5, 0.2));
+                // What the map paints as glowing: bright, and red far above blue.
+                float ember = smoothstep(0.3, 0.6, c.r - c.b) * smoothstep(0.55, 0.85, c.r);
+                // Soot in patches, so it is not one flat black.
+                float patches = 0.6 + 0.4 * sin(UV.x * 37.0 + sin(UV.y * 23.0) * 3.0) * sin(UV.y * 41.0);
+                ALBEDO = mix(vec3(grey * grey) * 0.22 * patches, vec3(0.02, 0.012, 0.01), ember);
+                ROUGHNESS = 0.92;
+                METALLIC = 0.0;
+                NORMAL_MAP = texture(bumps, UV).rgb;
+                EMISSION = vec3(1.0, 0.24, 0.04) * ember * (0.2 + 0.9 * glow) * (0.85 + 0.15 * sin(TIME * 3.0 + UV.x * 40.0));
+            }
+            """,
+    });
+
     // The ball of fire: a quad turned to the camera, white-hot in the middle, orange out to its rim, unfogged, and never
     // smaller than a few pixels however far off.
     private static readonly Lazy<ShaderMaterial> FireMaterial = new(() => new ShaderMaterial
@@ -220,8 +264,8 @@ public sealed partial class SkyPiece : Node3D
     // The mark's ring: a soft band of light at 0.86 of its half width (where the strike's reach ends, the decal being
     // 2.3 times the reach across), a faint glow inside it, and nothing at its edge; no line in it is sharp (its rim and
     // its ticks were, and from a machine's height the ring read as a flat bar with hard ends). Its colour carries the
-    // shape too, since the decal's glow goes by the colour.
-    private static readonly Lazy<ImageTexture> Ring = new(() =>
+    // shape too, since the decal's glow goes by the colour. Act 1's download draws its ring with it too (Game.FollowDownloadRing).
+    internal static readonly Lazy<ImageTexture> Ring = new(() =>
     {
         const int Size = 256;
         var image = Image.CreateEmpty(Size, Size, false, Image.Format.Rgba8);

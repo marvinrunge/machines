@@ -1,0 +1,126 @@
+// Akt 4 "Die Suche", Feste (docs/STORY.md, Die Suche im Detail, Optionale Story-Planeten): a silo with a single nuclear
+// missile. No power: the reactor core from Glut must be carried in by the Goliath (a Colossus), the launch codes from
+// Hain are entered at the launch desk. The missile takes out the drilling station on the ice planet.
+// The one idea: the missile shaft in the middle and a ring road of the Goliath's width round it. The west side of the
+// road has fallen in to a gap only the small ones pass; the east side is shut by a ring gate that opens from its far
+// side. So the trio goes west round the shaft and opens the east for the Goliath and its load.
+//   node tools/deck/build.mjs tools/deck/plans/silo.plan && node tools/deck/deck.mjs data/planets/silo/silo.deck
+deck silo 300 300
+title Akt 4 "Die Suche", Feste: the silo of the one missile (docs/STORY.md, Die Suche im Detail)
+note The way: the forefield; the fortress gate T has no power, so L-7 crawls V1 into the gate guard and cranks it open.
+note The drive-in and the ring road (32 m wide) round the shaft: west it has fallen in (a gap of 8 m: the trio, not the
+note Goliath), east the ring gate U is shut and its crank is on the north side. The trio goes west, opens U, and the
+note Goliath carries the core east and north through the gate R into the reactor room. With power the shaft's door M and
+note the launch stand's door L open: the clamps on the missile are freed in the shaft, the codes entered at the desk.
+note The prop of type core in the shaft stands for the missile.
+
+// ---- Section 1: the forefield and the gate. -----------------------------------------------------------------------------
+room FE 100 8 260 36 h=30 s=1 | Vorfeld (draußen)
+door T festungstor gate locked 168 36 192 40
+// The gate guard: L-7's duct from outside; the crank that opens T. Its door to the drive-in for the Grunts afterwards.
+duct V1a 104 36 107 59 s=1 | Lüftungsschacht (Vorfeld -> Torwache)
+duct V1b 104 56 112 59 s=1
+room TW 112 44 160 68 h=8 s=1 | Torwache (Kurbel für das Festungstor)
+door A torwache_einfahrt door closed 160 52 164 60
+fill c 144 60 156 64
+fill c 104 12 116 20
+fill c 240 24 252 32
+marker spawn_l7 150 22 90 hero
+marker spawn_ike 140 14 90 hero
+marker spawn_bob 160 14 90 hero
+marker spawn_goliath 204 20 90 goliath
+marker torkurbel 120 56 180 switch
+light fe FE on
+light tw TW off
+
+// ---- Section 2: the drive-in and the ring road, both of the Goliath's width. ---------------------------------------------
+room EF 164 40 196 72 h=20 s=2 | Einfahrt
+room DP 200 44 248 68 h=8 s=2 | Depot
+door B einfahrt_depot door closed 196 52 200 60
+prop depot_1 crate_large 208 48 0 301
+prop depot_2 crate_large 208 64 0 302
+prop depot_3 crate_small 240 48 0 303
+fill c 224 52 236 60
+marker depot_fund 240 62 0 pickup
+room RS 96 72 264 104 h=20 s=2 | Ringstraße Süd
+room RO 232 104 264 208 h=20 s=2 | Ringstraße Ost
+room RN 96 208 264 240 h=20 s=2 | Ringstraße Nord
+room RW 96 104 128 208 h=20 s=2 | Ringstraße West (eingestürzt)
+// The road's outer corners are cut in steps (the Goliath still turns in them).
+fill # 96 72 108 76
+fill # 96 76 104 80
+fill # 96 80 100 84
+fill # 252 72 264 76
+fill # 256 76 264 80
+fill # 260 80 264 84
+fill # 96 236 108 240
+fill # 96 232 104 236
+fill # 96 228 100 232
+fill # 252 236 264 240
+fill # 256 232 264 236
+fill # 260 228 264 232
+// The fall on the west side: rubble to the outer wall, a gap of 8 m along the shaft's wall.
+fill h 96 172 120 200
+fill c 108 164 120 172
+// The ring gate on the east side, 32 m: shut, its crank north of it.
+door U ringtor gate locked 232 152 264 156
+marker ringkurbel 240 164 270 switch
+marker goliath_wartet 248 128 90 route goliath
+// Windows into the shaft from the ring road (grates): east, north and west.
+fill g 228 140 232 172
+fill g 164 204 196 208
+fill g 128 124 132 156
+fill c 104 80 116 88
+fill c 104 220 116 232
+light ef EF off
+light dp DP off
+light rs RS off
+light ro RO off
+light rn RN off
+light rw RW off
+
+// ---- Section 3: the reactor room. ---------------------------------------------------------------------------------------
+door R reaktortor gate closed 168 240 192 244
+room RE 140 244 220 292 h=24 s=3 | Reaktorraum (leerer Kernsockel)
+fill h 144 272 160 288
+fill h 200 272 216 288
+marker kernsockel 180 276 270 goliath socket
+light re RE off
+
+// ---- Section 4: the missile shaft. --------------------------------------------------------------------------------------
+door M schachttor door locked 176 104 184 108
+room SC 132 108 228 204 h=60 s=4 | Raketenschacht
+prop rakete core 180 156 0 310
+// The shaft is round: its corners are cut in steps.
+fill # 132 108 144 112
+fill # 132 112 140 116
+fill # 132 116 136 120
+fill # 216 108 228 112
+fill # 220 112 228 116
+fill # 224 116 228 120
+fill # 132 200 144 204
+fill # 132 196 140 200
+fill # 132 192 136 196
+fill # 216 200 228 204
+fill # 220 196 228 200
+fill # 224 192 228 196
+// The service gantry round the missile (catwalk), four gantry towers at its corners.
+fill = 156 132 204 180
+fill h 148 124 156 132
+fill h 204 124 212 132
+fill h 148 180 156 188
+fill h 204 180 212 188
+marker klammer_w 166 156 0 clamp switch
+marker klammer_o 194 156 180 clamp switch
+light sc SC off
+
+// ---- Section 5: the launch stand. ---------------------------------------------------------------------------------------
+door L leitstandtor blast locked 92 132 96 144
+room LE 20 108 92 196 h=10 s=5 | Startleitstand
+fill c 32 140 44 164
+fill c 60 116 84 120
+fill c 60 184 84 188
+fill h 24 112 32 120
+marker startpult 50 152 180 terminal hack codes
+marker zielbild 72 124 270 screen
+light le LE off

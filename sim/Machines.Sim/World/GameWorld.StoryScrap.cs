@@ -11,12 +11,16 @@ public sealed partial class GameWorld
 
     /// <summary>
     /// Each tick: a wreck of a foe within reach of one of the trio is picked up, its BMUs into the trio's stock, with a cue
-    /// <c>scrap &lt;bmu&gt;</c> for the view. The trio's own machines leave none to pick up.
+    /// <c>scrap &lt;bmu&gt;</c> for the view. The trio's own machines leave none to pick up. The first foe's wreck of the
+    /// match is noted before that (<see cref="StoryScrap.WreckSeen"/>), so one that falls at a hero's feet and is taken on
+    /// the tick it fell counts too.
     /// </summary>
     private void UpdateStoryScrap(StoryRun run)
     {
         if (!ScrapCounts(run) || Debris.Count == 0)
             return;
+        if (!run.Flags.Contains(StoryScrap.WreckSeen) && Debris.Any(wreck => wreck.Race != run.Options.Race))
+            run.Flags.Add(StoryScrap.WreckSeen);
         foreach (var seat in run.Seats)
         {
             if (HeroOf(seat) is not { Inside: null } hero)

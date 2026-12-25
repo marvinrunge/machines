@@ -14,16 +14,14 @@ namespace Machines.Sim.Story;
 /// <item><b>Aufprall</b>: night, a sandstorm. The trio comes to in the pod, which lies leaning in the sand, dark: its power
 /// is gone, its door stands open. Bob broke in the landing (he lies downed); the Locator puts him together, and the trio
 /// goes out.</item>
-/// <item><b>Die erste Nacht</b>: three power cells lie in the crash's debris round the pod; the Locator takes them, each
-/// with a clatter that carries. The <b>Schlepper</b> crawls through the dark: a Behemoth that lost its tracks, blind,
-/// hunting by ear, slow, and nothing puts him down. He grabs a Grunt (it lies downed until the Locator puts it together)
-/// and he grabs the Locator (the night starts again from its checkpoint). With the three cells put in at the back of the
-/// pod, its power comes back: its lights come on, its door shuts and opens again.</item>
+/// <item><b>Die erste Nacht</b>: six power cells lie in the crash's debris round the pod; the Locator takes them, each
+/// with a clatter that carries. The survivors' <b>night watch</b> drives through the debris with searchlights
+/// (<see cref="NightPatrols"/>: three Grunts and a Reaper); seen, they hunt and fight. With the cells put in at the back of
+/// the pod, its power comes back: its lights come on, its door shuts and opens again.</item>
 /// <item><b>Strom</b>: with the power back the pod's hangar works. The Locator opens it at its console and fits the trio out
 /// from what the pod holds and the story kept (<see cref="StoryParts"/>): Bob and Ike move up to the Grunt 2 chassis of the
 /// pod's stock.</item>
-/// <item><b>Der Morgen</b>: the night ends (a black with its caption, then dawn: the storm gone, the sun low, the
-/// Schlepper gone with the dark); the trio stands before the pod's door (checkpoint 3). The act opens up: three goals in
+/// <item><b>Der Morgen</b>: the night ends (the dawn: the storm gone, the sun low, the night watch gone with the dark); the trio stands before the pod's door (checkpoint 3). The act opens up: three goals in
 /// any order, each marked on the HUD while not done (<see cref="Goals"/>): the graveyard, the radio mast on the mesa and
 /// the wreck in its crater. The pod's hangar stays open to the trio all the while.</item>
 /// <item><b>Der Friedhof</b>: a pale plain of machines centuries older than the crash, an earlier seeding that failed. Four
@@ -37,9 +35,9 @@ namespace Machines.Sim.Story;
 /// (checkpoint 4 at its top). The survivors patrol the field with searchlights (<see cref="Guards"/>); seen, they hunt, and
 /// a guard that catches the Locator ends it. By the hole in the stern lies the first blueprint, the Dozer's
 /// (<see cref="Blueprint"/>); taken, the wreck is done (<see cref="WreckDone"/>).</item>
-/// <item><b>Der Kraterrand</b>: with all three goals done the trio goes to the crater's rim. Below, round the broken
-/// mothership, the survivors' camp has grown; on the bow stands a single machine looking right up at them: the Löscher
-/// has survived (the film <see cref="FinaleFilm"/>). The act ends (<see cref="FinaleBeats"/>).</item>
+/// <item><b>Der Kraterrand</b>: with the blueprint downloaded the trio goes to the crater's rim. Below, round the broken
+/// mothership, the survivors' camp has grown; out on the plain lies the torn-off hull section. The story goes on in act 2
+/// at once, with no film and no card (<see cref="FinaleBeats"/>).</item>
 /// </list>
 /// Seats: 0 the Locator, 1 Ike, 2 Bob. Places are metres on the planet (x east, y as the map runs, north up the map).
 /// </summary>
@@ -93,7 +91,7 @@ public static partial class Act1
         (Pod + new Vector2(7, 6), -150),
     ];
 
-    /// <summary>The six power cells in the debris (StoryField spots), and their names: round the pod, some by the Schlepper's round.</summary>
+    /// <summary>The six power cells in the debris (StoryField spots), and their names: round the pod, on the night watch's rounds.</summary>
     public static readonly IReadOnlyList<(string Name, Vector2 At)> Cells =
     [
         ("cell_a", new(705, 2425)),
@@ -130,32 +128,14 @@ public static partial class Act1
     ];
 
     /// <summary>
-    /// The trio on the crash planet carries the Bolters of the prologue's armoury: the Locator its own always, and each Grunt
-    /// the one it mounted there, unless it is <paramref name="grunts"/> false (refitted from the hangar instead).
+    /// The trio on the crash planet carries the Bolters of the prologue's armoury, until the hangar works
+    /// (<see cref="StoryParts.Dress"/> from then on).
     /// </summary>
-    internal static void PrologueBolters(GameWorld world, StoryRun run, bool grunts = true)
+    internal static void PrologueBolters(GameWorld world, StoryRun run)
     {
-        foreach (var seat in grunts ? run.Seats : run.Seats.Take(1))
+        foreach (var seat in run.Seats)
             world.MountBolter(seat);
     }
-
-    /// <summary>Where the Schlepper comes from, and the round he drags himself along round the debris field.</summary>
-    public static readonly Vector2 SchlepperFrom = new(860, 2290);
-
-    public const string RoundName = "schlepper";
-
-    public static readonly IReadOnlyList<string> RoundPlaces =
-        ["840,2300", "640,2270", "470,2330", "430,2520", "520,2660", "740,2660", "860,2500"];
-
-    // ---- the cast ---------------------------------------------------------------------------------------------------
-
-    /// <summary>The Schlepper: a Behemoth 5 (docs/STORY.md, Besetzung), no weapons.</summary>
-    public static readonly StoryUnit Schlepper = new("CONSTRUCTOR", "BEHEMOTH", 5, null);
-
-    public const string SchlepperRole = "schlepper";
-
-    /// <summary>How near the Schlepper must come to a hero to grab it, metres between their middles.</summary>
-    public const float Grab = 7;
 
     // ---- the flags the view reads -----------------------------------------------------------------------------------
 
@@ -177,29 +157,22 @@ public static partial class Act1
     /// <summary>Both Grunts are fitted out (each on a chassis above Grunt 1).</summary>
     public const string Fitted = "fitted_out";
 
-    /// <summary>How long after the Grunts are fitted out the dawn begins (the beat <c>dawn</c>).</summary>
-    public const float FittedSeconds = 5;
+    /// <summary>How long after the Grunts are fitted out the open middle begins (the beat <c>morning</c>, checkpoint 3).</summary>
+    public const float FittedSeconds = 1;
 
     /// <summary>
-    /// How long the dawn takes, seconds: the held hour runs on from <see cref="Midnight"/> to <see cref="Morning"/> in a
-    /// time-lapse (machines do not sleep; play test 2026-11-30: the sunrise may well take longer). The sun is at the
-    /// horizon two thirds of the way (<see cref="Sunrise"/>): then the morning comes (the beat <c>morning</c>).
+    /// How fast act 1's sky runs, a share of the game's time (user 2026-12-19: an ordinary day and night as in a skirmish,
+    /// starting at midnight, a third as fast): the crash planet's day of 2400 s takes two hours, and from midnight it stays
+    /// dark some 14 minutes (<see cref="Light"/>; the sun at the horizon after 11.6, <see cref="Sunrise"/>). The story's steps do not wait for
+    /// the sky nor the sky for them: the sun comes up wherever the trio is (the beat <c>sunrise</c>), and the open middle
+    /// opens once the Grunts are fitted out, by night or by day.
     /// </summary>
-    public const float DawnSeconds = 210;
-
-    /// <summary>The dawn is running (the held hour moving on, <see cref="DawnSeconds"/>); cleared once it is the morning's hour.</summary>
-    public const string Dawning = "dawning";
-
-    /// <summary>Where the Schlepper drags himself off to at dawn, towards the crater, blind; he is gone once far from the trio.</summary>
-    public const string SchlepperOff = "1450,2050";
-
-    /// <summary>How far from all the trio the Schlepper is taken off the map as he drags himself away, metres.</summary>
-    public const float SchlepperGone = 220;
+    public const float SkyRate = 1 / 3f;
 
     // ---- the morning and the open middle ------------------------------------------------------------------------
 
     /// <summary>
-    /// The first morning's hour, held: the sun six degrees over the horizon and rising, low and warm (the sun's day of
+    /// The first morning's hour, where a start from checkpoint 3 sets the sky running: the sun six degrees over the horizon and rising, low and warm (the sun's day of
     /// 2400 s rises from -12 to 50 degrees over its first half, starting at 1781 of it: 348 s into it), in game seconds.
     /// </summary>
     public const float Morning = 2400 + 348 - 1781;
@@ -207,7 +180,7 @@ public static partial class Act1
     /// <summary>The hour the sun stands at the horizon on the first morning (from 12 degrees under it to 6 over: two thirds of the way).</summary>
     public const float Sunrise = Midnight + (Morning - Midnight) * 2 / 3;
 
-    /// <summary>The hour the dawn's storm has died down by (half the way from midnight to the morning).</summary>
+    /// <summary>The hour the night's storm has died down by (half the way from midnight to the morning; the beat <c>storm_over</c>).</summary>
     public const float StormEnds = Midnight + (Morning - Midnight) / 2;
 
     /// <summary>How much of the night's storm is left at the hour the sky shows: whole at midnight, none from <see cref="StormEnds"/>.</summary>
@@ -351,10 +324,10 @@ public static partial class Act1
         /// <summary>
         /// The first night, which said nothing before (review 2026-12-05): the Locator coming to after the crash and Ike on
         /// the broken Grunt; that Grunt put together, stumbling over its update (its 12 %); why the cells; Ike in the storm;
-        /// the Schlepper heard, and what Ike makes of him; the pod's power back; the hangar; the Grunts fitted out.
+        /// the pod's power back; the hangar; the Grunts fitted out.
         /// </summary>
         public const string Crash = "A1_L7_CRASH", IkeDown = "A1_IKE_DOWN", BobUp = "A1_BOB_UP", Cells = "A1_L7_CELLS", IkeStorm = "A1_IKE_STORM",
-            Schlepper = "A1_L7_SCHLEPPER", IkeSchlepper = "A1_IKE_SCHLEPPER", IkePower = "A1_IKE_POWER", Hangar = "A1_L7_HANGAR",
+            IkePower = "A1_IKE_POWER", Hangar = "A1_L7_HANGAR",
             BobFitted = "A1_BOB_FITTED";
 
         /// <summary>The morning: why the stern field is the goal (the blueprints, a ship), and Ike on why they prepare first.</summary>
@@ -410,14 +383,13 @@ public static partial class Act1
         !run.Flags.Contains(HangarOn) ? "the pod's hangar is not open"
         : !InPod(own.Position) || !InPod(hero.Position) ? "only in the pod" : null;
 
-    /// <summary>Whether a player may open the pod's hangar now: once the console has opened it, their hero in the pod (acts 1 and 2).</summary>
+    /// <summary>
+    /// Whether a player may open the hangar now: once the console has opened it, their hero in the pod (acts 1 and 2); in the
+    /// tomb and the bunker, their hero at the level's workshop (<see cref="Story.Workshop"/>).
+    /// </summary>
     public static bool HangarFor(GameWorld world, StoryRun run, PlayerId player) =>
-        StoryOptions.OnCrashPlanet(run.Options.Chapter) && !run.Over && run.Flags.Contains(HangarOn)
-        && world.HeroOf(player) is { } hero && InPod(hero.Position);
-
-    /// <summary>Whether a machine is the Schlepper of this run.</summary>
-    public static bool IsSchlepper(StoryRun run, int id) =>
-        run.Options.Chapter == StoryOptions.Act1 && run.Director.Cast.TryGetValue(SchlepperRole, out var ids) && ids.Contains(id);
+        !run.Over && world.HeroOf(player) is { } hero
+        && (StoryOptions.OnCrashPlanet(run.Options.Chapter) ? run.Flags.Contains(HangarOn) && InPod(hero.Position) : Story.Workshop.At(world, run, hero.Position));
 
     internal static string At(Vector2 p) => string.Create(CultureInfo.InvariantCulture, $"{p.X:0.#},{p.Y:0.#}");
 
@@ -431,13 +403,6 @@ public static partial class Act1
 
     /// <summary>How far the Locator must have moved from where it came to for its first line (the landing's film over), metres.</summary>
     public const float CameToStep = 1.5f;
-
-    /// <summary>How near the Schlepper must come to the Locator to be heard through the storm for the first time, metres.</summary>
-    public const float SchlepperHeardAt = 70;
-
-    /// <summary>Whether the Schlepper is near enough to the Locator to be heard (<see cref="SchlepperHeardAt"/>).</summary>
-    private static bool SchlepperHeard(GameWorld world, StoryRun run) => world.HeroOf(run.Locator) is { } locator
-        && run.Director.Of(world, SchlepperRole).Any(m => Vector2.Distance(m.Position, locator.Position) <= SchlepperHeardAt);
 
     /// <summary>The act's beats, in order (made once, when first asked for: the mast's and the wreck's are in files of their own).</summary>
     public static IReadOnlyList<StoryBeat> Script => ScriptOnce.Value;
@@ -465,18 +430,13 @@ public static partial class Act1
                 foreach (var (name, at) in Cells)
                     run.Field.Spots[name] = new StorySpot(at, 3, Loud: true);
             }),
-            new Spawn(SchlepperRole, Schlepper, [At(SchlepperFrom)]),
-            new Lamp(SchlepperRole, false),
-            new Round(SchlepperRole, RoundName, Now: true),
+            // The night watch on its rounds through the debris (Act1.Night.cs).
+            .. NightWatchOut,
             new CellsObjective(),
-            new Cue("schlepper"),
+            new Cue("night watch"),
         ], ["dark"]),
-        new("storm_remark", 1, new Since("night", 2), [new Say(Lines.IkeStorm, StoryAudience.Companion, 1)], ["night"]),
-        // The Schlepper heard for the first time, while the pod is still dark: what he is, and that the cells give the trio away.
-        new("schlepper_heard", 1, new AllOf(new Not(new Flagged(PodPower)), new Check("the Schlepper is near", SchlepperHeard)),
-            [new Say(Lines.Schlepper, StoryAudience.Inner, 0)], ["night"]),
-        new("schlepper_remark", 1, new AllOf(new Since("schlepper_heard", 5), new Not(new Flagged(PodPower))),
-            [new Say(Lines.IkeSchlepper, StoryAudience.Companion, 1)], ["schlepper_heard"]),
+        new("storm_remark", 1, new AllOf(new Since("night", 2), new Flagged(Storm)), [new Say(Lines.IkeStorm, StoryAudience.Companion, 1)], ["night"]),
+        .. NightBeats,
         .. Enumerable.Range(1, Cells.Count - 1).Select(i => new StoryBeat($"cell_{i}", 1, new CellsTaken(i), [new CellsObjective()], [i == 1 ? "night" : $"cell_{i - 1}"])),
         new("cells", 1, new CellsTaken(Cells.Count), [
             new Objective("Put the cells into the pod", At(PowerBay)),
@@ -492,32 +452,33 @@ public static partial class Act1
         ], ["power"]),
         new("hangar", 2, new Flagged(StoryMarks.Done(HangarSpot)), [new Flag(HangarOn), new Objective("Fit out Bob and Ike"),
             new Say(Lines.Hangar, StoryAudience.Inner, 0)], ["console"]),
-        // Each use of the console opens the hangar on the Locator's screen (the view's cue), and the console stays.
-        new("console_used", 2, new Flagged(StoryMarks.Done(HangarSpot)), [
-            new Flag(StoryMarks.Done(HangarSpot), false),
-            new Spot(HangarSpot, Console, ConsoleSeconds),
-            new Cue("hangar"),
-        ], ["hangar"], Repeat: true),
-        new("fitted", 2, new GruntsFitted(), [new Flag(Fitted), new Objective(null), new Cue("fitted"), new Say(Lines.BobFitted, StoryAudience.Companion, 2)],
+        ConsoleBeat(2, ["hangar"]),
+        // Fitted out, the trio waits for the day; the objective says so until the morning's own takes its place (the beat
+        // "explore"). It was taken away here, and for the dawn's two minutes and more nothing stood at the top of the
+        // screen (play test 2026-12-12, A1-04: "ein bisschen lost").
+        new("fitted", 2, new GruntsFitted(), [new Flag(Fitted), new Cue("fitted"), new Say(Lines.BobFitted, StoryAudience.Companion, 2)],
             ["hangar"]),
 
-        // Scene 4, the morning, without a cut: the held hour runs on to the morning (the dawn), the storm dies down, the
-        // Schlepper drags himself off blind; with the sun at the horizon it is day (L-7 says so): checkpoint 3.
-        new("dawn", 2, new Since("fitted", FittedSeconds), [new Flag(Dawning), new Cue("dawn"), new Withdraw(SchlepperRole, SchlepperOff)], ["fitted"]),
-        new("dawning", 2, new Flagged(Dawning), [new Run("the dawn", (world, run, director) => Dawn(world, run, director))], ["dawn"], Repeat: true, Every: 0.25f),
-        new("morning", 2, new Sunup(), [new Run("the morning", (world, run, _) => Daylight(world, run)), new Say(Lines.Dawn, StoryAudience.Inner, 0),
-            new Cue("morning"), new Checkpoint(3)], ["dawn"]),
+        // The sky runs on as in a skirmish, a third as fast, whatever the trio does (SkyRate): the storm dies down, and with the
+        // sun at the horizon it is day (L-7 says so) and the night watch drives off blind towards the crater, the cells
+        // gathered or not. Span 2: a start from the morning (checkpoint 3) has it.
+        new("storm_over", 2, new SkyPast(StormEnds), [new Flag(Storm, false)], ["dark"]),
+        new("sunrise", 2, new Light(), [new Run("the day", (world, run, _) => Daylight(world, run)), new Flag(Storm, false),
+            new Say(Lines.Dawn, StoryAudience.Inner, 0), new Cue("sunrise"), .. NightWatchOff], ["night"]),
+        // Scene 4, the open middle: the Grunts fitted out, by night or by day (checkpoint 3).
+        new("morning", 2, new Since("fitted", FittedSeconds), [new Cue("morning"), new Checkpoint(3)], ["fitted"]),
         // Why the stern field, and why not at once: said in the morning it comes with (a start from checkpoint 3 has heard it).
         new("plan", 2, new Since("morning", 4), [new Say(Lines.Plan, StoryAudience.Inner, 0)], ["morning"]),
         new("plan_remark", 2, new Since("plan", 6), [new Say(Lines.IkePlan, StoryAudience.Companion, 1)], ["plan"]),
         PodMends(),
         RecallBeat(1),
-        new("schlepper_off", 2, new Always(), [new Run("the Schlepper gone", (world, run, director) => SchlepperAway(world, run, director))], ["dawn"],
-            Repeat: true, Every: 1),
 
         // The open middle: the three goals at once, the count and the marks kept up as they are done and as the trio goes.
         new("explore", Open, new Always(), [new Run("the graveyard's spots", (_, run, _) => GraveSpots(run)), new GoalsObjective()], ["morning"]),
         new("goals", Open, new Always(), [new GoalsObjective()], ["explore"], Repeat: true, Every: 1),
+        // The first foe's wreck of the match: the HUD says once what its parts are and what they pay for (the view's hint
+        // "scrap"; play test 2026-12-12, A1-05). From the morning and again from the rim, as the open middle's other beats.
+        new("scrap_hint", Open, new Flagged(StoryScrap.WreckSeen), [new Cue("hint scrap")], ["explore"]),
         // A find taken now (one the story kept before is done from the start, and says nothing again).
         .. GraveWrecks.Select(w => new StoryBeat("strip_" + w.Name, Open, Taking(w.Name, w.Kept), [new Keep(w.Kept, w.At)], ["explore"])),
         // The old computer hacked: the old chassis' blueprints, kept.
@@ -537,26 +498,31 @@ public static partial class Act1
         .. MastBeats,
         .. WreckBeats,
         .. RoamerBeats,
+        // What is beaten, and the rim reached, kept over a visit below (Act1.Beaten.cs).
+        .. BeatenBeats,
+        // What the Locator has come upon, for the quest log (Act1.Seen.cs).
+        .. SeenBeats,
         // The prototypes' workshop in the old mine.
         .. WorkshopBeats,
+        .. ModuleBeats,
         // The old walker's core, buried in a capsule only the scanner hears.
         .. CapsuleBeats,
+        // The camera drone in the debris before the pod, from the morning on (Act1.Drone.cs).
+        .. DroneBeats(Open, "explore"),
+        // The canyon on the way: the looters' outpost, the rockfall with its old tower (Act1.Canyon.cs).
+        .. CanyonBeats,
         // The tomb at the canyon's end: its entrance blown open with a big charge, the looters' small charges, the way out.
         .. TombBeats,
+        .. BunkerBeats,
         // The blueprint downloaded, the finale: to the crater's rim, the Löscher on the wreck's bow (the film), and the act's end.
         .. FinaleBeats,
-
-        // The Schlepper's grab, while the pod is dark: a Grunt lies downed (the Locator puts it together), the Locator is lost.
-        new("grab_l7", 1, new SchlepperNear(0), [new Cue("schlepper grab"), new End(StoryEnding.LocatorLost)], ["night"]),
-        new("grab_ike", 1, new SchlepperNear(1), [new Cue("schlepper grab"), new KnockSeat(1)], ["night"], Repeat: true, Every: 4),
-        new("grab_bob", 1, new SchlepperNear(2), [new Cue("schlepper grab"), new KnockSeat(2)], ["night"], Repeat: true, Every: 4),
     ]);
 
     /// <summary>
     /// The world as the act has it at a checkpoint: the pod's walls always; night and storm until the morning. Bob broken at
     /// the start, the trio out of the pod after it (it starts in it again, from where it went out); from checkpoint 2 the
     /// pod's power back. From checkpoint 3 the morning: the hangar open at its console, both Grunts on the pod's Grunt 2
-    /// chassis (the least the night's refit asked for), the trio before the pod's door, no Schlepper; each goal whose finds the
+    /// chassis (the least the night's refit asked for), the trio before the pod's door, no night watch; each goal whose finds the
     /// story kept is done. From checkpoint 4 the trio stands at the top of the way down into the crater instead, far from the
     /// pod's hangar. The Locator carries its prologue Bolter, each Grunt a light weapon (its prologue Bolter first), and the drive's
     /// limiter is off throughout.
@@ -566,7 +532,8 @@ public static partial class Act1
         Walls(world);
         // The drive's limiter came off in the prologue: the trio sprints from the start.
         run.Flags.Add(StoryMarks.SprintFree);
-        PrologueBolters(world, run, grunts: checkpoint < 3);
+        if (checkpoint < 3)
+            PrologueBolters(world, run);
         if (checkpoint >= 3)
             Day(world, run);
         else
@@ -585,13 +552,17 @@ public static partial class Act1
             run.Flags.Add(HangarOn);
             run.Flags.Add(Fitted);
             run.Field.Spots[HangarSpot] = new StorySpot(Console, ConsoleSeconds);
-            // Fitted out as the night left them, in the pod where the trio starts, each Grunt as its own player would.
-            foreach (var seat in run.Seats.Skip(1))
-                world.StoryRefit(new StoryRefitCommand(run.Options.Race, seat, "grunt2", Left: KeptWeapon(world, run)) { Issuer = seat });
+            // Fitted out as they came, or as the night left them.
+            StoryParts.Dress(world, run);
             if (checkpoint >= 4)
-                AtTheRim(world, run);
-            else if (run.Options.Entry == TombEntry)
+                run.Salvage.Add(RimReached);
+            // Come up from below, the trio stands at the way out of it, at checkpoint 4 too (Act1.BackAt).
+            if (run.Options.Entry == TombEntry)
                 OutOfTheTomb(world, run);
+            else if (run.Options.Entry == BunkerEntry)
+                OutOfTheBunker(world, run);
+            else if (checkpoint >= 4)
+                AtTheRim(world, run);
             else
                 OutOfThePod(world, run);
             foreach (var goal in Goals.Where(g => Found(run, g.Flag)))
@@ -601,26 +572,18 @@ public static partial class Act1
     }
 
     /// <summary>
-    /// The dawn, a step of it: the held hour moved on as far as the time since the beat <c>dawn</c> brings it (a straight
-    /// line from midnight to the morning over <see cref="DawnSeconds"/>); the storm gone once it has died down; at the
-    /// morning's hour the dawn is over.
+    /// Each use of the hangar's console (<see cref="HangarSpot"/>) opens the hangar on the Locator's screen (the view's cue
+    /// "hangar"), and the console stays: the spot's use is taken back and the spot put there again. It repeats, so a
+    /// checkpoint never counts it as fired. Act 2, whose pod has the hangar open from its start, keeps it: without it the
+    /// console chirped once and was gone (play test 2026-12-12, A2-02).
     /// </summary>
-    private static void Dawn(GameWorld world, StoryRun run, StoryDirector director)
-    {
-        if (!director.Fired.TryGetValue("dawn", out var began))
-            return;
-        var share = Math.Clamp((world.Time - began) / DawnSeconds, 0, 1);
-        world.HeldHour = Midnight + (Morning - Midnight) * share;
-        if (world.HeldHour >= StormEnds)
-            run.Flags.Remove(Storm);
-        if (share >= 1)
-            run.Flags.Remove(Dawning);
-    }
+    public static StoryBeat ConsoleBeat(int span, IReadOnlyList<string>? after = null) => new("console_used", span,
+        new Flagged(StoryMarks.Done(HangarSpot)), [
+            new Flag(StoryMarks.Done(HangarSpot), false),
+            new Spot(HangarSpot, Console, ConsoleSeconds),
+            new Cue("hangar"),
+        ], after, Repeat: true);
 
-    /// <summary>
-    /// The Schlepper on his way off (into the wreck's stern, where act 2 finds him again): taken off the map once far from
-    /// all the trio, or a minute and a half after the morning wherever he is.
-    /// </summary>
     /// <summary>The share of its hit points (and armour) a second the powered pod gives back to the Locator standing in it.</summary>
     public const float PodMendRate = 0.1f;
 
@@ -643,21 +606,21 @@ public static partial class Act1
             hero.ArmourRegen += hero.MaxArmour * PodMendRate * 0.25f;
     }
 
-    private static void SchlepperAway(GameWorld world, StoryRun run, StoryDirector director)
+    /// <summary>
+    /// It is light: the planet's darkness under half (GameWorld.DarknessAt at the hour the sky shows), past midnight. On the
+    /// crash planet that is some 50 game seconds of sky after the sun stands at the horizon (<see cref="Sunrise"/>): by the
+    /// hour alone L-7 spoke of the sunrise some three minutes before the dark lifted.
+    /// </summary>
+    public sealed record Light : StoryTrigger
     {
-        var late = director.Fired.TryGetValue("morning", out var morning) && world.Time - morning >= 90;
-        foreach (var schlepper in director.Of(world, SchlepperRole).ToList())
-        {
-            var far = run.Seats.Select(world.HeroOf).OfType<Machine>().All(h => Vector2.Distance(h.Position, schlepper.Position) >= SchlepperGone);
-            if (far || late)
-                world.WithdrawForStory(schlepper.Id);
-        }
+        internal override bool Holds(GameWorld world, StoryRun run, StoryDirector director) =>
+            world.SkyTime > Midnight && GameWorld.DarknessAt(world.Planet.Environment, world.SkyTime) < 0.5f;
     }
 
-    /// <summary>The sun at the horizon on the first morning, the dawn running (<see cref="Sunrise"/>).</summary>
-    public sealed record Sunup : StoryTrigger
+    /// <summary>The sky past an hour (act 1's running day: <see cref="StormEnds"/>).</summary>
+    public sealed record SkyPast(float Hour) : StoryTrigger
     {
-        internal override bool Holds(GameWorld world, StoryRun run, StoryDirector director) => world.SkyTime >= Sunrise;
+        internal override bool Holds(GameWorld world, StoryRun run, StoryDirector director) => world.SkyTime >= Hour;
     }
 
     /// <summary>The trio set down before the pod's door, looking towards the graveyard (<see cref="MorningSpawns"/>).</summary>
@@ -670,10 +633,10 @@ public static partial class Act1
         }
     }
 
-    /// <summary>The morning's light, held (<see cref="Morning"/>), the storm gone and the sneaking over; the trio's lamps off by day.</summary>
+    /// <summary>The morning's light (<see cref="Morning"/>), the sky running on from it, the storm gone and the sneaking over; the trio's lamps off by day.</summary>
     private static void Day(GameWorld world, StoryRun run)
     {
-        world.HeldHour = Morning;
+        world.RunSky(Morning, SkyRate);
         run.Flags.Remove(Storm);
         Daylight(world, run);
     }
@@ -743,7 +706,7 @@ public static partial class Act1
     }
 
     /// <summary>
-    /// The first night's hour, held: midnight on the crash planet (its sun lowest, 12 degrees under the horizon; its moon
+    /// The first night's hour, where act 1's sky starts running (<see cref="SkyRate"/>): midnight on the crash planet (its sun lowest, 12 degrees under the horizon; its moon
     /// highest), in the game seconds its orbits count from (data/planets/wrackoede/wrackoede.env: the sun's day 2400 s,
     /// starting at 1781 of it).
     /// </summary>
@@ -751,7 +714,7 @@ public static partial class Act1
 
     private static void Night(GameWorld world, StoryRun run)
     {
-        world.HeldHour = Midnight;
+        world.RunSky(Midnight, SkyRate);
         run.Flags.Add(StoryMarks.Stealth);
         run.Flags.Add(Storm);
     }
@@ -788,18 +751,6 @@ public static partial class Act1
             Cells.Count(c => run.Flags.Contains(StoryMarks.Done(c.Name))) >= Count;
     }
 
-    /// <summary>The Schlepper within grabbing reach of a seat's hero, up and standing, while the pod is still dark.</summary>
-    public sealed record SchlepperNear(int Seat) : StoryTrigger
-    {
-        internal override bool Holds(GameWorld world, StoryRun run, StoryDirector director)
-        {
-            if (run.Flags.Contains(PodPower) || Seat >= run.Seats.Count || world.HeroOf(run.Seats[Seat]) is not { } hero
-                || Seat > 0 && run.Flags.Contains(StoryMarks.Down(run.Seats[Seat])))
-                return false;
-            return director.Of(world, SchlepperRole).Any(m => Vector2.Distance(m.Position, hero.Position) <= Grab + hero.Radius);
-        }
-    }
-
     /// <summary>The objective of the cells: how many are taken, pointing at the nearest left to the Locator.</summary>
     public sealed record CellsObjective : StoryAction
     {
@@ -820,8 +771,8 @@ public static partial class Act1
     }
 
     /// <summary>
-    /// The open middle's objective: the storm on the stern field, and how many of the three preparations are done, each goal
-    /// not yet done marked where it lies. On the graveyard's plain its mark moves to the nearest of its finds left. Set anew
+    /// The open middle's objective: the main task's next step alone, to the stern field and down in it to the Dozer's
+    /// blueprint, with its mark (the preparations are no objective, user 2026-12-19). Set anew
     /// only when it changes; not while the blueprint downloads (its own objective) nor once it is kept (the finale's).
     /// </summary>
     public sealed record GoalsObjective : StoryAction
@@ -830,10 +781,13 @@ public static partial class Act1
         {
             if (run.Flags.Contains(WreckDone) || run.Flags.Contains(Downloading))
                 return;
-            var done = Preparations.Count(g => run.Flags.Contains(g.Flag));
-            var text = $"Storm the stern field. Prepare: graveyard, radio mast, workshop ({done}/{Preparations.Count})";
+            // Only the next step of the main task, and only its mark (user 2026-12-19): the graveyard, the mast and the
+            // workshop are no orders; the player comes upon them, and L-7 and Ike only hint that the trio is too weak.
             var from = world.HeroOf(run.Locator)?.Position ?? Pod;
-            var marks = Goals.Where(g => !run.Flags.Contains(g.Flag)).Select(g => (g.Name, At(PlaceOf(g, run, from)))).ToList();
+            var down = run.Salvage.Contains(RimReached) || InCrater(from);
+            var text = down ? "Download the Dozer's blueprint in the stern field" : "Get to the wreck's stern field";
+            var wreck = Goals.Single(g => g.Flag == WreckDone);
+            List<(string, string)> marks = [(wreck.Name, At(PlaceOf(wreck, run, from)))];
             if (StoryMarks.Objective(run) is { Place: null } now && now.Text == text && StoryMarks.Goals(run).SequenceEqual(marks))
                 return;
             new Objective(text).Do(world, run, director);
@@ -845,13 +799,7 @@ public static partial class Act1
             // Down the way into the crater its mark moves to the Dozer's blueprint.
             if (goal.Flag == WreckDone && InCrater(from))
                 return run.Field.Spots.TryGetValue(BlueprintSpot, out var blueprint) ? blueprint.At : goal.At;
-            if (goal.Flag != GraveyardDone || !InGraveyard(from, 1.15f))
-                return goal.At;
-            var left = GraveWrecks.Select(w => (w.Name, w.At)).Append((Name: FragmentSpot, At: OldLocator))
-                .Where(f => run.Field.Spots.ContainsKey(f.Name))
-                .Concat(run.Hacks.Registered.ContainsKey(ComputerTarget) ? [(Name: ComputerTarget, At: GraveComputer)] : [])
-                .OrderBy(f => Vector2.Distance(f.At, from)).ThenBy(f => f.Name, StringComparer.Ordinal);
-            return left.Select(f => f.At).DefaultIfEmpty(goal.At).First();
+            return goal.At;
         }
     }
 

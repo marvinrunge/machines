@@ -109,10 +109,13 @@ public abstract class Actor
         set => (HitPoints, Armour) = (value.HitPoints, value.Armour);
     }
 
-    /// <summary>Distance from this actor's centre to the other's edge (its footprint for buildings).</summary>
-    public float DistanceTo(Actor other) => other is Construction building
-        ? building.DistanceFrom(Position)
-        : MathF.Max(0, Vector2.Distance(Position, other.Position) - other.Radius);
+    /// <summary>Distance from this actor's centre to the other's edge (its footprint for buildings, its crates for a crate wall).</summary>
+    public float DistanceTo(Actor other) => other switch
+    {
+        Construction building => building.DistanceFrom(Position),
+        Artefact { FillsOwnGround: true } wall => wall.GroundDistanceFrom(Position),
+        _ => MathF.Max(0, Vector2.Distance(Position, other.Position) - other.Radius),
+    };
 }
 
 /// <summary>A machine: a unit that moves, works and fights.</summary>
@@ -243,6 +246,14 @@ public sealed class Machine : Actor
     /// <summary>The size class it finds its way and moves by, when not its radius's (<see cref="Navigation.Mobility.SizeOf"/>):
     /// set once as a story casts it (the prologue's big Grunts squeeze through the deck's gates as class 2); null for every other.</summary>
     public int? NavSize { get; set; }
+
+    /// <summary>
+    /// The size class it squeezes to while the story has it chase one of the trio (<see cref="Story.StorySight.HuntSize"/>,
+    /// GameWorld.StoryChase): the Thresher hunting follows wherever his body visibly fits (play test 2026-12-12, P-10), and
+    /// takes his own size again once he has calmed down and stands where that fits. Null at any other time; the smaller of
+    /// this and <see cref="NavSize"/> counts. Set and cleared by the chase alone, which the story's fingerprint carries.
+    /// </summary>
+    public int? Squeeze { get; set; }
 
     /// <summary>The player driving it while <see cref="DrivenByPlayer"/>; null otherwise. Not in the checksum, as that is not.</summary>
     public PlayerId? Driver { get; set; }
@@ -549,7 +560,7 @@ public sealed class Construction : Actor
         return MathF.Sqrt(dx * dx + dy * dy);
     }
 
-    private static (Vector2, Vector2) LocalFootprint(ConstructionLevel stats, int orientation)
+    internal static (Vector2 Min, Vector2 Max) LocalFootprint(ConstructionLevel stats, int orientation)
     {
         var boundary = stats.Geometry.FirstOrDefault(g => g.Keyword == "BOUNDARY");
         Vector2 min = new(-10, -10), max = new(10, 10);
@@ -596,7 +607,52 @@ public sealed class Artefact : Actor
         MaxHitPoints = HitPoints = Math.Max(1, type.HitPoints ?? 1);
         MaxArmour = Armour = type.Armour ?? 0;
         Radius = boundary.Count > 0 ? MathF.Max(1, boundary.Max(p => Vector2.Distance(p, position))) : 1;
+        IsCrateWall = type.Name == CrateWallType && boundary.Count >= 3;
+        FillsOwnGround = IsCrateWall || type.Name.StartsWith("bunker_", StringComparison.Ordinal) && boundary.Count >= 3;
+        Ground = boundary.Count > 0 ? (boundary.Aggregate(Vector2.Min), boundary.Aggregate(Vector2.Max)) : (position, position);
     }
+
+    /// <summary>The scenario's type of a crate wall (data/maps/prolog.scn): 16 m across a lane, 2 m deep, crates stacked 4.4 m high.</summary>
+    public const string CrateWallType = "barricade";
+
+    /// <summary>
+    /// Whether it is a crate wall, which the escape tells the trio to shoot through (GameWorld.UpdateBarricades). Such a one is
+    /// struck where its crates are seen and nowhere else (play test 2026-12-12, P-16: "muss man genau auf eine Stelle zielen
+    /// ... und selbst dann trifft man schlecht"): its space is the ground it stands on (its boundary, which lies along the
+    /// map's axes) up to its height, so a round aimed at any of its crates strikes that crate, and it is as far off as those
+    /// crates are. Until then it had what every artefact of a story had until 2026-12-15, the square round its farthest corner
+    /// (GameWorld.FirstOnLine) and that corner's circle: 16 m by 16 m round a wall 2 m deep, so the trio's rounds burst in
+    /// the air up to 7 m before the crates, and one fired into the floor anywhere in that square took its hit points too.
+    /// Every artefact of a story is now struck on its own ground; a crate wall's box and distance are still its ground's.
+    /// The game's sight rests on its crates by the same rule (Game.ShootableArtefactAt).
+    /// </summary>
+    public bool IsCrateWall { get; }
+
+    /// <summary>
+    /// Whether rounds strike it on its own ground (<see cref="Ground"/> up to its height) and nowhere else, as a crate wall: a
+    /// crate wall, and the graveyard bunker's entrance and its door, whose door stands before the entrance's body. With the
+    /// square round its farthest corner the entrance (13.5 m from its point to its back corners) took every round fired at
+    /// the door from its ramp (user 2026-12-15: "Schieß die Tür im Spiel auf").
+    /// </summary>
+    public bool FillsOwnGround { get; }
+
+    /// <summary>
+    /// The hit points a scenario gives what is to stand whatever hits it (a deck's door leaves, the prologue's containers, act 1's
+    /// mast and pod walls: HP 30000 with ARMOUR 100); what has fewer can be shot to pieces.
+    /// </summary>
+    public const int StandingHitPoints = 30000;
+
+    /// <summary>
+    /// Whether rounds can wear it down to nothing (fewer hit points than <see cref="StandingHitPoints"/>): a crate, a barrel, a
+    /// generator, a wreck's beam, the bunker's door. The game's sight rests on such a one in a story (Game.ShootableArtefactAt).
+    /// </summary>
+    public bool Breakable => MaxHitPoints < StandingHitPoints;
+
+    /// <summary>The box along the map's axes round the ground it blocks (its place for one without a boundary): a crate wall's own ground.</summary>
+    public (Vector2 Min, Vector2 Max) Ground { get; }
+
+    /// <summary>How far a point is from <see cref="Ground"/>; 0 on it.</summary>
+    public float GroundDistanceFrom(Vector2 point) => Vector2.Distance(point, Vector2.Clamp(point, Ground.Min, Ground.Max));
 
     public ArtefactType Type { get; }
 

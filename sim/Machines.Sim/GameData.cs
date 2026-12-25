@@ -21,10 +21,12 @@ public sealed class GameData
     {
         Folder = originalDataFolder,
         // Wired's own machines are levels of the original's types beyond its own; nothing of the original asks for them.
-        Parm = Survival.WiredMachines.Extend(ParmDataParser.Load(Path.Combine(originalDataFolder, "parmdata.dat"))),
-        ResearchTree = ResearchTreeParser.Load(Path.Combine(originalDataFolder, "global.rst")),
+        // The virus flies further than the original's (VirusRules).
+        Parm = Combat.VirusRules.Extend(Survival.WiredMachines.Extend(ParmDataParser.Load(Path.Combine(originalDataFolder, "parmdata.dat")))),
+        // The Demon Warlord is the remake's own addition to both.
+        ResearchTree = Combat.VirusRules.Extend(ResearchTreeParser.Load(Path.Combine(originalDataFolder, "global.rst"))),
         ConstructionOrder = ConstructionOrderParser.Load(Path.Combine(originalDataFolder, "global.cst")),
-        FactoryLists = FactoryBuildListParser.Load(Path.Combine(originalDataFolder, "factory.bld")),
+        FactoryLists = Combat.VirusRules.Extend(FactoryBuildListParser.Load(Path.Combine(originalDataFolder, "factory.bld"))),
     };
 
     /// <summary>The <c>data/maps</c> folder beside <see cref="Folder"/>: the remake's own maps, such as the showcase.</summary>
@@ -37,9 +39,19 @@ public sealed class GameData
         return ScenarioParser.Load(File.Exists(own) ? own : Path.Combine(Folder, name + ".scn"));
     }
 
-    public AiScript LoadAiScript(string path) => AiScriptParser.Load(Path.Combine(Folder, Path.GetFileName(path)));
+    /// <summary>An AI script by its file's name: one of the remake's own maps (<see cref="MapsFolder"/>), or else the original's.</summary>
+    public AiScript LoadAiScript(string path)
+    {
+        var own = Path.Combine(MapsFolder, Path.GetFileName(path));
+        return AiScriptParser.Load(File.Exists(own) ? own : Path.Combine(Folder, Path.GetFileName(path)));
+    }
 
-    public ScenarioResearch LoadResearch(string path) => ScenarioResearchParser.Load(Path.Combine(Folder, Path.GetFileName(path)));
+    /// <summary>A research file by its name: one of the remake's own maps (<see cref="MapsFolder"/>), such as the test range's, or else the original's.</summary>
+    public ScenarioResearch LoadResearch(string path)
+    {
+        var own = Path.Combine(MapsFolder, Path.GetFileName(path));
+        return ScenarioResearchParser.Load(File.Exists(own) ? own : Path.Combine(Folder, Path.GetFileName(path)));
+    }
 
     /// <summary>The <c>data/planets</c> folder beside <see cref="Folder"/>: the remake's own planets, such as the story's ship decks.</summary>
     public string PlanetsFolder => Path.GetFullPath(Path.Combine(Folder, "..", "planets"));

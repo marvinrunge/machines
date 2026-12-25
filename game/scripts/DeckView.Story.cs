@@ -88,7 +88,7 @@ public partial class DeckView
         AddChild(speakers);
         foreach (var piece in Layout.Pieces.Where(p => p.Prop == StoryVoice.SpeakerGroup))
         {
-            var point = new Node3D { Position = Props.World(piece.Position) + Vector3.Up * 0.4f };
+            var point = new Node3D { Position = Lift(Props.World(piece.Position)) + Vector3.Up * 0.4f };
             speakers.AddChild(point);
             point.AddToGroup(StoryVoice.SpeakerGroup);
         }
@@ -100,10 +100,10 @@ public partial class DeckView
         var glass = BeaconDome;
         foreach (var piece in Layout.Beacons)
         {
-            var place = Props.Place(model, Props.World(piece.Position), piece.Angle, Vector3.One);
+            var place = Props.Place(model, Lift(Props.World(piece.Position)), piece.Angle, Vector3.One);
             beacons.AddChild(new MeshInstance3D { Mesh = model.Mesh, Transform = place, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
             // The dome over the base glows red with the alarm; inside it the lamp turns, two beams back to back.
-            var dome = Props.World(piece.Position) + Vector3.Up * 0.55f;
+            var dome = Lift(Props.World(piece.Position)) + Vector3.Up * 0.55f;
             beacons.AddChild(new MeshInstance3D { Mesh = glass, MaterialOverride = _beaconGlass, Position = dome, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
             var turner = new Node3D { Position = dome, Visible = false, Rotation = new Vector3(0, piece.Angle * 0.37f, 0) };
             beacons.AddChild(turner);

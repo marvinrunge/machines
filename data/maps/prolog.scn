@@ -106,6 +106,13 @@ AT 382 279.5 0 90 ID 1150	// door G g1 (closed)
 AT 382 286.5 0 90 ID 1151	// door G g1 (closed)
 AT 436.5 266 0 0 ID 1200	// door N armoury_ramp (locked)
 AT 443.5 266 0 0 ID 1201	// door N armoury_ramp (locked)
+ACTIVE fuel_barrel COST 0 HP 10 ARMOUR 0 IDS 0 HEIGHT 1.8 BOUNDARY 0.6 -0.6 0.6 0.6 -0.6 0.6 -0.6 -0.6
+AT 423.5 256.5 0 0 ID 348	// prop fass_1
+AT 456.5 228.5 0 0 ID 349	// prop fass_2
+AT 432.6 291 0 0 ID 350	// prop fass_lager_1
+AT 432.6 295 0 0 ID 351	// prop fass_lager_2
+AT 447.4 293 0 0 ID 352	// prop fass_lager_3
+AT 447.4 297 0 0 ID 353	// prop fass_lager_4
 ENDARTEFACTS
 
 RACE RED none

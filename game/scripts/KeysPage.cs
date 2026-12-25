@@ -54,9 +54,12 @@ public partial class KeysPage(Action back, bool run = false, bool story = false)
             var more = Button("Keys of Wired", () => stage.Show(new KeysPage(() => stage.Show(new KeysPage(_back)), run: true)));
             more.CustomMinimumSize = new Vector2(400, 76);
             foot.AddChild(more);
-            var told = Button("Story", () => stage.Show(new KeysPage(() => stage.Show(new KeysPage(_back)), story: true)));
-            told.CustomMinimumSize = new Vector2(300, 76);
-            foot.AddChild(told);
+            if (StoryGate.Open)
+            {
+                var told = Button("Story", () => stage.Show(new KeysPage(() => stage.Show(new KeysPage(_back)), story: true)));
+                told.CustomMinimumSize = new Vector2(300, 76);
+                foot.AddChild(told);
+            }
         }
         page.AddChild(foot);
         Refresh();
@@ -91,9 +94,9 @@ public partial class KeysPage(Action back, bool run = false, bool story = false)
     /// <summary>The story's own: what the Locator does with its hands, scanner and lamp, and its orders to the two Grunts.</summary>
     private void BuildStory(Control columns)
     {
-        columns.AddChild(List("LOCATOR", [KeyMap.Act.Use, KeyMap.Act.Scan, KeyMap.Act.Light, KeyMap.Act.Creep, KeyMap.Act.Recall],
+        columns.AddChild(List("LOCATOR", [KeyMap.Act.Use, KeyMap.Act.Scan, KeyMap.Act.Light, KeyMap.Act.Creep, KeyMap.Act.Recall, KeyMap.Act.Log, KeyMap.Act.Map, KeyMap.Act.DroneView],
             "Hack a terminal, take or use what lies before you, send a scanner pulse, switch the lamp. Shift held sprints (the left stick's click on a pad) once the story lifts the drive's limiter; it heats the drive. The weapons' triggers are those of Wired's page."));
-        columns.AddChild(List("GRUNTS", [KeyMap.Act.GruntFollow, KeyMap.Act.GruntWait, KeyMap.Act.GruntDistract, KeyMap.Act.SquadStrike],
+        columns.AddChild(List("GRUNTS", [KeyMap.Act.GruntFollow, KeyMap.Act.GruntWait, KeyMap.Act.GruntDistract, KeyMap.Act.GruntCarry, KeyMap.Act.SquadStrike],
             "Orders to both Grunts, and to the squad once there is one (follow and wait reach it too; the attack is the squad's alone). These work only in the story, which never leaves first person: they may share a key with Wired's, which the story does not use."));
     }
 

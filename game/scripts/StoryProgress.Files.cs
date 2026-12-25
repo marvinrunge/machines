@@ -31,6 +31,10 @@ public sealed partial class StoryProgress
         }
     }
 
+    /// <summary>The path of the saved game the story goes on from (<see cref="LastSave"/>), if it is there.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? SavedGame => LastSave is { } name && System.IO.Path.Combine(Game.SaveFolder, System.IO.Path.GetFileName(name)) is var file && File.Exists(file) ? file : null;
+
     public void Save()
     {
         try
@@ -50,7 +54,7 @@ public sealed partial class StoryProgress
         StoryOptions.Prologue => Lang.T("Prologue"),
         StoryOptions.Act1 => Lang.T("Act 1"),
         StoryOptions.Act2 => Lang.T("Act 2"),
-        StoryOptions.Tomb => Lang.T("Act 1"),
+        StoryOptions.Tomb or StoryOptions.Bunker => Lang.T("Act 1"),
         _ => chapter,
     };
 
@@ -61,6 +65,7 @@ public sealed partial class StoryProgress
         StoryOptions.Act1 => Lang.T("Stranded"),
         StoryOptions.Act2 => Lang.T("The Wreck"),
         StoryOptions.Tomb => Lang.T("The Tomb"),
+        StoryOptions.Bunker => Lang.T("The Bunker"),
         _ => "",
     };
 
@@ -76,10 +81,10 @@ public sealed partial class StoryProgress
     {
         var progress = Load();
         progress.Reached(options.Chapter, options.Checkpoint);
-        (progress.IkeName, progress.BobName) = (options.IkeName, options.BobName);
+        // A match of its own: the save before it is no longer where the story stands.
+        progress.LastSave = null;
         progress.Save();
         MatchRequest.Current = MatchRequest.ForStory(options);
-        var detail = options.Checkpoint > 0 ? $"{Lang.T("STORY")}   ·   {Lang.T("Checkpoint {0}", options.Checkpoint).ToUpperInvariant()}" : Lang.T("STORY");
-        LoadingScreen.Show(tree, Heading(options.Chapter), detail);
+        LoadingScreen.Show(tree, Heading(options.Chapter), Lang.T("STORY"));
     }
 }

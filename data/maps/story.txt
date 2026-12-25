@@ -1,0 +1,9 @@
+// The story's maps on planets of the original: scenario, planet, title. Not maps of the skirmish menu (maps.txt).
+// Each is built from tools/maps/plans/<scenario>.plan (tools/maps/build.mjs) and is a mission with its own script:
+// MACHINES_MISSION=<scenario> plays one.
+glut gracko Akt 4, Glut: das Wrack des Bergbaufrachters
+spiegel desspy Akt 4, Spiegel: der Canyon der Elite-Patrouille
+hain m_green Akt 4, Hain: die Ruine unter dem Dornengeflecht
+wacht m_moon Akt 4, Wacht: die Abwehrstation der Erbauer
+schmiede m_dales Akt 4, Schmiede: die Sammler-Kolonie um die Fabrik
+feste fortseig Akt 4, Feste: der Reaktorkern für das Silo

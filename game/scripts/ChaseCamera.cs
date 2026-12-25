@@ -4,7 +4,7 @@ using Machines.Sim.Story;
 namespace Machines.Game;
 
 /// <summary>
-/// Where the third-person camera of a sighted hero (Wired and battles) stands: behind and above the hero on the line of
+/// Where the third-person camera of a driven machine (Wired, battles and a skirmish's first person, the Modern layout) stands: behind and above the hero on the line of
 /// the view's heading through the hero's pivot, looking where the driver looks, as World of Tanks follows its tank. Because
 /// the camera stays on that line (no shoulder offset), every point under the crosshair beyond the hero lies along the
 /// heading from the hero, so the yaw the commands carry is exactly the way to the point aimed at. Pure, in Godot's axes
@@ -14,9 +14,16 @@ public static class ChaseCamera
 {
     /// <summary>
     /// Whether the hero may be seen from behind at all: in every match but a story, and in a story only once it has let its
-    /// hero out of the faceplate (<see cref="StoryMarks.ThirdPerson"/>; never in the prologue or the first act).
+    /// hero out of the faceplate (<see cref="StoryMarks.ThirdPerson"/>: the camera drone taken, on the crash planet; never
+    /// in the prologue or act 1's first night).
     /// </summary>
     public static bool Allowed(StoryRun? story) => story is null || StoryMarks.ThirdPersonUnlocked(story);
+
+    /// <summary>
+    /// Whether a hero standing at a place of the ground (metres) may be seen from behind there: as <see cref="Allowed(StoryRun?)"/>,
+    /// and in a story not within the pod's walls, where the drone has no room and waits outside (<see cref="Act1.DroneFlies"/>).
+    /// </summary>
+    public static bool Allowed(StoryRun? story, Vector2 at) => story is null || Act1.DroneFlies(story, at);
 
     /// <summary>The pitch the view starts at, and the most it looks down and up, radians (down negative).</summary>
     public const float StartPitch = -6 * MathF.PI / 180, MostDown = -45 * MathF.PI / 180, MostUp = 20 * MathF.PI / 180;

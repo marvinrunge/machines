@@ -199,6 +199,9 @@ public sealed partial class GameWorld
         var run = Story!;
         if ((command.Issuer ?? run.Locator) != run.Locator)
             return "only the Locator gives the Grunts orders";
+        // The order to carry a barrel rides on the distraction's (StoryBarrels.OrderTarget; GameWorld.StoryBarrels).
+        if (command.Order == CompanionOrder.Distract && command.Target == StoryBarrels.OrderTarget)
+            return OrderBarrel(run, command);
         // Act 2's recruits take an order to all (GameWorld.StorySquad); an attack is theirs alone.
         var recruits = command.Seat is null ? OrderSquad(run, command) : 0;
         if (command.Order == CompanionOrder.Attack)
@@ -277,7 +280,13 @@ public sealed partial class GameWorld
     private void EndJob(StoryRun run, Companion companion)
     {
         if (companion.Carrying is { } crate)
-            SetCrate(crate, crate.From);
+        {
+            // A barrel is set down where the Grunt stands, not back in its store.
+            if (IsBarrel(crate))
+                SetBarrelDown(companion, crate);
+            else
+                SetCrate(crate, crate.From);
+        }
         companion.Carrying = null;
         companion.Crate = null;
         companion.Slot = null;
@@ -519,21 +528,56 @@ public sealed partial class GameWorld
     /// reach ("seat:&lt;id&gt;"), a weapon on its rack or the pod's hatch; for anyone a gate's switch. Null when nothing is in
     /// reach (hacking is the hack's: HackDesk).
     /// </summary>
-    public string? StoryUseTarget(PlayerId player)
+    public string? StoryUseTarget(PlayerId player) => StoryUseOptions(player) is [var first, ..] ? first.Target : null;
+
+    /// <summary>
+    /// What Use would act on for a player who looks along <paramref name="look"/> (radians as a facing; the client's own
+    /// yaw): the first of <see cref="StoryUseOptions"/> it looks at (<see cref="UseLook"/>), null when it looks at none.
+    /// The client's prompt and its Use key ask this, so that a thing is used by looking at it from near (play test
+    /// 2026-12-12, G-02); a look that is no number asks for the nearest as <see cref="StoryUseTarget"/> does.
+    /// </summary>
+    public StoryUseOption? StoryUseAimed(PlayerId player, float look)
+    {
+        if (HeroOf(player) is not { } hero)
+            return null;
+        foreach (var option in StoryUseOptions(player))
+            if (UseLook.Looks(hero.Position, look, option.At, option.Radius, hero.Radius))
+                return option;
+        return null;
+    }
+
+    /// <summary>
+    /// The hack the Locator's player could plug into, looking along <paramref name="look"/>: the nearest target in reach,
+    /// not done and not closed, that it looks at; null when none, and for a Grunt's player.
+    /// </summary>
+    public (string Target, Vector2 At)? StoryHackAimed(PlayerId player, float look)
+    {
+        if (Story is not { } run || run.Seats.IndexOf(player) != 0 || HeroOf(player) is not { } hero)
+            return null;
+        var near = run.Hacks.Targets(Deck)
+            .Where(t => !run.Hacks.Done.Contains(t.Target) && !run.Hacks.Locked.Contains(t.Target))
+            .Select(t => (t.Target, t.Position, Distance: Vector2.Distance(t.Position, hero.Position)))
+            .Where(t => t.Distance <= HackReach && UseLook.Looks(hero.Position, look, t.Position, 0, hero.Radius))
+            .OrderBy(t => t.Distance).ThenBy(t => t.Target, StringComparer.Ordinal).ToList();
+        return near is [var first, ..] ? (first.Target, first.Position) : null;
+    }
+
+    /// <summary>Everything Use could act on for a player of the trio from where its hero stands, in the order Use takes them.</summary>
+    public IReadOnlyList<StoryUseOption> StoryUseOptions(PlayerId player)
     {
         if (Story is not { } run || run.Seats.IndexOf(player) is var seat && seat < 0 || HeroOf(player) is not { } hero)
-            return null;
+            return [];
         var near = new List<StoryUseOption>();
         // A Grunt by the shut-down Locator plugs its cable in (GameWorld.StoryReserve).
         if (seat > 0 && run.Flags.Contains(StoryMarks.L7Down) && HeroOf(run.Locator) is { } down
             && Vector2.Distance(down.Position, hero.Position) is var away && away <= StoryReserve.Reach + hero.Radius + down.Radius)
-            near.Add(new(LocatorTarget(run), StoryUseKind.Plug, away));
+            near.Add(new(LocatorTarget(run), StoryUseKind.Plug, away, down.Position, down.Radius));
         if (seat == 0)
         {
             foreach (var grunt in run.Seats.Skip(1))
             {
                 if (CompanionDown(grunt) && HeroOf(grunt) is { } wreck && Vector2.Distance(wreck.Position, hero.Position) is var d && d <= ReviveReach)
-                    near.Add(new(SeatTarget + grunt.Value.ToString(System.Globalization.CultureInfo.InvariantCulture), StoryUseKind.Revive, d));
+                    near.Add(new(SeatTarget + grunt.Value.ToString(System.Globalization.CultureInfo.InvariantCulture), StoryUseKind.Revive, d, wreck.Position, wreck.Radius));
             }
         }
         foreach (var marker in Deck?.Markers ?? [])
@@ -541,7 +585,7 @@ public sealed partial class GameWorld
             var usable = marker.Tags.Contains("switch") || seat == 0 && (marker.Tags.Contains("pickup") || marker.Tags.Contains("hatch"));
             if (!usable || run.Flags.Contains(StoryMarks.Done(marker.Name)) || Vector2.Distance(marker.Position, hero.Position) is var d && d > UseReach)
                 continue;
-            near.Add(new(marker.Name, StoryUseKind.Switch, d));
+            near.Add(new(marker.Name, StoryUseKind.Switch, d, marker.Position));
         }
         // Stage 7's use targets, each section's own (GameWorld.StoryUse.Stealth, .Armoury, .Escape).
         StoryUseTargetsStealth(run, seat, hero, near);
@@ -552,11 +596,14 @@ public sealed partial class GameWorld
         // hurt Grunt standing by must not keep the Locator from what else is in reach (act 1's first night: Bob at half after
         // the crash, no BMU yet, and the pod's console could not be used while he stood beside it).
         return near.OrderBy(n => n.Kind == StoryUseKind.Mend && WhyNotArmouryHold(run, hero, n.Target) is not null ? 1 : 0)
-            .ThenBy(n => n.Kind).ThenBy(n => n.Distance).ThenBy(n => n.Target, StringComparer.Ordinal).Select(n => n.Target).FirstOrDefault();
+            .ThenBy(n => n.Kind).ThenBy(n => n.Distance).ThenBy(n => n.Target, StringComparer.Ordinal).ToList();
     }
 
-    /// <summary>Something Use could act on: its target, its kind (the priority, C9) and how far off it is.</summary>
-    internal readonly record struct StoryUseOption(string Target, StoryUseKind Kind, float Distance);
+    /// <summary>
+    /// Something Use could act on: its target, its kind (the priority, C9), how far off it is, where it is and how large (a
+    /// machine's radius; 0 for a place), which is what a look is held against (<see cref="UseLook"/>).
+    /// </summary>
+    public readonly record struct StoryUseOption(string Target, StoryUseKind Kind, float Distance, Vector2 At, float Radius = 0);
 
     /// <summary>What a stage-7 section's Use handler answers for a target it does not know: it is not its.</summary>
     internal const string NotMine = "nothing to use there";
@@ -703,6 +750,8 @@ public sealed partial class GameWorld
         // An artefact the director keeps standing (the core under fire, a barricade's crate) goes no lower than its floor.
         if (target is Artefact && run.Director.Floors.TryGetValue(target.Id, out var floor) && target.HitPoints < floor)
             target.HitPoints = floor;
+        // The armoury's barrels: one shot empty goes off, one in a hit Grunt's arms too (GameWorld.StoryBarrels).
+        BarrelStruck(run, target);
         if (target is not Machine machine)
             return;
         if (Wired?.Heroes.GetValueOrDefault(run.Locator)?.Hero == machine.Id)
@@ -829,7 +878,8 @@ public sealed partial class GameWorld
                 SetPushed(companion, PushedDown(grunt, pushed, front), grunt);
                 return;
             }
-            var slot = Deck.Markers.Where(m => m.Name.StartsWith("barricade_", StringComparison.Ordinal) && !SlotFilled(m)
+            // A barrel locks into no barricade.
+            var slot = Deck.Markers.Where(m => !IsBarrel(pushed) && m.Name.StartsWith("barricade_", StringComparison.Ordinal) && !SlotFilled(m)
                     && Vector2.Distance(m.Position, front) <= SlotSnap)
                 .OrderBy(m => Vector2.DistanceSquared(m.Position, front)).ThenBy(m => m.Name, StringComparer.Ordinal).FirstOrDefault();
             if (slot is not null && !Machines.Any(m => !m.IsDead && m.Id != grunt.Id && Vector2.Distance(m.Position, slot.Position) < m.Radius + size))
@@ -845,7 +895,8 @@ public sealed partial class GameWorld
         if (companion.Carrying is not null || companion.Task != CompanionTask.None && companion.Task != CompanionTask.Barricade
             || input.Forward <= 0.1f || CompanionDown(seat) || CompanionDormant(seat))
             return;
-        var crate = PileCrates()
+        // The barricades' crates, and while Old Iron stands the armoury's barrels (GameWorld.StoryBarrels).
+        var crate = (BarrelsLive(run) ? [.. PileCrates(), .. StandingBarrels()] : PileCrates())
             .Where(c => Vector2.Dot(c.Position - grunt.Position, ahead) > 0
                 && Vector2.Distance(c.Position, grunt.Position) <= c.Radius + grunt.Radius + PushReach
                 && Vector2.Dot(Vector2.Normalize(c.Position - grunt.Position), ahead) > 0.6f)

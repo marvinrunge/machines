@@ -31,7 +31,9 @@ public partial class Game
         if (_runTime == 0 && World.Story is { } scrapped && float.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_SCRAP"),
                 System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var scrap))
             scrapped.Scrap = scrap;
-        if (_runTime != 0 || World.Story is not { } story
+        // Not on a deck the trio came into by an exit (StoryExits): there it stands at its way in, so a picture can be taken
+        // of where a walk from the deck before comes out.
+        if (_runTime != 0 || World.Story is not { Options.Entry: "" } story
             || System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_STORY")?.Split(',') is not { Length: >= 2 } at)
             return;
         float Number(string text) => float.Parse(text, System.Globalization.CultureInfo.InvariantCulture);
@@ -87,12 +89,23 @@ public partial class Game
             GruntOrder(KeyMap.Act.GruntWait);
         else if (KeyMap.Is(@event, KeyMap.Act.GruntDistract))
             GruntOrder(KeyMap.Act.GruntDistract);
+        else if (KeyMap.Is(@event, KeyMap.Act.GruntCarry))
+            GruntOrder(KeyMap.Act.GruntCarry);
         else if (KeyMap.Is(@event, KeyMap.Act.SquadStrike))
             SquadStrike();
         else if (KeyMap.Is(@event, KeyMap.Act.Scan))
             UseSpecial();
         else if (KeyMap.Is(@event, KeyMap.Act.Light))
             SwitchStoryLamp();
+        // The quest log, where the chapter has one (StoryHud.Log).
+        else if (KeyMap.Is(@event, KeyMap.Act.Log))
+            _hud.Story?.ToggleLog();
+        // The crash planet's map (StoryHud.Map).
+        else if (KeyMap.Is(@event, KeyMap.Act.Map))
+            _hud.Story?.ToggleMap();
+        // The camera drone's view, once it is found (Game.StoryDrone.cs).
+        else if (KeyMap.Is(@event, KeyMap.Act.DroneView))
+            StoryDroneKey();
         else if (KeyMap.Is(@event, KeyMap.Act.Ability1))
             UseAbility(0);
         else if (KeyMap.Is(@event, KeyMap.Act.Ability2))
@@ -120,6 +133,12 @@ public partial class Game
         }
         if (RefusesOrders())
             return;
+        // A barrel is fetched only while Old Iron stands in the armoury, and while the store has one (GameWorld.StoryBarrels).
+        if (act == KeyMap.Act.GruntCarry && (!World.BarrelsLive(story) || World.StoreBarrels().Count == 0))
+        {
+            RunRefused(Lang.T(World.BarrelsLive(story) ? "The barrel store is empty" : "No barrel to carry now"));
+            return;
+        }
         var (sight, _) = SightAt(GetViewport().GetVisibleRect().Size / 2, OrderSight);
         SendGruntOrder(act, new System.Numerics.Vector2(sight.X, sight.Z));
         _audio.PlayGui("gui/sounds/taskmach.wav");
@@ -332,7 +351,11 @@ public partial class Game
                     _effects.LocatePulse(at, World.ScannerReach(pulser), LocateGlow);
                     StoryAudio.Play("scanner_sonar", at);
                     if (e.Actor == World.HeroOf(Me)?.Id)
+                    {
                         MyPulse = (e.Position, World.ScannerReach(pulser), World.Time);
+                        // The pulse's reminder has done its work (StoryHud.FollowPulse).
+                        _hud.Story?.Heeded(StoryHud.ScanHint);
+                    }
                     break;
                 case GameEventKind.StoryCue when Machines.Sim.Story.StoryEvents.CueOf(e) is ["drive", var state]:
                     DriveCue(state, e.Actor, at);
@@ -343,7 +366,8 @@ public partial class Game
                 case GameEventKind.StoryObjective when e.Detail is { Length: > 0 } text:
                     // The same objective set again (a beat that only moves its place) is not called out a second time.
                     if (text != _calledObjective.Text || !ReferenceEquals(World, _calledObjective.World))
-                        _hud.Story?.Announce(Lang.T("Objective").Caps(), Lang.T(text), MenuTheme.Glow, 2.5f);
+                        // Small (user 2026-12-19: the morning's call was too loud); the bar at the top holds it.
+                        _hud.Story?.Announce(Lang.T("Objective").Caps(), Lang.T(text), MenuTheme.Glow, 2.5f, small: true);
                     _calledObjective = (text, World);
                     break;
                 case GameEventKind.StoryAlarm:
@@ -479,7 +503,9 @@ public partial class Game
             case ["hint", var hint]:
                 // How to push crates is for a Grunt's player, how to take cover for the Locator's.
                 // Banging a valve is for a Grunt's player, ordering the lure for the Locator's (package S).
-                if (World.Story is { } told && (hint, Me == told.Locator) is not ("crates", true) and not ("cover", false) and not ("pipe", true) and not ("lure", false))
+                // Taking a barrel up by driving into it is for a Grunt's player (play test 2026-12-12, P-14).
+                if (World.Story is { } told && (hint, Me == told.Locator) is not ("crates", true) and not ("cover", false) and not ("pipe", true) and not ("lure", false)
+                    and not ("barrel_push", true))
                     _hud.Story?.Hint(hint);
                 break;
             case ["alarm"]:
@@ -528,6 +554,8 @@ public partial class Game
                 break;
             case ["steps"]:
                 StoryAudio.Play("thresher_step", at);
+                // The Thresher is heard for the first time: which key puts the lamp out, until it is out (play test 2026-12-12, P-04).
+                _hud.Story?.Hint(StoryHud.LampHint);
                 break;
             case ["scare", var what]:
                 // "scare wake": the scare Grunt's lamp flares in the sim (the director's Lamp), which its view follows.
@@ -581,6 +609,8 @@ public partial class Game
             case ["scrap", var bmu]:
                 _audio.Play("SID_RESOURCE_PICKUP", at);
                 _hud.Story?.Float($"+{bmu} BMU");
+                // The wrecks' hint has done its work (StoryHud.Hints, "scrap"), once it has had its time to be read.
+                _hud.Story?.Heeded("scrap", StoryHud.HintSeconds);
                 break;
             default:
                 // The cues of stage 7's sections, each package's own (Game.StoryStealth, .StoryArmoury, .StoryEscape).
@@ -631,13 +661,12 @@ public partial class Game
             if (_artefactModels.Remove(leaf.Placement, out var old) && IsInstanceValid(old))
                 old.QueueFree();
             var placement = section.Placements[leaf.Placement];
-            if (Props.Artefact(types.GetValueOrDefault(placement.TypeName), placement, new Godot.Vector3(placement.Position.X, 0, placement.Position.Y)) is not { } model)
+            if (Props.Artefact(types.GetValueOrDefault(placement.TypeName), placement, new Godot.Vector3(placement.Position.X, deck.FloorAt(new(placement.Position.X, placement.Position.Y)), placement.Position.Y)) is not { } model)
                 continue;
             root.AddChild(model);
             _artefactModels[leaf.Placement] = model;
             var closed = model.Position;
-            var slide = Machines.Sim.World.GameWorld.LeafSlide(leaf, leaves);
-            model.Position = closed + new Godot.Vector3(slide.X, 0, slide.Y);
+            model.Position = closed + LeafWay(letter, Machines.Sim.World.GameWorld.LeafSlide(leaf, leaves));
             model.CreateTween().TweenProperty(model, "position", closed, seconds).SetTrans(Godot.Tween.TransitionType.Sine).SetEase(Godot.Tween.EaseType.InOut);
         }
         StoryAudio.Play("door_open", at);

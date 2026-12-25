@@ -11,7 +11,9 @@ namespace Machines.Game;
 /// multimeshes in 32 m squares, so the ones out of sight are left out, and boxes in the walls that hide what is behind them
 /// (occlusion culling, which the story's scene turns on). Its lamps come in the deck's light groups (LIGHTS): ceiling lamps
 /// while a group is on, red emergency lamps on the walls while it is on emergency, none while it is off; they cast no
-/// shadows but in the tallest rooms and reach only so far, so they hardly shine through walls. The story is the remake's own.
+/// shadows but in the tallest rooms and reach only so far, so they hardly shine through walls. A lamp that does throw
+/// shadows (the Thresher's searchlight, a hostile machine's) ends where the sim's sight ends: at boxes made from the
+/// sim's wall and stack cells, which are in the shadow maps alone (<see cref="ShadowCasters"/>). The story is the remake's own.
 /// </summary>
 public partial class DeckView : Node3D
 {
@@ -24,8 +26,15 @@ public partial class DeckView : Node3D
     /// <summary>Lamps further than this from the camera fade out (metres), and the fade's length.</summary>
     private const float LampFade = 72, LampFadeLength = 24;
 
-    private static readonly Color LampColour = new(1f, 0.88f, 0.72f), EmergencyColour = new(1f, 0.12f, 0.07f);
-    private const float LampEnergy = 1.7f, EmergencyEnergy = 0.7f;
+    /// <summary>How far above its foot the glow of a wall lamp on a deck without a ceiling lies in its housing (ctrl_lamp_wall), metres.</summary>
+    private const float OpenLampGlow = 0.35f;
+
+    // The lamps' colours and strengths are the deck's (DeckLook): the ship's warm ceiling lamps and red emergency lamps
+    // unless its look file says otherwise.
+    private static Color LampColour => DeckLook.Colour(DeckLook.Current.Lamp);
+    private static Color EmergencyColour => DeckLook.Colour(DeckLook.Current.Emergency);
+    private static float LampEnergy => DeckLook.Current.LampEnergy;
+    private static float EmergencyEnergy => DeckLook.Current.EmergencyEnergy;
 
     public DeckLayout Layout { get; private set; } = null!;
 
@@ -47,7 +56,8 @@ public partial class DeckView : Node3D
     /// <summary>The view of <paramref name="deck"/>, laid out and put up.</summary>
     public static DeckView Build(Deck deck)
     {
-        var view = new DeckView { Name = "Deck", Layout = new DeckLayout(deck) };
+        // A deck built from a kit without a ceiling (Props.Get gives none) is laid out open above, its lamps on the walls.
+        var view = new DeckView { Name = "Deck", Layout = new DeckLayout(deck, open: Props.Get("kit_ceiling") is null || DeckLook.Current.Roof, roof: DeckLook.Current.Roof) };
         view.PutUp();
         return view;
     }
@@ -55,8 +65,28 @@ public partial class DeckView : Node3D
     // Instances of each prop by the square they stand in, and whether they cast shadows and lie on the ground's layer.
     private readonly Dictionary<(string Prop, int Square, bool Shadow, bool Ground), List<Transform3D>> _batches = [];
 
+    /// <summary>
+    /// A piece laid out for a floor at 0, set on the deck's floor where it stands (<see cref="Deck.Grounds"/>): raised or
+    /// lowered with it, and on a ramp sheared along it, its uprights upright, so that the modules of floor, walls and ceiling
+    /// meet on a slope as they do on the level.
+    /// </summary>
+    private Transform3D Lift(Transform3D place)
+    {
+        var o = place.Origin;
+        if (Layout.Deck.Ground((int)MathF.Floor(o.X), (int)MathF.Floor(o.Z)) is not { } ground)
+            return place;
+        var slope = ground.Slope;
+        Vector3 Shear(Vector3 v) => new(v.X, v.Y + slope.X * v.X + slope.Y * v.Z, v.Z);
+        var basis = slope == NVector2.Zero ? place.Basis : new Basis(Shear(place.Basis.X), Shear(place.Basis.Y), Shear(place.Basis.Z));
+        return new Transform3D(basis, o + Vector3.Up * ground.At(new NVector2(o.X, o.Z)));
+    }
+
+    /// <summary>A point laid out for a floor at 0, over the deck's floor there.</summary>
+    private Vector3 Lift(Vector3 at) => at + Vector3.Up * Layout.Deck.FloorAt(new NVector2(at.X, at.Z));
+
     private void Add(string prop, Transform3D place, bool shadow = true, bool ground = false)
     {
+        place = Lift(place);
         var square = (int)(place.Origin.X / Chunk) * 1000 + (int)(place.Origin.Z / Chunk);
         if (!_batches.TryGetValue((prop, square, shadow, ground), out var list))
             _batches[(prop, square, shadow, ground)] = list = [];
@@ -80,7 +110,12 @@ public partial class DeckView : Node3D
             if (piece.Prop == "plate")
                 AddChild(SwitchPlate(piece));
             else
-                Add(piece.Prop, piece.Position, piece.Angle, new Vector3(piece.Scale.X, piece.Scale.Y, piece.Scale.Z));
+            {
+                // A pipe block's pipe runs (four high on every side of a gantry, 740 triangles each) stay out of the shadow
+                // maps: its posts, its end walls and the caster in its middle stop the light.
+                var inStack = piece.Prop == "pipe_run" && Layout.Deck.Cell((int)MathF.Floor(piece.Position.X), (int)MathF.Floor(piece.Position.Y)) == DeckCell.High;
+                Add(piece.Prop, piece.Position, piece.Angle, new Vector3(piece.Scale.X, piece.Scale.Y, piece.Scale.Z), shadow: !inStack);
+            }
         }
         foreach (var frame in Layout.Frames)
             if (Props.Frame(frame) is { } fitted)
@@ -92,6 +127,9 @@ public partial class DeckView : Node3D
             AddChild(Batch(key.Prop, places, key.Shadow, key.Ground));
         _batches.Clear();
         AddChild(Occluder());
+        AddChild(ShadowCasters());
+        if (Layout.Lids.Count > 0)
+            AddChild(Lids());
         Colliders();
         foreach (var light in Layout.Deck.Lights)
             SetLights(light.Name, light.State);
@@ -214,7 +252,9 @@ public partial class DeckView : Node3D
     /// The column's origin is the corner, its +z along the first face's normal and its +x along the second's.
     /// On every inner corner (each face runs away along the other's normal) a column stands too, but back in the wall
     /// cell behind the corner, flush with both faces: the modules' relief stops short of their ends, and without it the
-    /// gap at the corner looked into the empty dark behind the walls (and at the rooms beyond).
+    /// gap at the corner looked into the empty dark behind the walls (and at the rooms beyond). It throws a shadow as
+    /// the outer ones do: without one a lamp shone through the corner's seam into the room behind (play test
+    /// 2026-12-12, P-06).
     /// </summary>
     private void Corners()
     {
@@ -223,7 +263,9 @@ public partial class DeckView : Node3D
         var ends = Layout.Faces.Where(f => !Reveal(f))
             .SelectMany(f => new[] { (At: f.From, Into: NVector2.Normalize(f.To - f.From), Face: f), (At: f.To, Into: NVector2.Normalize(f.From - f.To), Face: f) })
             .GroupBy(e => (MathF.Round(e.At.X), MathF.Round(e.At.Y)));
-        var pillars = Layout.Pieces.Where(p => p.Prop == "kit_pillar").Select(p => new NVector2(p.Position.X, p.Position.Y)).ToList();
+        // The pillars on the walls, which cover a corner; a high stack's posts stand in its own cells and cover none.
+        var pillars = Layout.Pieces.Where(p => p.Prop == "kit_pillar").Select(p => new NVector2(p.Position.X, p.Position.Y))
+            .Where(p => Layout.Deck.Cell((int)MathF.Floor(p.X), (int)MathF.Floor(p.Y)) != DeckCell.High).ToList();
         foreach (var corner in ends)
         {
             var at = corner.First().At;
@@ -255,7 +297,7 @@ public partial class DeckView : Node3D
                     var span = top + WallOverlap - bottom;
                     var prop = span <= 5 ? "kit_wall_low_corner" : "kit_wall_corner";
                     if (Props.Get(prop) is { } model)
-                        Add(prop, new NVector3(place, bottom), DeckLayout.Degrees(a.Face.Normal), new Vector3(1, span / model.Size.Y, 1), shadow: outer);
+                        Add(prop, new NVector3(place, bottom), DeckLayout.Degrees(a.Face.Normal), new Vector3(1, span / model.Size.Y, 1));
                 }
         }
     }
@@ -277,7 +319,8 @@ public partial class DeckView : Node3D
                 for (var i = 0; i < nx; i++)
                 {
                     var at = new NVector3(rect.X0 + (i + 0.5f) * rect.Width / nx, rect.Y0 + (j + 0.5f) * rect.Depth / ny, ceiling.Height - thick * size.Y);
-                    // A ceiling throws no shadow: the lamps hang under it, and it would only darken the deck.
+                    // The module throws no shadow itself: the plate over it does (DeckLayout.CeilingShadows), with twelve
+                    // triangles a ceiling where the modules would be thousands in every shadow map.
                     Add("kit_ceiling", Props.Place(model, Props.World(at), 90, scale), shadow: false);
                 }
         }
@@ -311,14 +354,14 @@ public partial class DeckView : Node3D
     }
 
     /// <summary>A switch's floor plate: a low steel plate with a yellow rim that glows faintly.</summary>
-    private static Node3D SwitchPlate(DeckPiece piece)
+    private Node3D SwitchPlate(DeckPiece piece)
     {
         var plate = new MeshInstance3D
         {
             Name = "SwitchPlate",
             Mesh = new BoxMesh { Size = new Vector3(piece.Scale.X, piece.Scale.Y, piece.Scale.Z) },
             MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.18f, 0.17f, 0.15f), Roughness = 0.6f, Metallic = 0.3f },
-            Position = Props.World(piece.Position) + new Vector3(0, piece.Scale.Y / 2, 0),
+            Position = Lift(Props.World(piece.Position)) + new Vector3(0, piece.Scale.Y / 2, 0),
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         };
         plate.AddChild(new MeshInstance3D
@@ -348,11 +391,38 @@ public partial class DeckView : Node3D
                 _groups[lamp.Group] = group = new LightGroup
                 {
                     Fixture = new StandardMaterial3D { AlbedoColor = new Color(0.25f, 0.24f, 0.22f), Emission = LampColour, EmissionEnergyMultiplier = 3 },
-                    Glass = new StandardMaterial3D { AlbedoColor = new Color(0.25f, 0.03f, 0.02f), Emission = EmergencyColour, EmissionEnergyMultiplier = 4 },
+                    Glass = new StandardMaterial3D { AlbedoColor = (EmergencyColour * 0.25f) with { A = 1 }, Emission = EmergencyColour, EmissionEnergyMultiplier = 4 },
                 };
             }
-            var at = Props.World(lamp.Position);
-            if (lamp.Kind == DeckLampKind.Ceiling)
+            var at = Lift(Props.World(lamp.Position));
+            if (lamp.Kind == DeckLampKind.Ceiling && lamp.OnWall)
+            {
+                // A deck without a ceiling hangs its lamps on the walls (DeckLayout.Open): each shines into its room and
+                // down from a housing on a bracket (lamp_wall: control's ctrl_lamp_wall), its glow a strip along the wall in
+                // it, lit with its group as a ceiling lamp's fixture is.
+                var outward = new Vector3(Mathf.Cos(Mathf.DegToRad(lamp.Angle)), 0, Mathf.Sin(Mathf.DegToRad(lamp.Angle)));
+                var light = new SpotLight3D
+                {
+                    LightColor = LampColour,
+                    LightEnergy = LampEnergy,
+                    SpotRange = lamp.Range,
+                    SpotAngle = lamp.Spread,
+                    SpotAngleAttenuation = 0.6f,
+                    SpotAttenuation = 0.5f,
+                    Transform = new Transform3D(Basis.LookingAt((outward * 0.55f + Vector3.Down * 0.85f).Normalized(), Vector3.Up), at + outward * 0.2f),
+                    DistanceFadeEnabled = true,
+                    DistanceFadeBegin = LampFade,
+                    DistanceFadeLength = LampFadeLength,
+                    LightVolumetricFogEnergy = 0.6f,
+                };
+                lamps.AddChild(light);
+                group.Ceiling.Add(light);
+                Add("lamp_wall", lamp.Position - new NVector3(0, 0, OpenLampGlow), lamp.Angle, Vector3.One, shadow: false);
+                // The fixture's box (1.4 by 0.1 by 0.45 m) as a strip 1.1 m long and 0.12 m thick, along the wall.
+                var along = new Basis(Vector3.Up, Mathf.DegToRad(90 - lamp.Angle)) * Basis.FromScale(new Vector3(1.1f / 1.4f, 1.2f, 0.12f / 0.45f));
+                Fixture(fixtures, (lamp.Group, false), new Transform3D(along, at));
+            }
+            else if (lamp.Kind == DeckLampKind.Ceiling)
             {
                 // Straight down, as wide as it may open without falling on floor behind a wall (DeckLayout.ClearReach).
                 var light = new SpotLight3D
@@ -460,6 +530,7 @@ public partial class DeckView : Node3D
 
     /// <summary>
     /// The dark start's emergency lamps (the story's sections 1 and 2): their light and their glass at this share of full.
+    /// Over 1 the ceiling lamps burn that much brighter (the old bunker's, once its generator is fed).
     /// </summary>
     public void SetGloom(float share)
     {
@@ -470,7 +541,9 @@ public partial class DeckView : Node3D
         {
             foreach (var light in group.Wall)
                 light.LightEnergy = EmergencyEnergy * share;
-            group.Glass.EmissionEnergyMultiplier = 4 * Mathf.Max(share, 0.5f);
+            foreach (var light in group.Ceiling)
+                light.LightEnergy = LampEnergy * Mathf.Max(share, 1);
+            group.Glass.EmissionEnergyMultiplier = 4 * Mathf.Clamp(share, 0.5f, 1);
         }
     }
 
@@ -482,7 +555,8 @@ public partial class DeckView : Node3D
     /// </summary>
     private OccluderInstance3D Occluder()
     {
-        const float inset = 0.3f, low = -0.5f, high = 24;
+        const float inset = 0.3f, high = 24;
+        var low = Layout.Deck.Lowest - 0.5f;
         var vertices = new List<Vector3>();
         var indices = new List<int>();
         foreach (var rect in Layout.Occluders)
@@ -510,19 +584,67 @@ public partial class DeckView : Node3D
     }
 
     /// <summary>
+    /// The boxes that stop the light where the sim's sight stops (DeckLayout.Shadows: the walls, the high stacks, the
+    /// ceilings), never drawn, in the shadow maps alone (play test 2026-12-12, P-06). One multimesh of a unit box for the
+    /// whole deck: a draw call and twelve triangles a box in the shadow map of each lamp that throws shadows (the
+    /// Thresher's searchlight, the hostile lamps, the tall rooms' three ceiling lamps), next to the wall modules' 700
+    /// each that are in it already. They stand still, so a lamp that stands still keeps its shadow map as before.
+    /// </summary>
+    private MultiMeshInstance3D ShadowCasters() => new()
+    {
+        Name = "ShadowCasters",
+        Multimesh = Boxes([.. Layout.Shadows]),
+        CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly,
+        GIMode = GeometryInstance3D.GIModeEnum.Disabled,
+    };
+
+    /// <summary>
+    /// The roof plates of the pipe blocks (DeckLayout.Lids): plain dark steel over the rows' gantries and the pipe banks,
+    /// so that from above nothing looks into them, and the band between their topmost pipes and their posts' tops is shut.
+    /// </summary>
+    private MultiMeshInstance3D Lids() => new()
+    {
+        Name = "Lids",
+        Multimesh = Boxes(Layout.Lids),
+        MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.16f, 0.155f, 0.15f), Roughness = 0.7f, Metallic = 0.3f },
+    };
+
+    /// <summary>A multimesh of a unit box stood where each of <paramref name="boxes"/> stands, at its size.</summary>
+    private MultiMesh Boxes(IReadOnlyList<DeckBox> boxes)
+    {
+        var multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = new BoxMesh(), InstanceCount = boxes.Count };
+        for (var i = 0; i < boxes.Count; i++)
+        {
+            var box = boxes[i];
+            var size = new Vector3(box.X1 - box.X0, box.Top - box.Bottom, box.Y1 - box.Y0);
+            var place = new Transform3D(Basis.FromScale(size), new Vector3((box.X0 + box.X1) / 2, (box.Bottom + box.Top) / 2, (box.Y0 + box.Y1) / 2));
+            multimesh.SetInstanceTransform(i, box.Stands ? place : Lift(place));
+        }
+        return multimesh;
+    }
+
+    /// <summary>
     /// What sparks and debris land on and bounce off indoors (the effects' camera-following height field would take the
     /// ceilings for ground): the deck's floor, and each room's ceiling.
     /// </summary>
     private void Colliders()
     {
         var deck = Layout.Deck;
-        AddChild(new GpuParticlesCollisionBox3D { Name = "FloorCollision", Size = new Vector3(deck.Width, 2, deck.Depth), Position = new Vector3(deck.Width / 2f, -1, deck.Depth / 2f) });
+        if (deck.Grounds.Count == 0)
+            AddChild(new GpuParticlesCollisionBox3D { Name = "FloorCollision", Size = new Vector3(deck.Width, 2, deck.Depth), Position = new Vector3(deck.Width / 2f, -1, deck.Depth / 2f) });
         foreach (var room in Layout.Rooms)
         {
             var height = DeckLayout.ZoneHeight(room) ?? DeckLayout.DefaultHeight;
             var size = room.Max - room.Min;
             var centre = room.Centre();
-            AddChild(new GpuParticlesCollisionBox3D { Name = $"{room.Name}Ceiling", Size = new Vector3(size.X, 2, size.Y), Position = new Vector3(centre.X, height + 1, centre.Y) });
+            var ground = deck.Ground((int)centre.X, (int)centre.Y);
+            // On a ramp the boxes lie along it.
+            var slope = ground?.Slope ?? NVector2.Zero;
+            var turn = new Basis(Vector3.Back, MathF.Atan(slope.X)) * new Basis(Vector3.Right, -MathF.Atan(slope.Y));
+            var floor = deck.FloorAt(centre);
+            AddChild(new GpuParticlesCollisionBox3D { Name = $"{room.Name}Ceiling", Size = new Vector3(size.X, 2, size.Y), Transform = new Transform3D(turn, new Vector3(centre.X, floor + height + 1, centre.Y)) });
+            if (deck.Grounds.Count > 0)
+                AddChild(new GpuParticlesCollisionBox3D { Name = $"{room.Name}Floor", Size = new Vector3(size.X, 2, size.Y), Transform = new Transform3D(turn, new Vector3(centre.X, floor - 1, centre.Y)) });
         }
     }
 }
