@@ -1099,10 +1099,10 @@ public sealed partial class ClassicAssets
         string OfRace(string path) => race is null or Race.Red || Path.GetFileNameWithoutExtension(path) is not ("albedo" or "emission")
             ? path
             : new[] { ".jpg", ".png" }.Select(e => Path.Combine(Path.GetDirectoryName(path)!, $"{Path.GetFileNameWithoutExtension(path)}-{race.ToString()!.ToLowerInvariant()}{e}"))
-                .FirstOrDefault(File.Exists) ?? path;
+                .FirstOrDefault(p => File.Exists(p) || File.Exists(p + Packed)) ?? path;
         var albedo = MapPath("albedo") ?? "";
         if (MapPath("lack") is { } lack && MapPath("maske") is { } mask && MapPath("fest") is { } rest)
-            return Cached(_materials, FormattableString.Invariant($"lack|{race ?? Race.Red}|{MapPath("emission")}|{emissionEnergy}|{ownGlow}|{lack}"), () => MakeLack(lack, mask, rest, MapPath, race ?? Race.Red, emissionEnergy, ownGlow)
+            return Cached(_materials, FormattableString.Invariant($"lack|{race ?? Race.Red}|{MapPath("emission")}|{emissionEnergy}|{ownGlow}|{QualityTiers.ModelMaps}|{QualityTiers.ModelFields}|{lack}"), () => MakeLack(lack, mask, rest, MapPath, race ?? Race.Red, emissionEnergy, ownGlow)
                 ?? MakeMeshyMaterial(albedo, MapPath, emissionEnergy, occluded));
         return Cached(_materials, (occluded ? "meshy-ao|" : "meshy|") + albedo, () => MakeMeshyMaterial(albedo, MapPath, emissionEnergy, occluded));
     }
@@ -1121,8 +1121,8 @@ public sealed partial class ClassicAssets
         // wear and the joints stay as sharp as they were made. All of it at 2048 filled a card of 6 GB (2026-12-23).
         Texture2D? Map(string key, Image.CompressSource source, int most = 0) => mapPath(key) is { } path ? LoadPng(path, source, most) : null;
         var part = BuildingColours.PartOf(lack);
-        return LoadPng(lack, Image.CompressSource.Generic) is { } l && LoadPng(mask, Image.CompressSource.Generic, 1024) is { } m && LoadPng(rest, Image.CompressSource.Generic) is { } r
-            ? LackShader.Make(new(l, m, r, Map("normal", Image.CompressSource.Normal), Map("orm", Image.CompressSource.Generic, 1024), Map("emission", Image.CompressSource.Srgb, 1024)),
+        return LoadPng(lack, Image.CompressSource.Generic, QualityTiers.ModelMaps) is { } l && LoadPng(mask, Image.CompressSource.Generic, QualityTiers.ModelFields) is { } m && LoadPng(rest, Image.CompressSource.Generic) is { } r
+            ? LackShader.Make(new(l, m, r, Map("normal", Image.CompressSource.Normal, QualityTiers.ModelMaps), Map("orm", Image.CompressSource.Generic, QualityTiers.ModelFields), Map("emission", Image.CompressSource.Srgb, QualityTiers.ModelFields)),
                 race, MeshyRoughness, MeshySpecular, ModelNormalScale, emissionEnergy, ownGlow, part is null ? 1 : BuildingGloss, part is null ? null : BuildingColours.Of(part, race),
                 LoadPng(Emblems.SheetPath, Image.CompressSource.Generic))
             : null;
@@ -1469,8 +1469,9 @@ public sealed partial class ClassicAssets
     /// </summary>
     private Texture2D? LoadPng(string path, Image.CompressSource source, int most = 0) => Cached(_pngs, most > 0 ? $"{path}|{most}" : path, () =>
     {
+        // The download brings the HD models' maps compressed and packed, without the pictures (tools/release/hd-set.py).
         if (!File.Exists(path))
-            return null;
+            return File.Exists(path + Packed) && Unpacked(path + Packed) is { } packed ? ImageTexture.CreateFromImage(NoLarger(packed, most)) : null;
         var kept = path + ".dds";
         if (File.Exists(kept) && File.GetLastWriteTimeUtc(kept) >= File.GetLastWriteTimeUtc(path)
             && new Image() is var compressed && compressed.LoadDdsFromBuffer(File.ReadAllBytes(kept)) == Error.Ok && !compressed.IsEmpty())
@@ -1498,6 +1499,17 @@ public sealed partial class ClassicAssets
         }
         return ImageTexture.CreateFromImage(NoLarger(image, most));
     });
+
+    private const string Packed = ".dds.gz";
+
+    private static Image? Unpacked(string file)
+    {
+        using var plain = new MemoryStream();
+        using (var zip = new System.IO.Compression.GZipStream(File.OpenRead(file), System.IO.Compression.CompressionMode.Decompress))
+            zip.CopyTo(plain);
+        var image = new Image();
+        return image.LoadDdsFromBuffer(plain.ToArray()) == Error.Ok && !image.IsEmpty() ? image : null;
+    }
 
     // Leaves the largest mipmaps out until the longer side is no more than asked for (0: whatever it is).
     private static Image NoLarger(Image image, int most)

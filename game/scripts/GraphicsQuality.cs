@@ -46,6 +46,13 @@ public static class QualityTiers
     public static bool SunShadows => Q > GraphicsQuality.Fastest;
     public static bool Grass => Q > GraphicsQuality.Fastest;
 
+    /// <summary>
+    /// The longest side of the HD models' paint and joints, 0 as they were made (2048), and of the maps that only say what
+    /// lies where. As made they fill more than 3 GB of the graphics card, which an older one does not have.
+    /// </summary>
+    public static int ModelMaps => Q >= GraphicsQuality.High ? 0 : 1024;
+    public static int ModelFields => Q == GraphicsQuality.Fastest ? 512 : 1024;
+
     /// <summary>How many samples each pixel's edges are drawn with (PlanetLook.Smooth).</summary>
     public static Viewport.Msaa Multisampling => Q >= GraphicsQuality.High ? Viewport.Msaa.Msaa4X : Viewport.Msaa.Msaa2X;
 

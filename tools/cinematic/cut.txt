@@ -1,43 +1,46 @@
 // The trailer (tools/cinematic/cut.sh). First the music: a file of the soundtrack folder and the second to start it
 // at. Then the shots in order: the film (tools/cinematic/films.txt) and from and to, in seconds into its footage (the
-// takes and events of each film are in the <film>.log beside its footage).
+// takes and events of each film are in the <film>.log beside its footage). Timed for the footage in the HD look
+// (LOOK=Hd MACHINES_QUALITY=High; "trailer" with MACHINES_CINEMATIC_EXPOSURE=2.6 and "build" with 2, dark otherwise).
 // Track 00, the intro's music, as the original's trailer had it, whole: 88.6 s. Its bars are 1.845 s (130 a minute)
 // and every cut falls on one of its beats. It knocks for 7.4 s (the world), drives until 42.9 s (the battles), drops
 // back until 57.68 s (the silo's missile), breaks loose again with the missile's blast, and dies away from 72.5 s
 // (the aftermath and the title).
 music "Track 00 - Intro.mp3" 0
 
-// 0 s: the world: the green planet's lake, the armies on the ice and the moon.
-build 0.3 3.97
-ice2 0.5 2.36
-strike 0.3 2.13
+// 0 s: the world: the green planet, the armies on the ice and the moon.
+trailer 0.02 3.69
+ice 0.5 2.36
+strike2 0.3 2.13
 
 // 7.36 s: the gorillas swing as the music starts driving, and the fists land on its beat at 9.0 s (punches at 17.6 s).
 gorilla2 15.96 19.56
-// The vortex comes down at 13.1 s, near the beat at 13.31 (ice2 34.4 s, behind the line of knights).
-ice2 32.31 36.0
+// Wired's great machines come on in a wedge.
+parade 26.1 29.79
 trailer 10.75 13.17
-strike2 3 6.69
+// The vortex comes down at 24.2 s.
+ice2 22.9 26.59
 gorilla 19.6 23.29
-ice 18.6 22.29
+parade 6 7.845
+parade 11 12.845
 trailer 18.07 21.64
-gorilla2 25.85 29.67
+gorilla2 27.1 30.92
 // The ion beam comes down at 36.46 s.
 strike 9.12 12.81
-ice2 19 22.69
+ice 31.8 35.49
 
 // 42.91 s: the music drops back: Wired's hangar (tools/cinematic/shoot-hangar.sh), a pulse cannon dragged onto a
-// Reaper and the Knight onto its plate, then the silo's missile climbing.
+// Reaper, the Imperator, then the silo's missile climbing.
 hangar-wide 11.9 15.5
-hangar-wide 20.42 24.2
+parade 0.6 4.38
 strike 19.8 23.5
 strike2 20.5 23.77
 
-// 57.68 s: the missile's blast as the music breaks loose again.
+// 57.26 s: the missile's blast as the music breaks loose again at 57.68 s.
 strike 26.05 30.16
 strike2 27.5 31.19
 gorilla 26 29.69
-ice 30.8 34.5
+parade 32.6 36.3
 
 // 72.45 s: dying away: the last punches, the crater, the lake and the title.
 gorilla2 33.4 36.8

@@ -127,15 +127,15 @@ public static class GraphicsSettings
     }
 
     /// <summary>
-    /// Whether the HD models are offered. Unfinished, they are left out of exported builds: no look, part or model viewer
-    /// shows them, and a choice of them kept from before shows the overhauled models (the HD look the whole Overhauled
-    /// one). The editor and MACHINES_HD_MODELS=1 still have them, where they are there at all (<see cref="HdSetThere"/>).
+    /// Whether the HD models are offered: wherever they are there (<see cref="HdSetThere"/>), in the downloads too since
+    /// every machine and building has one (user 2026-12-26: "HD für Standard vorbereiten"). Without them no look, part or
+    /// model viewer shows them, and a choice of them kept from before shows the overhauled models.
     /// </summary>
-    public static bool HdModels => (OS.HasFeature("editor") || System.Environment.GetEnvironmentVariable("MACHINES_HD_MODELS") == "1") && HdSetThere;
+    public static bool HdModels => HdSetThere;
 
     /// <summary>
-    /// The HD models' files are there (<c>classic/built</c> or <c>classic/meshy</c>): the standard download leaves them
-    /// out of its asset pack, and without them no look offers them; a machine whose HD model is missing shows the
+    /// The HD models' files are there (<c>classic/built</c> or <c>classic/meshy</c>): an asset pack from before 0.9.6 has
+    /// none, and without them no look offers them; a machine whose HD model is missing shows the
     /// overhauled one in any case (<see cref="ClassicAssets"/>).
     /// </summary>
     public static bool HdSetThere =>

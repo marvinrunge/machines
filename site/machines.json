@@ -1,0 +1,1290 @@
+{
+ "turns": 24,
+ "across": 6,
+ "entries": [
+  {
+   "name": "Ballista 3",
+   "name_de": "Ballista 3",
+   "line": "",
+   "line_de": "",
+   "group": "fighters",
+   "models": [
+    {
+     "id": "AGGRESSOR_3_BALLISTA_T_MULTI_LAUNCHER1",
+     "weapons": "Multi Launcher",
+     "weapons_de": "Mehrfachwerfer"
+    },
+    {
+     "id": "AGGRESSOR_3_BALLISTA_T_VORTEX",
+     "weapons": "Vortex",
+     "weapons_de": "Vortex"
+    }
+   ]
+  },
+  {
+   "name": "Ballista 4",
+   "name_de": "Ballista 4",
+   "line": "",
+   "line_de": "",
+   "group": "fighters",
+   "models": [
+    {
+     "id": "AGGRESSOR_4_BALLISTA_LR_MULTI_LAUNCHER2_X2",
+     "weapons": "Multi Launcher ×2",
+     "weapons_de": "Mehrfachwerfer ×2"
+    }
+   ]
+  },
+  {
+   "name": "Colossus",
+   "name_de": "Colossus",
+   "line": "Ballista",
+   "line_de": "Ballista",
+   "group": "fighters",
+   "models": [
+    {
+     "id": "AGGRESSOR_5_BALLISTA_LRT_MULTI_LAUNCHER2_X3",
+     "weapons": "Multi Launcher ×3",
+     "weapons_de": "Mehrfachwerfer ×3"
+    }
+   ]
+  },
+  {
+   "name": "Gorilla 5",
+   "name_de": "Gorilla 5",
+   "line": "",
+   "line_de": "",
+   "group": "fighters",
+   "models": [
+    {
+     "id": "AGGRESSOR_5_NINJA_L_MULTI_LAUNCHER7_T_GORILLA_PUNCH_R_MULTI_LAUNCHER7",
+     "weapons": "Multi Launcher + Gorilla Punch + Multi Launcher",
+     "weapons_de": "Mehrfachwerfer + Gorilla-Schlag + Mehrfachwerfer"
+    }
+   ]
+  },
+  {
+   "name": "Old walker",
+   "name_de": "Alter Läufer",
+   "line": "",
+   "line_de": "",
+   "group": "fighters",
+   "models": [
+    {
+     "id": "AGGRESSOR_5_NINJA_PROTO",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Grunt 1",
+   "name_de": "Grunt 1",
+   "line": "",
+   "line_de": "",
+   "group": "fighters",
+   "models": [
+    {
+     "id": "AGGRESSOR_1_GRUNT_R_BOLTER",
+     "weapons": "Bolter",
+     "weapons_de": "Bolter"
+    },
+    {
+     "id": "AGGRESSOR_1_GRUNT_R_ELECTRIC_CHARGE",
+     "weapons": "Electric Charge",
+     "weapons_de": "Elektroladung"
+    }
+   ]
+  },
+  {
+   "name": "Grunt 2",
+   "name_de": "Grunt 2",
+   "line": "",
+   "line_de": "",
+   "group": "fighters",
+   "models": [
+    {
+     "id": "AGGRESSOR_2_GRUNT_L_BOLTER",
+     "weapons": "Bolter",
+     "weapons_de": "Bolter"
+    },
+    {
+     "id": "AGGRESSOR_2_GRUNT_L_ELECTRIC_CHARGE",
+     "weapons": "Electric Charge",
+     "weapons_de": "Elektroladung"
+    },
+    {
+     "id": "AGGRESSOR_2_GRUNT_L_FLAME_THROWER2",
+     "weapons": "Flame Thrower",
+     "weapons_de": "Flammenwerfer"
+    }
+   ]
+  },
+  {
+   "name": "Grunt 3",
+   "name_de": "Grunt 3",
+   "line": "",
+   "line_de": "",
+   "group": "fighters",
+   "models": [
+    {
+     "id": "AGGRESSOR_3_GRUNT_LR_HEAVY_BOLTER1_X2",
+     "weapons": "Heavy Bolter ×2",
+     "weapons_de": "Schwerer Bolter ×2"
+    }
+   ]
+  },
+  {
+   "name": "Sarge",
+   "name_de": "Sarge",
+   "line": "Grunt",
+   "line_de": "Grunt",
+   "group": "fighters",
+   "models": [
+    {
+     "id": "AGGRESSOR_4_GRUNT_LR_HEAVY_BOLTER1_X2",
+     "weapons": "Heavy Bolter ×2",
+     "weapons_de": "Schwerer Bolter ×2"
+    }
+   ]
+  },
+  {
+   "name": "Old Iron",
+   "name_de": "Old Iron",
+   "line": "Grunt",
+   "line_de": "Grunt",
+   "group": "fighters",
+   "models": [
+    {
+     "id": "AGGRESSOR_5_GRUNT_LR_HEAVY_BOLTER1_X2",
+     "weapons": "Heavy Bolter ×2",
+     "weapons_de": "Schwerer Bolter ×2"
+    }
+   ]
+  },
+  {
+   "name": "Corporal",
+   "name_de": "Corporal",
+   "line": "Grunt",
+   "line_de": "Grunt",
+   "group": "fighters",
+   "models": [
+    {
+     "id": "AGGRESSOR_6_GRUNT",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Pig Iron",
+   "name_de": "Pig Iron",
+   "line": "Grunt",
+   "line_de": "Grunt",
+   "group": "fighters",
+   "models": [
+    {
+     "id": "AGGRESSOR_7_GRUNT",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Knight 3",
+   "name_de": "Knight 3",
+   "line": "",
+   "line_de": "",
+   "group": "fighters",
+   "models": [
+    {
+     "id": "AGGRESSOR_3_KNIGHT_LR_HEAVY_BOLTER2_X2",
+     "weapons": "Heavy Bolter ×2",
+     "weapons_de": "Schwerer Bolter ×2"
+    },
+    {
+     "id": "AGGRESSOR_3_KNIGHT_LR_PLASMA_CANNON1_X2",
+     "weapons": "Plasma Cannon ×2",
+     "weapons_de": "Plasmakanone ×2"
+    }
+   ]
+  },
+  {
+   "name": "Knight 4",
+   "name_de": "Knight 4",
+   "line": "",
+   "line_de": "",
+   "group": "fighters",
+   "models": [
+    {
+     "id": "AGGRESSOR_4_KNIGHT_LR_MULTI_LAUNCHER3_X2",
+     "weapons": "Multi Launcher ×2",
+     "weapons_de": "Mehrfachwerfer ×2"
+    },
+    {
+     "id": "AGGRESSOR_4_KNIGHT_LR_PLASMA_CANNON2_X2",
+     "weapons": "Plasma Cannon ×2",
+     "weapons_de": "Plasmakanone ×2"
+    }
+   ]
+  },
+  {
+   "name": "Knight 5",
+   "name_de": "Knight 5",
+   "line": "",
+   "line_de": "",
+   "group": "fighters",
+   "models": [
+    {
+     "id": "AGGRESSOR_5_KNIGHT_LRT_MULTI_LAUNCHER4_X3",
+     "weapons": "Multi Launcher ×3",
+     "weapons_de": "Mehrfachwerfer ×3"
+    },
+    {
+     "id": "AGGRESSOR_5_KNIGHT_LRT_PLASMA_CANNON2_X3",
+     "weapons": "Plasma Cannon ×3",
+     "weapons_de": "Plasmakanone ×3"
+    }
+   ]
+  },
+  {
+   "name": "Reaper 2",
+   "name_de": "Reaper 2",
+   "line": "",
+   "line_de": "",
+   "group": "fighters",
+   "models": [
+    {
+     "id": "AGGRESSOR_2_ASSASSIN_L_AUTO_CANNON",
+     "weapons": "Auto Cannon",
+     "weapons_de": "Autokanone"
+    },
+    {
+     "id": "AGGRESSOR_2_ASSASSIN_L_PLASMA_RIFLE",
+     "weapons": "Plasma Rifle",
+     "weapons_de": "Plasmagewehr"
+    }
+   ]
+  },
+  {
+   "name": "Reaper 3",
+   "name_de": "Reaper 3",
+   "line": "",
+   "line_de": "",
+   "group": "fighters",
+   "models": [
+    {
+     "id": "AGGRESSOR_3_ASSASSIN_LR_AUTO_CANNON_X2",
+     "weapons": "Auto Cannon ×2",
+     "weapons_de": "Autokanone ×2"
+    },
+    {
+     "id": "AGGRESSOR_3_ASSASSIN_LR_PLASMA_RIFLE_X2",
+     "weapons": "Plasma Rifle ×2",
+     "weapons_de": "Plasmagewehr ×2"
+    }
+   ]
+  },
+  {
+   "name": "Thresher",
+   "name_de": "Thresher",
+   "line": "Reaper",
+   "line_de": "Reaper",
+   "group": "fighters",
+   "models": [
+    {
+     "id": "AGGRESSOR_4_ASSASSIN_LR_AUTO_CANNON_X2",
+     "weapons": "Auto Cannon ×2",
+     "weapons_de": "Autokanone ×2"
+    },
+    {
+     "id": "AGGRESSOR_4_ASSASSIN_LR_PLASMA_RIFLE_X2",
+     "weapons": "Plasma Rifle ×2",
+     "weapons_de": "Plasmagewehr ×2"
+    }
+   ]
+  },
+  {
+   "name": "Harvester",
+   "name_de": "Harvester",
+   "line": "Reaper",
+   "line_de": "Reaper",
+   "group": "fighters",
+   "models": [
+    {
+     "id": "AGGRESSOR_5_ASSASSIN_LR_PLASMA_RIFLE_X2",
+     "weapons": "Plasma Rifle ×2",
+     "weapons_de": "Plasmagewehr ×2"
+    }
+   ]
+  },
+  {
+   "name": "Widow",
+   "name_de": "Widow",
+   "line": "Reaper",
+   "line_de": "Reaper",
+   "group": "fighters",
+   "models": [
+    {
+     "id": "AGGRESSOR_6_ASSASSIN_LR_PLASMA_RIFLE_X2",
+     "weapons": "Plasma Rifle ×2",
+     "weapons_de": "Plasmagewehr ×2"
+    }
+   ]
+  },
+  {
+   "name": "Manta",
+   "name_de": "Manta",
+   "line": "Reaper",
+   "line_de": "Reaper",
+   "group": "fighters",
+   "models": [
+    {
+     "id": "AGGRESSOR_7_MANTA",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Boss 1",
+   "name_de": "Boss 1",
+   "line": "",
+   "line_de": "",
+   "group": "command",
+   "models": [
+    {
+     "id": "ADMINISTRATOR_1_BOSS_T_WASP_LIGHT_STING",
+     "weapons": "Light Sting",
+     "weapons_de": "Lichtstachel"
+    },
+    {
+     "id": "ADMINISTRATOR_1_BOSS_T_WASP_METAL_STING",
+     "weapons": "Metal Sting",
+     "weapons_de": "Metallstachel"
+    }
+   ]
+  },
+  {
+   "name": "Boss 2",
+   "name_de": "Boss 2",
+   "line": "",
+   "line_de": "",
+   "group": "command",
+   "models": [
+    {
+     "id": "ADMINISTRATOR_2_BOSS_T_BEE_BOMB",
+     "weapons": "Bee Bomb",
+     "weapons_de": "Bienenbombe"
+    }
+   ]
+  },
+  {
+   "name": "Hornet",
+   "name_de": "Hornet",
+   "line": "Boss",
+   "line_de": "Boss",
+   "group": "command",
+   "models": [
+    {
+     "id": "ADMINISTRATOR_3_BOSS_T_WASP_LIGHT_STING",
+     "weapons": "Light Sting",
+     "weapons_de": "Lichtstachel"
+    }
+   ]
+  },
+  {
+   "name": "Bumblebee",
+   "name_de": "Hummel",
+   "line": "Boss",
+   "line_de": "Boss",
+   "group": "command",
+   "models": [
+    {
+     "id": "ADMINISTRATOR_4_BOSS",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Yellowjacket",
+   "name_de": "Yellowjacket",
+   "line": "Boss",
+   "line_de": "Boss",
+   "group": "command",
+   "models": [
+    {
+     "id": "ADMINISTRATOR_5_BOSS",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Commander 4",
+   "name_de": "Commander 4",
+   "line": "",
+   "line_de": "",
+   "group": "command",
+   "models": [
+    {
+     "id": "ADMINISTRATOR_4_COMMANDER_LR_MULTI_LAUNCHER5_X2",
+     "weapons": "Multi Launcher ×2",
+     "weapons_de": "Mehrfachwerfer ×2"
+    },
+    {
+     "id": "ADMINISTRATOR_4_COMMANDER_L_MULTI_LAUNCHER5_R_SUPERCHARGE_SUPER",
+     "weapons": "Multi Launcher + Supercharge",
+     "weapons_de": "Mehrfachwerfer + Supercharge"
+    },
+    {
+     "id": "ADMINISTRATOR_4_COMMANDER_L_MULTI_LAUNCHER5_R_TREACHERY",
+     "weapons": "Multi Launcher + Treachery",
+     "weapons_de": "Mehrfachwerfer + Verrat"
+    }
+   ]
+  },
+  {
+   "name": "Commander 5",
+   "name_de": "Commander 5",
+   "line": "",
+   "line_de": "",
+   "group": "command",
+   "models": [
+    {
+     "id": "ADMINISTRATOR_5_COMMANDER_LR_PULSE_CANNON_X2",
+     "weapons": "Pulse Cannon ×2",
+     "weapons_de": "Impulskanone ×2"
+    },
+    {
+     "id": "ADMINISTRATOR_5_COMMANDER_L_PULSE_CANNON_R_SUPERCHARGE_SUPER",
+     "weapons": "Pulse Cannon + Supercharge",
+     "weapons_de": "Impulskanone + Supercharge"
+    }
+   ]
+  },
+  {
+   "name": "Marshal",
+   "name_de": "Marshal",
+   "line": "Commander",
+   "line_de": "Commander",
+   "group": "command",
+   "models": [
+    {
+     "id": "ADMINISTRATOR_6_COMMANDER_LR_PULSE_CANNON_X2",
+     "weapons": "Pulse Cannon ×2",
+     "weapons_de": "Impulskanone ×2"
+    }
+   ]
+  },
+  {
+   "name": "Imperator",
+   "name_de": "Imperator",
+   "line": "Commander",
+   "line_de": "Commander",
+   "group": "command",
+   "models": [
+    {
+     "id": "ADMINISTRATOR_7_COMMANDER",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Overseer 2",
+   "name_de": "Overseer 2",
+   "line": "",
+   "line_de": "",
+   "group": "command",
+   "models": [
+    {
+     "id": "ADMINISTRATOR_2_OVERSEER_LR_PULSE_RIFLE_X2",
+     "weapons": "Pulse Rifle ×2",
+     "weapons_de": "Impulsgewehr ×2"
+    },
+    {
+     "id": "ADMINISTRATOR_2_OVERSEER_L_PULSE_RIFLE_R_SUPERCHARGE_ADVANCED",
+     "weapons": "Pulse Rifle + Supercharge",
+     "weapons_de": "Impulsgewehr + Supercharge"
+    }
+   ]
+  },
+  {
+   "name": "Overseer 3",
+   "name_de": "Overseer 3",
+   "line": "",
+   "line_de": "",
+   "group": "command",
+   "models": [
+    {
+     "id": "ADMINISTRATOR_3_OVERSEER_LR_PULSE_RIFLE_X2",
+     "weapons": "Pulse Rifle ×2",
+     "weapons_de": "Impulsgewehr ×2"
+    },
+    {
+     "id": "ADMINISTRATOR_3_OVERSEER_L_PULSE_RIFLE_R_SUPERCHARGE_ADVANCED",
+     "weapons": "Pulse Rifle + Supercharge",
+     "weapons_de": "Impulsgewehr + Supercharge"
+    }
+   ]
+  },
+  {
+   "name": "Behemoth 4",
+   "name_de": "Behemoth 4",
+   "line": "",
+   "line_de": "",
+   "group": "workers",
+   "models": [
+    {
+     "id": "CONSTRUCTOR_4_BEHEMOTH",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Behemoth 5",
+   "name_de": "Behemoth 5",
+   "line": "",
+   "line_de": "",
+   "group": "workers",
+   "models": [
+    {
+     "id": "CONSTRUCTOR_5_BEHEMOTH",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Titan",
+   "name_de": "Titan",
+   "line": "Behemoth",
+   "line_de": "Behemoth",
+   "group": "workers",
+   "models": [
+    {
+     "id": "CONSTRUCTOR_6_BEHEMOTH",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Brainbox 5",
+   "name_de": "Brainbox 5",
+   "line": "",
+   "line_de": "",
+   "group": "workers",
+   "models": [
+    {
+     "id": "TECHNICIAN_5_BRAIN_BOX",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Builder 3",
+   "name_de": "Builder 3",
+   "line": "",
+   "line_de": "",
+   "group": "workers",
+   "models": [
+    {
+     "id": "CONSTRUCTOR_3_BUILDER",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Dozer 1",
+   "name_de": "Dozer 1",
+   "line": "",
+   "line_de": "",
+   "group": "workers",
+   "models": [
+    {
+     "id": "CONSTRUCTOR_1_DOZER",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Engineer 3",
+   "name_de": "Engineer 3",
+   "line": "",
+   "line_de": "",
+   "group": "workers",
+   "models": [
+    {
+     "id": "TECHNICIAN_3_TECH_BOY",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Lab Tech 2",
+   "name_de": "Labortechniker 2",
+   "line": "",
+   "line_de": "",
+   "group": "workers",
+   "models": [
+    {
+     "id": "TECHNICIAN_2_LAB_TECH",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Resource Carrier 1",
+   "name_de": "Rohstofftransporter 1",
+   "line": "",
+   "line_de": "",
+   "group": "workers",
+   "models": [
+    {
+     "id": "RESOURCE_CARRIER_1",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Resource Carrier 2",
+   "name_de": "Rohstofftransporter 2",
+   "line": "",
+   "line_de": "",
+   "group": "workers",
+   "models": [
+    {
+     "id": "RESOURCE_CARRIER_2",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Resource Carrier 3",
+   "name_de": "Rohstofftransporter 3",
+   "line": "",
+   "line_de": "",
+   "group": "workers",
+   "models": [
+    {
+     "id": "RESOURCE_CARRIER_3",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Resource Carrier 4",
+   "name_de": "Rohstofftransporter 4",
+   "line": "",
+   "line_de": "",
+   "group": "workers",
+   "models": [
+    {
+     "id": "RESOURCE_CARRIER_4",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Resource Carrier 5",
+   "name_de": "Rohstofftransporter 5",
+   "line": "",
+   "line_de": "",
+   "group": "workers",
+   "models": [
+    {
+     "id": "RESOURCE_CARRIER_5",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "APC 2",
+   "name_de": "APC 2",
+   "line": "",
+   "line_de": "",
+   "group": "scouts",
+   "models": [
+    {
+     "id": "APC_2",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "APC 4",
+   "name_de": "APC 4",
+   "line": "",
+   "line_de": "",
+   "group": "scouts",
+   "models": [
+    {
+     "id": "APC_4",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "APC 5",
+   "name_de": "APC 5",
+   "line": "",
+   "line_de": "",
+   "group": "scouts",
+   "models": [
+    {
+     "id": "APC_5",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Geo Locator 1",
+   "name_de": "Geo-Orter 1",
+   "line": "",
+   "line_de": "",
+   "group": "scouts",
+   "models": [
+    {
+     "id": "GEO_LOCATOR_1",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Geo Locator 2",
+   "name_de": "Geo-Orter 2",
+   "line": "",
+   "line_de": "",
+   "group": "scouts",
+   "models": [
+    {
+     "id": "GEO_LOCATOR_2",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Geo Locator 3",
+   "name_de": "Geo-Orter 3",
+   "line": "",
+   "line_de": "",
+   "group": "scouts",
+   "models": [
+    {
+     "id": "GEO_LOCATOR_3",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Spy Locator 3",
+   "name_de": "Spion-Orter 3",
+   "line": "",
+   "line_de": "",
+   "group": "scouts",
+   "models": [
+    {
+     "id": "SPY_LOCATOR_3",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Spy Locator 5",
+   "name_de": "Spion-Orter 5",
+   "line": "",
+   "line_de": "",
+   "group": "scouts",
+   "models": [
+    {
+     "id": "SPY_LOCATOR_5",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Phantom",
+   "name_de": "Phantom",
+   "line": "Spy Locator",
+   "line_de": "Spion-Orter",
+   "group": "scouts",
+   "models": [
+    {
+     "id": "SPY_LOCATOR_6",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Beacon 1",
+   "name_de": "Leuchtfeuer 1",
+   "line": "",
+   "line_de": "",
+   "group": "bases",
+   "models": [
+    {
+     "id": "BEACON_1",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Beacon 3",
+   "name_de": "Leuchtfeuer 3",
+   "line": "",
+   "line_de": "",
+   "group": "bases",
+   "models": [
+    {
+     "id": "BEACON_3",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Civilian Factory 1",
+   "name_de": "Zivile Fabrik 1",
+   "line": "",
+   "line_de": "",
+   "group": "bases",
+   "models": [
+    {
+     "id": "FACTORY_1_CIVILIAN",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Civilian Factory 3",
+   "name_de": "Zivile Fabrik 3",
+   "line": "",
+   "line_de": "",
+   "group": "bases",
+   "models": [
+    {
+     "id": "FACTORY_3_CIVILIAN",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Civilian Factory 5",
+   "name_de": "Zivile Fabrik 5",
+   "line": "",
+   "line_de": "",
+   "group": "bases",
+   "models": [
+    {
+     "id": "FACTORY_5_CIVILIAN",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Civilian Lab 1",
+   "name_de": "Ziviles Labor 1",
+   "line": "",
+   "line_de": "",
+   "group": "bases",
+   "models": [
+    {
+     "id": "HARDWARE_LAB_1_CIVILIAN",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Civilian Lab 3",
+   "name_de": "Ziviles Labor 3",
+   "line": "",
+   "line_de": "",
+   "group": "bases",
+   "models": [
+    {
+     "id": "HARDWARE_LAB_3_CIVILIAN",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Bunker",
+   "name_de": "Bunker",
+   "line": "",
+   "line_de": "",
+   "group": "bases",
+   "models": [
+    {
+     "id": "GARRISON_1_BUNKER",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Garrison 1",
+   "name_de": "Garnison 1",
+   "line": "",
+   "line_de": "",
+   "group": "bases",
+   "models": [
+    {
+     "id": "GARRISON_1",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Military Factory 1",
+   "name_de": "Militärfabrik 1",
+   "line": "",
+   "line_de": "",
+   "group": "bases",
+   "models": [
+    {
+     "id": "FACTORY_1_MILITARY",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Military Factory 3",
+   "name_de": "Militärfabrik 3",
+   "line": "",
+   "line_de": "",
+   "group": "bases",
+   "models": [
+    {
+     "id": "FACTORY_3_MILITARY",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Military Factory 4",
+   "name_de": "Militärfabrik 4",
+   "line": "",
+   "line_de": "",
+   "group": "bases",
+   "models": [
+    {
+     "id": "FACTORY_4_MILITARY",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Military Factory 5",
+   "name_de": "Militärfabrik 5",
+   "line": "",
+   "line_de": "",
+   "group": "bases",
+   "models": [
+    {
+     "id": "FACTORY_5_MILITARY",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Military Lab 1",
+   "name_de": "Militärlabor 1",
+   "line": "",
+   "line_de": "",
+   "group": "bases",
+   "models": [
+    {
+     "id": "HARDWARE_LAB_1_MILITARY",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Military Lab 3",
+   "name_de": "Militärlabor 3",
+   "line": "",
+   "line_de": "",
+   "group": "bases",
+   "models": [
+    {
+     "id": "HARDWARE_LAB_3_MILITARY",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Mine 1",
+   "name_de": "Mine 1",
+   "line": "",
+   "line_de": "",
+   "group": "bases",
+   "models": [
+    {
+     "id": "MINE_1",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Mine 3",
+   "name_de": "Mine 3",
+   "line": "",
+   "line_de": "",
+   "group": "bases",
+   "models": [
+    {
+     "id": "MINE_3",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Mine 5",
+   "name_de": "Mine 5",
+   "line": "",
+   "line_de": "",
+   "group": "bases",
+   "models": [
+    {
+     "id": "MINE_5",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Pod 1",
+   "name_de": "Pod 1",
+   "line": "",
+   "line_de": "",
+   "group": "bases",
+   "models": [
+    {
+     "id": "POD_1_T_ION_ORBITAL_CANNON",
+     "weapons": "Ion Orbital Cannon",
+     "weapons_de": "Orbitale Ionenkanone"
+    }
+   ]
+  },
+  {
+   "name": "Smelter 1",
+   "name_de": "Schmelze 1",
+   "line": "",
+   "line_de": "",
+   "group": "bases",
+   "models": [
+    {
+     "id": "SMELTER_1",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "Smelter 3",
+   "name_de": "Schmelze 3",
+   "line": "",
+   "line_de": "",
+   "group": "bases",
+   "models": [
+    {
+     "id": "SMELTER_3",
+     "weapons": "",
+     "weapons_de": ""
+    }
+   ]
+  },
+  {
+   "name": "ICBM 5",
+   "name_de": "ICBM 5",
+   "line": "",
+   "line_de": "",
+   "group": "towers",
+   "models": [
+    {
+     "id": "MISSILE_EMPLACEMENT_5_ICBM_T_NUCLEAR_MISSILE",
+     "weapons": "Nuclear Missile",
+     "weapons_de": "Atomrakete"
+    }
+   ]
+  },
+  {
+   "name": "Launcher 4",
+   "name_de": "Raketenwerfer 4",
+   "line": "",
+   "line_de": "",
+   "group": "towers",
+   "models": [
+    {
+     "id": "MISSILE_EMPLACEMENT_4_LAUNCHER_LR_LARGE_MISSILE_X2",
+     "weapons": "Large Missile ×2",
+     "weapons_de": "Große Rakete ×2"
+    }
+   ]
+  },
+  {
+   "name": "Sentry 3",
+   "name_de": "Wachturm 3",
+   "line": "",
+   "line_de": "",
+   "group": "towers",
+   "models": [
+    {
+     "id": "MISSILE_EMPLACEMENT_3_SENTRY_LR_MULTI_LAUNCHER5_X2",
+     "weapons": "Multi Launcher ×2",
+     "weapons_de": "Mehrfachwerfer ×2"
+    }
+   ]
+  },
+  {
+   "name": "Sentry 4",
+   "name_de": "Wachturm 4",
+   "line": "",
+   "line_de": "",
+   "group": "towers",
+   "models": [
+    {
+     "id": "MISSILE_EMPLACEMENT_4_SENTRY_LR_MULTI_LAUNCHER6_X2",
+     "weapons": "Multi Launcher ×2",
+     "weapons_de": "Mehrfachwerfer ×2"
+    }
+   ]
+  },
+  {
+   "name": "Turret 1",
+   "name_de": "Geschützturm 1",
+   "line": "",
+   "line_de": "",
+   "group": "towers",
+   "models": [
+    {
+     "id": "MISSILE_EMPLACEMENT_1_TURRET_T_ELECTRIC_CHARGE",
+     "weapons": "Electric Charge",
+     "weapons_de": "Elektroladung"
+    }
+   ]
+  },
+  {
+   "name": "Turret 1",
+   "name_de": "Geschützturm 1",
+   "line": "",
+   "line_de": "",
+   "group": "towers",
+   "models": [
+    {
+     "id": "MISSILE_EMPLACEMENT_1_TURRET_T_FLAME_THROWER1",
+     "weapons": "Flame Thrower",
+     "weapons_de": "Flammenwerfer"
+    }
+   ]
+  },
+  {
+   "name": "Turret 2",
+   "name_de": "Geschützturm 2",
+   "line": "",
+   "line_de": "",
+   "group": "towers",
+   "models": [
+    {
+     "id": "MISSILE_EMPLACEMENT_2_TURRET_LR_AUTO_CANNON_X2",
+     "weapons": "Auto Cannon ×2",
+     "weapons_de": "Autokanone ×2"
+    }
+   ]
+  },
+  {
+   "name": "Turret 2",
+   "name_de": "Geschützturm 2",
+   "line": "",
+   "line_de": "",
+   "group": "towers",
+   "models": [
+    {
+     "id": "MISSILE_EMPLACEMENT_2_TURRET_LR_BOLTER_X2",
+     "weapons": "Bolter ×2",
+     "weapons_de": "Bolter ×2"
+    }
+   ]
+  },
+  {
+   "name": "Turret 2",
+   "name_de": "Geschützturm 2",
+   "line": "",
+   "line_de": "",
+   "group": "towers",
+   "models": [
+    {
+     "id": "MISSILE_EMPLACEMENT_2_TURRET_LR_HEAVY_BOLTER1_X2",
+     "weapons": "Heavy Bolter ×2",
+     "weapons_de": "Schwerer Bolter ×2"
+    }
+   ]
+  },
+  {
+   "name": "Turret 2",
+   "name_de": "Geschützturm 2",
+   "line": "",
+   "line_de": "",
+   "group": "towers",
+   "models": [
+    {
+     "id": "MISSILE_EMPLACEMENT_2_TURRET_LR_PLASMA_RIFLE_X2",
+     "weapons": "Plasma Rifle ×2",
+     "weapons_de": "Plasmagewehr ×2"
+    }
+   ]
+  },
+  {
+   "name": "Turret 3",
+   "name_de": "Geschützturm 3",
+   "line": "",
+   "line_de": "",
+   "group": "towers",
+   "models": [
+    {
+     "id": "MISSILE_EMPLACEMENT_3_TURRET_LR_PULSE_RIFLE_X2",
+     "weapons": "Pulse Rifle ×2",
+     "weapons_de": "Impulsgewehr ×2"
+    }
+   ]
+  }
+ ]
+}

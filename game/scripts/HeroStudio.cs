@@ -16,6 +16,7 @@ namespace Machines.Game;
 /// one of each weapon, built anew: a battery shows its weapon once, so every pair must look the same. Without heroes named,
 /// reaper5 with three Plasma Cannon 2 a side, ballista5 with a full battery on every slot and phantom6 with two Flame
 /// Thrower 2 a side;</item>
+/// <item><c>wear,&lt;chassis&gt;,&lt;left&gt;,&lt;right&gt;,&lt;top&gt;</c>: that hero as it wears down, a picture each (LackShader.Wear);</item>
 /// <item><c>&lt;chassis&gt;,&lt;left&gt;,&lt;right&gt;,&lt;top&gt;</c>: that hero alone, - for an empty slot, <c>WEAPON*3</c> for a battery of three.</item>
 /// </list>
 /// MACHINES_HERO_RACE=blue wears that race's colours; MACHINES_HERO_TURN=&lt;degrees&gt; walks the camera round it and
@@ -60,6 +61,7 @@ public partial class HeroStudio(string path, string[] what) : Node
         {
             ["sheet"] => Sheet(),
             ["batteries", .. var heroes] => Batteries(heroes),
+            ["wear", var chassis, .. var weapons] => Worn(chassis, weapons),
             ["steps"] => Steps(),
             ["all", var chassis] => All(chassis),
             [var chassis, .. var weapons] => One(chassis, weapons),
@@ -157,7 +159,7 @@ public partial class HeroStudio(string path, string[] what) : Node
         new(Mathf.Cos(elevation) * Mathf.Cos(azimuth), Mathf.Sin(elevation), Mathf.Cos(elevation) * Mathf.Sin(azimuth));
 
     /// <summary>A hero alone, its picture <paramref name="size"/> wide and high, rendered twice as large for sharp edges.</summary>
-    private async Task<Image> Photograph(Rig? rig, Vector2I size)
+    private async Task<Image> Photograph(Rig? rig, Vector2I size, (float Age, float Wreck)? wear = null)
     {
         var picture = Image.CreateEmpty(size.X, size.Y, false, Image.Format.Rgba8);
         if (rig is null)
@@ -167,6 +169,8 @@ public partial class HeroStudio(string path, string[] what) : Node
         }
         var view = RigView.Create(rig);
         _stage.AddChild(view);
+        if (wear is { } worn)
+            LackShader.Wear(view, worn.Age, worn.Wreck, 5);
         // It stands as it does in the game: legs in their resting cycle, hovering parts where their motion has them.
         // Its guns' swing is what a sighted driver of a hull that aims as a whole gives them (Game.TurnDrawnGun).
         view.GunSwing = _aim;
@@ -275,6 +279,15 @@ public partial class HeroStudio(string path, string[] what) : Node
             content.Add(Text(cells[k].Label, at + new Vector2(4, Cell - 4), new Vector2(Cell - 8, Caption), 16));
         }
         await Save(new Vector2I(columns * Cell, (cells.Count + columns - 1) / columns * (Cell + Caption)), content);
+    }
+
+    /// <summary>From the factory, worn as far as age goes, then ever more a wreck: &lt;png&gt;-0 to -4.</summary>
+    private async Task Worn(string chassis, string[] weapons)
+    {
+        var rig = HeroRig.Compose(_assets, _race, chassis, [.. weapons.Select(w => w is "-" or "" ? null : w)]);
+        foreach (var (i, wear) in new[] { (LackShader.FreshAge, 0f), (1f, 0f), (1f, 0.35f), (1f, 0.7f), (1f, 1f) }.Index())
+            (await Photograph(rig, new Vector2I(1000, 1000), wear)).SavePng($"{path.TrimSuffix(".png")}-{i}.png");
+        GD.Print($"hero: {path}, worn");
     }
 
     private Rig? Hero(WiredChassis chassis, string?[] weapons) => HeroRig.Compose(_assets, _race, chassis.Id, weapons);

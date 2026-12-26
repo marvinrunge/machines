@@ -615,7 +615,7 @@ public partial class Game : Node3D
             _hud.Visible = false;
             if (_hud.Captions is { } captions)
                 captions.Visible = false;
-            var film = new Cinematic(World, id => _views.GetValueOrDefault(id), _projectiles.ViewOf, _rig) { Models = SceneModel };
+            var film = new Cinematic(World, id => _views.GetValueOrDefault(id), _projectiles.ViewOf, _rig) { Models = SceneModel, Heroes = (chassis, weapons, race) => HeroRig.Compose(_assets, race, chassis, weapons) is { } rig ? RigView.Create(rig) : null };
             Ticked += film.OnTick;
             AddChild(film);
         }

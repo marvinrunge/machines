@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Machines Remake: all machines and buildings</title>
+<meta name="description" content="Every machine and building of the Machines Remake in HD. Turn each one round.">
+<meta property="og:title" content="Machines Remake: all machines and buildings">
+<meta property="og:description" content="Every machine and building in HD. Turn each one round.">
+<meta property="og:image" content="https://marvinrunge.github.io/machines/board.jpg">
+<meta name="theme-color" content="#06140a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* The colours of index.html, which are the game's menu colours. */
+  :root {
+    --text: #dbe6cc; --bright: #ffd95c; --dim: #93a58a; --well: #030b05; --edge: #335c2e; --glow: #6bfa47;
+    --frame: #4a4f4a; --chip-top: #10301a; --chip-bottom: #061a0b; --board: #06140a;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--board); scroll-padding-top: 76px; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--text);
+    font: 400 17px/1.5 "Saira", "Segoe UI", system-ui, sans-serif;
+    background: linear-gradient(rgba(3, 12, 6, 0.55), rgba(3, 12, 6, 0.55)), url("board.jpg") center top / 1100px repeat, var(--board);
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+  .page {
+    max-width: 1240px; margin: 0 auto; padding-block: 20px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .top a { color: var(--text); font-weight: 600; padding: 10px 0; }
+  .lang { display: flex; }
+  .lang button { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--dim); font-weight: 600; }
+  .lang button[aria-pressed="true"] { color: var(--bright); }
+  h1 { margin: 12px 0 4px; font-size: clamp(28px, 6vw, 44px); line-height: 1.1; color: var(--bright); text-wrap: balance; }
+  .intro { margin: 0 0 14px; max-width: 60ch; }
+
+  .filter {
+    position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    margin-inline: -16px; padding: 10px 16px; background: rgba(4, 16, 8, 0.94); border-bottom: 1px solid var(--edge);
+  }
+  .filter::-webkit-scrollbar { display: none; }
+  .filter a, .weapons button {
+    flex: none; min-height: 44px; padding: 9px 14px; font-weight: 600; font-size: 15px; text-decoration: none;
+    color: var(--text); background: var(--well); border: 2px solid var(--frame);
+  }
+  h2 { margin: 30px 0 12px; font-size: 24px; line-height: 1.2; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .card {
+    display: flex; flex-direction: column; padding: 0 0 10px; text-align: left; border: 2px solid var(--frame);
+    background: linear-gradient(var(--chip-top), var(--chip-bottom));
+  }
+  .card img { display: block; width: 100%; height: auto; aspect-ratio: 1; background: radial-gradient(circle at 50% 45%, #5b6b5f, #1b2a20 75%); }
+  .card b, .card small { padding: 0 10px; }
+  .card b { margin-top: 8px; font-weight: 600; line-height: 1.25; }
+  .card small { font-size: 14px; line-height: 1.3; color: var(--dim); }
+  @media (hover: hover) { .card:hover { border-color: var(--glow); } }
+
+  dialog {
+    width: min(720px, 100vw); max-width: none; max-height: 100dvh; margin: auto; padding: 0; overflow: auto;
+    color: var(--text); background: var(--board); border: 2px solid var(--frame);
+  }
+  dialog::backdrop { background: rgba(0, 0, 0, 0.8); }
+  .bar { display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 16px; }
+  .bar h3 { flex: 1; margin: 0; font-size: 22px; line-height: 1.2; color: var(--bright); }
+  .bar h3 small { display: block; font-size: 14px; font-weight: 400; color: var(--dim); }
+  .bar button { width: 46px; height: 46px; font-size: 22px; line-height: 1; background: var(--well); border: 2px solid var(--frame); }
+  .stage {
+    position: relative; width: min(100%, 68dvh); margin: 0 auto; aspect-ratio: 1; cursor: grab; touch-action: pan-y;
+    user-select: none; -webkit-user-select: none; background: radial-gradient(circle at 50% 45%, #6f8073, #1b2a20 78%);
+  }
+  .stage:active { cursor: grabbing; }
+  .stage:focus-visible { outline: 2px solid var(--glow); outline-offset: -2px; }
+  .stage div { position: absolute; inset: 0; background-size: 600% 400%; }
+  .hint { margin: 0; padding: 10px 16px; font-size: 15px; color: var(--dim); }
+  .weapons { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 0; }
+  .weapons button[aria-pressed="true"] { color: var(--bright); border-color: var(--glow); }
+  @media (max-width: 520px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    dialog { height: 100dvh; border: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a href="./">&larr; Machines Remake</a>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="de">DE</button>
+    </div>
+  </header>
+  <h1 id="title">Machines and buildings</h1>
+  <p class="intro" id="intro"></p>
+  <nav class="filter" id="filter"></nav>
+  <main id="list"></main>
+</div>
+
+<dialog id="viewer" aria-labelledby="name">
+  <div class="bar">
+    <h3 id="name"></h3>
+    <button type="button" id="previous">&lsaquo;</button>
+    <button type="button" id="next">&rsaquo;</button>
+    <button type="button" id="close">&times;</button>
+  </div>
+  <div class="stage" id="stage" tabindex="0" role="img"><div id="picture"></div></div>
+  <div class="weapons" id="weapons"></div>
+  <p class="hint" id="hint"></p>
+</dialog>
+
+<script>
+(function () {
+  var words = {
+    en: {
+      title: "Machines and buildings", intro: "All of them, rebuilt in HD and shown in red. Most of them are not in a download yet. Tap one to turn it round.",
+      hint: "Drag left or right to turn it.", close: "Close", previous: "Previous", next: "Next", line: "Line: ",
+      failed: "The pictures could not be loaded. Reload the page to try again.",
+      fighters: "Fighters", command: "Commanders and flyers", workers: "Builders, engineers and carriers", scouts: "Scouts and transports",
+      bases: "Buildings", towers: "Turrets and missiles"
+    },
+    de: {
+      title: "Maschinen und Gebäude", intro: "Alle in HD neu gebaut, hier in Rot. Die meisten sind noch in keinem Download. Tippe eine an, um sie zu drehen.",
+      hint: "Zum Drehen nach links oder rechts ziehen.", close: "Schließen", previous: "Vorige", next: "Nächste", line: "Reihe: ",
+      failed: "Die Bilder konnten nicht geladen werden. Lade die Seite neu, um es noch einmal zu versuchen.",
+      fighters: "Kämpfer", command: "Kommandeure und Flieger", workers: "Bauer, Techniker und Träger", scouts: "Späher und Transporter",
+      bases: "Gebäude", towers: "Geschütze und Raketen"
+    }
+  };
+  var groups = ["fighters", "command", "workers", "scouts", "bases", "towers"];
+  var saved = null;
+  try { saved = localStorage.getItem("lang"); } catch (e) {}
+  var lang = words[saved] ? saved : ((navigator.language || "").toLowerCase().indexOf("de") === 0 ? "de" : "en");
+  function id(x) { return document.getElementById(x); }
+  function make(tag, text, parent) { var e = document.createElement(tag); if (text) e.textContent = text; parent.appendChild(e); return e; }
+  function own(o, key) { return lang === "de" ? o[key + "_de"] : o[key]; }
+
+  var data = null, failed = false, viewer = id("viewer"), stage = id("stage"), picture = id("picture");
+  var open = -1, model = 0, turn = 0, spin = 0, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function draw() {
+    var w = words[lang];
+    document.documentElement.lang = lang;
+    document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === lang)); });
+    id("title").textContent = w.title; id("intro").textContent = failed ? w.failed : w.intro; id("hint").textContent = w.hint;
+    ["close", "previous", "next"].forEach(function (b) { id(b).setAttribute("aria-label", w[b]); });
+    if (!data) return;
+    id("filter").textContent = ""; id("list").textContent = "";
+    groups.forEach(function (group) {
+      var link = make("a", w[group], id("filter")); link.href = "#" + group;
+      var section = make("section", "", id("list")); make("h2", w[group], section).id = group;
+      var grid = make("div", "", section); grid.className = "grid";
+      data.entries.forEach(function (entry, n) {
+        if (entry.group !== group) return;
+        var card = make("button", "", grid); card.type = "button"; card.className = "card";
+        var img = document.createElement("img"); img.loading = "lazy"; img.decoding = "async"; img.width = img.height = 320; img.alt = "";
+        img.src = "machines/" + entry.models[0].id + "-card.webp"; card.appendChild(img);
+        make("b", own(entry, "name"), card);
+        if (group === "towers") make("small", own(entry.models[0], "weapons"), card);
+        else if (entry.line) make("small", w.line + own(entry, "line"), card);
+        card.addEventListener("click", function () { show(n, 0); });
+      });
+    });
+  }
+
+  function place() {
+    turn = (turn % data.turns + data.turns) % data.turns;
+    var at = Math.floor(turn), rows = data.turns / data.across;
+    picture.style.backgroundPosition = (at % data.across) * 100 / (data.across - 1) + "% " + Math.floor(at / data.across) * 100 / (rows - 1) + "%";
+  }
+
+  function show(n, m) {
+    var entry = data.entries[n = (n + data.entries.length) % data.entries.length];
+    if (n !== open) turn = 0;
+    open = n; model = m;
+    var chosen = entry.models[m], box = id("weapons");
+    id("name").textContent = own(entry, "name");
+    var under = entry.models.length === 1 && own(chosen, "weapons") || (entry.line ? words[lang].line + own(entry, "line") : "");
+    if (under) make("small", under, id("name"));
+    stage.setAttribute("aria-label", own(entry, "name"));
+    // The card's picture stands there until the sheet has come.
+    var card = 'url("machines/' + chosen.id + '-card.webp")', sheet = new Image();
+    picture.style.backgroundImage = card; picture.style.backgroundSize = "100% 100%"; picture.style.backgroundPosition = "0 0";
+    clearInterval(spin);
+    sheet.onload = function () {
+      if (open !== n || model !== m || !viewer.open) return;
+      picture.style.backgroundImage = 'url("' + sheet.src + '")'; picture.style.backgroundSize = data.across * 100 + "% " + data.turns / data.across * 100 + "%";
+      place();
+      if (!still) spin = setInterval(function () { turn += 1; place(); }, 160);
+    };
+    sheet.src = "machines/" + chosen.id + ".webp";
+    box.textContent = "";
+    if (entry.models.length > 1) entry.models.forEach(function (other, i) {
+      var b = make("button", own(other, "weapons"), box); b.type = "button";
+      b.setAttribute("aria-pressed", String(i === m));
+      b.addEventListener("click", function () { show(n, i); });
+    });
+    if (!viewer.open) { viewer.showModal(); history.pushState({ viewer: true }, ""); }
+  }
+
+  // A drag over the whole stage turns it a little over half way round; the first touch ends the turning by itself.
+  var from = null;
+  stage.addEventListener("pointerdown", function (e) { clearInterval(spin); from = { x: e.clientX, turn: turn }; stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener("pointermove", function (e) {
+    if (!from || picture.style.backgroundSize === "100% 100%") return;
+    turn = from.turn + (from.x - e.clientX) / stage.clientWidth * data.turns * 0.6; place();
+  });
+  ["pointerup", "pointercancel"].forEach(function (name) { stage.addEventListener(name, function () { from = null; }); });
+
+  id("previous").addEventListener("click", function () { show(open - 1, 0); });
+  id("next").addEventListener("click", function () { show(open + 1, 0); });
+  id("close").addEventListener("click", function () { viewer.close(); });
+  viewer.addEventListener("click", function (e) { if (e.target === viewer) viewer.close(); });
+  viewer.addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    clearInterval(spin); turn += e.key === "ArrowLeft" ? -1 : 1; place(); e.preventDefault();
+  });
+  // The phone's back button closes the viewer, not the page.
+  viewer.addEventListener("close", function () { clearInterval(spin); open = -1; if (history.state && history.state.viewer) history.back(); });
+  window.addEventListener("popstate", function () { if (viewer.open) viewer.close(); });
+
+  document.querySelectorAll(".lang button").forEach(function (b) {
+    b.addEventListener("click", function () { lang = b.dataset.lang; try { localStorage.setItem("lang", lang); } catch (e) {} draw(); });
+  });
+  draw();
+  fetch("machines.json").then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+    .then(function (d) { data = d; draw(); if (location.hash) { var h = document.querySelector(location.hash); if (h) h.scrollIntoView(); } })
+    .catch(function () { failed = true; draw(); });
+})();
+</script>
+</body>
+</html>

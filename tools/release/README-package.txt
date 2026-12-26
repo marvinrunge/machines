@@ -25,8 +25,9 @@ UPDATES
 
 [standard]THIS DOWNLOAD: STANDARD
 [standard]  The stable test version: the campaign, skirmish, Wired (survival), Battle and online play, in the
-[standard]  Classic and the Overhauled look (the original's machines with sharpened textures on painted ground).
-[standard]  It has no story chapters and no HD remade machines: those are in the experimental download.
+[standard]  Classic look, the Overhauled look (the original's machines with sharpened textures on painted ground)
+[standard]  and the HD look (every machine and building built anew; from the quality High up it wants a graphics
+[standard]  card with 6 GB). It has no story chapters: those are in the experimental download.
 [standard]
 [experimental]THIS DOWNLOAD: EXPERIMENTAL
 [experimental]  Everything of the standard download, and the story chapters that are being made and the machines

@@ -18,8 +18,8 @@ your own copy of the game.
 | **Campaign** | **Skirmish** |
 | ![Wired in first person](site/shots/wired.jpg) | ![A five against five battle](site/shots/battle.jpg) |
 | **Wired** | **Battle** |
-| ![The pod: a Knight 4 with a multi launcher and a plasma cannon](site/shots/pod.jpg) | ![The chassis path from tier I to VIII](site/shots/tree.jpg) |
-| **The pod**: build your hero | **The chassis path** |
+| ![The hangar: an Imperator with its weapons](site/shots/pod.jpg) | ![The chassis tree from the Grunt 1 to the Imperator](site/shots/tree.jpg) |
+| **The hangar**: build your hero | **The chassis tree** |
 
 ## What's in it
 
@@ -36,7 +36,7 @@ You need Windows 10 or 11 (64-bit) or 64-bit Linux with Vulkan, and your own *Ma
 disc image of it (`.iso`); a copy installed on the hard disk does not count (the game is not sold anywhere today).
 
 1. **Download** the game for your system from the [website](https://marvinrunge.github.io/machines/#download):
-   **Standard** (the stable test version) or **Experimental** (with the story chapters and HD machines being made).
+   **Standard** (the stable test version) or **Experimental** (with the story chapters being made).
    It is one archive with the game only.
 2. **Extract it** anywhere (Windows: right click, **Extract All**; Linux: `tar xzf`). The folder in it is the game,
    with your saves and replays; nothing is installed.

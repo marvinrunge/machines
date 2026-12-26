@@ -3,8 +3,8 @@
 # game/scripts/AssetDownload.cs) and opens with CD 1. Two parts, each a folder with its manifest:
 #   build/asset-pack/<variant>/classic  classic/ of the checkout: the models and terrain exported from the original, the
 #                                       overhauled models (remake), the HD textures with their compressed caches (hd), the
-#                                       Wired machines, the HD films, the minimaps and, in the experimental variant only,
-#                                       the HD models (built, meshy)
+#                                       Wired machines, the HD films, the minimaps and the HD models (built, meshy): in
+#                                       the standard variant only what the game reads of them (hd-set.py, 1.5 of 13 GB)
 #   build/asset-pack/original           the original game's own files the game reads (textures, interface pictures,
 #                                       sounds, films with CD 2's, campaign texts: AssetPack.OriginalNeeded), from an
 #                                       installed copy; the same for both variants
@@ -17,9 +17,9 @@
 #
 #   tools/release/seal-pack.sh <standard|experimental>
 #
-#   standard       everything but the HD models (classic/built, classic/meshy): the Overhauled look with the upscaled
-#                  originals. Seal it from main (no story: the preset's no_story).
-#   experimental   everything: the HD models too. Sealed from the story branch.
+#   standard       every look, the HD models as tools/release/hd-set.py picks and packs them into build/hd-set (needs
+#                  python; PYTHON=<exe> names one). Seal it from main (no story: the preset's no_story).
+#   experimental   everything, classic/built and classic/meshy whole. Sealed from the story branch.
 #   CLASSIC=<folder>  the import with every look made (default: classic/ of the main checkout this worktree belongs to)
 #   COPY=<folder>     the installed game copy, with CD 2's films in flics/, whose files are sealed and make the key
 #                     (default: the folder classic/game_path.txt names)
@@ -31,10 +31,10 @@ fail() { echo "$*" >&2; exit 1; }
 if [ -n "$CI" ] || [ -n "$GITHUB_ACTIONS" ]; then
     fail "seal-pack.sh seals assets made from the original and is never run in CI."
 fi
-# Folders of classic/ that no variant carries (shelved models the game never reads) and those only the experimental
-# one does.
+# Folders of classic/ that no variant carries (shelved models the game never reads) and those the standard one takes
+# from build/hd-set instead.
 case "$VARIANT" in
-    standard) LEAVE="-shelved,-built,-meshy"; NEEDED="planets remake hd wired films minimaps" ;;
+    standard) LEAVE="-shelved,-built,-meshy"; NEEDED="planets remake hd built meshy wired films minimaps" ;;
     experimental) LEAVE="-shelved"; NEEDED="planets remake hd built meshy wired films minimaps" ;;
     *) fail "no variant $VARIANT: standard or experimental" ;;
 esac
@@ -63,11 +63,20 @@ if [ -z "$COPY" ]; then
 fi
 [ -f "$COPY/flics/podland.smk" ] || [ -f "$COPY/flics/Podland.smk" ] || echo "warning: $COPY has no CD 2 films (flics/podland.smk): the campaign's films will be missing" >&2
 
+# The standard variant's HD models. PARTS leaves them out unless it names them.
+MORE=()
+if [ "$VARIANT" = standard ] && { [ -z "$PARTS" ] || [[ ",$PARTS," == *,built,* ]]; }; then
+    HDSET="$REPO/build/hd-set"
+    "${PYTHON:-python}" "$REPO/tools/release/hd-set.py" "$CLASSIC" "$HDSET"
+    MORE=("$HDSET")
+fi
+
 TOOL=(dotnet run -c Release --project "$REPO/tools/asset-pack" --)
-"${TOOL[@]}" pack "$CLASSIC" "$COPY" "$PACKS/$VARIANT/classic" "${PARTS:-$LEAVE}"
+"${TOOL[@]}" pack "$CLASSIC" "$COPY" "$PACKS/$VARIANT/classic" "${PARTS:-$LEAVE}" "${MORE[@]}"
 "${TOOL[@]}" pack-original "$COPY" "$PACKS/original"
 # The pack must be the checkout's assets, every one of them: the first half of the release check
 # (tools/release/check-install.sh is the second, a fresh installation downloaded and opened with the CD against the same).
 "${TOOL[@]}" compare "$CLASSIC" "$PACKS/$VARIANT/classic" "${PARTS:-$LEAVE}"
+[ ${#MORE[@]} -eq 0 ] || "${TOOL[@]}" compare "${MORE[0]}" "$PACKS/$VARIANT/classic" built,meshy
 "${TOOL[@]}" remote "$VARIANT" "$PACKS" "$PACKS/$VARIANT.json"
 echo "sealed $PACKS/$VARIANT/classic and $PACKS/original; publish with tools/release/publish-pack.sh $VARIANT"

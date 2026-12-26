@@ -66,6 +66,22 @@ public class AssetPackTests : IDisposable
         ["format.txt", "hd/models/grunt.png", "hd/models/grunt.png.dds", "meshy/textures/apc-2/albedo.jpg", "models/red/GRUNT_1.json", "remake/models/red/GRUNT_1.json"];
 
     [Fact]
+    public void Another_folders_files_go_into_the_pack_before_the_sources()
+    {
+        var more = Folder("hd-set");
+        Write(more, "built/models/red/GRUNT_1.json", "{\"lack\":true}");
+        Write(more, "meshy/textures/apc-2/albedo.jpg", "smaller");
+        var copy = Copy("copy");
+        var pack = Path.Combine(_root, "pack");
+        var manifest = AssetPack.Build(Classic(), pack, AssetPack.Key(copy), (_, _) => { }, path => !path.StartsWith("remake/"), more);
+        Assert.Equal(Assets.Where(path => !path.StartsWith("remake/")).Append("built/models/red/GRUNT_1.json").Order(StringComparer.Ordinal), manifest.Files.Select(entry => entry.Path));
+        var opened = Folder("opened");
+        AssetPack.Install(pack, opened, AssetPack.Key(copy), (_, _) => { });
+        Assert.Equal("smaller", File.ReadAllText(Path.Combine(opened, "meshy/textures/apc-2/albedo.jpg")));
+        Assert.Equal("{\"lack\":true}", File.ReadAllText(Path.Combine(opened, "built/models/red/GRUNT_1.json")));
+    }
+
+    [Fact]
     public void The_pack_opens_into_the_same_files_with_their_times()
     {
         var classic = Classic();

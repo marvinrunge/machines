@@ -671,7 +671,7 @@ public partial class Warmup : Node3D
         effects.ChargerFires(from, to, 2);
         effects.PulseRing(from, Vector3.Right);
         Blowup.PulseDisc(from, Vector3.Right, _assets, effects);
-        foreach (var particles in new[] { Effects.DustTrail(), Effects.Plume(4, 3, 6, 2, new Color(0.1f, 0.1f, 0.1f, 0.7f)), Effects.Puffs(3, 1, 2, 1), Effects.VapourTrail(), Effects.DamageFire(2, 3) })
+        foreach (var particles in new[] { Effects.DustTrail(), Effects.BuildingSmoke(10, 10, (0.1f, 0.1f, 0.1f), true), Effects.Plume(4, 3, 6, 2, new Color(0.1f, 0.1f, 0.1f, 0.7f)), Effects.Puffs(3, 1, 2, 1), Effects.VapourTrail(), Effects.DamageFire(2, 3) })
         {
             particles.Emitting = true;
             stage.AddChild(particles);

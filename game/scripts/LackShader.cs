@@ -164,7 +164,7 @@ public static class LackShader
         material.SetShaderParameter("energy_race", scheme.Energy is { } e ? new Vector4(e.R, e.G, e.B, 1) : Vector4.Zero);
     }
 
-    private static readonly StringName LackMap = "lack", MainOwn = "main_own", SecondOwn = "second_own", MetalOwn = "metal_own", EnergyOwn = "energy_own", Glow = "glow", Age = "age";
+    private static readonly StringName LackMap = "lack", MainOwn = "main_own", SecondOwn = "second_own", MetalOwn = "metal_own", EnergyOwn = "energy_own", Glow = "glow", Age = "wear";
 
     private static bool _bounceMade;
 
@@ -257,7 +257,7 @@ public static class LackShader
     /// energy fields (null: their own amber), <paramref name="glow"/> how strongly they shine; a weapon's green or blue core
     /// says what it fires and keeps its colour.
     /// </summary>
-    public static int Paint(Node root, Color? main, Color? second, Color? metal, float age, Color? energy = null, float glow = 1)
+    public static int Paint(Node root, Color? main, Color? second, Color? metal, float age, Color? energy = null, float glow = 1, float wreck = 0)
     {
         var painted = 0;
         foreach (var instance in root.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
@@ -269,7 +269,7 @@ public static class LackShader
             instance.SetInstanceShaderParameter(MetalOwn, Own(metal));
             instance.SetInstanceShaderParameter(EnergyOwn, Own(energy));
             instance.SetInstanceShaderParameter(Glow, glow);
-            instance.SetInstanceShaderParameter(Age, age);
+            instance.SetInstanceShaderParameter(Age, Packed(age, wreck, 0));
             painted++;
         }
         return painted;
@@ -281,13 +281,27 @@ public static class LackShader
     /// <summary>How worn a machine or building comes out of the factory, 0 to 1 (user 2026-12-24: "ganz am Anfang sollte sie geringer sein").</summary>
     public const float FreshAge = 0.3f;
 
-    /// <summary>Wears everything painted so under <paramref name="root"/> as far as <paramref name="age"/> says, its colours left alone.</summary>
-    public static void Wear(Node root, float age)
+    /// <summary>
+    /// Wears everything painted so under <paramref name="root"/> as far as <paramref name="age"/> says, its colours left alone.
+    /// <paramref name="wreck"/> goes on where age ends, 0 whole to 1 all but lost (user 2026-12-25: "dass wirklich richtig kaputt
+    /// aussehen"): rust, soot, burns, shot holes, dents and failing lamps. <paramref name="seed"/> says where they lie.
+    /// </summary>
+    public static void Wear(Node root, float age, float wreck = 0, int seed = 0, bool building = false)
     {
+        var packed = Packed(age, wreck, seed, building);
         foreach (var instance in root.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
-            if (instance.Mesh is { } mesh && Enumerable.Range(0, mesh.GetSurfaceCount()).Any(s => Is(mesh.SurfaceGetMaterial(s))))
-                instance.SetInstanceShaderParameter(Age, age);
+            if (Covers(instance))
+                instance.SetInstanceShaderParameter(Age, packed);
     }
+
+    /// <summary>Whether this paint is on any of its surfaces.</summary>
+    public static bool Covers(MeshInstance3D instance) =>
+        instance.Mesh is { } mesh && Enumerable.Range(0, mesh.GetSurfaceCount()).Any(s => Is(mesh.SurfaceGetMaterial(s)));
+
+    // All in one number, since the shader has all sixteen values an instance may have: age, 2 for each twentieth of the
+    // wreck, 64 for each of 64 seeds, 4096 for a building, whose damage is larger and less sooty.
+    private static float Packed(float age, float wreck, int seed, bool building = false) =>
+        Mathf.Clamp(age, 0, 1) + 2 * Mathf.RoundToInt(Mathf.Clamp(wreck, 0, 1) * 20) + 64 * (seed & 63) + (building ? 4096 : 0);
 
     /// <summary>Gives a hero's model the colours its player gave it; null is its race's.</summary>
     public static int Paint(Node root, HeroPaint? paint)
@@ -331,7 +345,7 @@ public static class LackShader
         instance uniform vec4 metal_own = vec4(0.0);
         instance uniform vec4 energy_own = vec4(0.0);
         instance uniform float glow = 1.0;
-        instance uniform float age = 1.0;
+        instance uniform float wear = 1.0;  // age, wreck and seed, see Packed
         // The race's emblems (Emblems.cs): which signs, 0 none, and where they lie in the part's own space.
         uniform sampler2D emblems : hint_default_transparent, filter_linear_mipmap_anisotropic, repeat_disable;
         uniform float emblem_race = 0.0;
@@ -391,6 +405,14 @@ public static class LackShader
                 mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
         }
 
+        // The mark of a hit in this square of a plate's plane: xy from its middle, z its size, w whether there is one.
+        vec4 hit(vec2 q, float cell, float seed, float share) {
+            vec2 i = floor(q / cell);
+            vec3 k = vec3(i, seed + cell * 7.0);
+            vec2 middle = (i + 0.30 + 0.40 * vec2(hash(k + 3.7), hash(k + 9.1))) * cell;
+            return vec4(q - middle, mix(0.5, 1.0, hash(k + 5.3)), step(hash(k + 1.9), share));
+        }
+
         void vertex() {
             spot = VERTEX;
             facing = NORMAL;
@@ -399,6 +421,11 @@ public static class LackShader
         void fragment() {
             vec4 l = texture(lack, UV);
             vec4 m = texture(maske, UV);
+            float age = mod(wear, 2.0);
+            float wreck = floor(mod(wear, 64.0) * 0.5) * 0.05;
+            float seed = floor(mod(wear, 4096.0) / 64.0);
+            float building = step(4096.0, wear);
+            vec3 place = spot * mix(1.0, 0.36, building);
             float a = (l.r * 2.0 - 1.0) * 0.28 * mix(0.4, 1.0, age);
             // Lamps and energy fields are amber in the maps; the green and blue of weapons is no energy of the machine,
             // nor is the red or amber of one marked own_glow.
@@ -420,6 +447,14 @@ public static class LackShader
                 shine = mix(shine, to_light(energy.rgb) * bright, amber);
             }
             shine *= mix(1.0, glow, amber);
+            if (wreck > 0.0) {
+                // Some lamps are dead, others fail and catch again; a weapon's own light stays.
+                float lamp = hash(floor(spot * 0.8 + 0.5) + seed * 1.7);
+                float fails = step(lamp, wreck * 0.9);
+                float lit = lamp < wreck * 0.4 ? 0.0 : mix(0.12, 1.0, smoothstep(0.40, 0.48, noise(vec3(TIME * 7.0, lamp * 91.0, seed))));
+                shine *= mix(1.0, lit, fails * amber);
+                ground *= mix(1.0, 0.45 + 0.55 * lit, fails * amber);
+            }
             float rest = clamp(1.0 - m.r - m.g - m.b, 0.0, 1.0);
             vec3 c = coat(main_dark, main_base, main_light, main_own, a) * m.r
                 + coat(second_dark, second_base, second_light, second_own, a) * m.g
@@ -434,7 +469,7 @@ public static class LackShader
             c = mix(c, DIRT, l.b * mix(0.25, 1.0, age));
             c = mix(c, DUST, m.a * age);
             // The field falls with the age left: what wears first (edges, corners) shows first.
-            float w = l.a * 1.3 - 0.62 * (1.0 - age);
+            float w = l.a * 1.3 - 0.62 * (1.0 - age) + 0.10 * wreck;
             float chip = smoothstep(0.625, 0.675, w);
             float solid = clamp(m.r + m.g + m.b + (sand + slate) * (1.0 - amber), 0.0, 1.0);
             float n = noise(spot * 1.7) * 0.5 + noise(spot * 5.3) * 0.27 + noise(spot * 15.0) * 0.15 + noise(spot * 41.0) * 0.08;
@@ -455,6 +490,47 @@ public static class LackShader
             paint = mix(paint, steel, 0.80 * line);
             bare = mix(bare, steel * 1.12, 0.72 * line);
             c = clamp(mix(paint, bare, m.b) * l.g, 0.0, 1.0) * COLOR.rgb;
+            float dull = 0.0;  // rust, soot and burns: no shine
+            float open = 0.0;  // the raw metal round a hole
+            if (wreck > 0.0) {
+                float plain = 1.0 - smoothstep(0.02, 0.10, bright);
+                vec3 there = place + seed * vec3(3.1, 1.7, 5.3);
+                // Rust eats in from the worn edges and runs down the plates.
+                float rusty = noise(there * 2.1) * 0.40 + noise(there * 8.0) * 0.25 + noise(there * vec3(12.0, 1.4, 12.0)) * 0.35
+                    + smoothstep(0.05, 0.5, w) * 0.16;
+                float rust = smoothstep(0.80, 0.89, rusty + 0.25 * wreck) * plain * smoothstep(0.0, 0.3, wreck);
+                float grain = noise(there * 27.0) * 0.6 + noise(there * 70.0) * 0.4;
+                c = mix(c, mix(vec3(0.17, 0.075, 0.045), vec3(0.53, 0.25, 0.10), grain) * (0.45 + 0.55 * l.g), 0.88 * rust);
+                // Soot in wide clouds.
+                float soot = smoothstep(0.66, 0.86, noise(there * 0.8) * 0.65 + noise(there * 3.0) * 0.35 + 0.19 * wreck) * plain;
+                // Hits lie in the plane a plate mostly faces, so they are round on it.
+                vec3 way = normalize(facing);
+                vec3 most = abs(way);
+                vec3 across = most.x > most.y && most.x > most.z ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
+                vec3 along = most.y >= most.x && most.y >= most.z ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
+                vec2 q = vec2(dot(place, across), dot(place, along)) + sign(dot(way, cross(across, along))) * 17.3;
+                vec4 burn = hit(q, 1.7, seed, 0.75 * wreck);
+                float b = length(burn.xy) / (0.62 * burn.z) + (n - 0.5) * 1.1;
+                float burnt = burn.w * (1.0 - smoothstep(0.30, 1.0, b)) * plain;
+                vec4 shot = hit(q, 0.80, seed + 11.0, 0.65 * wreck);
+                float from = length(shot.xy);
+                float d = from / (0.125 * shot.z * shot.z + 0.015) + (noise(place * 34.0) - 0.5) * 0.7;
+                float inside = shot.w * (1.0 - smoothstep(0.85, 1.05, d)) * plain;
+                float lip = shot.w * smoothstep(0.85, 1.05, d) * (1.0 - smoothstep(1.35, 1.75, d)) * plain;
+                float halo = shot.w * (1.0 - smoothstep(1.2, 2.5, d)) * plain;
+                float black = max(max(soot * mix(0.62, 0.38, building), burnt * mix(0.92, 0.75, building)), halo * 0.75);
+                c = mix(c, vec3(0.045, 0.040, 0.038) + 0.03 * grain, black);
+                c = mix(c, vec3(0.62, 0.60, 0.60) * (0.7 + 0.5 * grain), 0.85 * lip);
+                c = mix(c, vec3(0.008), inside);
+                dull = max(max(rust, black), inside) * (1.0 - lip);
+                open = lip;
+                // Dents, and the lip of a hole beaten inwards.
+                vec2 e = vec2(0.12, 0.0);
+                vec3 at = there * 1.5;
+                vec3 bent = (vec3(noise(at + e.xyy), noise(at + e.yxy), noise(at + e.yyx)) - noise(at)) / 0.12 * 0.45 * wreck;
+                bent -= (across * shot.x + along * shot.y) / max(from, 0.001) * (lip * 0.9);
+                NORMAL = normalize(NORMAL + (VIEW_MATRIX * MODEL_MATRIX * vec4(bent, 0.0)).xyz);
+            }
             ALBEDO = to_light(c);
 
             vec3 r = texture(orm, UV).rgb;
@@ -469,6 +545,8 @@ public static class LackShader
             ROUGHNESS = clamp(ROUGHNESS * mix(0.86, 1.14, brushed) + 0.22 * patch * (1.0 - line), 0.05, 1.0);
             ROUGHNESS = mix(ROUGHNESS, 0.30 + 0.18 * brushed, line);
             METALLIC = mix(METALLIC * (1.0 - 0.5 * patch * painted), 0.85, line);
+            ROUGHNESS = mix(mix(ROUGHNESS, 0.94, dull), 0.34, open);
+            METALLIC = mix(METALLIC * (1.0 - 0.92 * dull), 0.85, open);
             NORMAL_MAP = texture(normal_map, UV).rgb;
             NORMAL_MAP_DEPTH = normal_scale;
             // What the ground throws back, for which the engine has no light of its own: more the farther a face looks down.
