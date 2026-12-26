@@ -55,6 +55,14 @@ public partial class MenuScreens : Control
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        // Android: the data unpacked and the test build's switches set before anything reads them.
+        if (AndroidStart.Begin(GetTree()) is { } missing)
+        {
+            AddChild(AndroidStart.Page(missing));
+            _shotPath = null;
+            SetProcess(false);
+            return;
+        }
         Lang.Apply();
         // For automated checks: MACHINES_WIRED_DRIVE plays a whole run from here (see WiredDriver).
         WiredDriver.Attend(GetTree());

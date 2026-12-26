@@ -10,7 +10,15 @@
     <ProjectReference Include="..\..\net\Machines.Net\Machines.Net.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
+  <!-- There is no ASP.NET for Android: the game there takes the relay as a library without its web side and its program
+       (tools/release/build-android.sh). -->
+  <PropertyGroup Condition="'$(GodotTargetPlatform)' == 'android'">
+    <OutputType>Library</OutputType>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(GodotTargetPlatform)' == 'android'">
+    <Compile Remove="Program.cs;RelayHttp.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(GodotTargetPlatform)' != 'android'">
     <!-- Kestrel for the web side (RelayHttp). Private: the game hosts the relay over TCP only and must not need ASP.NET. -->
     <FrameworkReference Include="Microsoft.AspNetCore.App" PrivateAssets="all" />
   </ItemGroup>

@@ -1152,6 +1152,17 @@ data, ground textures, trees and rocks (`release-files.sh`), `variant.txt` and t
 assets. The Godot console may stay open for minutes after `--export-release` while MSBuild's servers run; the build
 scripts end them (`dotnet build-server shutdown`).
 
+**The Android test build** (`tools/release/build-android.sh <Godot console exe> 0.9.6`, `game/scripts/AndroidStart.cs`)
+is for trying on one's own phone whether the game runs there and how fast; it is not published. It goes straight into a
+Wired run in the classic look on Low, played with a mouse and a keyboard at the phone; there is no touch or controller
+play. It carries the remake's data but nothing of the original, and has no CD gate: `classic/` and `game-copy/` of an
+unpacked game on a PC are copied into the app's folder, `Android/data/io.github.marvinrunge.machines.test/files`, over
+USB or with `adb push`; until they are there the app names the folder on the screen. The first start writes `test.txt`
+there with `MACHINES_*` switches (an app has no environment), and each run its `log.txt` and `fps.csv`; the frame rate
+stands in the corner. The renderer is Godot's Mobile one, so what only Forward+ draws (SSAO, SSIL, volumetric fog,
+contact shadows) is missing. The desktop's compressed textures are unpacked where the phone cannot read them, which
+costs memory. The script needs the Android SDK, a JDK 17 and a debug keystore set in Godot's editor settings.
+
 **The CD gate and the download** (`game/scripts/DiscGate.cs`, `AssetDownload.cs`, the page `DiscGatePage.cs`): a
 packaged build imports nothing and starts only with CD 1 in a drive: on Windows a drive of type CD-ROM (a mounted
 `.iso` is one), on Linux a mount of an ISO 9660 or UDF file system (`/proc/self/mounts`; a drive's CD or a disc image

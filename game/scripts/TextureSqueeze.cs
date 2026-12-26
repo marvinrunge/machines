@@ -13,6 +13,9 @@ public static class TextureSqueeze
     /// <summary>Compresses <paramref name="image"/> in place, its mipmaps with it; one whose sides are no multiple of four stays as it is.</summary>
     public static void Compress(Image image, Image.CompressSource source)
     {
+        // A phone's graphics card reads none of these formats: compressed here, Godot would only unpack it again.
+        if (AndroidStart.Here && !RenderingServer.HasOsFeature("s3tc"))
+            return;
         if (image.IsCompressed() || image.GetWidth() % 4 != 0 || image.GetHeight() % 4 != 0)
             return;
         // MACHINES_OWN_COMPRESSOR=1 has the editor take the game's, to compare the two.
