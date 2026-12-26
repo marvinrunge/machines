@@ -321,7 +321,7 @@
     white-space: nowrap;
   }
 
-  /* The two downloads: a card each, its systems' buttons, what the first start downloads, and the HD models of the experimental one. */
+  /* The two downloads: a card each, its systems' buttons, what the first start downloads. */
   .row.variants { grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); align-items: start; }
   .variant { display: grid; gap: 14px; align-content: start; }
   .variant h4 { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 0; }
@@ -337,15 +337,6 @@
   .parts summary:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
   .assets { margin: 0; font-size: 15px; color: var(--dim); }
   .assets b { color: var(--text); font-weight: 600; }
-  .hd { border-top: 1px solid var(--edge); padding-top: 12px; display: grid; gap: 8px; }
-  .hd .count { color: var(--text); }
-  .hd .count b { color: var(--bright); font-weight: 600; }
-  .hdlists { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 6px 20px; font-size: 15px; }
-  .hdlists h5 { margin: 6px 0 2px; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); font-weight: 600; }
-  .hdlists ul { list-style: none; padding: 0; margin: 0; columns: 2 150px; column-gap: 16px; }
-  .hdlists li { break-inside: avoid; color: #b9c8ad; }
-  .hdlists li.made { color: var(--glow); }
-  .hdlists li small { color: var(--dim); }
 
   /* A few of the showcase's cards; machines.html has them all. */
   .showcase { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 12px 0 18px; }
@@ -420,7 +411,7 @@
       <video class="film" controls preload="none" playsinline poster="shots/trailer.jpg?v=hd" width="1920" height="1080" aria-label="The remake's trailer, 88 seconds, in the HD look, with the original's intro music">
         <source src="trailer.mp4?v=hd" type="video/mp4">
       </video>
-      <p data-t="trailerp">Recorded in the game in the new HD look, to the original's intro music. Most of the HD models are not in a download yet.</p>
+      <p data-t="trailerp">Recorded in the game in the new HD look, to the original's intro music.</p>
     </div>
   </section>
 
@@ -429,11 +420,11 @@
     <div class="row variants">
       <div class="chip card variant standard">
         <h4><span data-t="std">Standard</span> <span class="tagname" id="std-tag"></span></h4>
-        <p data-t="stdp">The stable test version, with the smaller download of assets.</p>
+        <p data-t="stdp">The stable test version, with every look.</p>
         <ul>
           <li data-t="std1">Campaign, skirmish, Wired, Battle, Arena, proving ground and online play</li>
-          <li data-t="std2">Classic and Overhauled look: the original's machines with sharpened textures</li>
-          <li data-t="std3">No story chapters and no HD remade machines</li>
+          <li data-t="std2">Three looks: Classic, Overhauled (the original's machines with sharpened textures) and HD (every machine and building built anew)</li>
+          <li data-t="std3">No story chapters</li>
         </ul>
         <div class="systems">
           <a class="chip button lit" id="standard-windows" href="https://github.com/marvinrunge/machines/releases"><span>Windows</span><small data-t="win">Windows 10/11, 64-bit</small></a>
@@ -443,10 +434,10 @@
       </div>
       <div class="chip card variant experimental">
         <h4><span data-t="exp">Experimental</span> <span class="tagname" id="exp-tag"></span></h4>
-        <p data-t="expp">Everything of the standard version, and what is being made. Not final: expect rough edges.</p>
+        <p data-t="expp">The story being made. Not final: expect rough edges. It is older than the standard version at the moment.</p>
         <ul>
           <li data-t="exp1">The story chapters made so far, unfinished and changing from version to version</li>
-          <li data-t="exp2">The HD look: machines remade in HD where they are done, the others overhauled</li>
+          <li data-t="exp2">Still without the HD look: that is in the standard version</li>
           <li data-t="exp3">More assets for the first start to download</li>
         </ul>
         <div class="systems">
@@ -454,10 +445,6 @@
           <a class="chip button" id="experimental-linux" href="https://github.com/marvinrunge/machines/releases"><span>Linux</span><small data-t="lin">64-bit, Vulkan</small></a>
         </div>
         <p class="assets" id="experimental-assets"></p>
-        <div class="hd" id="hd" hidden>
-          <div class="count" id="hd-count"></div>
-          <details class="parts"><summary data-t="hdList">Which machines have an HD model</summary><div class="hdlists" id="hd-lists"></div></details>
-        </div>
       </div>
     </div>
   </section>
@@ -481,7 +468,7 @@
   <section aria-labelledby="near">
     <h3 id="near" data-t="near">Up close</h3>
     <div class="chip card">
-      <p data-t="nearp">Pictures from the running game in the HD look. Most of these models are not in a download yet.</p>
+      <p data-t="nearp">Pictures from the running game in the HD look. The Standard download has them all.</p>
       <div class="near">
         <a href="shots/near/commander7.jpg"><img src="shots/near/commander7.jpg" width="1280" height="720" loading="lazy" alt="Imperator"><span>Imperator</span></a>
         <a href="shots/near/manta7.jpg"><img src="shots/near/manta7.jpg" width="1280" height="720" loading="lazy" alt="Manta"><span>Manta</span></a>
@@ -566,7 +553,7 @@
         <button type="button" data-old="classic" aria-pressed="true" data-t="vs1">Classic beside HD</button>
         <button type="button" data-old="overhauled" aria-pressed="false" data-t="vs2">Overhauled beside HD</button>
       </div>
-      <p data-t="lookp">The same moment of the same battle. Classic keeps the original’s models and ground, Overhauled sharpens them and adds the remake’s light, HD builds the machines anew. Drag the line to compare. Most of the HD models are not in a download yet.</p>
+      <p data-t="lookp">The same moment of the same battle. Classic keeps the original’s models and ground, Overhauled sharpens them and adds the remake’s light, HD builds the machines anew. Drag the line to compare.</p>
     </div>
   </section>
 
@@ -608,25 +595,24 @@
       intro: "Ein Fan-Remake des Echtzeit-Strategiespiels von 1999, von Grund auf neu in Godot 4. Befiehl von oben oder steuere jede Maschine selbst, allein, gegen die KI oder online.",
       download: "Herunterladen", downloadNote: "Windows und Linux",
       notes: "Neuerungen", source: "Quellcode",
-      trailer: "Trailer", trailerp: "Im Spiel aufgenommen, im neuen HD-Look, zur Intro-Musik des Originals. Die meisten HD-Modelle sind noch in keinem Download.",
+      trailer: "Trailer", trailerp: "Im Spiel aufgenommen, im neuen HD-Look, zur Intro-Musik des Originals.",
       downloads: "Herunterladen",
-      std: "Standard", stdp: "Die stabile Testversion, mit dem kleineren Download der Assets.",
+      std: "Standard", stdp: "Die stabile Testversion, mit allen Looks.",
       std1: "Kampagne, Gefecht, Überlebensmodus, Schlacht, Arena, Testgelände und Online-Spiel",
-      std2: "Look Klassisch und Überarbeitet: die Maschinen des Originals mit geschärften Texturen",
-      std3: "Ohne Story-Kapitel und ohne in HD neu gebaute Maschinen",
-      exp: "Experimentell", expp: "Alles aus der Standardversion und dazu, woran gerade gebaut wird. Nicht fertig: rechne mit Ecken und Kanten.",
+      std2: "Drei Looks: Klassisch, Überarbeitet (die Maschinen des Originals mit geschärften Texturen) und HD (alle Maschinen und Gebäude neu gebaut)",
+      std3: "Ohne Story-Kapitel",
+      exp: "Experimentell", expp: "Die Story, an der gerade gebaut wird. Nicht fertig: rechne mit Ecken und Kanten. Zurzeit älter als die Standardversion.",
       exp1: "Die bisher gebauten Story-Kapitel, unfertig und von Version zu Version anders",
-      exp2: "Der HD-Look: in HD neu gebaute Maschinen, wo sie fertig sind, die übrigen überarbeitet",
+      exp2: "Noch ohne den HD-Look: den hat die Standardversion",
       exp3: "Mehr Assets, die der erste Start herunterlädt",
       win: "Windows 10/11, 64 Bit", lin: "64 Bit, Vulkan",
-      hdList: "Welche Maschinen ein HD-Modell haben",
       showcase: "Maschinen und Gebäude", showcasep: "Alle Maschinen und Gebäude, in HD neu gebaut. Such dir eine aus und dreh sie.", showall: "Alle ansehen",
       modes: "Spielen",
       m1: "Kampagne", m1p: "Die Missionen des Originals, mit Einsatzbesprechungen und Filmen.",
       m2: "Gefecht", m2p: "Alle 32 Karten gegen die KI des Originals, allein oder mit Freunden.",
       m3: "Überlebensmodus", m3p: "Bau dir einen Helden und halte deinen Pod gegen endlose Wellen.",
       m4: "Schlacht", m4p: "Zwei Teams aus Helden, 2 gegen 2 bis 10 gegen 10, Bots auf freien Plätzen.",
-      near: "Aus der Nähe", nearp: "Bilder aus dem laufenden Spiel im HD-Look. Die meisten dieser Modelle sind noch in keinem Download.",
+      near: "Aus der Nähe", nearp: "Bilder aus dem laufenden Spiel im HD-Look. Der Standard-Download hat sie alle.",
       near_boss4: "Hummel", near_walker_proto: "Alter Läufer",
       wnew: "Neu", wexp: "Experimentell",
       m5: "Story", m5p: "Eine neue Geschichte: Drei Maschinen erwachen an Bord eines Mutterschiffs, fliehen und stürzen ab. Die Kapitel kommen nach und nach.",
@@ -636,7 +622,7 @@
       looks: "Drei Looks",
       sc1: "Gorillas", sc2: "Knights im Eis", sc3: "Im Gefecht", sc4: "Eine Basis",
       vs1: "Klassisch neben HD", vs2: "Überarbeitet neben HD",
-      lookp: "Derselbe Moment derselben Schlacht. Klassisch behält Modelle und Boden des Originals, Überarbeitet schärft sie und bringt das Licht des Remakes, HD baut die Maschinen neu. Zieh die Linie zum Vergleichen. Die meisten HD-Modelle sind noch in keinem Download.",
+      lookp: "Derselbe Moment derselben Schlacht. Klassisch behält Modelle und Boden des Originals, Überarbeitet schärft sie und bringt das Licht des Remakes, HD baut die Maschinen neu. Zieh die Linie zum Vergleichen.",
       hero: "Dein Held",
       h1: "Der Hangar", h1p: "Zieh Waffen, Module, Fähigkeiten und Chips auf die Plätze deines Chassis und lackiere es in deinen eigenen Farben.",
       h2: "Der Chassis-Baum", h2p: "Vom kleinen Grunt 1 bis zum Imperator. In der Schlacht erforschst du dein Chassis mit Erfahrung, über acht Stufen.",
@@ -768,53 +754,9 @@
   });
   renderDownloads();
 
-  // Which machines have an HD model (tools/release/hd-models.py writes hd-models.json from the experimental branch).
-  var hd = null;
-  function renderHd() {
-    if (!hd) return;
-    var de = document.documentElement.lang === "de";
-    document.getElementById("hd").hidden = false;
-    document.getElementById("hd-count").innerHTML = "";
-    var count = document.getElementById("hd-count");
-    var b = document.createElement("b");
-    b.textContent = hd.count.with + (de ? " von " : " of ") + hd.count.all;
-    count.appendChild(b);
-    count.appendChild(document.createTextNode(de
-      ? " Maschinen und Gebäuden haben schon ein HD-Modell. Die übrigen zeigen im HD-Look ihr überarbeitetes Modell."
-      : " machines and buildings have an HD model so far. The others show their overhauled model in the HD look."));
-    var lists = document.getElementById("hd-lists");
-    lists.textContent = "";
-    [["made", de ? "Mit HD-Modell" : "With an HD model"], ["open", de ? "Noch ohne" : "Not yet"]].forEach(function (group) {
-      var box = document.createElement("div");
-      var h = document.createElement("h5");
-      h.textContent = group[1];
-      box.appendChild(h);
-      var ul = document.createElement("ul");
-      hd.entries.filter(function (e) { return (e.hd !== "none") === (group[0] === "made"); }).forEach(function (e) {
-        var li = document.createElement("li");
-        if (group[0] === "made") li.className = "made";
-        li.textContent = de ? e.name_de : e.name;
-        var made = e.models.filter(function (m) { return m.hd; });
-        li.title = e.models.map(function (m) { return (m.weapons || e.name) + (m.hd ? " ✓" : ""); }).join("\n");
-        if (e.hd === "some") {
-          var small = document.createElement("small");
-          small.textContent = " (" + made.length + (de ? " von " : " of ") + e.models.length + ")";
-          li.appendChild(small);
-        }
-        ul.appendChild(li);
-      });
-      box.appendChild(ul);
-      lists.appendChild(box);
-    });
-  }
-  fetch("hd-models.json")
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (data) { hd = data; renderHd(); })
-    .catch(function () {});
-
-  // The notes with sizes and the HD list follow the language.
+  // The notes with sizes follow the language.
   document.querySelectorAll(".lang button").forEach(function (b) {
-    b.addEventListener("click", function () { renderDownloads(); renderHd(); });
+    b.addEventListener("click", function () { renderDownloads(); });
   });
 })();
 </script>
