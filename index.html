@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Machines Remake</title>
+<meta name="description" content="A fan remake of Machines: Wired for War (1999), rebuilt in Godot 4. Campaign, skirmish, survival, team battles, arena and online play.">
+<meta property="og:title" content="Machines Remake">
+<meta property="og:description" content="A fan remake of Machines: Wired for War (1999), rebuilt in Godot 4.">
+<meta property="og:image" content="https://marvinrunge.github.io/machines/shots/heroes.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#06140a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%239aa39a'%3E%3Crect x='1' y='7' width='4' height='3'/%3E%3Crect x='1' y='14' width='4' height='3'/%3E%3Crect x='1' y='21' width='4' height='3'/%3E%3Crect x='27' y='7' width='4' height='3'/%3E%3Crect x='27' y='14' width='4' height='3'/%3E%3Crect x='27' y='21' width='4' height='3'/%3E%3C/g%3E%3Crect x='5' y='4' width='22' height='24' fill='%230c2a12' stroke='%234a4f4a' stroke-width='2'/%3E%3Ctext x='16' y='21' font-family='Arial' font-weight='700' font-size='13' text-anchor='middle' fill='%23ffd95c'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* The game's menu colours (game/scripts/MenuTheme.cs). */
+  :root {
+    --text: #dbe6cc;
+    --bright: #ffd95c;
+    --dim: #7d8f75;
+    --on-light: #082108;
+    --well: #030b05;
+    --edge: #335c2e;
+    --glow: #6bfa47;
+    --frame: #4a4f4a;
+    --frame-dark: #1b211b;
+    --pin: #9aa39a;
+    --chip-top: #10301a;
+    --chip-bottom: #061a0b;
+    --board: #06140a;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--board); }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font: 400 17px/1.6 "Saira", "Segoe UI", system-ui, sans-serif;
+    background:
+      radial-gradient(ellipse 90% 70% at 50% 35%, rgba(4, 18, 8, 0.1), rgba(2, 8, 4, 0.7) 80%),
+      linear-gradient(rgba(3, 12, 6, 0.32), rgba(3, 12, 6, 0.32)),
+      url("board.jpg") center top / 1100px repeat,
+      var(--board);
+    background-attachment: fixed, fixed, fixed, fixed;
+  }
+  a { color: inherit; }
+  .page {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding-block: 32px 48px;
+    padding-left: max(24px, env(safe-area-inset-left, 0px));
+    padding-right: max(24px, env(safe-area-inset-right, 0px));
+    display: grid;
+    gap: 28px;
+  }
+
+  /* A chip: dark green body in a grey frame, pins down both sides. */
+  .chip {
+    position: relative;
+    background: linear-gradient(180deg, var(--chip-top), var(--chip-bottom));
+    border: 3px solid var(--frame);
+    box-shadow: inset 0 0 0 2px var(--frame-dark), 0 8px 18px rgba(0, 0, 0, 0.55);
+    margin-inline: 9px;
+  }
+  .chip::before, .chip::after {
+    content: "";
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    width: 7px;
+    background: repeating-linear-gradient(to bottom, var(--pin) 0 3px, transparent 3px 8px);
+    opacity: 0.85;
+  }
+  .chip::before { left: -11px; }
+  .chip::after { right: -11px; }
+
+  .label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin: 0 0 6px;
+  }
+
+  /* The top: the title chip and the language switch. */
+  .top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .title {
+    padding: 18px 34px 16px;
+    text-align: center;
+  }
+  .title h1 {
+    margin: 0;
+    font-size: clamp(40px, 6vw, 64px);
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--bright);
+  }
+  .title .sub {
+    margin-top: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    font-size: 17px;
+  }
+  .lang { display: flex; gap: 8px; margin-top: 8px; }
+  .lang button {
+    font: 600 14px/1 "Saira", system-ui, sans-serif;
+    letter-spacing: 0.08em;
+    color: var(--dim);
+    background: var(--well);
+    border: 2px solid var(--frame);
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+  .lang button[aria-pressed="true"] { color: var(--bright); border-color: var(--edge); }
+
+  /* The screen and the menu beside it. */
+  .main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 28px;
+    align-items: stretch;
+  }
+  .screen {
+    padding: clamp(28px, 5vw, 56px);
+    background: radial-gradient(ellipse at 50% 45%, #0b2a12 0%, #04120a 55%, #010603 100%);
+    border: 4px solid #2b302b;
+    box-shadow: inset 0 0 0 2px #0d120d, inset 0 0 60px rgba(0, 0, 0, 0.6), 0 10px 24px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+    min-width: 0;
+  }
+  .screen.pictured {
+    justify-content: flex-end;
+    min-height: clamp(420px, 50vw, 610px);
+    background: linear-gradient(180deg, transparent 42%, #04120a 63%), url("shots/heroes.jpg") center top / auto 65% no-repeat, #04120a;
+  }
+  .screen.pictured p { color: #dfe8d6; }
+  .screen h2 {
+    margin: 0;
+    font-size: clamp(28px, 3.6vw, 42px);
+    line-height: 1.15;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+  .screen p { margin: 0; max-width: 58ch; color: #b9c8ad; }
+  .version {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .version b { color: var(--glow); font-weight: 600; }
+
+  .menu { display: grid; gap: 16px; align-content: center; }
+  .button {
+    display: block;
+    padding: 14px 18px;
+    text-align: center;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 19px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: color 0.15s, background 0.15s;
+  }
+  .button small {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--dim);
+    font-weight: 500;
+    margin-top: 2px;
+  }
+  .button:hover, .button:focus-visible, .button.lit {
+    color: var(--on-light);
+    background: radial-gradient(ellipse 70% 120% at 50% 50%, #6bfa47 0%, #2fae1c 48%, #0d4a0b 100%);
+    outline: none;
+  }
+  .button:hover small, .button:focus-visible small, .button.lit small { color: #164d12; }
+
+  /* Sections below: a label and a row of chips. */
+  section { display: grid; gap: 14px; }
+  section > h3 {
+    margin: 0 9px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--bright);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 20px;
+  }
+  .card { padding: 18px 20px 20px; min-width: 0; }
+  .card h4 {
+    margin: 0 0 6px;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .card p { margin: 0; color: #b9c8ad; font-size: 16px; }
+
+  /* The modes, two a row, each with its picture on a small screen. */
+  .row.modes { grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
+  .shot {
+    display: block;
+    margin: 0 0 14px;
+    border: 3px solid #2b302b;
+    box-shadow: inset 0 0 0 1px #0d120d, 0 4px 10px rgba(0, 0, 0, 0.5);
+    background: var(--well);
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.25s; }
+  /* The trailer, framed as the pictures are. It is shot 2.39:1 inside a 16:9 frame (Cinematic's black bars),
+     so the frame takes the picture's shape and the bars are cut off; full screen shows the whole frame. */
+  .film {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto; /* not the 1080 of its height attribute */
+    aspect-ratio: 2.39 / 1;
+    object-fit: cover;
+    border: 3px solid #2b302b;
+    box-shadow: inset 0 0 0 1px #0d120d, 0 4px 10px rgba(0, 0, 0, 0.5);
+    background: #000;
+  }
+  .film + p { margin-top: 12px; }
+  .shot:hover img, .shot:focus-visible img { transform: scale(1.02); }
+  .shot:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+  /* Classic and Overhauled on one screen, the line between them dragged across. */
+  .compare {
+    --at: 50%;
+    position: relative;
+    border: 3px solid #2b302b;
+    box-shadow: inset 0 0 0 1px #0d120d, 0 4px 10px rgba(0, 0, 0, 0.5);
+    background: var(--well);
+    aspect-ratio: 16 / 9;
+    max-width: 100%;
+    overflow: hidden;
+    user-select: none;
+  }
+  .compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .compare .before { clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+  .compare .line {
+    position: absolute; top: 0; bottom: 0; left: var(--at);
+    width: 2px; margin-left: -1px;
+    background: var(--glow);
+    box-shadow: 0 0 8px var(--glow);
+    pointer-events: none;
+  }
+  .compare .grip {
+    position: absolute; top: 50%; left: 50%;
+    width: 38px; height: 38px; margin: -19px 0 0 -19px;
+    background: var(--well);
+    border: 2px solid var(--glow);
+    box-shadow: 0 0 10px rgba(107, 250, 71, 0.5);
+    display: grid; place-items: center;
+    color: var(--glow);
+    font: 700 16px/1 "Saira", system-ui, sans-serif;
+  }
+  .compare .tag {
+    position: absolute; top: 10px;
+    font: 600 13px/1 "Saira", system-ui, sans-serif;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 6px 9px;
+    background: rgba(3, 11, 5, 0.8);
+    border: 1px solid var(--edge);
+    pointer-events: none;
+  }
+  .compare .tag.left { left: 10px; color: var(--text); }
+  .compare .tag.right { right: 10px; color: var(--bright); }
+  @media (max-width: 520px) {
+    .compare .tag { top: 6px; font-size: 10px; letter-spacing: 0.08em; padding: 4px 6px; }
+    .compare .tag.left { left: 6px; }
+    .compare .tag.right { right: 6px; }
+    .compare .grip { width: 30px; height: 30px; margin: -15px 0 0 -15px; font-size: 14px; }
+  }
+  /* The range lies over the whole picture, unseen: dragging anywhere moves the line, the arrow keys too. */
+  .compare input {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    margin: 0; opacity: 0; cursor: ew-resize;
+  }
+  .compare:has(input:focus-visible) { outline: 2px solid var(--glow); outline-offset: 2px; }
+  .scenes { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 10px; }
+  .scenes button {
+    font: 600 14px/1 "Saira", system-ui, sans-serif;
+    letter-spacing: 0.06em;
+    color: var(--dim);
+    background: var(--well);
+    border: 2px solid var(--frame);
+    padding: 9px 12px;
+    cursor: pointer;
+  }
+  .scenes button[aria-pressed="true"] { color: var(--bright); border-color: var(--edge); }
+  .scenes button:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+  code, .field {
+    font-family: "Saira", ui-monospace, monospace;
+    font-weight: 500;
+    background: var(--well);
+    border: 1px solid var(--edge);
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+
+  /* The two downloads: a card each, its systems' buttons, what the first start downloads. */
+  .row.variants { grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); align-items: start; }
+  .variant { display: grid; gap: 14px; align-content: start; }
+  .variant h4 { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 0; }
+  .variant h4 .tagname { font-size: 14px; font-weight: 600; letter-spacing: 0.1em; color: var(--glow); }
+  .variant.experimental h4 .tagname { color: var(--bright); }
+  .variant ul { margin: 0; padding-left: 20px; color: #b9c8ad; font-size: 16px; }
+  .variant ul li::marker { color: var(--dim); }
+  .systems { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+  .systems .button { margin-inline: 9px; font-size: 18px; padding: 12px 14px; }
+  .systems .button.missing { opacity: 0.55; }
+  .parts { font-size: 15px; color: var(--dim); }
+  .parts summary { cursor: pointer; color: var(--text); }
+  .parts summary:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+  .assets { margin: 0; font-size: 15px; color: var(--dim); }
+  .assets b { color: var(--text); font-weight: 600; }
+
+  /* A few of the showcase's cards; machines.html has them all. */
+  .showcase { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 12px 0 18px; }
+  .showcase img { display: block; width: 100%; height: auto; background: radial-gradient(circle at 50% 45%, #5b6b5f, #1b2a20 75%); }
+  .near { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; margin: 14px 0 0; }
+  .near a { position: relative; display: block; text-decoration: none; aspect-ratio: 16 / 9; overflow: hidden; border: 3px solid #2b302b; background: var(--well); }
+  .near img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.25s; }
+  .near a:hover img, .near a:focus-visible img { transform: scale(1.03); }
+  .near a:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+  .near span { position: absolute; left: 8px; bottom: 8px; font: 600 14px/1 "Saira", system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 9px; background: rgba(3, 11, 5, 0.8); border: 1px solid var(--edge); color: var(--bright); }
+  @media (max-width: 640px) {
+    .near { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .near a { aspect-ratio: auto; }
+    .near img { height: auto; aspect-ratio: 16 / 9; }
+    .near span { position: static; display: block; font-size: 12px; padding: 7px 6px; border: 0; }
+  }
+  .card h4 .where { font-size: 12px; letter-spacing: 0.1em; color: var(--glow); margin-left: 8px; white-space: nowrap; }
+  .card h4 .where.exp { color: var(--bright); }
+  .button.showall { margin-inline: 9px; }
+  @media (max-width: 640px) { .showcase { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  footer {
+    margin: 8px 9px 0;
+    font-size: 14px;
+    color: var(--dim);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    justify-content: space-between;
+  }
+  footer p { margin: 0; max-width: 70ch; }
+  footer a { color: var(--text); }
+
+  @media (max-width: 820px) {
+    .main { grid-template-columns: minmax(0, 1fr); }
+    .screen.pictured { min-height: 0; padding-top: 52vw; background: linear-gradient(180deg, transparent 30vw, #04120a 50vw), url("shots/heroes.jpg") center top / auto 51vw no-repeat, #04120a; }
+    body { font-size: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .button { transition: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="top">
+    <div class="chip title">
+      <h1>MACHINES</h1>
+      <div class="sub">REMAKE</div>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="de" aria-pressed="false">DE</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="screen pictured">
+      <div class="version"><span data-t="build">Test build</span> · <b id="version">latest</b></div>
+      <h2 data-t="headline">Machines: Wired for War, rebuilt.</h2>
+      <p data-t="intro">A fan remake of the 1999 real-time strategy game, made from the ground up in Godot 4. Command from above or drive any machine yourself, alone, against the AI or online.</p>
+    </div>
+    <nav class="menu" aria-label="Downloads">
+      <a class="chip button lit" href="#download"><span data-t="download">Download</span><small data-t="downloadNote">Windows and Linux</small></a>
+      <a class="chip button" id="notes" href="https://github.com/marvinrunge/machines/releases"><span data-t="notes">Release notes</span></a>
+      <a class="chip button" href="https://github.com/marvinrunge/machines"><span data-t="source">Source code</span></a>
+    </nav>
+  </div>
+
+  <section aria-labelledby="trailer">
+    <h3 id="trailer" data-t="trailer">Trailer</h3>
+    <div class="chip card">
+      <video class="film" controls preload="none" playsinline poster="shots/trailer.jpg?v=hd" width="1920" height="1080" aria-label="The remake's trailer, 88 seconds, in the HD look, with the original's intro music">
+        <source src="trailer.mp4?v=hd" type="video/mp4">
+      </video>
+      <p data-t="trailerp">Recorded in the game in the new HD look, to the original's intro music.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="download">
+    <h3 id="download" data-t="downloads">Download</h3>
+    <div class="row variants">
+      <div class="chip card variant standard">
+        <h4><span data-t="std">Standard</span> <span class="tagname" id="std-tag"></span></h4>
+        <p data-t="stdp">The stable test version, with every look.</p>
+        <ul>
+          <li data-t="std1">Campaign, skirmish, Wired, Battle, Arena, proving ground and online play</li>
+          <li data-t="std2">Three looks: Classic, Overhauled (the original's machines with sharpened textures) and HD (every machine and building built anew)</li>
+          <li data-t="std3">No story chapters</li>
+        </ul>
+        <div class="systems">
+          <a class="chip button lit" id="standard-windows" href="https://github.com/marvinrunge/machines/releases"><span>Windows</span><small data-t="win">Windows 10/11, 64-bit</small></a>
+          <a class="chip button" id="standard-linux" href="https://github.com/marvinrunge/machines/releases"><span>Linux</span><small data-t="lin">64-bit, Vulkan</small></a>
+        </div>
+        <p class="assets" id="standard-assets"></p>
+      </div>
+      <div class="chip card variant experimental">
+        <h4><span data-t="exp">Experimental</span> <span class="tagname" id="exp-tag"></span></h4>
+        <p data-t="expp">The story being made. Not final: expect rough edges. It is older than the standard version at the moment.</p>
+        <ul>
+          <li data-t="exp1">The story chapters made so far, unfinished and changing from version to version</li>
+          <li data-t="exp2">Still without the HD look: that is in the standard version</li>
+          <li data-t="exp3">More assets for the first start to download</li>
+        </ul>
+        <div class="systems">
+          <a class="chip button" id="experimental-windows" href="https://github.com/marvinrunge/machines/releases"><span>Windows</span><small data-t="win">Windows 10/11, 64-bit</small></a>
+          <a class="chip button" id="experimental-linux" href="https://github.com/marvinrunge/machines/releases"><span>Linux</span><small data-t="lin">64-bit, Vulkan</small></a>
+        </div>
+        <p class="assets" id="experimental-assets"></p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="showcase">
+    <h3 id="showcase" data-t="showcase">Machines and buildings</h3>
+    <div class="chip card">
+      <p data-t="showcasep">Every machine and building, rebuilt in HD. Pick one and turn it round.</p>
+      <div class="showcase">
+        <a href="machines.html"><img src="machines/ADMINISTRATOR_7_COMMANDER-card.webp" width="320" height="320" loading="lazy" alt="Imperator"></a>
+        <a href="machines.html"><img src="machines/AGGRESSOR_4_ASSASSIN_LR_PLASMA_RIFLE_X2-card.webp" width="320" height="320" loading="lazy" alt="Thresher"></a>
+        <a href="machines.html"><img src="machines/AGGRESSOR_3_GRUNT_LR_HEAVY_BOLTER1_X2-card.webp" width="320" height="320" loading="lazy" alt="Grunt 3"></a>
+        <a href="machines.html"><img src="machines/AGGRESSOR_7_MANTA-card.webp" width="320" height="320" loading="lazy" alt="Manta"></a>
+        <a href="machines.html"><img src="machines/FACTORY_1_MILITARY-card.webp" width="320" height="320" loading="lazy" alt="Military Factory 1"></a>
+        <a href="machines.html"><img src="machines/ADMINISTRATOR_4_BOSS-card.webp" width="320" height="320" loading="lazy" alt="Bumblebee"></a>
+      </div>
+      <a class="chip button lit showall" href="machines.html"><span data-t="showall">See them all</span></a>
+    </div>
+  </section>
+
+  <section aria-labelledby="near">
+    <h3 id="near" data-t="near">Up close</h3>
+    <div class="chip card">
+      <p data-t="nearp">Pictures from the running game in the HD look. The Standard download has them all.</p>
+      <div class="near">
+        <a href="shots/near/commander7.jpg"><img src="shots/near/commander7.jpg" width="1280" height="720" loading="lazy" alt="Imperator"><span>Imperator</span></a>
+        <a href="shots/near/manta7.jpg"><img src="shots/near/manta7.jpg" width="1280" height="720" loading="lazy" alt="Manta"><span>Manta</span></a>
+        <a href="shots/near/boss4.jpg"><img src="shots/near/boss4.jpg" width="1280" height="720" loading="lazy" alt="Bumblebee"><span data-t="near_boss4">Bumblebee</span></a>
+        <a href="shots/near/gorilla5.jpg"><img src="shots/near/gorilla5.jpg" width="1280" height="720" loading="lazy" alt="Gorilla 5"><span>Gorilla 5</span></a>
+        <a href="shots/near/reaper4.jpg"><img src="shots/near/reaper4.jpg" width="1280" height="720" loading="lazy" alt="Thresher"><span>Thresher</span></a>
+        <a href="shots/near/reaper5.jpg"><img src="shots/near/reaper5.jpg" width="1280" height="720" loading="lazy" alt="Harvester"><span>Harvester</span></a>
+        <a href="shots/near/widow6.jpg"><img src="shots/near/widow6.jpg" width="1280" height="720" loading="lazy" alt="Widow"><span>Widow</span></a>
+        <a href="shots/near/ballista5.jpg"><img src="shots/near/ballista5.jpg" width="1280" height="720" loading="lazy" alt="Colossus"><span>Colossus</span></a>
+        <a href="shots/near/titan6.jpg"><img src="shots/near/titan6.jpg" width="1280" height="720" loading="lazy" alt="Titan"><span>Titan</span></a>
+        <a href="shots/near/commander6.jpg"><img src="shots/near/commander6.jpg" width="1280" height="720" loading="lazy" alt="Marshal"><span>Marshal</span></a>
+        <a href="shots/near/walker_proto.jpg"><img src="shots/near/walker_proto.jpg" width="1280" height="720" loading="lazy" alt="Old walker"><span data-t="near_walker_proto">Old walker</span></a>
+        <a href="shots/near/grunt5.jpg"><img src="shots/near/grunt5.jpg" width="1280" height="720" loading="lazy" alt="Old Iron"><span>Old Iron</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="modes">
+    <h3 id="modes" data-t="modes">Play</h3>
+    <div class="row modes">
+      <div class="chip card">
+        <a class="shot" href="shots/campaign.jpg?v=hd"><img src="shots/campaign.jpg?v=hd" width="1600" height="900" loading="lazy" alt="A campaign mission in the desert, seen from above"></a>
+        <h4><span data-t="m1">Campaign</span></h4>
+        <p data-t="m1p">The original missions, with their briefings and films.</p>
+      </div>
+      <div class="chip card">
+        <a class="shot" href="shots/skirmish.jpg?v=hd"><img src="shots/skirmish.jpg?v=hd" width="1600" height="900" loading="lazy" alt="A base of the red race with its machines, seen from above"></a>
+        <h4><span data-t="m2">Skirmish</span></h4>
+        <p data-t="m2p">All 32 maps against the original AI, alone or with friends.</p>
+      </div>
+      <div class="chip card">
+        <a class="shot" href="shots/wired.jpg?v=hd"><img src="shots/wired.jpg?v=hd" width="1600" height="900" loading="lazy" alt="Wired: the hero defends its pod"></a>
+        <h4><span data-t="m3">Wired</span></h4>
+        <p data-t="m3p">Build a hero and hold your pod against endless waves.</p>
+      </div>
+      <div class="chip card">
+        <a class="shot" href="shots/battle.jpg?v=hd"><img src="shots/battle.jpg?v=hd" width="1600" height="900" loading="lazy" alt="Two teams of heroes meet in a battle"></a>
+        <h4><span data-t="m4">Battle</span></h4>
+        <p data-t="m4p">Two teams of heroes, 2 vs 2 up to 10 vs 10, bots in free seats.</p>
+      </div>
+      <div class="chip card">
+        <a class="shot" href="shots/arena.jpg"><img src="shots/arena.jpg" width="1600" height="900" loading="lazy" alt="The Arena in third person: a hero on its lane with the troops of its team"></a>
+        <h4><span data-t="m6">Arena</span> <span class="where" data-t="wnew">New</span></h4>
+        <p data-t="m6p">Three against three on two lanes: troops, towers, a neutral boss and a shop at your base. Break a gate, then the enemy’s core.</p>
+      </div>
+      <div class="chip card">
+        <a class="shot" href="shots/proving.jpg"><img src="shots/proving.jpg" width="1600" height="900" loading="lazy" alt="The proving ground: a chosen machine before a row of targets"></a>
+        <h4><span data-t="m7">Proving ground</span> <span class="where" data-t="wnew">New</span></h4>
+        <p data-t="m7p">Every machine of Wired with any weapons, for nothing, against enemies that stand still or fight.</p>
+      </div>
+      <div class="chip card">
+        <a class="shot" href="shots/story.jpg"><img src="shots/story.jpg" width="1600" height="900" loading="lazy" alt="A scene of the story"></a>
+        <h4><span data-t="m5">Story</span> <span class="where exp" data-t="wexp">Experimental</span></h4>
+        <p data-t="m5p">A new story: three machines wake aboard a mothership, flee and crash. The chapters come one by one.</p>
+      </div>
+      <div class="chip card">
+        <a class="shot" href="shots/online.jpg"><img src="shots/online.jpg" width="1600" height="900" loading="lazy" alt="The multiplayer room"></a>
+        <h4><span data-t="m8">Together</span></h4>
+        <p data-t="m8p">Rooms for skirmish, Wired, Battle and the Arena. Bots fill the free seats in Battle and the Arena.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="looks">
+    <h3 id="looks" data-t="looks">Three looks</h3>
+    <div class="chip card">
+      <div class="compare" id="compare">
+        <img class="after" src="shots/compare/gorillas-hd.jpg" width="1600" height="900" alt="The scene in the HD look">
+        <img class="before" src="shots/compare/gorillas-classic.jpg" width="1600" height="900" alt="The same scene in the Classic look">
+        <span class="tag left" id="tag-before">Classic</span>
+        <span class="tag right">HD</span>
+        <div class="line"><span class="grip" aria-hidden="true">&#x2194;</span></div>
+        <input type="range" min="0" max="100" value="50" step="0.5" aria-label="Move the line">
+      </div>
+      <div class="scenes" id="scenes" role="group" aria-label="Scene">
+        <button type="button" data-scene="gorillas" aria-pressed="true" data-t="sc1">Gorillas</button>
+        <button type="button" data-scene="knights" aria-pressed="false" data-t="sc2">Knights on the ice</button>
+        <button type="button" data-scene="brawl" aria-pressed="false" data-t="sc3">In battle</button>
+        <button type="button" data-scene="base" aria-pressed="false" data-t="sc4">A base</button>
+      </div>
+      <div class="scenes" id="olds" role="group" aria-label="Look on the left">
+        <button type="button" data-old="classic" aria-pressed="true" data-t="vs1">Classic beside HD</button>
+        <button type="button" data-old="overhauled" aria-pressed="false" data-t="vs2">Overhauled beside HD</button>
+      </div>
+      <p data-t="lookp">The same moment of the same battle. Classic keeps the original’s models and ground, Overhauled sharpens them and adds the remake’s light, HD builds the machines anew. Drag the line to compare.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="hero">
+    <h3 id="hero" data-t="hero">Your hero</h3>
+    <div class="row modes">
+      <div class="chip card">
+        <a class="shot" href="shots/pod.jpg?v=hd"><img src="shots/pod.jpg?v=hd" width="1600" height="900" loading="lazy" alt="The hangar: an Imperator with its weapons on their slots, its values on the right and the inventory on the left"></a>
+        <h4 data-t="h1">The hangar</h4>
+        <p data-t="h1p">Drag weapons, modules, abilities and chips onto the slots of your chassis, and paint it in your own colours.</p>
+      </div>
+      <div class="chip card">
+        <a class="shot" href="shots/tree.jpg?v=hd"><img src="shots/tree.jpg?v=hd" width="1600" height="900" loading="lazy" alt="The chassis tree, from the Grunt 1 at the top down to the Imperator"></a>
+        <h4 data-t="h2">The chassis tree</h4>
+        <p data-t="h2p">From the small Grunt 1 up to the Imperator. In Battle you research your chassis with experience, through eight tiers.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="online">
+    <h3 id="online" data-t="online">Online</h3>
+    <div class="chip card">
+      <p data-t="onlinep">Open Multiplayer, type a name and press Connect: the public relay is already set, so nobody has to open a port. Join a room or open one. Everyone needs the same version.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p data-t="legal">A fan project, not affiliated with Night Dive Studios. You need your own Machines: Wired for War CD 1: the game downloads the assets made from it locked, and only the CD opens them. Free software under the GPLv3.</p>
+    <p><a href="https://github.com/marvinrunge/machines/issues" data-t="issues">Report a problem</a></p>
+  </footer>
+
+</div>
+<script>
+(function () {
+  var text = {
+    de: {
+      build: "Testversion",
+      headline: "Machines: Wired for War, neu gebaut.",
+      intro: "Ein Fan-Remake des Echtzeit-Strategiespiels von 1999, von Grund auf neu in Godot 4. Befiehl von oben oder steuere jede Maschine selbst, allein, gegen die KI oder online.",
+      download: "Herunterladen", downloadNote: "Windows und Linux",
+      notes: "Neuerungen", source: "Quellcode",
+      trailer: "Trailer", trailerp: "Im Spiel aufgenommen, im neuen HD-Look, zur Intro-Musik des Originals.",
+      downloads: "Herunterladen",
+      std: "Standard", stdp: "Die stabile Testversion, mit allen Looks.",
+      std1: "Kampagne, Gefecht, Überlebensmodus, Schlacht, Arena, Testgelände und Online-Spiel",
+      std2: "Drei Looks: Klassisch, Überarbeitet (die Maschinen des Originals mit geschärften Texturen) und HD (alle Maschinen und Gebäude neu gebaut)",
+      std3: "Ohne Story-Kapitel",
+      exp: "Experimentell", expp: "Die Story, an der gerade gebaut wird. Nicht fertig: rechne mit Ecken und Kanten. Zurzeit älter als die Standardversion.",
+      exp1: "Die bisher gebauten Story-Kapitel, unfertig und von Version zu Version anders",
+      exp2: "Noch ohne den HD-Look: den hat die Standardversion",
+      exp3: "Mehr Assets, die der erste Start herunterlädt",
+      win: "Windows 10/11, 64 Bit", lin: "64 Bit, Vulkan",
+      showcase: "Maschinen und Gebäude", showcasep: "Alle Maschinen und Gebäude, in HD neu gebaut. Such dir eine aus und dreh sie.", showall: "Alle ansehen",
+      modes: "Spielen",
+      m1: "Kampagne", m1p: "Die Missionen des Originals, mit Einsatzbesprechungen und Filmen.",
+      m2: "Gefecht", m2p: "Alle 32 Karten gegen die KI des Originals, allein oder mit Freunden.",
+      m3: "Überlebensmodus", m3p: "Bau dir einen Helden und halte deinen Pod gegen endlose Wellen.",
+      m4: "Schlacht", m4p: "Zwei Teams aus Helden, 2 gegen 2 bis 10 gegen 10, Bots auf freien Plätzen.",
+      near: "Aus der Nähe", nearp: "Bilder aus dem laufenden Spiel im HD-Look. Der Standard-Download hat sie alle.",
+      near_boss4: "Hummel", near_walker_proto: "Alter Läufer",
+      wnew: "Neu", wexp: "Experimentell",
+      m5: "Story", m5p: "Eine neue Geschichte: Drei Maschinen erwachen an Bord eines Mutterschiffs, fliehen und stürzen ab. Die Kapitel kommen nach und nach.",
+      m6: "Arena", m6p: "Drei gegen drei auf zwei Wegen: Truppen, Türme, ein neutraler Boss und ein Laden in deiner Basis. Brich ein Tor auf, dann den Kern des Gegners.",
+      m7: "Testgelände", m7p: "Jede Maschine des Überlebensmodus mit beliebigen Waffen, umsonst, gegen Gegner, die stillstehen oder kämpfen.",
+      m8: "Zusammen", m8p: "Räume für Gefecht, Überlebensmodus, Schlacht und Arena. In Schlacht und Arena füllen Bots die freien Plätze.",
+      looks: "Drei Looks",
+      sc1: "Gorillas", sc2: "Knights im Eis", sc3: "Im Gefecht", sc4: "Eine Basis",
+      vs1: "Klassisch neben HD", vs2: "Überarbeitet neben HD",
+      lookp: "Derselbe Moment derselben Schlacht. Klassisch behält Modelle und Boden des Originals, Überarbeitet schärft sie und bringt das Licht des Remakes, HD baut die Maschinen neu. Zieh die Linie zum Vergleichen.",
+      hero: "Dein Held",
+      h1: "Der Hangar", h1p: "Zieh Waffen, Module, Fähigkeiten und Chips auf die Plätze deines Chassis und lackiere es in deinen eigenen Farben.",
+      h2: "Der Chassis-Baum", h2p: "Vom kleinen Grunt 1 bis zum Imperator. In der Schlacht erforschst du dein Chassis mit Erfahrung, über acht Stufen.",
+      online: "Online",
+      onlinep: "Öffne Mehrspieler, gib einen Namen ein und drück Verbinden: Das öffentliche Relay ist schon eingetragen, niemand muss einen Port öffnen. Tritt einem Raum bei oder eröffne einen. Alle brauchen dieselbe Version.",
+      legal: "Ein Fan-Projekt, nicht verbunden mit Night Dive Studios. Du brauchst deine eigene CD 1 von Machines: Wired for War: Das Spiel lädt die daraus gemachten Assets verschlossen herunter, und nur die CD schließt sie auf. Freie Software unter der GPLv3.",
+      issues: "Problem melden"
+    }
+  };
+  var english = {};
+  document.querySelectorAll("[data-t]").forEach(function (el) { english[el.dataset.t] = el.textContent; });
+  text.en = english;
+
+  function setLanguage(lang) {
+    var table = text[lang] || english;
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-t]").forEach(function (el) {
+      if (table[el.dataset.t] && !el.dataset.fixed) el.textContent = table[el.dataset.t];
+    });
+    document.querySelectorAll(".lang button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+    });
+    try { localStorage.setItem("lang", lang); } catch (e) {}
+    compareText(lang);
+  }
+
+  // The comparison: the range moves the line, the buttons change the scene.
+  var compare = document.getElementById("compare");
+  var slider = compare.querySelector("input");
+  var before = compare.querySelector(".before"), after = compare.querySelector(".after");
+  var tag = document.getElementById("tag-before");
+  var shown = { scene: "gorillas", old: "classic" };
+  function compareText(lang) {
+    var de = lang === "de";
+    var old = shown.old === "classic" ? (de ? "Klassisch" : "Classic") : (de ? "Überarbeitet" : "Overhauled");
+    tag.textContent = old;
+    slider.setAttribute("aria-label", de ? "Links " + old + ", rechts HD: die Linie verschieben" : old + " on the left, HD on the right: move the line");
+    before.alt = de ? "Die Szene im Look " + old : "The scene in the " + old + " look";
+    after.alt = de ? "Dieselbe Szene im HD-Look" : "The same scene in the HD look";
+  }
+  slider.addEventListener("input", function () { compare.style.setProperty("--at", slider.value + "%"); });
+  function choose(row, key) {
+    var buttons = document.querySelectorAll("#" + row + " button");
+    buttons.forEach(function (b) {
+      b.addEventListener("click", function () {
+        shown[key] = b.dataset[key];
+        before.src = "shots/compare/" + shown.scene + "-" + shown.old + ".jpg";
+        after.src = "shots/compare/" + shown.scene + "-hd.jpg";
+        buttons.forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+        compareText(document.documentElement.lang);
+      });
+    });
+  }
+  choose("scenes", "scene");
+  choose("olds", "old");
+
+  var saved = null;
+  try { saved = localStorage.getItem("lang"); } catch (e) {}
+  var lang = saved || ((navigator.language || "").toLowerCase().indexOf("de") === 0 ? "de" : "en");
+  document.querySelectorAll(".lang button").forEach(function (b) {
+    b.addEventListener("click", function () { setLanguage(b.dataset.lang); });
+  });
+  setLanguage(lang);
+
+  // The two downloads, from Cloudflare R2: downloads/<standard|experimental>/latest.json, which
+  // tools/release/publish-game.sh writes with the newest version's archives (one per system: game only) and
+  // assetsSize, what the game downloads at its first start. ?mock=<relative folder> reads the same files from there
+  // instead (<folder>/downloads/<variant>/latest.json), to check the page without the bucket.
+  var BUCKET = "https://pub-2f3f79ee7a8b4cfd9f70c379510edfb6.r2.dev";
+  var mock = new URLSearchParams(location.search).get("mock");
+  if (mock && !/^[\w./-]+$/.test(mock) || mock && mock.indexOf("//") >= 0) mock = null;
+  var words = {
+    en: { soon: "not out yet", first: "The first start downloads about {0} of assets, and later starts only what an update changed.", firstSoon: "The game downloads its assets at the first start, and later only what an update changed." },
+    de: { soon: "noch nicht da", first: "Der erste Start lädt etwa {0} an Assets herunter, spätere Starts nur, was ein Update geändert hat.", firstSoon: "Das Spiel lädt seine Assets beim ersten Start herunter, später nur, was ein Update geändert hat." }
+  };
+  function word(key) { return (words[document.documentElement.lang] || words.en)[key]; }
+  var downloads = { standard: null, experimental: null };
+  function size(n) { return n >= 1073741824 ? (n / 1073741824).toFixed(1) + " GB" : Math.round(n / 1048576) + " MB"; }
+  function renderDownloads() {
+    ["standard", "experimental"].forEach(function (variant) {
+      var latest = downloads[variant];
+      document.getElementById(variant === "standard" ? "std-tag" : "exp-tag").textContent = latest ? "v" + latest.version : "";
+      ["windows", "linux"].forEach(function (system) {
+        var file = latest && (latest.files || []).filter(function (f) { return f.os === system; })[0];
+        var link = document.getElementById(variant + "-" + system);
+        var note = link.querySelector("small");
+        note.dataset.fixed = "1";
+        var base = (text[document.documentElement.lang] || english)[note.dataset.t];
+        if (!file) {
+          link.removeAttribute("href");
+          link.setAttribute("aria-disabled", "true");
+          link.classList.add("missing");
+          note.textContent = base + " · " + word("soon");
+          return;
+        }
+        link.classList.remove("missing");
+        link.removeAttribute("aria-disabled");
+        link.href = file.url;
+        link.setAttribute("download", file.name);
+        link.title = file.name;
+        note.textContent = base + " · " + size(file.size);
+      });
+      var assets = document.getElementById(variant + "-assets");
+      assets.textContent = "";
+      if (latest && latest.assetsSize > 0) {
+        var parts = word("first").split("{0}");
+        var b = document.createElement("b");
+        b.textContent = size(latest.assetsSize);
+        assets.appendChild(document.createTextNode(parts[0]));
+        assets.appendChild(b);
+        assets.appendChild(document.createTextNode(parts[1]));
+      } else {
+        assets.textContent = word("firstSoon");
+      }
+    });
+  }
+  ["standard", "experimental"].forEach(function (variant) {
+    fetch((mock || BUCKET) + "/downloads/" + variant + "/latest.json", { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (latest) {
+        downloads[variant] = latest;
+        if (variant === "standard" && latest) {
+          document.getElementById("version").textContent = "v" + latest.version;
+          document.getElementById("notes").href = "https://github.com/marvinrunge/machines/releases/tag/v" + latest.version;
+        }
+        renderDownloads();
+      })
+      .catch(function () { renderDownloads(); });
+  });
+  renderDownloads();
+
+  // The notes with sizes follow the language.
+  document.querySelectorAll(".lang button").forEach(function (b) {
+    b.addEventListener("click", function () { renderDownloads(); });
+  });
+})();
+</script>
+</body>
+</html>
