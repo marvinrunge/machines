@@ -42,6 +42,7 @@ public class GoldenBundleTests(ITestOutputHelper output)
         [GoldenCase.SkirmishEconomyFourWay.Name] = ("SkirmishEconomyFourWaySums", null),
         [GoldenCase.SkirmishLateGameFourWay.Name] = ("SkirmishLateGameFourWaySums", null),
         [GoldenCase.SkirmishWarFourWay.Name] = ("SkirmishWarFourWaySums", null),
+        [GoldenCase.TallShotsFourWay.Name] = ("TallShotsFourWaySums", null),
     };
 
     private static T PinnedIn<T>(string field) =>

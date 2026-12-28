@@ -78,7 +78,7 @@ public sealed partial class GameWorld
     /// </summary>
     public bool ClearShot(Actor shooter, Actor target)
     {
-        var (from, to) = (AimPoint(shooter), AimPoint(target));
+        var (from, to) = (ShotPoint(shooter), ShotPoint(target));
         // A wave unit of the armoury fires from its gun, which a tall one carries above the room's scrap (GameWorld.StoryCharge).
         if (Story is not null && shooter is Machine gunner)
             from = StoryGunPoint(gunner, from);
@@ -110,6 +110,20 @@ public sealed partial class GameWorld
             _ => 1,
         };
         return new Vector3(actor.Position, ground + up);
+    }
+
+    /// <summary>
+    /// Where a shot at or from an actor goes: the middle of its body. The original drew its line of fire between the middles
+    /// of the models' bounding boxes (MachLogCanAttack::IHaveClearWeaponPathToHim), 4.6 m up for a Commander 5; its aim point
+    /// here, <see cref="AimPoint"/>, goes by the radius and lies 1.2 m up, so that every swell of the ground stopped it. Only
+    /// with <see cref="MatchOptions.TallShots"/>, and not in the remake's own modes, whose sights and cover go by the aim point.
+    /// </summary>
+    public Vector3 ShotPoint(Actor actor)
+    {
+        var point = AimPoint(actor);
+        if (Options.TallShots && Wired is null && Battle is null && Story is null && FittedBodyOf(actor) is { } body)
+            point.Z = MathF.Max(point.Z, (body.Bottom + body.Top) / 2);
+        return point;
     }
 
     /// <summary>What a machine is firing at: only an attack fires (MachLogAttackOperation), and one standing its ground at the nearest it can hit; nothing while it is busy.</summary>
@@ -518,7 +532,7 @@ public sealed partial class GameWorld
         {
             // Beyond the weapon's reach: as far along the line of sight as it reaches.
             if (height is { } beyond)
-                height = AimPoint(shooter).Z + (beyond - AimPoint(shooter).Z) * weapon.Spec.Range / offset.Length();
+                height = ShotPoint(shooter).Z + (beyond - ShotPoint(shooter).Z) * weapon.Spec.Range / offset.Length();
             point = shooter.Position + Vector2.Normalize(offset) * weapon.Spec.Range;
         }
         float Off(Actor a) => a is Construction building ? building.DistanceFrom(point) : MathF.Max(0, Vector2.Distance(a.Position, point) - a.Radius);
@@ -542,7 +556,7 @@ public sealed partial class GameWorld
             return;
         }
         if (!offSight && !Flies(weapon) && !weapon.IsArea && Terrain is { } ground
-            && ground.FirstBlocked(AimPoint(shooter), new Vector3(point, aimHeight), ends: ShotEnds) is { } share)
+            && ground.FirstBlocked(ShotPoint(shooter), new Vector3(point, aimHeight), ends: ShotEnds) is { } share)
         {
             Raise(new GameEvent(GameEventKind.Fired, shooter.Id, shooter.Position, null, weapon.Spec.TypeName, Gun: GunOf(shooter, weapon)));
             Raise(new GameEvent(GameEventKind.Impact, shooter.Id, Vector2.Lerp(shooter.Position, point, share), null, weapon.Spec.TypeName));

@@ -57,7 +57,7 @@ public sealed record Replay(MatchInfo Match, IReadOnlyList<Turn> Turns, long Tic
             throw new RecordingTooOldException();
         var replay = JsonSerializer.Deserialize<Replay>(json, NetJson.Options) ?? throw new JsonException("empty replay");
         // A match recorded before machines had fitted bodies played with the original's circles, one recorded before the
-        // computers' skirmish rules, their economy, their late game or the hard ones' war with the AI as it was, one recorded before the Demon Warlord could be built without him, one recorded before carriers put down whole ore with the bank topped up for nothing (MatchOptions.WholeOre), one recorded before two labs could research the same item at once with labs that could not (MatchOptions.SharedResearch), and a Wired run recorded before brisk waves had
+        // computers' skirmish rules, their economy, their late game or the hard ones' war with the AI as it was, one recorded before the Demon Warlord could be built without him, one recorded before carriers put down whole ore with the bank topped up for nothing (MatchOptions.WholeOre), one recorded before two labs could research the same item at once with labs that could not (MatchOptions.SharedResearch), one recorded before technicians came out of labs with technicians that stay in (MatchOptions.LeaveLabs), one recorded before machines fired from their middles with the low line of fire (MatchOptions.TallShots), and a Wired run recorded before brisk waves had
         // none; each plays back so: its options lack the field, which would otherwise read as today's default.
         var options = replay.Match.Options;
         if (stamp.Match?.Options?.FittedBodies is null)
@@ -74,6 +74,10 @@ public sealed record Replay(MatchInfo Match, IReadOnlyList<Turn> Turns, long Tic
             options = options with { WholeOre = false };
         if (stamp.Match?.Options?.SharedResearch is null)
             options = options with { SharedResearch = false };
+        if (stamp.Match?.Options?.LeaveLabs is null)
+            options = options with { LeaveLabs = false };
+        if (stamp.Match?.Options?.TallShots is null)
+            options = options with { TallShots = false };
         if (stamp.Match?.Options?.DemonWarlord is null)
             options = options with { DemonWarlord = false };
         if (options.Wired is { } wired && stamp.Match?.Options?.Wired?.BriskWaves is null)
@@ -93,14 +97,14 @@ public sealed record Replay(MatchInfo Match, IReadOnlyList<Turn> Turns, long Tic
 
     /// <summary>
     /// The fields of a recording read before the rest: its format, and which of the options added since its options name
-    /// (machines' fitted bodies, the computers' skirmish rules, their economy, their late game and the hard ones' war, the Demon Warlord, carriers' whole ore, labs' shared research, the heroes' gun arcs, and whether a Wired
+    /// (machines' fitted bodies, the computers' skirmish rules, their economy, their late game and the hard ones' war, the Demon Warlord, carriers' whole ore, labs' shared research, technicians leaving labs, machines' shots from their middles, the heroes' gun arcs, and whether a Wired
     /// run's waves are brisk ones).
     /// </summary>
     private sealed record Stamp(int Format = 0, StampedMatch? Match = null);
 
     private sealed record StampedMatch(StampedOptions? Options = null);
 
-    private sealed record StampedOptions(bool? FittedBodies = null, bool? SkirmishAi = null, bool? SkirmishEconomy = null, bool? SkirmishLateGame = null, bool? SkirmishWar = null, bool? DemonWarlord = null, bool? WholeOre = null, bool? SharedResearch = null, bool? HeroGunArc = null, StampedWired? Wired = null);
+    private sealed record StampedOptions(bool? FittedBodies = null, bool? SkirmishAi = null, bool? SkirmishEconomy = null, bool? SkirmishLateGame = null, bool? SkirmishWar = null, bool? DemonWarlord = null, bool? WholeOre = null, bool? SharedResearch = null, bool? LeaveLabs = null, bool? TallShots = null, bool? HeroGunArc = null, StampedWired? Wired = null);
 
     private sealed record StampedWired(bool? BriskWaves = null);
 

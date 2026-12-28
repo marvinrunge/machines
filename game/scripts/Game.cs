@@ -2922,10 +2922,10 @@ public partial class Game : Node3D
         }
     }
 
-    /// <summary>The same scenario again from the start (the Restart button).</summary>
+    /// <summary>The same scenario again from the start (the Restart button), from new places where they were drawn at random.</summary>
     public void Restart()
     {
-        MatchRequest.Current = MatchRequest.Current with { Saved = null, Seed = null, ResumeFrom = null };
+        MatchRequest.Current = MatchRequest.Current.Again(new Random());
         GetTree().ChangeSceneToFile("res://scenes/Main.tscn");
     }
 

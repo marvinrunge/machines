@@ -92,6 +92,25 @@ public class MatchOptionsTests
     }
 
     [Fact]
+    public void Random_starts_drawn_again_move_the_player_and_keep_their_colour_and_the_number_of_races()
+    {
+        var slots = new[] { Race.Red, Race.Blue, Race.Green, Race.Yellow };
+        var starts = StartPositions.Assign(slots, players: 3, Race.Yellow, random: true, new Random(1));
+        var places = new HashSet<Race>();
+        var rng = new Random(2);
+        for (var again = 0; again < 40; again++)
+        {
+            starts = starts.Redrawn(slots, rng);
+            places.Add(starts.PlayerSlot);
+            Assert.Equal(3, starts.Players.Count);
+            Assert.Equal(Race.Yellow, starts.Colours[starts.PlayerSlot]);
+            Assert.Equal(Controller.Player, starts.Players[starts.PlayerSlot]);
+            Assert.Equal(2, starts.Players.Values.Count(c => c == Controller.Ai));
+        }
+        Assert.Equal(4, places.Count);
+    }
+
+    [Fact]
     public void A_timed_game_goes_to_the_highest_score()
     {
         var world = NewMatch(new MatchOptions { Victory = VictoryCondition.Timer, TimeLimit = 5 });

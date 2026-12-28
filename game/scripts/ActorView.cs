@@ -880,33 +880,22 @@ public partial class ActorView : Node3D
     public static bool Weathered { get; set; }
 
     /// <summary>
-    /// How worn the paint is (LackShader), by how long it has stood in the field and the worst damage it took: new machines and
-    /// buildings come out nearly clean, and a repair mends the plates but not the paint.
+    /// How worn the paint is and how much of a wreck it looks (LackShader), by how long it has stood in the field and the damage
+    /// it has now (<see cref="DamageLook"/>): new machines and buildings come out nearly clean, and a repair takes the damage back.
     /// </summary>
     private void WearDown(Actor actor)
     {
-        if (actor.MaxHitPoints > 0 && actor is not Construction { Complete: false })
-            _worst = Mathf.Max(_worst, 1 - actor.HitPoints / (float)actor.MaxHitPoints);
-        var age = Weathered ? 1 : Mathf.Min(1, LackShader.FreshAge + WornByTime * Mathf.Min(_served / WornAfter, 1) + WornByDamage * _worst);
-        // In steps, each of which every part has to be told; a new rig (Refit) starts over.
-        age = Mathf.Snapped(age, 0.05f);
-        var wreck = actor.MaxHitPoints > 0 && actor is not Construction { Complete: false }
-            ? Mathf.Snapped(Mathf.Max(Wreck(1 - actor.HitPoints / (float)actor.MaxHitPoints), WreckScars * Wreck(_worst)), 0.05f) : 0;
+        // Machines and buildings alike (user 2026-12-25: "Einbauen", "Und bei Gebäuden?"); a site going up is no wreck.
+        var lost = actor.MaxHitPoints > 0 && actor is not Construction { Complete: false } ? 1 - actor.HitPoints / (float)actor.MaxHitPoints : 0;
+        var (age, wreck) = DamageLook.Of(LackShader.FreshAge, _served, lost, Weathered);
+        // A new rig (Refit) starts over.
         if (Mathf.IsEqualApprox(age, _worn) && Mathf.IsEqualApprox(wreck, _wrecked) && _wornModel == _model)
             return;
         (_worn, _wrecked, _wornModel) = (age, wreck, _model);
         LackShader.Wear(this, age, wreck, actor.Id, actor is Construction);
     }
 
-    /// <summary>How much of a wreck a machine looks with that share of its hit points gone: not at all to half of them, wholly near the end.</summary>
-    private static float Wreck(float lost) => Mathf.SmoothStep(0, 1, Mathf.Clamp((lost - 0.45f) / 0.45f, 0, 1));
-
-    // A repair takes most of it back; scars stay. Machines and buildings alike (user 2026-12-25: "Einbauen", "Und bei Gebäuden?"); a site going up is no wreck.
-    private const float WreckScars = 0.35f;
-
-    // Twenty minutes in the field wear as much as they can; a wreck's worth of damage does the rest.
-    private const float WornAfter = 1200, WornByTime = 0.3f, WornByDamage = 0.5f;
-    private float _served, _worst, _worn = -1, _wrecked;
+    private float _served, _worn = -1, _wrecked;
     private Node? _wornModel;
 
     /// <summary>Whether the match is a Wired run.</summary>

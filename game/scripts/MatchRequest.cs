@@ -81,6 +81,19 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
     }
 
     /// <summary>
+    /// This match from the start: a new world, and where the skirmish menu drew the start positions at random
+    /// (<see cref="MatchOptions.RandomStarts"/>) new ones, the players told anew from them (a saved game named its own).
+    /// </summary>
+    public MatchRequest Again(Random rng)
+    {
+        var again = this with { Saved = null, Seed = null, ResumeFrom = null };
+        if (!Options.RandomStarts || Network is not null || Replay is not null)
+            return again;
+        var starts = Starts.Redrawn(Paths.Data.LoadScenario(Scenario).Races.Select(r => r.Race).ToList(), rng);
+        return new MatchRequest(Scenario, Planet, starts, Options);
+    }
+
+    /// <summary>
     /// A saved game carried on by its first person. A story's brings the story's progress back to what it was with it, and is
     /// the save the story goes on from now.
     /// </summary>

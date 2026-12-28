@@ -104,7 +104,7 @@ public sealed partial class GameWorld
     /// <summary>Where a moving target will be, along the way it is facing (MachActor::predictedTargetOffset).</summary>
     private Vector3 Predicted(Actor target, float seconds)
     {
-        var aim = AimPoint(target);
+        var aim = ShotPoint(target);
         if (target is not Machine machine)
             return aim;
         var speed = _motion.TryGetValue(machine.Id, out var motion) ? motion.Speed : machine.PathIndex < machine.Path.Count ? machine.Stats.Speed : 0;
@@ -118,7 +118,7 @@ public sealed partial class GameWorld
     /// </summary>
     private Vector3 Aimed(Actor shooter, WeaponMount weapon, Actor target)
     {
-        var (from, spec) = (AimPoint(shooter), weapon.Spec);
+        var (from, spec) = (ShotPoint(shooter), weapon.Spec);
         var mark = Predicted(target, Vector2.Distance(shooter.Position, target.Position) / MathF.Max(1, spec.ProjectileSpeed));
         var way = mark - from;
         var distance = way.Length();
@@ -611,7 +611,7 @@ public sealed partial class GameWorld
     /// </summary>
     private void Spray(Actor shooter, WeaponSpec weapon, Vector3 towards)
     {
-        var from = AimPoint(shooter);
+        var from = ShotPoint(shooter);
         var way = towards - from;
         var heading = Heading(shooter);
         var along = way.LengthSquared() > 1e-4f ? Vector3.Normalize(way) : new Vector3(DetMath.Cos(heading), DetMath.Sin(heading), 0);

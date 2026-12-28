@@ -91,9 +91,13 @@ public partial class Game
     /// player may look at but not order (MayOrder), leads nothing: the cursor shows no order the click would not carry out.
     /// </summary>
     private Actor? Leading => _selection.Select(World.Find).OfType<Actor>()
-        .FirstOrDefault(a => a is not Machine { Inside: not null } && (a.Race != Player || MayOrder(a)));
+        .FirstOrDefault(a => (a is not Machine machine || !Carried(machine)) && (a.Race != Player || MayOrder(a)));
 
-    private List<Machine> Movers() => SelectedMachines().Where(m => m.Inside is null).ToList();
+    // Those in a building take orders too, and come out by the door for them: the garrisoned, and technicians in labs.
+    private List<Machine> Movers() => SelectedMachines().Where(m => !Carried(m)).ToList();
+
+    /// <summary>Whether a machine rides in an APC, where no order reaches it until it is let out.</summary>
+    private bool Carried(Machine machine) => machine.Inside is { } inside && World.Find<Construction>(inside) is null;
 
     /// <summary>
     /// What a machine is to the cursor and the orders: its type, but a Wired hero built on a constructor, a spy or a geo

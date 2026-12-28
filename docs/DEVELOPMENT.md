@@ -244,7 +244,8 @@ Design doc: [Machines Remake — Game Design Document](https://claude.ai/artifac
   real orbits, round the sky, with the planets' own pictures of them; barrels and pipes that turn to face
   the camera; turning ore holograms over found mineral sites; new machines come out on the factory pad,
   and a factory's assembly point (B) gathers them; machines walk into labs and garrisons through the door,
-  which slides open; the AI sends hurt machines into garrisons. Buildings turn with Space while placing.
+  which slides open, and come out by it when ordered, technicians at work in a lab too (`MatchOptions.LeaveLabs`; a
+  squadron's order leaves those at work); the AI sends hurt machines into garrisons. Buildings turn with Space while placing.
   Plasma and pulse bolts, missiles and stings fly as the original's own models and do their damage where
   they strike, so slow ones can be dodged; in first person the trigger fires where the crosshair points.
   Rounds leave from the weapons' own muzzles and fly straight at what they aim at, up to flyers too. First

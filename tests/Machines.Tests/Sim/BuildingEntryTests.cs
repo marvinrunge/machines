@@ -171,6 +171,91 @@ public class BuildingEntryTests
         Assert.NotEqual(technicians[0].Position, technicians[1].Position);
     }
 
+    /// <summary>A match with a lab of the player's and a technician at work in it.</summary>
+    private static (GameWorld World, Construction Lab, Machine Technician) AtWork(bool leaveLabs = true)
+    {
+        var world = FormationTests.NewMatch(options: new MatchOptions { LeaveLabs = leaveLabs });
+        var lab = world.AddConstruction(Race.Red, Open(world), "HARDWARE_LAB", "CIVILIAN", 1, 0, complete: true);
+        var technician = world.AddMachine(Race.Red, lab.EntranceOutside!.Value + new Vector2(10, 0), "TECHNICIAN", "LAB_TECH", 2, null);
+        world.Issue(new EnterLabCommand(Race.Red, [technician.Id], lab.Id));
+        Run(world, 30, () => technician.Inside is not null);
+        Assert.Contains(technician.Id, lab.Technicians);
+        return (world, lab, technician);
+    }
+
+    [Fact]
+    public void A_technician_ordered_away_comes_out_of_its_lab_and_can_go_back()
+    {
+        var (world, lab, technician) = AtWork();
+        var away = FormationTests.FreePointNear(world, lab.EntranceOutside!.Value + new Vector2(40, 0));
+
+        world.Issue(new MoveCommand(Race.Red, [technician.Id], away));
+        Run(world, 60, () => technician.Order is IdleOrder && technician.Inside is null);
+
+        Assert.Null(technician.Inside);
+        Assert.Empty(lab.Technicians);
+        Assert.InRange(Vector2.Distance(away, technician.Position), 0, 5);
+
+        world.Issue(new EnterLabCommand(Race.Red, [technician.Id], lab.Id));
+        Run(world, 60, () => technician.Inside is not null);
+        Assert.Equal([technician.Id], lab.Technicians);
+    }
+
+    [Fact]
+    public void Stop_lets_a_technician_out_and_the_same_lab_again_leaves_it_at_work()
+    {
+        var (world, lab, technician) = AtWork();
+        var bay = technician.Position;
+        world.Issue(new EnterLabCommand(Race.Red, [technician.Id], lab.Id));
+        world.Step();
+        Assert.Equal(lab.Id, technician.Inside);
+        Assert.Equal(bay, technician.Position);
+
+        world.Issue(new StopCommand(Race.Red, [technician.Id]));
+        world.Step();
+        Assert.Null(technician.Inside);
+        Assert.Empty(lab.Technicians);
+        Assert.True(world.Nav.IsFree(technician.Position, crossesWater: false));
+    }
+
+    [Fact]
+    public void A_technician_in_a_lab_can_be_recycled()
+    {
+        var (world, _, technician) = AtWork();
+        world.AddConstruction(Race.Red, FormationTests.FreePointNear(world, technician.Position + new Vector2(80, 0)), "SMELTER", null, 1, 0, complete: true);
+
+        world.Issue(new RecycleCommand(Race.Red, [technician.Id]));
+        Run(world, 90, () => world.Find<Machine>(technician.Id) is null);
+
+        Assert.Null(world.Find<Machine>(technician.Id));
+    }
+
+    [Fact]
+    public void A_technician_driven_from_its_station_drives_out_of_the_lab()
+    {
+        var (world, lab, technician) = AtWork();
+        var way = lab.EntranceOutside!.Value - lab.EntranceInside!.Value;
+        technician.Position = lab.EntranceInside.Value;
+        technician.Facing = MathF.Atan2(way.Y, way.X);
+
+        Drive(world, technician, 10, until: () => technician.Inside is null);
+
+        Assert.Null(technician.Inside);
+        Assert.Empty(lab.Technicians);
+        Assert.Empty(lab.Garrisoned);
+    }
+
+    [Fact]
+    public void In_a_match_from_before_a_technician_stays_in_its_lab()
+    {
+        var (world, lab, technician) = AtWork(leaveLabs: false);
+        world.Issue(new StopCommand(Race.Red, [technician.Id]));
+        world.Issue(new MoveCommand(Race.Red, [technician.Id], lab.EntranceOutside!.Value + new Vector2(40, 0)));
+        Run(world, 2);
+        Assert.Equal(lab.Id, technician.Inside);
+        Assert.Contains(technician.Id, lab.Technicians);
+    }
+
     [Fact]
     public void A_technician_driven_into_its_lab_stays_to_work_when_let_go()
     {

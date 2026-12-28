@@ -316,10 +316,11 @@ public sealed partial class GameWorld
     public static int GarrisonStations(Construction garrison) =>
         Math.Max(1, garrison.Stats.Geometry.Count(g => g.Keyword == "STATION" && g.Args[^1] == "PARK"));
 
-    /// <summary>Brings a garrisoned machine (or a spy in an enemy lab) out by the door; does nothing for anyone else.</summary>
+    /// <summary>Brings a garrisoned machine, a spy in an enemy lab or a technician in its own (<see cref="MatchOptions.LeaveLabs"/>) out by the door; does nothing for anyone else.</summary>
     private void LeaveGarrison(Machine machine)
     {
-        if (machine.Inside is not { } id || Find<Construction>(id) is not { } garrison || !garrison.Garrisoned.Remove(machine.Id))
+        if (machine.Inside is not { } id || Find<Construction>(id) is not { } garrison
+            || !garrison.Garrisoned.Remove(machine.Id) && !(Options.LeaveLabs && garrison.Technicians.Remove(machine.Id)))
             return;
         machine.Inside = null;
         machine.Stealing = null;

@@ -160,7 +160,8 @@ public sealed partial class GameWorld
                 var entering = Own<Machine>(enter, enter.Technicians).Where(m => own ? m.Spec.Type == "TECHNICIAN" : m.IsSpy).ToList();
                 if (entering.Count == 0)
                     return own ? "only technicians work in labs" : "only spies get into enemy labs";
-                foreach (var machine in entering)
+                // One at work there already stays at it.
+                foreach (var machine in entering.Where(m => m.Inside != lab.Id))
                     Send(machine, new EnterLabOrder(lab.Id), lab.Position);
                 return null;
             }
@@ -338,6 +339,9 @@ public sealed partial class GameWorld
                     LetGoOfWheel(driven);
                     return null;
                 }
+                // A technician at work in a lab leaves its station to drive about in it (LetGoInside puts it back).
+                if (driven.Inside is { } house && Find<Construction>(house) is { } lab && lab.Technicians.Remove(driven.Id))
+                    lab.Garrisoned.Add(driven.Id);
                 driven.DrivenByPlayer = true;
                 driven.Driver = drive.Issuer ?? PlayerId.Of(drive.Race);
                 DriveInput[driven.Id] = (Math.Clamp(drive.Forward, -1, 1), Math.Clamp(drive.Turn, -1, 1),
@@ -434,13 +438,17 @@ public sealed partial class GameWorld
 
     /// <summary>
     /// The live actors among the ids that the command's issuer may order (<see cref="MayOrder"/>): the race's, and in a race of
-    /// several commanders only the issuer's machines and those they keep. Technicians in labs stay put; garrisoned machines
-    /// come out.
+    /// several commanders only the issuer's machines and those they keep. Garrisoned machines come out, and so do a player's
+    /// technicians in labs (<see cref="MatchOptions.LeaveLabs"/>); a computer's stay at work.
     /// </summary>
     private IEnumerable<T> Own<T>(Command command, IEnumerable<int> ids) where T : Actor =>
         ids.Select(Find<T>).OfType<T>().Where(a => a.Race == command.Race && !a.IsDead
-            && (a is not Machine { Inside: { } building } || Find<Construction>(building)?.Garrisoned.Contains(a.Id) == true)
+            && (a is not Machine { Inside: { } building } || Find<Construction>(building) is { } house
+                && (house.Garrisoned.Contains(a.Id) || LeavesLabs(command.Race) && house.Technicians.Contains(a.Id)))
             && MayOrder(command.Issuer, a));
+
+    /// <summary>Whether a race's technicians in labs take orders (<see cref="MatchOptions.LeaveLabs"/>): a player's.</summary>
+    private bool LeavesLabs(Race race) => Options.LeaveLabs && Races.TryGetValue(race, out var state) && state.Controller == Controller.Player;
 
     /// <summary>
     /// A commander hands machines to a teammate of their race who is there (P1 design §2.6): the machines the issuer may order

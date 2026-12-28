@@ -26,8 +26,8 @@ public class SimulationTests
 {
     private static readonly Lazy<GameData> DataLoader = new(() => GameData.Load(RepoPaths.OriginalDataFolder()));
 
-    private static GameWorld NewMatch(Controller red = Controller.Ai, int seed = 7, Controller blue = Controller.Ai) =>
-        MatchSetup.Create(DataLoader.Value, "m_desert", "m_desert", new Dictionary<Race, Controller> { [Race.Red] = red, [Race.Blue] = blue }, seed);
+    private static GameWorld NewMatch(Controller red = Controller.Ai, int seed = 7, Controller blue = Controller.Ai, MatchOptions? options = null) =>
+        MatchSetup.Create(DataLoader.Value, "m_desert", "m_desert", new Dictionary<Race, Controller> { [Race.Red] = red, [Race.Blue] = blue }, seed, options ?? new MatchOptions());
 
     [Fact]
     public void Match_starts_as_the_scenario_says()
@@ -441,14 +441,14 @@ public class SimulationTests
         Assert.Contains(smelter.PutDownPads, p => Vector2.Distance(p, droppedAt.Value) <= reach);
     }
 
-    /// <summary>Flat ground with a ridge 30 m high running north to south at x 820 to 830.</summary>
-    private static Machines.Sim.Navigation.TerrainHeights Ridge(GameWorld world)
+    /// <summary>Flat ground with a ridge, 30 m high unless told, running north to south at x 820 to 830.</summary>
+    private static Machines.Sim.Navigation.TerrainHeights Ridge(GameWorld world, float height = 30)
     {
         const float spacing = 2;
         var heights = new float[(int)(world.Planet.Surface.Width / spacing) + 1, (int)(world.Planet.Surface.Depth / spacing) + 1];
         for (var x = 0; x < heights.GetLength(0); x++)
             for (var y = 0; y < heights.GetLength(1); y++)
-                heights[x, y] = x * spacing is >= 820 and <= 830 ? 30 : 0;
+                heights[x, y] = x * spacing is >= 820 and <= 830 ? height : 0;
         return new Machines.Sim.Navigation.TerrainHeights(heights, spacing);
     }
 
@@ -478,6 +478,41 @@ public class SimulationTests
             else
                 Assert.True(fired > 0);
         }
+    }
+
+    [Theory]
+    [InlineData("KNIGHT", 4, "LR_PLASMA_CANNON2_X2", 2.5f, true, true)]
+    [InlineData("KNIGHT", 4, "LR_PLASMA_CANNON2_X2", 2.5f, false, false)]
+    [InlineData("KNIGHT", 4, "LR_PLASMA_CANNON2_X2", 8, true, false)]
+    [InlineData("GRUNT", 1, "R_BOLTER", 2.5f, true, false)]
+    public void A_tall_machine_shoots_over_a_low_ridge_and_a_small_one_does_not(string kind, int level, string weapons, float height, bool tallShots, bool over)
+    {
+        var world = NewMatch(red: Controller.Player, blue: Controller.Player, options: new MatchOptions { TallShots = tallShots });
+        world.Terrain = Ridge(world, height);
+        // As tall as the shooter, or as low: the line runs from the middle of the one to the middle of the other.
+        var shooter = world.AddMachine(Race.Red, new Vector2(806, 800), "AGGRESSOR", kind, level, weapons);
+        var target = world.AddMachine(Race.Blue, new Vector2(844, 800), "AGGRESSOR", kind, level, weapons);
+        target.Durability = target.Durability with { HitPoints = 100000 };
+        Assert.Equal(over, world.ClearShot(shooter, target));
+
+        // What has a clear line is hit as well: no round ends in the ridge.
+        if (!over)
+            return;
+        var before = target.HitPoints + target.Armour;
+        var impacts = 0;
+        world.Issue(new AttackCommand(Race.Red, [shooter.Id], target.Id));
+        Run(world, seconds: 8, onTick: () => impacts += world.Events.Count(e => e.Kind == GameEventKind.Impact && e.Actor == shooter.Id && e.Position.X < 832));
+        Assert.Equal(0, impacts);
+        Assert.True(target.HitPoints + target.Armour < before);
+        Assert.InRange(shooter.Position.X, 800, 815);
+    }
+
+    [Fact]
+    public void Shots_go_by_the_aim_point_as_before_in_the_remakes_own_modes()
+    {
+        var world = NewMatch(red: Controller.Player, options: new MatchOptions { Wired = new Machines.Sim.Survival.WiredOptions() });
+        var knight = world.AddMachine(Race.Red, new Vector2(806, 800), "AGGRESSOR", "KNIGHT", 4, "LR_PLASMA_CANNON2_X2");
+        Assert.Equal(world.AimPoint(knight), world.ShotPoint(knight));
     }
 
     [Fact]

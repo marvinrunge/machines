@@ -91,7 +91,7 @@ public sealed partial class GameWorld
             ? Vector2.Normalize(offset)
             : shooter is Machine machine ? new Vector2(DetMath.Cos(machine.Facing), DetMath.Sin(machine.Facing)) : Vector2.UnitX;
         _projectiles.Add(new Projectile(_nextProjectile++, weapon.Spec, shooter.Id, shooter.Race, shooter.Position, direction,
-            weapon.Mounting, weapon.Shots++, towards, AimPoint(shooter).Z, aimHeight) { Sighted = sighted, OffSight = offSight, Copy = weapon.Copy, Owner = shooter.Owner });
+            weapon.Mounting, weapon.Shots++, towards, ShotPoint(shooter).Z, aimHeight) { Sighted = sighted, OffSight = offSight, Copy = weapon.Copy, Owner = shooter.Owner });
     }
 
     private void UpdateProjectiles()

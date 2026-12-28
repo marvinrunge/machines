@@ -43,6 +43,7 @@ public sealed partial class GameWorld
     private string? ApplySquadron(SquadronCommand squadron)
     {
         var scope = squadron.Issuer is { } issuer ? SquadScope(squadron.Race, issuer) : null;
+        // Its machines in a garrison come out for it; its technicians at work in a lab stay there.
         var members = SquadMembers(squadron.Race, scope, squadron.Squad).Where(m => !m.IsDead
             && (m.Inside is not { } building || Find<Construction>(building)?.Garrisoned.Contains(m.Id) == true)).ToList();
         if (members.Count == 0)

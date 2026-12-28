@@ -174,12 +174,15 @@ public sealed class LocomotionView
             case MoveKind.Halted:
                 Rock(_boots, start, Mathf.DegToRad(25), 1, a => new Vector2(-a, -a));
                 break;
-            // Driven in first person the boots jump to their posture (the original set them, with no plan).
+            // Driven in first person the boots take their posture at once: back while it drives forwards, as on its way by
+            // orders. The original had them the other way round (MOVING_FORWARDS, -25° about (0, 1, 0)), which nobody saw from
+            // the faceplate; from behind the machine it looked as if it flew backwards (a player: "hover units face the
+            // opposite direction when flying").
             case MoveKind.Forwards:
-                _boots.Add(start, Vector2.One * Mathf.DegToRad(25));
+                _boots.Add(start, Vector2.One * -Mathf.DegToRad(25));
                 break;
             case MoveKind.Backwards:
-                _boots.Add(start, Vector2.One * -Mathf.DegToRad(25));
+                _boots.Add(start, Vector2.One * Mathf.DegToRad(25));
                 break;
         }
     }

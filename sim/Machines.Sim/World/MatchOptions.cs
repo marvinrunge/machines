@@ -71,6 +71,12 @@ public sealed record MatchOptions
     /// <summary>Whether what the player has not seen stays dark (MachContinentMap::fogOfWarOn). Only the clients read it.</summary>
     public bool FogOfWar { get; init; } = true;
 
+    /// <summary>
+    /// Whether the start positions of a single-player skirmish were drawn at random, so that a restart draws them anew
+    /// (<see cref="StartPositions.Redrawn"/>). Only the client reads it; a saved game keeps it.
+    /// </summary>
+    public bool RandomStarts { get; init; }
+
     /// <summary>In a network game, whether everyone hears of every alliance, not just the two players it is between (MachGuiDispositionChangeNotifiable).</summary>
     public bool BroadcastAlliances { get; init; }
 
@@ -146,6 +152,22 @@ public sealed record MatchOptions
     /// tech discovering"). Recordings made before say nothing and play without it.
     /// </summary>
     public bool SharedResearch { get; init; } = true;
+
+    /// <summary>
+    /// Whether a player's order brings a technician out of the lab it works in, by the door, as it always brought machines
+    /// out of a garrison. Until 0.9.7 a technician in a lab took no order at all, not even to be recycled (a player: "I
+    /// can't get units out of buildings"). A squadron's order still leaves its technicians at work, and so do the computers.
+    /// Recordings and saved games made before say nothing and play without it.
+    /// </summary>
+    public bool LeaveLabs { get; init; } = true;
+
+    /// <summary>
+    /// Whether machines fire from the middle of their bodies at the middle of others' (<see cref="GameWorld.ShotPoint"/>), as
+    /// the original did, in the original's own matches. Until 0.9.7 the line of fire ran by the machines' radius, 1.2 m over
+    /// the ground for a Commander 5 of 9 m, and a low ridge stopped it (a player: "machines can't shoot over a small ridge").
+    /// Recordings and saved games made before say nothing and play without it.
+    /// </summary>
+    public bool TallShots { get; init; } = true;
 
     /// <summary>
     /// Whether the scenario's RESTRICT_CONSTRUCTION lines keep their building from a race, as in the original

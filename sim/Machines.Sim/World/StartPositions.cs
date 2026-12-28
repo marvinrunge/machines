@@ -50,4 +50,9 @@ public sealed record StartPositions(Race PlayerSlot, IReadOnlyDictionary<Race, C
         }
         return new StartPositions(playerSlot, controllers, colours);
     }
+
+    /// <summary>These start positions drawn at random again, for as many players and with the player in the same colour.</summary>
+    /// <param name="slots">The scenario's races, the possible start positions.</param>
+    public StartPositions Redrawn(IReadOnlyList<Race> slots, Random rng) =>
+        Assign(slots, Players.Count, Colours.GetValueOrDefault(PlayerSlot, PlayerSlot), random: true, rng);
 }

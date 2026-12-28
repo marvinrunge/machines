@@ -545,6 +545,7 @@ public partial class SkirmishPage(MenuScreens screens, bool forRoom = false, Roo
             AiLevel = (AiLevel)_lastAi,
             OriginalAi = _lastOpponent == 1,
             FogOfWar = _lastFog == 0,
+            RandomStarts = !network && _lastStarts == 1,
             Superweapons = _lastSuperweapons == 0,
             BroadcastAlliances = network && _lastBroadcast == 1,
             DisableFirstPerson = network && _lastNoFirstPerson == 1,

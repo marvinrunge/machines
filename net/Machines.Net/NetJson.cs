@@ -52,8 +52,11 @@ public static class NetJson
     /// rooms' mode "arena"), added while no release and no relay spoke 30 yet.
     /// 31: the arena's heroes grow along a line (the arena options' Growth, a hero's Variant, the commands for its abilities and
     /// its choices), so a client of 30 would play the arena without all of it.
+    /// 32: a player's technicians come out of their labs when ordered (the options' LeaveLabs), so a client of 31 would leave
+    /// them inside; and machines fire from the middle of their bodies (TallShots), so that a client of 31 would hold its fire
+    /// where one of 32 shoots over a ridge.
     /// </summary>
-    public const int Protocol = 31;
+    public const int Protocol = 32;
 
     public static readonly JsonSerializerOptions Options = Create();
 
