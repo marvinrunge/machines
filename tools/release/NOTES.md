@@ -2,7 +2,18 @@ A **test build** of the Machines: Wired for War remake, for Windows 10/11 and Li
 
 **Download** the game for your system from the [website](https://marvinrunge.github.io/machines/#download), extract it and run `Machines.exe` (or `Machines.x86_64` on Linux) with your **Machines CD 1** in the drive or its disc image mounted. The first start downloads the assets. `README.txt` lists the controls.
 
-**New in 0.9.6: the HD look.**
+**New in 0.9.7: an Arena you grow in.**
+- **Seven lines of machines, each in three stages.** Your hero turns into a bigger machine at levels 5 and 9 and keeps its abilities, which grow with it: Grunt 3 → Sarge → Old Iron, Reaper 3 → Thresher → Harvester, Knight 4 → Knight 5 → Paladin, Ballista 3 → Ballista 4 → Colossus, Overseer 3 → Commander 5 → Marshal, Spy 3 → Spy 5 → Phantom, and the builders Dozer 1 → Behemoth 4 → Titan. At each change you pick one of two improvements.
+- **Three abilities for every line,** among them the Knight's energy shield and plasma beam, the Reaper's leap, the Ballista's carpet of missiles, the Commander's repair zone and ion strike, and the builder's turrets and walls. Spies stay unseen until an enemy comes close or they give themselves away.
+- **Weapons are chosen before the match** and hold for all three stages, for example plasma or launchers on the Knight. The Overseer line can carry a healing gun.
+- **Two bosses,** the Bumblebee and the Gorilla, and **four planets:** the green one, and Gracko, the moon and the desert, dark and with mist on the ground.
+- **Arena proving ground.** **Single Player → Arena proving ground** has every line, stage, weapon and boss to try, with no waiting (key **I**).
+- **Controllers.** Wired, Battle, the Arena and the menus can be played with a gamepad; **Options → Controller** shows and changes the buttons. The strategy maps have only the cursor, scrolling and zoom on it. It has been tried with a simulated pad only, so tell us how yours does.
+- **Download only the look you want.** The first start asks for Original, Overhauled or HD and downloads just that: about 0.7, 2.6 or 4.3 GB. The graphics page changes it later. An update of a complete 0.9.6 downloads about 0.6 GB.
+- **A better picture.** New palms, ferns and shrubs, new explosions and smoke, the maps' objects and floors rebuilt for the HD look, and five camouflage patterns in the hangar.
+- **Online: 0.9.7 plays only with 0.9.7.** Everyone in a room needs this version. Recordings and saves from before 0.9.7 may not load.
+
+**From 0.9.6: the HD look.**
 - **Every machine and building, built anew.** Choose **HD** under Options → Graphics. The first start after the update downloads about 1.5 GB more. From the quality High up the HD look wants a graphics card with 6 GB; the lower qualities need about half as much.
 - **Damage shows.** In the HD look, machines and buildings below half their health rust, blacken and show shot holes and failing lamps; a repair takes most of it back. Burning buildings give off real smoke, and the dark patch under them is gone.
 - **Online: 0.9.6 and 0.9.5 play together.**

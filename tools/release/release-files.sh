@@ -18,6 +18,10 @@ cp -r "$REPO/textures/polyhaven" "$OUT/textures/polyhaven"
 cp -r "$REPO/textures/ambientcg" "$OUT/textures/ambientcg"
 # The trees, rocks and spires built in Blender (tools/blender/build-nature.sh); without them the originals stay.
 if [ -d "$REPO/models/nature" ]; then
+    # A checkout without Git LFS has only pointers there: the game could not read them.
+    for model in "$REPO"/models/nature/*.glb; do
+        [ "$(head -c 4 "$model")" = glTF ] || { echo "$model is no model: git lfs pull --include=models/nature" >&2; exit 1; }
+    done
     mkdir -p "$OUT/models"
     cp -r "$REPO/models/nature" "$OUT/models/nature"
 else

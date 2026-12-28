@@ -5,3 +5,5 @@ Dockerfile text eol=lf
 *.dockerignore text eol=lf
 # The remade HD machines and their textures (see .gitignore) in Git LFS
 classic/** filter=lfs diff=lfs merge=lfs -text
+# The plants and rocks built in Blender (tools/blender/build-nature.sh)
+models/nature/** filter=lfs diff=lfs merge=lfs -text
