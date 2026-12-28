@@ -60,12 +60,26 @@ public class WiredReplayTests
             new WiredDashCommand(Race.Red, new Vector2(0, -1)),
             new WiredSpecialCommand(Race.Red),
             new WiredSpecialCommand(Race.Red, false),
+            new WiredRecallCommand(Race.Red),
+            new WiredRecallCommand(Race.Red, false),
+            new ArenaSkillCommand(Race.Red, 2, new Vector2(80, 12.5f)),
+            new ArenaChoiceCommand(Race.Red, 2, 1),
             new WiredTowerCommand(Race.Red, "turret2", new Vector2(310.25f, 92), 3),
             new WiredScrapTowerCommand(Race.Red, 41),
+            new ArenaProvingHeroCommand(Race.Red, "knight", "plasma", 9, 3, 1, 0),
+            new ArenaProvingGuestsCommand(Race.Red, "reaper", "machinegun", 5, 2, Still: true, Mates: true),
+            new ArenaProvingTroopsCommand(Race.Red, Still: true),
+            new ArenaProvingBossCommand(Race.Red, "gorilla"),
+            new ArenaProvingClearCommand(Race.Red),
+            new ArenaProvingRulesCommand(Race.Red, Free: false, Shield: true),
+            new WiredProvingOutfitCommand(Race.Red, "reaper2", [new WiredStartItem("BOLTER", WiredSlot.Weapon(Mounting.Left), 2)], 3),
+            new WiredProvingFoesCommand(Race.Red, new ResearchKey("AGGRESSOR", "GRUNT", 1, "R_BOLTER"), 3, Still: true),
+            new WiredProvingClearCommand(Race.Red),
+            new WiredProvingShieldCommand(Race.Red, true),
         ];
 
         // Each sealed kind of command is in the list above.
-        var kinds = typeof(WiredCommand).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(WiredCommand))).ToHashSet();
+        var kinds = typeof(WiredCommand).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(WiredCommand)) && !t.IsAbstract).ToHashSet();
         Assert.Equal(kinds, commands.Select(c => c.GetType()).ToHashSet());
 
         foreach (var command in commands)

@@ -1,0 +1,8 @@
+Edit this sheet of four views of one hexagonal hip plate of a six-legged robot. Keep everything exactly as it is: the outline, size, place and camera of every view, the two views from above, the red rim, the steel corners, the round cap at the point, the colours and the wear.
+Change only the underside, in the view slanted from below (top right) and the view straight from below (bottom right), and the small visible part of it in the view slanted from above:
+- Remove the six raised steel plates and their bolts. In their place each of the six faces has one deep recessed leg socket: an open pocket sunk into the body, in which the upper end of a leg will sit.
+- Each socket is a wide trapezoid that fills most of its face, wide at the red rim and narrower towards the point, with slightly chamfered corners. It goes clearly inwards: sloping dark inner walls with visible thickness, a flat black floor deep inside, strong shading in the depth.
+- Each socket has a plain bevelled steel frame around its opening, worn bright at the edges, flush with the face, not standing out.
+- Between the sockets the six ridges from the corners to the point stay as solid gunmetal ribs.
+- All six sockets are alike. They are empty: no legs, no pins, no pistons, no hoses, no bolts, no lamps.
+Both views from below agree with each other. Plain white background, no writing.

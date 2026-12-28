@@ -27,6 +27,7 @@ public partial class GraphicsPage(Action back, bool inGame) : MenuPage(back)
     /// <summary>What each graphics quality does, in its order.</summary>
     private static readonly string[] QualityNotes =
     [
+        "As many frames as can be, also on old computers: painted shadows instead of the sun's, no grass, no ambient occlusion, reflections or haze, drawn smaller.",
         "For older graphics cards: drawn smaller and sharpened up, simple shadows, no ambient occlusion, bounced light, reflections or haze, half the grass and weather.",
         "Drawn a little smaller and sharpened up, with ambient occlusion, reflections and haze, but no bounced light; less grass and weather.",
         "The remake as it was made: everything at full size, with ambient occlusion, bounced light, reflections, haze and soft shadows.",
@@ -61,9 +62,9 @@ public partial class GraphicsPage(Action back, bool inGame) : MenuPage(back)
         _lookNote = Note();
         rows.AddChild(Row("Look", _look, _lookNote));
         // How much the remake's look may cost, apart from the look itself.
-        var quality = new ChipChoice(["Low", "Medium", "High", "Ultra"], (int)GraphicsSettings.Quality);
+        var quality = new ChipChoice(["Fastest", "Low", "Medium", "High", "Ultra"], (int)GraphicsSettings.Quality);
         var qualityNote = Note();
-        qualityNote.Text = QualityNotes[(int)GraphicsSettings.Quality];
+        qualityNote.Text = (GraphicsSettings.QualityMeasured ? Lang.T("Chosen to suit this computer.") + " " : "") + Lang.T(QualityNotes[(int)GraphicsSettings.Quality]);
         // The size the 3D picture is drawn at and how it is brought up to the window's, taken at once, over a match too.
         var fsr = new ChipChoice(["Off", "FSR 1", "FSR 2"], (int)GraphicsSettings.Upscaling);
         var resolution = new HSlider
@@ -101,6 +102,14 @@ public partial class GraphicsPage(Action back, bool inGame) : MenuPage(back)
             ShowFsr();
         };
         rows.AddChild(Row("Quality", quality, qualityNote));
+        // Not held to the screen the picture follows the mouse sooner, and shows what the computer can do.
+        var pace = new ChipChoice(["Screen", "Unlimited"], FrameRate.Unlimited ? 1 : 0);
+        pace.ItemSelected += i => FrameRate.Unlimited = i == 1;
+        var shown = new ChipChoice(["Off", "On"], FrameRate.Shown ? 1 : 0);
+        shown.ItemSelected += i => FrameRate.Shown = i == 1;
+        var counter = Setting("Show frames per second", shown, 0);
+        rows.AddChild(Setting("Frame rate", Line(24, pace, counter), 260));
+        pace.SizeFlagsHorizontal = counter.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         fsr.CustomMinimumSize = new Vector2(320, 0);
         fsr.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         rows.AddChild(Setting("FSR and 3D resolution", Line(24, fsr, resolution, share, fsrNote), 260));
@@ -122,8 +131,9 @@ public partial class GraphicsPage(Action back, bool inGame) : MenuPage(back)
             "The original's models with rounded edges, baked shading, sharper textures and a little sheen.",
             "The remade models in the original's rigs; those not remade yet show overhauled.",
         ];
-        var offered = GraphicsSettings.HdModels ? 3 : 2;
-        rows.AddChild(Choice("Machines & buildings", models[..offered], p => (int)p.Models, (p, i) => p with { Models = (ModelLook)i }, modelNotes[..offered]));
+        var offered = GraphicsSettings.ModelLooks;
+        rows.AddChild(Choice("Machines & buildings", [.. offered.Select(m => models[(int)m])], p => Math.Max(0, Array.IndexOf(offered, p.Models)), (p, i) => p with { Models = offered[i] },
+            [.. offered.Select(m => modelNotes[(int)m])]));
         rows.AddChild(Choice("Lighting & sky", ["Original", "Remake"], p => p.Lighting ? 1 : 0, (p, i) => p with { Lighting = i == 1 },
         [
             "The original's light.",
@@ -182,10 +192,49 @@ public partial class GraphicsPage(Action back, bool inGame) : MenuPage(back)
             page.AddChild(MenuTheme.Paragraph("The new look shows from the next match.", 22, MenuTheme.Text));
         var backButton = Button("Back", Back);
         backButton.CustomMinimumSize = new Vector2(400, 76);
-        page.AddChild(Line(Gap, backButton));
+        page.AddChild(Line(Gap, [backButton, .. Downloads()]));
         Refresh();
         SwitchOn();
         Focus(_look);
+    }
+
+    /// <summary>
+    /// The looks a download left out, to be fetched at the next start, and those that could go: a button each with its size,
+    /// and what has been asked for (<see cref="AssetDownload.Choose"/>). Nothing in a checkout.
+    /// </summary>
+    private Control[] Downloads()
+    {
+        if (AssetDownload.Variant(Paths.Root) is not { } variant || inGame)
+            return [];
+        var there = GraphicsSettings.Downloaded;
+        var used = GraphicsSettings.DownloadOf(GraphicsSettings.Look == Look.Custom ? GraphicsSettings.Parts.Models switch
+        {
+            ModelLook.Hd => Look.Hd,
+            ModelLook.Overhauled => Look.Overhauled,
+            _ => Look.Classic,
+        } : GraphicsSettings.Look);
+        var note = Note();
+        note.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        note.Text = AssetDownload.State.Load(Paths.Root).Wanted is not null ? Lang.T("Changes to the download come at the next start, with the CD in.") : "";
+        var buttons = new List<Control>();
+        void Offer(string text, int looks, long bytes)
+        {
+            if (bytes <= 0)
+                return;
+            var button = Button($"{Lang.T(text)} ({DiscGatePage.Bytes(bytes)})", () =>
+            {
+                AssetDownload.Choose(Paths.Root, looks);
+                note.Text = Lang.T("Changes to the download come at the next start, with the CD in.");
+            });
+            button.CustomMinimumSize = new Vector2(400, 76);
+            buttons.Add(button);
+        }
+        foreach (var (look, text) in new[] { (Look.Overhauled, "Download Overhauled"), (Look.Hd, "Download HD") })
+            if ((there & GraphicsSettings.DownloadOf(look)) == 0 && AssetDownload.Change(Paths.Root, variant, there | GraphicsSettings.DownloadOf(look)) is { } more)
+                Offer(text, there | GraphicsSettings.DownloadOf(look), more.Download);
+        if (there != used && AssetDownload.Change(Paths.Root, variant, used) is { } less)
+            Offer("Remove the other looks", used, less.Freed);
+        return [.. buttons, note];
     }
 
     /// <summary>A part's row; changing it changes that part alone.</summary>

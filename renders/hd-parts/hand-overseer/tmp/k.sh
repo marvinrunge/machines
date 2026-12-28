@@ -1,0 +1,3 @@
+# k.sh out cols px pics...
+cd /c/Projekte/machines/renders/hd-parts
+"/c/Program Files/Blender Foundation/Blender 5.2/5.2/python/bin/python.exe" rad/schwer.py "C:/Projekte/machines/renders/hd-parts/hand-overseer/tmp/k.log" "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup -P rad/kacheln.py -- "$@"

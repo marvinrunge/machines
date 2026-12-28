@@ -128,6 +128,9 @@ public partial class ActorView : Node3D
 
     // Animated parts
     private RigView? _rigView;
+
+    /// <summary>The model with its moving parts; null for one without.</summary>
+    public RigView? Parts => _rigView;
     // The speed the walk is clocked by and the walk's top rate (see Gait).
     private float _maxSpeed;
     private float _fastestWalk = RigView.FastestWalk;
@@ -176,6 +179,7 @@ public partial class ActorView : Node3D
     {
         Machines.Sim.Combat.Mounting.Right => "r_gun",
         Machines.Sim.Combat.Mounting.Left => "l_gun",
+        _ when HeroDonors.AutoPart(mounting) is { } auto => auto,
         _ => "gun",
     };
 
@@ -196,6 +200,9 @@ public partial class ActorView : Node3D
             _rigView.ShowInterior = shown;
         return shown;
     }
+
+    /// <summary>Its interior is lit from its own lamps (see <see cref="RigView.LitByLamps"/>), and shut: the planet's light stays out.</summary>
+    public bool LitByLamps => _rigView is { LitByLamps: true, OpenEntrance: false };
 
     /// <summary>Whether a point lies in the building's interior (see <see cref="RigView.InInterior"/>).</summary>
     public bool Encloses(Vector3 point) => _rigView?.InInterior(point) ?? false;
@@ -230,6 +237,21 @@ public partial class ActorView : Node3D
     /// <summary>Where the upper body turns whatever the machine attacks, as <see cref="UpperBodyAngle"/> (a film's direction); null leaves it to the target.</summary>
     public float? Steered { get; set; }
 
+    /// <summary>Where the weapons point while a steady beam leaves them, as <see cref="GunBearing"/>; null when none does.</summary>
+    public float? BeamBearing
+    {
+        get => _beamBearing;
+        set
+        {
+            // Without an upper body the weapons were angled on their mounts; whoever drives angles them anew each frame.
+            if (value is null && _beamBearing is not null && _rigView is { Rig.UpperBody: <= 0 })
+                GunSwing = 0;
+            _beamBearing = value;
+        }
+    }
+
+    private float? _beamBearing;
+
     /// <summary>Where the upper body has turned to so far (it turns at its own rate), radians as <see cref="UpperBodyAngle"/>.</summary>
     public float UpperBodyNow => _rigView?.UpperBody ?? 0;
 
@@ -245,6 +267,13 @@ public partial class ActorView : Node3D
             if (_rigView is not null)
                 _rigView.GunSwing = value;
         }
+    }
+
+    /// <summary>Turns a Wired hero's automatic guns to where the simulation has them (see <see cref="RigView.TurnTurret"/>).</summary>
+    public void TurnAutoGuns(IReadOnlyList<Machines.Sim.Combat.AutoGun> guns)
+    {
+        foreach (var gun in guns)
+            _rigView?.TurnTurret(gun.Mounting, BeamBearing is null ? gun.Bearing : 0); // The body faces along the beam.
     }
 
     /// <summary>The middle of the model, where rounds fired at it fly to (high up for a flyer).</summary>
@@ -304,7 +333,10 @@ public partial class ActorView : Node3D
     public void Punch() => Play(Random.Shared.Next(2) == 0 ? "punchA" : "punchB");
 
     /// <summary>Plays one of the machine's exported animations once; false without a rig or that animation.</summary>
-    public bool Play(string animation) => _rigView?.Play(animation) ?? false;
+    public bool Play(string animation, float pace = 1) => _rigView?.Play(animation, pace) ?? false;
+
+    /// <summary>Where a part of the machine stands now, by its name in the model; the machine itself where it has no such part.</summary>
+    public Transform3D PartTransform(string part) => _rigView?.PartTransform(part) ?? GlobalTransform;
 
     /// <summary>A silo's dome stands open or shut (see <see cref="RigView.Dome"/>); true when it started to move, as only a silo's can.</summary>
     public bool Dome(bool open) => _rigView?.Dome(open) ?? false;
@@ -667,8 +699,9 @@ public partial class ActorView : Node3D
         }
     }
 
+    /// <param name="paint">The colours its player gave a Wired hero, null for its race's.</param>
     /// <param name="hero">What a Wired hero wears; its model is put together from that, not found by its name.</param>
-    public static ActorView Create(Actor actor, ClassicAssets assets, GameAudio audio, HeroLoadout? hero = null)
+    public static ActorView Create(Actor actor, ClassicAssets assets, GameAudio audio, HeroLoadout? hero = null, HeroPaint? paint = null)
     {
         var view = new ActorView { ActorId = actor.Id, Race = actor.Race, Shown = actor.ShownRace, OwnedBy = actor.Owner, Name = $"Actor{actor.Id}", IsBuilding = actor is Construction };
         var (id, size) = ModelOf(actor);
@@ -690,6 +723,9 @@ public partial class ActorView : Node3D
         if ((hero is not null ? HeroRig.Compose(assets, Game.Look(actor.ShownRace), hero) : assets.RigFor(id, Game.Look(actor.ShownRace))) is { } rig)
         {
             view._rigView = RigView.Create(rig);
+            view._paint = paint;
+            if (paint is not null)
+                LackShader.Paint(view._rigView, paint);
             if (actor is Construction lab && lab.IsType("HARDWARE_LAB"))
                 view._rigView.RestingScreen = assets.Texture("models/texture4/static.bmp");
             if (actor is Machine rigged)
@@ -840,6 +876,39 @@ public partial class ActorView : Node3D
         return bounds;
     }
 
+    /// <summary>Whether every machine is an old one, as in the story, whose paint is worn from the start.</summary>
+    public static bool Weathered { get; set; }
+
+    /// <summary>
+    /// How worn the paint is (LackShader), by how long it has stood in the field and the worst damage it took: new machines and
+    /// buildings come out nearly clean, and a repair mends the plates but not the paint.
+    /// </summary>
+    private void WearDown(Actor actor)
+    {
+        if (actor.MaxHitPoints > 0 && actor is not Construction { Complete: false })
+            _worst = Mathf.Max(_worst, 1 - actor.HitPoints / (float)actor.MaxHitPoints);
+        var age = Weathered ? 1 : Mathf.Min(1, LackShader.FreshAge + WornByTime * Mathf.Min(_served / WornAfter, 1) + WornByDamage * _worst);
+        // In steps, each of which every part has to be told; a new rig (Refit) starts over.
+        age = Mathf.Snapped(age, 0.05f);
+        var wreck = actor.MaxHitPoints > 0 && actor is not Construction { Complete: false }
+            ? Mathf.Snapped(Mathf.Max(Wreck(1 - actor.HitPoints / (float)actor.MaxHitPoints), WreckScars * Wreck(_worst)), 0.05f) : 0;
+        if (Mathf.IsEqualApprox(age, _worn) && Mathf.IsEqualApprox(wreck, _wrecked) && _wornModel == _model)
+            return;
+        (_worn, _wrecked, _wornModel) = (age, wreck, _model);
+        LackShader.Wear(this, age, wreck, actor.Id, actor is Construction);
+    }
+
+    /// <summary>How much of a wreck a machine looks with that share of its hit points gone: not at all to half of them, wholly near the end.</summary>
+    private static float Wreck(float lost) => Mathf.SmoothStep(0, 1, Mathf.Clamp((lost - 0.45f) / 0.45f, 0, 1));
+
+    // A repair takes most of it back; scars stay. Machines and buildings alike (user 2026-12-25: "Einbauen", "Und bei Gebäuden?"); a site going up is no wreck.
+    private const float WreckScars = 0.35f;
+
+    // Twenty minutes in the field wear as much as they can; a wreck's worth of damage does the rest.
+    private const float WornAfter = 1200, WornByTime = 0.3f, WornByDamage = 0.5f;
+    private float _served, _worst, _worn = -1, _wrecked;
+    private Node? _wornModel;
+
     /// <summary>Whether the match is a Wired run.</summary>
     public static bool Run { get; set; }
 
@@ -973,6 +1042,17 @@ public partial class ActorView : Node3D
     public static (int Made, double Milliseconds) TrianglesMade;
 
     /// <summary>
+    /// Makes the triangles <see cref="Surface"/> looks through of every mesh under <paramref name="model"/>, which the first
+    /// shot at each model waited for (up to 17 ms a frame).
+    /// </summary>
+    public static void MakeTriangles(Node model)
+    {
+        foreach (var mesh in model.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
+            if (mesh is { Skin: null, Mesh: ArrayMesh shape })
+                Triangles.GetValue(shape, Make);
+    }
+
+    /// <summary>
     /// Where the segment from <paramref name="from"/> to <paramref name="to"/> first meets the model's own triangles,
     /// with the face's normal turned towards <paramref name="from"/>, or null: for shots to strike the hull itself, not
     /// the box round the whole model.
@@ -1014,14 +1094,14 @@ public partial class ActorView : Node3D
             nearest = (point, normal.Dot(from - point) < 0 ? -normal : normal);
         }
         return nearest;
+    }
 
-        static TriangleMesh? Make(Mesh shape)
-        {
-            var started = System.Diagnostics.Stopwatch.GetTimestamp();
-            var made = shape.GenerateTriangleMesh();
-            TrianglesMade = (TrianglesMade.Made + 1, TrianglesMade.Milliseconds + System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
-            return made;
-        }
+    private static TriangleMesh? Make(Mesh shape)
+    {
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        var made = shape.GenerateTriangleMesh();
+        TrianglesMade = (TrianglesMade.Made + 1, TrianglesMade.Milliseconds + System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+        return made;
     }
 
     /// <summary>
@@ -1118,6 +1198,7 @@ public partial class ActorView : Node3D
     public void Sync(Actor actor, Actor? aimAt = null)
     {
         OwnedBy = actor.Owner;
+        WearDown(actor);
         StorySyncStealth(actor);
         StorySyncArmoury(actor);
         StorySyncEscape(actor);
@@ -1130,7 +1211,7 @@ public partial class ActorView : Node3D
             (_from, _fromYaw) = there ? (_target, _targetYaw) : (Position, _yaw);
             (_stepTick, _stepFresh) = (StepTick, true);
         }
-        _target = World(actor.Position);
+        _target = World(actor.Position) + Vector3.Up * Lifted;
         if (_placed && _from.DistanceSquaredTo(_target) > StepReach * StepReach)
             _from = _target;
         // The upper body's (or a tower head's) angle relative to the hull, in the original's sense
@@ -1198,8 +1279,32 @@ public partial class ActorView : Node3D
         // Unfinished buildings stand as a pulsing green hologram, more solid as the work goes on.
         Hologram(actor is Construction { Complete: false } site ? 100 * site.Built / Mathf.Max(1, site.Stats.Cost) : null);
 
-        Visible = (actor is not Machine { Inside: not null } || SeenInside) && FilmedAway?.Invoke(ActorId) != true;
+        Visible = (actor is not Machine { Inside: not null } || SeenInside) && FilmedAway?.Invoke(ActorId) != true && _cloak < 1;
     }
+
+    private float _cloak;
+
+    /// <summary>
+    /// The model fades towards how far it is to be cloaked, in <see cref="CloakFade"/> seconds: 1 is gone altogether, an enemy
+    /// spy nobody near sees (user 2026-12-28); an own one stays half see-through.
+    /// </summary>
+    public void Cloak(float goal, double delta)
+    {
+        if (_cloak == goal)
+            return;
+        var was = _cloak;
+        _cloak = Mathf.MoveToward(_cloak, goal, (float)delta / CloakFade);
+        if (was >= 1 != _cloak >= 1)
+            Visible = _cloak < 1;
+        foreach (var part in FindChildren("*", nameof(GeometryInstance3D), true, false).Cast<GeometryInstance3D>())
+        {
+            part.Transparency = Mathf.Min(_cloak, 0.98f);
+            if (was == 0 || _cloak == 0)
+                part.CastShadow = _cloak > 0 ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On;
+        }
+    }
+
+    private const float CloakFade = 0.45f;
 
     // A building under construction is drawn all in see-through glowing green whose opacity swings between a least
     // and a peak, and from 40 % it shows itself for some frames of each cycle (MachPhysConstruction::doPercentageComplete,
@@ -1266,6 +1371,9 @@ public partial class ActorView : Node3D
 
     private bool _ionTop;
 
+    /// <summary>How high above the ground the machine is, as in an arena's leap.</summary>
+    public float Lifted { get; set; }
+
     /// <summary>A hit shakes the machine's head and body (MachPhysMachine::shake).</summary>
     public void Shake() => _rigView?.Shake();
 
@@ -1284,6 +1392,7 @@ public partial class ActorView : Node3D
 
     public override void _Process(double delta)
     {
+        _served += (float)delta;
         StoryFrameStealth(delta);
         StoryFrameSteps(delta);
         StoryFrameGlow(delta);
@@ -1366,13 +1475,20 @@ public partial class ActorView : Node3D
             if (UpperBodySnaps)
                 _aim = Mathf.Wrap(GunBearing + _yaw, -Mathf.Pi, Mathf.Pi);
             _rigView.Snaps = UpperBodySnaps;
+            if (BeamBearing is { } beam)
+            {
+                var along = Mathf.Wrap(beam + _yaw, -Mathf.Pi, Mathf.Pi);
+                (_aim, _rigView.Snaps) = (along, true);
+                if (_rigView.Rig.UpperBody <= 0)
+                    _rigView.GunSwing = along;
+            }
             _rigView.Animate((float)delta, speed, turnRate, _maxSpeed, _aim, sideways, _fastestWalk);
             if (_locomotion is not null)
             {
                 // The world time on show: running on with the frames, never past the last tick less the lag of
                 // the view's chase after it, nor far behind.
                 _clock = Mathf.Clamp(_clock + (float)delta, _synced - ShownLag - 0.25f, _synced - ShownLag);
-                _locomotion.Animate(_clock);
+                _locomotion.Animate(_clock, turnRate);
             }
         }
         _lastPosition = Position;
@@ -1461,6 +1577,10 @@ public partial class ActorView : Node3D
         _synced = time;
         _locomotion.Plan(move);
     }
+
+    /// <summary>The machine's thrusters throw it along <paramref name="way"/> (original ground axes) from <paramref name="time"/> on.</summary>
+    public void Dashed(System.Numerics.Vector2 way, float facing, float time) =>
+        _locomotion?.Dash(time, way.X * MathF.Cos(facing) + way.Y * MathF.Sin(facing));
 
     /// <summary>Blows the machine apart into its parts under <paramref name="parent"/> (see <see cref="Debris"/>); null for one without parts.</summary>
     public Debris? Shatter(Node parent)

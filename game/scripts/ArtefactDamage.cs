@@ -39,8 +39,8 @@ public partial class ArtefactDamage : Node3D
         var width = Mathf.Max(size.X, size.Z);
         var height = Mathf.Min(size.Y, 2 * width);
         var centre = _box.GetCenter();
-        _firstSmoke = Smoke(_firstSmoke, damage >= BuildingDamage.FirstSmoke, first, height, width, new Vector3(centre.X, height * 0.4f, centre.Z));
-        _secondSmoke = Smoke(_secondSmoke, damage >= BuildingDamage.SecondSmoke, second, height, width, new Vector3(centre.X, height * 0.65f, centre.Z));
+        _firstSmoke = Smoke(_firstSmoke, damage >= BuildingDamage.FirstSmoke, first, false, height, width, new Vector3(centre.X, height * 0.4f, centre.Z));
+        _secondSmoke = Smoke(_secondSmoke, damage >= BuildingDamage.SecondSmoke, second, true, height, width, new Vector3(centre.X, height * 0.65f, centre.Z));
 
         var ground = _box.Position.Y;
         if (size.X > 1.8f * size.Z || size.Z > 1.8f * size.X)
@@ -54,7 +54,7 @@ public partial class ArtefactDamage : Node3D
         else
             _secondFlame = Flame(_secondFlame, damage >= BuildingDamage.ThirdFlame, new Vector3(centre.X, ground, centre.Z), Mathf.Min(size.X, size.Z));
 
-        var splat = damage >= BuildingDamage.Splat;
+        var splat = damage >= BuildingDamage.Splat && !GraphicsSettings.Effects;
         if (splat && _splat is null && _splatMesh is { } mesh)
         {
             var scale = ActorView.SplatScale(mesh);
@@ -71,11 +71,11 @@ public partial class ArtefactDamage : Node3D
         }
     }
 
-    private GpuParticles3D? Smoke(GpuParticles3D? plume, bool on, (float R, float G, float B) colour, float height, float width, Vector3 at)
+    private GpuParticles3D? Smoke(GpuParticles3D? plume, bool on, (float R, float G, float B) colour, bool thick, float height, float width, Vector3 at)
     {
         if (plume is null && on)
         {
-            plume = Effects.Plume(5, 4, height + 4, width * 0.5f, new Color(colour.R, colour.G, colour.B, 0.7f));
+            plume = Effects.BuildingSmoke(height, width, colour, thick);
             plume.Position = at;
             AddChild(plume);
         }

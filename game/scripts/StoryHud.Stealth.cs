@@ -116,9 +116,8 @@ public partial class StoryHud
     // SCHLEICHEN on the signature's plate, above its right end.
     private void DrawCreeping()
     {
-        var tracker = TrackerCentre;
-        var right = tracker.X + (TrackerRadius + 10) * _u;
-        var top = tracker.Y - (TrackerRadius + 18) * _u - 40 * _u;
+        var right = Corner.Box.End.X;
+        var top = Corner.Box.Position.Y - 46 * _u;
         _ink.Say(new Vector2(right - 10 * _u, top + 16 * _u), Lang.T("CREEPING"), 12, MenuTheme.Glow, 1);
     }
 }

@@ -11,7 +11,7 @@
 # The films give their orders on the world's ticks, so every quality shows the same battle.
 # LOOK (default Overhauled, the release's) is MACHINES_LOOK; RELEASE=1 (the default) shows what a release build has:
 # no upgraded models and no remade trees and rocks (tools/blender), which only a local checkout makes.
-# GODOT: the console Godot .NET (default: winget's). Needs the ffmpeg of tools/film-upscale/fetch.sh, and the game
+# GODOT: the console Godot .NET (default: 4.8 under C:\Godot). Needs the ffmpeg of tools/film-upscale/fetch.sh, and the game
 # built (dotnet build game/Machines.csproj).
 set -e
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -19,7 +19,7 @@ OUT="${1:?usage: shoot.sh <folder> [draft|fast|preview|hd|final] [film ...]}"
 QUALITY="${2:-draft}"
 shift $(( $# < 2 ? $# : 2 ))
 FFMPEG="$ROOT/tools/film-upscale/bin/ffmpeg/ffmpeg.exe"
-GODOT="${GODOT:-$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine.Mono_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe}"
+GODOT="${GODOT:-/c/Godot/Godot_v4.8-stable_mono_win64/Godot_v4.8-stable_mono_win64_console.exe}"
 case "$QUALITY" in
     draft) WIDTH=640 HEIGHT=360 FPS=30 BLEND=1 SCALE=1 ;;
     fast) WIDTH=1920 HEIGHT=1080 FPS=60 BLEND=2 SCALE=1 ;;
@@ -40,7 +40,7 @@ OVERRIDE="$ROOT/game/override.cfg"
 trap 'rm -f "$OVERRIDE"' EXIT
 printf '[display]\n\nwindow/size/viewport_width=%s\nwindow/size/viewport_height=%s\n' $WIDTH $HEIGHT > "$OVERRIDE"
 # The AVIs' JPEGs as fine as they go (at the default, 0.75, the dust and smoke turn blocky).
-printf '\n[editor]\n\nmovie_writer/mjpeg_quality=0.97\n' >> "$OVERRIDE"
+printf '\n[editor]\n\nmovie_writer/mjpeg_quality=%s\n' "${JPEG:-0.97}" >> "$OVERRIDE"
 
 for FILM in "${FILMS[@]}"; do
     read -r _ MAP WEATHER CLOCK < <(grep "^$FILM " "$ROOT/tools/cinematic/films.txt") || { echo "No film '$FILM' in films.txt."; exit 1; }

@@ -1,0 +1,6 @@
+Repaint this exact 3D model with realistic, high-detail materials. This is a material and surface upgrade only.
+- Do not change the silhouette, the camera, the perspective or the proportions. Every outer edge and every corner stays exactly where it is in the picture, the object keeps exactly its size and place in the frame.
+- The box is a missile launcher: its sides become matt worn red armour with real raised ribs and panel seams following the existing ones, chipped edges with bare metal, and some black or dark metal in clearly bounded areas.
+- The front face keeps its six round launch tubes: deep dark openings with thick steel rims, set in dark metal.
+- The yellow and black hazard stripes on the front rim and on the fins stay, as worn paint; the fins become brushed steel.
+- No logo, no writing, nothing added, nothing removed. White background.

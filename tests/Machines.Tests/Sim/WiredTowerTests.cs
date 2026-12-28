@@ -166,7 +166,7 @@ public class WiredTowerTests
         var world = NewRun();
         var titan = WiredCatalogue.FindChassis("titan6")!;
 
-        Assert.Equal(WiredCatalogue.Towers, world.TowersFor(titan));
+        Assert.Equal(WiredCatalogue.Towers.Where(t => t.Kind == WiredTower.Type), world.TowersFor(titan));
         Assert.Contains(Data.ConstructionOrder.UpTo(Data.Parm.Machine(titan.TypeName).Level(titan.Level).MostAdvancedConstruction!),
             e => e.SubType == "ICBM");
         Assert.DoesNotContain(world.TowersFor(titan), t => t.SubType == "ICBM");
@@ -249,8 +249,9 @@ public class WiredTowerTests
         Away(world);
         var state = Red(world);
 
-        Assert.Equal(prices, WiredCatalogue.Towers.Select(t => world.TowerPrice(state, t)));
-        Assert.Equal(prices, WiredCatalogue.Towers.Select(t => Data.Parm.Construction($"{WiredTower.Type} {t.SubType}").Level(t.Level).Cost)
+        var towers = WiredCatalogue.Towers.Where(t => t.Kind == WiredTower.Type).ToList();
+        Assert.Equal(prices, towers.Select(t => world.TowerPrice(state, t)));
+        Assert.Equal(prices, towers.Select(t => Data.Parm.Construction($"{WiredTower.Type} {t.SubType}").Level(t.Level).Cost)
             .Select(cost => WiredBalance.Priced(cost, difficulty)));
         // The original's six, each placed; the remake's own cost what their emplacements do (above).
         foreach (var (tower, price) in WiredCatalogue.Towers.Zip(prices).Where(p => p.First.Combo is null))
@@ -827,8 +828,9 @@ public class WiredTowerTests
         var view = world.SpecialView(Race.Red)!;
         Assert.Equal(new WiredSpecialView(ChassisSpecial.Towers, "Towers", null, 0, 0, 0, 2, true, null), view);
         var kinds = world.TowerKinds(state);
-        Assert.Equal(WiredCatalogue.Towers, kinds.Select(k => k.Tower));
-        Assert.Equal(WiredCatalogue.Towers.Select(t => world.TowerPrice(state, t)), kinds.Select(k => k.Price));
+        // The bunker is shown only to who builds it, the story's old walker.
+        Assert.Equal(WiredCatalogue.Towers.Where(t => t.Id != "bunker"), kinds.Select(k => k.Tower));
+        Assert.Equal(kinds.Select(k => k.Tower).Select(t => world.TowerPrice(state, t)), kinds.Select(k => k.Price));
         Assert.Equal([null, null, "this chassis cannot build that", "this chassis cannot build that", "this chassis cannot build that", "this chassis cannot build that", null, null, null, null],
             kinds.Select(k => k.Why));
 

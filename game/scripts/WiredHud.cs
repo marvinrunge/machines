@@ -118,6 +118,7 @@ public partial class WiredHud : Control
         // Online, a person still there whose orders come late is tagged LAG (P2 design §5.6).
         _battle = BattleReadout.Of(_game.World, Game.Me, _game.Lagging);
         _now = _battle is null ? WiredReadout.Of(_game.World, Game.Me) : null;
+        _arena = _battle is null ? null : ArenaReadout.Of(_game.World, Game.Me);
         _size = GetViewportRect().Size;
         // Grown or shrunk by the HUD's size chosen in the options.
         _u = Mathf.Max(_size.Y / 1080f, 0.6f) * GameOptions.HudSize;
@@ -126,8 +127,14 @@ public partial class WiredHud : Control
         else if (_now is { } now)
             Follow(now, (float)delta);
         FollowCalls(delta);
+        // Drawing it costs a millisecond: no more often than the eye sees, however fast the picture is.
+        if (_time - _drawnAt < 1 / 75.0)
+            return;
+        _drawnAt = _time;
         QueueRedraw();
     }
+
+    private double _drawnAt = double.MinValue;
 
     /// <summary>What has changed since the last frame shows: the bank counts, bars leave a trail, the last seconds tick.</summary>
     private void Follow(WiredReadout now, float delta)
@@ -187,6 +194,7 @@ public partial class WiredHud : Control
 
     public override void _Draw()
     {
+        using var _ = PerfLog.Timed("HUD");
         if (_size == Vector2.Zero)
             return;
         (_prompted, _prompting) = (_prompting, _prompted);
@@ -320,12 +328,27 @@ public partial class WiredHud : Control
         ? Lang.T("{0} BMU on the ground, half of it in {1} s", Thousands(now.Grounded), seconds)
         : Lang.T("{0} BMU on the ground", Thousands(now.Grounded));
 
+    /// <summary>The plate of either proving ground: which it is, the key to its panel and how many machines are there.</summary>
+    private void DrawProving(float middle, string title, int standing)
+    {
+        var box = new Rect2(middle - WavePlateWidth * _u / 2, 0, WavePlateWidth * _u, WavePlateHeight * _u);
+        Plate(Corners(box, 0, 0, 22, 22), Plating, MenuTheme.Edge, 2);
+        Say(new Vector2(middle, 26 * _u), Lang.T(title).Caps(), 21, MenuTheme.Text, 0.5f);
+        Say(new Vector2(middle, 58 * _u), Fit(Lang.T("{0}: machine and enemies", KeyMap.Name(KeyMap.Act.Hangar)), 20, 390), 20, MenuTheme.Glow, 0.5f);
+        Say(new Vector2(middle, 90 * _u), Lang.T("{0} on the field", standing), 18, standing > 0 ? Gold : MenuTheme.Dim, 0.5f);
+    }
+
     /// <summary>The plate hanging from the top bar: what comes next and when between waves, what is left of it during one.</summary>
     private void DrawWave(WiredReadout now)
     {
         var middle = _waveMiddle;
         var (width, height) = (WavePlateWidth * _u, WavePlateHeight * _u);
         var box = new Rect2(middle - width / 2, 0, width, height);
+        if (now.Proving)
+        {
+            DrawProving(middle, "Proving ground", now.EnemiesLeft);
+            return;
+        }
         var boss = now.BossName is not null;
         var kind = HangarText.Special(now.Special);
         var accent = boss ? Danger : kind is not null ? Warning : now.BetweenWaves ? MenuTheme.Glow : Gold;
@@ -745,6 +768,7 @@ public partial class WiredHud : Control
     // The keys are shown while they work, in first person: the abilities' by their slots, -1 the thrusters', -2 the chassis' special.
     private string? KeyOf(int slot) => !Driving ? null : KeyMap.Name(slot switch
     {
+        0 when _arena is { Skills.Count: > 0 } => KeyMap.Act.Bought,
         0 => KeyMap.Act.Ability1,
         1 => KeyMap.Act.Ability2,
         -2 => KeyMap.Act.Special,

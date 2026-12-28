@@ -1,0 +1,8 @@
+Repaint this exact 3D model of a war machine as a high-detail, realistic game asset. This is a material and surface upgrade only.
+- Do not change the silhouette, the camera, the perspective or the proportions. Every outer edge and corner stays where it is, the machine keeps its size and place in the frame.
+- Armour plates are a strong, slightly orange signal red, with their rims and tips. No armour is orange, yellow, ochre or brown: the large orange and yellow areas of the picture become red armour.
+- What is not armour is dark gunmetal: frame, joints, vents, grilles, undersides. About half of the machine is dark, as in the picture.
+- Yellow only as narrow recessed lights and small markings with crisp edges.
+- Matt, worn paint: chipped to bare metal on edges and corners, scratched, grime in the recesses and round the bolts. Not glossy, not plastic.
+- Plates with bevelled edges, seams, bolts along the seams; vents and ribs as real recessed geometry. Flat faces stay flat, round ones round.
+- No hydraulic pistons, cylinders or pumps. Nothing added, nothing removed. White background.

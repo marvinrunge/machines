@@ -1,0 +1,5 @@
+"""The striped frame on the Ballista 4's hull (yellow inside x .33-.47, y .64-.91 from the top left) keeps its yellow: style/keep/aggressor-4-ballista-hull.png"""
+import bpy, numpy as np
+R = "C:/Projekte/machines/"; i = bpy.data.images.load(R + "renders/hd-parts/hand-alle/stufe/aggressor-4-ballista-hull/albedo.jpg"); w, h = i.size; p = np.empty(w * h * 4, np.float32); i.pixels.foreach_get(p); p = p.reshape(h, w, 4)[..., :3]; mx, mn = p.max(-1), p.min(-1); c = mx - mn + 1e-6
+hue = 60 * (p[..., 1] - p[..., 2]) / c; y = (p[..., 0] >= mx) & (hue > 24) & (hue < 66) & (c / (mx + 1e-6) > .3) & (mx > .25); Y, X = np.mgrid[:h, :w]; X = X / w; Y = 1 - Y / h; m = (y & (X > .33) & (X < .47) & (Y > .64) & (Y < .91)).astype(np.float32); print("RESULT", m.mean(), w, h)
+j = bpy.data.images.new("k", w, h); j.colorspace_settings.name = "Non-Color"; o = np.ones((h, w, 4), np.float32); o[..., :3] = m[..., None]; j.pixels.foreach_set(o.ravel()); j.filepath_raw = R + "tools/tripo-hd/style/keep/aggressor-4-ballista-hull.png"; j.file_format = "PNG"; j.save()

@@ -1,0 +1,3 @@
+cd /c/Projekte/machines/renders/hd-parts; P="/c/Program Files/Blender Foundation/Blender 5.2/5.2/python/bin/python.exe"
+"$P" rad/schwer.py hand-sarge/log/nah5.txt "$P" hand-sarge/waffen.py x:g4-ec:grunt4,ELECTRIC_CHARGE,ELECTRIC_CHARGE,-:3@52 x:g4-ecv:grunt4,ELECTRIC_CHARGE,ELECTRIC_CHARGE,-:3@-38 x:g4-ecu:grunt4,ELECTRIC_CHARGE,ELECTRIC_CHARGE,-:-15@10 x:b5-b:ballista5,BOLTER,BOLTER,BOLTER:10@-20 x:b5-ps:ballista5,PULSE_RIFLE,PULSE_RIFLE,PULSE_RIFLE:10@-20 x:r5-hb2:reaper5,HEAVY_BOLTER2,HEAVY_BOLTER2,-:5@52 x:g-b:gorilla5,BOLTER,BOLTER,-:25@-38 x:g4-bo:grunt4,BOLTER,BOLTER,BOLTER:10@-3 x:g5-bo:grunt5,BOLTER,BOLTER,BOLTER:10@-3
+echo FERTIG >> hand-sarge/log/nah5.txt

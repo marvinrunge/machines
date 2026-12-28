@@ -27,6 +27,12 @@ public sealed record BattleHero(Race Race, string Name, string Chassis, IReadOnl
 {
     /// <summary>The longest name a hero has, in characters, as the hangar lets a player type it.</summary>
     public const int MostName = 24;
+
+    /// <summary>The colours its player gave it; null for its race's.</summary>
+    public HeroPaint? Paint { get; init; }
+
+    /// <summary>In an arena whose heroes grow, the weapons its line carries all match (<see cref="ArenaVariant"/>); null for the line's first.</summary>
+    public string? Variant { get; init; }
 }
 
 /// <summary>
@@ -60,6 +66,9 @@ public sealed record BattleOptions
     /// the teams are only the two anchors, each with that many heroes (<see cref="BattleSeats"/>).
     /// </summary>
     public int TeamSize { get; init; }
+
+    /// <summary>What makes it an arena, with lanes, troops and a core to destroy; null for a battle of heroes alone.</summary>
+    public ArenaOptions? Arena { get; init; }
 
     /// <summary>One hero for each seat of the two teams (<see cref="BattleSeats.Of"/>), sorted by player: by race in today's layout.</summary>
     public IReadOnlyList<BattleHero> Heroes { get; init; } = [];

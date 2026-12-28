@@ -9,6 +9,7 @@ namespace Machines.Game;
 public partial class ActorView
 {
     private int _refits;
+    private HeroPaint? _paint;
 
     /// <summary>Whether a machine was refitted since this view last showed it.</summary>
     public bool Refitted(Machine machine) => machine.Refits != _refits;
@@ -26,6 +27,9 @@ public partial class ActorView
         _fastestWalk = share < 1 ? 2 * RigView.FastestWalk : RigView.FastestWalk;
         if (_rigView is not null)
             _rigView.RunAbove = RigView.RunTop / share;
+        // A Reaper's legs step whichever way it goes (user 2026-12-28); the story has its own gaits for them (StorySyncStealth).
+        if (_rigView is not null && hero && !StoryGaits && machine.IsType("AGGRESSOR", "ASSASSIN"))
+            _rigView.AgileGait = true;
     }
 
     /// <summary>
@@ -47,6 +51,8 @@ public partial class ActorView
         var (id, size) = ModelOf(machine);
         Size = Mathf.Max(size.X, size.Z);
         _rigView = RigView.Create(rig);
+        if (_paint is not null)
+            LackShader.Paint(_rigView, _paint);
         _rigView.UpperBody = turned;
         Gait(machine, hero: true);
         if (machine.Stats.BodyTurnRate is > 0 and var bodyRate)

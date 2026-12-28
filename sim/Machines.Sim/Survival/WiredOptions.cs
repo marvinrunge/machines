@@ -27,6 +27,9 @@ public sealed record WiredOptions
     /// <summary>What the hero bought at creation, in order. The first BOLTER listed is the free one and says where that goes.</summary>
     public IReadOnlyList<WiredStartItem> Items { get; init; } = [];
 
+    /// <summary>The colours the player gave the hero; null for its race's.</summary>
+    public HeroPaint? Paint { get; init; }
+
     /// <summary>The chips the player has unlocked; empty means the base pool.</summary>
     public IReadOnlyList<string> ChipPool { get; init; } = [];
 
@@ -42,6 +45,12 @@ public sealed record WiredOptions
     /// false (<c>Replay.Load</c> reads a run without the field so), so they play back as they were played.
     /// </summary>
     public bool BriskWaves { get; init; } = true;
+
+    /// <summary>
+    /// Whether this is the proving ground instead of a run (GameWorld.WiredProving): no waves, everything free, and machines
+    /// to fight as they are asked for. It counts for no record and no unlock.
+    /// </summary>
+    public bool Proving { get; init; }
 
     /// <summary>The hero a player starts the run with: its entry in <see cref="Heroes"/>, else the run's own.</summary>
     public WiredHero HeroFor(PlayerId player) =>

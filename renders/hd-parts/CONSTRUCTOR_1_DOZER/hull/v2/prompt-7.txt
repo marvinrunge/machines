@@ -1,0 +1,7 @@
+This is a 2x2 reference sheet of a robot hull: four orthographic views of the same piece. Top left is the front (master: leave it exactly as it is, pixel for pixel), top right and bottom right the two sides, bottom left the back. Keep every outline, the scale, the position in each cell, the colours, the lighting and the white background.
+
+Make only these changes, so the round shoulder pods match the front view:
+1. In the front view each shoulder pod has a red collar of a few large, chunky ribs where it meets the body. In both side views (top right, bottom right) the red ribbed ring around the round shoulder disc must have the same few large, chunky red ribs, not many fine small ones. Keep the plain red disc in the middle, with no dots on it.
+2. In the back view (bottom left) the shoulder pods sticking out left and right must look like the front view's: red, with the same large red ribbed collar. No grey or dark metal ribs on them.
+
+Do not add, remove or move anything else.

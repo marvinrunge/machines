@@ -433,7 +433,10 @@ public static class TerrainGeometry
         }
         // Each square simplified for the distance, side by side (Godot picks the simplest that looks the same).
         var meshes = chunks.Values.ToArray();
-        Parallel.ForEach(meshes, mesh => mesh.GenerateLods(CreaseAngle, 25, []));
+        // Not the artificial planets' redrawn plates: their pictures are mirrored from tile to tile, and simplified across
+        // such a seam a road's middle smeared into streaks (home).
+        var plain = meshes.Where(m => !Enumerable.Range(0, m.GetSurfaceCount()).Any(i => m.GetSurfaceMaterial(i)?.HasMeta("redrawn") == true)).ToArray();
+        Parallel.ForEach(plain, mesh => mesh.GenerateLods(CreaseAngle, 25, []));
         return meshes.Select(m => m.GetMesh());
     }
 

@@ -1,0 +1,9 @@
+Repaint this exact 3D model of a device carried on the arm of a war machine, a supercharger that hands energy to friendly machines, as a high-detail, realistic game asset. This is a material and surface upgrade only.
+- Do not change the silhouette, the camera, the perspective or the proportions. Every outer edge and corner stays where it is.
+- The body is an eight-sided capsule with flat faces and bevelled edges. Near each end a band runs all the way round it: worn light steel, black gunmetal, a thin steel ring, black gunmetal. The bands are raised rings with real steps.
+- The middle section is black gunmetal. The side face holds a recessed vent with upright steel louvres. The upper slanted faces carry a bright worn steel plate with two big slotted bolts, and a round steel hatch with a toothed rim lies across the top.
+- The front end is a shallow eight-sided cone of dark gunmetal with stepped concentric ridges in every segment.
+- Two flat, wedge-shaped prongs stand out of the front cone like the poles of a plug, dark ribbed steel on their outer sides.
+- The inner sides of the two prongs, which face each other, and their front tips glow bright green, crossed by narrow black ribs. The same green glows dimly from the depth between the louvres of the side vent, and as one narrow recessed line all the way round the body in the thin steel ring next to the front cone. The green is the only colour on the device.
+- Matt, worn metal: edges chipped to bare steel, scratched, grime in the recesses and round the bolts. Not glossy, not plastic. No red, no yellow, no orange.
+- Nothing hangs under or beside it: no pistons, hoses or cables, no mount, no logo, no letters. White background.

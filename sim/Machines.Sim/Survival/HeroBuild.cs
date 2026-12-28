@@ -22,7 +22,7 @@ public sealed record HeroBuild
     /// <summary>The chassis' data with the hero's toughness, the modules and overload worked in; this hero's own copy.</summary>
     public required MachineLevel Stats { get; init; }
 
-    /// <summary>The weapons on the machine: left, right, top, leaving out empty slots, a battery's copies next to each other in order.</summary>
+    /// <summary>The weapons on the machine: left, right, top, then the automatic mounts', leaving out empty slots, a battery's copies next to each other in order.</summary>
     public required IReadOnlyList<HeroWeapon> Weapons { get; init; }
 
     /// <summary>The combo that names the weapons (<see cref="WeaponCombos.Split"/> reads it), or null for none.</summary>
@@ -179,6 +179,7 @@ public sealed record HeroBuild
             ScannerRange = (int)MathF.Round(level.ScannerRange * (1 + scanner)),
             NightVision = nightVision,
             NumberOfWeapons = weapons.Count,
+            ConstructionRate = chassis.BuildRate > 0 ? chassis.BuildRate : level.ConstructionRate,
         };
 
         var warnings = new List<string>();
@@ -240,8 +241,11 @@ public sealed record HeroBuild
     /// is when the reload is over and the burst's last round out, which goes one gap short of its duration, so that a single
     /// round waits for the reload alone; and the world counts in ticks, so a reload between two lasts to the next.
     /// </summary>
-    private static float DamageRate(WeaponSpec weapon)
+    internal static float DamageRate(WeaponSpec weapon)
     {
+        // A supercharger's DAMAGE is what it mends.
+        if (weapon.TypeName.StartsWith("SUPERCHARGE", StringComparison.Ordinal))
+            return 0;
         var rounds = Math.Max(1, weapon.BurstRounds);
         var cycle = MathF.Max(weapon.ReloadTime, weapon.BurstDuration * (rounds - 1) / rounds);
         var ticks = MathF.Ceiling(cycle * GameWorld.TicksPerSecond - TickSlack);
@@ -257,5 +261,5 @@ public sealed record HeroBuild
     /// </summary>
     private static string? Combo(IReadOnlyList<HeroWeapon> weapons) => weapons.Count == 0
         ? null
-        : string.Join('_', weapons.Select(w => $"{w.Mounting.ToString()[0]}_{w.Spec.TypeName}"));
+        : string.Join('_', weapons.Select(w => $"{w.Mounting.Token()}_{w.Spec.TypeName}"));
 }

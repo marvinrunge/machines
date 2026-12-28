@@ -77,10 +77,16 @@ public sealed partial class GameWorld
         if (shooter is not Machine)
             Steady(shooter, target);
         var aim = GunneryOf(shooter);
+        return Drifted(aim.Inaccuracy, aim.LastRoll);
+    }
+
+    /// <summary>The burst from an aim that came to <paramref name="roll"/>: on target, or off by what it fell short of the inaccuracy.</summary>
+    private FireData Drifted(float inaccuracy, float roll)
+    {
         var seed = Random.NextSingle() * 0.9999f;
-        if (aim.LastRoll >= aim.Inaccuracy)
+        if (roll >= inaccuracy)
             return new FireData(seed);
-        var total = aim.Inaccuracy - aim.LastRoll;
+        var total = inaccuracy - roll;
         var first = Random.NextSingle() * total;
         var second = total - first;
         if (Random.Next(2) == 0)
@@ -134,12 +140,15 @@ public sealed partial class GameWorld
     /// <summary>
     /// MachLogCanAttack::canFireAt: a SAM site (a level 4 sentry) fires only at flyers, an SSM (level 3) at anything but;
     /// neither what reaches no more than 20 m nor the Bee fires at flyers, and a tower not at a machine indoors.
+    /// An automatic gun goes by its own <paramref name="gunReach"/>, whatever else its machine carries.
     /// </summary>
-    public bool CanFireAt(Actor shooter, Actor target)
+    public bool CanFireAt(Actor shooter, Actor target, float? gunReach = null)
     {
         var flyer = target is Machine { Stats.Locomotion: Locomotion.Glider };
         if (shooter is Construction sentry && sentry.IsType("MISSILE_EMPLACEMENT", "SENTRY"))
             return sentry.Stats.HardwareLevel == 4 == flyer;
+        if (flyer && gunReach is { } reach)
+            return reach > 20;
         if (flyer)
             return MaximumWeaponRange(shooter) is 0 or > 20 && !(shooter is Machine bee && bee.IsType("ADMINISTRATOR", "BOSS") && bee.Stats.HardwareLevel == 2);
         // A Grunt of the story lying downed or dormant is nobody's target (GameWorld.Companions).
@@ -766,7 +775,8 @@ public sealed partial class GameWorld
     private void TowerHit(Construction tower, Actor shooter)
     {
         var alert = tower.Alert;
-        if (Time < alert.NoChecksBefore || !CanFireAt(tower, shooter) || tower.Spec.SubType == "ICBM")
+        // An arena's towers choose by the arena's own rule (GameWorld.Arena).
+        if (Arena is not null || Time < alert.NoChecksBefore || !CanFireAt(tower, shooter) || tower.Spec.SubType == "ICBM")
             return;
         var current = TowerTarget(tower);
         var test = current is null || current.Id != shooter.Id && Time >= alert.NextHitByTest;

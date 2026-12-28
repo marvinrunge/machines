@@ -38,6 +38,7 @@ public sealed record BattleHeroSheet
 {
     public string Name { get; init; } = "";
     public Race Colour { get; init; } = Race.Red;
+    public HeroPaint? Paint { get; init; }
     public string Chassis { get; init; } = WiredBalance.StartChassis;
     public IReadOnlyList<BattleItem> Items { get; init; } = [];
 
@@ -51,7 +52,7 @@ public sealed record BattleHeroSheet
     public int TeamSize { get; init; }
 
     /// <summary>The hero as a battle takes it, playing <paramref name="race"/>.</summary>
-    public BattleHero Hero(Race race) => new(race, BattleDraft.ShortName(Name), Chassis, Items.ToList());
+    public BattleHero Hero(Race race) => new(race, BattleDraft.ShortName(Name), Chassis, Items.ToList()) { Paint = Paint };
 }
 
 /// <summary>
@@ -109,6 +110,7 @@ public sealed class BattleProfile
             {
                 Name = BattleDraft.ShortName(hero.Name ?? ""),
                 Colour = Enum.IsDefined(hero.Colour) ? hero.Colour : Race.Red,
+                Paint = HeroPaint.Kept(hero.Paint),
                 Chassis = chassis,
                 // A battery's count from 1 to what its slot carries; an entry from before batteries has one.
                 Items = (hero.Items ?? []).Where(i => i?.Catalogue is not null)

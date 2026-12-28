@@ -93,6 +93,19 @@ public abstract class HangarDesk
     /// <summary>The colours the hero wears.</summary>
     public abstract Race Look { get; }
 
+    /// <summary>The colours its player gave the hero in place of <see cref="Look"/>'s; null for none.</summary>
+    public virtual HeroPaint? Paint
+    {
+        get => null;
+        set => throw new NotSupportedException();
+    }
+
+    /// <summary>Whether the hero can be painted here: where it is made, not in the match.</summary>
+    public virtual bool Paints => false;
+
+    /// <summary>Whether the main colour is the team's and not the player's to choose.</summary>
+    public virtual bool TeamColour => false;
+
     public abstract HeroLoadout Loadout { get; }
 
     /// <summary>The BMUs there are to spend.</summary>
@@ -220,7 +233,7 @@ public abstract class HangarDesk
     public (SlotJoin Join, WiredItem? Lowest) Joining(HangarGood good, WiredSlot slot, bool replace = false)
     {
         var item = good.Item;
-        if (replace || item.Kind != WiredKind.Weapon || slot.Kind != WiredSlotKind.Weapon || slot.Index is < 0 or > (int)Mounting.Top)
+        if (replace || item.Kind != WiredKind.Weapon || slot.Kind != WiredSlotKind.Weapon || slot.Index is < 0 or > (int)Mounting.Auto3)
             return (SlotJoin.Put, null);
         var rest = Loadout.Without(item.Id);
         var battery = rest.Battery((Mounting)slot.Index);
@@ -245,9 +258,15 @@ public abstract class HangarDesk
     };
 
     /// <summary>The loadout on another chassis: what stays on and what falls off.</summary>
-    public HeroLoadout Trying(HangarGood chassis) => Loadout.OnChassis(chassis.Item);
+    public virtual HeroLoadout Trying(HangarGood chassis) => Loadout.OnChassis(chassis.Item);
 
-    public HeroBuild Build(HeroLoadout loadout) => HeroBuild.Resolve(Data, loadout);
+    public virtual HeroBuild Build(HeroLoadout loadout) => HeroBuild.Resolve(Data, loadout);
+
+    /// <summary>Whether one click on a chassis puts the hero on it, where a chassis is a free choice; else the click picks it up.</summary>
+    public virtual bool WearsAtOnce => false;
+
+    /// <summary>What the plate says of a chassis: its slots, and what it carries and supplies.</summary>
+    public virtual string Facts(WiredChassis chassis) => HangarText.Plate(chassis);
 
     /// <summary>The loadout with a worn item one Mk up. A spare goes up where it lies: the hero stays as it is.</summary>
     public HeroLoadout Upgraded(WiredItem item) => Loadout.Holds(item.Id) ? Loadout.Replacing(item with { Mk = item.Mk + 1 }) : Loadout;
@@ -303,6 +322,14 @@ public sealed class CreationDesk(GameData data, ClassicAssets assets, WiredProfi
     public override ClassicAssets Assets => assets;
 
     public override Race Look => Draft.Colour;
+
+    public override HeroPaint? Paint
+    {
+        get => Draft.Paint;
+        set => Draft.Paint = value;
+    }
+
+    public override bool Paints => true;
 
     public override HeroLoadout Loadout => Draft.State.Loadout;
 
@@ -418,6 +445,8 @@ public sealed class MatchDesk(Game game, ClassicAssets assets) : HangarDesk
     public override ClassicAssets Assets => assets;
 
     public override Race Look => Game.Look(Game.Player);
+
+    public override HeroPaint? Paint => game.PaintOf(Game.Me);
 
     public override HeroLoadout Loadout => State.Loadout;
 

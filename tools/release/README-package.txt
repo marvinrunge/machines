@@ -14,9 +14,11 @@ START
   The first start then downloads the remake's assets, locked, and opens them with the CD: about
   {{ASSETS}}, so keep a little more than that free. It shows how far it is, and a download
   that stops goes on where it was at the next try. Nothing is copied from the CD; after that the CD only
-  has to be there at every start. Then the game asks the look (Classic or Overhauled) and the soundtrack,
-  each of which can be changed in the options. The language (English or Deutsch) is chosen there and in
-  the options too.
+  has to be there at every start.
+[standard]  Before it downloads, the game asks which look you want and fetches only that one: Original about
+[standard]  0.7 GB, Overhauled 2.6 GB, HD 4.3 GB. The graphics page changes it later.
+  Then the game asks the soundtrack, which can be changed in the options. The language (English or
+  Deutsch) is chosen there and in the options too.
 
 UPDATES
   Every start asks the server whether the assets changed (a few bytes); a new version downloads only the
@@ -24,9 +26,10 @@ UPDATES
   itself, extract its archive over this folder (it has the same name): the assets, saves and replays stay.
 
 [standard]THIS DOWNLOAD: STANDARD
-[standard]  The stable test version: the campaign, skirmish, Wired (survival), Battle and online play, in the
-[standard]  Classic and the Overhauled look (the original's machines with sharpened textures on painted ground).
-[standard]  It has no story chapters and no HD remade machines: those are in the experimental download.
+[standard]  The stable test version: the campaign, skirmish, Wired (survival), Battle, the Arena and online play, in the
+[standard]  Classic look, the Overhauled look (the original's machines with sharpened textures on painted ground)
+[standard]  and the HD look (every machine and building built anew; from the quality High up it wants a graphics
+[standard]  card with 6 GB). It has no story chapters: those are in the experimental download.
 [standard]
 [experimental]THIS DOWNLOAD: EXPERIMENTAL
 [experimental]  Everything of the standard download, and the story chapters that are being made and the machines

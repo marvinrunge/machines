@@ -107,6 +107,13 @@ public partial class Studio : Node
         _assets = new ClassicAssets(Paths.Root);
         BuildStage();
 
+        // MACHINES_STUDIO_OBJECTS=<planet>/<name>,...: the maps' objects, the original beside the HD one (Studio.Lineup).
+        if (System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_OBJECTS") is { Length: > 0 } objects)
+        {
+            await Objects(output, objects);
+            GetTree().Quit();
+            return;
+        }
         // MACHINES_STUDIO_LINEUP=original,overhauled,hd: every machine on one sheet per look (Studio.Lineup).
         if (System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_LINEUP") is { Length: > 0 } looks)
         {
@@ -128,11 +135,14 @@ public partial class Studio : Node
             return;
         }
 
-        // MACHINES_STUDIO_WALK=<model id>[,<frames>]: the machine walking on the spot instead, a picture a frame.
+        // MACHINES_STUDIO_WALK=<model id>[,<frames>[,<degrees>,<metres a second>]]: the machine walking on the spot instead, a
+        // picture a frame; with a way (0 ahead, 90 to its right) and a speed by the gait of a fight (RigView.AgileGait).
         if (System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_WALK") is { Length: > 0 } walk)
         {
             var words = walk.Split(',', StringSplitOptions.TrimEntries);
-            await FilmWalk(words[0], words.Length > 1 ? int.Parse(words[1]) : 60, output);
+            (float, float)? way = words.Length > 3 ? (float.Parse(words[2], System.Globalization.CultureInfo.InvariantCulture),
+                float.Parse(words[3], System.Globalization.CultureInfo.InvariantCulture)) : null;
+            await FilmWalk(words[0], words.Length > 1 ? int.Parse(words[1]) : 60, output, way);
             GetTree().Quit();
             return;
         }
@@ -423,7 +433,7 @@ public partial class Studio : Node
     /// The machine <paramref name="id"/> walking on the spot at 4 m/s, <paramref name="frames"/> pictures at 30 a
     /// second as walk-&lt;id&gt;-NNN.png, from the studio's camera framed on it at rest with room for its steps.
     /// </summary>
-    private async Task FilmWalk(string id, int frames, string output)
+    private async Task FilmWalk(string id, int frames, string output, (float Degrees, float Speed)? way = null)
     {
         if (Build(new Export(id, "walk", 0, null)) is not { } unit)
         {
@@ -436,9 +446,14 @@ public partial class Studio : Node
         var (centre, distance) = Frame(Points(unit, _ => true));
         Aim(centre, distance * 1.15f);
         const float PerSecond = 30, Speed = 4;
+        if (way is not null)
+            unit.View.AgileGait = true;
         for (var f = 0; f < frames; f++)
         {
-            unit.View.Animate(1 / PerSecond, Speed, 0, Speed, 0);
+            if (way is { } going)
+                unit.View.Animate(1 / PerSecond, going.Speed * Mathf.Cos(Mathf.DegToRad(going.Degrees)), 0, going.Speed, 0, going.Speed * Mathf.Sin(Mathf.DegToRad(going.Degrees)));
+            else
+                unit.View.Animate(1 / PerSecond, Speed, 0, Speed, 0);
             Save(await Shoot(720), Path.Combine(output, $"walk-{id}-{f:D3}.png"));
         }
         unit.View.QueueFree();
@@ -668,9 +683,10 @@ public partial class Studio : Node
     }
 
     /// <summary>Pictures side by side in a square-ish grid on white, each labelled underneath.</summary>
-    private async Task<Image> Compose(List<(string Label, Image Picture)> cells, int cell, int labelHeight, int fontSize)
+    private async Task<Image> Compose(List<(string Label, Image Picture)> cells, int cell, int labelHeight, int fontSize, int columns = 0)
     {
-        var columns = (int)Math.Ceiling(Math.Sqrt(cells.Count));
+        if (columns == 0)
+            columns = (int)Math.Ceiling(Math.Sqrt(cells.Count));
         var rows = (cells.Count + columns - 1) / columns;
         var sheet = new SubViewport
         {

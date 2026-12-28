@@ -109,6 +109,15 @@ public static class TerrainDetail
             if (!materials.TryGetValue(original, out var detailed))
             {
                 var layer = Classify(original.GetMeta("texture", "").AsString(), picture);
+                // Drawn again with its own relief, roughness and bare metal (tools/ground-tiles): it needs no grain over it.
+                if (original.NormalEnabled && HdTextures.Redrawn(original.GetMeta("redrawn", "").AsString()))
+                {
+                    materials[original] = original;
+                    classified[original] = (Layers[layer].Name, Average(picture) * original.AlbedoColor, original.GetMeta("texture", "").AsString(),
+                        Picture.Of(picture, original.AlbedoColor));
+                    surfaces[s] = classified[original];
+                    continue;
+                }
                 var shader = new ShaderMaterial { Shader = Shader.Value };
                 shader.SetShaderParameter("albedo_tex", picture);
                 shader.SetShaderParameter("tint", new Vector3(original.AlbedoColor.R, original.AlbedoColor.G, original.AlbedoColor.B));

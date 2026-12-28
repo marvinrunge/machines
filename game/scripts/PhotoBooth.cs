@@ -1,4 +1,5 @@
 using Godot;
+using Machines.Sim.Survival;
 
 namespace Machines.Game;
 
@@ -67,10 +68,12 @@ public abstract partial class PhotoBooth : Node
     }
 
     /// <summary>Puts a machine before the camera, which looks at it along -<paramref name="towards"/>, from nearer the smaller <paramref name="room"/>.</summary>
-    protected void Stage(Rig rig, Vector3 towards, float room = 0.9f)
+    protected void Stage(Rig rig, Vector3 towards, HeroPaint? paint = null, float room = 0.9f)
     {
         var view = RigView.Create(rig);
         _viewport.AddChild(view);
+        if (paint is not null)
+            LackShader.Paint(view, paint);
         view.Animate(0.016f, 0, 0, 0, 0);
         var points = HeroStudio.Points(view, rig);
         if (points.Count == 0)

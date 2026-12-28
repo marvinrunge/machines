@@ -1,0 +1,6 @@
+Add-Type -AssemblyName System.Drawing
+$d="C:\Projekte\machines\renders\hd-parts\rad\bild\"
+# name | picture | x y w h in parts of the area right of the menu
+@("grunts|x-grunts-4|0.02;0.25;0.70;0.70","reaper|reaper-1|0.03;0.2;0.72;0.72","thresher|thresher-1|0;0.2;1;0.6","knights|x-knights-1|0;0.1;1;0.8","ballista|ballista-5|0;0.2;0.72;0.72","overseer|x-overseer-3|0;0.13;0.80;0.65","commander|x-commander-3|0;0.18;1;0.82","boss|x-boss-4|0.2;0;0.65;0.4","bau|bau-3|0;0.1;1;0.9","transport|fahrt-4|0;0.15;0.90;0.75","apc|x-apc-3|0;0;0.8;0.72","locator|locator-4|0.12;0.35;0.42;0.3","spion|x-spion-2|0.2;0.27;0.4;0.28","techniker|x-techniker-3|0.35;0.27;0.45;0.3","geschuetzturm1|x-turm1-2|0.45;0.35;0.55;0.35","geschuetzturm2|x-turm2-4|0.42;0.35;0.45;0.38","geschuetzturm3|turm3-4|0.4;0.35;0.6;0.42","wachturm3|wache3-4|0.4;0.35;0.6;0.42") | %{
+ $w=$_.Split("|"); $q=$w[2].Split(";")|%{[double]::Parse($_,[Globalization.CultureInfo]::InvariantCulture)}; $p=[Drawing.Image]::FromFile($d+"hand-alle-roh\spiel-"+$w[1]+".png"); $x0=0.18*$p.Width; $bw=0.82*$p.Width
+ $r=New-Object Drawing.Rectangle ([int]($x0+$q[0]*$bw)),([int]($q[1]*$p.Height)),([int]($q[2]*$bw)),([int]($q[3]*$p.Height)); $r.Intersect((New-Object Drawing.Rectangle 0,0,$p.Width,$p.Height)); $b=([Drawing.Bitmap]$p).Clone($r,$p.PixelFormat); $b.Save($d+"hand-gefecht-"+$w[0]+".png"); $b.Dispose(); $p.Dispose() }

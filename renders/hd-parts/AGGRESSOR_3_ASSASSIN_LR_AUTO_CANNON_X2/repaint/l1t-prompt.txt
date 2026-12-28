@@ -1,0 +1,12 @@
+The picture is the texture sheet of one finished 3D model, a piece of a small combat robot: six orthographic views on white (top row: front, side, back; bottom row: other side, from above, from below). It is laid back onto the same model, so every outline, plate, seam, bolt, vent and hole must stay exactly where it is, pixel for pixel. Only repaint: the piece is far too red. It needs a bold scheme of about half red, a good third black, and a little yellow.
+
+The new scheme (an insect-like leg: thigh, knee hinge, pointed shin):
+- Shin, outer face (front view): red, crossed by three bold black chevrons pointing up, one below the other, as on a wasp.
+- Shin, both sides and the back: the half towards the yellow lights is black, with all the frames and ribs round the yellow lights black; the half towards the outer face stays red.
+- Thigh: the top is red. The lower half of both sides is black, with all the bars and the frame between the yellow windows black; on the other side the plates round the cable opening are black.
+- The pointed piece at the inner end (towards the body): black, with one red band across it.
+- The yellow lights stay yellow, as bright as now. Hinge, foot tip and cables stay dark steel.
+- The black is matt black armour paint, a near-black charcoal, clearly darker than the bare grey steel, worn like the red: edges chipped to bare metal, scratches, grime in the seams.
+- Red and black meet along the existing seams and edges with crisp borders. A fine amber-yellow pinstripe may run along the border of red and black in a few places.
+- The colours of one plate agree in every view that shows it; left and right are symmetrical.
+- Keep the flat, unlit look: no shadows, no highlights, no new lighting. Same red as now. Plain white background, no text, no lines between the cells.

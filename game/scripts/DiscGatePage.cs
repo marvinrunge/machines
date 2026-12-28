@@ -11,9 +11,9 @@ namespace Machines.Game;
 /// as it is; where a download fails half way, the page says why (no internet, the server, a full disk) with Try again,
 /// and Play without update where the assets there are still complete.
 /// MACHINES_MENU_SCREENSHOT=&lt;png&gt;,cd saves it; MACHINES_MENU_SCREENSHOT=&lt;png&gt;,cd-download shows it with a made-up
-/// download under way.
+/// download under way, MACHINES_MENU_SCREENSHOT=&lt;png&gt;,cd-look with the question which look to download.
 /// </summary>
-public partial class DiscGatePage(Action passed, bool sample = false) : MenuPage(null)
+public partial class DiscGatePage(Action passed, bool sample = false, bool asking = false) : MenuPage(null)
 {
     private Label _status = null!;
     private ChipButton _again = null!, _without = null!;
@@ -30,7 +30,7 @@ public partial class DiscGatePage(Action passed, bool sample = false) : MenuPage
         language.ItemSelected += i =>
         {
             Lang.Code = Lang.Codes[i];
-            Stage.Show(new DiscGatePage(passed, sample));
+            Stage.Show(new DiscGatePage(passed, sample, asking));
         };
         language.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         page.AddChild(Line(Gap, Heading("Machines CD"), Spring(), language));
@@ -71,6 +71,11 @@ public partial class DiscGatePage(Action passed, bool sample = false) : MenuPage
             // For the screenshot: a download under way, as it looks.
             _stopped = true;
             _again.Disabled = true;
+            if (asking)
+            {
+                Ask([(Machines.Game.Look.Classic, (696L << 20, 696L << 20)), (Machines.Game.Look.Overhauled, (2475L << 20, 2475L << 20)), (Machines.Game.Look.Hd, (3737L << 20, 3737L << 20))]);
+                return;
+            }
             _status.Text = Lang.T("Downloading the remake's assets (first start).");
             Shown(new AssetDownload.Progress(1_288_490_189, 2_952_790_016, 8_214, 14.2 * 1048576));
             return;
@@ -118,13 +123,30 @@ public partial class DiscGatePage(Action passed, bool sample = false) : MenuPage
                     throw new AssetDownload.DownloadException(AssetDownload.Failure.WrongDisc, "This CD does not open the assets.");
                 if (!status.Online && !status.Plan.Nothing)
                     throw new AssetDownload.DownloadException(AssetDownload.Failure.Offline, "The server is not reached.");
+                if (status.Asks)
+                {
+                    var sizes = new[] { Machines.Game.Look.Classic, Machines.Game.Look.Overhauled, Machines.Game.Look.Hd }
+                        .Select(look => (look, status.Size(root, GraphicsSettings.DownloadOf(look)))).ToArray();
+                    Defer(() =>
+                    {
+                        _busy = false;
+                        Ask(sizes);
+                    });
+                    return;
+                }
                 if (!status.Current)
                 {
                     if (!status.Plan.Nothing)
                         Show(Lang.T(status.State.Complete is null && status.Plan.Kept == 0
                             ? "Downloading the remake's assets (first start)."
                             : "Downloading what the update changed."), done: false);
+                    var before = status.State.Complete is null && status.Plan.Kept == 0 ? 0 : status.State.Looks ?? 0;
                     await AssetDownload.Update(root, status, found.Key, source, progress => Defer(() => Shown(progress)));
+                    // A look that just came is the one the player wants to see.
+                    var fresh = (status.Looks ?? 0) & ~before;
+                    Defer(() => GraphicsSettings.DownloadChanged((fresh & AssetDownload.HdLook) != 0 ? Machines.Game.Look.Hd
+                        : (fresh & AssetDownload.OverhauledLook) != 0 ? Machines.Game.Look.Overhauled
+                        : fresh != 0 ? Machines.Game.Look.Classic : null));
                 }
             }
             catch (Exception exception) when (exception is AssetDownload.DownloadException or IOException or UnauthorizedAccessException or InvalidDataException)
@@ -142,6 +164,48 @@ public partial class DiscGatePage(Action passed, bool sample = false) : MenuPage
             Defer(passed);
         });
     }
+
+    /// <summary>
+    /// Asks once which look to download, with what each takes. In mind first is the one most of whose files are there
+    /// already, else the overhauled one.
+    /// </summary>
+    private void Ask((Look Look, (long Left, long All) Size)[] looks)
+    {
+        _status.Text = Lang.T("Which look do you want to download? Another one can be added later in the graphics options.");
+        string[] names = ["Original", "Overhauled", "HD"];
+        string[] notes =
+        [
+            "The game as it looked in 1999.",
+            "The original's models sharpened, with new light, weather and effects.",
+            "Every machine and building built anew, for stronger graphics cards.",
+        ];
+        _choice?.QueueFree();
+        var choice = _choice = Column(12);
+        ChipButton? first = null;
+        var suited = looks.Skip(1).Where(l => l.Size.Left < l.Size.All / 2).Select(l => (Look?)l.Look).LastOrDefault() ?? Machines.Game.Look.Overhauled;
+        for (var i = 0; i < looks.Length; i++)
+        {
+            var (look, size) = looks[i];
+            var button = Button($"{Lang.T(names[i])} ({Bytes(size.Left)})", () =>
+            {
+                AssetDownload.Choose(Paths.Root, GraphicsSettings.DownloadOf(look));
+                choice.QueueFree();
+                _choice = null;
+                _status.Text = "";
+                Look();
+            });
+            button.CustomMinimumSize = new Vector2(460, 76);
+            var note = MenuTheme.Paragraph(Lang.T(notes[i]), 24, MenuTheme.Text);
+            note.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            choice.AddChild(Line(Gap, button, note));
+            if (look == suited || first is null)
+                first = button;
+        }
+        _status.AddSibling(choice);
+        Focus(first!);
+    }
+
+    private Control? _choice;
 
     /// <summary>What the page says when the download stopped.</summary>
     private static string Why(Exception exception, bool playable)
@@ -161,7 +225,7 @@ public partial class DiscGatePage(Action passed, bool sample = false) : MenuPage
         return playable ? $"{what} {Lang.T("The assets of the last time are complete: Play without update starts with them.")}" : what;
     }
 
-    private static string Bytes(long bytes) => bytes >= 1L << 30 ? $"{bytes / (double)(1L << 30):F1} GB" : $"{bytes / (double)(1L << 20):F0} MB";
+    internal static string Bytes(long bytes) => bytes >= 1L << 30 ? $"{bytes / (double)(1L << 30):F1} GB" : $"{bytes / (double)(1L << 20):F0} MB";
 
     /// <summary>The bar and its caption: MB done of all, the speed, the files left.</summary>
     private void Shown(AssetDownload.Progress progress)

@@ -1,0 +1,6 @@
+The picture is a finished 2x2 sheet of one weapon, only the parts the picture shows of the Commander 5, a small combat robot of a game: four orthographic views of the same piece on white, from which a 3D model is built.
+
+Give back the same sheet with one change and nothing else touched:
+- In the two side views (top right and bottom right), the tall block at the back is covered by large red plates above and below the rail. Replace those plates with the block's own dark gunmetal cooling fins, horizontal fins stacked from top to bottom, in the same outline; in the top left view its outer rim becomes dark gunmetal too. The rails with their red covers and blue stripes, the cage of ribs and its empty ring stay exactly as they are.
+- Everything else stays exactly as it is: the four views in their cells, every outline, the colours, the wear, every other detail. Make the change in every view that shows the spot, so the four views still agree.
+- No text, no labels, plain white background, no lines between the cells.

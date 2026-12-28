@@ -64,6 +64,12 @@ public sealed partial class ClassicAssets
     /// <summary>The planet's original overview image (<c>map.BMP</c>), if the game copy is present.</summary>
     public Texture2D? PlanetMap(string planet)
     {
+        // An own planet may bring its picture (the arena): the original has none of it.
+        if (OwnPlanet(planet) is { } own && Path.Combine(own, "map.png") is var picture && File.Exists(picture) && Image.LoadFromFile(picture) is { } image)
+        {
+            image.GenerateMipmaps();
+            return ImageTexture.CreateFromImage(image);
+        }
         if (_gameFolder is null)
             return null;
         var path = CaseFiles.Resolve(Path.Combine(_gameFolder, "models", "planet", planet, "map.BMP"));
@@ -228,18 +234,32 @@ public sealed partial class ClassicAssets
         // A model that was only ever built (L-7's spider, GEO_LOCATOR_2_SPIDER_WIRED) has no export of its own to stand
         // in for: without this, FindModel took the original's Geo Locator 2, a tank, by its type and level.
         var own = Path.Combine(_modelFolder, "..", "built", "models", colour, id + ".json");
-        if (Wired(colour, id) is null && !File.Exists(Path.Combine(_modelFolder, colour, id + ".json")) && File.Exists(own))
+        // The machines only the HD look has keep their stand-ins in the others (HeroDonors.StandIns); the spider is itself in all.
+        if ((id == "GEO_LOCATOR_2_SPIDER_WIRED" || !HeroDonors.StandIns.ContainsKey(id)) && Wired(colour, id) is null && !File.Exists(Path.Combine(_modelFolder, colour, id + ".json")) && File.Exists(own))
             return own;
         if ((Wired(colour, id) ?? FindModel(Path.Combine(_modelFolder, colour), id)) is not { } path)
-            return null;
+            return OnlyHd(colour, id) ?? (HeroDonors.StandIns.TryGetValue(id, out var standIn) ? ModelPath(standIn, race) : null);
+        // The classic export of a turret with other weapons stands in for a loadout only the HD look has.
+        if (Path.GetFileNameWithoutExtension(path) != id && OnlyHd(colour, id) is { } hd)
+            return hd;
         // The HD look shows the machines rebuilt by hand where they have been (classic/built: Grunt 1 and 2 with the bolter
         // and the electric charge, the Locator; renders/hd-plan/probe/tools/export_game.py, tools/tripo-hd), and the
         // overhauled ones everywhere else (user 2026-12-04: "alle HD-Modelle erstmal auf das Overhaul-Modell setzen, außer
         // die, wo ich in naher Vergangenheit Anpassungen gemacht habe"). A story shows the built ones in every look (the
         // prologue's Grunts; user 2026-11-29). The story's old Grunts are Wired's own models (classic/wired).
         var built = Path.Combine(_modelFolder, "..", "built", "models", colour, Path.GetFileName(path));
-        if ((Models == ModelLook.Hd || MeshySet || StoryBuilt) && File.Exists(built))
-            return built;
+        if (Models == ModelLook.Hd || MeshySet || StoryBuilt)
+        {
+            // For comparing (MACHINES_HD_TRIAL=<folder>): a model of the same file name in there comes first, for every race.
+            if (HdTrial is not null && Path.Combine(HdTrial, Path.GetFileName(path)) is var trial && File.Exists(trial))
+                return trial;
+            if (File.Exists(built))
+                return built;
+            // Painted by LackShader a machine needs one file, the red one: the race's colours come from the shader.
+            var red = Path.Combine(_modelFolder, "..", "built", "models", "red", Path.GetFileName(path));
+            if (race != Race.Red && File.Exists(red) && Mixed(red))
+                return red;
+        }
         // The Meshy remakes fitted into the original rigs (tools/blender/meshy_rig.py) only where asked for.
         var meshy = Path.Combine(_modelFolder, "..", "meshy", "models", colour, Path.GetFileName(path));
         if (MeshySet && File.Exists(meshy))
@@ -249,6 +269,21 @@ public sealed partial class ClassicAssets
         var upgraded = Path.Combine(_modelFolder, "..", "remake", "models", colour, Path.GetFileName(path));
         return Upgraded && File.Exists(upgraded) ? upgraded : path;
     }
+
+    /// <summary>A machine there is no classic model of, which only the HD look can show (Wired's with automatic mounts); null in the others, where another stands in (<see cref="HeroDonors.StandIns"/>).</summary>
+    private string? OnlyHd(string colour, string id) => Models != ModelLook.Hd && !StoryBuilt ? null : new[]
+    {
+        HdTrial is null ? null : Path.Combine(HdTrial, id + ".json"),
+        Path.Combine(_modelFolder!, "..", "built", "models", colour, id + ".json"),
+        Path.Combine(_modelFolder!, "..", "built", "models", "red", id + ".json") is var red && File.Exists(red) && Mixed(red) ? red : null,
+    }.FirstOrDefault(File.Exists);
+
+    private static readonly string? HdTrial = System.Environment.GetEnvironmentVariable("MACHINES_HD_TRIAL") is { Length: > 0 } folder ? folder : null;
+
+    // Whether a built model names the maps LackShader mixes its paint from, by file; read once.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> MixedModels = new();
+
+    private static bool Mixed(string path) => MixedModels.GetOrAdd(path, p => File.ReadAllText(p).Contains("\"lack\":", StringComparison.Ordinal));
 
     /// <summary>The file a machine or building is built from in these assets' look (see <see cref="ModelPath"/>), or null.</summary>
     public string? ModelFile(string id, Race race) => ModelPath(id, race);
@@ -289,7 +324,7 @@ public sealed partial class ClassicAssets
     private bool Sharp(string relative) =>
         relative.Replace('\\', '/').StartsWith("models/planet/", StringComparison.OrdinalIgnoreCase)
             ? GraphicsSettings.Terrain != TerrainLook.Original
-            : Models != ModelLook.Original && !relative.EndsWith("/scrn1.bmp", StringComparison.OrdinalIgnoreCase);
+            : Models != ModelLook.Original && (!relative.EndsWith("/scrn1.bmp", StringComparison.OrdinalIgnoreCase) || HdTextures.Redrawn(relative));
 
     /// <summary>The ids of every machine and building exported in a race's colour (for <see cref="Warmup"/>).</summary>
     public IEnumerable<string> ModelIds(Race race) =>
@@ -417,8 +452,31 @@ public sealed partial class ClassicAssets
     {
         var folder = Path.GetFileNameWithoutExtension(modelsFile.Replace('\\', '/'));
         return Cached(_meshes, $"artefact/{folder}/{name}".ToLowerInvariant(),
-            () => ArtefactPath(folder, name) is { } path ? MeshFromJson(path) : null);
+            () => (RemadeObject(folder, name) ?? ArtefactPath(folder, name)
+                ?? (NatureOf.GetValueOrDefault(name) is { } home ? ArtefactPath(home, name) : null)) is { } path ? MeshFromJson(path) : null);
     }
+
+    /// <summary>What grows and stands on the arena's other planets beside the hills' own rock, and the planet whose objects hold it.</summary>
+    private static readonly Dictionary<string, string> NatureOf = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["baob"] = "m_desert", ["rok4"] = "m_moon", ["spike"] = "m_moon", ["spike2"] = "m_moon",
+    };
+
+    /// <summary>
+    /// A map's object built anew for the HD look (user 2026-12-26: the stations' machinery, the temple, the asteroids ...):
+    /// <c>classic/built/objects/&lt;name&gt;.json</c>, or <c>&lt;planet&gt;-&lt;name&gt;.json</c> where planets have different objects of one
+    /// name (door, light, walla). It stands exactly where the original's does. Null in the other looks and where there is none.
+    /// </summary>
+    private string? RemadeObject(string planet, string name)
+    {
+        if (Models != ModelLook.Hd || _planetFolder is null)
+            return null;
+        var folder = ObjectTrial ?? Path.Combine(_planetFolder, "..", "built", "objects");
+        return new[] { $"{planet}-{name}", name }.Select(n => Path.Combine(folder, n.ToLowerInvariant() + ".json")).FirstOrDefault(File.Exists);
+    }
+
+    // For trying them out (MACHINES_OBJECT_TRIAL=<folder>): objects from there only.
+    private static readonly string? ObjectTrial = System.Environment.GetEnvironmentVariable("MACHINES_OBJECT_TRIAL") is { Length: > 0 } objects ? objects : null;
 
     private string? ArtefactPath(string folder, string name)
     {
@@ -430,7 +488,14 @@ public sealed partial class ClassicAssets
     }
 
     /// <summary>The plate painted on the ground under a machine or building as its shadow (see <see cref="IsPaintedShadow"/>), or null.</summary>
-    public Mesh? PaintedShadow(string id, Race race) => ModelPath(id, race) is { } path ? Plate(path) : null;
+    public Mesh? PaintedShadow(string id, Race race)
+    {
+        if (ModelPath(id, race) is not { } path)
+            return null;
+        // The machines rebuilt by hand have no plate of their own: the original's under them, where there is one.
+        return Plate(path) ?? (_modelFolder is not null && FindModel(Path.Combine(_modelFolder, race.ToString().ToLowerInvariant()), id) is { } original
+            && original != path ? Plate(original) : null);
+    }
 
     /// <summary>As <see cref="PaintedShadow"/> under an artefact.</summary>
     public Mesh? ArtefactShadow(string modelsFile, string name) =>
@@ -513,6 +578,8 @@ public sealed partial class ClassicAssets
                     var node = 0;
                     rig = Rig.Read(element, part => MeshFromParts(part, race, glowSprites: node++ != faceplate));
                     NudgeFaceplate(id, rig);
+                    if (Models == ModelLook.Hd || StoryBuilt)
+                        Emblems.Mark(Path.GetFileNameWithoutExtension(path), rig);
                 }
             }
             HitchLog.Loaded($"rig {key}", start);
@@ -923,7 +990,7 @@ public sealed partial class ClassicAssets
                 _ => null,
             } : null;
             var material = effect ?? (maps is { } meshyMaps
-                ? MeshyMaterial(meshyMaps, part.TryGetProperty("emissionEnergy", out var energy) ? energy.GetSingle() : 1, occluded)
+                ? MeshyMaterial(meshyMaps, part.TryGetProperty("emissionEnergy", out var energy) ? energy.GetSingle() : 1, occluded, race, part.TryGetProperty("ownGlow", out var own) && own.GetBoolean())
                 : MaterialFor(part.GetProperty("texture").GetString() ?? "", diffuse, race, emissive, vertexColours, occluded, roughness));
 
             // The triangles drawn from both sides first, then those lying back to back on another, from the front alone.
@@ -1025,7 +1092,9 @@ public sealed partial class ClassicAssets
     }
 
     /// <summary><paramref name="material"/> drawn from the front alone (a shader's material stays as it is), made once.</summary>
-    private Material FrontOnly(Material material) => material is not BaseMaterial3D standard ? material
+    private Material FrontOnly(Material material) => material is ShaderMaterial mixed && LackShader.Is(mixed)
+        ? Cached(_frontOnly, material.GetInstanceId().ToString(), () => (Material)LackShader.FrontOnly(mixed))
+        : material is not BaseMaterial3D standard ? material
         : Cached(_frontOnly, material.GetInstanceId().ToString(), () =>
         {
             var front = (BaseMaterial3D)standard.Duplicate();
@@ -1040,19 +1109,47 @@ public sealed partial class ClassicAssets
     /// <summary>
     /// A Meshy model's material: its colour map, its normal map and the glTF metal-roughness map (roughness in
     /// green, metal in blue), all in classic/ under the paths the part names. The remade effect models may bring an
-    /// emission map too, glowing <paramref name="emissionEnergy"/> times as bright.
+    /// emission map too, glowing <paramref name="emissionEnergy"/> times as bright; <paramref name="ownGlow"/> marks a
+    /// weapon's light, which keeps its colour (see <see cref="LackShader"/>).
     /// </summary>
-    private Material MeshyMaterial(JsonElement maps, float emissionEnergy = 1, bool occluded = false)
+    private Material MeshyMaterial(JsonElement maps, float emissionEnergy = 1, bool occluded = false, Race? race = null, bool ownGlow = false)
     {
         string? MapPath(string key) => maps.TryGetProperty(key, out var p) && _modelFolder is not null
-            ? Path.Combine(_modelFolder, "..", p.GetString() ?? "")
+            ? OfRace(Path.Combine(_modelFolder, "..", p.GetString() ?? ""))
             : null;
+        // A red model shown for another race (see ModelPath) still has painted parts, carried over from other machines: their
+        // colour and glow maps have the race's version beside them.
+        string OfRace(string path) => race is null or Race.Red || Path.GetFileNameWithoutExtension(path) is not ("albedo" or "emission")
+            ? path
+            : new[] { ".jpg", ".png" }.Select(e => Path.Combine(Path.GetDirectoryName(path)!, $"{Path.GetFileNameWithoutExtension(path)}-{race.ToString()!.ToLowerInvariant()}{e}"))
+                .FirstOrDefault(p => File.Exists(p) || File.Exists(p + Packed)) ?? path;
         var albedo = MapPath("albedo") ?? "";
+        if (MapPath("lack") is { } lack && MapPath("maske") is { } mask && MapPath("fest") is { } rest)
+            return Cached(_materials, FormattableString.Invariant($"lack|{race ?? Race.Red}|{MapPath("emission")}|{emissionEnergy}|{ownGlow}|{QualityTiers.ModelMaps}|{QualityTiers.ModelFields}|{lack}"), () => MakeLack(lack, mask, rest, MapPath, race ?? Race.Red, emissionEnergy, ownGlow)
+                ?? MakeMeshyMaterial(albedo, MapPath, emissionEnergy, occluded));
         return Cached(_materials, (occluded ? "meshy-ao|" : "meshy|") + albedo, () => MakeMeshyMaterial(albedo, MapPath, emissionEnergy, occluded));
     }
 
     /// <summary>The Meshy and built models' roughness map is read this many times as rough (capped at 1), their reflection this strong (Godot's 0.5 by default).</summary>
     private const float MeshyRoughness = 1.7f, MeshySpecular = 0.3f;
+
+    // The buildings' paint takes only this share of the gloss picked for the machines: a wall is one large even plate, and in
+    // the sun all of it flashed nearly white (2026-12-23). Their maps are named after them.
+    private const float BuildingGloss = 0.3f;
+
+    // The paint mixed as it is drawn; null where a map is missing, and the painted picture has to do.
+    private Material? MakeLack(string lack, string mask, string rest, Func<string, string?> mapPath, Race race, float emissionEnergy, bool ownGlow)
+    {
+        // What is only a large even field keeps to 1024: which colour lies where, how rough it is, what shines. The paint's
+        // wear and the joints stay as sharp as they were made. All of it at 2048 filled a card of 6 GB (2026-12-23).
+        Texture2D? Map(string key, Image.CompressSource source, int most = 0) => mapPath(key) is { } path ? LoadPng(path, source, most) : null;
+        var part = BuildingColours.PartOf(lack);
+        return LoadPng(lack, Image.CompressSource.Generic, QualityTiers.ModelMaps) is { } l && LoadPng(mask, Image.CompressSource.Generic, QualityTiers.ModelFields) is { } m && LoadPng(rest, Image.CompressSource.Generic) is { } r
+            ? LackShader.Make(new(l, m, r, Map("normal", Image.CompressSource.Normal, QualityTiers.ModelMaps), Map("orm", Image.CompressSource.Generic, QualityTiers.ModelFields), Map("emission", Image.CompressSource.Srgb, QualityTiers.ModelFields)),
+                race, MeshyRoughness, MeshySpecular, ModelNormalScale, emissionEnergy, ownGlow, part is null ? 1 : BuildingGloss, part is null ? null : BuildingColours.Of(part, race),
+                LoadPng(Emblems.SheetPath, Image.CompressSource.Generic))
+            : null;
+    }
 
     private Material MakeMeshyMaterial(string albedo, Func<string, string?> mapPath, float emissionEnergy, bool occluded)
     {
@@ -1207,6 +1304,18 @@ public sealed partial class ClassicAssets
             material.RoughnessTexture = rough;
             material.RoughnessTextureChannel = BaseMaterial3D.TextureChannel.Red;
             material.Roughness = 1;
+            // A planet's texture drawn again says itself where its metal is bare (tools/ground-tiles).
+            if (race is null && HdTextures.Redrawn(texture))
+            {
+                material.SetMeta("redrawn", texture);
+                material.NormalScale = 1;
+                if (LoadPng(HdTextures.MetalPath(texture), Image.CompressSource.Generic) is { } bare)
+                {
+                    material.MetallicTexture = bare;
+                    material.MetallicTextureChannel = BaseMaterial3D.TextureChannel.Red;
+                    material.Metallic = ModelMetal;
+                }
+            }
             // Bare metal where the texture is grey and light (HdTextures.MakeMetalMap). A texture tinted by a
             // colour (the race's paint on grey) is paint, however grey the picture.
             if (race is not null && Upgraded && MakeMetalMap(texture)
@@ -1263,7 +1372,8 @@ public sealed partial class ClassicAssets
         // The planets' water tiles move on the painted ground: the lakes and rivers (watr*, the hills' wat00), the
         // falling water (watfal) and the foam at its foot (watflw).
         var name = Path.GetFileName(texture).ToLowerInvariant();
-        var hills = texture.Contains("/hilly/", StringComparison.OrdinalIgnoreCase) || texture.Contains("/talonth8/", StringComparison.OrdinalIgnoreCase);
+        var hills = texture.Contains("/hilly/", StringComparison.OrdinalIgnoreCase) || texture.Contains("/talonth8/", StringComparison.OrdinalIgnoreCase)
+            || texture.Contains("/roller/", StringComparison.OrdinalIgnoreCase);
         var kind = name.StartsWith("watfal") ? 1 : name.StartsWith("watflw") ? 2 : name.StartsWith("watr") || (hills && name.StartsWith("wat00")) ? 0 : -1;
         if (GraphicsSettings.Terrain == TerrainLook.Painted && race is null && material.AlbedoTexture is { } water && kind >= 0)
         {
@@ -1391,16 +1501,20 @@ public sealed partial class ClassicAssets
     /// A texture made by <see cref="HdTextures"/>, with mipmaps and compressed for the GPU (they are sixteen times
     /// the original's size); loaded once. Null when it has not been made. Compressing is nine tenths of the time a
     /// match takes to load its models, so the compressed texture is kept beside the picture (<c>.png.dds</c>) and
-    /// read from there while the picture is not newer.
+    /// read from there while the picture is not newer. With <paramref name="most"/>, no larger than that on the card.
     /// </summary>
-    private Texture2D? LoadPng(string path, Image.CompressSource source) => Cached(_pngs, path, () =>
+    private Texture2D? LoadPng(string path, Image.CompressSource source, int most = 0) => Cached(_pngs, most > 0 ? $"{path}|{most}" : path, () =>
     {
+        // The download brings the HD models' maps compressed and packed, without the pictures (tools/release/hd-set.py).
         if (!File.Exists(path))
-            return null;
+            return File.Exists(path + Packed) && Unpacked(path + Packed) is { } packed ? ImageTexture.CreateFromImage(NoLarger(packed, most))
+                // Of an enlarged picture it brings the compressed one alone where there is one (tools/release/looks.py).
+                : File.Exists(path + ".dds") && new Image() is var alone && alone.LoadDdsFromBuffer(File.ReadAllBytes(path + ".dds")) == Error.Ok && !alone.IsEmpty()
+                    ? ImageTexture.CreateFromImage(NoLarger(alone, most)) : null;
         var kept = path + ".dds";
         if (File.Exists(kept) && File.GetLastWriteTimeUtc(kept) >= File.GetLastWriteTimeUtc(path)
             && new Image() is var compressed && compressed.LoadDdsFromBuffer(File.ReadAllBytes(kept)) == Error.Ok && !compressed.IsEmpty())
-            return ImageTexture.CreateFromImage(compressed);
+            return ImageTexture.CreateFromImage(NoLarger(compressed, most));
         if (Image.LoadFromFile(path) is not { } image || image.IsEmpty())
             return null;
         image.GenerateMipmaps();
@@ -1409,12 +1523,42 @@ public sealed partial class ClassicAssets
         if (image.IsCompressed() && image.SaveDdsToBuffer() is { Length: > 0 } dds)
         {
             // Written whole or not at all: a match left half way must not leave a broken texture behind.
-            var writing = $"{kept}.{System.Environment.CurrentManagedThreadId}";
-            File.WriteAllBytes(writing, dds);
-            File.Move(writing, kept, overwrite: true);
+            var writing = $"{kept}.{System.Environment.ProcessId}-{System.Environment.CurrentManagedThreadId}";
+            try
+            {
+                File.WriteAllBytes(writing, dds);
+                File.Move(writing, kept, overwrite: true);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // Another game started beside this one keeps the same picture just now: its copy will do.
+                try { File.Delete(writing); }
+                catch (Exception again) when (again is IOException or UnauthorizedAccessException) { }
+            }
         }
-        return ImageTexture.CreateFromImage(image);
+        return ImageTexture.CreateFromImage(NoLarger(image, most));
     });
+
+    private const string Packed = ".dds.gz";
+
+    private static Image? Unpacked(string file)
+    {
+        using var plain = new MemoryStream();
+        using (var zip = new System.IO.Compression.GZipStream(File.OpenRead(file), System.IO.Compression.CompressionMode.Decompress))
+            zip.CopyTo(plain);
+        var image = new Image();
+        return image.LoadDdsFromBuffer(plain.ToArray()) == Error.Ok && !image.IsEmpty() ? image : null;
+    }
+
+    // Leaves the largest mipmaps out until the longer side is no more than asked for (0: whatever it is).
+    private static Image NoLarger(Image image, int most)
+    {
+        var level = 0;
+        while (most > 0 && level < image.GetMipmapCount() && Math.Max(image.GetWidth(), image.GetHeight()) >> level > most)
+            level++;
+        return level == 0 ? image : Image.CreateFromData(image.GetWidth() >> level, image.GetHeight() >> level, true, image.GetFormat(),
+            image.GetData()[(int)image.GetMipmapOffset(level)..]);
+    }
 
     /// <summary>
     /// <see cref="HdTextures.MakeMetalMap"/> one texture at a time: the map is written the first time it is asked for,

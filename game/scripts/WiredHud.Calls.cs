@@ -67,6 +67,9 @@ public partial class WiredHud
 
     public void RunEnds(WiredEnding ending) => Announce(Lang.T("Run over").Caps(), WiredEndScreen.Why(ending), Danger, 4);
 
+    /// <summary>What an arena calls out (<see cref="Game"/>'s arena part says what).</summary>
+    public void Call(string title, string? line, Color colour, float seconds) => Announce(title.Caps(), line, colour, seconds);
+
     private void Announce(string title, string? line, Color colour, float seconds)
     {
         // A long queue would run behind what is going on.
@@ -293,7 +296,7 @@ public partial class WiredHud
             if (now.ChipChoice)
                 Prompt(new Vector2(middle, y + 56 * _u), Lang.T("A chip is waiting to be chosen"), Gold, 18);
         }
-        else if (now.BetweenWaves && _game.World.HeroOf(Game.Me) is not null && now.Seconds > 0)
+        else if (now is { BetweenWaves: true, Proving: false } && _game.World.HeroOf(Game.Me) is not null && now.Seconds > 0)
             Prompt(new Vector2(middle, y), Lang.T("Back to the pod for the hangar"), MenuTheme.Text, 20);
 
         if (now.StrikeIn is { } strike)

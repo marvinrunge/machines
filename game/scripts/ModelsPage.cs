@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Godot;
 using Machines.Import.Model;
 using Machines.Sim.Combat;
+using Machines.Sim.Survival;
 
 namespace Machines.Game;
 
@@ -31,7 +32,8 @@ public partial class ModelsPage(Action back) : MenuPage(back)
     }
 
     // The HD models, unfinished, only where the build offers them (GraphicsSettings.HdModels).
-    private static readonly string[] Looks = GraphicsSettings.HdModels ? ["Original", "Overhauled", "HD"] : ["Original", "Overhauled"];
+    private static readonly string[] Looks = GraphicsSettings.HdModels ? ["Original", "Overhauled", "HD"]
+        : GraphicsSettings.OverhauledModels ? ["Original", "Overhauled"] : ["Original"];
     private static readonly Race[] Races = [Race.Red, Race.Blue, Race.Green, Race.Yellow];
     private static readonly string[] Motions = ["Stand", "Forward", "Backward", "Turn left", "Turn right"];
 
@@ -199,6 +201,12 @@ public partial class ModelsPage(Action back) : MenuPage(back)
             var kind = !withSub ? words[1] : building && words[1] != "MISSILE_EMPLACEMENT" ? $"{words[1]}_{words[3]}" : words[3];
             var weapons = words.Length > (withSub ? 4 : 3) ? words[^1] : null;
             yield return new Entry(string.Join('_', words.Skip(1)), withSub ? $"{words[1]} {words[3]}" : words[1], kind, level, weapons, building);
+        }
+        // The machines only the HD look has are on neither list: they were never put together from the original's.
+        foreach (var chassis in WiredCatalogue.Chassis)
+        {
+            if (HeroDonors.Chassis[chassis.Id] is var id && HeroDonors.StandIns.ContainsKey(id))
+                yield return new Entry(id, chassis.TypeName, id.Split('_')[2], chassis.Level, null, false);
         }
     }
 

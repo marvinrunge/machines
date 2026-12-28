@@ -18,7 +18,7 @@ public partial class WiredPortrait(ClassicAssets assets) : PhotoBooth
     public Texture2D? Picture { get; private set; }
 
     /// <summary>Has the hero photographed if it wears something else than in the picture.</summary>
-    public void Follow(Race race, HeroLoadout loadout)
+    public void Follow(Race race, HeroLoadout loadout, HeroPaint? paint = null)
     {
         if (Busy)
         {
@@ -26,11 +26,11 @@ public partial class WiredPortrait(ClassicAssets assets) : PhotoBooth
                 Picture = ImageTexture.CreateFromImage(image);
             return;
         }
-        var worn = HeroDonors.Worn(race, loadout);
+        var worn = HeroDonors.Worn(race, loadout) + "|" + paint;
         if (worn == _worn)
             return;
         _worn = worn;
         if (HeroRig.Compose(assets, race, loadout) is { } rig)
-            Stage(rig, new Vector3(0.78f, 0.34f, 0.5f));
+            Stage(rig, new Vector3(0.78f, 0.34f, 0.5f), paint);
     }
 }

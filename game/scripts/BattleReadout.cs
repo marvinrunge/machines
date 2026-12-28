@@ -136,7 +136,7 @@ public sealed record BattleReadout
             Seconds = (int)MathF.Ceiling(run.TimeLeft - 1e-4f),
             TimeLimit = run.Options.TimeLimit,
             Opening = run.InOpening(now) && !run.Over ? (int)MathF.Ceiling(run.OpeningLeft(now) - 1e-4f) : null,
-            Capture = run.Options.Win != BattleWin.Wipe,
+            Capture = run.Options.Win != BattleWin.Wipe && world.Arena is null,
             Ours = teams[own],
             Theirs = teams[1 - own],
             CaptureTarget = run.CaptureTarget,
@@ -169,7 +169,7 @@ public sealed record BattleReadout
         var state = world.Wired!.Heroes.GetValueOrDefault(player);
         var hero = world.HeroOf(player);
         var tally = run.Tally.GetValueOrDefault(player);
-        var chassis = tally?.Chassis ?? sheet?.Chassis ?? "";
+        var chassis = world.ArenaHeroOf(player)?.Machine.Chassis ?? tally?.Chassis ?? sheet?.Chassis ?? "";
         var coming = state?.RespawnAt is not null;
         var left = (hero is not null || coming ? 1 : 0) + (state?.SpareBodies ?? 0);
         var row = world.Players.Contains(player) ? world.Players[player] : null;

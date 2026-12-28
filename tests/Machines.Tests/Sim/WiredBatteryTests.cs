@@ -494,6 +494,16 @@ public class WiredBatteryTests
         // The locators, added after batteries: one light top slot each, so never a battery.
         "geo1 T_FLAME_THROWER2 load 6/6 power 2/6 dps 5 range 15 hp 40 armour 19 acc 60 speed 16 n 1 reloads 3",
         "geo3 T_FLAME_THROWER2 load 9/7 power 2/9 dps 5 range 15 hp 79 armour 22 acc 60 speed 16.571428 n 1 reloads 3",
+        // The machines with automatic mounts, whose guns count among the hero's.
+        "commander7 L_MULTI_LAUNCHER2_R_MULTI_LAUNCHER2_A1_MULTI_LAUNCHER5_A2_MULTI_LAUNCHER5_A3_FLAME_THROWER2 load 57/44 power 24/58 dps 57 range 120 hp 1248 armour 1200 acc 85 speed 11.518183 n 5 reloads 5,5,3,3,3",
+        "manta7 L_MULTI_LAUNCHER2_R_MULTI_LAUNCHER2_A1_MULTI_LAUNCHER5_A2_MULTI_LAUNCHER5_A3_FLAME_THROWER2 load 48/46 power 24/38 dps 57 range 120 hp 1326 armour 998 acc 60 speed 5.843478 n 5 reloads 5,5,3,3,3",
+        "boss4 L_MULTI_LAUNCHER5_R_MULTI_LAUNCHER5_T_MULTI_LAUNCHER5_A1_MULTI_LAUNCHER5_A2_MULTI_LAUNCHER5_A3_FLAME_THROWER2 load 42/32 power 22/36 dps 55 range 90 hp 780 armour 682 acc 65 speed 12.1875 n 6 reloads 3,3,3,3,3,3",
+        // The earlier stages of Sarge and Old Iron, and the Hornet's lighter sister.
+        "grunt6 L_MULTI_LAUNCHER5_R_MULTI_LAUNCHER5 load 21/16 power 8/11 dps 20 range 90 hp 332 armour 262 acc 65 speed 9.34375 n 2 reloads 3,3",
+        "grunt7 L_MULTI_LAUNCHER2_R_MULTI_LAUNCHER5_T_FLAME_THROWER2 load 30/27 power 13/17 dps 31 range 120 hp 897 armour 682 acc 65 speed 9.333333 n 3 reloads 5,3,3",
+        "boss5 L_FLAME_THROWER2_R_FLAME_THROWER2_T_MULTI_LAUNCHER5 load 18/14 power 8/20 dps 20 range 90 hp 324 armour 270 acc 60 speed 19.885715 n 3 reloads 3,3,3",
+        // The end of the Knight line, with automatic mounts too.
+        "knight6 L_MULTI_LAUNCHER2_R_MULTI_LAUNCHER2_A1_MULTI_LAUNCHER5_A2_MULTI_LAUNCHER5 load 48/46 power 22/38 dps 52 range 120 hp 1512 armour 1320 acc 70 speed 10.713044 n 4 reloads 5,5,3,3",
     ];
 
     private static string Describe(HeroBuild build) => FormattableString.Invariant(

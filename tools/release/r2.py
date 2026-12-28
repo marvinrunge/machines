@@ -185,7 +185,7 @@ def object_key(sha):
     return f"objects/{sha[:2]}/{sha}"
 
 
-def publish_pack(bucket, variant, remote_file, pack_root, dry):
+def publish_pack(bucket, variant, remote_file, pack_root, dry, objects_only=False):
     """Uploads the sealed files the bucket lacks, then the list, then deletes what no list names any more."""
     remote = json.loads(pathlib.Path(remote_file).read_text(encoding="utf-8"))
     if remote.get("variant") != variant:
@@ -221,6 +221,10 @@ def publish_pack(bucket, variant, remote_file, pack_root, dry):
                     rate = done[1] / max(time.time() - started, 0.001)
                     print(f"  uploaded {done[0]}/{len(missing)}, {megabytes(done[1])} ({megabytes(rate)}/s)", flush=True)
 
+    if objects_only:
+        # Ahead of a new game version: the list, which shows them to the games already out, comes with that version.
+        print("objects only: the list is left as it is")
+        return
     body = pathlib.Path(remote_file).read_bytes()
     current = bucket.get(f"packs/{variant}.json")
     if current is not None and json.loads(current).get("id") == remote["id"]:
@@ -326,6 +330,7 @@ def main():
     pack.add_argument("remote")
     pack.add_argument("pack_root")
     pack.add_argument("--dry-run", action="store_true")
+    pack.add_argument("--objects-only", action="store_true")
     game = commands.add_parser("publish-game")
     game.add_argument("variant", choices=["standard", "experimental"])
     game.add_argument("version")
@@ -345,7 +350,7 @@ def main():
             print(f"{size:>12}  {key}")
         print(f"{len(found)} keys, {megabytes(sum(found.values()))}")
     elif args.command == "publish-pack":
-        publish_pack(bucket, args.variant, args.remote, args.pack_root, args.dry_run)
+        publish_pack(bucket, args.variant, args.remote, args.pack_root, args.dry_run, args.objects_only)
     elif args.command == "publish-game":
         size = args.assets_size if args.assets_size is not None else assets_size(bucket, args.variant)
         publish_game(bucket, args.variant, args.version, args.commit, args.files, size, args.dry_run)

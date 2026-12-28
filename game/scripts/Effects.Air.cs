@@ -49,6 +49,7 @@ public partial class Effects
         // Set before it is tweened: a parameter never set is no property the tween could find.
         material.SetShaderParameter("age", 0f);
         material.SetShaderParameter("noise", TerrainMaterials.NoiseTexture);
+        material.SetShaderParameter("fade", radius * 0.35f);
         var air = new MeshInstance3D
         {
             Mesh = new QuadMesh { Size = Vector2.One * radius * 2 },
@@ -73,6 +74,9 @@ public partial class Effects
             uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
             uniform float age = 0.0;
             uniform float strength = 1.0;
+            // Over how many metres it goes out before the ground: the sheet of air cut a straight edge into it (2026-12-28).
+            uniform float fade = 1.0;
+            uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
 
             void vertex() {
                 // Faces the camera.
@@ -88,6 +92,15 @@ public partial class Effects
                 // The hot air: a shimmer over the middle, rising.
                 float heat = (1.0 - smoothstep(0.2, 0.9, r)) * smoothstep(0.08, 0.3, age) * (1.0 - smoothstep(0.55, 1.0, age));
                 vec2 wobble = texture(noise, UV * 1.7 + vec2(0.0, TIME * 0.45)).rg - 0.5;
+                float depth = textureLod(depth_texture, SCREEN_UV, 0.0).r;
+                #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+                vec4 behind = INV_PROJECTION_MATRIX * vec4(vec3(SCREEN_UV, depth) * 2.0 - 1.0, 1.0);
+                #else
+                vec4 behind = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, depth, 1.0);
+                #endif
+                float clear = smoothstep(0.0, fade, VERTEX.z - behind.z / behind.w);
+                wave *= clear;
+                heat *= clear;
                 vec2 bend = (from_middle / max(r, 1e-3) * wave * 0.035 + wobble * heat * 0.014) * strength;
                 ALBEDO = texture(screen, SCREEN_UV + bend).rgb;
                 ALPHA = clamp((wave + heat) * 3.0, 0.0, 1.0) * (1.0 - smoothstep(0.92, 1.0, r));

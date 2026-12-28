@@ -164,6 +164,9 @@ public partial class CameraRig : Node3D
             if (KeyMap.Held(KeyMap.Act.TurnLeft)) turn += 1;
             if (KeyMap.Held(KeyMap.Act.TurnRight)) turn -= 1;
         }
+        // The gamepad's right stick slides the map, its shoulders turn it (Gamepad).
+        input += new Vector2(Gamepad.Look.X, -Gamepad.Look.Y);
+        turn += Gamepad.GroundTurn;
         var keyed = input != Vector2.Zero || turn != 0 || climb != 0;
         // Ctrl moves the camera at a quarter of the speed.
         var gear = classic && ctrl ? 0.25f : 1;
@@ -183,7 +186,7 @@ public partial class CameraRig : Node3D
 
         var mouse = GetViewport().GetMousePosition();
         var size = GetViewport().GetVisibleRect().Size;
-        if (EdgePan && DisplayServer.WindowIsFocused())
+        if (EdgePan && !Gamepad.InUse && DisplayServer.WindowIsFocused())
         {
             if (mouse.X <= EdgeMargin) input.X -= 1;
             if (mouse.X >= size.X - EdgeMargin) input.X += 1;

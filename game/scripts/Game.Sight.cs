@@ -76,12 +76,15 @@ public partial class Game
     /// How a hull without an upper body turns to where the view looks, as fast as it can, counting the turns already on
     /// their way so as to stop there: the command's turn before its sign is put right, and the most a tick turns.
     /// </summary>
-    private float FollowTurn(Machine machine, out float step)
+    private float FollowTurn(Machine machine, out float step) => FollowTurn(machine, _aimYaw, out step);
+
+    /// <summary>The same towards any heading.</summary>
+    private float FollowTurn(Machine machine, float yaw, out float step)
     {
         step = HullTurnRate(machine, SlowHeld()) * GameWorld.Dt;
         DropDue();
         var coming = GunPrediction.Turning(_turnsDue, World.Tick, Sighted ? NextDue : long.MinValue);
-        var behind = Mathf.Wrap(_aimYaw - machine.Facing - coming, -Mathf.Pi, Mathf.Pi);
+        var behind = Mathf.Wrap(yaw - machine.Facing - coming, -Mathf.Pi, Mathf.Pi);
         // Guns that angle in their arc keep the hull still while the view lies within it, and past it the hull turns on
         // the spot only until the view is back within it, a little inside the edge (GameWorld.GunArc.cs).
         if (GunArc(machine) is > 0 and var arc)
@@ -144,7 +147,8 @@ public partial class Game
 
     /// <summary>The turn the next command will carry, as <see cref="UpdateDriving"/> works it out (before its sign is put right).</summary>
     private float NextTurn(Machine machine) =>
-        ScreenOver ? 0 : machine.CanTurnUpperBody && !HullFollowsView(machine) || GunArc(machine) > 0 && KeyTurn(machine) != 0 ? KeyTurn(machine) : FollowTurn(machine, out _);
+        ScreenOver ? 0 : machine.CanTurnUpperBody && !HullFollowsView(machine) && PadSteers(machine) ? PadTurnWay(machine)
+        : machine.CanTurnUpperBody && !HullFollowsView(machine) || GunArc(machine) > 0 && KeyTurn(machine) != 0 ? KeyTurn(machine) : FollowTurn(machine, out _);
 
     /// <summary>
     /// Whether a machine with an upper body is driven as one without: the hull turns after the view, the upper body looks

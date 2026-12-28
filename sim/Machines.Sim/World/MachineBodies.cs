@@ -41,12 +41,15 @@ public static class MachineBodies
         // BOSS 1: flies, keeps its box in the air.
         // BOSS 2: flies, keeps its box in the air.
         // BOSS 3: flies, keeps its box in the air.
+        // BOSS 4: flies, keeps its box in the air.
         // COMMANDER 4 (radius 1.63, 4 models): classic 3.29 x 4.87 x 6.39, overhauled 3.29 x 4.89 x 6.39, HD 3.19 x 4.40 x 6.24 m.
         [("ADMINISTRATOR", "COMMANDER", 4)] = new(1.95f, 1.45f, 2.55f, 6.40f),
         // COMMANDER 5 (radius 2.00, 3 models): classic 3.74 x 6.34 x 9.15, overhauled 3.74 x 6.32 x 9.15, HD 3.43 x 6.33 x 8.97 m.
         [("ADMINISTRATOR", "COMMANDER", 5)] = new(1.95f, 1.85f, 3.20f, 9.20f),
         // COMMANDER 6 (radius 2.50, 2 models): classic 4.47 x 9.80 x 11.44, overhauled 4.47 x 9.80 x 11.44, HD 4.47 x 9.80 x 11.44 m.
         [("ADMINISTRATOR", "COMMANDER", 6)] = new(2.25f, 2.30f, 4.95f, 11.45f),
+        // COMMANDER 7 (radius 3.20, 2026-12-23): HD 9.31 x 12.80 x 14.75 m, the other looks show the Commander 6.
+        [("ADMINISTRATOR", "COMMANDER", 7)] = new(4.55f, 4.80f, 6.40f, 14.75f),
         // OVERSEER 2 (radius 2.06, 3 models): classic 4.01 x 5.44 x 4.86, overhauled 4.01 x 5.44 x 4.86, HD 3.87 x 4.70 x 4.92 m.
         [("ADMINISTRATOR", "OVERSEER", 2)] = new(2.65f, 1.40f, 2.75f, 4.95f),
         // OVERSEER 3 (radius 2.40, 3 models): classic 5.22 x 5.94 x 5.89, overhauled 5.09 x 5.84 x 5.89, HD 5.01 x 5.69 x 5.81 m.
@@ -61,6 +64,8 @@ public static class MachineBodies
         [("AGGRESSOR", "ASSASSIN", 5)] = new(4.40f, 4.30f, 3.30f, 8.15f),
         // ASSASSIN 6 (radius 2.88, 2 models): classic 9.78 x 9.68 x 6.79, overhauled 9.78 x 9.68 x 6.79, HD 9.78 x 9.68 x 6.79 m.
         [("AGGRESSOR", "ASSASSIN", 6)] = new(4.35f, 5.45f, 4.90f, 6.80f),
+        // ASSASSIN 7 (radius 3.36, 2026-12-23): HD 8.48 x 10.12 x 9.01 m, the other looks show the Reaper 5, longer behind.
+        [("AGGRESSOR", "ASSASSIN", 7)] = new(5.25f, 4.30f, 5.10f, 9.05f),
         // ASSASSIN 9: no such machine in the data, left out.
         // BALLISTA 3 (radius 1.50, 3 models): classic 4.50 x 2.99 x 4.58, overhauled 4.24 x 2.99 x 4.58, HD 4.24 x 2.99 x 4.58 m.
         [("AGGRESSOR", "BALLISTA", 3)] = new(2.70f, 2.35f, 1.50f, 4.60f),
@@ -78,12 +83,18 @@ public static class MachineBodies
         [("AGGRESSOR", "GRUNT", 4)] = new(1.95f, 2.50f, 3.25f, 4.25f),
         // GRUNT 5 (radius 3.09, 2 models): classic 6.98 x 8.34 x 5.30, overhauled 6.98 x 8.34 x 5.30, HD 6.98 x 8.34 x 5.30 m.
         [("AGGRESSOR", "GRUNT", 5)] = new(4.20f, 2.80f, 4.25f, 5.35f),
+        // GRUNT 6 (radius 2.37, 1 model): classic 4.39 x 6.43 x 4.20, overhauled 4.39 x 6.43 x 4.20, HD 4.10 x 6.74 x 4.24 m.
+        [("AGGRESSOR", "GRUNT", 6)] = new(1.95f, 2.50f, 3.40f, 4.25f),
+        // GRUNT 7 (radius 3.09, 1 model): classic 6.98 x 8.34 x 5.30, overhauled 6.98 x 8.34 x 5.30, HD 5.96 x 8.43 x 5.63 m.
+        [("AGGRESSOR", "GRUNT", 7)] = new(4.20f, 3.05f, 4.30f, 5.65f),
         // KNIGHT 3 (radius 2.00, 3 models): classic 4.11 x 5.54 x 5.26, overhauled 4.08 x 5.54 x 5.26, HD 4.15 x 5.25 x 5.26 m.
         [("AGGRESSOR", "KNIGHT", 3)] = new(2.50f, 1.70f, 2.80f, 5.30f),
         // KNIGHT 4 (radius 2.06, 3 models): classic 3.73 x 6.94 x 8.07, overhauled 3.67 x 6.94 x 8.07, HD 3.67 x 6.82 x 7.83 m.
         [("AGGRESSOR", "KNIGHT", 4)] = new(1.75f, 2.05f, 3.50f, 8.10f),
         // KNIGHT 5 (radius 2.20, 3 models): classic 4.33 x 6.87 x 6.43, overhauled 4.29 x 6.78 x 6.43, HD 4.28 x 6.31 x 6.30 m.
         [("AGGRESSOR", "KNIGHT", 5)] = new(2.10f, 2.25f, 3.45f, 6.45f),
+        // KNIGHT 6 (2026-12-27): HD 3.90 x 8.80 x 9.95 m, the other looks show the Knight 5.
+        [("AGGRESSOR", "KNIGHT", 6)] = new(2.00f, 2.05f, 4.40f, 9.95f),
         // NINJA 5 (radius 6.00, 2 models): classic 8.27 x 17.61 x 14.09, overhauled 8.16 x 17.39 x 14.09, HD 7.58 x 17.43 x 14.13 m.
         [("AGGRESSOR", "NINJA", 5)] = new(3.95f, 4.45f, 8.85f, 14.15f),
         // APC 2 (radius 6.13, 1 model): classic 15.63 x 10.79 x 5.57, overhauled 15.61 x 10.79 x 5.57, HD 13.36 x 9.72 x 5.21 m.

@@ -1,0 +1,8 @@
+This is a 2x2 reference sheet of a robot hull (four orthographic views of the same piece). Edit it, keeping everything else exactly as it is: same cells, same outlines, same scale, same colours, same lighting, same white background.
+
+Make only these changes:
+1. The big horizontal ribs across the bottom-left cell and the slanted ribs along the lower left edge of the bottom-right cell: make them look like the yellow slats seen on the side in the top-right cell, flat and mostly yellow, set side by side in the dark frame, not deep black slots with thin yellow lines. The two cells must show the same slats.
+2. Every ventilation grille (the triangular grilles at the top ends of the side views and the grilles on the top in the top-left cell and bottom-left cell): plain dark gunmetal grilles, evenly dark inside, with no white or light spots or holes showing through.
+3. The top-left cell: make the piece exactly mirror symmetric left to right. The grille on the top lies exactly in the middle, with the same width on both sides of the centre line; the small row of teeth in the dark box at the bottom sits exactly in the middle as well.
+
+Do not add, remove or move anything else.

@@ -60,11 +60,78 @@ public static class HeroDonors
         ["phantom6"] = "SPY_LOCATOR_6",
         // The locators, crab and glider: the original's Geo Locator 1 and 3 with a top mount each (tools/wired-models).
         ["geo1"] = "GEO_LOCATOR_1_WIRED",
-        ["geo3"] = "GEO_LOCATOR_3_WIRED",
-        // The story's spider for L-7 (renders/l7-spinne: Tripo pieces on the crab's rig, the Reaper 2's HD eye box, a leaping
-        // "run" cycle for the sprint). Only the red one is made; the others fall back to the original's model.
+        // The story's spider for L-7, rebuilt by hand 2026-12-24 (renders/hd-parts/hand-spinne) on the crab's rig, with a leaping
+        // "run" cycle for the sprint. The one red file wears every race's paint.
         ["geo_spider"] = "GEO_LOCATOR_2_SPIDER_WIRED",
+        ["walker_proto"] = "AGGRESSOR_5_NINJA_PROTO",
+        ["geo3"] = "GEO_LOCATOR_3_WIRED",
+        // The machines with automatic mounts, built for the HD look alone (StandIns).
+        ["commander7"] = "ADMINISTRATOR_7_COMMANDER",
+        ["manta7"] = "AGGRESSOR_7_MANTA",
+        ["boss4"] = "ADMINISTRATOR_4_BOSS",
+        // As are the earlier stages of Sarge and Old Iron, and the Hornet's lighter sister.
+        ["grunt6"] = "AGGRESSOR_6_GRUNT",
+        ["grunt7"] = "AGGRESSOR_7_GRUNT",
+        ["boss5"] = "ADMINISTRATOR_5_BOSS",
+        // The end of the Knight line (renders/hd-parts/hand-knight6).
+        ["knight6"] = "AGGRESSOR_6_KNIGHT",
     };
+
+    /// <summary>
+    /// The models only the HD look has (classic/built), the machines that came last, each with the model shown in its
+    /// place where it is not there: in the other looks, and where the built ones were never installed.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, string> StandIns = new Dictionary<string, string>
+    {
+        ["ADMINISTRATOR_7_COMMANDER"] = "ADMINISTRATOR_6_COMMANDER_LR_PULSE_CANNON_X2",
+        ["GEO_LOCATOR_2_SPIDER_WIRED"] = "GEO_LOCATOR_1_WIRED",
+        ["AGGRESSOR_5_NINJA_PROTO"] = "AGGRESSOR_5_NINJA_L_MULTI_LAUNCHER7_T_GORILLA_PUNCH_R_MULTI_LAUNCHER7",
+        ["GARRISON_1_BUNKER"] = "GARRISON_1",
+        ["AGGRESSOR_7_MANTA"] = "AGGRESSOR_5_ASSASSIN_LR_PLASMA_RIFLE_X2",
+        ["ADMINISTRATOR_4_BOSS"] = "ADMINISTRATOR_3_BOSS_T_WASP_LIGHT_STING",
+        ["AGGRESSOR_6_GRUNT"] = "AGGRESSOR_4_GRUNT_LR_HEAVY_BOLTER1_X2",
+        ["AGGRESSOR_7_GRUNT"] = "AGGRESSOR_5_GRUNT_LR_HEAVY_BOLTER1_X2",
+        ["ADMINISTRATOR_5_BOSS"] = "ADMINISTRATOR_3_BOSS_T_WASP_LIGHT_STING",
+        ["AGGRESSOR_6_KNIGHT"] = "AGGRESSOR_5_KNIGHT_LRT_PLASMA_CANNON2_X3",
+    };
+
+    /// <summary>How a weapon stands on an automatic mount: upright on it, forward out of it with its back at it, or hanging under it.</summary>
+    public enum AutoStand
+    {
+        On,
+        Forward,
+        Under,
+    }
+
+    /// <summary>
+    /// An automatic mount of a chassis: how its weapon stands there and how many metres long, wide or high it may be, anything
+    /// bigger comes smaller; and where the mount goes on a model that has none, in metres from the upper body's part (or
+    /// <c>body</c>): forward, up and to the machine's right.
+    /// </summary>
+    public readonly record struct AutoPlace(AutoStand Stand, float Room, float Ahead, float Up, float Aside);
+
+    private static readonly Dictionary<(string Chassis, Mounting Mounting), AutoPlace> AutoPlaces = new()
+    {
+        [("commander7", Mounting.Auto1)] = new(AutoStand.On, 3, -0.3f, 1.4f, -2.6f),
+        [("commander7", Mounting.Auto2)] = new(AutoStand.On, 3, -0.3f, 1.4f, 2.6f),
+        [("commander7", Mounting.Auto3)] = new(AutoStand.Forward, 2.2f, 1.3f, -0.6f, 0),
+        [("manta7", Mounting.Auto1)] = new(AutoStand.On, 2.6f, -0.9f, 2.1f, -1.9f),
+        [("manta7", Mounting.Auto2)] = new(AutoStand.On, 2.6f, -0.9f, 2.1f, 1.9f),
+        [("manta7", Mounting.Auto3)] = new(AutoStand.Forward, 2, -0.4f, 3.7f, 0),
+        // As large as the guns below them (user 2026-12-28).
+        [("knight6", Mounting.Auto1)] = new(AutoStand.On, float.MaxValue, -1.2f, 2, -1),
+        [("knight6", Mounting.Auto2)] = new(AutoStand.On, float.MaxValue, -1.2f, 2, 1),
+        [("boss4", Mounting.Auto1)] = new(AutoStand.On, 2.2f, -1.9f, -3.2f, -1.8f),
+        [("boss4", Mounting.Auto2)] = new(AutoStand.On, 2.2f, -1.9f, -3.2f, 1.8f),
+        [("boss4", Mounting.Auto3)] = new(AutoStand.Forward, 2.2f, 4, -3, 0),
+    };
+
+    /// <summary>An automatic mount of a chassis (see <see cref="AutoPlace"/>); one nobody has placed yet stands upright on the body's part.</summary>
+    public static AutoPlace AutoAt(string chassis, Mounting mounting) =>
+        AutoPlaces.TryGetValue((chassis, mounting), out var place) ? place : new AutoPlace(AutoStand.On, 2.6f, 0, 0, 0);
+
+    /// <summary>What the models and their recoiling parts call a mounting: <c>auto1</c> to <c>auto3</c>; null for a driven one.</summary>
+    public static string? AutoPart(Mounting mounting) => mounting.IsAuto() ? $"auto{mounting - Mounting.Top}" : null;
 
     /// <summary>The chassis of the catalogue a machine of Wired's own is, by its type and level; null for the original's.</summary>
     public static string? WiredChassis(string type, string? subType, int level) =>
@@ -83,6 +150,9 @@ public static class HeroDonors
         ["FLAME_THROWER2"] = [("AGGRESSOR_2_GRUNT_L_FLAME_THROWER2", [L])],
         ["PULSE_RIFLE"] = [("ADMINISTRATOR_2_OVERSEER_LR_PULSE_RIFLE_X2", [L, R])],
         ["PLASMA_RIFLE"] = [("AGGRESSOR_3_ASSASSIN_LR_PLASMA_RIFLE_X2", [L, R])],
+        // The arena's healing guns (ArenaLines), from the machines that carry them.
+        ["SUPERCHARGE_ADVANCED"] = [("ADMINISTRATOR_3_OVERSEER_L_PULSE_RIFLE_R_SUPERCHARGE_ADVANCED", [R])],
+        ["SUPERCHARGE_SUPER"] = [("ADMINISTRATOR_5_COMMANDER_L_PULSE_CANNON_R_SUPERCHARGE_SUPER", [R])],
         ["HEAVY_BOLTER1"] = [("AGGRESSOR_3_GRUNT_LR_HEAVY_BOLTER1_X2", [L, R])],
         ["PLASMA_CANNON1"] = [("AGGRESSOR_3_KNIGHT_LR_PLASMA_CANNON1_X2", [L, R])],
         ["MULTI_LAUNCHER3"] = [("AGGRESSOR_4_KNIGHT_LR_MULTI_LAUNCHER3_X2", [L, R])],
@@ -118,9 +188,9 @@ public static class HeroDonors
 
     /// <summary>
     /// Whether a chassis' mounts lie inside its body: the Ballista 4 sinks its great launchers into its dome, anything smaller
-    /// would vanish; the Titan's launcher stands in its ring, and a launcher on a stem would stand over the ring's top.
+    /// would vanish, and the Colossus' shoulder cups lie as far in; the Titan's launcher stands in its ring, and a launcher on a stem would stand over the ring's top.
     /// </summary>
-    public static bool Sinks(string chassis) => chassis is "ballista4" or "titan6";
+    public static bool Sinks(string chassis) => chassis is "ballista4" or "ballista5" or "titan6";
 
     /// <summary>
     /// Whether a chassis' weapon hangs at its mount as it is, beside the body, rather than being pushed onto it: the crab's
@@ -128,6 +198,46 @@ public static class HeroDonors
     /// draw it in over the roof and into the antennas.
     /// </summary>
     public static bool Hangs(string chassis) => chassis is "geo1" or "geo_spider";
+
+    /// <summary>
+    /// Whether a chassis wears its weapons in a ring round its upper body, each foot towards the middle (the Knight 6, user
+    /// 2026-12-27: as the Knight 5's stand): its side mounts lie on their sides, and a weapon stands on them with its foot.
+    /// </summary>
+    public static bool Ringed(string chassis) => chassis is "knight6";
+
+    /// <summary>
+    /// Whether a weapon was built to stand on a roof and so rolls over with a side mount of a ring; one built for a
+    /// machine's side is upright there already and stays so.
+    /// </summary>
+    public static bool Rolls(string weapon) => weapon is "MULTI_LAUNCHER4" or "PLASMA_CANNON2";
+
+    /// <summary>
+    /// Whether a chassis' arms end in a flat mount before which a weapon stands with its middle on it: the Commander 7's
+    /// octagons, and the Manta's sockets in the front of its head. Fitted onto the body as on others, a launcher stood half a
+    /// metre beside them.
+    /// </summary>
+    public static bool Centred(string chassis) => chassis is "commander7" or "manta7";
+
+    /// <summary>
+    /// How far ahead of its model's eye a chassis' driver looks out, in metres: the Manta's guns stand in front of its head to
+    /// either side of the eye, and a Plasma Cannon 2 would wall in both sides of the view; the Bumblebee looks down on its foes
+    /// past its own barrels, which would hang loose in the view. Only their own models, no stand-in's.
+    /// </summary>
+    public static float EyeAhead(string chassis, IEnumerable<RigPart> parts) => chassis switch
+    {
+        "manta7" when parts.Any(p => p.Name == "auto1_turn") => 1.9f,
+        "boss4" when parts.Any(p => p.Name == "l_turbine") => 1.8f,
+        _ => 0,
+    };
+
+    /// <summary>Whether a chassis without a turning upper body looks from as far out as its face, not from above its pivot (Game.cs).</summary>
+    public static bool LooksFromFace(string chassis) => chassis == "boss4";
+
+    /// <summary>
+    /// The furthest a chassis shows a weapon recoil, in metres. The Plasma Cannon 2 goes back three, out through the back
+    /// of the Marshal's shoulder hoods, whose wall stands half a metre behind it. Only the view: the weapon fires as it did.
+    /// </summary>
+    public static float MostRecoil(string chassis) => chassis == "commander6" ? 0.5f : float.MaxValue;
 
     /// <summary>Whether a chassis' mount hangs under its body: the Bee's holds a bomb, anything else rides on its back, where it shows.</summary>
     public static bool Rides(string chassis) => chassis == "boss2";
@@ -211,7 +321,7 @@ public static class HeroDonors
             if (mounts.Contains(mounting))
                 return new HeroDonor(model, mounting);
         var (first, sides) = carriers[0];
-        return new HeroDonor(first, sides[0], Leaning.Contains(weapon) && mounting != Mounting.Top && mounting != sides[0]);
+        return new HeroDonor(first, sides[0], Leaning.Contains(weapon) && mounting != Mounting.Top && !mounting.IsAuto() && mounting != sides[0]);
     }
 }
 
@@ -257,7 +367,7 @@ public sealed class RigGraft
     private readonly Dictionary<Mounting, int[]> _donors = [];
 
     // Parts of a chassis that hang from a mount without being the weapon: the Grunt 3's shoulders turn with its guns.
-    private static bool OfTheChassis(string name) => name.EndsWith("_shoulder", StringComparison.Ordinal);
+    private static bool OfTheChassis(string name) => name.EndsWith("_shoulder", StringComparison.Ordinal) || name is "auto1_turn" or "auto2_turn" or "auto3_turn";
 
     /// <summary>The mount of a side in a rig, or -1. What hangs from another mount is no mount (the autocannon's "gun").</summary>
     public static int MountOf(IReadOnlyList<RigPart> parts, Mounting mounting)
@@ -272,10 +382,11 @@ public sealed class RigGraft
     {
         Mounting.Left => name == "l_gun",
         Mounting.Right => name == "r_gun",
+        _ when HeroDonors.AutoPart(mounting) is { } auto => name == auto,
         _ => name is "gun" or "t_gun",
     };
 
-    private static bool IsMount(string name) => name is "l_gun" or "r_gun" or "gun" or "t_gun";
+    private static bool IsMount(string name) => name is "l_gun" or "r_gun" or "gun" or "t_gun" or "auto1" or "auto2" or "auto3";
 
     private static bool UnderMount(IReadOnlyList<RigPart> parts, int part)
     {

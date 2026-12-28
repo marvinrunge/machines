@@ -64,7 +64,8 @@ public static class AssetDownload
     }
 
     /// <summary>One file of a variant's list: its part, path, plain length, SHA-256 and time, and its sealed object.</summary>
-    public sealed record RemoteFile(string Part, string Path, long Size, string Sha256, long Time, string Object, long SealedSize)
+    public sealed record RemoteFile(string Part, string Path, long Size, string Sha256, long Time, string Object, long SealedSize,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Looks = null)
     {
         /// <summary>The file's name in <see cref="State"/>: part and path.</summary>
         [JsonIgnore]
@@ -81,7 +82,24 @@ public static class AssetDownload
         /// <summary>What the files take to download: their sealed lengths, each object once.</summary>
         [JsonIgnore]
         public long SealedSize => Files.DistinctBy(file => file.Object).Sum(file => file.SealedSize);
+
+        /// <summary>The list tells which look needs which file, so the player may choose what to download.</summary>
+        [JsonIgnore]
+        public bool HasLooks => Files.Any(file => file.Looks is not null);
+
+        /// <summary>
+        /// The list with only the files <paramref name="looks"/> need (<see cref="OriginalLook"/>, <see cref="OverhauledLook"/>
+        /// and <see cref="HdLook"/> added up); null is every file. A file that names no look is needed by all.
+        /// </summary>
+        public Remote For(int? looks) => looks is not { } chosen ? this : this with { Files = Files.Where(file => file.Looks is null || (file.Looks & chosen) != 0).ToList() };
     }
+
+    /// <summary>
+    /// The looks a file is needed by (<see cref="RemoteFile.Looks"/>, written into the list by tools/release/looks.py) and a
+    /// player downloads (<see cref="State.Looks"/>), added up. User 2026-12-26: "Lass den Spieler entscheiden ob original,
+    /// overhauled oder HD und lade entsprechend nur was benötigt ist".
+    /// </summary>
+    public const int OriginalLook = 1, OverhauledLook = 2, HdLook = 4, EveryLook = 7;
 
     /// <summary>The name of a sealed file on the server: <c>objects/&lt;first two&gt;/&lt;sha256&gt;</c>.</summary>
     public static string ObjectKey(string sha256) => $"objects/{sha256[..2]}/{sha256}";
@@ -147,6 +165,13 @@ public static class AssetDownload
         public string? Variant { get; set; }
         public string? Complete { get; set; }
         public string? ETag { get; set; }
+
+        /// <summary>The looks whose files are there; null is every one (a download from before they could be chosen).</summary>
+        public int? Looks { get; set; }
+
+        /// <summary>The looks the player asked for, while the files there are not theirs yet: the next update brings them.</summary>
+        public int? Wanted { get; set; }
+
         public Dictionary<string, Held> Files { get; set; } = new(StringComparer.Ordinal);
 
         public static State Load(string root)
@@ -464,8 +489,20 @@ public static class AssetDownload
     /// </summary>
     public sealed record Status(Remote Remote, byte[] Body, string? ETag, Plan Plan, State State, bool Online)
     {
+        /// <summary>The looks the plan is for: those asked for, else those that are there.</summary>
+        public int? Looks { get; } = State.Wanted ?? State.Looks;
+
+        /// <summary>
+        /// The player has to say first which look to download: never asked yet, the list tells them apart, and there is
+        /// something to download. Who has every file already is not asked before the next update.
+        /// </summary>
+        public bool Asks => Looks is null && Remote.HasLooks && !Plan.Nothing;
+
+        /// <summary>What a look (<see cref="OriginalLook"/> ...) would still have to download, and what all of it is.</summary>
+        public (long Left, long All) Size(string root, int look) => (AssetDownload.Look(root, Remote.For(look), State).Bytes, Remote.For(look).SealedSize);
+
         /// <summary>Everything is there as the list has it and as recorded: the game goes straight on, writing nothing.</summary>
-        public bool Current => Plan.Nothing && Plan.Hashed == 0 && State.Complete == Remote.Id && State.Variant == Remote.Variant && (ETag == State.ETag || !Online);
+        public bool Current => Plan.Nothing && Plan.Hashed == 0 && State.Complete == Remote.Id && State.Variant == Remote.Variant && State.Looks == Looks && State.Wanted is null && (ETag == State.ETag || !Online);
     }
 
     /// <summary>
@@ -481,15 +518,15 @@ public static class AssetDownload
         {
             var (body, etag) = await source.List(variant, kept is not null ? state.ETag : null, cancel);
             if (body is null && kept is { } same)
-                return new Status(same.Remote, same.Body, etag, Look(root, same.Remote, state), state, true);
+                return new Status(same.Remote, same.Body, etag, Look(root, same.Remote.For(state.Wanted ?? state.Looks), state), state, true);
             if (body is null)
                 (body, etag) = await source.List(variant, null, cancel);
             var remote = Parse(body!);
-            return new Status(remote, body!, etag, Look(root, remote, state), state, true);
+            return new Status(remote, body!, etag, Look(root, remote.For(state.Wanted ?? state.Looks), state), state, true);
         }
         catch (DownloadException exception) when (exception.Kind is Failure.Offline or Failure.Server && kept is { } fallback)
         {
-            return new Status(fallback.Remote, fallback.Body, state.ETag, Look(root, fallback.Remote, state), state, false);
+            return new Status(fallback.Remote, fallback.Body, state.ETag, Look(root, fallback.Remote.For(state.Wanted ?? state.Looks), state), state, false);
         }
     }
 
@@ -498,8 +535,31 @@ public static class AssetDownload
     {
         var state = State.Load(root);
         return state.Variant == variant && Kept(root, variant) is { } kept && state.Complete == kept.Remote.Id
-            && Diff(kept.Remote, state, file => LocalFile(root, file.Key) is var local && new FileInfo(local) is { Exists: true } info ? (info.Length, AssetPack.Time(local)) : null,
+            && Diff(kept.Remote.For(state.Looks), state, file => LocalFile(root, file.Key) is var local && new FileInfo(local) is { Exists: true } info ? (info.Length, AssetPack.Time(local)) : null,
                 _ => "").Fetch.Count == 0;
+    }
+
+    /// <summary>
+    /// The player's choice of looks (<see cref="OriginalLook"/> ... added up): the next update downloads what they need and
+    /// deletes what the downloads put there and none of them does. The choice that is there already changes nothing.
+    /// </summary>
+    public static void Choose(string root, int looks)
+    {
+        var state = State.Load(root);
+        state.Wanted = looks == state.Looks ? null : looks;
+        state.Save(root);
+    }
+
+    /// <summary>What <see cref="Choose"/> would download and free, by the list that is kept; null before the first download.</summary>
+    public static (long Download, long Freed)? Change(string root, string variant, int looks)
+    {
+        if (Kept(root, variant) is not { } kept || !kept.Remote.HasLooks)
+            return null;
+        var state = State.Load(root);
+        var wanted = kept.Remote.For(looks).Files;
+        var keys = wanted.Select(file => file.Key).ToHashSet(StringComparer.Ordinal);
+        return (wanted.Where(file => !state.Files.ContainsKey(file.Key)).DistinctBy(file => file.Object).Sum(file => file.SealedSize),
+            state.Files.Where(file => !keys.Contains(file.Key)).Sum(file => file.Value.Size));
     }
 
     /// <summary>How far a download is: bytes of the sealed files done and in all, files left, bytes a second.</summary>
@@ -549,8 +609,10 @@ public static class AssetDownload
 
         if (!plan.Nothing)
         {
+            // Another look beside the ones there replaces nothing: those still play if the download stops half way.
+            if (state.Variant != remote.Variant || state.Complete != remote.Id || plan.Delete.Count > 0 || plan.Fetch.Any(file => state.Files.ContainsKey(file.Key)))
+                state.Complete = null;
             state.Variant = remote.Variant;
-            state.Complete = null;
             state.Save(root);
         }
         foreach (var file in plan.Retime)
@@ -660,6 +722,7 @@ public static class AssetDownload
         state.Variant = remote.Variant;
         state.Complete = remote.Id;
         state.ETag = status.ETag;
+        (state.Looks, state.Wanted) = (status.Looks, null);
         state.Save(root);
         AssetPack.Write(Path.Combine(root, ListName), status.Body);
         if (Directory.Exists(work))

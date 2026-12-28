@@ -118,15 +118,16 @@ public partial class Effects : Node3D
     /// it lies, that runs from the locator out to <paramref name="reach"/> metres in about two thirds of a second and fades
     /// as it gets there. It shines by itself, by night as by day. Only the ground takes it.
     /// </summary>
-    public void LocatePulse(Vector3 at, float reach, Color colour)
+    public void LocatePulse(Vector3 at, float reach, Color colour, float strength = 1)
     {
-        const float Out = 0.7f, Gone = 1, Energy = 1.6f;
+        const float Out = 0.7f, Gone = 1;
+        var energy = 1.6f * strength;
         var decal = new Decal
         {
             TextureAlbedo = Ring,
             TextureEmission = RingGlow,
-            EmissionEnergy = Energy,
-            Modulate = colour,
+            EmissionEnergy = energy,
+            Modulate = colour with { A = colour.A * strength },
             Size = new Vector3(4, 80, 4),
             UpperFade = 0.1f,
             LowerFade = 0.1f,
@@ -335,6 +336,55 @@ public partial class Effects : Node3D
     }
 
     /// <summary>
+    /// The smoke of a damaged building, set emitting: the original's puffs in its <paramref name="colour"/>, or in the remake's
+    /// effects a filmed column, grey at first and black when <paramref name="thick"/>, from <paramref name="height"/> metres of
+    /// building <paramref name="width"/> wide (user 2026-12-25, of the original's colours: "Verbessere beide Schwächen").
+    /// </summary>
+    public static GpuParticles3D BuildingSmoke(float height, float width, (float R, float G, float B) colour, bool thick)
+    {
+        if (!GraphicsSettings.Effects)
+            return Plume(5, 4, height + 4, width * 0.5f, new Color(colour.R, colour.G, colour.B, 0.7f));
+        const float life = 7;
+        var (rise, puff) = ((height + 6) * 1.7f, Mathf.Clamp(width * 0.42f, 2, 16));
+        var tint = thick ? new Color(0.09f, 0.08f, 0.075f) : new Color(0.27f, 0.25f, 0.235f);
+        return Bigger(new GpuParticles3D
+        {
+            Name = "BuildingSmoke",
+            Amount = thick ? 26 : 18,
+            Lifetime = life,
+            Randomness = 0.3f,
+            LocalCoords = false,
+            Emitting = false,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            DrawPass1 = Book("cloud", 8, 8, loop: true, fade: puff * 0.35f),
+            ProcessMaterial = new ParticleProcessMaterial
+            {
+                EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere,
+                EmissionSphereRadius = puff * 0.25f,
+                // It leans a little with the wind and slows as it climbs.
+                Direction = new Vector3(0.16f, 1, 0.08f).Normalized(),
+                Spread = 7,
+                InitialVelocityMin = rise / life * 1.1f,
+                InitialVelocityMax = rise / life * 1.5f,
+                DampingMin = rise / life * 0.06f,
+                DampingMax = rise / life * 0.1f,
+                Gravity = Vector3.Zero,
+                ScaleMin = puff * 0.9f,
+                ScaleMax = puff * 1.5f,
+                ScaleCurve = Grow(0.3f),
+                AngleMin = -180,
+                AngleMax = 180,
+                AngularVelocityMin = -8,
+                AngularVelocityMax = 8,
+                AnimSpeedMin = 0.25f,
+                AnimSpeedMax = 0.45f,
+                AnimOffsetMax = 1,
+                ColorRamp = Ramp(tint with { A = 0 }, tint with { A = thick ? 0.85f : 0.6f }, tint.Lightened(0.12f) with { A = 0 }, hold: 0.18f),
+            },
+        }, rise + puff * 3);
+    }
+
+    /// <summary>
     /// Black puffs (MachPhysSmokeCloud): every <paramref name="period"/> seconds so many at once, <paramref name="size"/>
     /// metres across, doubling as they rise <paramref name="rise"/> metres and fade in their second; set it emitting.
     /// </summary>
@@ -515,9 +565,7 @@ public partial class Effects : Node3D
         if (Flipbooks.TryGetValue(key, out var cached))
             return cached;
         var texture = Particle($"flipbooks/{name}");
-        var mesh = Billboard(grey ? Greyed(texture) : texture, additive);
-        var material = (StandardMaterial3D)mesh.Material;
-        (material.ParticlesAnimHFrames, material.ParticlesAnimVFrames, material.ParticlesAnimLoop) = (4, 4, false);
+        var mesh = Paged($"flipbooks/{name}", grey ? Greyed(texture) : texture, 4, 4, additive, tear: name == "billow" ? 0.85f : 0);
         if (tall)
             mesh.Size = new Vector2(1, 2);
         return Flipbooks[key] = mesh;

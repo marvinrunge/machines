@@ -17,8 +17,8 @@ namespace Machines.Sim.World;
 public sealed partial class GameWorld
 {
     /// <summary>The catalogue's chassis whose machine has a special of its body, by type, subtype and level, with its own dash.</summary>
-    private static readonly (string Type, string? SubType, int Level, ChassisSpecial Special, float? Dash)[] SpecialBodies = WiredCatalogue.Chassis
-        .Select(c => (c.Type, c.SubType, c.Level, Special: WiredMachines.SpecialOf(c.TypeName, c.Level), c.Dash))
+    private static readonly (string Type, string? SubType, int Level, ChassisSpecial Special, float? Dash, float PloughShare, int RamDamage)[] SpecialBodies = WiredCatalogue.Chassis
+        .Select(c => (c.Type, c.SubType, c.Level, Special: WiredMachines.SpecialOf(c.TypeName, c.Level), c.Dash, c.PloughShare, c.RamDamage))
         .Where(c => c.Special != ChassisSpecial.None)
         .ToArray();
 
@@ -26,9 +26,14 @@ public sealed partial class GameWorld
     /// The special of a machine's body (<see cref="WiredMachines.SpecialOf"/>): none outside a Wired match and for every
     /// level of the original's. Asked for every hit and every machine each tick, so it makes no name to look up.
     /// </summary>
-    private ChassisSpecial BodySpecial(Machine machine) => SpecialBody(machine)?.Special ?? ChassisSpecial.None;
+    private ChassisSpecial BodySpecial(Machine machine)
+    {
+        var special = SpecialBody(machine)?.Special ?? ChassisSpecial.None;
+        // Every Ballista of an arena's line anchors, not the Colossus alone.
+        return Growing && machine.Spec.SubType == "BALLISTA" && IsWiredHero(machine) ? special | ChassisSpecial.Anchor : special;
+    }
 
-    private (string Type, string? SubType, int Level, ChassisSpecial Special, float? Dash)? SpecialBody(Machine machine)
+    private (string Type, string? SubType, int Level, ChassisSpecial Special, float? Dash, float PloughShare, int RamDamage)? SpecialBody(Machine machine)
     {
         if (Wired is null)
             return null;
@@ -109,7 +114,7 @@ public sealed partial class GameWorld
         var share = 1f;
         // A round whose shooter is gone, a mine or a strike from the sky comes from nowhere the plough could face.
         if ((special & ChassisSpecial.Plough) != 0 && dealer is { IsDead: false } && InFront(machine, dealer.Position))
-            share *= WiredBalance.PloughShare;
+            share *= SpecialBody(machine)?.PloughShare ?? 1;
         if ((special & ChassisSpecial.Anchor) != 0 && machine.Armour > 0 && AnchorPhaseOf(machine) == AnchorPhase.Anchored)
             share /= WiredBalance.AnchorArmour;
         return share;
@@ -150,7 +155,7 @@ public sealed partial class GameWorld
                 continue;
             body.Rammed.Add(victim.Id);
             Raise(new GameEvent(GameEventKind.WiredRammed, victim.Id, victim.Position, ram.Id));
-            Damage(victim, WiredBalance.RamDamage, ram.Race, ram, RamWeapon);
+            Damage(victim, SpecialBody(ram)?.RamDamage ?? WiredBalance.RamDamage, ram.Race, ram, RamWeapon);
             if (victim.IsDead)
                 continue;
             if (!Rooted(victim))
@@ -269,7 +274,7 @@ public sealed partial class GameWorld
         : _lurking[weapon] = weapon with { Range = weapon.Range * WiredBalance.LurkRange, Damage = weapon.Damage * WiredBalance.LurkDamage };
 
     private WeaponSpec Anchored(WeaponSpec weapon) => _anchored.TryGetValue(weapon, out var tuned) ? tuned
-        : _anchored[weapon] = weapon with { Range = weapon.Range * WiredBalance.AnchorRange, ReloadTime = weapon.ReloadTime * WiredBalance.AnchorReload };
+        : _anchored[weapon] = weapon with { Range = weapon.Range * (Growing ? ArenaPower.AnchorRange : WiredBalance.AnchorRange), ReloadTime = weapon.ReloadTime * WiredBalance.AnchorReload };
 
     private static bool IsTuned(WeaponMount weapon) => !ReferenceEquals(weapon.Spec, weapon.Base);
 
@@ -327,7 +332,7 @@ public sealed partial class GameWorld
         KnownBody(machine) is { Anchor: not AnchorPhase.Free } body && (BodySpecial(machine) & ChassisSpecial.Anchor) != 0 ? body.Anchor : AnchorPhase.Free;
 
     /// <summary>Whether a machine's tracks are locked, or locking or coming free, so that it goes nowhere.</summary>
-    private bool Rooted(Machine machine) => AnchorPhaseOf(machine) != AnchorPhase.Free;
+    private bool Rooted(Machine machine) => AnchorPhaseOf(machine) != AnchorPhase.Free || ArenaHolds(machine);
 
     /// <summary>
     /// What a rooted machine without a driver does instead of its order, which waits for the tracks to come free: it turns
@@ -351,9 +356,9 @@ public sealed partial class GameWorld
     /// <summary>The anchor's phases go by: locked after its time, free after its time; anchored, every weapon that deals damage reaches further and reloads sooner.</summary>
     private void UpdateAnchor(Machine machine, WiredBody body)
     {
-        if (body.Anchor == AnchorPhase.Locking && Past(body.AnchorSince, WiredBalance.AnchorTime))
+        if (body.Anchor == AnchorPhase.Locking && Past(body.AnchorSince, AnchorTimeOf(machine)))
             SetAnchor(machine, body, AnchorPhase.Anchored, GameEventKind.WiredAnchored);
-        else if (body.Anchor == AnchorPhase.Releasing && Past(body.AnchorSince, WiredBalance.AnchorTime))
+        else if (body.Anchor == AnchorPhase.Releasing && Past(body.AnchorSince, AnchorTimeOf(machine)))
             SetAnchor(machine, body, AnchorPhase.Free, GameEventKind.WiredReleased);
         TuneAnchor(machine, body);
     }
@@ -444,7 +449,7 @@ public sealed partial class GameWorld
     /// </summary>
     private void DriveBody(WiredRun run, Machine machine, WiredBody body, ChassisSpecial special)
     {
-        if (Battle is not null || machine.Inside is not null || IsWiredHero(machine))
+        if (Battle is not null || machine.Inside is not null || IsWiredHero(machine) || Proving && run.Foes.Any(f => f.Still && f.Machine == machine))
             return;
         if ((special & ChassisSpecial.Anchor) != 0)
         {

@@ -186,7 +186,14 @@ public partial class Game
         var yaw = view.Yaw - view.UpperBodyNow - Mathf.Pi / 2;
         var ahead = new Vector3(-Mathf.Sin(yaw), 0, -Mathf.Cos(yaw));
         var centre = view.Centre;
-        var (want, look) = WatchSpot(machine, centre, ahead);
+        // Weighing up to 120 places for the camera takes two milliseconds: ten times a second is enough, as it glides on anyway.
+        _watchAge += delta;
+        if (_watchAge > 0.1 || _watchSpot is null || _watchSpotOf != machine.Id)
+        {
+            var (at, seen) = WatchSpot(machine, centre, ahead);
+            (_watchSpot, _watchSpotOf, _watchAge) = ((at - centre, seen - centre), machine.Id, 0);
+        }
+        var (want, look) = (centre + _watchSpot.Value.At, centre + _watchSpot.Value.Look);
         // On its way the camera goes round the hero, not through it (or through the pod beside it) on a straight line.
         var t = 1 - Mathf.Exp(-(float)delta * 5);
         // A hero far off (one that came back at its pod, the next one followed) is cut to: on the way round it the camera
@@ -211,19 +218,21 @@ public partial class Game
     /// <summary>
     /// How far behind the watched hero the camera may stand: it stops a metre short of the first building on the way (a hero
     /// at its pod had the camera inside the pod's walls), never nearer than four metres; what it loses it gains in height.
+    /// <paramref name="lowest"/> is the least height the arm passes at, if known: a building it passes over is not on the way.
     /// </summary>
-    private float Arm(Vector3 centre, Vector3 back, float length)
+    private float Arm(Vector3 centre, Vector3 back, float length, float lowest = float.MinValue, float least = 4)
     {
         var from = new System.Numerics.Vector2(centre.X, centre.Z);
         var way = new System.Numerics.Vector2(back.X, back.Z);
-        var near = World.Constructions.Where(c => System.Numerics.Vector2.Distance(c.Position, from) < length + c.Radius + 2).ToList();
+        var near = World.Constructions.Where(c => System.Numerics.Vector2.Distance(c.Position, from) < length + c.Radius + 2
+            && !(_views.TryGetValue(c.Id, out var view) && view.Top + 1 < lowest)).ToList();
         if (near.Count == 0)
             return length;
         for (var step = 0.5f; step <= length; step += 0.5f)
         {
             var at = from + way * step;
             if (near.Any(c => at.X > c.Footprint.Min.X - 1 && at.X < c.Footprint.Max.X + 1 && at.Y > c.Footprint.Min.Y - 1 && at.Y < c.Footprint.Max.Y + 1))
-                return Mathf.Max(4, step - 1);
+                return Mathf.Max(least, step - 1);
         }
         return length;
     }
@@ -235,6 +244,11 @@ public partial class Game
     private static readonly float[] WatchAside = [0, 5, -5];
     private static int WatchPlaces => WatchSwings.Length * WatchAside.Length * 4;
     private int _watchPick;
+
+    // Where the camera is to stand and look, from the hero's middle, as last weighed up: how long ago, and for whom.
+    private (Vector3 At, Vector3 Look)? _watchSpot;
+    private int _watchSpotOf;
+    private double _watchAge;
     private Vector3? _watchLook;
 
     // With the ground between the camera and the hero, the camera climbs: how far out it stays (a share of its reach) and how
@@ -525,6 +539,7 @@ public partial class Game
         if (World.Battle is not { } run)
             return;
         var own = OwnTeam(run);
+        ShowArenaEvents(hud, own);
         foreach (var e in World.Events)
         {
             switch (e.Kind)
@@ -566,7 +581,8 @@ public partial class Game
     /// </summary>
     private void RecordBattle()
     {
-        if (_battleRecorded || Watching || BattleWatch || World.Battle is not { Over: true } run)
+        // An arena stands for itself: its machines are nobody's own, and it brings nothing to the account.
+        if (_battleRecorded || Watching || BattleWatch || World.Arena is not null || World.Battle is not { Over: true } run)
             return;
         if (Online && (_matchEnded is not { } ended || ended != _decidedTick))
             return;

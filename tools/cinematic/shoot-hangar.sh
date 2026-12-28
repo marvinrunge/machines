@@ -10,7 +10,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="${1:?usage: shoot-hangar.sh <folder> [fast|draft]}"
 QUALITY="${2:-fast}"
 FFMPEG="$ROOT/tools/film-upscale/bin/ffmpeg/ffmpeg.exe"
-GODOT="${GODOT:-$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine.Mono_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe}"
+GODOT="${GODOT:-/c/Godot/Godot_v4.8-stable_mono_win64/Godot_v4.8-stable_mono_win64_console.exe}"
 case "$QUALITY" in
     fast) WIDTH=1920 HEIGHT=1080 FPS=60 BLEND=2 ;;
     draft) WIDTH=1280 HEIGHT=720 FPS=30 BLEND=1 ;;
@@ -27,7 +27,7 @@ OVERRIDE="$ROOT/game/override.cfg"
 [ -e "$OVERRIDE" ] && { echo "$OVERRIDE exists already; move it away first."; exit 1; }
 trap 'rm -f "$OVERRIDE"' EXIT
 printf '[display]\n\nwindow/size/viewport_width=%s\nwindow/size/viewport_height=%s\n' $WIDTH $HEIGHT > "$OVERRIDE"
-printf '\n[editor]\n\nmovie_writer/mjpeg_quality=0.97\n' >> "$OVERRIDE"
+printf '\n[editor]\n\nmovie_writer/mjpeg_quality=%s\n' "${JPEG:-0.97}" >> "$OVERRIDE"
 
 echo "hangar: recording ($QUALITY) ..."
 ( [ "${RELEASE:-1}" = 1 ] && export MACHINES_MODEL_UPGRADE=0 MACHINES_NATURE=0

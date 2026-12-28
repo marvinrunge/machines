@@ -31,7 +31,7 @@ public partial class WeaponDisplay : Control
         ["PLASMA_CANNON2"] = "plscan2", ["PLASMA_RIFLE"] = "plsrif", ["PULSE_CANNON"] = "pulscan", ["PULSE_RIFLE"] = "pulsrif",
         ["LARGE_MISSILE"] = "misslrg", ["MULTI_LAUNCHER1"] = "miss6", ["MULTI_LAUNCHER2"] = "miss5", ["MULTI_LAUNCHER3"] = "miss1",
         ["MULTI_LAUNCHER4"] = "miss4", ["MULTI_LAUNCHER5"] = "miss2", ["MULTI_LAUNCHER6"] = "miss3", ["MULTI_LAUNCHER7"] = "miss7",
-        ["VORTEX"] = "vortex", ["ORB_OF_TREACHERY"] = "treach", ["GORILLA_PUNCH"] = "punch", ["VIRUS"] = "virus",
+        ["VORTEX"] = "vortex", ["ORB_OF_TREACHERY"] = "treach", ["GORILLA_PUNCH"] = "punch", ["WALKER_PUNCH"] = "punch", ["VIRUS"] = "virus",
         ["BEE_BOMB"] = "beebomb", ["WASP_LIGHT_STING"] = "wasplite", ["WASP_METAL_STING"] = "waspmis",
     };
 
@@ -39,6 +39,8 @@ public partial class WeaponDisplay : Control
     private readonly Dictionary<Mounting, float> _drop = [];
     private List<(WeaponMount Weapon, bool Selected)> _weapons = [];
     private IReadOnlyList<GunPlace>? _places;
+    private IReadOnlyList<AutoGun> _autos = [];
+    private bool _autosHeld;
 
     private ToolPlace? _tool;
     private float _toolDrop;
@@ -69,12 +71,15 @@ public partial class WeaponDisplay : Control
 
     public static WeaponDisplay Create() => new() { Name = "Weapons", MouseFilter = MouseFilterEnum.Ignore, Visible = false };
 
+    /// <summary>The panels from left to right: each upper gun its driver fires (the Paladin's) next to the one below it.</summary>
+    private static readonly Mounting[] Panels = [Mounting.Left, Mounting.Auto1, Mounting.Top, Mounting.Auto2, Mounting.Right];
+
     /// <summary>Starts the panels dropping down, one after another, as on taking over a machine.</summary>
     public void Start()
     {
         _drop.Clear();
         var order = 0;
-        foreach (var mounting in new[] { Mounting.Left, Mounting.Top, Mounting.Right })
+        foreach (var mounting in Panels)
             _drop[mounting] = -DropDelay * order++ / DropTime * DropFrames;
         _toolDrop = -DropDelay * order / DropTime * DropFrames;
     }
@@ -85,6 +90,11 @@ public partial class WeaponDisplay : Control
 
     /// <summary>With a trigger for each weapon, the machine's places for guns; null where Tab picks the weapons, which draws no marks.</summary>
     public void ShowTriggers(IReadOnlyList<GunPlace>? places) => _places = places;
+
+    /// <summary>A Wired hero's automatic guns, a small row under the panels, and whether the player holds their fire.</summary>
+    public void ShowAutoGuns(IReadOnlyList<AutoGun> guns, bool held) => (_autos, _autosHeld) = (guns, held);
+
+    private double _sinceDrawn = 1;
 
     public override void _Process(double delta)
     {
@@ -103,17 +113,27 @@ public partial class WeaponDisplay : Control
             if (place.Weapon is null)
                 Drop(place.Mounting, true);
         _toolDrop = Mathf.Min(DropFrames, _toolDrop + (float)delta / DropTime * DropFrames);
+        // Drawing it takes half a millisecond: thirty times a second is enough for what moves on it.
+        _sinceDrawn += delta;
+        if (_sinceDrawn < 1 / 30.0)
+            return;
+        _sinceDrawn = 0;
         QueueRedraw();
     }
 
     public override void _Draw()
     {
+        if (Plated)
+        {
+            DrawPlates();
+            return;
+        }
         var scale = HudScale.Of(GetViewportRect().Size);
         // The original's panels start below a border of 5 % of the screen, and below the plates over them.
         var at = new Vector2(1, (int)Mathf.Max(GetViewportRect().Size.Y * 0.05f, Mathf.Ceil(Top)));
         var (start, end) = (at, at);
         Bottom = 0;
-        foreach (var mounting in new[] { Mounting.Left, Mounting.Top, Mounting.Right })
+        foreach (var mounting in Panels)
         {
             var battery = _weapons.Where(w => w.Weapon.Mounting == mounting).Select(w => w.Weapon).ToList();
             var weapon = battery.FirstOrDefault();
@@ -152,6 +172,8 @@ public partial class WeaponDisplay : Control
             end = new Vector2(at.X + background.GetWidth(), Mathf.Max(end.Y, Mathf.Max(at.Y + background.GetHeight(), Bottom)));
             at.X += background.GetWidth() + Mathf.Round(2 * scale);
         }
+        if (_autos.Count > 0)
+            end = DrawAutoGuns(new Vector2(start.X + Mathf.Round(2 * scale), end.Y + Mathf.Round(4 * scale)), end, scale);
         if (_tool is { } tool && Bitmap("weapon", scale) is { } panel)
         {
             if (_toolDrop >= DropFrames)
@@ -161,6 +183,35 @@ public partial class WeaponDisplay : Control
             end = new Vector2(at.X + panel.GetWidth(), Mathf.Max(end.Y, Mathf.Max(at.Y + panel.GetHeight(), Bottom)));
         }
         Area = new Rect2(start, end - start);
+    }
+
+    /// <summary>
+    /// The automatic guns: for each a little plate with its weapon's icon at half its size, its charge under it and a lamp that
+    /// is lit while it has a target; while they hold their fire they are dimmed and say so.
+    /// </summary>
+    private Vector2 DrawAutoGuns(Vector2 at, Vector2 end, float scale)
+    {
+        var size = Mathf.RoundToInt(8 * scale);
+        var word = _autosHeld ? Lang.T("Auto: hold [{0}]", KeyMap.Name(KeyMap.Act.AutoGuns)) : Lang.T("Auto [{0}]", KeyMap.Name(KeyMap.Act.AutoGuns));
+        Say(at + new Vector2(0, 8 * scale), word, size, _autosHeld ? MenuTheme.Bright : MenuTheme.Dim.Lightened(0.2f), 0);
+        at.Y += Mathf.Round(11 * scale);
+        var box = new Vector2(Mathf.Round(39 * scale), Mathf.Round(24 * scale));
+        foreach (var gun in _autos)
+        {
+            var plate = new Rect2(at, box);
+            var lit = gun.Target is not null;
+            DrawRect(plate, new Color(0, 0, 0, 0.55f));
+            if (Icons.TryGetValue(gun.Weapons[0].Spec.TypeName, out var icon) && Bitmap(icon, scale) is { } picture)
+                DrawTextureRect(picture, new Rect2(at + new Vector2(2, 2) * scale, picture.GetSize() * 0.5f), false, new Color(1, 1, 1, _autosHeld ? 0.35f : 0.9f));
+            var charge = gun.Weapons.Max(w => w.ChargePercent) / 100f;
+            DrawRect(new Rect2(at + new Vector2(2, 21) * scale, new Vector2((box.X - 4 * scale) * charge, 1.5f * scale)), new Color(MenuTheme.Glow, _autosHeld ? 0.35f : 0.9f));
+            DrawRect(plate, new Color(lit ? MenuTheme.Glow : MenuTheme.Dim, lit ? 0.9f : 0.5f), false, scale);
+            if (lit)
+                DrawRect(new Rect2(plate.End.X - 5 * scale, at.Y + 2 * scale, 3 * scale, 3 * scale), MenuTheme.Glow);
+            at.X += box.X + Mathf.Round(3 * scale);
+        }
+        Bottom = at.Y + box.Y;
+        return new Vector2(Mathf.Max(end.X, at.X), Bottom);
     }
 
     /// <summary>The tool's panel: the scanner's rings in a weapon's place, dim with the seconds over them while it waits, the bar as far as the wait has come, its key under it.</summary>
@@ -239,7 +290,7 @@ public partial class WeaponDisplay : Control
     }
 
     // The three a little mouse can show; the thumb buttons go by name.
-    private static bool IsPlainButton(KeyMap.Act act) => KeyMap.Button(act) is MouseButton.Left or MouseButton.Right or MouseButton.Middle;
+    private static bool IsPlainButton(KeyMap.Act act) => Gamepad.NameOf(act) is null && KeyMap.Button(act) is MouseButton.Left or MouseButton.Right or MouseButton.Middle;
 
     /// <summary>A mouse seen from above with the one button filled in.</summary>
     private void DrawMouse(MouseButton button, Rect2 box, Color colour, float scale)

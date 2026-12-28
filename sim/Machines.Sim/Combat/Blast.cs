@@ -70,6 +70,8 @@ public sealed class Blast(string weapon, Vector2 position, Race? by, float start
             "BEE_BOMB" => [new BlastWave(1.5f, 2.5f, 1.55f, 15.5137f * 2.2f, damage)],
             // punch.cpp: a 40 m cone, 0.53 radians either side, out in 1.2 s (MachLogPunchBlast's "best guess").
             "GORILLA_PUNCH" => [new BlastWave(0f, 1.2f, 0f, Extra(0, 40), damage, ConeHalfAngle: 0.53f)],
+            // The old walker's fist: whoever stands within the arm's reach ahead, at once.
+            "WALKER_PUNCH" => [new BlastWave(0f, 0.1f, 0f, weapon.Range, damage, ConeHalfAngle: 0.7f)],
             // ionbeam.cpp: the beam widens to EXTRAS[0] (30 m) in 6 s, and what it reaches burns; the wave round it, three
             // times as wide, flash-burns from 12 m out, 3 m inside its edge. Both end 5.75 s in, 1.5 s before the blast.
             "ION_ORBITAL_CANNON" => [
@@ -88,7 +90,10 @@ public sealed class Blast(string weapon, Vector2 position, Race? by, float start
     /// </summary>
     public const float PunchLanding = 42f / 25f;
 
-    public static bool IsArea(string weapon) => weapon is "VORTEX" or "BEE_BOMB" or "GORILLA_PUNCH" or "ION_ORBITAL_CANNON" or "NUCLEAR_MISSILE";
+    /// <summary>Whether a weapon is a punch: the Gorilla's slam or the old walker's fist.</summary>
+    public static bool IsPunch(string weapon) => weapon is "GORILLA_PUNCH" or "WALKER_PUNCH";
+
+    public static bool IsArea(string weapon) => IsPunch(weapon) || weapon is "VORTEX" or "BEE_BOMB" or "ION_ORBITAL_CANNON" or "NUCLEAR_MISSILE";
 
     private static IReadOnlyList<BlastWave> NuclearWaves(int damage, float begin, float from, float to, float duration)
     {

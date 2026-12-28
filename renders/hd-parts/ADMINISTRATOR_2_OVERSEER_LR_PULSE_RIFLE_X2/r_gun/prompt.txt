@@ -1,0 +1,25 @@
+The picture is a reference sheet of one weapon, with its arm or mount only where the picture shows one of the Overseer 2, a small combat robot from a 1999 real-time strategy game (it is used 2 times on the machine): top left the FRONT, top right one SIDE, bottom left the BACK, bottom right the OTHER SIDE, orthographic, at eye level, the same scale in every cell, on white. It has been taken off the machine; the hull and the other parts are remade on their own.
+
+It is made of 2 piece(s) that the game's old animation moves against each other (r_gun, recoil). The new model is fitted onto the old skeleton and keeps that animation, so:
+- Keep each piece's size and outline, and keep the joints exactly where they are: where one piece turns against the next, and where the part is fixed to the machine.
+- Make the joints read as real joints (hinges, pins, ball joints, sleeves) that still allow the movement, with the pieces meeting there and not overlapping.
+
+Redraw it as a newer, better, high-detail version for a modern game, as the same 2x2 sheet:
+- Exactly the same four views in the same cells, the same scale and the same outline and proportions in each, so the four views still match each other and a 3D model can be built from them. Work as if painting over the picture: every outline stays where it is, and nothing new sticks out beyond it (no added fin, piston, hose or antenna).
+- Keep its shape language and its colours in the same places, but for the house style, which every unit of the remake follows:
+  - Armour plates are the race's colour, on this sheet a strong, slightly orange signal red, with their rims, frames and tips. No armour is orange, yellow, ochre or brown.
+  - What is not armour is dark gunmetal: the frame, joints, vents, grilles, hoses, undersides.
+  - Yellow only as narrow recessed lights where the reference glows yellow. A large yellow or orange area becomes red armour.
+  - Matt, worn paint: chipped to bare metal on edges and corners, scratched, grime in the recesses and round the bolts. Not clean, not glossy, not plastic.
+  - Plates with bevelled edges, seams between them, rivets or bolts along the seams. Flat faces stay flat and round ones round.
+  - Joints are plain hinges, pins or sleeves of dark steel, only where two pieces meet. No hydraulic pistons, cylinders, pumps or struts anywhere: nothing on the model can slide.
+  - What glows in the reference stays glowing in its own colour: a laser's core, coils, lenses, energy cells. It is a device left open to see, never closed with armour plates.
+  - Overruling the lines above for this class of machines: they keep some of their warm yellow-orange beside the red. Where the reference has large yellow-orange areas, about half of them stay yellow-orange, in the same places, as worn armour plates or inlays; the rest of the armour and all rims are red, and red remains the main colour.
+  - An open pulse laser, and only what the reference shows: one long open gunmetal cage of glowing blue bars, a flat blade along it with a narrow glowing blue stripe, and a ribbed drum of dark cooling fins at the rear. Nothing hangs under or beside it: no arm, mount, grip or second body. No yellow-orange on it.
+- Turn the painted-on details into real geometry: armour plates with panel lines, cables, recessed vents.
+- Only this part: no hull, no other parts, no emblem, no text, no labels.
+- Still a stylised, readable game unit, not a realistic military vehicle.
+- Plain white background, soft even studio light, no shadows on the ground, no lines between the cells.
+- An earlier attempt was rejected for these faults; do not repeat them:
+  - Add the glowing blue stripe across the wings in the top-left view to match the other views.
+  - Make the drum out of dark ribbed cooling fins without red armour plates.

@@ -35,10 +35,18 @@ public static class HangarCreation
         if (fresh.Count > 0)
             profile.Save();
         var desk = new CreationDesk(Paths.Data, screens.Assets, profile) { Fresh = fresh };
-        var hangar = new HangarPage(desk, screens.ShowSinglePlayer, page => Plate(page, desk), page => Bar(page, desk, screens));
+        var hangar = new HangarPage(desk, Back, page => Plate(page, desk), page => Bar(page, desk, screens));
         if (fresh.Count > 0)
             hangar.Announce(Arrived(fresh));
         return hangar;
+
+        // As in the pod, the hero is remembered as it was left: a paint job is not to be done again.
+        void Back()
+        {
+            profile.LastHero = desk.Draft.Sheet;
+            profile.Save();
+            screens.ShowSinglePlayer();
+        }
     }
 
     /// <summary>What arrived, in a line that fits the banner.</summary>
@@ -72,6 +80,8 @@ public static class HangarCreation
             lamp.Pressed += () =>
             {
                 desk.Draft.Colour = race;
+                // A lamp is the race's main colour: one painted over it would hide what was just chosen.
+                desk.Paint = HeroPaint.Kept(desk.Paint is { } paint ? paint with { Main = null } : null);
                 for (var i = 0; i < lamps.Count; i++)
                     lamps[i].On = Colours[i].Race == race;
                 page.Recompose();

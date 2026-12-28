@@ -34,7 +34,7 @@ public sealed partial class GameWorld
     /// Whether a weapon angles within its arc on a sighted hero: not one set down rather than fired (the vortex, the bee's
     /// bomb) nor the Gorilla's punch, which go where the hull points.
     /// </summary>
-    private static bool Angles(WeaponSpec weapon) => !Placed(weapon) && weapon.TypeName != "GORILLA_PUNCH";
+    private static bool Angles(WeaponSpec weapon) => !Placed(weapon) && !Combat.Blast.IsPunch(weapon.TypeName);
 
     /// <summary>
     /// The arc a weapon of this machine angles within when its driver is sighted, radians: its own arc for a machine without

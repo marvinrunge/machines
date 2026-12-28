@@ -105,7 +105,7 @@ public sealed record AlienSky
     /// <summary>The heading from the pod to the crater the mothership lies in (the map's x and y are Godot's x and z).</summary>
     private const float CraterHeading = -40.5f;
 
-    private static readonly Dictionary<string, AlienSky> Planets = new(StringComparer.OrdinalIgnoreCase) { ["wrackoede"] = Wrackoede };
+    private static readonly Dictionary<string, AlienSky> Planets = new(StringComparer.OrdinalIgnoreCase) { ["wrackoede"] = Wrackoede, ["arena_desert"] = Wrackoede };
 
     /// <summary>The planet's alien sky; null for every planet that has none.</summary>
     public static AlienSky? For(string planet) => Planets.GetValueOrDefault(planet);

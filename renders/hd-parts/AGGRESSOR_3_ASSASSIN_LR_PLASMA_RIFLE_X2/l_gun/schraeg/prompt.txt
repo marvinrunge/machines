@@ -1,0 +1,10 @@
+The picture shows a weapon barrel of a walking war robot from a 1999 real-time strategy game, taken off the machine, seen from the front left and a little from above. It is a long faceted body that tapers towards the back; its front end is a broad flat face set inside a bevelled rim.
+
+Redraw it as a newer, better, high-detail version for a modern game, in exactly this view:
+- Same camera, same scale, same position in the picture: every outline stays where it is, the facets keep their size, length and angles, and nothing new sticks out beyond the outline (no added grip, handle, scope, fin, piston, hose or antenna).
+- The front face stays one flat plain plate of dark matt steel, set a little back inside its thick bevelled rim, with nothing on it.
+- The body is dark gunmetal and black steel: bevelled armour facets with panel lines and bolts, the grooves drawn on it become real recessed slots and vents. Flat faces stay flat.
+- A few long armour plates along the sides in a matt, worn signal red with chipped edges; small crisp yellow markings.
+- Worn and a little dirty: grime in the recesses, chipped edges with bare metal; not glossy, not plastic.
+- Only this barrel: nothing else, no text, no labels, no emblem.
+- Plain white background, soft even studio light, no shadow on the ground.

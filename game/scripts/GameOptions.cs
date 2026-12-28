@@ -20,13 +20,17 @@ public static class GameOptions
     /// <summary>The first-person mouse speed's range, times the standard speed.</summary>
     public const float MouseSpeedLowest = 0.25f, MouseSpeedHighest = 2.5f;
 
+    /// <summary>The range of the speed a gamepad's stick looks with, times the standard speed.</summary>
+    public const float PadSpeedLowest = 0.3f, PadSpeedHighest = 2f;
+
     /// <summary>The third-person camera's distance's range, times its standard arm.</summary>
     public const float ChaseDistanceLowest = 0.7f, ChaseDistanceHighest = 1.5f;
 
     private static bool _read, _reverseKeys, _reverseMouse, _selection2d, _sound3d = true, _classicDriving, _filmLook, _classicMouse, _classicKeys, _weaponButtons, _transitions = true, _fireWaits = true, _softScares, _mouseLook = true;
     private static Captions _subtitles = Captions.Normal;
     private static float _gamma = 1, _mouseSpeed = 1, _hudSize = 1, _crosshairOpacity = Machines.Game.CrosshairOpacity.Default, _chaseDistance = 1;
-    private static bool _thirdPerson = true;
+    private static bool _thirdPerson = true, _padInvert;
+    private static float _padSpeed = 1;
     private static bool _storyDrone;
     private static Blur _depthOfField;
     private static string? _playerName, _publicRelay;
@@ -172,6 +176,20 @@ public static class GameOptions
     {
         get { Read(); return _mouseLook; }
         set => Keep(ref _mouseLook, value, "controls", "mouse_look");
+    }
+
+    /// <summary>How fast a gamepad's right stick turns the view, times the standard speed (<see cref="PadPage"/>). Kept as <c>pad_speed</c>.</summary>
+    public static float PadSpeed
+    {
+        get { Read(); return _padSpeed; }
+        set => Keep(ref _padSpeed, Mathf.Clamp(value, PadSpeedLowest, PadSpeedHighest), "controls", "pad_speed");
+    }
+
+    /// <summary>Whether a gamepad's right stick looks down as it is pushed up. Kept as <c>pad_invert</c>.</summary>
+    public static bool PadInvert
+    {
+        get { Read(); return _padInvert; }
+        set => Keep(ref _padInvert, value, "controls", "pad_invert");
     }
 
     /// <summary>
@@ -385,6 +403,8 @@ public static class GameOptions
             _gamma = Mathf.Clamp((float)(double)config.GetValue("display", "gamma", 1.0), GammaLowest, GammaHighest);
             _mouseSpeed = Mathf.Clamp((float)(double)config.GetValue("controls", "mouse_speed", 1.0), MouseSpeedLowest, MouseSpeedHighest);
             _depthOfField = Enum.TryParse<Blur>((string)config.GetValue("display", "depth_of_field", "off"), true, out var blur) ? blur : Blur.Off;
+            _padSpeed = Mathf.Clamp((float)(double)config.GetValue("controls", "pad_speed", 1.0), PadSpeedLowest, PadSpeedHighest);
+            _padInvert = (bool)config.GetValue("controls", "pad_invert", false);
             _filmLook = (bool)config.GetValue("display", "film_look", false);
             _transitions = (bool)config.GetValue("display", "transitions", true);
             _classicMouse = (bool)config.GetValue("controls", "classic_mouse", false);

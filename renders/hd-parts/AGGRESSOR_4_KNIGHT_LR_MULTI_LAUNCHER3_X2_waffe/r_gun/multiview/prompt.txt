@@ -1,0 +1,7 @@
+The first picture is a sheet with four orthographic views of one missile launcher: front (top left), side (top right), back (bottom left), other side (bottom right). The second picture shows the finished look of the same launcher from an angle.
+Repaint the sheet so that every view shows the finished launcher of the second picture. This is a material and surface upgrade only.
+- Do not change the silhouette, the size, the place or the flat orthographic projection of any of the four views. Every outer edge and corner stays exactly where it is in the first picture.
+- Sides: matt worn red armour with five raised vertical ribs, a slanted seam under them, a dark metal panel in the lower rear corner and two dark metal panels one above the other behind the front rim, chipped edges with bare metal, exactly as in the second picture.
+- Front: six round launch tubes with thick steel rims and deep black openings in a dark metal plate, worn yellow and black hazard stripes on the rim.
+- Back: a plain dark metal plate with a few panel seams between the four fins; the fins are brushed steel with worn yellow and black hazard stripes at their tips.
+- The same colours, wear and materials in all four views, flat even light, no shadows. No logo, no writing. White background.

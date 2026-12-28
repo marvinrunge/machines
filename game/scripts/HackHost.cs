@@ -520,14 +520,14 @@ public partial class HackHost : Control
 }
 
 /// <summary>
-/// The story's key for a hack until the story's own keys are set (plan WP-J: an act "Hack/Use" on the Keys page): U, or Y
-/// on a gamepad, plugs the Locator into the nearest target in reach (<see cref="Game.TryOpenHack"/>).
+/// The story's key for a hack until the story's own keys are set (plan WP-J: an act "Hack/Use" on the Keys page): U, or the
+/// gamepad's button of that act (Gamepad), plugs the Locator into the nearest target in reach (<see cref="Game.TryOpenHack"/>).
 /// </summary>
 public partial class HackKey(Game game) : Node
 {
     public override void _UnhandledInput(InputEvent @event)
     {
-        if ((KeyMap.Is(@event, KeyMap.Act.Use) || @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.U } or InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Y })
+        if ((KeyMap.Is(@event, KeyMap.Act.Use) || @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.U })
             && game.TryOpenHack())
             GetViewport().SetInputAsHandled();
     }

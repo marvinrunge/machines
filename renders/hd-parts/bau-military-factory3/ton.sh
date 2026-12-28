@@ -1,0 +1,2 @@
+# ton.sh <folder>... : clay preview, log in bau-military-factory3/ton.txt
+cd C:/Projekte/machines/renders/hd-parts; "/c/Program Files/Blender Foundation/Blender 5.2/5.2/python/bin/python.exe" rad/schwer.py bau-military-factory3/ton.txt "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup --python-exit-code 1 -P bau-teile/ton.py -- "$@"; echo "exit $?"; grep -E "RESULT|Error|line" bau-military-factory3/ton.txt | cut -c1-240

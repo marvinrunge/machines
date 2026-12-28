@@ -49,6 +49,7 @@ CONTROLS
   Machines in a building select the building (a lab, say), then the button top right of its picture
                          selects the machines inside, technicians too (Ctrl adds them)
   These are the first keys: "Change keys" in the options moves them.
+  A controller plays Wired, Battle, the Arena and the menus: "Controller" in the options shows its buttons.
   The options' Classic Mouse gives every order with the left button, and the right one deselects and
   moves the camera. Classic Keys puts every command on its letter and the camera on the arrows. The hot
   keys page in the menus lists them all.
@@ -62,6 +63,11 @@ WIRED (survival for one player, on the main menu)
   F                          back into the hero
   Z, X, V, T                 the squad: follow, attack my target, hold, back to the pod
   "Keys of Wired" in the options moves them.
+
+ARENA (three against three, on the main menu under Single Player)
+  Choose the machine and its weapons before the match; they hold for all three stages. At levels 5 and 9
+  the hero turns into the next machine once it is out of the fight or at home. The keys are those of Wired;
+  the Arena proving ground has everything to try (I opens its panel).
 
 FEEDBACK
   Report problems at https://github.com/marvinrunge/machines/issues: what you did, what you expected

@@ -227,7 +227,7 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
         var watch = Number("bots", 3) >= 4;
         var team = Math.Clamp(Number("team", 0), 0, BattleBalance.MostTeamSize);
         var player = map.TeamA[0];
-        var hero = watch ? null : BattleBots.Bot(map.Scenario, tier, player, 0) with { Name = BattleDraft.ShortName(NetLink.OfflineName), Bot = false };
+        var hero = watch ? null : BattleBots.Bot(map.Scenario, tier, player, 0) with { Name = BattleDraft.ShortName(NetLink.OfflineName), Bot = false, Paint = PaintFromEnvironment() };
         var options = BattleDraft.Compose(map, tier, Number("lives", 1), win, hero);
         // n against n: the player's hero takes the first seat of team A, bots every other.
         if (team > 0)
@@ -251,6 +251,18 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
             Godot.GD.PrintErr($"Cannot load: {exception.Message}");
             return null;
         }
+    }
+
+    /// <summary>
+    /// For automated checks: MACHINES_HERO_PAINT=&lt;main&gt;,&lt;second&gt;,&lt;metal&gt;,&lt;energy&gt; paints the player's hero of
+    /// MACHINES_WIRED or MACHINES_BATTLE as the hangar would, each as #rrggbb or left empty for the race's; a fifth, 1 to 5, is the pattern.
+    /// </summary>
+    private static HeroPaint? PaintFromEnvironment()
+    {
+        if (System.Environment.GetEnvironmentVariable("MACHINES_HERO_PAINT") is not { Length: > 0 } setting)
+            return null;
+        var words = setting.Split(',', StringSplitOptions.TrimEntries).Concat(["", "", "", "", ""]).Select(w => w.Length > 0 ? w : null).ToArray();
+        return new HeroPaint(words[0], words[1], words[2], words[3], int.TryParse(words[4], out var camo) ? camo : 0);
     }
 
     private static MatchRequest? Requested()
@@ -279,6 +291,9 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
         // MACHINES_STORY=<chapter>[,<checkpoint>] plays the story (see StoryFromEnvironment).
         if (System.Environment.GetEnvironmentVariable("MACHINES_STORY") is { Length: > 0 } story)
             return StoryFromEnvironment(story);
+        // MACHINES_ARENA=<map>[,...] starts an arena (see ArenaPage.FromEnvironment).
+        if (System.Environment.GetEnvironmentVariable("MACHINES_ARENA") is { Length: > 0 } arena)
+            return ArenaPage.FromEnvironment(arena, PaintFromEnvironment());
         // MACHINES_BATTLE=<map>[,...] starts a battle (see BattleFromEnvironment).
         if (System.Environment.GetEnvironmentVariable("MACHINES_BATTLE") is { Length: > 0 } battle)
             return BattleFromEnvironment(battle);
@@ -314,7 +329,9 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
                 // MACHINES_ORIGINAL_AI=1 plays them as the original AI, whose factories build on with an empty bank.
                 OriginalAi = System.Environment.GetEnvironmentVariable("MACHINES_ORIGINAL_AI") == "1",
                 // MACHINES_WIRED=1 makes it a run of Wired, the remake's own survival mode.
-                Wired = System.Environment.GetEnvironmentVariable("MACHINES_WIRED") == "1" ? new WiredOptions { Arena = scenario } : null,
+                // MACHINES_PROVING=1 makes it the proving ground.
+                Wired = System.Environment.GetEnvironmentVariable("MACHINES_PROVING") == "1" ? new WiredOptions { Arena = scenario, Paint = PaintFromEnvironment(), Proving = true }
+                    : System.Environment.GetEnvironmentVariable("MACHINES_WIRED") == "1" ? new WiredOptions { Arena = scenario, Paint = PaintFromEnvironment() } : null,
             });
     }
 

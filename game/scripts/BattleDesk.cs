@@ -32,6 +32,16 @@ public sealed class BattleDesk(GameData data, ClassicAssets assets, IBattleAccou
 
     public override Race Look => Draft.Colour;
 
+    public override HeroPaint? Paint
+    {
+        get => Draft.Paint;
+        set => Draft.Paint = value;
+    }
+
+    public override bool Paints => true;
+
+    public override bool TeamColour => true;
+
     public override HeroLoadout Loadout => Draft.Loadout;
 
     /// <summary>The credits, as far as the cards weigh them.</summary>

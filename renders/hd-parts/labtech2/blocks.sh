@@ -1,0 +1,3 @@
+# blocks.sh <folder> <ID> <TYPE> <A|B>...  : the four views of the blocked template -> block-<v>.png (2048)
+cd /c/Projekte/machines/renders/hd-parts; W=C:/Projekte/machines/renders/hd-parts/$1; SC=C:/Users/marvi/AppData/Local/Temp/claude/s/969979887839/scratchpad; B="/c/Program Files/Blender Foundation/Blender 5.2/blender.exe"; d=$1; i=$2; t=$3; shift 3
+for v in "$@"; do bash labtech2/shot.sh $d $i $t b$v block-$v.json 35,25 215,20 0,0 90,0 | grep rc; "$B" -b --factory-startup -P $SC/tafel6.py -- $W/roh.png 2 $W/b$v-{35_25,215_20,0_0,90_0}.png >/dev/null 2>&1; "$B" -b --factory-startup -P $W/../labtech2/klein.py -- "$W/roh.png=$W/block-$v.png" >/dev/null 2>&1; rm $W/roh.png; done

@@ -36,7 +36,7 @@ public partial class OwnPictures(ClassicAssets assets, IEnumerable<Race> colours
         {
             var key = VirusRules.Demon;
             if (assets.RigFor($"{key.Type}_{key.HardwareLevel}_{key.SubType}_{key.WeaponCombo}", _now) is { } rig)
-                Stage(rig, new Vector3(0.93f, 0.16f, 0.3f), 0.62f);
+                Stage(rig, new Vector3(0.93f, 0.16f, 0.3f), room: 0.62f);
         }
         else
             QueueFree();

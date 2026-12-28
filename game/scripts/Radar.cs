@@ -54,10 +54,10 @@ public partial class Radar : Control
     };
 
     /// <summary>How wide the radar's corner is on the screen.</summary>
-    public float ScreenWidth => HudArt.Size(ClassicGui.Bitmap("fstpersn/radar/rmmap.bmp")?.GetWidth() ?? 0, HudScale.Of(GetViewportRect().Size));
+    public float ScreenWidth => Plated ? (CornerMap.Wide + CornerMap.Right) * Ink.U : HudArt.Size(ClassicGui.Bitmap("fstpersn/radar/rmmap.bmp")?.GetWidth() ?? 0, HudScale.Of(GetViewportRect().Size));
 
     /// <summary>How high the radar's backdrop stands on the screen.</summary>
-    public float ScreenHeight => HudArt.Size(ClassicGui.Bitmap("fstpersn/radar/rmmap.bmp")?.GetHeight() ?? 0, HudScale.Of(GetViewportRect().Size));
+    public float ScreenHeight => Plated ? (CornerMap.High + CornerMap.Low) * Ink.U : HudArt.Size(ClassicGui.Bitmap("fstpersn/radar/rmmap.bmp")?.GetHeight() ?? 0, HudScale.Of(GetViewportRect().Size));
 
     /// <summary>The machine being driven, whose surroundings the radar shows.</summary>
     public Machine? Driven { get; set; }
@@ -99,16 +99,33 @@ public partial class Radar : Control
     public override void _Process(double delta)
     {
         _time += delta;
-        if (Visible)
-            QueueRedraw();
+        // The whole map moves too little for every frame: drawing it cost more than a millisecond.
+        if (!Visible || _time - _drawn < (ShowsWhole && _time - _started > StartupSeconds ? WholeEvery : 1 / 75.0))
+            return;
+        _drawn = _time;
+        QueueRedraw();
     }
 
     public override void _Draw()
     {
+        using var _ = PerfLog.Timed("Radar");
         var size = GetViewportRect().Size;
         var scale = HudScale.Of(size);
         // The HUD's size changed in the options, or the window's: the art for the new one is made ready.
         HudArt.Prepare(scale);
+        if (Plated)
+        {
+            if (Driven is { } own)
+                DrawPlated(own, size);
+            else if (ShowsWhole)
+            {
+                // The hero is down: where it goes on meanwhile is still seen.
+                var device = new CornerMap(Ink, this, size);
+                device.Plate();
+                DrawWhole(device, Ink, null);
+            }
+            return;
+        }
         if (Driven is not { } machine || Art("fstpersn/radar/rmmap.bmp", scale) is not { } backdrop)
             return;
         var corner = size - backdrop.GetSize();
@@ -186,7 +203,8 @@ public partial class Radar : Control
         // other match shows the original's picture of the machine or, where the game copy has none, nothing, as the original.
         var key = machine.Key;
         // A photograph is larger than its box and shrinks smoothly: the radar's filter is linear, and all else it draws lies a texel to a pixel.
-        if (_game.HeroPicture(machine) is { } photo)
+        if ((_game.HeroPicture(machine) ?? (GraphicsSettings.Models == ModelLook.Hd
+                ? UnitIcons.For($"{ClassicPanel.MachinePrefix(key.Type, key.SubType)}{key.HardwareLevel}{ClassicPanel.WeaponSuffix(key.WeaponCombo)}", Game.Look(machine.Race)) : null)) is { } photo)
             DrawTextureRect(photo, new Rect2(corner + IconAt * scale, new Vector2(PictureSize, PictureSize) * scale), false);
         else if (world.Wired is null && world.Battle is null)
             Blit($"fstpersn/machines/{ClassicPanel.MachinePrefix(key.Type, key.SubType)}{key.HardwareLevel}{ClassicPanel.WeaponSuffix(key.WeaponCombo)}.bmp",
@@ -197,6 +215,12 @@ public partial class Radar : Control
         var armour = machine.Armour / (float)Math.Max(1, machine.MaxArmour);
         Bar("rhealth", health, corner + HealthAt * scale, scale);
         Bar("rarmour", armour, corner + ArmourAt * scale, scale);
+        WarnLow(health);
+    }
+
+    /// <summary>The warning as the driven machine falls to a fifth of its health.</summary>
+    private void WarnLow(float health)
+    {
         if (_healthy && health <= 0.2f)
             _audio?.PlayGui("gui/sounds/hpcritic.wav");
         _healthy = health > 0.2f;

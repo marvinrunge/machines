@@ -89,9 +89,17 @@ public partial class Cinematic : FilmCamera
             "build" => Build(),
             "ice" => Ice(pass),
             "strike" => Strike(pass),
+            "parade" => Parade(pass),
             _ when film.StartsWith("prolog-", StringComparison.Ordinal) => Scripted(film["prolog-".Length..]),
             _ => throw new InvalidOperationException($"There is no film '{Asked}' (see tools/cinematic/films.txt)."),
         };
+        // MACHINES_CINEMATIC_PLAIN=1 leaves the match's own picture, without the film's bars, grain and colours: for
+        // pictures that compare the looks.
+        if (System.Environment.GetEnvironmentVariable("MACHINES_CINEMATIC_PLAIN") == "1")
+        {
+            (_look.Vignette, _look.Grain, _look.Grade, _look.Bars) = (0, 0, 0, 0);
+            _exposure = 1;
+        }
         Quality();
         _length = _shots.Sum(s => s.Length);
         if (_titleAt is not null)
@@ -181,6 +189,7 @@ public partial class Cinematic : FilmCamera
         }
         var u = Mathf.Clamp((float)(_time - start) / shot.Length, 0, 1);
         Scene((float)_time);
+        March(index, (float)_time - start);
         var frame = _last = shot.At(u);
         var speed = shot.Speed?.Invoke(u) ?? 1;
         Engine.TimeScale = speed;

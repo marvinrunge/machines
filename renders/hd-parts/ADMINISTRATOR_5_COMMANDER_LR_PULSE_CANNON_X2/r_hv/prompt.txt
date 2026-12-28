@@ -1,0 +1,26 @@
+The picture is a reference sheet of one hover pod of the Commander 5, a small combat robot from a 1999 real-time strategy game (it is used 2 times on the machine): top left the FRONT, top right one SIDE, bottom left the BACK, bottom right the OTHER SIDE, orthographic, at eye level, the same scale in every cell, on white. It has been taken off the machine; the hull and the other parts are remade on their own.
+
+It is made of 1 piece(s) that the game's old animation moves against each other (r_hv). The new model is fitted onto the old skeleton and keeps that animation, so:
+- Keep each piece's size and outline, and keep the joints exactly where they are: where one piece turns against the next, and where the part is fixed to the machine.
+- Make the joints read as real joints (hinges, pins, ball joints, sleeves) that still allow the movement, with the pieces meeting there and not overlapping.
+
+Redraw it as a newer, better, high-detail version for a modern game, as the same 2x2 sheet:
+- Exactly the same four views in the same cells, the same scale and the same outline and proportions in each, so the four views still match each other and a 3D model can be built from them. Work as if painting over the picture: every outline stays where it is, and nothing new sticks out beyond it (no added fin, piston, hose or antenna).
+- Keep its shape language and its colours in the same places, but for the house style, which every unit of the remake follows:
+  - Armour plates are the race's colour, on this sheet a strong, slightly orange signal red, with their rims, frames and tips. No armour is orange, yellow, ochre or brown.
+  - What is not armour is dark gunmetal: the frame, joints, vents, grilles, hoses, undersides.
+  - Yellow only as narrow recessed lights where the reference glows yellow. A large yellow or orange area becomes red armour.
+  - Matt, worn paint: chipped to bare metal on edges and corners, scratched, grime in the recesses and round the bolts. Not clean, not glossy, not plastic.
+  - Plates with bevelled edges, seams between them, rivets or bolts along the seams. Flat faces stay flat and round ones round.
+  - Joints of dark steel, only where two pieces meet.
+  - Overruling the lines above for this machine: it keeps some of its warm yellow-orange beside the red. Where the reference has large yellow-orange areas, about half of them stay yellow-orange, in the same places, as worn armour plates or inlays; the rest of the armour and all rims are red, and red remains the main colour.
+  - Yellow-orange stay the striped band along the lower edge of the body and the flame panel on its inner side.
+  - The two wedges under the pod and the flap on its side are hover nozzle flaps, as in the reference: plain flat plates, black, with the reference's yellow warning stripes painted on them. No pistons, hydraulics, hoses, vents or other machinery on or between them.
+- Turn the painted-on details into real geometry: armour plates with panel lines, pistons, cables, recessed vents.
+- Only this part: no hull, no other parts, no emblem, no text, no labels.
+- Still a stylised, readable game unit, not a realistic military vehicle.
+- Plain white background, soft even studio light, no shadows on the ground, no lines between the cells.
+- An earlier attempt was rejected for these faults; do not repeat them:
+  - Make the bottom hover nozzle flaps consistent across all four views, keeping them as two separate wedges with matching yellow warning stripes rather than merging them into a single plain plate in the front and rear views.
+  - In the top-right and bottom-right views, cut out the gap between the two bottom flaps to preserve the reference outline.
+  - On the inner side of the pod in the bottom-left view, restore the yellow-orange flame panel instead of replacing it with an open machinery compartment, and add the yellow warning stripes to the bottom flaps.

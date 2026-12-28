@@ -28,8 +28,8 @@ public partial class ActorView
         // Thin, tall buildings such as a beacon count only so high, or the smoke would look out of place.
         var height = Mathf.Min(size.Y, 2 * width);
         var centre = _bounds.GetCenter();
-        _firstSmoke = Smoke(_firstSmoke, damage >= BuildingDamage.FirstSmoke, first, height, width, new Vector3(centre.X, height * 0.4f, centre.Z));
-        _secondSmoke = Smoke(_secondSmoke, damage >= BuildingDamage.SecondSmoke, second, height, width, new Vector3(centre.X, height * 0.65f, centre.Z));
+        _firstSmoke = Smoke(_firstSmoke, damage >= BuildingDamage.FirstSmoke, first, false, height, width, new Vector3(centre.X, height * 0.4f, centre.Z));
+        _secondSmoke = Smoke(_secondSmoke, damage >= BuildingDamage.SecondSmoke, second, true, height, width, new Vector3(centre.X, height * 0.65f, centre.Z));
         var flames = BuildingDamage.FlamesOf(type, subType, level);
         if (flames.Count == 3)
         {
@@ -37,7 +37,9 @@ public partial class ActorView
             Flame(1, flames[1], damage >= BuildingDamage.SecondFlame);
             Flame(2, flames[2], damage >= BuildingDamage.ThirdFlame);
         }
-        var splat = damage >= BuildingDamage.Splat;
+        // Only with the original's effects: in the remake its patch lay huge and hard-edged on uneven ground (user 2026-12-25: "Die Flecken
+        // darunter brauchen wir nicht").
+        var splat = damage >= BuildingDamage.Splat && !GraphicsSettings.Effects;
         if (splat && _splat is null && SplatMesh is { } mesh)
         {
             var scale = SplatScale(mesh);
@@ -87,13 +89,13 @@ public partial class ActorView
 
     private static readonly Dictionary<bool, Material> SplatMaterials = [];
 
-    private GpuParticles3D? Smoke(GpuParticles3D? plume, bool on, (float R, float G, float B) colour, float height, float width, Vector3 at)
+    private GpuParticles3D? Smoke(GpuParticles3D? plume, bool on, (float R, float G, float B) colour, bool thick, float height, float width, Vector3 at)
     {
         if (plume is null)
         {
             if (!on)
                 return null;
-            plume = Effects.Plume(5, 4, height + 4, width * 0.5f, new Color(colour.R, colour.G, colour.B, 0.7f));
+            plume = Effects.BuildingSmoke(height, width, colour, thick);
             plume.Position = at;
             AddChild(plume);
         }
@@ -129,9 +131,10 @@ public partial class ActorView
         if (step == _darkness || _rigView is null && GetNodeOrNull("Body") is null)
             return;
         _darkness = step;
-        var veil = Darkening(step);
+        // The remake's paint shows the damage itself (LackShader.Wear), which the whole veil would hide.
+        var (veil, thin) = (Darkening(step), Darkening(step / 4));
         foreach (var mesh in Shape())
-            mesh.MaterialOverlay = veil;
+            mesh.MaterialOverlay = LackShader.Covers(mesh) ? thin : veil;
     }
 
     /// <summary>The veil of a step of darkening, none at the first.</summary>

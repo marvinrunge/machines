@@ -34,7 +34,7 @@ public partial class InGameMenu(Game game, bool statistics = false, bool debrief
         if (game.World.Story is null && game.World.Wired is { Phase: Machines.Sim.Survival.WiredPhase.Ended } && (debriefing || statistics))
             _stage.Show(new WiredEndScreen(game, _assets));
         else if (game.World.Battle is { Over: true } && (debriefing || statistics))
-            _stage.Show(new BattleEndScreen(game, _assets));
+            _stage.Show(game.World.Arena is not null ? new ArenaEndScreen(game, _assets) : new BattleEndScreen(game, _assets));
         else if (debriefing)
             ShowDebriefing();
         else if (statistics)
@@ -267,6 +267,19 @@ public partial class InGameMenu(Game game, bool statistics = false, bool debrief
                 .. game.World.BarrelsLive(game.World.Story) ? new[] { ("Grunts: carry a barrel", K(KeyMap.Act.GruntCarry)) } : [],
                 .. game.World.Story.Squad.Recruits.Count > 0 ? new[] { ("Squad: attack my target", K(KeyMap.Act.SquadStrike)) } : [],
             ] :
+            game.World.Growing ?
+            [
+                ("Abilities (hold to aim)", K(KeyMap.Act.Ability1, KeyMap.Act.Ability2, KeyMap.Act.Special)), ("Bought ability, dash", K(KeyMap.Act.Bought, KeyMap.Act.Dash)),
+                ("Choose an upgrade", K(KeyMap.Act.Choice1, KeyMap.Act.Choice2)),
+                ("Shop, at your own core", K(KeyMap.Act.Hangar)), ("Back to the core", K(KeyMap.Act.ArenaRecall)),
+                ("Whole map or radar", K(KeyMap.Act.ArenaMap)), ("First or third person", ChaseKeys),
+            ] :
+            game.World.Arena is not null ?
+            [
+                ("Abilities, dash", K(KeyMap.Act.Ability1, KeyMap.Act.Ability2, KeyMap.Act.Dash)), ("Chassis special", K(KeyMap.Act.Special)),
+                ("Shop, at your own core", K(KeyMap.Act.Hangar)), ("Back to the core", K(KeyMap.Act.ArenaRecall)),
+                ("Whole map or radar", K(KeyMap.Act.ArenaMap)), ("First or third person", ChaseKeys),
+            ] :
             game.World.Battle is not null ?
             [
                 ("Abilities, dash", K(KeyMap.Act.Ability1, KeyMap.Act.Ability2, KeyMap.Act.Dash)), ("Chassis special", K(KeyMap.Act.Special)),
@@ -275,6 +288,7 @@ public partial class InGameMenu(Game game, bool statistics = false, bool debrief
             [
                 ("Squad: follow, attack, hold, back", K(KeyMap.Act.SquadFollow, KeyMap.Act.SquadAttack, KeyMap.Act.SquadHold, KeyMap.Act.SquadBack)),
                 ("Abilities, dash", K(KeyMap.Act.Ability1, KeyMap.Act.Ability2, KeyMap.Act.Dash)), ("Chassis special", K(KeyMap.Act.Special)),
+                .. game.World.HeroOf(Game.Me) is { AutoGuns.Count: > 0 } ? new[] { ("Automatic guns", K(KeyMap.Act.AutoGuns)) } : [],
                 ("Hangar", K(KeyMap.Act.Hangar)), ("First or third person", ChaseKeys),
             ],
         ]

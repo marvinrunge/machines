@@ -2,15 +2,41 @@ A **test build** of the Machines: Wired for War remake, for Windows 10/11 and Li
 
 **Download** the game for your system from the [website](https://marvinrunge.github.io/machines/#download), extract it and run `Machines.exe` (or `Machines.x86_64` on Linux) with your **Machines CD 1** in the drive or its disc image mounted. The first start downloads the assets. `README.txt` lists the controls.
 
-**New in 0.9.4: labs research side by side, and missiles as the original flew them.**
+**New in 0.9.7: an Arena you grow in.**
+- **Seven lines of machines, each in three stages.** Your hero turns into a bigger machine at levels 5 and 9 and keeps its abilities, which grow with it: Grunt 3 → Sarge → Old Iron, Reaper 3 → Thresher → Harvester, Knight 4 → Knight 5 → Paladin, Ballista 3 → Ballista 4 → Colossus, Overseer 3 → Commander 5 → Marshal, Spy 3 → Spy 5 → Phantom, and the builders Dozer 1 → Behemoth 4 → Titan. At each change you pick one of two improvements.
+- **Three abilities for every line,** among them the Knight's energy shield and plasma beam, the Reaper's leap, the Ballista's carpet of missiles, the Commander's repair zone and ion strike, and the builder's turrets and walls. Spies stay unseen until an enemy comes close or they give themselves away.
+- **Weapons are chosen before the match** and hold for all three stages, for example plasma or launchers on the Knight. The Overseer line can carry a healing gun.
+- **Two bosses,** the Bumblebee and the Gorilla, and **four planets:** the green one, and Gracko, the moon and the desert, dark and with mist on the ground.
+- **Arena proving ground.** **Single Player → Arena proving ground** has every line, stage, weapon and boss to try, with no waiting (key **I**).
+- **Controllers.** Wired, Battle, the Arena and the menus can be played with a gamepad; **Options → Controller** shows and changes the buttons. The strategy maps have only the cursor, scrolling and zoom on it. It has been tried with a simulated pad only, so tell us how yours does.
+- **Download only the look you want.** The first start asks for Original, Overhauled or HD and downloads just that: about 0.7, 2.6 or 4.3 GB. The graphics page changes it later. An update of a complete 0.9.6 downloads about 0.6 GB.
+- **A better picture.** New palms, ferns and shrubs, new explosions and smoke, the maps' objects and floors rebuilt for the HD look, and five camouflage patterns in the hangar.
+- **Online: 0.9.7 plays only with 0.9.7.** Everyone in a room needs this version. Recordings and saves from before 0.9.7 may not load.
+
+**From 0.9.6: the HD look.**
+- **Every machine and building, built anew.** Choose **HD** under Options → Graphics. The first start after the update downloads about 1.5 GB more. From the quality High up the HD look wants a graphics card with 6 GB; the lower qualities need about half as much.
+- **Damage shows.** In the HD look, machines and buildings below half their health rust, blacken and show shot holes and failing lamps; a repair takes most of it back. Burning buildings give off real smoke, and the dark patch under them is gone.
+- **Online: 0.9.6 and 0.9.5 play together.**
+
+**From 0.9.5: the Arena, a proving ground, and a much faster game.**
+- **Arena: three against three.** Two lanes, a gate on each, troops in waves, towers, two points to hold and a neutral boss in the middle. Break through a gate, then destroy the enemy's core. You drive your hero in third or first person, gain levels and credits within the match and spend them in the shop at your own base; everyone starts equal. **Single Player → Arena** plays it with bots; an online room takes up to six players and bots fill the free seats. The mode is new and its balance will change.
+- **Proving ground.** **Single Player → Proving ground** has every machine of Wired with any weapons, modules and abilities for nothing, and enemies that stand still or fight, as you like (key **I**). Nothing you do there counts.
+- **More frames.** A new quality, **Fastest**, is made for old computers: no sun shadows, no grass, the picture drawn smaller. The other qualities run faster too. The game now measures your computer at the first start and picks a quality that suits it, unless you have chosen one yourself. **Frame rate** on the graphics page takes off the screen's limit, and the frames per second can be shown.
+- **New machines in Wired,** among them the Imperator, the Manta and the Bumblebee, which carry automatic guns that pick their own targets (key **K** holds their fire). For now they borrow the looks of other machines.
+- **One map in the corner.** Survival, Battle and the Arena share a new map at the bottom right, with the hero's condition and armour under it.
+- **A test range in the skirmish:** a map with every machine and building, everything researched, and targets that stand still.
+- **The Reaper 2 carries one weapon,** on its left arm.
+- **Online: 0.9.5 plays only with 0.9.5.** Update before you play together. Recordings and saves from before 0.9.5 may not load.
+
+**From 0.9.4: labs research side by side, and missiles as the original flew them.**
 - **Two labs can research the same thing at once,** as in the original. A second lab used to refuse an item another lab was already researching. Now both work on it together and it is done sooner, and once it is done it leaves every lab's queue. A lab still takes each item only once.
 - **Each launcher fires its own missile.** Five of the seven launchers fired another launcher's missile. The Ballista 3, for one, shot an orange spark instead of its blue star. Every missile now has the body, trail and flickering glow the original gives it. In the remake's look its flame takes the original's shape and colour, its smoke billows in puffs of the weapon's colour, and flames no longer look cut off at a slant.
 - **Wired: no red at the picture's edges** when the hero is low on health. The arcs still show where a hit came from.
 - **Online: 0.9.4 plays only with 0.9.4.** The public relay now speaks the new version, so update before you play together.
 
 **From 0.9.3: one small download, the game fetches its assets itself, the CD as the key, and Linux.**
-- **One small download.** Each version is one archive with the game only, for Windows (zip) and for Linux (tar.gz), on the website. **Standard** is the stable test version: campaign, skirmish, Wired, Battle and online play in the Classic and the Overhauled look, without the story and without the HD remade machines. **Experimental** has everything, with the story chapters being made and the machines remade in HD so far; neither is finished, and the website lists which machines have an HD model yet.
-- **The game downloads its assets itself.** At the first start it fetches the remake's looks and the original's textures, sounds and films it needs, ready made and locked (about 3 GB for Standard), with a bar showing how far it is; a download that stops goes on where it was. Nothing is exported or sharpened on your computer any more. Every later start only asks whether anything changed, and an update downloads just the files it changed. Without internet the game starts with what it has.
+- **One small download.** Each version is one archive with the game only, for Windows (zip) and for Linux (tar.gz), on the website. **Standard** is the stable test version: campaign, skirmish, Wired, Battle and online play in the Classic, the Overhauled and the HD look, without the story. **Experimental** has everything, with the story chapters being made, which are not finished.
+- **The game downloads its assets itself.** At the first start it fetches the remake's looks and the original's textures, sounds and films it needs, ready made and locked (about 4.5 GB for Standard), with a bar showing how far it is; a download that stops goes on where it was. Nothing is exported or sharpened on your computer any more. Every later start only asks whether anything changed, and an update downloads just the files it changed. Without internet the game starts with what it has.
 - **The game starts with your CD.** Put Machines CD 1 in the drive or mount a disc image of it (on Windows, double-click the `.iso`) at every start; a copy installed on the hard disk does not count. Without the CD the game says what to do and goes on by itself once it is there. The CD only opens the assets; nothing is copied from it.
 - **Linux.** Both versions come for 64-bit Linux too. Mount the `.iso` with your desktop or `mount -o loop`.
 - **No installer.** Extract the archive anywhere: the folder is the game, with your saves in it. To update, extract the new version over it (the folder has the same name); the assets stay.

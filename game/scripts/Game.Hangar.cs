@@ -12,7 +12,7 @@ namespace Machines.Game;
 public partial class HangarHost(Game game, ClassicAssets assets) : Control
 {
     private HangarPage _page = null!;
-    private ChipButton _ready = null!;
+    private ChipButton? _ready;
 
     public override void _Ready()
     {
@@ -21,7 +21,22 @@ public partial class HangarHost(Game game, ClassicAssets assets) : Control
         var stage = new MenuStage();
         AddChild(stage);
         MenuSounds.Attach(this, assets.GameFolder);
-        stage.Show(_page = new HangarPage(new MatchDesk(game, assets), game.CloseHangar, null, Bar));
+        stage.Show(_page = game.World.Arena is not null ? new HangarPage(new ArenaShopDesk(game, assets), game.CloseHangar, null, ArenaBar)
+            : new HangarPage(new MatchDesk(game, assets), game.CloseHangar, null, Bar));
+    }
+
+    /// <summary>The foot of an arena's shop: how the match stands, which goes on behind it, and the way back to it.</summary>
+    private Control ArenaBar(HangarPage page)
+    {
+        var chip = new ChipPanel { Padding = 10 };
+        var row = MenuPage.Line(22);
+        row.AddChild(new ArenaShopState(game) { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        var done = MenuPage.Button("Done", page.Back, 62, 26);
+        done.CustomMinimumSize = new Vector2(250, 62);
+        done.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        row.AddChild(done);
+        chip.AddChild(row);
+        return chip;
     }
 
     /// <summary>The hangar's foot: the chip board, the bank and the clock, and the button that calls the wave.</summary>
@@ -42,7 +57,11 @@ public partial class HangarHost(Game game, ClassicAssets assets) : Control
         return chip;
     }
 
-    public override void _Process(double delta) => _ready.Disabled = game.World.Wired is not { Waiting: true };
+    public override void _Process(double delta)
+    {
+        if (_ready is not null)
+            _ready.Disabled = game.World.Wired is not { Waiting: true };
+    }
 
     /// <summary>The world said no.</summary>
     public void Refuse(string why) => _page.Refuse(why);
@@ -73,7 +92,7 @@ public partial class Game
     private double _wiredRetryAt;
 
     /// <summary>Whether the hangar is up over the run.</summary>
-    public bool HangarOpen => _hangar is not null && IsInstanceValid(_hangar) || StoryHangarOpen;
+    public bool HangarOpen => _hangar is not null && IsInstanceValid(_hangar) || StoryHangarOpen || ProvingOpen;
 
     /// <summary>Whether the story's hangar (act 1's pod, <see cref="StoryDesk"/>) is up over the chapter.</summary>
     public bool StoryHangarOpen => _storyHangar is not null && IsInstanceValid(_storyHangar);
@@ -83,7 +102,8 @@ public partial class Game
     /// under way: the message says why not otherwise. Nor does it open while the game is paused, as what is done there would
     /// wait for the world and land all at once. Only its own player's screen goes up, and a recording shows none.
     /// </summary>
-    public void OpenHangar()
+    /// <param name="shop">On the arena's proving ground, its shop and not the panel.</param>
+    public void OpenHangar(bool shop = false)
     {
         // The story's hangar is a pod's, where a chapter has one (act 1, once the pod's power is back and its console used).
         if (World.Story is not null)
@@ -91,8 +111,14 @@ public partial class Game
             OpenStoryHangar();
             return;
         }
+        if (World.Proving || World.Arena?.Proving is not null && !shop)
+        {
+            OpenProving();
+            return;
+        }
         // A battle has no hangar: what a hero wears is chosen in the pod before it. Nor has the story, whose heroes wear what they find.
-        if (HangarOpen || Watching || World.Borrowed || World.Wired?.Heroes.GetValueOrDefault(Me) is not { } state)
+        // An arena has its shop, at the hero's own core.
+        if (HangarOpen || Watching || World.Borrowed && World.Arena is null || MatchOver || World.Wired?.Heroes.GetValueOrDefault(Me) is not { } state)
             return;
         if ((Paused && !Online ? "not while the game is paused" : World.WhyNoHangar(state)) is { } why)
         {
@@ -145,7 +171,7 @@ public partial class Game
     /// <summary>Back to the run.</summary>
     public void CloseHangar()
     {
-        if (StoryHangarOpen)
+        if (StoryHangarOpen || ProvingOpen)
         {
             TakeDownHangar();
             return;
@@ -160,11 +186,13 @@ public partial class Game
     /// <summary>The screen goes; the mouse goes back to what it was doing, first person and all.</summary>
     private void TakeDownHangar()
     {
-        ((Control?)_storyHangar ?? _hangar)!.GetParent().QueueFree();
-        (_hangar, _storyHangar) = (null, null);
-        _rig.Active = _driven is null;
+        ((Control?)_storyHangar ?? (Control?)_proving ?? _hangar)!.GetParent().QueueFree();
+        (_hangar, _storyHangar, _proving) = (null, null, null);
+        _rig.Active = _driven is null && !_heroDown;
         if (_driven is not null)
             CaptureDrivingMouse();
+        else if (_heroDown && World.Arena is not null && !MatchOver)
+            Input.MouseMode = Input.MouseModeEnum.Captured;
         GetViewport().GuiReleaseFocus();
     }
 
@@ -175,7 +203,7 @@ public partial class Game
     /// </summary>
     private void RecordWired()
     {
-        if (_wiredCounted || Watching || World.Battle is not null || World.Story is not null || World.Wired is not { Phase: WiredPhase.Ended } run || run.Heroes.GetValueOrDefault(Me) is not { } state)
+        if (_wiredCounted || Watching || World.Proving || World.Battle is not null || World.Story is not null || World.Wired is not { Phase: WiredPhase.Ended } run || run.Heroes.GetValueOrDefault(Me) is not { } state)
             return;
         _wiredCounted = true;
         var options = run.Options;
@@ -235,7 +263,7 @@ public partial class Game
                 TakeDownHangar();
             return;
         }
-        if (Watching || World.Wired?.Heroes.GetValueOrDefault(Me) is not { } state)
+        if (Watching || World.Proving || ProvingOpen || World.Wired?.Heroes.GetValueOrDefault(Me) is not { } state)
             return;
         switch (_hangarWatch.Follow(HangarOpen, state.HangarOpen, state.HangarOpens))
         {
@@ -268,6 +296,8 @@ public partial class Game
     {
         if (_storyHangar is not null && StoryHangarOpen)
             _storyHangar.Refuse(why);
+        else if (ProvingOpen)
+            (_proving as IProvingPanel)?.Refuse(why);
         else
             _hangar?.Refuse(why);
     }

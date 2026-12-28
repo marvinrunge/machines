@@ -23,16 +23,38 @@ public sealed partial class GameWorld
     /// </summary>
     public bool Shadowed(Actor seeker, Actor target)
     {
+        if (InSmoke(seeker, target))
+            return true;
         if (Wired is not { } run || target is not Machine || !run.Heroes.TryGetValue(target.Owner, out var state)
             || state.Hero != target.Id || !AreEnemies(seeker.Race, target.Race) || !QuietForShadow(state)
-            || (WornSpecial(state) & ChassisSpecial.Shadow) == 0 || LocatedFor(target.Id) > 0)
+            || !HasShadow(state) || LocatedFor(target.Id) > 0)
             return false;
-        var reach = WiredBalance.ShadowReach + target.Radius;
+        var reach = (Growing ? ArenaPower.CloakReach : WiredBalance.ShadowReach) + target.Radius;
         return Vector2.DistanceSquared(seeker.Position, target.Position) > reach * reach;
     }
 
     /// <summary>Whether a hero has neither fired nor given itself away for long enough to be hidden in a shadow, if it has one.</summary>
-    private bool QuietForShadow(WiredState state) => Time - MathF.Max(state.LastShotAt, state.RevealedAt) >= WiredBalance.ShadowQuiet;
+    private bool QuietForShadow(WiredState state) => Time - GaveAwayAt(state) >= WiredBalance.ShadowQuiet;
+
+    /// <summary>When a hero last gave itself away; in a growing arena a hit it takes does too.</summary>
+    private float GaveAwayAt(WiredState state) => MathF.Max(MathF.Max(state.LastShotAt, state.RevealedAt), Growing ? state.LastHitAt : float.NegativeInfinity);
+
+    /// <summary>Whether a hero's machine can hide in a shadow: the Phantom, and in a growing arena every spy of its line (user 2026-12-28).</summary>
+    private bool HasShadow(WiredState state) => (WornSpecial(state) & ChassisSpecial.Shadow) != 0
+        || Growing && Arena!.Heroes.GetValueOrDefault(state.Player)?.Line?.Id == "spy";
+
+    /// <summary>
+    /// Whether a hero of a growing arena is cloaked now and no hero of the other team is near enough to see it: then that team is
+    /// not shown it at all. Its own side sees it always.
+    /// </summary>
+    public bool Cloaked(Machine hero) => Growing && HeroStateOf(hero) is { } state && HasShadow(state) && QuietForShadow(state) && LocatedFor(hero.Id) <= 0
+        && Battle!.Members[1 - Battle.TeamOf(state.Player)].All(p => HeroOf(p) is not { Inside: null } foe || Shadowed(foe, hero));
+
+    /// <summary>How long a spy of a growing arena still has to keep quiet until it is cloaked; null for any other hero.</summary>
+    /// <summary>Whether an enemy hero of a growing arena is out of a player's sight altogether: cloaked, or in smoke the player looks into from outside.</summary>
+    public bool OutOfSight(Actor eyes, Machine hero) => InSmoke(eyes, hero) || AreEnemies(eyes.Race, hero.Race) && Cloaked(hero);
+
+    public float? CloakLeft(WiredState state) => Growing && HasShadow(state) ? ShadowPhase(state).SecondsLeft : null;
 
     /// <summary>
     /// Where a hero's shadow stands, for the HUD: "Hidden" with no wait, or "Seen" with the seconds until it is hidden
@@ -44,7 +66,7 @@ public sealed partial class GameWorld
         var located = state.Hero is { } hero ? LocatedFor(hero) : 0;
         if (QuietForShadow(state) && located <= 0)
             return ("Hidden", 0);
-        var quietFor = Time - MathF.Max(state.LastShotAt, state.RevealedAt);
+        var quietFor = Time - GaveAwayAt(state);
         return ("Seen", MathF.Max(Math.Clamp(WiredBalance.ShadowQuiet - quietFor, 0, WiredBalance.ShadowQuiet), located));
     }
 }

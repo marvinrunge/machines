@@ -12,6 +12,8 @@ public enum BattleEnd
     Capture,
     /// <summary>The time was up: a draw.</summary>
     Time,
+    /// <summary>A team's core was destroyed (an arena).</summary>
+    Core,
 }
 
 /// <summary>The end of a battle: the team that won (0 for the first, 1 for the second) or none for a draw, why, and when.</summary>

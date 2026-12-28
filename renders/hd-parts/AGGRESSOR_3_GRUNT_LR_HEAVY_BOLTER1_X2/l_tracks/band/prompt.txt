@@ -1,0 +1,9 @@
+This sheet shows the track unit of a small combat robot. Look at its moving belt, best seen in the two left views: wide flat plates of dark steel, one after another, each joined to the next by two small square lugs, the dark coating worn away to lighter bare steel in patches.
+
+Draw only that belt as a flat texture picture for a game, unrolled and seen exactly from straight above:
+- Exactly three identical links stacked from top to bottom. Each link is one wide plate across the whole width of the picture and one third of the picture high.
+- The belt fills the whole picture, from the left edge to the right edge and from top to bottom. No background, no border, no track sides.
+- Between two plates runs a narrow dark gap, straight and level. Two square steel lugs bridge every gap, one at a quarter and one at three quarters of the width.
+- The gaps lie at one third and two thirds of the height; the top and bottom edges of the picture lie in the middle of a gap too, with half the lugs showing, so the picture repeats without a seam.
+- Plates with bevelled edges, dark blackened steel, worn to bare grey steel along the edges and in a few patches, grime in the gaps. Matt, muted, no red paint, no rust orange.
+- Even, shadowless light, no perspective, no highlights from one side, no text.

@@ -1,0 +1,6 @@
+The picture is a finished 2x2 sheet of one weapon, with its arm or mount only where the picture shows one of the Boss 1, a small combat robot of a game: four orthographic views of the same piece on white, from which a 3D model is built.
+
+Give back the same sheet with one change and nothing else touched:
+- In the two side views the round collar that sticks out at the blunt end is gone: the piece ends there flat, as its outline in the back view shows.
+- Everything else stays exactly as it is: the four views in their cells, every outline, the colours, the wear, every other detail. Make the change in every view that shows the spot, so the four views still agree.
+- No text, no labels, plain white background, no lines between the cells.

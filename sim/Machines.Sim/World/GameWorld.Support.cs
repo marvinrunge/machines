@@ -97,8 +97,8 @@ public sealed partial class GameWorld
                 // Those of its race and its allies (MachLogGarrison::healAll).
                 if (!AreEnemies(garrison.Race, machine.Race))
                     AddHitPoints(machine, (garrison.Stats.RepairRate ?? 0) / 60f * Dt);
-                // A spy of its own gets a full load of land mines (MachLogGarrison::update).
-                if (machine.IsSpy && machine.Race == garrison.Race)
+                // A spy of its own gets a full load of land mines (MachLogGarrison::update); a bunker only shelters.
+                if (garrison.Spec.SubType is null && machine.IsSpy && machine.Race == garrison.Race)
                     machine.Mines = machine.Stats.MineCapacity ?? 0;
             }
         }

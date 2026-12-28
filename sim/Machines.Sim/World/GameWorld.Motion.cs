@@ -266,7 +266,8 @@ public sealed partial class GameWorld
 
         var end = motion.Driving ? path.IndexOf(motion.RunGoal, index) : -1;
         // A story's hero that set off walking and now sprints (or the other way) plans its run again from where it is.
-        if (end >= 0 && !motion.Turning && Story is not null && motion.Pace != StoryPace(machine))
+        // So does a machine an arena's ability slows.
+        if (end >= 0 && !motion.Turning && (Story is not null || Growing) && motion.Pace != StoryPace(machine))
             end = -1;
         if (end < 0)
         {
@@ -999,7 +1000,7 @@ public sealed partial class GameWorld
         var pace = StoryPace(machine);
         var ease = pace < 1;
         var rate = StoryRate(machine);
-        var forward = DrivenRamp(ref motion.Speed, input.Forward / share, Slope(machine, ahead), machine.Stats, reverse: 0.25f, pace, ease, rate);
+        var forward = DrivenRamp(ref motion.Speed, input.Forward / share, Slope(machine, ahead), machine.Stats, reverse: ReverseShare(machine), pace, ease, rate);
         var sideways = DrivenRamp(ref motion.Side, input.Strafe / share, Slope(machine, left), machine.Stats, reverse: 1, pace, ease, rate);
         if (input.Turn != 0 || motion.Speed != 0 || motion.Side != 0)
             motion.MovedTick = Tick;
@@ -1094,7 +1095,16 @@ public sealed partial class GameWorld
     /// turns an eighth of a turn at most; its head turns the rest, so its eyes and beam still look the way it walks.
     /// </summary>
     private bool Crabs(Machine machine) =>
-        Story is not null && machine.IsType("AGGRESSOR", "ASSASSIN") && machine.Stats.HardwareLevel == 4;
+        Story is not null && machine.IsType("AGGRESSOR", "ASSASSIN") && machine.Stats.HardwareLevel == 4 || StepsAnyWay(machine);
+
+    /// <summary>
+    /// Whether a machine's legs carry it any way alike without its hull turning first: the arena's Reapers, whichever drives
+    /// them (user 2026-12-28: "sich der Unterkörper nicht erst drehen müssen").
+    /// </summary>
+    public bool StepsAnyWay(Machine machine) => Growing && machine.IsType("AGGRESSOR", "ASSASSIN") && HeroStateOf(machine) is not null;
+
+    /// <summary>How fast a driven machine goes backwards, as a share of its speed.</summary>
+    public float ReverseShare(Machine machine) => StepsAnyWay(machine) ? 0.75f : 0.25f;
 
     /// <summary>The quarter turns a crab walker's hull stands off a heading, the nearest to how it faces now (−π to π).</summary>
     private static float CrabFor(float facing, float heading) =>

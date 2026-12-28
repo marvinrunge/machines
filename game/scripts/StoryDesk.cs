@@ -111,7 +111,7 @@ public sealed class StoryDesk(Game game, ClassicAssets assets) : HangarDesk
     /// </summary>
     private sealed record Hero(string Chassis, string?[] Weapons, string?[] Modules, string?[] Abilities);
 
-    private Hero Now() => new(Loadout.Chassis.Catalogue, Enum.GetValues<Mounting>().Select(m => Loadout.Weapon(m)?.Catalogue).ToArray(),
+    private Hero Now() => new(Loadout.Chassis.Catalogue, Mountings.Driven.Select(m => Loadout.Weapon(m)?.Catalogue).ToArray(),
         Loadout.Modules.Select(m => m?.Catalogue).ToArray(), Loadout.Abilities.Select(a => a?.Catalogue).ToArray());
 
     private StoryRefitCommand Command(Hero hero) =>
@@ -158,7 +158,7 @@ public sealed class StoryDesk(Game game, ClassicAssets assets) : HangarDesk
     private Hero On(string chassis)
     {
         var probe = Loadout.OnChassis(new WiredItem(-1, WiredKind.Chassis, chassis));
-        return new(chassis, Enum.GetValues<Mounting>().Select(m => probe.Weapon(m)?.Catalogue).ToArray(),
+        return new(chassis, Mountings.Driven.Select(m => probe.Weapon(m)?.Catalogue).ToArray(),
             probe.Modules.Select(m => m?.Catalogue).ToArray(), probe.Abilities.Select(a => a?.Catalogue).ToArray());
     }
 

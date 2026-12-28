@@ -1,0 +1,8 @@
+This is a 2x2 reference sheet of a robot hull: four orthographic views of the same piece. The top-left cell has been corrected by hand and is now the master: leave the top-left cell exactly as it is, pixel for pixel.
+
+Redraw the other three cells (top-right, bottom-left, bottom-right) so that they match the top-left cell, keeping each of them otherwise exactly as it is: same outlines, same scale, same position in its cell, same colours, same lighting, same white background.
+- Every ventilation grille in those three cells (the triangular grilles at the ends of the side views, the two grilles at the top corners of the bottom-left cell, the grille on top seen in the side views) gets the same look as the grille at the top of the top-left cell: plain dark gunmetal horizontal louvres in a dark frame, evenly dark, with no white or light spots, dots or holes showing through.
+- The piece is mirror symmetric left to right, as the top-left cell shows.
+- Keep the flat yellow slats in the bottom-left cell and along the lower edge of the side views as they are.
+
+Do not add, remove or move anything else.

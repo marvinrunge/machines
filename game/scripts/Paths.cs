@@ -22,7 +22,8 @@ public static class Paths
     public static string Maps => System.IO.Path.Combine(Root, "data", "maps");
 
     /// <summary>Models, terrain and the game folder path imported from the player's own copy (never shipped).</summary>
-    public static string Classic => System.IO.Path.Combine(Root, "classic");
+    /// <remarks>MACHINES_CLASSIC=&lt;folder&gt; names another one, to try a download of one look only.</remarks>
+    public static string Classic { get; } = System.Environment.GetEnvironmentVariable("MACHINES_CLASSIC") is { Length: > 0 } other ? other : System.IO.Path.Combine(Root, "classic");
 
     public static GameData Data => _data ??= GameData.Load(OriginalData);
 }

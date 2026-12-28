@@ -19,5 +19,7 @@ public sealed partial class GameWorld
         Story is not null && machine.FittedBody is not null
             && StoryBodies.Own(machine.Spec.Type, machine.Spec.SubType, machine.Stats.HardwareLevel) is { } own
             ? own
-            : machine.FittedBody;
+            : machine.Size != 1 && machine.FittedBody is { } body
+                ? new MachineBodies.Body(body.Fore * machine.Size, body.Aft * machine.Size, body.Half * machine.Size, body.Height * machine.Size)
+                : machine.FittedBody;
 }

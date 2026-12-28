@@ -1,0 +1,6 @@
+The picture is a finished 2x2 sheet of one weapon, with its arm or mount only where the picture shows one of the Boss 2, a small combat robot of a game: four orthographic views of the same piece on white, from which a 3D model is built.
+
+Give back the same sheet with one change and nothing else touched:
+- In the two left views the block that hangs down in the middle under the bracket is gone, with its hinge: the bracket is empty between its two jaws, as the two right views show it.
+- Everything else stays exactly as it is: the four views in their cells, every outline, the colours, the wear, every other detail. Make the change in every view that shows the spot, so the four views still agree.
+- No text, no labels, plain white background, no lines between the cells.

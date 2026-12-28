@@ -134,14 +134,15 @@ public sealed partial class GameWorld
             hero.GiveTo(player);
         hero.Alert.NextLook = Time + hero.Id % 10 * Dt;
         hero.Weapons.AddRange(Mounts(build));
+        hero.AutoGuns.AddRange(AutoGuns(build));
         hero.Mines = MineCarrier(build) ? build.Stats.MineCapacity ?? 0 : 0;
         _actors.Add(hero.Id, hero);
         return hero;
     }
 
-    /// <summary>A hero's own mounts for its weapons, each copy of a battery knowing its place, next to each other as the build has them.</summary>
+    /// <summary>A hero's own mounts for the weapons its driver fires, each copy of a battery knowing its place, next to each other as the build has them.</summary>
     private static IEnumerable<WeaponMount> Mounts(HeroBuild build) =>
-        build.Weapons.Select(w => new WeaponMount(w.Mounting, w.Spec) { Copy = w.Copy });
+        build.Weapons.Where(w => !Automatic(build, w.Mounting)).Select(w => new WeaponMount(w.Mounting, w.Spec) { Copy = w.Copy });
 
     /// <summary>
     /// A tick of the run: its heroes first, then the wave under way, then the clock. A hangar closes when its hero leaves,
@@ -161,6 +162,11 @@ public sealed partial class GameWorld
             UpdateWave(run);
         foreach (var state in run.Heroes.Values.Where(s => s.HangarOpen && WhyNoHangar(s) is not null))
             state.HangarOpen = false;
+        if (Proving)
+        {
+            UpdateProving(run);
+            return;
+        }
         if (!run.BetweenWaves || run.Heroes.Values.Any(s => s.HangarOpen))
             return;
         run.Countdown = MathF.Max(0, run.Countdown - Dt);
@@ -228,6 +234,7 @@ public sealed partial class GameWorld
             // A spy hero's mines; nothing for a hero without any, so that such a run keeps its checksum.
             if (hero.Mines != 0)
                 hash = hash * 31 + hero.Mines;
+            hash = AutoGunFingerprint(hero, hash);
         }
         foreach (var crate in WiredPickups)
         {
@@ -298,12 +305,17 @@ public sealed partial class GameWorld
         state.HangarOpen = false;
         state.Stats.Deaths++;
         state.Stats.CleanStreak = 0;
-        SetBank(state, Bank(state) * WiredChips.Kept(state));
+        // What a hero of an arena has earned stays its own, and there is always another body.
+        if (Arena is null)
+            SetBank(state, Bank(state) * WiredChips.Kept(state));
         // Once a battle is over a fall costs no body and is not counted.
         var over = Battle is { Over: true };
-        if (state.SpareBodies > 0 && !over)
+        if (ArenaHeroOf(state.Player) is { } fallen)
+            state.RespawnAt = over || IsGuest(state.Player) ? null : Time + (Arena!.Proving is null ? ArenaBalance.RespawnWait(fallen.Level) : 2);
+        else if (state.SpareBodies > 0 && !over)
         {
-            state.SpareBodies--;
+            if (!Proving)
+                state.SpareBodies--;
             if (run.BackAfterWave && run.Phase == WiredPhase.Wave)
                 state.WaitsForWave = true;
             else
@@ -491,6 +503,9 @@ public sealed partial class GameWorld
             foreach (var state in run.Heroes.Values.Where(s => s.Hero == shot.Actor))
             {
                 state.Stats.Weapon(shot.Detail!).Rounds++;
+                // An automatic gun's round is not its driver's fire, which the chips go by.
+                if (HeroOf(state) is { AutoGuns.Count: > 0 } armed && shot.Gun >= armed.Weapons.Count)
+                    continue;
                 if (HeroOf(state) is { } hero && Time - state.LastShotAt > WiredChips.FireGap(hero))
                     state.FiringSince = Time;
                 state.LastShotAt = Time;
@@ -509,6 +524,9 @@ public sealed partial class GameWorld
     {
         // Nothing hurts the prologue's Thresher (GameWorld.StorySight); the hit still gives its dealer away.
         if (Story is not null && StoryShrugs(target, shooter))
+            return false;
+        // The proving ground's pod stands whatever comes.
+        if (Proving && target is Construction pod && pod.IsType("POD"))
             return false;
         // The story's harm seam (GameWorld.StoryHarm): friendly fire within the trio vetoed, the sections' whole hits set.
         var seam = Story is null ? StoryHarmVerdict.Pass : StoryHarmSeam(target, ref damage, shooter);
@@ -531,11 +549,21 @@ public sealed partial class GameWorld
         share *= BodyShare(target, shooter);
         // A located machine takes more from its enemies; exactly 1 for one that is not and for a hit without a dealer.
         share *= LocatedShare(target, shooter);
+        if (Arena is not null)
+            share *= ArenaShare(target, shooter, weapon);
+        if (Growing)
+        {
+            share *= ArenaSkillShare(target, shooter, weapon);
+            if (target == Arena!.BossMachine && !BossTakes(Arena, Arena.BossMachine, shooter, ref share))
+                return false;
+        }
         // The story's hunters hit the trio by its difficulty (GameWorld.StorySight); exactly 1 elsewhere.
         if (Story is not null)
             share *= StoryHarm(target, shooter);
         if (share != 1 && damage > 0)
             damage = Math.Max(1, WholeDamage(damage * share));
+        if (Growing && !ArenaGuards(target, shooter, weapon, ref damage))
+            return false;
         // The armoury's boss holds the trio's rounds off (GameWorld.StoryBarrels): a tenth gets through.
         return Story is null || StoryDent(target, ref damage, shooter);
     }
@@ -649,13 +677,13 @@ public sealed partial class GameWorld
         state.Loadout = loadout;
         if (HeroOf(state) is not { } hero)
             return;
-        var build = HeroBuild.Resolve(Data, loadout);
+        var build = state.Build(Data);
         var stats = StoryTurret(build, state.Player);
         // The weapons as made, not as a special has tuned them for now, or a tuned hero would be refitted every time.
         if (build.Spec == hero.Spec && stats == hero.Stats && build.WeaponCombo == hero.WeaponCombo
-            && build.Weapons.Select(w => w.Spec).SequenceEqual(hero.Weapons.Select(w => w.Base)))
+            && build.Weapons.Select(w => w.Spec).SequenceEqual(hero.Weapons.Concat(hero.AutoGuns.SelectMany(a => a.Weapons)).Select(w => w.Base)))
             return;
-        hero.Refit(build.Spec, stats, build.WeaponCombo, Mounts(build));
+        hero.Refit(build.Spec, stats, build.WeaponCombo, Mounts(build), AutoGuns(build));
         StartAfresh(hero);
         if (otherChassis)
             RefillMines(state);
@@ -732,8 +760,17 @@ public sealed partial class GameWorld
     /// <returns>null if the hangar can be opened now, otherwise why not.</returns>
     public string? WhyNoHangar(WiredState state)
     {
+        // An arena's shop is open at the hero's own core, and to one that waits for its next body.
+        if (Arena is not null)
+        {
+            return Battle is { Over: true } ? "the battle is over"
+                : Arena.Proving is not null || HeroOf(state) is not { } shopper ? null
+                : AtHome(state, shopper) ? null : "only at your own core";
+        }
         if (Borrowed)
             return Battle is not null ? "there is no hangar in a battle" : "there is no hangar in the story";
+        if (Proving)
+            return "there is no hangar on the proving ground";
         if (!Wired!.Waiting)
             return "the hangar opens only between waves";
         if (HeroOf(state) is not { } hero)
@@ -750,7 +787,8 @@ public sealed partial class GameWorld
     public string? WhyCannotBuy(WiredState state, string id, WiredSlot? copyOnto = null)
     {
         var kind = WiredCatalogue.KindOf(id);
-        if (kind is null or WiredKind.Chip)
+        if (kind is null or WiredKind.Chip || WiredCatalogue.ArenaWeapons.Any(w => w.Id == id) || Arena is not null && !ArenaCatalogue.Sells(id)
+            || Growing && Arena!.Heroes.GetValueOrDefault(state.Player)?.Line is { } line && !ArenaCatalogue.Sells(id, line))
             return "that is not for sale";
         if (WiredCatalogue.FindChassis(id) is { } chassis)
         {
@@ -761,7 +799,7 @@ public sealed partial class GameWorld
             if (TooEarly(chassis))
                 return $"opens at wave {chassis.FromWave}";
         }
-        else if (!state.Offer.Contains(id) && !IsCopy(state, id, copyOnto))
+        else if (Arena is null && !state.Offer.Contains(id) && !IsCopy(state, id, copyOnto))
             return "that is not on offer";
         return WhyNoRoom(state) ?? (Bank(state) < state.Priced(WiredCatalogue.Price(id)) ? "not enough BMUs" : null);
     }
@@ -839,10 +877,17 @@ public sealed partial class GameWorld
         if (Wired.Heroes.GetValueOrDefault(command.Issuer ?? PlayerId.Of(command.Race)) is not { } state)
             return command.Issuer is null ? "this is not a Wired match" : "you have no hero";
         // A battle's and the story's heroes may use what they carry (a dash, an ability, the chassis' special); there is no
-        // hangar or shop. A battle's tower commands go on to be refused by the towers themselves, with their own reason.
-        if (Borrowed && command is not (WiredAbilityCommand or WiredDashCommand or WiredSpecialCommand)
-            && !(Battle is not null && command is WiredTowerCommand or WiredScrapTowerCommand))
+        // hangar or shop. Tower commands go on to the towers, which refuse all but the old walker's in a story, with their own reason.
+        if (Arena is not null)
+        {
+            if (WhyNotInArena(state, command) is { } barred)
+                return barred;
+        }
+        else if (Borrowed && command is not (WiredAbilityCommand or WiredDashCommand or WiredSpecialCommand)
+            && command is not (WiredTowerCommand or WiredScrapTowerCommand))
             return Battle is not null ? "there is no hangar in a battle" : "there is no hangar in the story";
+        if (ApplyProving(state, command) is (true, var answer))
+            return answer;
         return command switch
         {
             WiredHangarCommand hangar => SetHangar(state, hangar.Open),
@@ -853,7 +898,10 @@ public sealed partial class GameWorld
             WiredSpecialCommand special => UseSpecial(state, special.On),
             WiredTowerCommand tower => PlaceTower(state, tower),
             WiredScrapTowerCommand scrap => ScrapTower(state, scrap.Tower),
-            _ when !state.HangarOpen => "the hangar is closed",
+            WiredRecallCommand recall => Recall(state, recall.On),
+            ArenaSkillCommand skill => UseSkill(state, skill.Slot, skill.Aim),
+            ArenaChoiceCommand choice => Choose(state, choice.Stage, choice.Choice),
+            _ when !state.HangarOpen && Arena is null => "the hangar is closed",
             WiredBuyCommand buy => Buy(state, buy.Item, buy.Slot, buy.Add),
             WiredSellCommand sell => Sell(state, sell.Item),
             WiredEquipCommand equip => Equip(state, equip.Item, equip.Slot, equip.Add),
@@ -1015,6 +1063,8 @@ public sealed partial class GameWorld
             return "you do not own that";
         if (WhyNoUpgrade(state, item) is { } why)
             return why;
+        if (item.Kind == WiredKind.Weapon && Growing)
+            return RaiseWeapons(state, Arena!.Heroes[state.Player]);
         var price = state.UpgradePrice(item)!.Value;
         Charge(state, price);
         state.Replace(item with { Mk = item.Mk + 1, Paid = item.Paid + price });

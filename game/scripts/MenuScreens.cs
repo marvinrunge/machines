@@ -1,6 +1,7 @@
 using Godot;
 using Machines.Import.Text;
 using Machines.Net;
+using Machines.Sim.Survival;
 
 namespace Machines.Game;
 
@@ -59,8 +60,9 @@ public partial class MenuScreens : Control
         // For automated checks: MACHINES_WIRED_DRIVE plays a whole run from here (see WiredDriver).
         WiredDriver.Attend(GetTree());
         BattleDriver.Attend(GetTree());
+        ArenaDriver.Attend(GetTree());
         var shot = (Setting("MACHINES_MENU_SCREENSHOT") ?? "").Split(',', StringSplitOptions.TrimEntries);
-        if (shot[0].Length == 0 && Setting("MACHINES_MP") is null && Setting("MACHINES_MENU_START") is null && (Setting("MACHINES_SCREENSHOT") ?? Setting("MACHINES_MAP") ?? Setting("MACHINES_BATTLE")) is not null)
+        if (shot[0].Length == 0 && Setting("MACHINES_MP") is null && Setting("MACHINES_MENU_START") is null && (Setting("MACHINES_SCREENSHOT") ?? Setting("MACHINES_MAP") ?? Setting("MACHINES_BATTLE") ?? Setting("MACHINES_ARENA")) is not null)
         {
             // Automated checks of a match skip the menus; the match reads them from the environment.
             GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, "res://scenes/Main.tscn");
@@ -104,9 +106,9 @@ public partial class MenuScreens : Control
         }
 
         // A packaged game starts only with the Machines CD in a drive, and brings its downloaded assets up to date first.
-        if (!DiscGate.Passed && (shot is [_, "cd" or "cd-download", ..] || (DiscGate.Decide(ClassicImport.Packed, DiscGate.Skipped, true, true) != DiscGate.Verdict.Open && shot[0].Length == 0)))
+        if (!DiscGate.Passed && (shot is [_, "cd" or "cd-download" or "cd-look", ..] || (DiscGate.Decide(ClassicImport.Packed, DiscGate.Skipped, true, true) != DiscGate.Verdict.Open && shot[0].Length == 0)))
         {
-            ShowGate(shot[0].Length > 0 ? shot[0] : null, sample: shot is [_, "cd-download", ..]);
+            ShowGate(shot[0].Length > 0 ? shot[0] : null, sample: shot is [_, "cd-download" or "cd-look", ..], asking: shot is [_, "cd-look", ..]);
             return;
         }
         _assets = new ClassicAssets(Paths.Root);
@@ -155,7 +157,7 @@ public partial class MenuScreens : Control
     /// the assets downloaded and opened with it) the menus start again from the beginning. With <paramref name="shot"/>
     /// it is saved there, with <paramref name="sample"/> showing a made-up download.
     /// </summary>
-    private void ShowGate(string? shot, bool sample = false)
+    private void ShowGate(string? shot, bool sample = false, bool asking = false)
     {
         OptionsPage.ApplyWindow();
         _host = this;
@@ -165,13 +167,19 @@ public partial class MenuScreens : Control
         {
             DiscGate.Passed = true;
             GetTree().ReloadCurrentScene();
-        }, sample));
+        }, sample, asking));
         if (shot is not null)
             _shotPath = shot;
     }
 
     private void Begin(string page)
     {
+        // The first start chooses the graphics quality for this computer, once nothing else is being drawn.
+        if (_shotPath is null && QualityProbe.Create(() => Begin(page)) is { } probe)
+        {
+            _host.AddChild(probe);
+            return;
+        }
         Music.Menu(this);
         // The first start asks its few questions before the main menu (a packaged game has opened its pack with the CD
         // before it came here).
@@ -195,7 +203,8 @@ public partial class MenuScreens : Control
             return;
         }
         _shotTime += delta;
-        if (_shotTime < 3)
+        // A hangar script (MACHINES_HANGAR_SCRIPT) quits by itself.
+        if (_shotTime < (Setting("MACHINES_HANGAR_SCRIPT") is null ? 3 : 40))
             return;
         // Freed here, and what the garbage collector still holds finalized while the engine is there: finalized after
         // it is gone, a Godot object crashes the exit.
@@ -257,6 +266,10 @@ public partial class MenuScreens : Control
                 SkirmishPage.ChooseBattle();
                 ShowSkirmish(forRoom: true);
                 break;
+            case "room-arena":
+                SkirmishPage.ArenaRoom(ArenaCatalogue.Maps[0].Scenario, ArenaBots.Normal);
+                ShowSkirmish(forRoom: true);
+                break;
             case "pod-room": ShowPod(BattlePod.SampleRoom()); break;
             case "multiplayer": ShowMultiplayer(); break;
             case "load": ShowLoad(); break;
@@ -266,6 +279,7 @@ public partial class MenuScreens : Control
             case "keys": _stage.Show(new KeysPage(ShowOptions)); break;
             case "keys-run": _stage.Show(new KeysPage(ShowOptions, run: true)); break;
             case "keys-story": _stage.Show(new KeysPage(ShowOptions, story: StoryGate.Open)); break;
+            case "pad": _stage.Show(new PadPage(ShowOptions)); break;
             case "models": ShowModels(); break;
             case "hangar": ShowHangar(); break;
             case "pod": ShowPod(); break;
@@ -279,6 +293,10 @@ public partial class MenuScreens : Control
             case "campaign": ShowCampaign(); break;
             case "story": ShowStory(); break;
             case "singleplayer": ShowSinglePlayer(); break;
+            case "proving": Game.StartProving(GetTree()); break;
+            case "arena-proving": Game.StartArenaProving(GetTree()); break;
+            case "arena": ShowArena(); break;
+            case "arena-rules": ShowArenaRules(ShowArena); break;
             case "extras": ShowExtras(); break;
             case "missions": ShowMissions(); break;
             case "briefing": ShowBriefing(Campaign.Entry(CampaignProgress.Load().CurrentPlayer?.LastScenario ?? "tut01") ?? Campaign.Catalogue.CampaignScenarios.First()); break;
@@ -331,7 +349,13 @@ public partial class MenuScreens : Control
     public void ShowPod(HangarShelf shelf) => _stage.Show(BattlePod.Page(this, shelf));
 
     /// <summary>The pod for a battle room: it goes back to the room, and its way into the battle is Ready.</summary>
-    public void ShowPod(RoomState room) => _stage.Show(BattlePod.Page(this, HangarShelf.Weapons, room));
+    public void ShowPod(RoomState room) => _stage.Show(room.Options.Battle?.Arena is not null ? ArenaPage.Page(this, room) : BattlePod.Page(this, HangarShelf.Weapons, room));
+
+    /// <summary>The arena: its machine, map and bots, and the way in.</summary>
+    public void ShowArena() => _stage.Show(ArenaPage.Page(this));
+
+    /// <summary>How an arena is played, on the map chosen.</summary>
+    public void ShowArenaRules(Action back) => _stage.Show(new ArenaRulesPage(Assets, ArenaSettings.Map, back));
 
     /// <summary>The story: its chapters, the checkpoint reached, the difficulty (<see cref="StoryPage"/>).</summary>
     public void ShowStory()

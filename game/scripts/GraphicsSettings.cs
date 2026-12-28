@@ -127,28 +127,65 @@ public static class GraphicsSettings
     }
 
     /// <summary>
-    /// Whether the HD models are offered. Unfinished, they are left out of exported builds: no look, part or model viewer
-    /// shows them, and a choice of them kept from before shows the overhauled models (the HD look the whole Overhauled
-    /// one). The editor and MACHINES_HD_MODELS=1 still have them, where they are there at all (<see cref="HdSetThere"/>).
+    /// Whether the HD models are offered: wherever they are there (<see cref="HdSetThere"/>), in the downloads too since
+    /// every machine and building has one (user 2026-12-26: "HD für Standard vorbereiten"). Without them no look, part or
+    /// model viewer shows them, and a choice of them kept from before shows the overhauled models.
     /// </summary>
-    public static bool HdModels => (OS.HasFeature("editor") || System.Environment.GetEnvironmentVariable("MACHINES_HD_MODELS") == "1") && HdSetThere;
+    public static bool HdModels => HdSetThere && (Downloaded & AssetDownload.HdLook) != 0;
+
+    /// <summary>The overhauled models are there: always, but in a download without that look.</summary>
+    public static bool OverhauledModels => (Downloaded & AssetDownload.OverhauledLook) != 0;
+
+    private static int? _downloaded;
+
+    /// <summary>The looks whose files the packaged game has downloaded (<see cref="AssetDownload.State.Looks"/>); every one in a checkout.</summary>
+    public static int Downloaded => _downloaded ??= AssetDownload.Variant(Paths.Root) is null ? AssetDownload.EveryLook
+        : AssetDownload.State.Load(Paths.Root).Looks ?? AssetDownload.EveryLook;
+
+    /// <summary>After a download: what is there is read anew, and a <paramref name="look"/> that came with it is chosen.</summary>
+    public static void DownloadChanged(Look? look = null)
+    {
+        (_downloaded, _parts) = (null, null);
+        if (look is { } fresh)
+            Look = fresh;
+    }
+
+    /// <summary>What a look is called where downloads are chosen (<see cref="AssetDownload.OriginalLook"/> ...).</summary>
+    public static int DownloadOf(Look look) => look switch { Look.Classic => AssetDownload.OriginalLook, Look.Overhauled => AssetDownload.OverhauledLook, _ => AssetDownload.HdLook };
 
     /// <summary>
-    /// The HD models' files are there (<c>classic/built</c> or <c>classic/meshy</c>): the standard download leaves them
-    /// out of its asset pack, and without them no look offers them; a machine whose HD model is missing shows the
+    /// The HD models' files are there (<c>classic/built</c> or <c>classic/meshy</c>): an asset pack from before 0.9.6 has
+    /// none, and without them no look offers them; a machine whose HD model is missing shows the
     /// overhauled one in any case (<see cref="ClassicAssets"/>).
     /// </summary>
     public static bool HdSetThere =>
         Directory.Exists(System.IO.Path.Combine(Paths.Classic, "built", "models")) || Directory.Exists(System.IO.Path.Combine(Paths.Classic, "meshy", "models"));
 
     /// <summary>The looks the menus offer, in their order.</summary>
-    public static Look[] Looks => HdModels ? Enum.GetValues<Look>() : [Look.Classic, Look.Overhauled, Look.Custom];
+    public static Look[] Looks => [.. Enum.GetValues<Look>().Where(look => look switch
+    {
+        Look.Overhauled => OverhauledModels,
+        Look.Hd => HdModels,
+        _ => true,
+    })];
+
+    /// <summary>The models that can be shown, in their order.</summary>
+    public static ModelLook[] ModelLooks => [.. Enum.GetValues<ModelLook>().Where(Shows)];
+
+    private static bool Shows(ModelLook models) => models switch { ModelLook.Overhauled => OverhauledModels, ModelLook.Hd => HdModels, _ => true };
 
     /// <summary><paramref name="parts"/> as this build can show them (see <see cref="HdModels"/>).</summary>
-    private static GraphicsParts Offered(GraphicsParts parts) =>
-        HdModels || parts.Models != ModelLook.Hd ? parts
-        : parts == GraphicsParts.Hd ? GraphicsParts.Overhauled
-        : parts with { Models = ModelLook.Overhauled };
+    private static GraphicsParts Offered(GraphicsParts parts)
+    {
+        // The sharpened ground is made of pictures only the remake's looks bring.
+        if (parts.Terrain == TerrainLook.Sharpened && Downloaded == AssetDownload.OriginalLook)
+            parts = parts with { Terrain = TerrainLook.Original };
+        if (Shows(parts.Models))
+            return parts;
+        var other = parts.Models == ModelLook.Hd && OverhauledModels ? ModelLook.Overhauled : HdModels ? ModelLook.Hd : ModelLook.Original;
+        return parts.Look == Look.Custom ? parts with { Models = other }
+            : other switch { ModelLook.Hd => GraphicsParts.Hd, ModelLook.Overhauled => GraphicsParts.Overhauled, _ => GraphicsParts.Classic };
+    }
 
     /// <summary>
     /// Whether a story chapter is being played: the story is told in the remake's look, never the original's (its decks
@@ -284,7 +321,8 @@ public static class GraphicsSettings
 
     /// <summary>
     /// How much the remake's look may cost (<see cref="GraphicsQuality"/>), kept in the settings; MACHINES_QUALITY sets it
-    /// for one run (low, medium, high or ultra), unsaved. High until chosen.
+    /// for one run (fastest, low, medium, high or ultra), unsaved. Until chosen it is the one measured for this computer
+    /// at the first start (<see cref="QualityProbe"/>), High before that.
     /// </summary>
     public static GraphicsQuality Quality
     {
@@ -298,6 +336,8 @@ public static class GraphicsSettings
             var config = new ConfigFile();
             config.Load(File);
             config.SetValue("graphics", "quality", value.ToString());
+            // Chosen by hand: not measured for again.
+            config.SetValue("graphics", "quality_measured_on", "");
             // Each quality brings its own FSR and size; what was chosen for the last one goes.
             foreach (var key in new[] { "fsr", "resolution" })
             {
@@ -308,6 +348,23 @@ public static class GraphicsSettings
             (_upscaling, _resolution) = (null, null);
             PictureChanged?.Invoke();
         }
+    }
+
+    /// <summary>The graphics card the quality was measured on, or empty once the player has chosen one.</summary>
+    private static string MeasuredOn => (string)SavedValue("quality_measured_on", "");
+
+    /// <summary>Whether the quality is the one measured for this computer, not one the player chose.</summary>
+    public static bool QualityMeasured => MeasuredOn.Length > 0;
+
+    /// <summary>Whether to measure: the player has not chosen a quality, and none was measured with this graphics card.</summary>
+    public static bool MeasureDue(string card) =>
+        ((string)SavedValue("quality", "")).Length == 0 || QualityMeasured && MeasuredOn != card;
+
+    /// <summary>Keeps the quality measured with this graphics card (see <see cref="QualityProbe"/>).</summary>
+    public static void Measured(GraphicsQuality quality, string card)
+    {
+        Quality = quality;
+        Save("quality_measured_on", card.Length > 0 ? card : "unknown");
     }
 
     /// <summary>The picture's size or how it is brought up to the window's changed: a match under way takes it at once (PlanetLook.Smooth).</summary>

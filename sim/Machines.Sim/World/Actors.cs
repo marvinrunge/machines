@@ -143,10 +143,26 @@ public sealed class Machine : Actor
     /// </summary>
     public MachineBodies.Body? FittedBody { get; private set; }
 
+    /// <summary>Its size against its model's: 1 but for a hero of an arena's line (<see cref="Survival.ArenaStage.Size"/>).</summary>
+    public float Size { get; internal set; } = 1;
+
     private static MachineBodies.Body? BodyOf(MachineSpec spec, MachineLevel stats) =>
         stats.Locomotion == Locomotion.Glider ? null : MachineBodies.Of(spec.Type, spec.SubType, stats.HardwareLevel);
 
     public List<WeaponMount> Weapons { get; } = [];
+
+    /// <summary>
+    /// The guns on a Wired hero's automatic mounts, which fire on their own; none on any other machine. They are not among
+    /// its <see cref="Weapons"/>.
+    /// </summary>
+    public List<AutoGun> AutoGuns { get; } = [];
+
+    /// <summary>
+    /// The weapon a <see cref="GameEvent.Gun"/> names: its place among <see cref="Weapons"/>, and after those the automatic
+    /// guns' in order; null for none.
+    /// </summary>
+    public WeaponMount? GunAt(int gun) => gun < 0 ? null : gun < Weapons.Count ? Weapons[gun]
+        : AutoGuns.SelectMany(a => a.Weapons).ElementAtOrDefault(gun - Weapons.Count);
 
     /// <summary>How often it was refitted: a Wired hero's rig is rebuilt by the view when this changes.</summary>
     public int Refits { get; private set; }
@@ -155,7 +171,8 @@ public sealed class Machine : Actor
     /// Makes it another machine, the only way a machine ever changes: a Wired hero in the hangar (the remake's own
     /// addition). Its hit points and armour keep their share of the new maximum, rounded up so that a refit never kills it.
     /// </summary>
-    internal void Refit(MachineSpec spec, MachineLevel stats, string? weaponCombo, IEnumerable<WeaponMount> weapons)
+    internal void Refit(MachineSpec spec, MachineLevel stats, string? weaponCombo, IEnumerable<WeaponMount> weapons,
+        IEnumerable<AutoGun>? autoGuns = null)
     {
         var (hitPoints, armour) = (Share(HitPoints, MaxHitPoints, stats.HitPoints), Share(Armour, MaxArmour, stats.Armour));
         (Spec, Stats, WeaponCombo) = (spec, stats, weaponCombo);
@@ -164,7 +181,19 @@ public sealed class Machine : Actor
         (HitPoints, Armour) = (hitPoints, armour);
         Weapons.Clear();
         Weapons.AddRange(weapons);
+        AutoGuns.Clear();
+        AutoGuns.AddRange(autoGuns ?? []);
         Refits++;
+    }
+
+    /// <summary>
+    /// A hero of an arena came to a new level: it is as much tougher as it gains, at once, and goes on with what it was doing.
+    /// Its weapons and its rig stay.
+    /// </summary>
+    internal void Grow(MachineLevel stats)
+    {
+        (HitPoints, Armour) = (HitPoints + Math.Max(0, stats.HitPoints - MaxHitPoints), Armour + Math.Max(0, stats.Armour - MaxArmour));
+        (Stats, MaxHitPoints, MaxArmour) = (stats, stats.HitPoints, stats.Armour);
     }
 
     private static int Share(int value, int most, int newMost) =>

@@ -5,6 +5,7 @@ using Machines.Game;
 // a folder with its manifest (build/asset-pack/<variant>/classic: the remake's assets, opened into classic/; build/asset-pack/original: the original's
 // files the game reads, opened into game-copy/), which the packaged game downloads from R2 (AssetDownload).
 //   pack <classic folder> <game copy> <part folder> [<part>,...]  seals classic/ (or only those top folders; -name leaves one out) with the copy's key
+//        [<more folder>]                                             a fourth folder's files go in too (the HD set, tools/release/hd-set.py)
 //   pack-original <game copy> <part folder>                       seals the original's files the game reads (AssetPack.OriginalNeeded)
 //   unpack <part folder> <game copy or CD 1> <target folder>      opens a part, as the game does with the CD
 //   scan <folder> <list.json>                                      lists a folder's asset files with length, SHA-256 and time
@@ -17,7 +18,7 @@ using Machines.Game;
 // models.bin, pdata/m_green.psb and pdata/roller.psb (GameDisc.Known), read from an installed copy or unpacked from CD 1.
 return args switch
 {
-    ["pack", var classic, var copy, var pack, .. var rest] => Pack(classic, copy, pack, rest.FirstOrDefault()),
+    ["pack", var classic, var copy, var pack, .. var rest] => Pack(classic, copy, pack, rest.FirstOrDefault(), rest.Skip(1).FirstOrDefault()),
     ["pack-original", var copy, var pack] => PackOriginal(copy, pack),
     ["unpack", var pack, var copy, var target] => Unpack(pack, copy, target),
     ["scan", var folder, var list] => Scan(folder, list),
@@ -98,11 +99,16 @@ static Func<string, bool>? Parts(string? parts)
     return path => only.Contains(path.Split('/')[0]);
 }
 
-static int Pack(string classic, string copy, string pack, string? parts)
+static int Pack(string classic, string copy, string pack, string? parts, string? more)
 {
+    if (more is not null && !Directory.Exists(more))
+    {
+        Console.Error.WriteLine($"{more} is not there");
+        return 1;
+    }
     if (KeyOf(copy) is not { } key)
         return 1;
-    var manifest = AssetPack.Build(classic, pack, key, (done, total) => Console.Write($"\rsealing {done}/{total}   "), Parts(parts));
+    var manifest = AssetPack.Build(classic, pack, key, (done, total) => Console.Write($"\rsealing {done}/{total}   "), Parts(parts), more);
     Console.WriteLine($"\rpack {manifest.Id}: {manifest.Files.Count} files, {manifest.Files.Sum(entry => entry.Size) / 1048576} MiB");
     return 0;
 }

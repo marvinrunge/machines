@@ -153,6 +153,87 @@ public class AssetDownloadTests : IDisposable
         Assert.Equal(remote.Id, AssetDownload.State.Load(game).Complete);
     }
 
+    /// <summary>The list with the looks that need each file, as tools/release/looks.py writes them into it.</summary>
+    private AssetDownload.Remote PublishLooks(FakeBucket bucket, string classic, string copy)
+    {
+        var remote = Publish(bucket, "experimental", classic, copy);
+        remote = remote with
+        {
+            Files = remote.Files.Select(file => file with
+            {
+                Looks = file.Path switch
+                {
+                    "hd/models/grunt.png" => 0,
+                    "hd/models/grunt.png.dds" => AssetDownload.OverhauledLook | AssetDownload.HdLook,
+                    "built/models/red/GRUNT_3.json" => AssetDownload.HdLook,
+                    _ => AssetDownload.EveryLook,
+                },
+            }).ToList(),
+        };
+        bucket.Files["packs/experimental.json"] = AssetDownload.Serialize(remote);
+        return remote;
+    }
+
+    [Fact]
+    public async Task The_player_is_asked_for_a_look_and_only_its_files_are_downloaded()
+    {
+        var (classic, copy, bucket) = (Classic(), Copy(), new FakeBucket());
+        PublishLooks(bucket, classic, copy);
+        var (game, key) = (Folder("game"), AssetPack.Key(copy));
+        var source = new AssetDownload.HttpSource("https://bucket.test", bucket);
+        bool There(string path) => File.Exists(Path.Combine(game, "classic", path));
+
+        Assert.True((await AssetDownload.Check(game, "experimental", source)).Asks);
+        AssetDownload.Choose(game, AssetDownload.OriginalLook);
+        var status = await AssetDownload.Check(game, "experimental", source);
+        Assert.False(status.Asks);
+        await AssetDownload.Update(game, status, key, source, _ => { });
+        Assert.True(There("models/red/GRUNT_1.json"));
+        Assert.False(There("hd/models/grunt.png.dds") || There("hd/models/grunt.png") || There("built/models/red/GRUNT_3.json"));
+        Assert.True(AssetDownload.Playable(game, "experimental"));
+        Assert.True((await AssetDownload.Check(game, "experimental", source)).Current);
+
+        // HD beside it: what it takes is told, only that is fetched, and until it is there the game still plays without it.
+        var both = AssetDownload.OriginalLook | AssetDownload.HdLook;
+        Assert.True(AssetDownload.Change(game, "experimental", both)!.Value.Download > 0);
+        AssetDownload.Choose(game, both);
+        Assert.True(AssetDownload.Playable(game, "experimental"));
+        status = await AssetDownload.Check(game, "experimental", source);
+        Assert.False(status.Current);
+        Assert.Equal(["classic/built/models/red/GRUNT_3.json", "classic/hd/models/grunt.png.dds"], status.Plan.Fetch.Select(file => file.Key).Order(StringComparer.Ordinal));
+        await AssetDownload.Update(game, status, key, source, _ => { });
+        Assert.True(There("hd/models/grunt.png.dds") && There("built/models/red/GRUNT_3.json"));
+        // An enlarged picture whose compressed copy is there is needed by none.
+        Assert.False(There("hd/models/grunt.png"));
+        Assert.Equal(both, AssetDownload.State.Load(game).Looks);
+
+        // Back to the original alone: the others' files go.
+        AssetDownload.Choose(game, AssetDownload.OriginalLook);
+        await AssetDownload.Update(game, await AssetDownload.Check(game, "experimental", source), key, source, _ => { });
+        Assert.False(There("hd/models/grunt.png.dds") || There("built/models/red/GRUNT_3.json"));
+        Assert.True((await AssetDownload.Check(game, "experimental", source)).Current);
+    }
+
+    [Fact]
+    public async Task A_player_with_every_file_from_before_is_asked_only_when_something_changes()
+    {
+        var (classic, copy, bucket) = (Classic(), Copy(), new FakeBucket());
+        Publish(bucket, "experimental", classic, copy);
+        var (game, key) = (Folder("game"), AssetPack.Key(copy));
+        var source = new AssetDownload.HttpSource("https://bucket.test", bucket);
+        Run(game, "experimental", key, bucket);
+        PublishLooks(bucket, classic, copy);
+        Assert.False((await AssetDownload.Check(game, "experimental", source)).Asks);
+
+        Write(classic, "models/red/GRUNT_1.json", "{\"parts\":[2]}");
+        PublishLooks(bucket, classic, copy);
+        var status = await AssetDownload.Check(game, "experimental", source);
+        Assert.True(status.Asks);
+        // Without a choice (an automated import) everything is brought, as before.
+        await AssetDownload.Update(game, status, key, source, _ => { });
+        Assert.True(File.Exists(Path.Combine(game, "classic", "built", "models", "red", "GRUNT_3.json")));
+    }
+
     [Fact]
     public void The_standard_and_the_experimental_list_share_the_files_they_have_alike()
     {

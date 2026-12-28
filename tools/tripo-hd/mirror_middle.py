@@ -1,16 +1,22 @@
 """A finished piece made the same left and right: one half is cut off at the middle and the other mirrored over it, with
 its paint (user 2026-12-17 on the Grunt 3's hull: "in der Mitte spiegeln"; Tripo builds and paints the halves a little
 differently). Both halves share the UVs of the one that stays, so writing or one-sided details would come out twice.
-    blender -b --factory-startup --python-exit-code 1 -P mirror_middle.py -- <in.glb> <out.glb> [--keep left|right]
+    blender -b --factory-startup --python-exit-code 1 -P mirror_middle.py -- <in.glb> <out.glb> [--keep left|right|top|bottom] [--at 0.5]
 The piece stands as reduce_piece.py leaves it, front along Blender's +x; left and right are those of the front view of
-its sheet (sheet_glb.py), left kept by default. The cut is at the middle of its width. Then fit_piece.py as usual."""
+its sheet (sheet_glb.py), left kept by default. The cut is at the middle of its width. --keep top or bottom cuts at the
+middle of its height instead and mirrors that half down or up (user 2026-12-20 on the Knight 4's plasma cannon:
+"die oberseite der plasma waffe nach unten spiegeln"). --at moves the cut: the share of the width or height from its
+low end (a cut at 0.3 with --keep top makes the piece 1.4 times as tall: "etwas weiter unten gespiegelt").
+Then fit_piece.py as usual."""
 import os, sys
 import bpy
 import numpy as np
 
 args = sys.argv[sys.argv.index("--") + 1:]
 source, out = os.path.abspath(args[0]), os.path.abspath(args[1])
-side = 1.0 if "--keep" in args and args[args.index("--keep") + 1] == "right" else -1.0  # the front view's right is +y
+keep = args[args.index("--keep") + 1] if "--keep" in args else "left"
+side = 1.0 if keep in ("right", "top") else -1.0  # the front view's right is +y, up is +z
+AX = 2 if keep in ("top", "bottom") else 1
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=source)
 obj = next(o for o in bpy.context.scene.objects if o.type == "MESH")
@@ -22,18 +28,19 @@ mesh.calc_loop_triangles()
 co = np.array([v.co for v in mesh.vertices])
 nrm = np.array([n.vector for n in mesh.corner_normals])
 uv = np.array([l.uv for l in mesh.uv_layers.active.data])
-middle = (co[:, 1].min() + co[:, 1].max()) / 2
+at = float(args[args.index("--at") + 1]) if "--at" in args else 0.5
+middle = co[:, AX].min() + at * (co[:, AX].max() - co[:, AX].min())
 new = []
 for t in mesh.loop_triangles:
     poly = [np.r_[co[v], nrm[l], uv[l]] for v, l in zip(t.vertices, t.loops)]
     cut = []
     for a, b in zip(poly, poly[1:] + poly[:1]):  # clipped against the middle, everything on an edge in between with it
-        da, db = (a[1] - middle) * side, (b[1] - middle) * side
+        da, db = (a[AX] - middle) * side, (b[AX] - middle) * side
         if da >= 0:
             cut.append(a)
         if (da > 0) != (db > 0) and da != db and min(abs(da), abs(db)) > 1e-7:
             c = a + (b - a) * da / (da - db)
-            c[1] = middle
+            c[AX] = middle
             cut.append(c)
     new += [(cut[0], cut[k], cut[k + 1]) for k in range(1, len(cut) - 1)]
 half = np.array(new)
@@ -43,7 +50,7 @@ half = half[area > 1e-10]
 # left a seam down the Grunt 3's hip.
 half[..., 3:6] /= np.maximum(np.linalg.norm(half[..., 3:6], axis=-1, keepdims=True), 1e-9)
 other = half[:, ::-1].copy()
-other[..., 1], other[..., 4] = 2 * middle - other[..., 1], -other[..., 4]
+other[..., AX], other[..., AX + 3] = 2 * middle - other[..., AX], -other[..., AX + 3]
 both = np.concatenate([half, other])
 verts, index = np.unique(np.round(both[..., :3].reshape(-1, 3), 6), axis=0, return_inverse=True)
 made = bpy.data.meshes.new(mesh.name)

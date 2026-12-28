@@ -22,6 +22,10 @@ boot_splash/use_filter=true
 config/icon="res://assets/icon.png"
 config/windows_native_icon="res://assets/icon.ico"
 
+[autoload]
+
+Gamepad="*res://scripts/Gamepad.cs"
+
 [dotnet]
 
 project/assembly_name="Machines"
@@ -41,6 +45,7 @@ texture={
 
 [rendering]
 
+limits/global_shader_variables/buffer_size=262144
 textures/default_filters/anisotropic_filtering_level=4
 anti_aliasing/quality/screen_space_aa=2
 lights_and_shadows/contact_shadow/enabled=true

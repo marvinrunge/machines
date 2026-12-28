@@ -74,7 +74,7 @@ public static partial class HangarText
             line = Lang.T("First heavy slot of the line: any heavy weapon fits on the left.");
         else if (special.HasFlag(ChassisSpecial.Plough))
             line = Lang.T("Ram plough: hits from the front cost {0} % less. A built-in dash every {1} s knocks over whatever it meets and deals it {2} damage.",
-                Percent(1 - WiredBalance.PloughShare), Number(chassis.Dash ?? 0), WiredBalance.RamDamage);
+                Percent(1 - chassis.PloughShare), Number(chassis.Dash ?? 0), chassis.RamDamage);
         else if (special.HasFlag(ChassisSpecial.Harvest))
             line = battle
                 ? Lang.T("Harvest: every kill within {0} m gives back {1} % armour.", Number(WiredBalance.HarvestReach), Percent(WiredBalance.HarvestArmour))
@@ -109,6 +109,11 @@ public static partial class HangarText
             if (level.Locomotion == Locomotion.Glider)
                 line += " " + Lang.T("Flies: weapons of {0} m or less cannot reach it, and it crosses water.", 20);
         }
+        if (chassis.Slots.Count(s => s.Automatic) is > 0 and var guns)
+        {
+            var auto = Lang.T("{0} automatic guns pick their own targets and fire by themselves; key {1} holds their fire.", guns, KeyMap.Name(KeyMap.Act.AutoGuns));
+            line = line is null ? auto : $"{line} {auto}";
+        }
         return line;
     }
 
@@ -133,10 +138,12 @@ public static partial class HangarText
     /// </summary>
     private static string TowerList(WiredChassis chassis, MachineLevel level)
     {
+        if (chassis.Builds is { } own)
+            return string.Join(", ", WiredCatalogue.Towers.Where(t => own.Contains(t.Id)).Select(WiredHud.TowerName));
         if (level.MostAdvancedConstruction is not { } most)
             return "";
         var order = Paths.Data.ConstructionOrder.UpTo(most).Where(e => e.Type == WiredTower.Type).ToList();
-        var towers = WiredCatalogue.Towers.Where(t => order.Any(e => e.SubType == t.SubType && e.HardwareLevel == t.Level)).ToList();
+        var towers = WiredCatalogue.Towers.Where(t => t.Kind == WiredTower.Type && order.Any(e => e.SubType == t.SubType && e.HardwareLevel == t.Level)).ToList();
         return string.Join(", ", towers.GroupBy(t => t.SubType).Select(kind =>
         {
             var (low, high) = (kind.Min(t => t.Level), kind.Max(t => t.Level));

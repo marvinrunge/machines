@@ -80,7 +80,7 @@ public static class StoryParts
     /// One from before the modules has the first four alone.
     /// </summary>
     public static string Outfit(HeroLoadout loadout) =>
-        string.Join('|', Enum.GetValues<Combat.Mounting>().Select(m => loadout.Weapon(m)?.Catalogue ?? "").Prepend(loadout.Chassis.Catalogue)
+        string.Join('|', Combat.Mountings.Driven.Select(m => loadout.Weapon(m)?.Catalogue ?? "").Prepend(loadout.Chassis.Catalogue)
             .Append(Slots(loadout.Modules)).Append(Slots(loadout.Abilities)));
 
     /// <summary>What the trio wears now, in seat order; empty for a seat without a hero's state.</summary>

@@ -24,6 +24,8 @@ public readonly record struct HangarBox(float X, float Y, float Width, float Hei
 public sealed record HangarLayout(HangarBox Plate, HangarBox Status, HangarBox Button, IReadOnlyDictionary<WiredSlot, HangarBox> Cards)
 {
     private const float Pad = 14, Gap = 10, Foot = 50, WeaponHeight = 104, SmallHeight = 84, LeastHeight = 62, MostCard = 238, MostModule = 178, MostPlate = 330;
+    // With automatic mounts too, up to eight cards share the one column of a narrow stage.
+    private const float LeastStacked = 46;
     private const float ButtonWidth = 170, ButtonHeight = 44, PlateHeight = 84;
 
     /// <summary>From this width of stage on there is room for a column on each side.</summary>
@@ -32,8 +34,11 @@ public sealed record HangarLayout(HangarBox Plate, HangarBox Status, HangarBox B
     /// <summary>All that stands on the stage, which the hero has to stand clear of.</summary>
     public IEnumerable<HangarBox> Boxes => Cards.Values.Append(Plate).Append(Status).Append(Button);
 
-    /// <summary>The stage for a chassis with a top mount or without, and so many modules.</summary>
-    public static HangarLayout For(float width, float height, bool top, int modules)
+    /// <summary>
+    /// The stage for a chassis with a top mount or without, so many modules, and so many automatic mounts: their cards, lower
+    /// than the driven weapons', stand under the columns, the first on the left gun's side, the others on the right gun's.
+    /// </summary>
+    public static HangarLayout For(float width, float height, bool top, int modules, int autos = 0)
     {
         var foot = height - Pad - Foot;
         var button = new HangarBox(width - Pad - ButtonWidth, foot + (Foot - ButtonHeight) / 2, ButtonWidth, ButtonHeight);
@@ -53,6 +58,16 @@ public sealed record HangarLayout(HangarBox Plate, HangarBox Status, HangarBox B
                 cards[WiredSlot.Weapon(Mounting.Top)] = new HangarBox(Pad, left, card, WeaponHeight);
             cards[WiredSlot.Ability(0)] = new HangarBox(right, left, card, SmallHeight);
             cards[WiredSlot.Ability(1)] = new HangarBox(right, left + SmallHeight + Gap, card, SmallHeight);
+            if (autos > 0)
+            {
+                // By the mount: the first is on the machine's left, as the left gun is; the third, on its middle line, where there is room.
+                var (nearRight, nearLeft) = (left + (top ? WeaponHeight + Gap : 0), left + 2 * (SmallHeight + Gap));
+                int[] rightSide = autos > 1 ? autos > 2 ? [2, 3] : [2] : [];
+                var tall = Math.Clamp(Math.Min((row - Gap - nearRight - Gap * (rightSide.Length - 1)) / Math.Max(1, rightSide.Length), row - Gap - nearLeft), LeastHeight, SmallHeight);
+                cards[WiredSlot.Weapon(Mounting.Auto1)] = new HangarBox(right, nearLeft, card, tall);
+                for (var i = 0; i < rightSide.Length; i++)
+                    cards[WiredSlot.Weapon(Mounting.Top + rightSide[i])] = new HangarBox(Pad, nearRight + i * (tall + Gap), card, tall);
+            }
             (plateFrom, plateTo) = (Pad + card + Gap, right - Gap);
         }
         else
@@ -62,6 +77,8 @@ public sealed record HangarLayout(HangarBox Plate, HangarBox Status, HangarBox B
             var stack = new List<WiredSlot> { WiredSlot.Weapon(Mounting.Right), WiredSlot.Weapon(Mounting.Left) };
             if (top)
                 stack.Add(WiredSlot.Weapon(Mounting.Top));
+            for (var auto = 1; auto <= autos; auto++)
+                stack.Add(WiredSlot.Weapon(Mounting.Top + auto));
             var weapons = stack.Count;
             stack.Add(WiredSlot.Ability(0));
             stack.Add(WiredSlot.Ability(1));
@@ -75,7 +92,7 @@ public sealed record HangarLayout(HangarBox Plate, HangarBox Status, HangarBox B
             }
             var (weapon, small) = (WeaponHeight, SmallHeight);
             if (weapons * WeaponHeight + 2 * SmallHeight + gaps > room)
-                weapon = small = Math.Max(LeastHeight, Math.Min(SmallHeight, (room - gaps) / stack.Count));
+                weapon = small = Math.Max(autos > 0 ? LeastStacked : LeastHeight, Math.Min(SmallHeight, (room - gaps) / stack.Count));
             var y = Pad;
             for (var i = 0; i < stack.Count; i++)
             {

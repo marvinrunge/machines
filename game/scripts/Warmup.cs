@@ -354,6 +354,23 @@ public partial class Warmup : Node3D
                 }
                 continue;
             }
+            if (_world.Battle is { Options.Arena: not null } arena)
+            {
+                var plays = arena.Teams.Any(team => team.Contains(race));
+                foreach (var (kind, key) in ArenaCast(!plays, _world.Growing))
+                    if (Add(world, race, kind, key, ground) is { } actor)
+                    {
+                        actors.Add(actor);
+                        if (ActorView.ModelOf(actor) is var (id, size) && shown.Add(id))
+                            models.Add((id, look, size));
+                    }
+                foreach (var id in (plays ? ArenaDonors(_world.Growing) : []).Where(shown.Add))
+                {
+                    models.Add((id, look, Vector3.One * 3));
+                    bare.Add((id, look));
+                }
+                continue;
+            }
             foreach (var item in _world.Data.ResearchTree.Items)
             {
                 if (Add(world, race, item.Kind, item.Key, ground) is { } actor)
@@ -416,6 +433,8 @@ public partial class Warmup : Node3D
         {
             Report("Machines and buildings", 0.45f + 0.11f * views.Count / actors.Count);
             views.Add((actor, Show(NextGroup(), actor)));
+            if (_world.Arena is not null && GraphicsSettings.Effects)
+                ActorView.MakeTriangles(views[^1].Item2);
             yield return false;
         }
         foreach (var (id, look) in bare)
@@ -436,6 +455,8 @@ public partial class Warmup : Node3D
                     var hero = RigView.Create(rig);
                     NextGroup().AddChild(hero);
                     hero.GlobalPosition = ActorView.World(ground);
+                    if (_world.Arena is not null && GraphicsSettings.Effects)
+                        ActorView.MakeTriangles(hero);
                 }
                 yield return false;
             }
@@ -650,11 +671,27 @@ public partial class Warmup : Node3D
         effects.ChargerFires(from, to, 2);
         effects.PulseRing(from, Vector3.Right);
         Blowup.PulseDisc(from, Vector3.Right, _assets, effects);
-        foreach (var particles in new[] { Effects.DustTrail(), Effects.Plume(4, 3, 6, 2, new Color(0.1f, 0.1f, 0.1f, 0.7f)), Effects.Puffs(3, 1, 2, 1), Effects.VapourTrail(), Effects.DamageFire(2, 3) })
+        foreach (var particles in new[] { Effects.DustTrail(), Effects.BuildingSmoke(10, 10, (0.1f, 0.1f, 0.1f), true), Effects.Plume(4, 3, 6, 2, new Color(0.1f, 0.1f, 0.1f, 0.7f)), Effects.Puffs(3, 1, 2, 1), Effects.VapourTrail(), Effects.DamageFire(2, 3) })
         {
             particles.Emitting = true;
             stage.AddChild(particles);
             particles.GlobalPosition = at + Vector3.Up;
+        }
+        // What the abilities of an arena's growing heroes are drawn with.
+        if (_world.Growing)
+        {
+            var smoke = Effects.SmokeBank(4);
+            smoke.Emitting = true;
+            foreach (var skill in new Node3D[]
+            {
+                new MeshInstance3D { Mesh = new QuadMesh { Size = Vector2.One * 4 }, MaterialOverride = WiredMarks.AreaSample(), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off },
+                new MeshInstance3D { Mesh = new QuadMesh { Size = Vector2.One * 4 }, MaterialOverride = WiredMarks.AreaSample(over: true), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off },
+                Effects.NewShield(HudInk.Ice, -1), FormShell.Rehearsal(), Effects.NewBeam(HudInk.Ice, 5), smoke, Effects.NewAtomSign(HudInk.Gold, 4),
+            })
+            {
+                stage.AddChild(skill);
+                skill.GlobalPosition = at + Vector3.Up;
+            }
         }
         // A wreck, a land mine and an artefact's damage, as Game lays them.
         foreach (var name in new[] { "debris", "lmine" })

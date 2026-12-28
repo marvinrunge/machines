@@ -31,6 +31,7 @@ public partial class MachineDisplay : MachineScreen
     private readonly ClassicAssets _assets;
     private int _next;
     private double _shownFor;
+    private readonly Loading _loading;
 
     /// <summary>The machine on the screen now, for the caption under it.</summary>
     public string Caption { get; private set; } = "";
@@ -45,7 +46,7 @@ public partial class MachineDisplay : MachineScreen
     public MachineDisplay(ClassicAssets assets, int? first = null)
     {
         _assets = assets;
-        Preload(assets);
+        _loading = Preload(assets);
         _next = first ?? (int)(GD.Randi() % Machines.Length);
     }
 
@@ -103,11 +104,21 @@ public partial class MachineDisplay : MachineScreen
     {
         MouseFilter = MouseFilterEnum.Ignore;
         base._Ready();
-        ShowNext();
+        if (_loading.Task.IsCompleted)
+            ShowNext();
     }
 
     public override void _Process(double delta)
     {
+        // Nothing before all are loaded: asking for one that a worker is still loading holds this thread until it is done, and
+        // the worker may itself be waiting for this thread to serve the renderer. The menu then never came up (2026-12-23).
+        if (!_loading.Task.IsCompleted)
+        {
+            base._Process(delta);
+            return;
+        }
+        if (Turntable is null)
+            _shownFor = Shown;
         _shownFor += delta;
         Yaw += (float)delta * 0.35f;
         if (_shownFor >= Shown)

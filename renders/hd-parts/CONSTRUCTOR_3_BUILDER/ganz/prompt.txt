@@ -1,0 +1,16 @@
+The picture is a sheet of four views of one low-poly game machine, the "Builder", a tracked construction robot: top left three-quarter view from the front left, top right straight from the front, bottom left from its side, bottom right from behind.
+
+Redraw this exact machine as a high-quality, realistic game model, the same four views, each in the same place, size and pose in its cell, on a plain white background. Keep every part's shape, proportions and position: the tall wedge-shaped body that widens to the top, standing on a short neck between the tracks, the two arms hanging down in front of it, each ending in a three-finger gripper of bare steel, the small eye box low on the front with its two white eyes and two thin antennas, and the two track boxes with sloped ends and a round hub on their sides.
+
+Redraw:
+- Keep the colours where the reference has them: signal red armour, black and dark gunmetal where it is black or dark grey, the yellow and orange areas as clearly bounded yellow panels, the small yellow lights, the yellow-and-black warning stripes as narrow crisp painted bands. About as much black as the reference, not more red.
+- The round yellow emblem on the upper front becomes a round bolted hatch, yellow on dark metal, with the emblem's dark marks as raised relief.
+- The yellow slats beside it become deep recessed vents with yellow slats.
+- The dark side openings with white bars become deep dark grilles with real bars.
+- The dark machinery at the back under the body becomes real dark steel machinery, plates and ribs, no pipes.
+- The arms are red armour shells over a dark gunmetal core, joined by plain hinges.
+- Painted panels, seams and vents become real geometry: bevelled plates, deep seams, bolts, recessed slats.
+- The track boxes: their red side covers are thick armoured plates with the round hub and the blue slats as real relief; the band on top and below is a plain smooth dark band, no links, no wheels showing.
+- Joints are plain hinges and pins where two pieces meet. No hydraulic pistons, cylinders or hoses.
+- Matt, worn paint: chipped edges, scratches, grime in recesses. Not glossy.
+- No text, no labels, no grid lines, no extra parts, nothing added beside the machine.

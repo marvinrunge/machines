@@ -1,0 +1,8 @@
+The picture is a sheet with four flat orthographic views of one leg of a six-legged combat robot from a strategy game: from the outside (top left), side (top right), from the inside (bottom left), other side (bottom right). The leg has three rigid segments: the thigh reaches out from the body, the shin plate comes down steeply, the claw ends in a sharp point. Repaint the sheet as a high-detail, realistic game asset. This is a material and surface upgrade only; a 3D model is built from the four views.
+- Do not change the silhouette, the size, the place or the flat orthographic projection of any view. Every outer edge and corner stays exactly where it is.
+- Each segment is one closed solid block of armour plates; the inner side is closed by plain dark panels too.
+- The segments meet in one plain hinge each: a short dark steel pin across the full width, so the claw visibly touches the shin plate.
+- Colours as in the picture, translated to worn metal: thigh of mid-grey steel armour with dark gunmetal undersides; shin plate of dark gunmetal with a black band at its top that carries three yellow-orange painted patches, and one long yellow-orange stripe in a recessed slot on each flank; claw of lighter bare steel with dark seams and a dark sharp tip.
+- Matt, worn surfaces: chipped to bare metal on edges and corners, scratched, grime in the recesses and round the bolts. Not glossy, not chrome, not plastic.
+- Seams, slots and plates are real recessed or raised geometry with bevelled edges. Few, large, clear shapes; the leg is small in the game.
+- The four views agree with each other. No pistons, cables or hoses, no lamps, no logo, no writing. Flat even light, no shadows on the ground, plain white background, no lines between the cells.

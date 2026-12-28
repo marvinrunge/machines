@@ -1,0 +1,3 @@
+# vergleich.sh: pictures of the present Tripo spider in the same Studio; its textures lie in classic only while it runs
+cd /c/Projekte/machines; S=.claude/worktrees/spieltest/classic; mine=(); for p in torso hips leg blade eyes ears; do d=classic/meshy/textures/l7-spider-$p; [ -e $d ] || { cp -r $S/meshy/textures/l7-spider-$p $d; mine+=($d); }; done
+bash renders/hd-parts/hand-spinne/bild.sh tripo C:/Projekte/machines/$S/built/models/red/GEO_LOCATOR_2_SPIDER_WIRED.json 35_25 215_20; WALK=run,24 bash renders/hd-parts/hand-spinne/bild.sh tripolauf C:/Projekte/machines/$S/built/models/red/GEO_LOCATOR_2_SPIDER_WIRED.json 90_5 35_15; [ ${#mine[@]} -gt 0 ] && rm -r "${mine[@]}"; ls -d classic/meshy/textures/l7-spider-* 2>/dev/null

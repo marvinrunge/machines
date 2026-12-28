@@ -1,0 +1,6 @@
+Repaint this exact 3D model with realistic, high-detail materials. This is a material and surface upgrade only.
+- Do not change the silhouette, the camera, the perspective or the proportions. Every outer edge and every corner stays exactly where it is in the picture, the object keeps exactly its size and place in the frame.
+- The big box in the middle is armour: matt worn red paint on its large faces, about half of it black or dark metal in clearly bounded areas, chipped edges with bare metal, panel seams and small bolts drawn into its existing faces.
+- The gun in front and the parts at the back become worn gunmetal and dark steel, matt, with fine seams, ribs following the existing grooves, and a deep round dark barrel opening.
+- The striped plate on the side keeps its ribs as real raised slats of brushed steel.
+- One or two small yellow markings. No logo, no writing, nothing added, nothing removed. White background.

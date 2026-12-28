@@ -1,0 +1,5 @@
+Repaint this exact 3D model with realistic, high-detail materials. This is a material and surface upgrade only.
+- Do not change the silhouette, the camera, the perspective or the proportions. Every outer edge and every corner stays exactly where it is in the picture, the object keeps exactly its size and place in the frame.
+- The dark body becomes worn gunmetal and dark metal, matt, with fine panel seams, small bolts and shallow ribs drawn into its existing faces, following the existing grooves and ribs of the picture.
+- The green face stays exactly where it is and keeps its shape; it becomes a bright glowing green energy surface with a little depth, and a thin green glow on the inner edge of the dark rim.
+- Two or three small yellow markings. No red, nothing added, nothing removed. White background.

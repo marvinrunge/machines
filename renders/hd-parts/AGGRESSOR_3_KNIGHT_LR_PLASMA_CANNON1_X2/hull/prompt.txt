@@ -1,0 +1,26 @@
+The picture is a reference sheet of the bare hull of the Knight 3, a small combat robot from a 1999 real-time strategy game: top left the FRONT, top right one SIDE, bottom left the BACK, bottom right the OTHER SIDE, orthographic, at eye level, the same scale in every cell, on white. What it moves on (tracks, wheels, legs or hover pods), its weapons and its eye box have been taken off; they are remade as parts of their own and fitted later.
+
+Redraw this hull as a newer, better, high-detail version for a modern game, as the same 2x2 sheet:
+- Exactly the same four views in the same cells, the same scale and the same outline and proportions in each, so the four views still match each other and a 3D model can be built from them. Work as if painting over the picture: every outline stays where it is, and nothing new sticks out beyond it (no added fin, piston, hose or antenna).
+- Keep its shape language and its colours in the same places, but for the house style, which every unit of the remake follows:
+  - Armour plates are the race's colour, on this sheet a strong, slightly orange signal red, with their rims, frames and tips. No armour is orange, yellow, ochre or brown.
+  - What is not armour is dark gunmetal: the frame, joints, vents, grilles, hoses, undersides.
+  - Yellow only as narrow recessed lights where the reference glows yellow. A large yellow or orange area becomes red armour.
+  - Markings and lights in a second colour are small separate details with crisp edges, never blended into the armour.
+  - Matt, worn paint: chipped to bare metal on edges and corners, scratched, grime in the recesses and round the bolts. Not clean, not glossy, not plastic.
+  - Plates with bevelled edges, seams between them, rivets or bolts along the seams. Flat faces stay flat and round ones round.
+  - Joints are plain hinges, pins or sleeves of dark steel, only where two pieces meet. No hydraulic pistons, cylinders, pumps or struts anywhere: nothing on the model can slide.
+  - What glows in the reference stays glowing in its own colour: a laser's core, coils, lenses, energy cells. It is a device left open to see, never closed with armour plates.
+- Turn the painted-on details into real geometry: armour plates with panel lines, recessed vents, hinges, small hatches.
+- Where the parts that were taken off attach, leave plain, closed sockets or mounting plates, no stumps of them.
+- No eyes, no eye box, no lenses, no lights that read as eyes, no visor, no face: dark painted openings become recessed vents or hatches.
+- No tracks, no wheels, no legs, no guns, no emblem, no text, no labels.
+- Still a stylised, readable game unit, not a realistic military vehicle.
+- Plain white background, soft even studio light, no shadows on the ground, no lines between the cells.
+- About half of the hull is dark gunmetal and black, as in the original: the frame, the lower body, the recessed bands and the undersides. Red only on the armour plates. No orange areas.
+- An earlier attempt was rejected for these faults; do not repeat them:
+  - The top right view did not keep the outline of the reference (only 59% of it overlaps): same view, same size, same place in its cell.
+  - The bottom right view did not keep the outline of the reference (only 58% of it overlaps): same view, same size, same place in its cell.
+  - Make the front views consistent by using matching light strips and center plates across both cells.
+  - Remove the protruding brackets and rear arms to conform strictly to the outline in picture 1.
+  - Paint all outer armor plating red instead of leaving the wings and center plates bare grey metal.

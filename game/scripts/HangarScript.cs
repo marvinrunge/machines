@@ -11,6 +11,7 @@ namespace Machines.Game;
 /// <item><c>look</c>: a picture of the screen as it comes up, in the look of MACHINES_LOOK, and quits;</item>
 /// <item><c>path</c>: at creation, the chassis path with a click on a closed chassis, and quits;</item>
 /// <item><c>full</c>: drags onto a slot, onto a wrong slot, takes off, changes chassis, fires and starts the run;</item>
+/// <item><c>paint</c>: at creation or in the pod, paints the hero by clicks, resets a colour, changes the lamp, goes on, and quits;</item>
 /// <item><c>start</c>: starts the run with the remembered hero;</item>
 /// <item><c>match</c>: over a run (<see cref="Game.ScriptHangar"/>), the same drag through the Wired commands;</item>
 /// <item><c>shop</c>: over a run, all of the shop from the pod to the wave, with the checksum after each step, the hero driven in;</item>
@@ -60,6 +61,9 @@ public partial class HangarScript(HangarPage page, string folder, string what) :
                 break;
             case "full":
                 await Full();
+                break;
+            case "paint":
+                await Paint();
                 break;
             case "start":
                 await Start();
@@ -453,6 +457,43 @@ public partial class HangarScript(HangarPage page, string folder, string what) :
     public static bool Started { get; private set; }
 
     /// <summary>Presses the button that starts the run.</summary>
+    private async Task Paint()
+    {
+        async Task Press(Control control)
+        {
+            await Move(control.GetGlobalRect().GetCenter());
+            await Click(MouseButton.Left);
+            await Wait(0.3);
+        }
+
+        IEnumerable<T> All<T>() where T : Control => page.FindChildren("*", "", true, false).OfType<T>().Where(c => c.IsVisibleInTree() && !c.IsQueuedForDeletion());
+        ChipButton Word(string text) => All<ChipButton>().First(b => b.Text == Lang.T(text).ToUpperInvariant());
+
+        await Press(Word("Paint job"));
+        foreach (var name in new[] { "Main colour", "Second colour", "Metal colour", "Lights" })
+        {
+            if (All<PaintChip>().FirstOrDefault(c => c.Text == Lang.T(name)) is not { } coat)
+            {
+                Say($"{name}: not offered");
+                continue;
+            }
+            await Press(coat);
+            await Press(All<PaintChip>().Where(c => c.Text is null).ElementAt(9));
+            Say($"{name}: {page.Desk.Paint}");
+        }
+        await Picture("paint-chosen");
+        await Press(Word("Race's colour"));
+        Say($"lights back: {page.Desk.Paint}");
+        await Press(All<ColourLamp>().ElementAt(2));
+        Say($"lamp: {page.Desk.Look}, {page.Desk.Paint}");
+        await Picture("paint-lamp");
+        await Press(Word("To the values"));
+        await Picture("paint-values");
+        var tree = GetTree();
+        tree.CreateTimer(1.5).Timeout += () => tree.Quit();
+        await Press(Word("Back"));
+    }
+
     private async Task Start()
     {
         Started = true;

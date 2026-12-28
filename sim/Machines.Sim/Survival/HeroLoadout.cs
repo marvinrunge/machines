@@ -11,7 +11,8 @@ public sealed record HeroLoadout
     public required WiredItem Chassis { get; init; }
 
     /// <summary>
-    /// The weapon on each mounting, by <see cref="Mounting"/>: left, right, top. Null for an empty or missing slot. Where a
+    /// The weapon on each mounting, by <see cref="Mounting"/>: left, right, top, and only on a chassis with automatic mounts
+    /// one place for each of those too, so that every other loadout is as it was. Null for an empty or missing slot. Where a
     /// slot carries a battery, this is its first copy, copy 0.
     /// </summary>
     public required IReadOnlyList<WiredItem?> Weapons { get; init; }
@@ -23,7 +24,7 @@ public sealed record HeroLoadout
     /// </summary>
     public IReadOnlyList<IReadOnlyList<WiredItem>> Copies { get; init; } = NoCopies;
 
-    private static readonly IReadOnlyList<IReadOnlyList<WiredItem>> NoCopies = [[], [], []];
+    private static readonly IReadOnlyList<IReadOnlyList<WiredItem>> NoCopies = [[], [], [], [], [], []];
 
     /// <summary>One place for each module slot of the chassis.</summary>
     public required IReadOnlyList<WiredItem?> Modules { get; init; }
@@ -33,11 +34,15 @@ public sealed record HeroLoadout
     /// <summary>The board's sockets (<see cref="WiredChips.Traces"/>).</summary>
     public required IReadOnlyList<WiredItem?> Chips { get; init; }
 
+    /// <summary>The places for weapons a chassis has: the three driven mountings, and its automatic ones up to the last.</summary>
+    private static int WeaponPlaces(WiredChassis? chassis) =>
+        chassis is null ? Mountings.Driven.Count : Math.Max(Mountings.Driven.Count, chassis.Slots.Max(s => (int)s.Mounting) + 1);
+
     /// <summary>A chassis with nothing on it.</summary>
     public static HeroLoadout Bare(WiredItem chassis) => new()
     {
         Chassis = chassis,
-        Weapons = new WiredItem?[3],
+        Weapons = new WiredItem?[WeaponPlaces(WiredCatalogue.FindChassis(chassis.Catalogue))],
         Modules = new WiredItem?[WiredCatalogue.FindChassis(chassis.Catalogue)?.Modules ?? 0],
         Abilities = new WiredItem?[WiredBalance.AbilitySlots],
         Chips = new WiredItem?[WiredBalance.ChipSockets],
@@ -46,11 +51,11 @@ public sealed record HeroLoadout
     public WiredChassis ChassisEntry => WiredCatalogue.FindChassis(Chassis.Catalogue)
         ?? throw new KeyNotFoundException($"no chassis '{Chassis.Catalogue}'");
 
-    public WiredItem? Weapon(Mounting mounting) => Weapons[(int)mounting];
+    public WiredItem? Weapon(Mounting mounting) => (int)mounting < Weapons.Count ? Weapons[(int)mounting] : null;
 
     /// <summary>The weapons on a mounting: copy 0, then its copies; empty for an empty or missing slot.</summary>
     public IReadOnlyList<WiredItem> Battery(Mounting mounting) =>
-        Weapons[(int)mounting] is { } first ? [first, .. Copies[(int)mounting]] : [];
+        Weapon(mounting) is { } first ? [first, .. Copies[(int)mounting]] : [];
 
     /// <summary>Where a worn weapon stands in its battery, 0 for the first copy or a single weapon; null for anything else.</summary>
     public int? CopyOf(int item)
@@ -215,16 +220,16 @@ public sealed record HeroLoadout
     public HeroLoadout OnChassis(WiredItem chassis)
     {
         var entry = WiredCatalogue.FindChassis(chassis.Catalogue) ?? throw new KeyNotFoundException($"no chassis '{chassis.Catalogue}'");
-        var weapons = new WiredItem?[Weapons.Count];
-        var copies = new IReadOnlyList<WiredItem>[Weapons.Count];
+        var weapons = new WiredItem?[WeaponPlaces(entry)];
+        var copies = new IReadOnlyList<WiredItem>[NoCopies.Count];
+        Array.Fill(copies, []);
         // The mountings whose battery must find another slot.
         var homeless = new List<int>();
         for (var i = 0; i < Weapons.Count; i++)
         {
-            copies[i] = [];
             if (Weapons[i] is not { } item)
                 continue;
-            if (Fits(entry, (Mounting)i, item))
+            if (i < weapons.Length && Fits(entry, (Mounting)i, item))
                 (weapons[i], copies[i]) = (item, Copies[i]);
             else
                 homeless.Add(i);
@@ -232,7 +237,7 @@ public sealed record HeroLoadout
         foreach (var left in homeless)
         {
             var item = Weapons[left]!;
-            var free = Enum.GetValues<Mounting>().Where(m => weapons[(int)m] is null && Fits(entry, m, item)).Cast<Mounting?>().FirstOrDefault();
+            var free = Enum.GetValues<Mounting>().Where(m => (int)m < weapons.Length && weapons[(int)m] is null && Fits(entry, m, item)).Cast<Mounting?>().FirstOrDefault();
             if (free is { } mounting)
                 (weapons[(int)mounting], copies[(int)mounting]) = (item, Copies[left]);
         }

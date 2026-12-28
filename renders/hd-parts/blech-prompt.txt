@@ -1,0 +1,7 @@
+The picture shows one flat outer side cover of a tank track unit of a game machine, seen straight from the side, on white.
+
+Redraw it as the side cover of a high-quality, realistic game model: exactly the same outline, size and place in the picture, seen straight from the side, on plain white background, nothing outside the outline.
+- Keep the layout of the reference's details where they are and as large as they are, and make them real relief: a thick armoured plate with bevelled rims, raised and bolted panels, deep recessed grilles and slots, bolts along the seams.
+- Keep the colours where the reference has them: signal red armour, dark gunmetal and black where it is dark, yellow and orange details stay yellow and orange as clear separate panels.
+- Matt, worn paint: chipped rims with bare metal, scratches, grime in the recesses. Not glossy.
+- No wheels, no track links, no belt, no text, no hydraulic parts, nothing added outside the plate.

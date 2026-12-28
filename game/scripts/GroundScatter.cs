@@ -117,10 +117,12 @@ public partial class GroundScatter : Node3D
                 {
                     var (_, perGrass, perGround) = decoration[d];
                     float Density((float Grass, float Stones, Color, Color) k) => perGrass * k.Grass + (k.Stones > 0 ? perGround : 0);
-                    var most = corners.Max(Density);
+                    // What grows on grass stands in patches, each kind in its own; a clearing between has hardly any.
+                    var most = corners.Max(Density) * (perGrass > 0 ? MostClump : 1);
+                    var kind = d;
                     Scatter(random, a, b, c, Count(random, area * most), plantsOf[w, d], (at, r) =>
                         new Transform3D(new Basis(Vector3.Up, (float)r.NextDouble() * Mathf.Tau).Scaled(Vector3.One * (0.8f + 0.5f * (float)r.NextDouble())), at - Vector3.Up * 0.1f),
-                        (at, r) => r.NextDouble() * most < Density(Cover(at)) ? Colors.White : null);
+                        (at, r) => r.NextDouble() * most < Density(Cover(at)) * (perGrass > 0 ? Clump(at, kind) : 1) ? Colors.White : null);
                 }
                 var (grassCount, stoneCount) = (Count(random, area * grassMost), Count(random, area * stonesMost));
                 if (grassCount + stoneCount == 0)
@@ -199,7 +201,8 @@ public partial class GroundScatter : Node3D
         {
             var model = decoration[d].Model;
             foreach (var (chunk, items) in plants[d])
-                scatter.AddPiece(model.Mesh, null, items, model.Bounds.Size.Y > 4 ? 900 : 300, shadows: true);
+                scatter.AddPiece(model.Mesh, null, items, model.Bounds.Size.Y > 4 ? 900 : model.Bounds.Size.Y > 1.4f ? 300 : 170 * QualityTiers.GrassReach,
+                    shadows: model.Bounds.Size.Y > 1.4f || QualityTiers.GrassReach >= 1);
         }
         return scatter;
     }
@@ -218,6 +221,16 @@ public partial class GroundScatter : Node3D
             }
         }
         return all;
+    }
+
+    private const float MostClump = 4.2f;
+
+    /// <summary>How thick the undergrowth of a kind stands at a point against its mean: patches ten to twenty metres across.</summary>
+    private static float Clump(Vector3 at, int kind)
+    {
+        var (x, z) = (at.X + kind * 37.3f, at.Z - kind * 21.7f);
+        var wave = Mathf.Sin(x * 0.21f + 1.7f * Mathf.Sin(z * 0.083f)) * Mathf.Sin(z * 0.19f + 1.9f * Mathf.Sin(x * 0.071f)) + 0.35f * Mathf.Sin(x * 0.53f + z * 0.41f);
+        return (MostClump - 0.12f) * Mathf.SmoothStep(0.05f, 0.95f, wave) + 0.12f;
     }
 
     /// <summary>About <paramref name="expected"/>: as many whole, and one more as often as the rest says.</summary>
@@ -303,7 +316,7 @@ public partial class GroundScatter : Node3D
     }
 
     /// <summary>
-    /// A tuft: five quads of blades, 0.7 m wide, rising from its middle and leaning outwards like a fountain, so they
+    /// A tuft: five quads of blades, a metre wide, rising from its middle and leaning outwards like a fountain, so they
     /// show from the strategy camera above as well as from the side; white, for the instance colour to tint.
     /// </summary>
     private static Mesh Tuft()
@@ -314,8 +327,8 @@ public partial class GroundScatter : Node3D
         {
             var angle = k * Mathf.Tau / 5;
             var outward = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
-            var across = new Vector3(-outward.Z, 0, outward.X) * 0.35f;
-            var top = outward * 0.3f + Vector3.Up * 0.45f;
+            var across = new Vector3(-outward.Z, 0, outward.X) * 0.5f;
+            var top = outward * 0.34f + Vector3.Up * (0.5f + 0.09f * (k % 3));
             Vector3[] corners = [-across * 0.6f, across * 0.6f, across + top, -across + top];
             Vector2[] uvs = [new(0, 1), new(1, 1), new(1, 0), new(0, 0)];
             foreach (var i in new[] { 0, 1, 2, 0, 2, 3 })
@@ -361,24 +374,26 @@ public partial class GroundScatter : Node3D
     /// <summary>Blades of grass on a clear picture, white at the tips and darker at the root, for the instance colour to tint.</summary>
     private static readonly Lazy<Texture2D> Blades = new(() =>
     {
-        const int size = 128;
+        const int size = 256;
         var image = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
         // The clear pixels carry the blades' colour, or the smaller mipmaps would mix black into the blades far away.
         image.Fill(new Color(0.8f, 0.8f, 0.8f, 0));
         var random = new Random(1999);
-        for (var blade = 0; blade < 46; blade++)
+        for (var blade = 0; blade < 58; blade++)
         {
             var root = 4 + random.Next(size - 8);
             var height = size * (0.45f + 0.55f * (float)random.NextDouble());
             var lean = (float)(random.NextDouble() - 0.5) * size * 0.35f;
-            var width = 2.2f + 1.6f * (float)random.NextDouble();
+            var width = 4.4f + 3.2f * (float)random.NextDouble();
+            var own = 0.75f + 0.3f * (float)random.NextDouble();
             for (var step = 0; step < height; step++)
             {
                 var t = step / height;
                 var x = root + lean * t * t;
                 var half = width * (1 - t) * 0.5f + 0.3f;
                 var y = size - 1 - step;
-                var light = 0.55f + 0.45f * t;
+                // Dark among the roots, where the blades shade one another, and light at the tips; each blade its own.
+                var light = Mathf.Min(1, (0.42f + 0.62f * t) * own);
                 for (var px = (int)(x - half); px <= (int)(x + half); px++)
                     if (px >= 0 && px < size)
                         image.SetPixel(px, y, new Color(light, light, light, 1));
@@ -447,11 +462,13 @@ public partial class GroundScatter : Node3D
             uniform float fade_jitter = 30.0;
             global uniform vec2 weather_wind;
             global uniform sampler2D grass_trample : filter_nearest;
+            varying flat float dryness;
             void vertex() {
                 vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
                 // Far off the tuft shrinks into the ground, each a little nearer or further than its neighbours.
                 vec3 root = MODEL_MATRIX[3].xyz;
                 float own = fract(sin(dot(root.xz, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+                dryness = clamp(0.4 + 0.35 * sin(root.x * 0.09 + 1.6 * sin(root.z * 0.047)) + 0.5 * own, 0.0, 1.0);
                 VERTEX *= 1.0 - smoothstep(fade_from, fade_to, distance(root, CAMERA_POSITION_WORLD) + own * fade_jitter);
                 // Leaning with the weather's wind and swaying about it, harder as it blows.
                 float strength = length(weather_wind);
@@ -483,15 +500,16 @@ public partial class GroundScatter : Node3D
             }
             void fragment() {
                 vec4 blade = texture(blades, UV);
-                ALBEDO = blade.rgb * COLOR.rgb;
+                // Greener than the ground between them, by patches fresher or drier.
+                ALBEDO = blade.rgb * COLOR.rgb * mix(vec3(0.80, 0.94, 0.66), vec3(1.10, 0.98, 0.70), dryness);
                 // Lit as the ground they stand on from either side: seen from behind, a blade's normal is turned
                 // round to face down, away from all light, and the tufts showed as black specks.
                 NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
                 ALPHA = blade.a;
                 ALPHA_SCISSOR_THRESHOLD = 0.3;
                 // Soft blade edges under MSAA (alpha to coverage), so the grass does not shimmer.
-                ALPHA_ANTIALIASING_EDGE = 0.3;
-                ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(blades, 0));
+                // No ALPHA_ANTIALIASING_EDGE: with it Godot draws the blades among the see-through things, over the smoke of a
+                // blast above them, and leaves them black in the picture of the screen its hot air bends (2026-12-28).
                 ROUGHNESS = 0.85;
                 SPECULAR = 0.2;
             }

@@ -1,0 +1,3 @@
+"""The Commander 5 trial in my own textures only: own.py -- <folder> <texture>"""
+import sys, os, shutil; sys.path.insert(0, "C:/Projekte/machines/renders/hd-parts/rad"); import baukasten as B; from c5_farbe import FINISH
+f, n = sys.argv[sys.argv.index("--") + 1:]; h = "C:/Projekte/machines/renders/hd-parts/" + f + "/"; o = h + "eigen2/"; os.makedirs(o, exist_ok=True); shutil.copy(h + "bau/karten.npz", o); os.path.exists(o + "weit.npy") and os.remove(o + "weit.npy"); os.path.exists(h + "bau/weit.npy") and shutil.copy(h + "bau/weit.npy", o); os.makedirs(B.ROOT + "classic/meshy/textures/" + n, exist_ok=True); B.paint(n, o, **FINISH); shutil.copy(B.ROOT + "classic/meshy/textures/" + n.replace("-eigen", "") + "/normal.jpg", B.ROOT + "classic/meshy/textures/" + n)

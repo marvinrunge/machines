@@ -33,7 +33,8 @@ public partial class RigView : Node3D
     /// <summary>
     /// How far the weapons stand angled on their mounts, radians anticlockwise in the original's axes: a sighted hero without
     /// an upper body angles them within their arc towards where its driver looks (GameWorld.GunAngleOf). Each mounting part
-    /// (r_gun, l_gun, gun) turns about its own upright, over whatever else moves it.
+    /// (r_gun, l_gun, gun) turns about its own upright, a rolled one about the machine's, over whatever else moves it. Where the
+    /// model has a turret all the same (the Colossus' in the HD look), that turns as one piece with the weapons on it.
     /// </summary>
     public float GunSwing { get; set; }
 
@@ -51,7 +52,35 @@ public partial class RigView : Node3D
     }
 
     // A weapon's mount (as HeroParts names them); what hangs from another mount, as the autocannon's "gun", swings with it.
-    private bool IsMount(int node) => _rig.Nodes[node].Name.ToLowerInvariant() is "l_gun" or "r_gun" or "gun" or "t_gun";
+    private bool IsMount(int node) => _rig.Nodes[node].Name.ToLowerInvariant() is "l_gun" or "r_gun" or "gun" or "t_gun" or "auto1" or "auto2" or "auto3";
+
+    // How fast an automatic mount follows where the simulation has it, radians a second: a little faster than it turns there.
+    private const float TurretRate = 4;
+
+    private readonly Dictionary<Machines.Sim.Combat.Mounting, (float Now, float Wanted)> _turrets = [];
+
+    /// <summary>
+    /// Where a Wired hero's automatic mount points, radians as <see cref="UpperBody"/> and measured from it: the part
+    /// follows, the shorter way round.
+    /// </summary>
+    public void TurnTurret(Machines.Sim.Combat.Mounting mounting, float bearing) =>
+        _turrets[mounting] = (_turrets.TryGetValue(mounting, out var turret) ? turret.Now : bearing, bearing);
+
+    private void TurnTurrets(float delta)
+    {
+        foreach (var turret in _rig.Turrets)
+        {
+            if (turret.Node >= _nodes.Length || !_turrets.TryGetValue(turret.Mounting, out var turn))
+                continue;
+            var step = Mathf.Clamp(Mathf.AngleDifference(turn.Now, turn.Wanted), -TurretRate * delta, TurretRate * delta);
+            _turrets[turret.Mounting] = turn = (turn.Now + step, turn.Wanted);
+            var before = _nodes[turret.Node].Transform;
+            var swung = new Transform3D(Basis.Identity, turret.Pivot) * new Transform3D(new Basis(Vector3.Up, turret.Yaw - turn.Now), Vector3.Zero)
+                * new Transform3D(Basis.Identity, -turret.Pivot) * before;
+            _nodes[turret.Node].Transform = swung;
+            _swung[turret.Node] = (before, swung);
+        }
+    }
 
     private bool UnderMount(int node)
     {
@@ -66,11 +95,13 @@ public partial class RigView : Node3D
     {
         if (Mathf.IsZeroApprox(GunSwing))
             return;
-        _mounts ??= Enumerable.Range(0, Math.Min(_rig.Nodes.Length, _nodes.Length)).Where(i => IsMount(i) && !UnderMount(i) && i != _rig.UpperBody).ToArray();
+        _mounts ??= _rig.UpperBody > 0 && _rig.Nodes[_rig.UpperBody].Name == "turret" ? [_rig.UpperBody] : Enumerable.Range(0, Math.Min(_rig.Nodes.Length, _nodes.Length)).Where(i => IsMount(i) && !UnderMount(i) && i != _rig.UpperBody && _rig.Turrets.All(t => t.Node != i)).ToArray();
         foreach (var node in _mounts)
         {
             var before = _nodes[node].Transform;
-            var swung = before * new Transform3D(new Basis(Vector3.Up, -GunSwing), Vector3.Zero);
+            // A mount that stands rolled (the Ballista 4's, and the Colossus' where it has no turret) turns about the machine's upright, or its barrel would climb as it swings.
+            var upright = _nodes[node].IsInsideTree() ? (_nodes[node].GlobalBasis.Inverse() * GlobalBasis.Y).Normalized() : Vector3.Up;
+            var swung = before * new Transform3D(new Basis(upright.Y < 0.9f ? upright : Vector3.Up, -GunSwing), Vector3.Zero);
             _nodes[node].Transform = swung;
             _swung[node] = (before, swung);
         }
@@ -90,6 +121,7 @@ public partial class RigView : Node3D
     private float _workTime;
     private RigAnimation? _action;
     private float _actionTime;
+    private float _actionPace = 1;
     private readonly List<StandardMaterial3D> _leftTread = [], _rightTread = [];
 
     public static RigView Create(Rig rig)
@@ -99,7 +131,11 @@ public partial class RigView : Node3D
         {
             var node = new Node3D { Name = $"Part{i}", Transform = n.Rest };
             if (n.Mesh is not null)
-                node.AddChild(new MeshInstance3D { Mesh = n.Mesh, Name = "Mesh" });
+            {
+                var part = new MeshInstance3D { Mesh = n.Mesh, Name = "Mesh" };
+                node.AddChild(part);
+                Emblems.Spray(part);
+            }
             return node;
         }).ToArray();
         for (var i = 0; i < view._nodes.Length; i++)
@@ -184,14 +220,74 @@ public partial class RigView : Node3D
 
     // The interior's lamps from its model.
     private readonly List<OmniLight3D> _lamps = [];
+    private readonly List<Light3D> _areas = [];
+
+    // What the lit floor throws back at the walls and the ceiling, from just above it: soft, without a shine or a shadow.
+    private OmniLight3D? _thrownBack;
+    private const float ThrownBack = 2.4f;
+
+    // What a lamp's glow is worth as light, how fast it falls off (2: as in nature) and how far it reaches at most.
+    private const float LampLight = 9.5f, MostFlux = 30, SmallLamp = 0.7f, RoomLight = 8, LampFalloff = 1.5f, LampRange = 45;
+
+    private static float Worth(RigLamp lamp) => Mathf.Pow(Mathf.Min(lamp.Flux, MostFlux), 0.6f);
+
+    /// <summary>The interior is lit from its lamps as they are seen (an HD interior), and needs little light from everywhere.</summary>
+    public bool LitByLamps => _rig.Lamps.Length > 0 && GraphicsSettings.Lighting;
 
     /// <summary>With the sun kept out the interior has the lamps its model names (W4dLightData), or one of its own under the roof in its middle.</summary>
     private void LightInterior(bool on)
     {
         if (_rig.Lights.Length > 0)
         {
+            // A hall with many lamps is brighter than a room with few, but not by as much.
+            var lampLight = LampLight * Mathf.Sqrt(RoomLight / Mathf.Max(_rig.Lamps.Sum(Worth), 1));
+            if (on && LitByLamps && _areas.Count == 0)
+                foreach (var lamp in _rig.Lamps)
+                {
+                    // A small lamp is as good as a point: a wide spotlight costs far less.
+                    Light3D area = lamp.Flux < SmallLamp ? new SpotLight3D
+                    {
+                        SpotRange = LampRange * 0.5f,
+                        SpotAngle = 80,
+                        SpotAngleAttenuation = 0.6f,
+                        SpotAttenuation = LampFalloff,
+                    } : new AreaLight3D
+                    {
+                        AreaSize = lamp.Size,
+                        AreaNormalizeEnergy = true,
+                        AreaAttenuation = LampFalloff,
+                        AreaRange = LampRange,
+                    };
+                    area.Transform = lamp.Place;
+                    area.LightColor = lamp.Colour;
+                    // The small ones would not tell beside a skylight: the difference is pressed together and capped.
+                    area.LightEnergy = lampLight * Worth(lamp);
+                    area.LightVolumetricFogEnergy = 0.5f;
+                    area.ShadowEnabled = lamp.Shadow;
+                    area.ShadowBias = 0.06f;
+                    _nodes[_interior].AddChild(area);
+                    _areas.Add(area);
+                }
+            if (on && LitByLamps && _thrownBack is null && _nodes[_interior].GetNodeOrNull<MeshInstance3D>("Mesh") is { } room)
+            {
+                var hall = room.GetAabb();
+                _nodes[_interior].AddChild(_thrownBack = new OmniLight3D
+                {
+                    Position = hall.GetCenter() - Vector3.Up * hall.Size.Y * 0.35f,
+                    OmniRange = hall.Size.Length(),
+                    OmniAttenuation = 0.35f,
+                    LightEnergy = ThrownBack,
+                    LightSpecular = 0,
+                    LightVolumetricFogEnergy = 0,
+                    LightColor = new Color(0.86f, 0.9f, 1),
+                });
+            }
+            if (_thrownBack is not null)
+                _thrownBack.Visible = on;
+            foreach (var area in _areas)
+                area.Visible = on;
             if (on && _lamps.Count == 0)
-                foreach (var light in _rig.Lights)
+                foreach (var light in LitByLamps ? _rig.LampsKept : _rig.Lights)
                 {
                     // The original's colours go up to 3, for vertex lighting that stops at white.
                     var strength = Mathf.Max(light.Colour.R, Mathf.Max(light.Colour.G, light.Colour.B));
@@ -260,6 +356,7 @@ public partial class RigView : Node3D
         {
             Mounting.Left => "left",
             Mounting.Right => "right",
+            _ when HeroDonors.AutoPart(mounting) is { } auto => auto,
             _ => "top",
         };
         Fire(side, distance, back, fore, round, turn: weapon.TypeName == "AUTO_CANNON");
@@ -290,7 +387,7 @@ public partial class RigView : Node3D
             }
             else if (distance > 0)
             {
-                (firing.Time, firing.Distance, firing.Back, firing.Fore) = (0, distance, Mathf.Max(back, 0.001f), Mathf.Max(fore, 0.001f));
+                (firing.Time, firing.Distance, firing.Back, firing.Fore) = (0, Mathf.Min(distance, _rig.MostRecoil), Mathf.Max(back, 0.001f), Mathf.Max(fore, 0.001f));
             }
         }
     }
@@ -619,6 +716,15 @@ public partial class RigView : Node3D
         return index >= 0 && _nodes[index].IsInsideTree() ? _nodes[index].GlobalTransform : null;
     }
 
+    /// <summary>A part's transform in the view's own space, as it stands now.</summary>
+    public Transform3D PartInView(int part)
+    {
+        var at = _nodes[part].Transform;
+        for (var up = _nodes[part].GetParent() as Node3D; up is not null && up != this; up = up.GetParent() as Node3D)
+            at = up.Transform * at;
+        return at;
+    }
+
     /// <summary>The index of the part called <paramref name="name"/> in the model, or -1.</summary>
     public int Find(string name) => Array.FindIndex(_rig.Nodes, n => n.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
 
@@ -708,7 +814,8 @@ public partial class RigView : Node3D
     /// Plays the animation <paramref name="name"/> once from its start, over the cycles (a machine's
     /// <c>plan</c> in the original); false when the export has none of that name.
     /// </summary>
-    public bool Play(string name)
+    /// <param name="pace">How much faster than its plan it goes.</param>
+    public bool Play(string name, float pace = 1)
     {
         // A silo's dome stays as its plan leaves it.
         if (name is "opening" or "closing")
@@ -720,6 +827,7 @@ public partial class RigView : Node3D
             return false;
         _action = animation;
         _actionTime = 0;
+        _actionPace = pace;
         return true;
     }
 
@@ -835,7 +943,7 @@ public partial class RigView : Node3D
         var turning = !moving && Mathf.Abs(turnRate) > 0.3f;
 
         // A finished action gives its parts back: to rest, then to the cycles below.
-        if (_action is { } done && (_actionTime += delta) >= done.Duration)
+        if (_action is { } done && (_actionTime += delta * _actionPace) >= done.Duration)
         {
             foreach (var track in done.Tracks)
                 if (track.Node < _nodes.Length)
@@ -961,6 +1069,55 @@ public partial class RigView : Node3D
         }
         MoveShake(delta);
         Swing();
+        TurnTurrets(delta);
+        MoveFlaps(delta);
+    }
+
+    // Each flap's angle about its hinge (positive swings it in), how fast it turns, and where its hinge was and how
+    // fast it went last frame.
+    private float[] _flapAngle = [], _flapTurn = [];
+    private Vector3[] _flapAt = [], _flapSpeed = [];
+    private int _flapFrames;
+    // How far down a flap's weight hangs, how fast it settles, how far it may swing in (to the pod) and out (radians).
+    private const float FlapReach = 0.35f, FlapDamp = 3.5f, FlapIn = 0.25f, FlapOut = 1.2f, FlapGravity = 9.81f;
+
+    /// <summary>
+    /// The flaps of the rig swing like damped pendulums from how their hinges move: they trail when the machine starts or
+    /// brakes, fly outward in a turn and flutter with the hover bob (user 2026-12-20: "mit wippen und fliehkraft").
+    /// </summary>
+    private void MoveFlaps(float delta)
+    {
+        var flaps = _rig.Flaps;
+        if (flaps.Length == 0 || delta <= 0)
+            return;
+        if (!IsVisibleInTree())
+        {
+            _flapFrames = 0;
+            return;
+        }
+        if (_flapAngle.Length != flaps.Length)
+            (_flapAngle, _flapTurn, _flapAt, _flapSpeed) = (new float[flaps.Length], new float[flaps.Length], new Vector3[flaps.Length], new Vector3[flaps.Length]);
+        for (var i = 0; i < flaps.Length; i++)
+        {
+            var node = flaps[i];
+            if (node <= 0 || node >= _nodes.Length || _nodes[node].GetParentNode3D() is not { } parent)
+                continue;
+            var hinge = parent.GlobalTransform * _rig.Nodes[node].Rest;
+            var speed = _flapFrames > 0 ? (hinge.Origin - _flapAt[i]) / delta : Vector3.Zero;
+            var push = _flapFrames > 1 ? ((speed - _flapSpeed[i]) / delta).LimitLength(40) : Vector3.Zero;
+            (_flapAt[i], _flapSpeed[i]) = (hinge.Origin, speed);
+            // What the flap feels: gravity, less the hinge's own acceleration (a turn's pull to its centre flings it out).
+            var felt = new Vector3(0, -FlapGravity, 0) - push;
+            var angle = _flapAngle[i];
+            var along = hinge.Basis.Orthonormalized() * new Vector3(0, Mathf.Sin(angle), -Mathf.Cos(angle));
+            _flapTurn[i] += (felt.Dot(along) / FlapReach - FlapDamp * _flapTurn[i]) * delta;
+            angle += _flapTurn[i] * delta;
+            if (angle > FlapIn || angle < -FlapOut)
+                (angle, _flapTurn[i]) = (Mathf.Clamp(angle, -FlapOut, FlapIn), 0);
+            _flapAngle[i] = angle;
+            _nodes[node].Transform = _rig.Nodes[node].Rest * new Transform3D(new Basis(Vector3.Right, angle), Vector3.Zero);
+        }
+        _flapFrames++;
     }
 
     // The positions a shake goes through and how far along it is.

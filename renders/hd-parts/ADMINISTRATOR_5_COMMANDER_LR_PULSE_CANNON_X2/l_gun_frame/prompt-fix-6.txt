@@ -1,0 +1,6 @@
+The picture is a finished 2x2 sheet of one weapon mount, only the parts the picture shows of the Commander 5, a small combat robot of a game: four orthographic views of the same piece on white, from which a 3D model is built.
+
+Give back the same sheet with one change and nothing else touched:
+- In the two side views (top right and bottom right), the lower half of the long rail, below its red cover with the blue stripe, is painted red and orange. Paint that lower half dark gunmetal, as in the reference, and the two small orange corners at the ends of the rail in the top left view too. The red cover with its blue stripe, the clamps and the finned block stay as they are.
+- Everything else stays exactly as it is: the four views in their cells, every outline, the colours, the wear, every other detail. Make the change in every view that shows the spot, so the four views still agree.
+- No text, no labels, plain white background, no lines between the cells.

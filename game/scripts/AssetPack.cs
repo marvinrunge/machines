@@ -189,11 +189,15 @@ public static class AssetPack
     /// <paramref name="key"/>, one file each at its own path, with the manifest beside them. A file sealed before with
     /// the same bytes and key is kept as it is, so a pack is brought up to date in the time its changes take (a pack of
     /// an older <see cref="Version"/>, whose nonces were drawn, is sealed anew); files no longer in the assets are
-    /// removed.
+    /// removed. The files of <paramref name="more"/> go in too, before those of the same path in the source (the HD
+    /// models as the download carries them, tools/release/hd-set.py).
     /// </summary>
-    public static Manifest Build(string source, string pack, byte[] key, Action<int, int> progress, Func<string, bool>? include = null)
+    public static Manifest Build(string source, string pack, byte[] key, Action<int, int> progress, Func<string, bool>? include = null, string? more = null)
     {
-        var entries = Scan(source, include);
+        var added = more is null ? [] : Scan(more);
+        var from = added.ToDictionary(entry => entry.Path, _ => more!, StringComparer.OrdinalIgnoreCase);
+        var entries = Scan(source, path => !from.ContainsKey(path) && (include?.Invoke(path) ?? true)).Concat(added)
+            .OrderBy(entry => entry.Path, StringComparer.Ordinal).ToList();
         var previous = Read(pack) is { } old && old.Check == Check(key) && old.Version >= Version ? old : null;
         var before = previous?.Files.ToDictionary(entry => entry.Path) ?? [];
         var sealedFiles = new System.Collections.Concurrent.ConcurrentDictionary<string, SealedFile>(StringComparer.Ordinal);
@@ -210,7 +214,7 @@ public static class AssetPack
             else
             {
                 Directory.CreateDirectory(System.IO.Path.GetDirectoryName(sealedFile)!);
-                var bytes = Seal(File.ReadAllBytes(System.IO.Path.Combine(source, entry.Path)), entry.Path, key);
+                var bytes = Seal(File.ReadAllBytes(System.IO.Path.Combine(from.GetValueOrDefault(entry.Path, source), entry.Path)), entry.Path, key);
                 Write(sealedFile, bytes);
                 sealedFiles[entry.Path] = Fingerprint(bytes);
             }

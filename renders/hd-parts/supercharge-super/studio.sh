@@ -1,0 +1,3 @@
+A=C:/Projekte/machines/renders/hd-parts/supercharge-super; G="/c/Godot/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe"; S=C:/Users/marvi/AppData/Local/Temp/claude/s/969979887839/scratchpad
+for V in 35,25 75,15 215,-15 125,25; do ( MACHINES_LOOK=Hd MACHINES_STUDIO="$A/Hd-${V/,/_},COMMANDER" MACHINES_STUDIO_LOADOUT=PULSE_CANNON_R_SUPERCHARGE MACHINES_STUDIO_VIEW=$V timeout 100 "$G" --path game res://scenes/Studio.tscn 2>&1 | grep -c ERROR ) & [ $V = 75,15 ] && wait; done; wait
+"/c/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup -P $S/tafel6.py -- $A/pruef.png 2 $A/Hd-{35_25,75_15,215_-15,125_25}/commander/commander-5-context.png 2>&1 | grep Error

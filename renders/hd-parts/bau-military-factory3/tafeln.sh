@@ -1,0 +1,2 @@
+# tafeln.sh <name>...: the labelled sheets (tafel-<name>.json)
+cd C:/Projekte/machines/renders/hd-parts; for t in "$@"; do for i in 1 2 3 4; do "/c/Program Files/Blender Foundation/Blender 5.2/5.2/python/bin/python.exe" rad/schwer.py bau-military-factory3/tafel-$t.log "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup --python-exit-code 1 -P bau-teile/bau_tafel.py -- C:/Projekte/machines/renders/hd-parts/bau-military-factory3/tafel-$t.json && break; done; echo "$t $?" >> bau-military-factory3/tafeln.txt; done

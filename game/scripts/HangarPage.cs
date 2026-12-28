@@ -48,6 +48,7 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
     private HangarTraces _traces = null!;
     private HangarValues _values = null!;
     private ChassisPlate _plate = null!;
+    private HangarPaint? _paint;
     private Control _layers = null!, _floating = null!, _inventory = null!;
     private VBoxContainer _extra = null!;
     private GridContainer _grid = null!;
@@ -163,7 +164,7 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
         SwitchOn();
         // MACHINES_HANGAR_SCRIPT=<folder>,<what>: see HangarScript.
         if (System.Environment.GetEnvironmentVariable("MACHINES_HANGAR_SCRIPT")?.Split(',') is [var folder, var what] && !(what == "start" && HangarScript.Started))
-            AddChild(new HangarScript(this, folder, desk is CreationDesk || what is "shop" or "bay" or "view" or "batteries" or "film" ? what : "match"));
+            AddChild(new HangarScript(this, folder, desk is CreationDesk || what is "shop" or "bay" or "paint" or "view" or "batteries" or "film" ? what : "match"));
     }
 
     private ChipPanel BuildInventory(float width, int columns)
@@ -207,7 +208,7 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
             _slots.Add(new SlotCard { Slot = WiredSlot.Ability(i), Title = "", Page = this });
         for (var i = 0; i < WiredCatalogue.Chassis.Max(c => c.Modules); i++)
             _slots.Add(new SlotCard { Slot = WiredSlot.Module(i), Title = "", Page = this });
-        foreach (var mounting in new[] { Mounting.Right, Mounting.Left, Mounting.Top })
+        foreach (var mounting in new[] { Mounting.Right, Mounting.Left, Mounting.Top }.Concat(Mountings.Auto))
             _slots.Add(new SlotCard { Slot = WiredSlot.Weapon(mounting), Title = "", Page = this });
         _traces = new HangarTraces { Cards = _slots, Screen = _screen };
         _traces.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -241,6 +242,22 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
         if (plate?.Invoke(this) is { } above)
             rows.AddChild(above);
         _values = new HangarValues { TurnLimit = desk.Data.Parm.General.FirstPersonMaxFastTurnRate };
+        if (desk.Paints && GraphicsSettings.Models == ModelLook.Hd)
+        {
+            // The paint takes the values' place while it is chosen: there is no room for both.
+            ChipButton swap = null!;
+            swap = Button("Paint job", () =>
+            {
+                _paint!.Visible = !_paint.Visible;
+                _values.Visible = !_paint.Visible;
+                swap.Text = Lang.T(_paint.Visible ? "To the values" : "Paint job").ToUpperInvariant();
+            }, 44, 18);
+            rows.AddChild(swap);
+            rows.AddChild(_paint = new HangarPaint(desk, Recompose) { Visible = false });
+            // MACHINES_MENU_PAINT=1 opens it for automated pictures.
+            if (System.Environment.GetEnvironmentVariable("MACHINES_MENU_PAINT") == "1")
+                swap.EmitSignal(BaseButton.SignalName.Pressed);
+        }
         rows.AddChild(_values);
         if (desk.Shop is not null)
             rows.AddChild(_choice = new HangarChoice());
@@ -253,7 +270,7 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
     {
         var modules = _slots.Count(c => c.Slot.Kind == WiredSlotKind.Module && c.Visible);
         var top = _slots.First(c => c.Slot == WiredSlot.Weapon(Mounting.Top)).Visible;
-        var layout = HangarLayout.For(_layers.Size.X, _layers.Size.Y, top, modules);
+        var layout = HangarLayout.For(_layers.Size.X, _layers.Size.Y, top, modules, AutosShown);
         foreach (var card in _slots)
             if (layout.Cards.TryGetValue(card.Slot, out var box))
                 Put(card, box);
@@ -321,8 +338,12 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
     public void Recompose()
     {
         _wanted = null;
+        _screen.Paint = desk.Paint;
         if (HeroRig.Compose(desk.Assets, desk.Look, _shown) is { } rig && rig != _screen.View?.Rig)
             _screen.Present(rig);
+        else
+            _screen.Repaint();
+        _paint?.ShowChosen();
     }
 
     /// <summary>The slots, plate, values and model as they stand, or as <paramref name="trial"/> would have them.</summary>
@@ -333,7 +354,7 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
         _values.Show(_build, then is null ? null : desk.Build(then));
         var chassis = then?.ChassisEntry ?? _shown.ChassisEntry;
         _plate.Chassis = HangarText.Name(chassis.Id).ToUpperInvariant();
-        _plate.Facts = HangarText.Plate(chassis);
+        _plate.Facts = desk.Facts(chassis);
         _plate.Trial = trial?.Chassis == true;
 
         ChipsShown = (then ?? _shown).Chips;
@@ -344,7 +365,7 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
             if (card.Slot.Kind == WiredSlotKind.Module && card.Visible)
                 modules++;
         }
-        var cards = (modules, _slots.First(c => c.Slot == WiredSlot.Weapon(Mounting.Top)).Visible);
+        var cards = (modules, _slots.First(c => c.Slot == WiredSlot.Weapon(Mounting.Top)).Visible, AutosShown);
         var arrangeAgain = cards != _cardsShown;
         _cardsShown = cards;
         if (arrangeAgain)
@@ -355,7 +376,10 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
         ShowBanner();
     }
 
-    private (int Modules, bool Top) _cardsShown;
+    private (int Modules, bool Top, int Autos) _cardsShown;
+
+    // The automatic mounts' cards on the stage; a chassis with none shows none.
+    private int AutosShown => _slots.Count(c => c.Visible && c.Slot.Kind == WiredSlotKind.Weapon && ((Mounting)c.Slot.Index).IsAuto());
 
     private static bool Exists(HeroLoadout loadout, WiredSlot slot) => slot.Kind switch
     {
@@ -366,7 +390,7 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
 
     /// <summary>What a slot carries: a weapon slot its battery, copy 0 first; any other what sits in it.</summary>
     private static IReadOnlyList<WiredItem> Carried(HeroLoadout loadout, WiredSlot slot) =>
-        slot.Kind == WiredSlotKind.Weapon && slot.Index is >= 0 and <= (int)Mounting.Top ? loadout.Battery((Mounting)slot.Index)
+        slot.Kind == WiredSlotKind.Weapon && slot.Index is >= 0 and <= (int)Mounting.Auto3 ? loadout.Battery((Mounting)slot.Index)
         : loadout.At(slot) is { } item ? [item] : [];
 
     /// <summary>What comes away from a slot by a drag or a right click: of a battery its last copy.</summary>
@@ -386,7 +410,7 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
         card.Absent = !has;
         card.Visible = slot switch
         {
-            { Kind: WiredSlotKind.Weapon, Index: (int)Mounting.Top } => has || had,
+            { Kind: WiredSlotKind.Weapon, Index: >= (int)Mounting.Top } => has || had,
             { Kind: WiredSlotKind.Module } => has || had,
             _ => true,
         };
@@ -418,7 +442,7 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
             return Lang.T("Ability {0}", slot.Index + 1);
         if (slot.Kind == WiredSlotKind.Chip)
             return Lang.T("Socket {0}", slot.Index + 1);
-        var side = HangarText.Side((Mounting)slot.Index);
+        var side = HangarText.Side((Mounting)slot.Index, mount);
         return mount is null ? side : $"{side} · {HangarText.Size(mount.Size)}";
     }
 
@@ -431,6 +455,9 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
         card.Plus = null;
         if (card.Slot.Kind != WiredSlotKind.Weapon || card.Absent || _shown.At(card.Slot) is null || card.Capacity < 2 || (_held ?? _picked) is not null
             || trial is { Copy: null } && (trial.Chassis || card.Trial || card.Note is not null))
+            return;
+        // A line's weapons never change: nothing to offer.
+        if (desk is ArenaShopDesk { Line: not null } or ArenaDraftDesk)
             return;
         card.Plus = Lang.T("+1 · fires {0}× as often", _shown.Battery((Mounting)card.Slot.Index).Count + 1);
         card.PlusPrice = desk.CopyPrice(card.Slot);
@@ -806,6 +833,11 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
                 }
                 if (good.Stays)
                     return;
+                if (good.Item.Kind == WiredKind.Chassis && desk.WearsAtOnce)
+                {
+                    Wear(good);
+                    return;
+                }
                 _picked = _picked == good ? null : good;
                 foreach (var other in _cards)
                     other.Picked = other == item && _picked is not null;

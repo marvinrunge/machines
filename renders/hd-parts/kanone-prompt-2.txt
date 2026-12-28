@@ -1,0 +1,6 @@
+This is a low-detail game model of a heavy weapon. Draw it again as a high-detail, realistic game asset.
+- Same camera, same outline and same proportions as the picture: a short, deep box with rounded edges, its whole front an open mouth framed by a thick dark rim that is thicker at top and bottom. Do not make it longer.
+- Worn gunmetal and dark metal, matt, with real panels, seams, bolts, ribs and small vents on the box. Two or three small yellow markings.
+- The inside of the mouth glows bright green, set back a little inside the rim, with a thin green glow on the inner edge of the rim.
+- A little green light shines through a few thin slots on the top and side.
+- No red, no new parts, no barrels, no beam, no glow outside the body. White background.

@@ -1,0 +1,12 @@
+The picture is a sheet with four flat orthographic views of the bare hull of one small combat robot from a strategy game: front (top left), side (top right), back (bottom left), other side (bottom right). Repaint the sheet as a high-detail, realistic game asset. This is a material and surface upgrade only; a 3D model is built from the four views.
+- Do not change the silhouette, the size, the place or the flat orthographic projection of any view. Every outer edge and corner stays exactly where it is, also of the two slim upright antenna blades and of the forked block at the bottom.
+- Three kinds of surface, clearly separated by panel edges: worn signal-red armour, large areas of nearly black gunmetal, and warm yellow-orange armour. About half of the hull is black gunmetal, as in the picture.
+- Head: a broad yellow-orange armour stripe runs over the middle from front to back; left and right of it a black panel with one narrow red strip. On each side of the head an octagonal black frame with a red inner rim and horizontal steel louvres.
+- Body, front and back: the upper middle is one black panel with two small upright steel vents and a red bar between them. Below it sit two oval grilles with horizontal steel slats in dark rims. The armour around them is red, with a yellow-orange flame shape curling around the outside of each oval. A black arch at the bottom middle holds a short column of small red ribs. The outer ends of the shoulders are black with horizontal ribs.
+- The body is the same left and right: both halves red with yellow-orange flames, mirror images of each other. The picture has one half yellow; paint that half red like the other one, in all four views.
+- Body, sides: a red frame around a large square black vent with deep horizontal louvres.
+- Forked block at the bottom: black gunmetal with plain panel seams and a few ribs in the middle, only a narrow red panel along each outer edge.
+- Antenna blades: black with a red edge.
+- Matt, worn paint: chipped to bare metal on edges and corners, scratched, grime in the recesses and round the bolts. Not glossy, not plastic.
+- Vents, ribs, seams and plates are real recessed or raised geometry with bevelled edges. Flat faces stay flat, the ovals stay oval.
+- The four views agree with each other. No hydraulic pistons or hoses, no lamps, no eyes, no logo, no writing. Flat even light, no shadows on the ground, plain white background, no lines between the cells.

@@ -72,6 +72,7 @@ public sealed class BattleDraft
         {
             Name = ShortName(last.Name);
             Colour = last.Colour;
+            Paint = last.Paint;
             Map = last.Map;
             Lives = last.Lives;
             Win = last.Win;
@@ -106,6 +107,9 @@ public sealed class BattleDraft
     public string Name { get; set; } = "";
 
     public Race Colour { get; set; } = Race.Red;
+
+    /// <summary>The colours the player gave the hero; null for its race's.</summary>
+    public HeroPaint? Paint { get; set; }
 
     /// <summary>The map chosen, by its scenario; one of <see cref="BattleCatalogue.Maps"/>.</summary>
     public string Map
@@ -150,13 +154,14 @@ public sealed class BattleDraft
     public IReadOnlyList<BattleItem> Items => _items;
 
     /// <summary>The hero as a battle takes it, playing <paramref name="race"/>.</summary>
-    public BattleHero Hero(Race race) => new(race, ShortName(Name), Chassis, _items.ToList());
+    public BattleHero Hero(Race race) => new(race, ShortName(Name), Chassis, _items.ToList()) { Paint = Paint };
 
     /// <summary>What the account keeps of this hero and the battle chosen.</summary>
     public BattleHeroSheet Sheet => new()
     {
         Name = ShortName(Name),
         Colour = Colour,
+        Paint = Paint,
         Chassis = Chassis,
         Items = _items.ToList(),
         Map = Map,

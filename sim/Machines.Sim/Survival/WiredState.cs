@@ -44,6 +44,9 @@ public sealed class WiredFoe(Machine machine, WiredFoePlan plan, bool huntsHero,
     /// <summary>It goes for the hero and not the pod.</summary>
     public bool HuntsHero { get; } = huntsHero;
 
+    /// <summary>A target on the proving ground: it has no weapons and stays where it stands.</summary>
+    public bool Still { get; set; }
+
     public bool IsBoss => Plan.Boss is not null;
 
     /// <summary>A boss called in its reinforcements already.</summary>
@@ -181,6 +184,9 @@ public sealed class WiredRun(WiredOptions options)
             hash.Mix(BitConverter.SingleToInt32Bits(foe.LastPlace.X));
             hash.Mix(BitConverter.SingleToInt32Bits(foe.LastPlace.Y));
             hash.Mix(foe.LastDurability);
+            // Only on the proving ground, so that every run keeps its fingerprint.
+            if (foe.Still)
+                hash.Mix(1);
         }
         foreach (var group in Groups)
         {
@@ -257,7 +263,7 @@ internal sealed class WiredHash
 public sealed class WiredState
 {
     private int _nextItem = 1;
-    private (HeroLoadout Loadout, HeroBuild Build)? _built;
+    private (HeroLoadout Loadout, ArenaForm? Form, HeroBuild Build)? _built;
     private (HeroLoadout Loadout, List<(WiredChip Chip, float Strength)> Chips)? _chips;
 
     private WiredState(Race race, WiredDifficulty difficulty, string chassis)
@@ -381,6 +387,12 @@ public sealed class WiredState
     /// <summary>Where a Harvester's kills fell since it last looked for the wrecks there.</summary>
     public List<Vector2> Harvests { get; } = [];
 
+    /// <summary>In an arena, what its machine has grown to; null in every other match. The arena's own state is in its checksum.</summary>
+    public ArenaForm? Form { get; internal set; }
+
+    /// <summary>What a loadout comes to on this hero: as Wired works it out, in an arena with what it has grown to.</summary>
+    public HeroBuild Resolve(GameData data, HeroLoadout loadout) => Form is { } form ? form.Resolve(data, loadout) : HeroBuild.Resolve(data, loadout);
+
     /// <summary>What it owns and does not wear.</summary>
     public IEnumerable<WiredItem> Inventory => Items.Where(i => !Loadout.Holds(i.Id));
 
@@ -389,8 +401,8 @@ public sealed class WiredState
     /// <summary>What the loadout comes to, worked out once for each loadout.</summary>
     public HeroBuild Build(GameData data)
     {
-        if (_built is not { } built || !ReferenceEquals(built.Loadout, Loadout))
-            _built = built = (Loadout, HeroBuild.Resolve(data, Loadout));
+        if (_built is not { } built || !ReferenceEquals(built.Loadout, Loadout) || !ReferenceEquals(built.Form, Form))
+            _built = built = (Loadout, Form, Resolve(data, Loadout));
         return built.Build;
     }
 
@@ -447,6 +459,9 @@ public sealed class WiredState
     {
         if (WiredCatalogue.FindModule(item.Catalogue) is { } module)
             return item.Mk < module.Prices.Count ? Priced(module.Prices[item.Mk]) : null;
+        // A line's weapons go up together, for one price.
+        if (item.Kind == WiredKind.Weapon && Form is { Machine.Kit: not null })
+            return item.Mk < WiredBalance.MostMk ? Priced(ArenaLines.WeaponPrices[item.Mk - 1]) : null;
         if (WiredCatalogue.FindWeapon(item.Catalogue) is { } weapon && item.Mk < WiredBalance.MostMk)
             return Priced((weapon.Price * WiredBalance.WeaponUpgradePercent[item.Mk - 1] + 50) / 100);
         return null;
@@ -469,7 +484,7 @@ public sealed class WiredState
     /// <returns>null if it may, otherwise why not.</returns>
     public string? WhyNotWear(GameData data, HeroLoadout loadout)
     {
-        var (now, then) = (HeroBuild.Resolve(data, Loadout), HeroBuild.Resolve(data, loadout));
+        var (now, then) = (Resolve(data, Loadout), Resolve(data, loadout));
         if (then.LoadShare > WiredBalance.MostLoad && then.LoadShare > now.LoadShare)
             return "too heavy for this chassis";
         var (before, after) = (Inventory.Count(), Items.Count(i => !loadout.Holds(i.Id)));
@@ -687,7 +702,7 @@ public sealed class WiredState
         if (Loadout.Copies.Any(c => c.Count > 0))
         {
             hash.Mix(4);
-            foreach (var copies in Loadout.Copies)
+            foreach (var copies in Loadout.Copies.Take(Loadout.Weapons.Count))
             {
                 hash.Mix(copies.Count);
                 foreach (var copy in copies)

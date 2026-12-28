@@ -1,0 +1,14 @@
+The picture shows the left arm of the Builder, a construction robot from a 1999 real-time strategy game, seen exactly from the side, taken off the machine. From right to left: the upper arm (fixed to the machine at its right end), the forearm, and a gripper of two claws (top claw and bottom claw) that open and close against each other.
+
+Redraw it as a newer, better, high-detail version for a modern game, in exactly this side view:
+- Same camera, same scale, same position in the picture: every outline stays where it is, the pieces keep their size, length and angle, and nothing new sticks out beyond the outline (no added fin, piston, hose or antenna).
+- The pieces stay separate pieces with a narrow gap where they meet, joined by a plain dark steel hinge pin or sleeve at that spot, so the old animation can still bend them there.
+- Armour shells are a strong, slightly orange signal red, matt, with worn, chipped edges showing bare metal, grime in the recesses and round the bolts. Not glossy, not plastic.
+- About as much black and dark gunmetal as red: the dark band of machinery along the top of each segment, the joints, the ends of each segment, recessed vents and grilles.
+- Yellow only as small, crisp separate details: narrow recessed lights and small markings; the orange glow on the upper arm becomes a small round yellow lamp.
+- Turn the painted details into real geometry: bevelled armour plates with panel lines and bolts, recessed vents and slots. Flat faces stay flat, round ones round.
+- No hydraulic pistons, cylinders, pumps or struts anywhere.
+- Only this arm: no hull, no other parts, no emblem, no text, no labels.
+- Still a stylised, readable game unit, not a realistic military vehicle.
+- Plain white background, soft even studio light, no shadow on the ground.
+- The two claws are bare dark steel with yellow tips, pivoting on one pin where they meet the forearm.

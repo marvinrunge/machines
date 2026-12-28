@@ -45,8 +45,15 @@ public static class NetJson
     /// client of 27 would play another economy and know nothing of a room without superweapons.
     /// 29: two labs may research the same item at once (the options' SharedResearch, as in the original), so a client of 28
     /// would refuse the second lab's order.
+    /// 30: Wired's Imperator, Manta and Bumblebee with their automatic mounts (three more places in a hero's loadout, guns
+    /// that fire by themselves, the key that holds them), so a client of 29 could neither show nor play them, and bots that
+    /// pick from the longer list would be other bots there; and a hero's own colours (<see cref="Machines.Sim.Survival.HeroPaint"/>),
+    /// which a relay of 29 would drop on their way to the others; and the arena (the battle options' Arena, the way home, the
+    /// rooms' mode "arena"), added while no release and no relay spoke 30 yet.
+    /// 31: the arena's heroes grow along a line (the arena options' Growth, a hero's Variant, the commands for its abilities and
+    /// its choices), so a client of 30 would play the arena without all of it.
     /// </summary>
-    public const int Protocol = 29;
+    public const int Protocol = 31;
 
     public static readonly JsonSerializerOptions Options = Create();
 

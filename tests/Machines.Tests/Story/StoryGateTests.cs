@@ -141,7 +141,7 @@ public class StoryGateTests
         var state = Locator(world);
         var hero = world.HeroOf(world.Story!.Locator)!;
 
-        Assert.Equal("there is no hangar in the story", Do(world, new WiredTowerCommand(Race.Red, "turret1", hero.Position, 0)));
+        Assert.Equal("no towers in the story", Do(world, new WiredTowerCommand(Race.Red, "turret1", hero.Position, 0)));
         Assert.Equal("no towers in the story", world.WhyNoScrap(state, 1));
         Assert.Equal("there is no squad in the story", world.WhyNoRally(state));
         Assert.Equal("sides are fixed in the story", Do(world, new AllianceCommand(Race.Red, Race.Blue, Ally: true)));

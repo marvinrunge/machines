@@ -592,12 +592,13 @@ public partial class Game : Node3D
             _hud.Message("This match was played on the classic export's ground, which this game copy lacks: it will not play out the same");
         _cursor = new ClassicCursor { Name = "Cursor" };
         AddChild(_cursor);
+        MapTour.Begin(this);
 
         // The fog of war is the player's: a replay shows everything. Automated screenshots look anywhere, so
         // they leave it out unless MACHINES_FOG=1 asks for it.
         var screenshot = System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT") is { Length: > 0 };
         // The story has none, whatever its options say: its decks are known ground, and its HUD has the motion tracker.
-        if (!Watching && Cinematic.Asked is null && World.Options.FogOfWar && World.Story is null && (!screenshot || System.Environment.GetEnvironmentVariable("MACHINES_FOG") == "1"))
+        if (!Watching && Cinematic.Asked is null && World.Options.FogOfWar && World.Story is null && (!(screenshot || MapTour.Asked) || System.Environment.GetEnvironmentVariable("MACHINES_FOG") == "1"))
         {
             // The original uncovered and tested its map image, one pixel at a time.
             Fog = new FogOfWar(World, Player, map is null ? 6 : surface.Width / map.GetWidth());
@@ -605,10 +606,8 @@ public partial class Game : Node3D
         }
 
         SyncViews();
-        if (World.Wired is null || !_assets.HasClassicModels)
-            _hud.Message(_assets.HasClassicModels
-                ? "Classic models loaded from your game copy."
-                : "No classic models found (see tools/classic-export); showing simple shapes.");
+        if (!_assets.HasClassicModels)
+            _hud.Message("No classic models found (see tools/classic-export); showing simple shapes.");
 
         // A film hides the panel and films the match with its own camera; a match shows the film look the options ask for.
         if (Cinematic.Asked is not null)
@@ -616,7 +615,7 @@ public partial class Game : Node3D
             _hud.Visible = false;
             if (_hud.Captions is { } captions)
                 captions.Visible = false;
-            var film = new Cinematic(World, id => _views.GetValueOrDefault(id), _projectiles.ViewOf, _rig) { Models = SceneModel };
+            var film = new Cinematic(World, id => _views.GetValueOrDefault(id), _projectiles.ViewOf, _rig) { Models = SceneModel, Heroes = (chassis, weapons, race) => HeroRig.Compose(_assets, race, chassis, weapons) is { } rig ? RigView.Create(rig) : null };
             Ticked += film.OnTick;
             AddChild(film);
         }
@@ -712,6 +711,15 @@ public partial class Game : Node3D
         }
         foreach (var (placement, index) in placements)
         {
+            // One of the original's rocks at a size of the map's own (hrock1@block on the arena): as large as what it blocks.
+            if (models.Length > 0 && placement.TypeName.IndexOf('@') is > 0 and var sized && _assets.ArtefactMesh(models, placement.TypeName[..sized]) is { } rock
+                && Scenery.SizeOf(section.Types.FirstOrDefault(t => t.Name == placement.TypeName)) is { } box)
+            {
+                var ground = At(new Vector2(placement.Position.X, placement.Position.Y), placement.Position.Z);
+                root.AddChild(_artefactModels[index] = Scenery.Sized(placement.TypeName[..sized], rock,
+                    ground with { Y = Mathf.Min(ground.Y, placement.Position.Z) }, placement.Orientation, box, MatchRequest.Current.Planet));
+                continue;
+            }
             if (models.Length == 0 || _assets.ArtefactMesh(models, placement.TypeName) is not { } mesh)
             {
                 // A story prop of the artefact's name, set on the ground as a deck sets its own (Props.Artefact); or a
@@ -869,6 +877,8 @@ public partial class Game : Node3D
         var planet = MatchRequest.Current.Planet;
         _planetLook = PlanetLook.Create(World.Planet.Environment, planet, () => World.SkyTime + clock, () => _driven is not null ? 0 : _rig?.Distance ?? 160,
             satellite => _assets.PlanetSky(planet, satellite), _assets.PlanetSkyDome(planet), _assets.PlanetSkyline(planet), () => World.Time + clock);
+        _planetLook.GroundMap = _assets.PlanetMap(planet);
+        _planetLook.Covered = () => HangarShown is not null;
         AddChild(_planetLook);
     }
 
@@ -876,6 +886,7 @@ public partial class Game : Node3D
 
     public override void _Process(double delta)
     {
+        Gamepad.Match = this;
         ReadNetwork();
         if (Warming || _reloading)
             return;
@@ -1337,6 +1348,8 @@ public partial class Game : Node3D
         ProbeFpsIfAsked(delta);
         FollowHangar();
         ScriptHangar();
+        ScriptProving();
+        ScriptArenaProving();
         var path = System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT");
         if (string.IsNullOrEmpty(path))
         {
@@ -1407,13 +1420,20 @@ public partial class Game : Node3D
             World.Races[Player].Researched.UnionWith(World.Races[Player].Available.Where(k => k.WeaponCombo != unresearched));
         // e.g. "HARDWARE_LAB,CIVILIAN,1": a finished building of the player's where it fits nearest the camera, a lab with
         // something to research and the player's technicians going in.
-        if (_runTime == 0 && System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_BUILT")?.Split(',') is [var builtType, var builtSub, var builtLevel])
+        // several with ';', another race's as "Blue:FACTORY,MILITARY,1", moved that many metres east and south with two more numbers.
+        foreach (var order in _runTime == 0 ? System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_BUILT")?.Split(';') ?? [] : [])
         {
-            var (sub, level, centre) = (builtSub is "" or "-" ? null : builtSub, int.Parse(builtLevel), new NVector2(_rig.Position.X, _rig.Position.Z));
+            var owner = order.Split(':') is [var ownerName, _] && Enum.TryParse<Race>(ownerName, out var ownerRace) ? ownerRace : Player;
+            var words = order[(order.IndexOf(':') + 1)..].Split(',');
+            var (builtType, sub, level, centre) = (words[0], words[1] is "" or "-" ? null : words[1], int.Parse(words[2]), new NVector2(_rig.Position.X, _rig.Position.Z));
+            if (words.Length > 4)
+                centre += new NVector2(float.Parse(words[3], System.Globalization.CultureInfo.InvariantCulture), float.Parse(words[4], System.Globalization.CultureInfo.InvariantCulture));
             var spot = Enumerable.Range(0, 900).Select(i => centre + new NVector2(i % 30 - 15, i / 30 - 15) * 8)
                 .OrderBy(p => NVector2.Distance(p, centre)).First(p => Enumerable.Range(0, 25).All(j => World.Nav.IsFree(p + new NVector2(j % 5 - 2, j / 5 - 2) * 12, crossesWater: false)));
-            var built = World.AddConstruction(Player, spot, builtType, sub, level, 0, complete: true);
+            var built = World.AddConstruction(owner, spot, builtType, sub, level, 0, complete: true);
             SyncViews();
+            if (owner != Player)
+                continue;
             if (built.IsType("HARDWARE_LAB") && World.Races[Player].Available.FirstOrDefault(k => World.WhyCannotResearch(Player, k, built) is null) is { } item)
                 Issue(new ResearchCommand(Player, built.Id, item));
             // MACHINES_SCREENSHOT_QUEUE=5: a factory gets that many of the first machine it offers queued, a lab that
@@ -1433,6 +1453,12 @@ public partial class Game : Node3D
             if (built.IsType("HARDWARE_LAB"))
                 Issue(new EnterLabCommand(Player, World.Machines.Where(m => m.Race == Player && m.Spec.Type == "TECHNICIAN").Select(m => m.Id).ToList(), built.Id));
         }
+        // MACHINES_SCREENSHOT_RAZE=4,0.25,9: after 4 s every building has that share of its hit points left, after 9 s none.
+        if (System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_RAZE")?.Split(',') is [var hurtAt, var leftShare, var razeAt])
+            foreach (var (when, left) in new[] { (hurtAt, leftShare), (razeAt, "0") })
+                if (double.Parse(when, System.Globalization.CultureInfo.InvariantCulture) is var strikes && _runTime < strikes && _runTime + delta >= strikes)
+                    foreach (var building in World.Constructions)
+                        building.HitPoints = (int)(building.MaxHitPoints * float.Parse(left, System.Globalization.CultureInfo.InvariantCulture));
         // e.g. "punchA,3": every machine with that animation plays it once, 3 s in (after loading), to look at it.
         if (System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_PLAY")?.Split(',') is [var play, var playAt]
             && double.Parse(playAt, System.Globalization.CultureInfo.InvariantCulture) is var startAt
@@ -1653,6 +1679,9 @@ public partial class Game : Node3D
 
     private bool _viewsSynced;
 
+    /// <summary>How many of an arena's troops are put up a tick at most (<see cref="SyncViews"/>).</summary>
+    private const int TroopsShownPerTick = 2;
+
     // The machines in an APC, which teleport out when they leave it.
     private readonly HashSet<int> _aboard = [];
 
@@ -1661,6 +1690,13 @@ public partial class Game : Node3D
 
     private void SyncViews()
     {
+        using var _ = PerfLog.Timed("SyncViews");
+        // A wave of an arena's troops came all in one tick, and putting them up held that frame up for 25 ms and more: they
+        // come a few a tick, within half a second. A world catching up, or built anew, puts all of them up at once.
+        // The wreck every heap shares is made with the first views: the match's first loss held its frame up for 18 ms.
+        if (!_viewsSynced && _assets.EffectMesh("debris") is { } wreck)
+            Scrap(wreck);
+        var room = World.Arena is not null && _viewsSynced && _catchingUpSince is null ? TroopsShownPerTick : int.MaxValue;
         // The tick the views go to, and how far the frame is into the next (ActorView's even step between ticks).
         ActorView.StepTick = World.Tick;
         ActorView.StepCarry = (float)Math.Clamp(_accumulator, 0, GameWorld.Dt);
@@ -1678,7 +1714,9 @@ public partial class Game : Node3D
             }
             if (view is null)
             {
-                view = ActorView.Create(actor, _assets, _audio, HeroOf(actor));
+                if (turned is null && actor is Machine && !IsHero(actor) && --room < 0)
+                    continue;
+                view = ActorView.Create(actor, _assets, _audio, HeroOf(actor), IsHero(actor) ? PaintOf(actor.Owner) : null);
                 _views[actor.Id] = view;
                 AddChild(view);
                 view.SplatMesh = _assets.EffectMesh("groundsplat");
@@ -1698,7 +1736,16 @@ public partial class Game : Node3D
                         new Vector2(placed.Footprint.Max.X + 1, placed.Footprint.Max.Y + 1));
             }
             if (actor is Machine machine)
+            {
                 ShowRefit(view, machine);
+                // An arena's machines grow, and leap.
+                if (World.Growing)
+                {
+                    if (!Mathf.IsEqualApprox(view.Scale.X, machine.Size))
+                        view.Scale = Vector3.One * machine.Size;
+                    view.Lifted = World.LeapHeight(machine);
+                }
+            }
             // Upper bodies and towers' heads turn to what they attack, ordered or of their own choice, and to
             // whom they heal; one driven in first person turns where its driver looks, a sighted one's where its gun stands.
             view.Sync(actor, actor switch
@@ -1709,6 +1756,8 @@ public partial class Game : Node3D
             });
             if (actor is Machine)
                 view.Moving(World.MoveOf(actor.Id), World.Time);
+            if (actor is Machine { AutoGuns.Count: > 0 } turreted)
+                view.TurnAutoGuns(turreted.AutoGuns);
             if (actor is Machine { DrivenByPlayer: true } driven)
             {
                 view.UpperBodyAngle = driven.Id == _driven?.Id ? _headTarget
@@ -1789,6 +1838,11 @@ public partial class Game : Node3D
         SyncOreHolograms();
         SyncDebris();
         SyncLandMines();
+        if (World.Growing)
+        {
+            foreach (var mine in World.LandMines)
+                _mines[mine.Id].Visible = World.SeesMine(mine, Me);
+        }
 
         foreach (var id in _views.Keys.Where(id => World.Find(id) is null).ToList())
         {
@@ -1813,6 +1867,7 @@ public partial class Game : Node3D
 
     private void ShowEvents()
     {
+        using var _ = PerfLog.Timed("ShowEvents");
         CountLaunches();
         foreach (var e in World.Events)
         {
@@ -1821,7 +1876,7 @@ public partial class Game : Node3D
             {
                 case GameEventKind.Fired:
                     // The punch is no shot: the Gorilla swings, and its blast follows when the fists land.
-                    if (e.Detail == "GORILLA_PUNCH")
+                    if (e.Detail is { } fist && Blast.IsPunch(fist))
                     {
                         if (_views.TryGetValue(e.Actor, out var puncher))
                             puncher.Punch();
@@ -1860,7 +1915,7 @@ public partial class Game : Node3D
                     }
                     // Fired in first person at the point under the crosshair: to that point, as far as the weapon
                     // reaches along the line of sight (a hill in the way draws it with the Impact below).
-                    else if (World.PlayerAims.TryGetValue(e.Actor, out var sight) && sight.Height is { } sightHeight
+                    else if (!IsAutoGun(e) && World.PlayerAims.TryGetValue(e.Actor, out var sight) && sight.Height is { } sightHeight
                              && World.Find(e.Actor) is { } sighting && !Blast.IsArea(e.Detail ?? "")
                              && World.Data.Parm.Weapons.FirstOrDefault(w => w.TypeName == e.Detail) is { } sighted
                              && !World.Events.Any(x => x.Kind == GameEventKind.Impact && x.Actor == e.Actor && x.Detail == e.Detail))
@@ -1917,6 +1972,8 @@ public partial class Game : Node3D
                         CameraRig.Shake(at, 15, 2);
                     else if (weapon == "GORILLA_PUNCH")
                         CameraRig.Shake(at, 15, 0.6f);
+                    else if (weapon == "WALKER_PUNCH")
+                        CameraRig.Shake(at, 4, 0.3f);
                     break;
                 case GameEventKind.Destroyed when e.Actor >= Artefact.IdBase:
                     // An artefact: its model goes in the explosion, which is as big as it was.
@@ -2126,9 +2183,9 @@ public partial class Game : Node3D
         if (World.Find(shooter) is not { } actor || !_views.TryGetValue(shooter, out var view))
             return null;
         var all = actor switch { Machine m => m.Weapons, Construction c => c.Weapons, _ => [] };
-        if (gun >= 0 && gun < all.Count && all[gun].Spec.TypeName == weapon.TypeName)
+        // The automatic guns of a hero count on after its weapons (Machine.GunAt).
+        if (gun >= 0 && (actor is Machine armed ? armed.GunAt(gun) : gun < all.Count ? all[gun] : null) is { } fired && fired.Spec.TypeName == weapon.TypeName)
         {
-            var fired = all[gun];
             var round = _gunRounds.GetValueOrDefault((shooter, fired.Mounting, weapon.TypeName));
             _gunRounds[(shooter, fired.Mounting, weapon.TypeName)] = round + 1;
             // A round that flies leaves its barrel to its view: by its weapon's count of rounds, this tick's in order.
@@ -2173,6 +2230,7 @@ public partial class Game : Node3D
                 continue;
             healing.Add((healer.Id, healerView.Muzzle(charger.Mounting, charger.Spec, 0) ?? healerView.Centre, patientView));
         }
+        ShowMending(healing);
         _support.ShowHealing(healing);
     }
 
@@ -2248,6 +2306,7 @@ public partial class Game : Node3D
                 inside.SeenInside = machine.Inside is { } building && seen.Contains(building);
                 inside.Floor = inside.SeenInside && _views.TryGetValue(machine.Inside!.Value, out var around) ? around.Position.Y : null;
             }
+        PlanetLook.InRoom = seen.Any(id => _views[id].LitByLamps);
         // In there the planet is a world away (the original's interior domain): no ground comes up through the floor,
         // no rain comes through the roof.
         foreach (var outside in new[] { "Terrain", "Weather" })
@@ -2270,6 +2329,12 @@ public partial class Game : Node3D
                 // The remake leaves the ground burnt where the ion cannon and the nuke struck.
                 if (GraphicsSettings.Effects && blast.Weapon is "ION_ORBITAL_CANNON" or "NUCLEAR_MISSILE")
                     _effects.Scorch(ActorView.World(blast.Position), blast.Weapon == "NUCLEAR_MISSILE" ? 120 : 50);
+                continue;
+            }
+            // The old walker's fist strikes what stands before it: no fire and no dome at its feet.
+            if (blast.Weapon == "WALKER_PUNCH")
+            {
+                _groundBlasts.Add(blast);
                 continue;
             }
             var (view, colour) = BlastDome(blast.Weapon);
@@ -2884,7 +2949,7 @@ public partial class Game : Node3D
         }
         // The menus open where the match was set up: the choice of mission, the skirmish setup or the rooms.
         if (!Watching && !home)
-            MenuScreens.StartPage = Online ? "multiplayer" : World.Story is not null ? "story" : World.Battle is not null ? "pod" : World.Wired is not null ? "hangar" : Campaign.IsCampaign(MatchRequest.Current) ? "missions" : "skirmish";
+            MenuScreens.StartPage = Online ? "multiplayer" : World.Story is not null ? "story" : World.Arena is { } arena ? arena.Proving is null ? "arena" : "singleplayer" : World.Battle is not null ? "pod" : World.Proving ? "singleplayer" : World.Wired is not null ? "hangar" : Campaign.IsCampaign(MatchRequest.Current) ? "missions" : "skirmish";
         GetTree().ChangeSceneToFile("res://scenes/Menu.tscn");
     }
 
@@ -3704,7 +3769,7 @@ public partial class Game : Node3D
         if (!ShiftLooks)
             turn += ArrowTurn();
         if (!machine.CanStrafe && !GameOptions.ClassicKeys)
-            turn += (KeyMap.Held(KeyMap.Act.Left) ? 1f : 0f) - (KeyMap.Held(KeyMap.Act.Right) ? 1f : 0f);
+            turn += SideKeys();
         return Mathf.Clamp(turn, -1, 1);
     }
 
@@ -3823,9 +3888,9 @@ public partial class Game : Node3D
 
     /// <summary>
     /// Whether the mouse turns the driven machine's view (the options' Mouse look, <see cref="GameOptions.MouseLook"/>): a
-    /// story always looks with it.
+    /// story always looks with it, and so does a gamepad's stick.
     /// </summary>
-    private bool MouseLooks => GameOptions.MouseLook || World.Story is not null;
+    private bool MouseLooks => GameOptions.MouseLook || World.Story is not null || Gamepad.InUse;
 
     /// <summary>
     /// With the modern keys, whether the keys turn the view and the machine follows it, its upper body at once and its hull at
@@ -3890,17 +3955,21 @@ public partial class Game : Node3D
         _weaponSelect = _weaponSelect >= count ? 0 : _weaponSelect + 1;
         // The original's Ninja (the Gorilla) lists its punch last and never picks it alone; here the punch
         // sits between the launchers, so it is passed over wherever it is.
-        if (_weaponSelect < count && machine.Weapons[_weaponSelect].Spec.TypeName == "GORILLA_PUNCH")
+        if (_weaponSelect < count && Blast.IsPunch(machine.Weapons[_weaponSelect].Spec.TypeName))
             _weaponSelect++;
     }
 
-    /// <summary>What the keys held say of going ahead (1), back (-1) or neither.</summary>
+    /// <summary>What the keys held say of going left on screen (1), right (-1) or neither, and the gamepad's stick by degrees.</summary>
+    private static float SideKeys() =>
+        Mathf.Clamp((KeyMap.Held(KeyMap.Act.Left) ? 1f : 0f) - (KeyMap.Held(KeyMap.Act.Right) ? 1f : 0f) - Gamepad.Move.X, -1, 1);
+
+    /// <summary>What the keys held say of going ahead (1), back (-1) or neither, and the gamepad's stick by degrees.</summary>
     private static float ForwardKeys()
     {
         var shift = ShiftLooks;
         var moves = !GameOptions.ClassicKeys;
-        return (moves && KeyMap.Held(KeyMap.Act.Forward) || !shift && (Input.IsKeyPressed(Key.Up) || Input.IsKeyPressed(Key.Kp8)) ? 1f : 0f)
-            - (moves && KeyMap.Held(KeyMap.Act.Back) || !shift && Input.IsKeyPressed(Key.Down) ? 1f : 0f);
+        return Mathf.Clamp(Gamepad.Move.Y + (moves && KeyMap.Held(KeyMap.Act.Forward) || !shift && (Input.IsKeyPressed(Key.Up) || Input.IsKeyPressed(Key.Kp8)) ? 1f : 0f)
+            - (moves && KeyMap.Held(KeyMap.Act.Back) || !shift && Input.IsKeyPressed(Key.Down) ? 1f : 0f), -1, 1);
     }
 
     private void UpdateDriving()
@@ -3911,7 +3980,7 @@ public partial class Game : Node3D
         // while a cutscene plays.
         if (ScreenOver || InCutscene)
         {
-            Issue(new DriveCommand(Player, machine.Id, Driving: true, Weapons: SelectedWeapons(machine), Head: _headTarget, Yaw: SentYaw));
+            Issue(new DriveCommand(Player, machine.Id, Driving: true, Weapons: WithAutoGuns(machine, SelectedWeapons(machine)), Head: _headTarget, Yaw: SentYaw));
             if (Sighted)
                 SendingGun(machine, 0);
             return;
@@ -3921,7 +3990,7 @@ public partial class Game : Node3D
         var shift = ShiftLooks;
         var moves = !GameOptions.ClassicKeys;
         var forward = ForwardKeys();
-        var keys = moves ? (KeyMap.Held(KeyMap.Act.Left) ? 1f : 0f) - (KeyMap.Held(KeyMap.Act.Right) ? 1f : 0f) : 0;
+        var keys = moves ? SideKeys() : -Gamepad.Move.X;
         var arrows = ArrowTurn();
         var turn = Mathf.Clamp(_mouseTurn, -1, 1);
         _mouseTurn *= 0.5f;
@@ -3931,6 +4000,9 @@ public partial class Game : Node3D
             // Modern: Q and E turn; A and D step sideways where the machine can (legs, hover, flight), else turn too.
             if (machine.CanStrafe)
                 strafe = keys;
+            // A gamepad's stick goes where it points on the screen, however the hull stands.
+            if (PadSteers(machine))
+                (forward, strafe) = PadWay(machine);
             if (machine.CanTurnUpperBody && ViewOnKeys(machine))
             {
                 // The story's Locator, and any machine while the mouse look is off: its head looks where the view looks at once,
@@ -3941,7 +4013,7 @@ public partial class Game : Node3D
             else if (machine.CanTurnUpperBody)
             {
                 // The upper body keeps the view's heading in the world while the hull turns under it.
-                turn = KeyTurn(machine);
+                turn = PadSteers(machine) ? PadTurnWay(machine) : KeyTurn(machine);
                 if (shift)
                     _aimYaw = Mathf.Wrap(_aimYaw - arrows * HeadKeySpeed(machine) * GameWorld.Dt, -Mathf.Pi, Mathf.Pi);
                 _headTarget = Mathf.Wrap(_aimYaw - machine.Facing, -Mathf.Pi, Mathf.Pi);
@@ -4005,7 +4077,7 @@ public partial class Game : Node3D
         // The simulation turns left (counter-clockwise in the original's axes) for a positive turn, and steps left for a
         // positive strafe; the client shows the world with y and z swapped, which mirrors it, so on screen both go
         // right. Ctrl turns slowly (FIRST_PERSON_MAX_SLOW_TURN_RATE).
-        Issue(new DriveCommand(Player, machine.Id, Driving: true, forward, Mathf.Clamp(-turn, -1, 1), aimAt, sent, _headTarget,
+        Issue(new DriveCommand(Player, machine.Id, Driving: true, forward, Mathf.Clamp(-turn, -1, 1), aimAt, WithAutoGuns(machine, sent), _headTarget,
             -strafe, SlowHeld(), aimHeight, buttons, SentYaw, Sprint: StorySprintHeld()));
     }
 
@@ -4104,7 +4176,10 @@ public partial class Game : Node3D
             return;
         }
         if (!InCutscene)
+        {
             LookWithKeys();
+            LookWithPad(GetProcessDeltaTime());
+        }
         // With the modern keys a machine without an upper body turns its view with the keys, smoothly, and the hull
         // follows it at the same rate.
         if (FreeLook && (!machine.CanTurnUpperBody || ViewOnKeys(machine)) && (!Paused || Online) && !ScreenOver && !InCutscene)
@@ -4133,7 +4208,16 @@ public partial class Game : Node3D
             // A sighted machine without an upper body looks from above its pivot at the eye's height, so that the view
             // does not slide sideways while the hull swings round under it.
             if (aimsGun && !machine.CanTurnUpperBody)
+            {
                 _firstPersonCamera.GlobalPosition = new Vector3(view.GlobalPosition.X, view.Eye.Y, view.GlobalPosition.Z);
+                // The Bumblebee's pivot is deep in its body, its guns loose in the picture from there: it looks from as far
+                // out as its face, but round the pivot with the view, not with the hull, so it does not slide either.
+                if (World.Wired is { } wired && World.HeroOf(Me)?.Id == machine.Id && HeroDonors.LooksFromFace(wired.Heroes[Me].Loadout.Chassis.Catalogue))
+                {
+                    var face = (view.Eye - view.GlobalPosition) with { Y = 0 };
+                    _firstPersonCamera.GlobalPosition += new Basis(Vector3.Up, (FreeLook ? -_aimYaw : view.Yaw - head) - Mathf.Pi / 2) * Vector3.Forward * face.Length();
+                }
+            }
             // On a ship deck a machine that noses into a wall has its faceplate in it: the view is drawn back towards the
             // pivot until it is clear of the wall, so it never looks out of the wall's inside.
             if (World.Deck is { } deck)
@@ -4155,10 +4239,12 @@ public partial class Game : Node3D
         else if (_watched is null)
             GroundBlast.Onlooker = false;
 
+        _hud.Weapons.Plated = World.Wired is not null || GraphicsSettings.Models == ModelLook.Hd;
         _hud.Weapons.Show(machine.Weapons, SelectedWeapons(machine));
         _hud.Weapons.Held = ActHeld;
         _hud.Weapons.Waiting = act => aimsGun && _waiting.Contains(act);
         _hud.Weapons.ShowTriggers(WeaponButtons ? GunPlaces(machine) : null);
+        _hud.Weapons.ShowAutoGuns(machine.AutoGuns, _autoGunsHeld);
         _hud.Weapons.ShowTool(StoryTool(machine));
         _hud.Radar.Driven = machine;
         // A sighted driver's radar turns with the view, its arrow showing where the hull goes from there.
