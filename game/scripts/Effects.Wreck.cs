@@ -134,9 +134,8 @@ public partial class Effects
     private static QuadMesh Lit(QuadMesh book, bool fog)
     {
         var mesh = (QuadMesh)book.Duplicate();
-        var material = (StandardMaterial3D)book.Material.Duplicate();
-        material.ShadingMode = BaseMaterial3D.ShadingModeEnum.PerPixel;
-        material.DisableFog = !fog;
+        var material = (ShaderMaterial)book.Material.Duplicate();
+        material.Shader = BookShader(new BookKind(Additive: false, Lit: true, fog));
         mesh.Material = material;
         return mesh;
     }

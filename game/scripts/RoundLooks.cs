@@ -64,6 +64,20 @@ public static class RoundLooks
         view.AddChild(streak);
     }
 
+    // The smoke of a missile's trail and the lumps in it, torn up as they thin out; one picture each for all missiles.
+    private static readonly Lazy<Mesh> TrailSmoke = new(() => Effects.TornSmoke("smoke_04", 0.85f)),
+        PuffSmoke = new(() => Effects.TornSmoke("smoke_08", 0.7f)), PuffSmokeSeven = new(() => Effects.TornSmoke("smoke_07", 0.7f));
+
+    /// <summary>Thin at the nozzle and ever wider behind.</summary>
+    private static readonly Lazy<CurveTexture> Widening = new(() =>
+    {
+        var curve = new Curve();
+        curve.AddPoint(new Vector2(0, 0.12f));
+        curve.AddPoint(new Vector2(0.25f, 0.42f));
+        curve.AddPoint(new Vector2(1, 1));
+        return new CurveTexture { Curve = curve };
+    });
+
     /// <summary>
     /// A missile's exhaust at the tail of <paramref name="model"/> (the back of its bounds): a flickering flame as long
     /// as about five times its body is wide, a glow in its nozzle, and a smoke trail (named "Trail", which
@@ -113,14 +127,16 @@ public static class RoundLooks
         var trail = new GpuParticles3D
         {
             Name = "Trail",
-            Amount = bounds.Size.X > 5 ? 420 : 300,
-            Lifetime = bounds.Size.X > 5 ? 3 : 2,
+            Amount = bounds.Size.X > 5 ? 360 : 260,
+            Lifetime = bounds.Size.X > 5 ? 3.4f : 2.5f,
+            // The oldest first: by their places in the list the trail's order would jump where the list begins again.
+            DrawOrder = GpuParticles3D.DrawOrderEnum.Lifetime,
             // A puff every third of a metre at the missiles' 50 m/s, so that the thin start of the trail is a line and not beads.
             FixedFps = 0,
             Interpolate = true,
             LocalCoords = false,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            DrawPass1 = Effects.Billboard(Effects.Particle("smoke_04"), additive: false),
+            DrawPass1 = TrailSmoke.Value,
             ProcessMaterial = new ParticleProcessMaterial
             {
                 Spread = 180,
@@ -131,9 +147,11 @@ public static class RoundLooks
                 DampingMax = 1,
                 // Thin where it leaves the nozzle, swelling quickly and then slowly as it thins out behind (user
                 // 2026-12-14: the even tube looked dull), and curling a little in the air.
-                ScaleMin = smoke * 1.1f,
-                ScaleMax = smoke * 3.1f,
-                ScaleCurve = Effects.Swell(0.22f),
+                // Wider still at its end, and to be seen through (user 2026-12-28): a dozen puffs lie over one another there, so
+                // that each has to be thin.
+                ScaleMin = smoke * 2.2f,
+                ScaleMax = smoke * 5f,
+                ScaleCurve = Widening.Value,
                 TurbulenceEnabled = true,
                 TurbulenceNoiseStrength = 0.7f,
                 TurbulenceNoiseScale = 2.5f,
@@ -142,7 +160,7 @@ public static class RoundLooks
                 AngleMin = -180,
                 AngleMax = 180,
                 // Lit by the flame where it leaves the nozzle, then its trail's colour thinning into grey.
-                ColorRamp = Effects.Ramp(burn.Lerp(Colors.White, 0.5f) with { A = 0.95f }, tint.Lerp(new Color(0.8f, 0.79f, 0.78f), 0.22f) with { A = 0.92f }, tint.Lerp(new Color(0.6f, 0.6f, 0.61f), 0.6f) with { A = 0 }, hold: 0.35f),
+                ColorRamp = Effects.Ramp(burn.Lerp(Colors.White, 0.5f) with { A = 0.6f }, tint.Lerp(new Color(0.8f, 0.79f, 0.78f), 0.22f) with { A = 0.24f }, tint.Lerp(new Color(0.6f, 0.6f, 0.61f), 0.6f) with { A = 0 }, hold: 0.2f),
             },
         };
         trail.Position = tail - Vector3.Right * width * 2;
@@ -155,25 +173,26 @@ public static class RoundLooks
         {
             Name = "Puffs",
             Amount = 16,
-            Lifetime = bounds.Size.X > 5 ? 2.2f : 1.6f,
+            Lifetime = bounds.Size.X > 5 ? 2.6f : 2f,
+            DrawOrder = GpuParticles3D.DrawOrderEnum.Lifetime,
             FixedFps = 0,
             Interpolate = true,
             LocalCoords = false,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            DrawPass1 = Effects.Billboard(Effects.Particle(look is { Model: "mis7" } ? "smoke_07" : "smoke_08"), additive: false),
+            DrawPass1 = (look is { Model: "mis7" } ? PuffSmokeSeven : PuffSmoke).Value,
             ProcessMaterial = new ParticleProcessMaterial
             {
                 Spread = 180,
                 InitialVelocityMin = 0.2f,
                 InitialVelocityMax = 0.9f,
                 Gravity = new Vector3(0, 0.5f, 0),
-                ScaleMin = smoke * 3.2f,
-                ScaleMax = smoke * 4.2f,
-                ScaleCurve = Effects.Swell(0.1f),
+                ScaleMin = smoke * 4.4f,
+                ScaleMax = smoke * 6f,
+                ScaleCurve = Widening.Value,
                 AngleMin = -180,
                 AngleMax = 180,
                 // Unseen while it is still small at the nozzle, where it would sit as a dark ball on the flame.
-                ColorRamp = Effects.Ramp(tint.Lerp(Colors.White, 0.35f) with { A = 0 }, tint.Lerp(new Color(0.8f, 0.8f, 0.8f), 0.4f) with { A = 0.6f },
+                ColorRamp = Effects.Ramp(tint.Lerp(Colors.White, 0.35f) with { A = 0 }, tint.Lerp(new Color(0.8f, 0.8f, 0.8f), 0.4f) with { A = 0.34f },
                     tint.Lerp(new Color(0.6f, 0.6f, 0.61f), 0.6f) with { A = 0 }, hold: 0.45f),
             },
         };

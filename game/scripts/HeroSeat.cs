@@ -383,6 +383,10 @@ public static class HeroSeat
             var sized = (worn.Donor.Mirrored ? hanging.Across : hanging) * HeroDonors.Scale(chassis, worn.Weapon);
             return fitted * Matrix4x4.CreateTranslation(-(sized.MinX + sized.MaxX) / 2, -(sized.MinY + sized.MaxY) / 2, -(sized.MinZ + sized.MaxZ) / 2);
         }
+        // One that leans over a body is fitted onto it from there as on any other machine: its middle hangs beside its foot.
+        var ringed = HeroDonors.Ringed(chassis) && worn.Side != Mounting.Top ? InRing(chassis, body, worn) : null;
+        if (ringed is { } inRing && !HeroDonors.Leans(worn.Weapon))
+            return inRing;
         if (HeroDonors.Centred(chassis) && !HeroDonors.Leans(worn.Weapon) && worn.Side != Mounting.Top && Before(chassis, body, solid, worn) is { } before)
             return fitted * Matrix4x4.CreateTranslation(before);
         var parts = Parts(body);
@@ -402,7 +406,9 @@ public static class HeroSeat
         Matrix4x4.Invert(mount, out var back);
         var turned = (worn.Donor.Mirrored ? box.Across : box) * HeroDonors.Scale(chassis, worn.Weapon);
         Matrix4x4 seat;
-        if (opposite is { } start)
+        if (ringed is { } stood)
+            seat = stood;
+        else if (opposite is { } start)
             seat = start;
         else if (HeroDonors.Rides(chassis))
         {
@@ -421,6 +427,21 @@ public static class HeroSeat
         var points = Points(shape, box, seat * mount);
         var move = Fit(solid, seated, points, Wanted(chassis, worn), Twinned(chassis, side), side == Mounting.Right);
         return seat * mount * Matrix4x4.CreateTranslation(move) * back;
+    }
+
+    /// <summary>
+    /// A weapon on a side mount of a ring (<see cref="HeroDonors.Ringed"/>): what faces the body stands on the mount, its middle
+    /// over it. Null on a mount that is not rolled onto its side, as on the model that stands in.
+    /// </summary>
+    private static Matrix4x4? InRing(string chassis, IReadOnlyList<RigShape> body, HeroWorn worn)
+    {
+        var mount = MountPlace(body, worn.Side) with { Translation = default };
+        if (MathF.Abs(mount.M22) > 0.3f || !Matrix4x4.Invert(mount, out var upright))
+            return null;
+        var place = HeroDonors.Rolls(worn.Weapon) ? Fitted(chassis, worn) : Fitted(chassis, worn) * upright;
+        if (MountBox.Of(Shape(chassis, worn).SelectMany(s => s).Select(p => Vector3.Transform(p, place)).ToList()) is not { } box)
+            return null;
+        return place * Matrix4x4.CreateTranslation(-(box.MinX + box.MaxX) / 2, -box.MinY - AutoSunk, -(box.MinZ + box.MaxZ) / 2);
     }
 
     // How much of a weapon may lie behind the face it stands before: a launcher's fins go in, its box begins there.

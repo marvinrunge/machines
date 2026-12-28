@@ -153,7 +153,12 @@ public sealed partial class BattleBot(GameWorld world, PlayerId player, Action<C
         BattleSeats.Size(run.Options) > 0 ? place % 3 == 1 : place > 0;
 
     /// <summary>What the chassis of the bot's hero can do besides carrying weapons.</summary>
-    private ChassisSpecial Special(WiredState state) => state.Build(world.Data).Chassis.Special;
+    private ChassisSpecial Special(WiredState state)
+    {
+        var special = state.Build(world.Data).Chassis.Special;
+        // In a growing arena what has a key is among the line's abilities.
+        return world.Growing ? special & ~(ChassisSpecial.Anchor | ChassisSpecial.Mines | ChassisSpecial.Field | ChassisSpecial.Locate) : special;
+    }
 
     /// <summary>The enemy heroes standing outside, in place order, leaving out those hidden in their shadow from the bot's own hero.</summary>
     private List<Machine> Enemies(BattleRun run, int team, Machine? own) =>
@@ -449,7 +454,13 @@ public sealed partial class BattleBot(GameWorld world, PlayerId player, Action<C
             case AnchorPhase.Releasing:
                 return false;
             default:
-                Issue(new WiredSpecialCommand(side, On: false));
+                if (world.Growing)
+                {
+                    if (world.WhyNoSkill(world.Wired!.Heroes[player], 1) is null)
+                        Issue(new ArenaSkillCommand(side, 1, hero.Position));
+                }
+                else
+                    Issue(new WiredSpecialCommand(side, On: false));
                 return false;
         }
     }

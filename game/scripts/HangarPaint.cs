@@ -32,6 +32,7 @@ public partial class HangarPaint(HangarDesk desk, Action changed) : VBoxContaine
     private readonly List<(int Coat, PaintChip Chip)> _coats = [];
     private readonly List<PaintChip> _colours = [];
     private GridContainer _grid = null!;
+    private ChipChoice _pattern = null!;
     private int _coat;
 
     public override void _Ready()
@@ -58,6 +59,14 @@ public partial class HangarPaint(HangarDesk desk, Action changed) : VBoxContaine
             team.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             AddChild(team);
         }
+        // Its tones come out of the main colour, so a pattern goes with the team's too.
+        _pattern = new ChipChoice(HeroPaint.Patterns, desk.Paint?.Camo ?? 0) { CustomMinimumSize = new Vector2(0, 40), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        _pattern.ItemSelected += i =>
+        {
+            desk.Paint = HeroPaint.Kept((desk.Paint ?? new HeroPaint()) with { Camo = i });
+            changed();
+        };
+        AddChild(_pattern);
         _grid = new GridContainer { Columns = Across };
         _grid.AddThemeConstantOverride("h_separation", 6);
         _grid.AddThemeConstantOverride("v_separation", 6);
@@ -70,6 +79,7 @@ public partial class HangarPaint(HangarDesk desk, Action changed) : VBoxContaine
     /// <summary>The colours as they are now, after a race's lamp too.</summary>
     public void ShowChosen()
     {
+        _pattern.Selected = desk.Paint?.Camo ?? 0;
         foreach (var (coat, chip) in _coats)
         {
             chip.Colour = Of(desk.Paint, coat) is { } own ? Color.FromHtml(own) : RaceColour(coat);

@@ -41,8 +41,13 @@ public partial class WeaponDisplay
         var start = new Vector2(16 * u, Mathf.Max(6 * u, Mathf.Ceil(Top) + 5 * u));
         var (at, end) = (start, start);
         Bottom = 0;
-        foreach (var mounting in new[] { Mounting.Left, Mounting.Top, Mounting.Right })
+        // The upper guns their driver fires have a row of their own, each over the gun below it, as on the machine.
+        var upper = new[] { Mounting.Auto1, Mounting.Auto2 };
+        var rows = upper.Any(m => _weapons.Any(w => w.Weapon.Mounting == m) || _places?.Any(p => p.Mounting == m) == true);
+        foreach (var mounting in rows ? [.. upper, Mounting.Left, Mounting.Right] : new[] { Mounting.Left, Mounting.Top, Mounting.Right })
         {
+            if (rows && mounting == Mounting.Left)
+                at = new Vector2(start.X, end.Y + PlateGap * u);
             var battery = _weapons.Where(w => w.Weapon.Mounting == mounting).Select(w => w.Weapon).ToList();
             var place = _places?.FirstOrDefault(p => p.Mounting == mounting);
             if (battery.Count == 0 && place is null)
@@ -68,7 +73,8 @@ public partial class WeaponDisplay
         var ready = open && charge >= 1;
         ink.Plate(box, HudInk.Plating, held ? Colors.White : ready ? MenuTheme.Glow : MenuTheme.Edge, 10);
         var left = place is null ? box.End.X - 8 * u : DrawPlateTriggers(ink, place, new Vector2(box.End.X - 7 * u, box.Position.Y + 4 * u));
-        var name = battery.Count == 0 ? Lang.T("Empty") : Lang.T(Studio.Title(battery[0].Spec.TypeName));
+        var name = battery.Count == 0 ? Lang.T("Empty")
+            : battery[0].Spec.TypeName.StartsWith("SUPERCHARGE", StringComparison.Ordinal) ? Lang.T("Healing gun") : Lang.T(Studio.Title(battery[0].Spec.TypeName));
         ink.Say(box.Position + new Vector2(12, 19) * u, ink.Fit(name, 15, (left - box.Position.X) / u - 18), 15, open && battery.Count > 0 ? MenuTheme.Text : MenuTheme.Dim);
         if (!open || battery.Count == 0)
             return;

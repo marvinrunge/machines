@@ -23,14 +23,28 @@ internal static class Matches
     /// <summary>The machines of a match by its seed: every pairing comes up, each as often on either side.</summary>
     private static List<BattleHero> Line(int seed, ArenaMap map)
     {
-        var names = ArenaCatalogue.Machines.Select(m => m.Chassis).ToList();
+        var names = Old ? ArenaCatalogue.Machines.Select(m => m.Chassis).ToList() : ArenaLines.All.Select(l => l.Chassis).ToList();
         var random = new Random(seed / 2);
         List<string> Three() => [.. names.OrderBy(_ => random.Next()).Take(3)];
         var (one, two) = (Three(), Three());
         var (a, b) = seed % 2 == 0 ? (one, two) : (two, one);
         var seats = BattleSeats.Of(new BattleOptions { TeamA = [map.TeamA], TeamB = [map.TeamB], TeamSize = 3 });
-        return [.. seats.Select(s => new BattleHero(s.Race, $"Bot {s.Player}", (s.Team == 0 ? a : b)[s.Place], [], Bot: true, Player: s.Player))];
+        return [.. seats.Select(s =>
+        {
+            var chassis = (s.Team == 0 ? a : b)[s.Place];
+            var variants = ArenaLines.Starting(chassis)?.Variants;
+            return new BattleHero(s.Race, $"Bot {s.Player}", chassis, [], Bot: true, Player: s.Player)
+                { Variant = Old || variants is null ? null : variants[(seed / 2 + s.Place) % variants.Count].Id };
+        })];
     }
+
+    /// <summary>With ARENA_OLD set, the arena without growing heroes, as in recordings from before.</summary>
+    private static readonly ConcurrentDictionary<string, double> Boss = new();
+
+    private static readonly bool Old = Environment.GetEnvironmentVariable("ARENA_OLD") is not null;
+
+    /// <summary>What a hero is listed under: its line with its weapons, or its machine.</summary>
+    private static string NameOf(ArenaHero hero) => hero.Line is { } line ? line.Variants.Count > 1 ? $"{line.Id}/{hero.Variant!.Id}" : line.Id : hero.Machine.Chassis;
 
     public static GameWorld Create(GameData data, string repo, string scenario, int seed, ArenaBots bots, bool mirrored = true)
     {
@@ -40,7 +54,7 @@ internal static class Matches
         var world = MatchSetup.Create(data, scenario, planet, new Dictionary<Race, Controller> { [map.TeamA] = Controller.Ai, [map.TeamB] = Controller.Ai }, seed,
             new MatchOptions
             {
-                Battle = new BattleOptions { TeamA = [map.TeamA], TeamB = [map.TeamB], TeamSize = 3, Arena = new ArenaOptions { Bots = bots }, Heroes = mirrored ? Line(seed, map) : [] },
+                Battle = new BattleOptions { TeamA = [map.TeamA], TeamB = [map.TeamB], TeamSize = 3, Arena = new ArenaOptions { Bots = bots, Growth = !Old }, Heroes = mirrored ? Line(seed, map) : [] },
             });
         var heights = Path.Combine(repo, "data", "planets", planet, "heights.bin");
         if (!File.Exists(heights))
@@ -64,11 +78,12 @@ internal static class Matches
         Console.WriteLine($"minutes: mean {minutes.Average():0.0}, 10 % {minutes[minutes.Count / 10]:0.0}, median {minutes[minutes.Count / 2]:0.0}, 90 % {minutes[minutes.Count * 9 / 10]:0.0}, {minutes[0]:0.0} to {minutes[^1]:0.0}");
         Console.WriteLine($"first tower {all.Average(r => r.FirstTower) / 60:0.0} min, first gate {all.Average(r => r.FirstGate) / 60:0.0} min; bosses {all.Average(r => r.Bosses):0.0}, points taken {all.Average(r => r.Captures):0.0}");
         Console.WriteLine($"set down anew {all.Average(r => r.Pulled):0.0} a match, bots standing about {all.Average(r => r.Stuck):0} s, most troops {all.Max(r => r.MostTroops)}; tick {all.Average(r => r.MeanTick):0.00} ms, worst {all.Max(r => r.WorstTick):0.0}");
+        Console.WriteLine("bosses, over all matches: " + string.Join(", ", Boss.OrderBy(b => b.Key).Select(b => $"{b.Key} {b.Value:0}")));
         // The winner of the first gate wins: how much of a snowball it is.
-        Console.WriteLine($"{"machine",-12} {"wins",6} {"kills",6} {"falls",6} {"assist",6} {"troops",6} {"level",6} {"earned",7} {"damage",7} {"build",7}");
+        Console.WriteLine($"{"machine",-17} {"wins",6} {"kills",6} {"falls",6} {"assist",6} {"troops",6} {"level",6} {"earned",7} {"damage",7} {"build",7}");
         foreach (var group in all.SelectMany(r => r.Heroes.Select(h => (h, won: r.Winner == h.Team))).GroupBy(x => x.h.Chassis).OrderBy(g => g.Key))
         {
-            Console.WriteLine($"{group.Key,-12} {group.Count(x => x.won) * 100.0 / group.Count(),5:0}% {group.Average(x => x.h.Kills),6:0.0} {group.Average(x => x.h.Falls),6:0.0} {group.Average(x => x.h.Assists),6:0.0} "
+            Console.WriteLine($"{group.Key,-17} {group.Count(x => x.won) * 100.0 / group.Count(),5:0}% {group.Average(x => x.h.Kills),6:0.0} {group.Average(x => x.h.Falls),6:0.0} {group.Average(x => x.h.Assists),6:0.0} "
                 + $"{group.Average(x => x.h.Troops),6:0} {group.Average(x => x.h.Level),6:0.0} {group.Average(x => x.h.Earned),7:0} {group.Average(x => x.h.Damage),7:0} {group.Average(x => x.h.BuildingDamage),7:0}  ({group.Count()})");
         }
         foreach (var odd in all.Where(r => r.End != BattleEnd.Core || r.Minutes is < 10 or > 28).Take(12))
@@ -87,7 +102,8 @@ internal static class Matches
     private static Outcome Play(GameWorld world, int seed, TextWriter? log)
     {
         var (battle, arena) = (world.Battle!, world.Arena!);
-        float? tower = null, gate = null;
+        float? tower = null, gate = null, begun = null;
+        var came = 0f;
         int bosses = 0, captures = 0, pulled = 0, most = 0, stuck = 0;
         var stood = battle.Bots.ToDictionary(b => b, _ => (Vector2.Zero, 0));
         var (total, worst) = (0.0, 0.0);
@@ -113,8 +129,26 @@ internal static class Matches
                             gate ??= battle.Elapsed;
                         log?.WriteLine($"{minute,5:0.0}  {(e.Other == 0 ? "A" : "B")} loses {e.Detail}");
                         break;
+                    case GameEventKind.ArenaBossCame:
+                        came = battle.Elapsed;
+                        break;
+                    case GameEventKind.ArenaBossAttacks:
+                        begun ??= battle.Elapsed;
+                        Tell("attacks", 1);
+                        break;
+                    case GameEventKind.ArenaBossAway:
+                        Tell("away", 1);
+                        begun = null;
+                        break;
+                    case GameEventKind.ArenaBossBurst:
+                        Tell("bursts", 1);
+                        break;
                     case GameEventKind.ArenaBossFell:
                         bosses++;
+                        Tell($"{e.Detail} falls", 1);
+                        Tell($"{e.Detail} waits s", battle.Elapsed - came);
+                        Tell($"{e.Detail} fight s", battle.Elapsed - (begun ?? battle.Elapsed));
+                        begun = null;
                         log?.WriteLine($"{minute,5:0.0}  boss falls to {e.Other}");
                         break;
                     case GameEventKind.ArenaPointTaken:
@@ -156,10 +190,12 @@ internal static class Matches
         {
             var (tally, state) = (battle.Tally[h.Key], world.Wired!.Heroes[h.Key]);
             var wears = string.Join(" ", state.Items.Where(i => state.Loadout.Holds(i.Id)).Select(i => $"{i.Catalogue}{i.Mk}"));
-            return new Hero(h.Key, battle.TeamOf(h.Key), h.Value.Machine.Chassis, tally.Kills, tally.Deaths, h.Value.Assists, h.Value.Troops, h.Value.Level, h.Value.Earned, tally.Damage, h.Value.BuildingDamage, wears);
+            return new Hero(h.Key, battle.TeamOf(h.Key), NameOf(h.Value), tally.Kills, tally.Deaths, h.Value.Assists, h.Value.Troops, h.Value.Level, h.Value.Earned, tally.Damage, h.Value.BuildingDamage, wears);
         }).ToList();
         return new Outcome(seed, battle.Result?.Winner, battle.Result?.Reason ?? BattleEnd.Time, battle.Elapsed / 60, tower, gate, bosses, captures, pulled, most, stuck, total / ticks, worst, heroes);
 
-        string Name(PlayerId player) => (battle.TeamOf(player) == 0 ? "A-" : "B-") + arena.Heroes[player].Machine.Chassis;
+        void Tell(string what, double by) => Boss.AddOrUpdate(what, by, (_, now) => now + by);
+
+        string Name(PlayerId player) => (battle.TeamOf(player) == 0 ? "A-" : "B-") + NameOf(arena.Heroes[player]);
     }
 }

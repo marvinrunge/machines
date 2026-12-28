@@ -255,14 +255,14 @@ public sealed record MatchRequest(string Scenario, string Planet, StartPositions
 
     /// <summary>
     /// For automated checks: MACHINES_HERO_PAINT=&lt;main&gt;,&lt;second&gt;,&lt;metal&gt;,&lt;energy&gt; paints the player's hero of
-    /// MACHINES_WIRED or MACHINES_BATTLE as the hangar would, each as #rrggbb or left empty for the race's.
+    /// MACHINES_WIRED or MACHINES_BATTLE as the hangar would, each as #rrggbb or left empty for the race's; a fifth, 1 to 5, is the pattern.
     /// </summary>
     private static HeroPaint? PaintFromEnvironment()
     {
         if (System.Environment.GetEnvironmentVariable("MACHINES_HERO_PAINT") is not { Length: > 0 } setting)
             return null;
-        var words = setting.Split(',', StringSplitOptions.TrimEntries).Concat(["", "", "", ""]).Select(w => w.Length > 0 ? w : null).ToArray();
-        return new HeroPaint(words[0], words[1], words[2], words[3]);
+        var words = setting.Split(',', StringSplitOptions.TrimEntries).Concat(["", "", "", "", ""]).Select(w => w.Length > 0 ? w : null).ToArray();
+        return new HeroPaint(words[0], words[1], words[2], words[3], int.TryParse(words[4], out var camo) ? camo : 0);
     }
 
     private static MatchRequest? Requested()

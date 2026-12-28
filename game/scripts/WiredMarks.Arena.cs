@@ -33,5 +33,6 @@ public partial class WiredMarks
             material.SetShaderParameter("busy", (point.Taking >= 0 || point.Contested) && !run.Over ? 1f : 0f);
             material.SetShaderParameter("strength", 1f);
         }
+        ShowArenaAreas(world, arena, own);
     }
 }

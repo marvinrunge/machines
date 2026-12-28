@@ -340,7 +340,7 @@ public class StoryCoopTests
         // 18 story stage 7 (checkpoints 0–14), 19 the play test's Thresher (slower round, crab walk). 20 the escape's Kühlschlange, 21 the 3-m crawl ducts,
         // 22 the escape's obstacles (crate walls, door P hacked, the gas main called), 23 the original AI,
         // 24 the computers' economy, 25 their late game, 26 the hard ones' war, 27 the Demon Warlord, 28 carriers' whole ore and the superweapons switch, 29 labs' shared research.
-        Assert.Equal(30, NetJson.Protocol);
+        Assert.Equal(31, NetJson.Protocol);
         // Every command of the sim, a story command among them however deep it derives, is known to the JSON by its name.
         var known = NetJson.Options.GetTypeInfo(typeof(Command)).PolymorphismOptions!.DerivedTypes.Select(d => d.DerivedType).ToHashSet();
         var commands = typeof(Command).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Command)) && !t.IsAbstract).ToList();

@@ -130,6 +130,8 @@ public sealed partial class GameWorld
         // In the story a machine a Grunt rammed holds its fire for a moment (GameWorld.Companions).
         foreach (var machine in Machines.Where(m => m.CanFight && !m.IsDead && m.Inside is null && !held && (Story is null || !Stunned(m))).ToList())
         {
+            if (ArenaHoldsFire(machine))
+                continue;
             // MachLogCanAttack::diminishAlertnessAndInaccuracy.
             GunneryOf(machine).Settle(Dt / 4);
             if (machine.DrivenByPlayer)
@@ -155,7 +157,7 @@ public sealed partial class GameWorld
         }
 
         // A Wired hero's automatic mounts, whoever drives it (GameWorld.AutoGuns).
-        foreach (var machine in Machines.Where(m => m.AutoGuns.Count > 0 && !m.IsDead && m.Inside is null && !held).ToList())
+        foreach (var machine in Machines.Where(m => m.AutoGuns.Count > 0 && !m.IsDead && m.Inside is null && !held && !ArenaHoldsFire(m)).ToList())
             UpdateAutoGuns(machine);
 
         ArmPods();
@@ -592,8 +594,9 @@ public sealed partial class GameWorld
 
     /// <summary>Which of a machine's weapons fired, by its place among them, for the view; -1 for an actor that is no machine. The automatic guns come after them (<see cref="Machine.GunAt"/>).</summary>
     private static int GunOf(Actor shooter, WeaponMount weapon) => shooter is not Machine machine ? -1
+        : machine.Weapons.IndexOf(weapon) is >= 0 and var driven ? driven
         : weapon.Mounting.IsAuto() ? machine.Weapons.Count + machine.AutoGuns.SelectMany(a => a.Weapons).TakeWhile(w => w != weapon).Count()
-        : machine.Weapons.IndexOf(weapon);
+        : -1;
 
     /// <summary>How long a gorilla does nothing else once it punches (MachLogPunchWeapon::doFire's busy period).</summary>
     public const float PunchBusy = 2.5f;

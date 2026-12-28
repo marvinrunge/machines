@@ -22,7 +22,7 @@ public sealed partial class GameWorld
     public float StoryPace(Machine machine)
     {
         if (Story is not { } run)
-            return 1;
+            return Growing ? ArenaPace(machine) : 1;
         // A Grunt carrying a barrel goes slower (GameWorld.StoryBarrels).
         if (run.Drives.Of.TryGetValue(machine.Id, out var drive))
             return CarriesBarrel(run, machine) ? drive.Pace(Tick) * StoryBarrels.CarryPace : drive.Pace(Tick);
@@ -50,8 +50,9 @@ public sealed partial class GameWorld
     /// </summary>
     public float StoryTurnPace(Machine machine)
     {
+        // The Gorilla turns slowly in an arena, walking or standing.
         if (Story is not { } run)
-            return 1;
+            return Growing && machine == Arena!.BossMachine && Arena.Fight?.Kind.Id == Survival.ArenaBosses.Gorilla ? Survival.ArenaBosses.Turn / machine.Stats.RotationSpeed : 1;
         if (!run.Drives.Of.TryGetValue(machine.Id, out var drive))
             return StalkerTurn(run, machine) ?? 1;
         return drive.CatchingUp && !machine.DrivenByPlayer && run.Options.Chapter != StoryOptions.Prologue ? StoryDrive.CatchUpTurn : StoryDrive.Turn;

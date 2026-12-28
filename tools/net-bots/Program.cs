@@ -178,7 +178,9 @@ static void Ready(RelayClient client, RoomState state, int index)
     var me = state.Players.Single(p => p.ClientId == client.Id);
     var race = state.Seats.FirstOrDefault(s => s.ClientId == client.Id)?.Race ?? me.Colour;
     // An arena is played on one of its own machines, each bot on another.
-    var hero = state.Options.Battle?.Arena is not null
+    var hero = state.Options.Battle?.Arena is { Growth: true }
+        ? new BattleHero(race, client.Name, ArenaLines.All[index % ArenaLines.All.Count].Chassis, [])
+        : state.Options.Battle?.Arena is not null
         ? new BattleHero(race, client.Name, ArenaCatalogue.Machines[index % ArenaCatalogue.Machines.Count].Chassis, [])
         : state.Options.Battle is { } battle
         ? BattleBots.Bot(state.Scenario, battle.Tier, race, index) with { Name = client.Name, Bot = false }

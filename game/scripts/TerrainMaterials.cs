@@ -44,7 +44,7 @@ public static class TerrainMaterials
         // Muddy, leafy ground by the water, drier grass on the slopes.
         ["drygrass"] = new([new("grass", 4.5f, Role.Main), new("brown_mud_leaves_01", 4, Role.Water), new("grass_ground", 4.5f, Role.Slope)], false, 0.08f, 0.03f),
         // Forest floor under the cliffs.
-        ["lushgrass"] = new([new("grass", 4.5f, Role.Main), new("leafy_grass", 4.5f, Role.Chance), new("forrest_ground_01", 4.5f, Role.Foot)], false, 0.6f, 0.01f),
+        ["lushgrass"] = new([new("grass", 4.5f, Role.Main), new("leafy_grass", 4.5f, Role.Chance), new("forrest_ground_01", 4.5f, Role.Foot)], false, 1.0f, 0.01f),
         // Mossier by the water.
         ["mossrock"] = new([new("mossrock", 8, Role.Main), new("aerial_rocks_02", 16, Role.Water), new("lichen_rock", 6, Role.Chance)], true, 0, 0.08f),
         ["regolith"] = new([new("regolith", 7, Role.Main), new("moon_meteor_01", 7, Role.Chance), new("moon_02", 7, Role.Foot)], false, 0, 0.04f),
@@ -81,7 +81,7 @@ public static class TerrainMaterials
     private static readonly Family[] Families =
     [
         // Desert: dunes and layered sandstone.
-        new(["m_desert", "daynight", "desspy", "wrackoede"],
+        new(["m_desert", "daynight", "desspy", "wrackoede", "arena_desert"],
             [new("sand", "#c68440", 1), new("sandstone", "#846b47", 0.5f)], 1, [],
             [(0, 32.5f, 11.4f, 27.7f), (0, 54.4f, 16.4f, 44.5f), (0, 64.6f, 20.8f, 47.2f),
              (1, 32.5f, 3.4f, 17.8f), (1, 46.8f, 5.5f, 28.4f), (1, 59.6f, 3.2f, 24.5f)]),
@@ -111,7 +111,7 @@ public static class TerrainMaterials
              (1, 30.3f, 3.1f, 5.1f), (1, 53.4f, 6.5f, 16.6f), (1, 70.9f, 5.2f, 14),
              (2, 32.6f, 6.5f, 13.3f), (2, 43.1f, 6.8f, 18.1f), (2, 53.4f, 9, 22.4f)]),
         // Grey moons: dust and rock ridges (the pale floors of craters stay pale by the old pictures' light); lava and sulphur keep their pictures.
-        new(["m_moon", "mmoony", "1o1", "1o2", "1o3", "seekndes"],
+        new(["m_moon", "mmoony", "1o1", "1o2", "1o3", "seekndes", "arena_moon"],
             [new("regolith", "#484f45", 1), new("darkrock", "#35382e", 1)], 1, [],
             [(0, 16.2f, -3, 2.7f), (0, 31, -5.2f, 4.7f), (0, 35.3f, -5.6f, 5.3f),
              (0, 45.7f, -2.7f, 3.3f), (0, 50, -3.1f, 3.8f), (0, 53.8f, -3, 4.1f), (0, 44.1f, -1.9f, 10.3f), (0, 53.2f, -0.3f, 15.1f),
@@ -130,7 +130,7 @@ public static class TerrainMaterials
              (Original, 21.7f, 38.9f, 31.8f), (Original, 29.2f, 48.1f, 41.4f), (Original, 42.2f, 61.3f, 55.2f),
              (Original, 18.2f, 38.6f, 27.9f), (Original, 20.9f, 41.5f, 31.8f), (Original, 29.5f, 51.4f, 42.6f)]),
         // Gracko: rust-orange soil and bands of dark rock.
-        new(["gracko", "mgrack"],
+        new(["gracko", "mgrack", "arena_gracko"],
             [new("redsoil", "#6a3205", 1), new("darkrock", "#474a4e", 1)], 1, [],
             [(0, 16.2f, 10.4f, 17.6f), (0, 25.6f, 19, 32.7f), (0, 29.3f, 24.6f, 39.1f),
              (1, 15.9f, 2.1f, 10.2f), (1, 11.3f, 1.1f, 0), (1, 19.4f, -1.2f, -0.7f)]),
@@ -175,7 +175,7 @@ public static class TerrainMaterials
     /// The planets whose cliffs keep the relief of their pictures on every side: the arena's halves mirror one another, and
     /// both teams are to see their walls lit alike. The others keep the look they have.
     /// </summary>
-    private static readonly HashSet<string> TrueSides = new(StringComparer.OrdinalIgnoreCase) { "arena" };
+    private static readonly HashSet<string> TrueSides = new(StringComparer.OrdinalIgnoreCase) { "arena", "arena_gracko", "arena_moon", "arena_desert" };
 
     /// <summary>The families (by their first planet) with water on them; the others have nothing that mirrors.</summary>
     private static readonly HashSet<string> Wet = ["m_green", "hilly"];
@@ -370,7 +370,7 @@ public static class TerrainMaterials
             var lo = (Math.Clamp((int)(z / LightCell), 0, _lightRows - 1) * _lightColumns + Math.Clamp((int)(x / LightCell), 0, _lightColumns - 1)) * 3;
             var light = new Color(_light[lo] / 255f, _light[lo + 1] / 255f, _light[lo + 2] / 255f);
             // Tufts stand up out of the light the ground lies in: a little lighter, or they show as dark specks from afar.
-            return (grass, stones, (grassWeight > 0 ? grassColour / grassWeight : Colors.Olive) * light * 1.5f, stoneColour * light * 0.85f);
+            return (grass, stones, (grassWeight > 0 ? grassColour / grassWeight : Colors.Olive) * light * 1.35f, stoneColour * light * 0.85f);
         }
     }
 

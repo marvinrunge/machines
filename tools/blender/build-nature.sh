@@ -53,6 +53,8 @@ run() { "$BLENDER" --background --factory-startup --python "$(native "$HERE/$1")
 # The foliage cards first (twigs, fronds, boughs), then the trees made of them.
 run cards.py "$(native "$DL/atlas")" "$(native "$REPO/models/cards")"
 run trees.py "$(native "$DL/bark")" "$(native "$REPO/models/cards")" "$(native "$OUT")" "$(native "$PREVIEWS")"
+# The palms, shrubs and ferns of the green planets, with folded leaflets; they replace the palms of trees.py.
+run tropics.py "$(native "$DL/bark/palm_bark")" "$(native "$OUT")" "$(native "$PREVIEWS")"
 # The big rocks in full, and every scan again much lighter for the stones scattered by the thousand.
 run rocks.py "$(native "$DL")" "$(native "$OUT")" "$(native "$PREVIEWS")" 3000 $SCANS
 run rocks.py "$(native "$DL")" "$(native "$OUT/small")" "$(native "$PREVIEWS/small")" 160 $SCANS

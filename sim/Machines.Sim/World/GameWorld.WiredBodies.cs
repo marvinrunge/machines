@@ -26,7 +26,12 @@ public sealed partial class GameWorld
     /// The special of a machine's body (<see cref="WiredMachines.SpecialOf"/>): none outside a Wired match and for every
     /// level of the original's. Asked for every hit and every machine each tick, so it makes no name to look up.
     /// </summary>
-    private ChassisSpecial BodySpecial(Machine machine) => SpecialBody(machine)?.Special ?? ChassisSpecial.None;
+    private ChassisSpecial BodySpecial(Machine machine)
+    {
+        var special = SpecialBody(machine)?.Special ?? ChassisSpecial.None;
+        // Every Ballista of an arena's line anchors, not the Colossus alone.
+        return Growing && machine.Spec.SubType == "BALLISTA" && IsWiredHero(machine) ? special | ChassisSpecial.Anchor : special;
+    }
 
     private (string Type, string? SubType, int Level, ChassisSpecial Special, float? Dash, float PloughShare, int RamDamage)? SpecialBody(Machine machine)
     {
@@ -269,7 +274,7 @@ public sealed partial class GameWorld
         : _lurking[weapon] = weapon with { Range = weapon.Range * WiredBalance.LurkRange, Damage = weapon.Damage * WiredBalance.LurkDamage };
 
     private WeaponSpec Anchored(WeaponSpec weapon) => _anchored.TryGetValue(weapon, out var tuned) ? tuned
-        : _anchored[weapon] = weapon with { Range = weapon.Range * WiredBalance.AnchorRange, ReloadTime = weapon.ReloadTime * WiredBalance.AnchorReload };
+        : _anchored[weapon] = weapon with { Range = weapon.Range * (Growing ? ArenaPower.AnchorRange : WiredBalance.AnchorRange), ReloadTime = weapon.ReloadTime * WiredBalance.AnchorReload };
 
     private static bool IsTuned(WeaponMount weapon) => !ReferenceEquals(weapon.Spec, weapon.Base);
 
@@ -327,7 +332,7 @@ public sealed partial class GameWorld
         KnownBody(machine) is { Anchor: not AnchorPhase.Free } body && (BodySpecial(machine) & ChassisSpecial.Anchor) != 0 ? body.Anchor : AnchorPhase.Free;
 
     /// <summary>Whether a machine's tracks are locked, or locking or coming free, so that it goes nowhere.</summary>
-    private bool Rooted(Machine machine) => AnchorPhaseOf(machine) != AnchorPhase.Free;
+    private bool Rooted(Machine machine) => AnchorPhaseOf(machine) != AnchorPhase.Free || ArenaHolds(machine);
 
     /// <summary>
     /// What a rooted machine without a driver does instead of its order, which waits for the tracks to come free: it turns
@@ -351,9 +356,9 @@ public sealed partial class GameWorld
     /// <summary>The anchor's phases go by: locked after its time, free after its time; anchored, every weapon that deals damage reaches further and reloads sooner.</summary>
     private void UpdateAnchor(Machine machine, WiredBody body)
     {
-        if (body.Anchor == AnchorPhase.Locking && Past(body.AnchorSince, WiredBalance.AnchorTime))
+        if (body.Anchor == AnchorPhase.Locking && Past(body.AnchorSince, AnchorTimeOf(machine)))
             SetAnchor(machine, body, AnchorPhase.Anchored, GameEventKind.WiredAnchored);
-        else if (body.Anchor == AnchorPhase.Releasing && Past(body.AnchorSince, WiredBalance.AnchorTime))
+        else if (body.Anchor == AnchorPhase.Releasing && Past(body.AnchorSince, AnchorTimeOf(machine)))
             SetAnchor(machine, body, AnchorPhase.Free, GameEventKind.WiredReleased);
         TuneAnchor(machine, body);
     }

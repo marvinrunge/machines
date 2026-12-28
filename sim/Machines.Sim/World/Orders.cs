@@ -355,6 +355,36 @@ public enum GameEventKind
     /// <summary>A hero is on its way home (Actor, Position, Player; Detail: <c>start</c>, <c>broken</c>, or <c>home</c> with where it left).</summary>
     ArenaRecall,
 
+    /// <summary>A hero of a line used an ability (Actor: its machine; Position: where it goes; Player: whose; Other: the slot; Detail: the ability's id).</summary>
+    ArenaSkillUsed,
+
+    /// <summary>An ability came down, or a mantle broke (Actor: the machine, or 0; Position: where; Player: whose; Detail: the ability's id, with <c>:radius</c> for one on the ground).</summary>
+    ArenaSkillLanded,
+
+    /// <summary>A hero begins to change into the next machine of its line (Actor, Position, Player; Other: the stage).</summary>
+    ArenaChanging,
+
+    /// <summary>A hero is the next machine of its line (Actor: its machine, 0 while it is down; Position; Player; Other: the stage; Detail: the chassis).</summary>
+    ArenaChanged,
+
+    /// <summary>An ability has stunned a machine (Actor, Position).</summary>
+    ArenaStunned,
+
+    /// <summary>A boss of a growing arena is on its way (Position: its lair; Other: the seconds until it comes; Detail: which).</summary>
+    ArenaBossComing,
+
+    /// <summary>A boss begins an attack (Actor, Position; Detail: the kind of its mark, <c>bosspunch</c> and so on).</summary>
+    ArenaBossAttacks,
+
+    /// <summary>A boss' shield held off a hit from outside its circle, told now and then (Actor; Position: where on the circle; Player: who dealt it).</summary>
+    ArenaBossShielded,
+
+    /// <summary>A boss' weak spot has burst (Actor, Position; Detail: <c>core</c> or <c>ball</c>; Player: who burst it).</summary>
+    ArenaBossBurst,
+
+    /// <summary>A boss is out of patience and goes home (Actor, Position; Detail: which).</summary>
+    ArenaBossAway,
+
     /// <summary>A Harvester's kill gave it armour back (Actor: the Harvester; Position: where it stands; Detail: the armour gained).</summary>
     WiredHarvest,
 

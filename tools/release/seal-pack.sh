@@ -34,8 +34,8 @@ fi
 # Folders of classic/ that no variant carries (shelved models the game never reads) and those the standard one takes
 # from build/hd-set instead.
 case "$VARIANT" in
-    standard) LEAVE="-shelved,-built,-meshy"; NEEDED="planets remake hd built meshy wired films minimaps" ;;
-    experimental) LEAVE="-shelved"; NEEDED="planets remake hd built meshy wired films minimaps" ;;
+    standard) LEAVE="-shelved,-built,-meshy"; NEEDED="planets remake hd redraw built meshy wired films minimaps" ;;
+    experimental) LEAVE="-shelved"; NEEDED="planets remake hd redraw built meshy wired films minimaps" ;;
     *) fail "no variant $VARIANT: standard or experimental" ;;
 esac
 
@@ -79,4 +79,7 @@ TOOL=(dotnet run -c Release --project "$REPO/tools/asset-pack" --)
 "${TOOL[@]}" compare "$CLASSIC" "$PACKS/$VARIANT/classic" "${PARTS:-$LEAVE}"
 [ ${#MORE[@]} -eq 0 ] || "${TOOL[@]}" compare "${MORE[0]}" "$PACKS/$VARIANT/classic" built,meshy
 "${TOOL[@]}" remote "$VARIANT" "$PACKS" "$PACKS/$VARIANT.json"
+# Which look needs which file, so the game downloads only the look the player chose. The experimental variant has the
+# story, which is told in the remake's look whatever the player chose: its files stay needed by all.
+[ "$VARIANT" != standard ] || "${PYTHON:-python}" "$REPO/tools/release/looks.py" "$CLASSIC" "$PACKS/$VARIANT.json"
 echo "sealed $PACKS/$VARIANT/classic and $PACKS/original; publish with tools/release/publish-pack.sh $VARIANT"

@@ -819,7 +819,7 @@ public partial class WiredDriver
             Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = true });
     }
 
-    private void HoldButton(MouseButton button, bool down)
+    private protected void HoldButton(MouseButton button, bool down)
     {
         if (!(down ? _buttons.Add(button) : _buttons.Remove(button)))
             return;

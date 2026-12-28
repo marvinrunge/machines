@@ -11,6 +11,21 @@ public sealed record ArenaBuildingReadout(ArenaKind Kind, int Lane, int Place, f
 /// <param name="Taking">Who takes it at the moment, as <paramref name="Owner"/>.</param>
 public sealed record ArenaPointReadout(string Name, float Held, int Owner, int Taking, bool Contested);
 
+/// <summary>One of a growing hero's three abilities on the HUD.</summary>
+/// <param name="Left">Seconds until it can be used again, 0 when it can.</param>
+/// <param name="Share">How far its wait is over, 0 to 1.</param>
+/// <param name="Ready">It can be used now.</param>
+/// <param name="Locked">It comes with the line's next machine.</param>
+/// <param name="Blocked">An enemy's pulse has blocked it.</param>
+/// <param name="Working">What is left of its work while it works, 1 to 0.</param>
+public sealed record ArenaSkillReadout(int Slot, string Id, string Name, float Left, float Share, bool Ready, bool Locked, bool Blocked, float Working);
+
+/// <summary>The boss of a growing arena while it is there.</summary>
+/// <param name="Patience">What is left before it goes home, 1 to 0.</param>
+/// <param name="Weak">Its weak spot while it is open: <c>core</c>, <c>ball</c>, <c>landed</c> or <c>slumped</c>; else null.</param>
+/// <param name="Load">How much of what bursts the core or the ball has gone in, 0 to 1.</param>
+public sealed record ArenaBossReadout(string Id, string Name, float Patience, bool GoesHome, string? Weak, float Load);
+
 /// <summary>A side of an arena on the HUD: kills, points, its buildings, the boss' help and what its heroes have grown to.</summary>
 public sealed record ArenaSideReadout(int Team, int Kills, int Points, IReadOnlyList<ArenaBuildingReadout> Buildings, float? BoostLeft, IReadOnlyDictionary<PlayerId, int> Levels)
 {
@@ -29,6 +44,9 @@ public sealed record ArenaReadout
 {
     /// <summary>Seconds the match has lasted since the opening.</summary>
     public required int Elapsed { get; init; }
+
+    /// <summary>On the proving ground, how many machines stand there beside the player's; null in a match.</summary>
+    public int? Standing { get; init; }
 
     public required ArenaSideReadout Ours { get; init; }
 
@@ -77,6 +95,31 @@ public sealed record ArenaReadout
     /// <summary>The player's own core or gate lies under fire.</summary>
     public required bool HomeStruck { get; init; }
 
+    /// <summary>The three abilities of the hero's line; none in an arena without growth.</summary>
+    public IReadOnlyList<ArenaSkillReadout> Skills { get; init; } = [];
+
+    /// <summary>How far the own spy's cloak is, 1 when it is on; null for a hero without one.</summary>
+    public float? Cloak { get; init; }
+
+    /// <summary>The stage, 1 or 2, an upgrade is still to be chosen for, and the two there are; 0 and none otherwise.</summary>
+    public int ChoiceDue { get; init; }
+
+    public IReadOnlyList<ArenaUpgrade> Choices { get; init; } = [];
+
+    /// <summary>The boss of a growing arena, while it is there, and the name of the one that comes next; null in any other.</summary>
+    public ArenaBossReadout? BossFight { get; init; }
+
+    public string? NextBoss { get; init; }
+
+    /// <summary>The chassis the hero changes into or waits to, or null.</summary>
+    public string? Next { get; init; }
+
+    /// <summary>How far the change is, 0 to 1, while it is under way; null while it is only waited for.</summary>
+    public float? Changing { get; init; }
+
+    /// <summary>Seconds without a hit still needed before the change begins.</summary>
+    public float QuietLeft { get; init; }
+
     /// <summary>How long ago a building may have been hit and still show as under fire.</summary>
     private const float Fresh = 3;
 
@@ -93,8 +136,21 @@ public sealed record ArenaReadout
         var sides = new[] { Side(arena, run, 0, now), Side(arena, run, 1, now) };
         int Seen(int team) => team < 0 ? 0 : team == own ? 1 : -1;
         var body = world.HeroOf(player);
+        var due = hero?.ChoiceDue ?? 0;
+        var next = hero?.Line is { } line && body is not null && ArenaLines.StageAt(hero.Level) > hero.Stage ? line.Stages[ArenaLines.StageAt(hero.Level)].Chassis : null;
         return new ArenaReadout
         {
+            BossFight = arena.Fight is { } fight ? new ArenaBossReadout(fight.Kind.Id, fight.Kind.Name, fight.Patience, fight.GoesHome,
+                fight.Slumped(now) ? "slumped" : fight.CoreGlows(now) ? "core" : fight.BallCharges(now) ? "ball" : fight.Landed(now) ? "landed" : null,
+                fight.CoreGlows(now) ? fight.CoreLoad : fight.BallCharges(now) ? fight.BallLoad : 0) : null,
+            NextBoss = arena.Options.Growth ? arena.NextBoss.Name : null,
+            Skills = hero?.Line is null || state is null ? [] : [.. Enumerable.Range(0, 3).Select(slot => Skill(world, state, hero, body, slot))],
+            Cloak = state is not null && body is not null && world.CloakLeft(state) is { } wait ? Math.Clamp(1 - wait / WiredBalance.ShadowQuiet, 0, 1) : null,
+            ChoiceDue = due,
+            Choices = due > 0 ? hero!.Line!.Upgrades[due - 1] : [],
+            Next = next,
+            Changing = next is not null && hero!.ChangeUntil is { } until ? Math.Clamp(1 - (until - now) / ArenaPower.ChangeTime, 0, 1) : null,
+            QuietLeft = state is null ? 0 : MathF.Max(0, ArenaPower.ChangeQuiet - (now - state.LastHitAt)),
             Elapsed = Math.Max(0, (int)(run.Options.TimeLimit - run.TimeLeft)),
             Ours = sides[own],
             Theirs = sides[1 - own],
@@ -102,8 +158,9 @@ public sealed record ArenaReadout
             Points = arena.Points.Select(p => new ArenaPointReadout(p.Place.Name, own == 0 ? -p.Held : p.Held, Seen(p.Owner), Seen(p.Taking), p.Contested)).ToList(),
             Boss = arena.Boss is { } id && world.Find<Machine>(id) is { IsDead: false } boss
                 ? Math.Clamp((boss.HitPoints + boss.Armour) / (float)Math.Max(1, boss.MaxHitPoints + boss.MaxArmour), 0, 1) : null,
-            BossIn = arena.Boss is null ? Math.Max(0, (int)MathF.Ceiling(arena.BossAt - now)) : null,
-            WaveIn = Math.Max(0, (int)MathF.Ceiling(arena.NextWave - now)),
+            Standing = arena.Proving is null ? null : run.Members.SelectMany(m => m).Count(p => p != player && world.HeroOf(p) is not null) + arena.Troops.Count + (arena.Boss is null ? 0 : 1),
+            BossIn = arena.Boss is null && arena.Proving is null ? Math.Max(0, (int)MathF.Ceiling(arena.BossAt - now)) : null,
+            WaveIn = arena.Proving is null ? Math.Max(0, (int)MathF.Ceiling(arena.NextWave - now)) : 0,
             Wave = arena.Wave,
             Level = hero?.Level ?? 1,
             Towards = hero is null ? 0 : hero.XpNeeded == 0 ? 1 : Math.Clamp(hero.Xp / hero.XpNeeded, 0, 1),
@@ -117,6 +174,28 @@ public sealed record ArenaReadout
             RecallWait = hero is null ? 0 : MathF.Max(0, hero.RecallReadyAt - now),
             HomeStruck = arena.Buildings.Any(b => b.Team == own && !b.Down && b.Kind is ArenaKind.Core or ArenaKind.Gate && now - b.LastHitAt < Fresh),
         };
+    }
+
+    private static ArenaSkillReadout Skill(GameWorld world, WiredState state, ArenaHero hero, Machine? body, int slot)
+    {
+        var (skill, powers, now) = (hero.Skill(slot), hero.Powers, world.Time);
+        var left = MathF.Max(0, hero.ReadyAt[slot] - now);
+        float Of(float until, float whole) => Math.Clamp((until - now) / whole, 0, 1);
+        var longer = hero.Has("great2") ? ArenaPower.GreatLonger : 1;
+        var working = skill.Id switch
+        {
+            "plate" => Of(powers.PlateUntil, ArenaPower.PlateTime),
+            "step" => Of(powers.BoostUntil, ArenaPower.StepBoostTime),
+            "mantle" when powers.MantleUntil > now => powers.MantleLeft / MathF.Max(1, powers.MantleWhole),
+            "overload" => Of(powers.OverUntil, ArenaPower.OverloadTime * longer),
+            "beam" => Of(powers.BeamUntil, ArenaPower.BeamTime * longer),
+            "anchor" when body is not null && world.AnchorPhaseOf(body) != AnchorPhase.Free => 1,
+            "wall" or "alarm" when world.Arena!.Zones.Find(z => z.Owner == state.Player && z.Kind == skill.Id) is { } zone => Of(zone.Until, zone.Until - zone.From),
+            "turret" => world.Arena!.Turrets.Where(t => t.Owner == state.Player).Select(t => Of(t.Until, t.Until - t.From)).DefaultIfEmpty(0).Max(),
+            _ => 0f,
+        };
+        return new ArenaSkillReadout(slot, skill.Id, skill.Name, left, skill.Wait <= 0 ? 1 : Math.Clamp(1 - left / skill.Wait, 0, 1),
+            world.WhyNoSkill(state, slot) is null, slot == 2 && hero.Stage < ArenaLines.GreatFrom, body is not null && world.Silenced(body), working);
     }
 
     private static ArenaSideReadout Side(ArenaRun arena, BattleRun run, int team, float now) => new(team,

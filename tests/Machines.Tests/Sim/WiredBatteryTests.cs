@@ -502,6 +502,8 @@ public class WiredBatteryTests
         "grunt6 L_MULTI_LAUNCHER5_R_MULTI_LAUNCHER5 load 21/16 power 8/11 dps 20 range 90 hp 332 armour 262 acc 65 speed 9.34375 n 2 reloads 3,3",
         "grunt7 L_MULTI_LAUNCHER2_R_MULTI_LAUNCHER5_T_FLAME_THROWER2 load 30/27 power 13/17 dps 31 range 120 hp 897 armour 682 acc 65 speed 9.333333 n 3 reloads 5,3,3",
         "boss5 L_FLAME_THROWER2_R_FLAME_THROWER2_T_MULTI_LAUNCHER5 load 18/14 power 8/20 dps 20 range 90 hp 324 armour 270 acc 60 speed 19.885715 n 3 reloads 3,3,3",
+        // The end of the Knight line, with automatic mounts too.
+        "knight6 L_MULTI_LAUNCHER2_R_MULTI_LAUNCHER2_A1_MULTI_LAUNCHER5_A2_MULTI_LAUNCHER5 load 48/46 power 22/38 dps 52 range 120 hp 1512 armour 1320 acc 70 speed 10.713044 n 4 reloads 5,5,3,3",
     ];
 
     private static string Describe(HeroBuild build) => FormattableString.Invariant(

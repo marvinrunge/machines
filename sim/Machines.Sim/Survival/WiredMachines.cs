@@ -41,6 +41,8 @@ public static class WiredMachines
         new("AGGRESSOR GRUNT", 6, 3, 85, 50, 0.9f, 11.5f, 75, 65, 130, 150, 1.15f, "Corporal"),
         new("AGGRESSOR GRUNT", 7, 3, 230, 130, 1.3f, 10, 65, 65, 130, 330, 1.5f, "Pig Iron"),
         new("ADMINISTRATOR BOSS", 5, 1, 90, 60, 0.4f, 24, 330, 60, 180, 300, 1.4f, "Yellowjacket"),
+        // The end of the Knight line (user 2026-12-27): the toughest hoverer, slower than the Knight 5.
+        new("AGGRESSOR KNIGHT", 6, 5, 360, 220, 1.6f, 11, 70, 70, 170, 700, 1.4f, "Paladin"),
     ];
 
     /// <summary>

@@ -33,6 +33,11 @@ public sealed partial class BattleBot
         // An easy bot looks only every other time.
         if (arena.Options.Bots == ArenaBots.Easy && world.Tick / ThinkEvery % 2 == 1)
             return;
+        if (arena.Proving is not null)
+        {
+            Spar(run, arena, state, team, own);
+            return;
+        }
         if (world.WhyNoHangar(state) is null && Shop(state))
             return;
         if (own is not { Inside: null } hero)
@@ -42,10 +47,17 @@ public sealed partial class BattleBot
         }
         if (hero.DefCon != DefCon.High)
             Issue(new DefConCommand(side, [hero.Id], DefCon.High));
-        var foes = run.Members[1 - team].Select(enemy => world.HeroOf(enemy)).OfType<Machine>().Where(m => m.Inside is null).ToList();
+        var foes = run.Members[1 - team].Select(enemy => world.HeroOf(enemy)).OfType<Machine>().Where(m => m.Inside is null && !(world.Growing && world.Shadowed(hero, m))).ToList();
         var recalling = arena.Heroes[player].RecallAt is not null;
         var close = Nearest(foes, hero.Position, ArenaWary);
-        UseAbilities(state, hero, foes);
+        // In a growing arena a bot first gets out of the ground a boss is about to strike, whatever else it was at.
+        if (world.Growing && LeaveMarks(arena, state, hero))
+            return;
+        var fought = world.Growing && BossCall(run, arena, team) && world.Find<Machine>(arena.Boss!.Value) is { } giant && hero.DistanceTo(giant) < 60 ? giant : null;
+        List<Machine> prey = fought is null ? foes : [.. foes, fought];
+        UseAbilities(state, hero, prey);
+        if (world.Growing)
+            UseSkills(run, arena, state, hero, team, prey);
 
         var health = hero.HitPoints / (float)hero.MaxHitPoints;
         var home = world.AtHome(state, hero);
@@ -78,7 +90,10 @@ public sealed partial class BattleBot
         }
         if (BossCall(run, arena, team) && world.Find<Machine>(arena.Boss!.Value) is { } boss && (place != 0 || foes.Count < 2))
         {
-            Fight(hero, boss, foes);
+            if (world.Growing)
+                FightBoss(arena, hero, boss);
+            else
+                Fight(hero, boss, foes);
             return;
         }
         if (place == 2 && PointToTake(run, arena, hero, team, foes) is { } point)
@@ -88,6 +103,22 @@ public sealed partial class BattleBot
             return;
         }
         PlayLane(arena, hero, team, foes, LaneOf(arena, team, place));
+    }
+
+    /// <summary>On the proving ground there is only the fight: the nearest hero or the boss, else the troops, with every ability it has.</summary>
+    private void Spar(BattleRun run, ArenaRun arena, WiredState state, int team, Machine? own)
+    {
+        if (own is not { Inside: null } hero || LeaveMarks(arena, state, hero))
+            return;
+        var foes = run.Members[1 - team].Select(enemy => world.HeroOf(enemy)).OfType<Machine>().Where(m => m.Inside is null && !world.Shadowed(hero, m)).ToList();
+        if (arena.Boss is { } id && world.Find<Machine>(id) is { IsDead: false } boss && hero.DistanceTo(boss) < ArenaSight)
+            foes.Add(boss);
+        UseSkills(run, arena, state, hero, team, foes);
+        var prey = Nearest(foes, hero.Position, 400) ?? Nearest([.. arena.Troops.Where(t => t.Team != team && !t.Machine.IsDead).Select(t => t.Machine)], hero.Position, 400);
+        if (prey is not null && prey.Id == arena.Boss)
+            FightBoss(arena, hero, prey);
+        else if (prey is not null)
+            Fight(hero, prey, foes);
     }
 
     /// <summary>The lane a bot plays: its own, but the third (and anyone whose lane's work is done) goes where the enemy's gate is open.</summary>
@@ -404,7 +435,9 @@ public sealed partial class BattleBot
                 best = (gain, command);
         }
         var chassis = state.Loadout.ChassisEntry;
-        foreach (var slot in chassis.Slots.Where(s => s.Fixed is null))
+        var line = world.Arena!.Heroes[player].Line;
+        bool Sells(string id) => line is null ? ArenaCatalogue.Sells(id) : ArenaCatalogue.Sells(id, line);
+        foreach (var slot in chassis.Slots.Where(s => s.Fixed is null && line is null))
         {
             var on = WiredSlot.Weapon(slot.Mounting);
             var worn = state.Loadout.At(on);
@@ -422,8 +455,13 @@ public sealed partial class BattleBot
         }
         foreach (var item in state.Items.Where(i => state.Loadout.Holds(i.Id)))
         {
-            if (state.UpgradePrice(item) is { } price)
-                Try(state.Loadout.Replacing(item with { Mk = item.Mk + 1 }), price, new WiredUpgradeCommand(side, item.Id));
+            if (state.UpgradePrice(item) is not { } price)
+                continue;
+            var then = state.Loadout.Replacing(item with { Mk = item.Mk + 1 });
+            // A line's weapons go up together.
+            if (line is not null && item.Kind == WiredKind.Weapon)
+                then = state.Items.Where(i => i.Kind == WiredKind.Weapon).Aggregate(then, (worn, i) => worn.Replacing(i with { Mk = item.Mk + 1 }));
+            Try(then, price, new WiredUpgradeCommand(side, item.Id));
         }
         for (var index = 0; index < state.Loadout.Modules.Count; index++)
         {
@@ -431,7 +469,7 @@ public sealed partial class BattleBot
                 continue;
             foreach (var module in WiredCatalogue.Modules)
             {
-                if (!ArenaCatalogue.Sells(module.Id) || state.Loadout.Modules.Any(m => m?.Catalogue == module.Id))
+                if (!Sells(module.Id) || state.Loadout.Modules.Any(m => m?.Catalogue == module.Id))
                     continue;
                 var extra = module.Id switch { "drive" => 0.12f, "reactor" => 0.05f, "thrusters" => 0.1f, _ => 0 };
                 Try(state.Loadout.With(WiredSlot.Module(index), new WiredItem(-1, WiredKind.Module, module.Id)), state.Priced(module.Prices[0]),
@@ -439,14 +477,14 @@ public sealed partial class BattleBot
             }
             break;
         }
-        for (var index = 0; index < state.Loadout.Abilities.Count; index++)
+        for (var index = 0; index < (line is null ? state.Loadout.Abilities.Count : Math.Min(1, state.Loadout.Abilities.Count)); index++)
         {
             if (state.Loadout.Abilities[index] is not null)
                 continue;
             foreach (var ability in WiredCatalogue.Abilities)
             {
                 var extra = ability.Id switch { "supercharge" => 0.3f, "vortex" => 0.45f, "discharge" => 0.15f, "ionstrike" => 0.5f, _ => 0 };
-                if (extra <= 0 || !ArenaCatalogue.Sells(ability.Id) || state.Loadout.Abilities.Any(a => a?.Catalogue == ability.Id))
+                if (extra <= 0 || !Sells(ability.Id) || state.Loadout.Abilities.Any(a => a?.Catalogue == ability.Id))
                     continue;
                 Try(state.Loadout.With(WiredSlot.Ability(index), new WiredItem(-1, WiredKind.Ability, ability.Id)), state.Priced(ability.Price),
                     new WiredBuyCommand(side, ability.Id, WiredSlot.Ability(index)), extra);

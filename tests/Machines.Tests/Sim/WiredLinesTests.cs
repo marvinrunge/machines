@@ -126,7 +126,7 @@ public class WiredLinesTests
     {
         string[] constructors = ["dozer1", "builder3", "behemoth4", "titan6"], spies = ["spy3", "spy5", "phantom6"];
 
-        Assert.Equal(constructors.Concat(spies), WiredCatalogue.Chassis.SkipLast(8).TakeLast(7).Select(c => c.Id));
+        Assert.Equal(constructors.Concat(spies), WiredCatalogue.Chassis.SkipLast(9).TakeLast(7).Select(c => c.Id));
         Assert.Equal(["grunt2", "dozer1", "builder3", "behemoth4"], constructors.Select(c => WiredCatalogue.FindChassis(c)!.Needs.Single()));
         Assert.Equal(["overseer2", "spy3", "spy5"], spies.Select(c => WiredCatalogue.FindChassis(c)!.Needs.Single()));
         Assert.Equal([6, 9, 12, 20, 6, 12, 20], constructors.Concat(spies).Select(c => WiredCatalogue.FindChassis(c)!.FromWave));

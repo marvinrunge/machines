@@ -131,8 +131,9 @@ public partial class GraphicsPage(Action back, bool inGame) : MenuPage(back)
             "The original's models with rounded edges, baked shading, sharper textures and a little sheen.",
             "The remade models in the original's rigs; those not remade yet show overhauled.",
         ];
-        var offered = GraphicsSettings.HdModels ? 3 : 2;
-        rows.AddChild(Choice("Machines & buildings", models[..offered], p => (int)p.Models, (p, i) => p with { Models = (ModelLook)i }, modelNotes[..offered]));
+        var offered = GraphicsSettings.ModelLooks;
+        rows.AddChild(Choice("Machines & buildings", [.. offered.Select(m => models[(int)m])], p => Math.Max(0, Array.IndexOf(offered, p.Models)), (p, i) => p with { Models = offered[i] },
+            [.. offered.Select(m => modelNotes[(int)m])]));
         rows.AddChild(Choice("Lighting & sky", ["Original", "Remake"], p => p.Lighting ? 1 : 0, (p, i) => p with { Lighting = i == 1 },
         [
             "The original's light.",
@@ -191,10 +192,49 @@ public partial class GraphicsPage(Action back, bool inGame) : MenuPage(back)
             page.AddChild(MenuTheme.Paragraph("The new look shows from the next match.", 22, MenuTheme.Text));
         var backButton = Button("Back", Back);
         backButton.CustomMinimumSize = new Vector2(400, 76);
-        page.AddChild(Line(Gap, backButton));
+        page.AddChild(Line(Gap, [backButton, .. Downloads()]));
         Refresh();
         SwitchOn();
         Focus(_look);
+    }
+
+    /// <summary>
+    /// The looks a download left out, to be fetched at the next start, and those that could go: a button each with its size,
+    /// and what has been asked for (<see cref="AssetDownload.Choose"/>). Nothing in a checkout.
+    /// </summary>
+    private Control[] Downloads()
+    {
+        if (AssetDownload.Variant(Paths.Root) is not { } variant || inGame)
+            return [];
+        var there = GraphicsSettings.Downloaded;
+        var used = GraphicsSettings.DownloadOf(GraphicsSettings.Look == Look.Custom ? GraphicsSettings.Parts.Models switch
+        {
+            ModelLook.Hd => Look.Hd,
+            ModelLook.Overhauled => Look.Overhauled,
+            _ => Look.Classic,
+        } : GraphicsSettings.Look);
+        var note = Note();
+        note.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        note.Text = AssetDownload.State.Load(Paths.Root).Wanted is not null ? Lang.T("Changes to the download come at the next start, with the CD in.") : "";
+        var buttons = new List<Control>();
+        void Offer(string text, int looks, long bytes)
+        {
+            if (bytes <= 0)
+                return;
+            var button = Button($"{Lang.T(text)} ({DiscGatePage.Bytes(bytes)})", () =>
+            {
+                AssetDownload.Choose(Paths.Root, looks);
+                note.Text = Lang.T("Changes to the download come at the next start, with the CD in.");
+            });
+            button.CustomMinimumSize = new Vector2(400, 76);
+            buttons.Add(button);
+        }
+        foreach (var (look, text) in new[] { (Look.Overhauled, "Download Overhauled"), (Look.Hd, "Download HD") })
+            if ((there & GraphicsSettings.DownloadOf(look)) == 0 && AssetDownload.Change(Paths.Root, variant, there | GraphicsSettings.DownloadOf(look)) is { } more)
+                Offer(text, there | GraphicsSettings.DownloadOf(look), more.Download);
+        if (there != used && AssetDownload.Change(Paths.Root, variant, used) is { } less)
+            Offer("Remove the other looks", used, less.Freed);
+        return [.. buttons, note];
     }
 
     /// <summary>A part's row; changing it changes that part alone.</summary>

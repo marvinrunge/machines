@@ -48,7 +48,11 @@ public sealed partial class GameWorld
         }
         foreach (var troop in arena.Troops)
         {
-            if ((Tick + troop.Machine.Id) % TroopLook == 0)
+            if ((Tick + troop.Machine.Id) % TroopLook != 0)
+                continue;
+            if (arena.Proving is { } proving)
+                DriveLooseTroop(proving, troop);
+            else
                 DriveTroop(arena, troop);
         }
     }
@@ -192,6 +196,8 @@ public sealed partial class GameWorld
     /// <summary>A troop fell: whoever dealt the last hit has its credits, every enemy hero near a share, and all of them learn alike.</summary>
     private void TroopFell(ArenaRun arena, ArenaTroop troop)
     {
+        if (troop.Spent)
+            return;
         var battle = Battle!;
         var (position, enemies) = (troop.Machine.Position, 1 - troop.Team);
         var last = troop.Machine.LastHitByPlayer is { } by && arena.Heroes.ContainsKey(by) && battle.TeamOf(by) == enemies ? by : (PlayerId?)null;

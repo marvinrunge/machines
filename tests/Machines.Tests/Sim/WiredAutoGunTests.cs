@@ -97,12 +97,32 @@ public class WiredAutoGunTests
         return fired;
     }
 
+    [Fact]
+    public void The_paladins_four_guns_are_its_drivers_two_to_a_trigger()
+    {
+        var world = OutOn("knight6", (Left, "PLASMA_CANNON2"), (Right, "PLASMA_CANNON2"), (Auto1, "BOLTER"), (Auto2, "BOLTER"));
+        var hero = Hero(world);
+        Assert.Empty(hero.AutoGuns);
+        Assert.Equal([Mounting.Left, Mounting.Right, Mounting.Auto1, Mounting.Auto2], hero.Weapons.Select(w => w.Mounting));
+        Place(world, 0, 20);
+        Assert.Empty(Fired(world, 3));
+
+        foreach (var (trigger, guns) in new[] { (Mounting.Left, new[] { 0, 2 }), (Mounting.Right, [1, 3]) })
+        {
+            var mask = Machines.Game.WeaponTriggers.Mask(hero.Weapons, held => held == trigger);
+            Drive(world, mask);
+            Assert.Equal(guns, Fired(world, 6).Select(e => e.Gun).Distinct().Order());
+            Drive(world);
+            Fired(world, 1);
+        }
+    }
+
     // ---- the hangar -------------------------------------------------------------------------------
 
     [Fact]
     public void Only_the_imperator_the_manta_and_the_bumblebee_have_automatic_mounts_and_the_shop_sells_them()
     {
-        var automatic = WiredCatalogue.Chassis.Concat(WiredCatalogue.StoryChassis).Where(c => c.Slots.Any(s => s.Mounting.IsAuto())).ToList();
+        var automatic = WiredCatalogue.Chassis.Concat(WiredCatalogue.StoryChassis).Where(c => c.Slots.Any(s => s.Automatic)).ToList();
 
         Assert.Equal([("commander7", "Imperator", 5200), ("manta7", "Manta", 4600), ("boss4", "Bumblebee", 4200)],
             automatic.Select(c => (c.Id, WiredMachines.Find(c.TypeName, c.Level)!.Name, c.Price)));
@@ -121,6 +141,7 @@ public class WiredAutoGunTests
     [InlineData("commander7", 260, 160, 14f)]
     [InlineData("manta7", 340, 190, 6f)]
     [InlineData("boss4", 200, 130, 15f)]
+    [InlineData("knight6", 360, 220, 11f)]
     public void Each_is_as_tough_and_as_fast_as_its_row_says(string id, int hitPoints, int armour, float speed)
     {
         var chassis = WiredCatalogue.FindChassis(id)!;

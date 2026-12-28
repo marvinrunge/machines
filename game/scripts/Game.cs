@@ -717,7 +717,7 @@ public partial class Game : Node3D
             {
                 var ground = At(new Vector2(placement.Position.X, placement.Position.Y), placement.Position.Z);
                 root.AddChild(_artefactModels[index] = Scenery.Sized(placement.TypeName[..sized], rock,
-                    ground with { Y = Mathf.Min(ground.Y, placement.Position.Z) }, placement.Orientation, box));
+                    ground with { Y = Mathf.Min(ground.Y, placement.Position.Z) }, placement.Orientation, box, MatchRequest.Current.Planet));
                 continue;
             }
             if (models.Length == 0 || _assets.ArtefactMesh(models, placement.TypeName) is not { } mesh)
@@ -886,6 +886,7 @@ public partial class Game : Node3D
 
     public override void _Process(double delta)
     {
+        Gamepad.Match = this;
         ReadNetwork();
         if (Warming || _reloading)
             return;
@@ -1348,6 +1349,7 @@ public partial class Game : Node3D
         FollowHangar();
         ScriptHangar();
         ScriptProving();
+        ScriptArenaProving();
         var path = System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT");
         if (string.IsNullOrEmpty(path))
         {
@@ -1734,7 +1736,16 @@ public partial class Game : Node3D
                         new Vector2(placed.Footprint.Max.X + 1, placed.Footprint.Max.Y + 1));
             }
             if (actor is Machine machine)
+            {
                 ShowRefit(view, machine);
+                // An arena's machines grow, and leap.
+                if (World.Growing)
+                {
+                    if (!Mathf.IsEqualApprox(view.Scale.X, machine.Size))
+                        view.Scale = Vector3.One * machine.Size;
+                    view.Lifted = World.LeapHeight(machine);
+                }
+            }
             // Upper bodies and towers' heads turn to what they attack, ordered or of their own choice, and to
             // whom they heal; one driven in first person turns where its driver looks, a sighted one's where its gun stands.
             view.Sync(actor, actor switch
@@ -1827,6 +1838,11 @@ public partial class Game : Node3D
         SyncOreHolograms();
         SyncDebris();
         SyncLandMines();
+        if (World.Growing)
+        {
+            foreach (var mine in World.LandMines)
+                _mines[mine.Id].Visible = World.SeesMine(mine, Me);
+        }
 
         foreach (var id in _views.Keys.Where(id => World.Find(id) is null).ToList())
         {
@@ -2214,6 +2230,7 @@ public partial class Game : Node3D
                 continue;
             healing.Add((healer.Id, healerView.Muzzle(charger.Mounting, charger.Spec, 0) ?? healerView.Centre, patientView));
         }
+        ShowMending(healing);
         _support.ShowHealing(healing);
     }
 
@@ -2932,7 +2949,7 @@ public partial class Game : Node3D
         }
         // The menus open where the match was set up: the choice of mission, the skirmish setup or the rooms.
         if (!Watching && !home)
-            MenuScreens.StartPage = Online ? "multiplayer" : World.Story is not null ? "story" : World.Arena is not null ? "arena" : World.Battle is not null ? "pod" : World.Proving ? "singleplayer" : World.Wired is not null ? "hangar" : Campaign.IsCampaign(MatchRequest.Current) ? "missions" : "skirmish";
+            MenuScreens.StartPage = Online ? "multiplayer" : World.Story is not null ? "story" : World.Arena is { } arena ? arena.Proving is null ? "arena" : "singleplayer" : World.Battle is not null ? "pod" : World.Proving ? "singleplayer" : World.Wired is not null ? "hangar" : Campaign.IsCampaign(MatchRequest.Current) ? "missions" : "skirmish";
         GetTree().ChangeSceneToFile("res://scenes/Menu.tscn");
     }
 
@@ -3752,7 +3769,7 @@ public partial class Game : Node3D
         if (!ShiftLooks)
             turn += ArrowTurn();
         if (!machine.CanStrafe && !GameOptions.ClassicKeys)
-            turn += (KeyMap.Held(KeyMap.Act.Left) ? 1f : 0f) - (KeyMap.Held(KeyMap.Act.Right) ? 1f : 0f);
+            turn += SideKeys();
         return Mathf.Clamp(turn, -1, 1);
     }
 
@@ -3871,9 +3888,9 @@ public partial class Game : Node3D
 
     /// <summary>
     /// Whether the mouse turns the driven machine's view (the options' Mouse look, <see cref="GameOptions.MouseLook"/>): a
-    /// story always looks with it.
+    /// story always looks with it, and so does a gamepad's stick.
     /// </summary>
-    private bool MouseLooks => GameOptions.MouseLook || World.Story is not null;
+    private bool MouseLooks => GameOptions.MouseLook || World.Story is not null || Gamepad.InUse;
 
     /// <summary>
     /// With the modern keys, whether the keys turn the view and the machine follows it, its upper body at once and its hull at
@@ -3942,13 +3959,17 @@ public partial class Game : Node3D
             _weaponSelect++;
     }
 
-    /// <summary>What the keys held say of going ahead (1), back (-1) or neither.</summary>
+    /// <summary>What the keys held say of going left on screen (1), right (-1) or neither, and the gamepad's stick by degrees.</summary>
+    private static float SideKeys() =>
+        Mathf.Clamp((KeyMap.Held(KeyMap.Act.Left) ? 1f : 0f) - (KeyMap.Held(KeyMap.Act.Right) ? 1f : 0f) - Gamepad.Move.X, -1, 1);
+
+    /// <summary>What the keys held say of going ahead (1), back (-1) or neither, and the gamepad's stick by degrees.</summary>
     private static float ForwardKeys()
     {
         var shift = ShiftLooks;
         var moves = !GameOptions.ClassicKeys;
-        return (moves && KeyMap.Held(KeyMap.Act.Forward) || !shift && (Input.IsKeyPressed(Key.Up) || Input.IsKeyPressed(Key.Kp8)) ? 1f : 0f)
-            - (moves && KeyMap.Held(KeyMap.Act.Back) || !shift && Input.IsKeyPressed(Key.Down) ? 1f : 0f);
+        return Mathf.Clamp(Gamepad.Move.Y + (moves && KeyMap.Held(KeyMap.Act.Forward) || !shift && (Input.IsKeyPressed(Key.Up) || Input.IsKeyPressed(Key.Kp8)) ? 1f : 0f)
+            - (moves && KeyMap.Held(KeyMap.Act.Back) || !shift && Input.IsKeyPressed(Key.Down) ? 1f : 0f), -1, 1);
     }
 
     private void UpdateDriving()
@@ -3969,7 +3990,7 @@ public partial class Game : Node3D
         var shift = ShiftLooks;
         var moves = !GameOptions.ClassicKeys;
         var forward = ForwardKeys();
-        var keys = moves ? (KeyMap.Held(KeyMap.Act.Left) ? 1f : 0f) - (KeyMap.Held(KeyMap.Act.Right) ? 1f : 0f) : 0;
+        var keys = moves ? SideKeys() : -Gamepad.Move.X;
         var arrows = ArrowTurn();
         var turn = Mathf.Clamp(_mouseTurn, -1, 1);
         _mouseTurn *= 0.5f;
@@ -3979,6 +4000,9 @@ public partial class Game : Node3D
             // Modern: Q and E turn; A and D step sideways where the machine can (legs, hover, flight), else turn too.
             if (machine.CanStrafe)
                 strafe = keys;
+            // A gamepad's stick goes where it points on the screen, however the hull stands.
+            if (PadSteers(machine))
+                (forward, strafe) = PadWay(machine);
             if (machine.CanTurnUpperBody && ViewOnKeys(machine))
             {
                 // The story's Locator, and any machine while the mouse look is off: its head looks where the view looks at once,
@@ -3989,7 +4013,7 @@ public partial class Game : Node3D
             else if (machine.CanTurnUpperBody)
             {
                 // The upper body keeps the view's heading in the world while the hull turns under it.
-                turn = KeyTurn(machine);
+                turn = PadSteers(machine) ? PadTurnWay(machine) : KeyTurn(machine);
                 if (shift)
                     _aimYaw = Mathf.Wrap(_aimYaw - arrows * HeadKeySpeed(machine) * GameWorld.Dt, -Mathf.Pi, Mathf.Pi);
                 _headTarget = Mathf.Wrap(_aimYaw - machine.Facing, -Mathf.Pi, Mathf.Pi);
@@ -4152,7 +4176,10 @@ public partial class Game : Node3D
             return;
         }
         if (!InCutscene)
+        {
             LookWithKeys();
+            LookWithPad(GetProcessDeltaTime());
+        }
         // With the modern keys a machine without an upper body turns its view with the keys, smoothly, and the hull
         // follows it at the same rate.
         if (FreeLook && (!machine.CanTurnUpperBody || ViewOnKeys(machine)) && (!Paused || Online) && !ScreenOver && !InCutscene)

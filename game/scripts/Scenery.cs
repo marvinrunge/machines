@@ -22,6 +22,10 @@ public static class Scenery
         ["palm02"] = (["palm_a", "palm_b", "palm_c"], Fit.Height),
         ["palm03"] = (["palm_shrub"], Fit.Height),
         ["hrock1"] = (["rock_moss_set_01_3", "rock_moss_set_01_4", "rock_moss_set_01_1", "rock_moss_set_01_6", "boulder_01", "namaqualand_boulder_02"], Fit.Footprint),
+        // 5o1's tiered and round-crowned trees.
+        ["bonz"] = (["fir"], Fit.Height),
+        ["conz"] = (["baobab_leafy"], Fit.Height),
+        ["donz"] = (["baobab_leafy"], Fit.Height),
         ["baob"] = (["baobab_leafy", "baobab_bare", "dead_tree"], Fit.Height),
         ["sfir"] = (["fir_snow"], Fit.Height),
         ["snow"] = (["fir_slim_snow", "fir_snow"], Fit.Height),
@@ -32,17 +36,26 @@ public static class Scenery
 
     /// <summary>Models that sway in the wind (trees and bushes), and how far their tops move per metre of height.</summary>
     private static readonly HashSet<string> Plants = ["palm_a", "palm_b", "palm_c", "palm_shrub", "fir", "fir_snow", "fir_slim_snow",
-        "baobab_leafy", "baobab_bare", "dead_tree", "bush_green", "bush_dry"];
+        "baobab_leafy", "baobab_bare", "dead_tree", "bush_green", "bush_dry", "fern", "broadleaf"];
     private const float SwayPerMetre = 0.02f;
+
+    /// <summary>
+    /// What the leaves of the plants made of photographed twigs are darkened by: their pictures are a pale lime, which stood out
+    /// of the ground as if lit from within (user 2026-12-28: "zu überbelichtet"). The palms, ferns and big leaves are painted as dark as they are.
+    /// </summary>
+    private static readonly Dictionary<string, Color> Shades = new()
+    {
+        ["baobab_leafy"] = new(0.68f, 0.76f, 0.66f), ["fir"] = new(0.8f, 0.86f, 0.8f),
+    };
 
     /// <summary>The stones scattered on each kind of planet (the light scans), as chosen on the page.</summary>
     private static readonly (string[] Planets, string[] Stones)[] StoneKinds =
     [
         (["m_green", "mgreendn", "m_dales", "mdalesdn", "finger", "hilly", "talonth8", "arena", "fortmdn", "fortmult", "fortsdn", "fortseig", "seige", "5o1"],
             ["rock_moss_set_01_1", "rock_moss_set_01_2", "rock_moss_set_01_3", "rock_moss_set_01_4", "rock_moss_set_01_5", "rock_moss_set_01_6"]),
-        (["m_desert", "daynight", "desspy", "wrackoede", "dogbar", "multidog", "commsat", "gracko", "mgrack"],
+        (["m_desert", "daynight", "desspy", "wrackoede", "dogbar", "multidog", "commsat", "gracko", "mgrack", "arena_desert", "arena_gracko"],
             ["namaqualand_boulder_05_1", "namaqualand_boulder_05_2", "namaqualand_boulder_02", "stone_01"]),
-        (["m_moon", "mmoony", "1o1", "1o2", "1o3", "seekndes", "ice", "icedn", "micey", "miceydn", "resfac"],
+        (["m_moon", "mmoony", "1o1", "1o2", "1o3", "seekndes", "ice", "icedn", "micey", "miceydn", "resfac", "arena_moon"],
             ["moon_rock_01", "moon_rock_03", "moon_rock_05"]),
     ];
 
@@ -82,7 +95,7 @@ public static class Scenery
                 var height = mesh.GetAabb().Size.Y;
                 var (sway, detail, tint) = Plants.Contains(name) ? (height, 0f, 0f) : name.StartsWith("spire") ? (0f, 0f, 0f) : small ? (0f, 0f, 0.35f) : (0f, 0.6f, 0f);
                 for (var s = 0; s < mesh.GetSurfaceCount(); s++)
-                    mesh.SurfaceSetMaterial(s, Restyle(mesh.SurfaceGetMaterial(s), sway, detail, tint));
+                    mesh.SurfaceSetMaterial(s, Restyle(mesh.SurfaceGetMaterial(s), sway, detail, tint, Shades.GetValueOrDefault(name, Colors.White)));
                 model = new Model(name, mesh, mesh.GetAabb());
             }
         }
@@ -149,25 +162,27 @@ public static class Scenery
         return sides is { Length: 3 } && sides.All(s => s > 0) ? new Vector3(sides[0], sides[2], sides[1]) : null;
     }
 
-    /// <summary>The scans of the green planets' mossy rock, which <see cref="Sized"/> takes alone: the others are the desert's.</summary>
+    /// <summary>The scans of the green planets' mossy rock, which <see cref="Sized"/> takes there; other planets take their own stones.</summary>
     private static readonly string[] Broad = ["rock_moss_set_01_1", "rock_moss_set_01_3", "rock_moss_set_01_4", "rock_moss_set_01_5", "rock_moss_set_01_6"];
 
     /// <summary>
     /// A rock of the original's at a size of its own, which a map of the remake's own sets as <c>&lt;name&gt;@&lt;size&gt;</c>
     /// (hrock1@block, tools/planet-maker/arena.py): it fills its box (<paramref name="size"/>, <see cref="SizeOf"/>), as the original's model or, with the remade scenery, as one of the scans that stand in for it.
     /// </summary>
-    public static MeshInstance3D Sized(string name, Mesh original, Vector3 at, float orientation, Vector3 size)
+    public static MeshInstance3D Sized(string name, Mesh original, Vector3 at, float orientation, Vector3 size, string planet)
     {
         var (mesh, sink, stood) = (original, 0f, Basis.Identity);
         if (GraphicsSettings.Scenery && Swaps.ContainsKey(name))
         {
             var tall = size.Y > 1.4f * Mathf.Max(size.X, size.Z);
-            var models = tall && size.Y > StandingStone ? Tall : Broad;
+            var own = Array.FindIndex(StoneKinds, k => k.Planets.Contains(planet, StringComparer.OrdinalIgnoreCase));
+            var broad = own > 0 ? StoneKinds[own].Stones : Broad;
+            var models = tall && size.Y > StandingStone ? Tall : broad;
             var dice = new Random(Mathf.RoundToInt(at.X * 10) * 73856093 ^ Mathf.RoundToInt(at.Z * 10) * 19349663);
             if (Load(models[dice.Next(models.Length)]) is { } model)
                 (mesh, sink) = (model.Mesh, 0.08f * size.Y);
             // A standing stone is a boulder set up on its end: they are longest along z.
-            if (tall && models == Broad)
+            if (tall && models == broad)
                 stood = new Basis(Vector3.Right, Mathf.Pi / 2);
         }
         // A little broader than what it blocks: rocks have corners, the box's are never filled.
@@ -199,9 +214,14 @@ public static class Scenery
     {
         var list = new List<(Model, float, float)>();
         var green = StoneKinds[0].Planets.Contains(planet, StringComparer.OrdinalIgnoreCase);
-        var desert = planet.ToLowerInvariant() is "m_desert" or "daynight" or "desspy" or "wrackoede";
+        var desert = planet.ToLowerInvariant() is "m_desert" or "daynight" or "desspy" or "wrackoede" or "arena_desert";
+        // Undergrowth in patches (GroundScatter.Clump): ferns and big leaves among the bushes.
         if (green && Load("bush_green") is { } bush)
-            list.Add((bush, 0.008f, 0));
+            list.Add((bush, 0.004f, 0));
+        if (green && Load("fern") is { } fern)
+            list.Add((fern, 0.018f, 0));
+        if (green && Load("broadleaf") is { } broad)
+            list.Add((broad, 0.009f, 0));
         if (desert && Load("bush_dry") is { } dry)
             list.Add((dry, 0, 0.00035f));
         if (desert && Load("dead_tree") is { } dead)
@@ -213,7 +233,7 @@ public static class Scenery
     /// A glTF material as the scenery shader draws it: its pictures and values carried over, and the model's height in
     /// its own metres when it sways (0 when not), the share of the finer rock picture and of the ground's colour.
     /// </summary>
-    private static Material Restyle(Material? from, float sway, float detail, float tint)
+    private static Material Restyle(Material? from, float sway, float detail, float tint, Color shade)
     {
         if (from is not BaseMaterial3D source)
             return from ?? new StandardMaterial3D();
@@ -226,8 +246,8 @@ public static class Scenery
             ResourceName = source.ResourceName,
         };
         if (source.AlbedoTexture is { } picture)
-            shader.SetShaderParameter("albedo_tex", Mipmapped(picture));
-        shader.SetShaderParameter("albedo_colour", source.AlbedoColor);
+            shader.SetShaderParameter("albedo_tex", Mipmapped(picture, foliage));
+        shader.SetShaderParameter("albedo_colour", foliage ? source.AlbedoColor * shade : source.AlbedoColor);
         if (source.NormalEnabled && source.NormalTexture is { } normal)
         {
             shader.SetShaderParameter("normal_tex", Mipmapped(normal));
@@ -251,21 +271,34 @@ public static class Scenery
 
     private static readonly Dictionary<Texture2D, Texture2D> WithMipmaps = [];
 
+    /// <summary>The pictures by what is in them: the four palms bring the same bark and fronds each, and share them here.</summary>
+    private static readonly Dictionary<string, Texture2D> Shared = [];
+
     /// <summary>
     /// A picture read from glTF at runtime, with mipmaps: without them bark and rock shimmer far off and the leaves'
     /// edges sparkle.
     /// </summary>
-    private static Texture2D Mipmapped(Texture2D texture)
+    private static Texture2D Mipmapped(Texture2D texture, bool leaves = false)
     {
         if (WithMipmaps.TryGetValue(texture, out var done))
             return done;
         var result = texture;
         if (texture.GetImage() is { } image && !image.HasMipmaps())
         {
-            if (image.IsCompressed())
-                image.Decompress();
-            image.GenerateMipmaps();
-            result = ImageTexture.CreateFromImage(image);
+            var key = $"{image.GetWidth()} {image.GetFormat()} {Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(image.GetData()))}";
+            if (Shared.TryGetValue(key, out var same))
+                result = same;
+            else
+            {
+                if (image.IsCompressed())
+                    image.Decompress();
+                // Leaves keep as much of themselves above the cut in the small mipmaps as in the full picture.
+                if (leaves)
+                    image.GenerateMipmaps(preserveAlphaTestCoverage: true, alphaTestThreshold: 0.4f);
+                else
+                    image.GenerateMipmaps();
+                Shared[key] = result = ImageTexture.CreateFromImage(image);
+            }
         }
         WithMipmaps[texture] = result;
         return result;
@@ -396,8 +429,10 @@ public static class Scenery
         global uniform vec2 weather_wind;
         varying vec3 world_position;
         varying vec3 world_normal;
+        varying flat vec2 plant_at;
 
         void vertex() {
+            plant_at = floor(MODEL_MATRIX[3].xz * 10.0);
             if (model_height > 0.0) {
                 vec3 origin = MODEL_MATRIX[3].xyz;
                 // As tall as it is drawn; the top moves so much per metre of that.
@@ -431,6 +466,16 @@ public static class Scenery
             }
             if (ground_tint > 0.0)
                 colour *= mix(vec3(1.0), COLOR.rgb * 2.2, ground_tint);
+            if (model_height > 0.0) {
+                // How much light reaches a plant's points (their colour: dark in the depth of its crown), and each plant a
+                // little greener or yellower, lighter or darker than the next.
+                float open = min(COLOR.r, 1.0);
+                float own = fract(sin(dot(plant_at, vec2(12.9898, 78.233))) * 43758.5453);
+                float other = fract(own * 57.31);
+                colour *= mix(0.55, 1.0, open) * mix(0.82, 1.12, other) * mix(vec3(0.98, 1.0, 0.80), vec3(1.22, 1.02, 0.66), own);
+                AO = mix(0.35, 1.0, open);
+                AO_LIGHT_AFFECT = 0.35;
+            }
             ALBEDO = colour;
             if (use_normal)
                 NORMAL_MAP = texture(normal_tex, UV).rgb;
@@ -446,12 +491,16 @@ public static class Scenery
     /// </summary>
     private const string FoliageFragment = """
             ALPHA = picture.a;
+            #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+            ALPHA_SCISSOR_THRESHOLD = 0.35; // OpenGL does not tell the mipmap, and the whole shader failed over it.
+            #else
             ALPHA_SCISSOR_THRESHOLD = clamp(0.5 - textureQueryLod(albedo_tex, UV).x * 0.07, 0.2, 0.5);
-            ALPHA_ANTIALIASING_EDGE = 0.3;
-            ALPHA_TEXTURE_COORDINATE = UV * vec2(textureSize(albedo_tex, 0));
+            #endif
+            // No ALPHA_ANTIALIASING_EDGE: see GroundScatter's blades.
             if (!FRONT_FACING)
                 NORMAL = -NORMAL;
-            BACKLIGHT = colour * 0.45;
-            SPECULAR = 0.25;
+            // The sun shines through the leaves, yellower than they are, less in the depth of the crown.
+            BACKLIGHT = colour * vec3(0.55, 0.52, 0.14) * mix(0.3, 1.0, min(COLOR.r, 1.0));
+            SPECULAR = 0.22;
         """;
 }

@@ -102,7 +102,8 @@ public partial class Game
     /// under way: the message says why not otherwise. Nor does it open while the game is paused, as what is done there would
     /// wait for the world and land all at once. Only its own player's screen goes up, and a recording shows none.
     /// </summary>
-    public void OpenHangar()
+    /// <param name="shop">On the arena's proving ground, its shop and not the panel.</param>
+    public void OpenHangar(bool shop = false)
     {
         // The story's hangar is a pod's, where a chapter has one (act 1, once the pod's power is back and its console used).
         if (World.Story is not null)
@@ -110,7 +111,7 @@ public partial class Game
             OpenStoryHangar();
             return;
         }
-        if (World.Proving)
+        if (World.Proving || World.Arena?.Proving is not null && !shop)
         {
             OpenProving();
             return;
@@ -262,7 +263,7 @@ public partial class Game
                 TakeDownHangar();
             return;
         }
-        if (Watching || World.Proving || World.Wired?.Heroes.GetValueOrDefault(Me) is not { } state)
+        if (Watching || World.Proving || ProvingOpen || World.Wired?.Heroes.GetValueOrDefault(Me) is not { } state)
             return;
         switch (_hangarWatch.Follow(HangarOpen, state.HangarOpen, state.HangarOpens))
         {
@@ -295,8 +296,8 @@ public partial class Game
     {
         if (_storyHangar is not null && StoryHangarOpen)
             _storyHangar.Refuse(why);
-        else if (_proving is not null && ProvingOpen)
-            _proving.Refuse(why);
+        else if (ProvingOpen)
+            (_proving as IProvingPanel)?.Refuse(why);
         else
             _hangar?.Refuse(why);
     }

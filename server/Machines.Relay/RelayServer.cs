@@ -855,7 +855,7 @@ public sealed partial class RelayServer : IAsyncDisposable
     /// </summary>
     private static MatchOptions Battled(MatchOptions options) =>
         options.IsBattle && options.Battle is null ? options with { Battle = new BattleOptions() }
-        : options.Battle is { Arena: not null } arena ? options with { Battle = ArenaCatalogue.Settled(arena) }
+        : options.Battle is { Arena: not null } arena ? options with { Battle = ArenaCatalogue.Settled(arena with { Arena = arena.Arena with { Proving = false } }) }
         : options;
 
     /// <summary>
@@ -921,7 +921,7 @@ public sealed partial class RelayServer : IAsyncDisposable
     {
         // In an arena a hero names its machine and its colours; what it wears is the same for everyone.
         if (battle.Arena is not null)
-            return ArenaCatalogue.WhyNot(hero);
+            return ArenaCatalogue.WhyNot(hero, battle.Arena.Growth);
         var tier = battle.Tier;
         // A hand-made message may leave out what a hero must have.
         if (hero.Chassis is null || hero.Items is null || hero.Items.Any(i => i is null || i.Catalogue is null))

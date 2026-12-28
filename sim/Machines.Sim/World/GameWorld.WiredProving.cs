@@ -43,6 +43,7 @@ public sealed partial class GameWorld
     /// <returns>Whether the command is dealt with here, and why it was refused if it was.</returns>
     private (bool Mine, string? Why) ApplyProving(WiredState state, WiredCommand command) => command switch
     {
+        ArenaProvingCommand arena => (true, ApplyArenaProving(state, arena)),
         WiredProvingCommand when !Proving => (true, "this is not the proving ground"),
         WiredProvingOutfitCommand outfit => (true, Outfit(state, outfit)),
         WiredProvingFoesCommand foes => (true, SetDownFoes(state, foes)),

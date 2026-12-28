@@ -126,6 +126,7 @@ public partial class MainMenuPage(MenuScreens screens, MainMenuPage.Menu menu = 
             battle.Tag = Lang.T("{0} new", within);
         Add(right, "Arena", screens.ShowArena);
         Add(right, "Proving ground", () => Game.StartProving(GetTree()));
+        Add(right, "Arena proving ground", () => Game.StartArenaProving(GetTree()));
         return story ?? campaign;
     }
 

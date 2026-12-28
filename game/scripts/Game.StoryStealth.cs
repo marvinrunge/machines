@@ -111,7 +111,7 @@ public partial class Game
         ActorView.SteppingId = World.Story is { } stepping && World.HeroOf(stepping.Locator) is { } locator ? locator.Id : 0;
         // On the crash planet L-7 walks on sand, but on the pod's steel floor.
         ActorView.StepSound = World.Story is { } ground && StoryOptions.OnCrashPlanet(ground.Options.Chapter) ? _stepSound ??= OnCrashPlanetStep : null;
-        ActorView.CrabOf = World.Story is null ? null : _crabOf ??= World.CrabOf;
+        ActorView.CrabOf = World.Story is null && !World.Growing ? null : _crabOf ??= World.CrabOf;
         ActorView.StalkerPlanted = World.Story is null ? null : _planted ??= Planted;
         // The gait test's camera keeps the walker in the middle.
         if (GaitTest && World.Story is null && World.Machines.FirstOrDefault(m => m.IsType("AGGRESSOR", "ASSASSIN") && m.Race == Player) is { } walker)

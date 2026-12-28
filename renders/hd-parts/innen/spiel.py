@@ -1,7 +1,7 @@
 """spiel.py <building> alt|neu [<number of the place>...]: the interior in a real match, seen in first person by a machine set down inside (the game's own test switches); bau.json "spiel": [[metres behind the door, tilt, turn], ...], "fahrer": what stands there
 alt: the installed model, neu: the trial -> <building>/spiel/<alt|neu>-<place>.png"""
 import json, os, subprocess, sys
-R = "C:/Projekte/machines/"; I = R + "renders/hd-parts/innen/"; G = "C:/Godot/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64/Godot_v4.7.2-stable_mono_win64_console.exe"; b, art, *n = sys.argv[1:]; E = json.load(open(I + b + "/bau.json", encoding="utf8")); O = I + b + "/spiel/"; os.makedirs(O + "replays", exist_ok=True); X, Y = 741, 697
+R = "C:/Projekte/machines/"; I = R + "renders/hd-parts/innen/"; G = "C:/Godot/Godot_v4.8-stable_mono_win64/Godot_v4.8-stable_mono_win64_console.exe"; b, art, *n = sys.argv[1:]; E = json.load(open(I + b + "/bau.json", encoding="utf8")); O = I + b + "/spiel/"; os.makedirs(O + "replays", exist_ok=True); X, Y = 741, 697
 typ, sub, lv = E["bau"]; race = os.environ.get("RASSE", "Red"); mehr = f";{E['fahrer']},2,-,34,6" * int(os.environ.get("HELFER", "0")); name = art + os.environ.get("ZUSATZ", "")
 for i, (d, t, w) in enumerate(E["spiel"]):
     if n and str(i) not in n: continue

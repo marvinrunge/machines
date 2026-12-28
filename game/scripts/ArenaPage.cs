@@ -7,7 +7,7 @@ using Machines.Sim.World;
 namespace Machines.Game;
 
 /// <summary>
-/// The arena as the main menu opens it: the hangar's screen over an <see cref="ArenaDraftDesk"/> with the six machines to choose
+/// The arena as the main menu opens it: the hangar's screen over an <see cref="ArenaDraftDesk"/> with the lines to choose
 /// from, the player's name and the team's colour over the values, and below it all the map, the bots, the view and the way in. In
 /// an arena room it is the same page over the room's settings, and its way in is Ready. Arena is the remake's own addition.
 /// </summary>
@@ -43,7 +43,10 @@ public static class ArenaPage
     }
 
     /// <summary>The player's hero for an arena as the settings have it; the race is the seat's.</summary>
-    public static BattleHero Hero(Race race) => new(race, BattleDraft.ShortName(NetLink.OfflineName), ArenaSettings.Machine, ArenaCatalogue.StartKit(ArenaSettings.Machine)) { Paint = ArenaSettings.Paint };
+    public static BattleHero Hero(Race race) => new(race, BattleDraft.ShortName(NetLink.OfflineName), ArenaSettings.Machine, ArenaLines.StartKit(ArenaSettings.Variant))
+    {
+        Paint = ArenaSettings.Paint, Variant = ArenaSettings.Variant.Id,
+    };
 
     /// <summary>The name, the team's colour and what the machine is for.</summary>
     private static Control Plate(HangarPage page, bool room)
@@ -70,22 +73,58 @@ public static class ArenaPage
             }
             rows.AddChild(row);
         }
+        var desk = (ArenaDraftDesk)page.Desk;
         var name = MenuTheme.Label("", 24, MenuTheme.Bright);
-        var role = MenuTheme.Label("", 18, MenuTheme.Glow);
-        var about = MenuTheme.Paragraph("", 16, MenuTheme.Text);
-        foreach (var label in new[] { name, role, about })
+        var about = MenuTheme.Paragraph("", 15, MenuTheme.Text);
+        foreach (var label in new[] { name, about })
             label.AutoTranslateMode = Node.AutoTranslateModeEnum.Disabled;
+        rows.AddChild(name);
+        rows.AddChild(about);
+
+        // What it is armed with, for the whole match; a line with one kind of weapon has nothing to choose.
+        var weapons = new ChipChoice([""]) { Name = "Weapons", CustomMinimumSize = new Vector2(0, 50), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        weapons.ItemSelected += at =>
+        {
+            desk.Variant = ArenaSettings.Line.Variants[at];
+            page.Refresh();
+        };
+        var armed = Titled("Weapons, for the whole match", weapons);
+        rows.AddChild(armed);
+
+        // The line's three machines, to be looked at: the match begins with the first.
+        var stages = MenuPage.Line(6);
+        var steps = new List<ChipButton>();
+        for (var i = 0; i < ArenaLines.Stages; i++)
+        {
+            var stage = i;
+            var step = MenuPage.Button("", () =>
+            {
+                desk.Stage = stage;
+                page.Refresh();
+            }, 54, 16);
+            step.AutoTranslateMode = Node.AutoTranslateModeEnum.Disabled;
+            step.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+            steps.Add(step);
+            stages.AddChild(step);
+        }
+        rows.AddChild(Titled("Grows at levels 5 and 9", stages));
+        var skills = new ArenaSkillRows();
+        rows.AddChild(skills);
         void Show()
         {
-            var machine = ArenaDraftDesk.Chosen;
-            name.Text = HangarText.Name(machine.Chassis);
-            role.Text = ArenaDesk.Role(machine);
-            about.Text = ArenaDesk.About(machine);
+            var (line, variant) = (ArenaSettings.Line, ArenaSettings.Variant);
+            name.Text = $"{Lang.T(line.Name)}  ·  {ArenaDesk.Role(line)}";
+            about.Text = Lang.T(line.About);
+            weapons.SetItems(line.Variants.Select(v => Lang.T(v.Name)), line.Variants.ToList().IndexOf(variant));
+            armed.Visible = line.Variants.Count > 1;
+            for (var i = 0; i < steps.Count; i++)
+            {
+                steps[i].Text = HangarText.Name(line.Stages[i].Chassis);
+                steps[i].Modulate = i == desk.Stage ? Colors.White : new Color(1, 1, 1, 0.5f);
+            }
+            skills.Show(line, variant);
         }
-        rows.AddChild(name);
-        rows.AddChild(role);
-        rows.AddChild(about);
-        rows.AddChild(new PodWatch(() => ArenaSettings.Machine.GetHashCode(), Show));
+        rows.AddChild(new PodWatch(() => HashCode.Combine(ArenaSettings.Machine, ArenaSettings.Variant.Id, desk.Stage), Show));
         Show();
         return rows;
     }
@@ -210,8 +249,13 @@ public static class ArenaPage
         (Lang.T("Goal"), Lang.T("Destroy the enemy core. It is shielded until one of its two gates has fallen, and in each lane the towers fall before the gate.")),
         (Lang.T("Troops"), Lang.T("Every {0} seconds troops set out from both bases and march down both lanes. Attack towers together with them: towers fire at troops first, and without troops near by a building takes far less damage.", (int)ArenaBalance.WaveEvery)),
         (Lang.T("Towers"), Lang.T("A tower turns on you if you hit an enemy hero under it, and hits harder each time. A fallen gate makes the attackers' troops in that lane stronger.")),
-        (Lang.T("Middle"), Lang.T("Hold a point by standing in its circle for {0} seconds: the whole team deals more damage and earns more. The boss between them comes after {1} minutes; whoever beats it is much stronger for {2} seconds.",
-            (int)ArenaBalance.CaptureTime, (int)(ArenaBalance.BossFirst / 60), (int)ArenaBalance.BossBoost)),
+        (Lang.T("Middle"), Lang.T("Hold a point by standing in its circle for {0} seconds: the whole team deals more damage and earns more.", (int)ArenaBalance.CaptureTime)),
+        (Lang.T("Bosses"), Lang.T("Bumblebee and Gorilla take turns between the points, the first after {0} minutes. Leave the ground they mark before it is struck, and hit them only from inside their circle. Gorilla is weak at its back, where a sign glows after its attacks: its fall means more damage. Bumblebee is weak while its blue ball charges and when it has landed: its fall makes the team faster.",
+            (int)(ArenaBalance.BossFirst / 60))),
+        (Lang.T("Growing"), Lang.T("At levels 5 and 9 your hero becomes the next machine of its line, once it has not been hit for {0} s or is at its core. Each time you choose one of two upgrades for its abilities with {1} and {2}.",
+            (int)ArenaPower.ChangeQuiet, KeyMap.Name(KeyMap.Act.Choice1), KeyMap.Name(KeyMap.Act.Choice2))),
+        (Lang.T("Abilities"), Lang.T("Each line has two abilities on {0} and {1}, and a great one on {2} from the second machine on. Hold the key to see where it goes, let go to use it; another ability's key calls it off.",
+            KeyMap.Name(KeyMap.Act.Ability1), KeyMap.Name(KeyMap.Act.Ability2), KeyMap.Name(KeyMap.Act.Special))),
         (Lang.T("Shop"), Lang.T("Credits come by themselves, and for heroes, troops and buildings that fall near you. Spend them at your own core ({0}), or while you are down. The way home is on {1}.",
             KeyMap.Name(KeyMap.Act.Hangar), KeyMap.Name(KeyMap.Act.ArenaRecall))),
         (Lang.T("Hero down"), Lang.T("Whoever falls stands at the core again after a few seconds, later in the match after up to {0} seconds. Nothing carries over: everyone starts each arena at level 1.", 30)),
@@ -221,13 +265,17 @@ public static class ArenaPage
     /// The match against the computer as the settings have it: the player with two bots against three. Blue is the other side's
     /// seat, any other colour is worn on the first side's, as a colour belongs to one team only.
     /// </summary>
-    public static MatchRequest Request(string scenario, ArenaBots bots, Race colour, BattleHero? hero, bool watch)
+    public static MatchRequest Request(string scenario, ArenaBots bots, Race colour, BattleHero? hero, bool watch, int level = 1, string? boss = null, bool proving = false, string? foe = null)
     {
-        var settled = new BattleOptions { Arena = new ArenaOptions { Bots = bots } };
+        var settled = new BattleOptions { Arena = new ArenaOptions { Bots = bots, Growth = true, Level = level, Boss = boss, Proving = proving } };
         var map = ArenaCatalogue.MapFor(settled, scenario)!;
         var side = colour == map.TeamB[0] ? map.TeamB[0] : map.TeamA[0];
         var me = PlayerId.Of(side);
-        var options = ArenaCatalogue.Compose(ArenaCatalogue.Settled(settled with { TeamA = map.TeamA, TeamB = map.TeamB }), hero is null || watch ? [] : [hero with { Race = side, Player = me }]);
+        List<BattleHero> given = hero is null || watch ? [] : [hero with { Race = side, Player = me }];
+        // For automated checks: a bot of a line that would not come by itself.
+        if (ArenaLines.Find(foe) is { } line && (side == map.TeamB[0] ? map.TeamA[0] : map.TeamB[0]) is var other)
+            given.Add(new BattleHero(other, BattleBots.TeamName(side == map.TeamB[0] ? 0 : 1, 0), line.Chassis, [], Bot: true) { Player = PlayerId.Of(other) });
+        var options = ArenaCatalogue.Compose(ArenaCatalogue.Settled(settled with { TeamA = map.TeamA, TeamB = map.TeamB }), given);
         var request = MatchRequest.ForBattle(map, options, me, watch);
         if (side == colour)
             return request;
@@ -236,9 +284,14 @@ public static class ArenaPage
         return request with { Starts = request.Starts with { Colours = colours } };
     }
 
+    /// <summary>The proving ground: the map, the colours and the machine last chosen for an arena.</summary>
+    public static MatchRequest ProvingRequest() =>
+        Request(ArenaSettings.Map, ArenaSettings.Bots, ArenaSettings.Colour, Hero(Race.Red), watch: false, proving: true);
+
     /// <summary>
-    /// For automated checks: MACHINES_ARENA=&lt;map&gt;[,machine=&lt;chassis&gt;][,bots=easy|normal|hard][,colour=&lt;race&gt;][,watch] starts an arena
-    /// straight away, "watch" with a bot in the player's seat too.
+    /// For automated checks: MACHINES_ARENA=&lt;map&gt;[,machine=&lt;chassis or line&gt;][,variant=&lt;id&gt;][,bots=easy|normal|hard][,colour=&lt;race&gt;]
+    /// [,level=&lt;n&gt;][,boss=gorilla|bumblebee][,foe=&lt;line&gt;][,watch] starts an arena straight away, "level" with every hero at that level, "boss" with that
+    /// boss first and soon, "watch" with a bot in the player's seat too; "proving" is the proving ground.
     /// </summary>
     public static MatchRequest FromEnvironment(string setting, HeroPaint? paint)
     {
@@ -246,11 +299,13 @@ public static class ArenaPage
         if (parts.Length == 0 || ArenaCatalogue.Ground(parts[0]) is not { } ground)
             throw new ArgumentException($"MACHINES_ARENA: no arena '{(parts.Length > 0 ? parts[0] : "")}'; the maps are {string.Join(", ", ArenaCatalogue.Maps.Select(m => m.Scenario))}");
         var values = parts.Skip(1).Select(p => p.Split('=', 2)).Where(p => p.Length == 2).ToDictionary(p => p[0].ToLowerInvariant(), p => p[1]);
-        var machine = ArenaCatalogue.Machine(values.GetValueOrDefault("machine")) ?? ArenaCatalogue.Machines[0];
+        var line = ArenaLines.Of(values.GetValueOrDefault("machine")) ?? ArenaLines.Find(values.GetValueOrDefault("machine")) ?? ArenaLines.All[0];
+        var variant = line.Variant(values.GetValueOrDefault("variant"));
+        var level = int.TryParse(values.GetValueOrDefault("level"), out var from) ? from : 1;
         var bots = Enum.TryParse<ArenaBots>(values.GetValueOrDefault("bots"), true, out var strength) ? strength : ArenaBots.Normal;
         var colour = Enum.TryParse<Race>(values.GetValueOrDefault("colour"), true, out var race) && ArenaSettings.Colours.Contains(race) ? race : Race.Red;
-        var hero = new BattleHero(Race.Red, BattleDraft.ShortName(NetLink.OfflineName), machine.Chassis, ArenaCatalogue.StartKit(machine.Chassis)) { Paint = paint };
-        return Request(ground.Scenario, bots, colour, hero, parts.Contains("watch"));
+        var hero = new BattleHero(Race.Red, BattleDraft.ShortName(NetLink.OfflineName), line.Chassis, ArenaLines.StartKit(variant)) { Paint = paint, Variant = variant.Id };
+        return Request(ground.Scenario, bots, colour, hero, parts.Contains("watch"), level, values.GetValueOrDefault("boss"), parts.Contains("proving"), values.GetValueOrDefault("foe"));
     }
 
     private static void Start(SceneTree tree)

@@ -665,14 +665,9 @@ public partial class Effects
         var key = $"unity/{name}|{additive}|{loop}|{fade}";
         if (Flipbooks.TryGetValue(key, out var cached))
             return cached;
-        var mesh = Billboard(Particle($"flipbooks/unity/{name}"), additive);
-        var material = (StandardMaterial3D)mesh.Material;
-        (material.ParticlesAnimHFrames, material.ParticlesAnimVFrames, material.ParticlesAnimLoop) = (h, v, loop);
         // Faded where they meet the ground, a hull or the planet, over a depth as large as the effect: the flat quads, as
         // wide as a blast, cut straight edges into what they reached.
-        material.ProximityFadeEnabled = true;
-        material.ProximityFadeDistance = fade;
-        return Flipbooks[key] = mesh;
+        return Flipbooks[key] = Paged($"flipbooks/unity/{name}", Particle($"flipbooks/unity/{name}"), h, v, additive, loop, fade);
     }
 
     private static GpuParticles3D Bigger(GpuParticles3D particles, float reach)

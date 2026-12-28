@@ -14,8 +14,8 @@ public partial class Game
     /// <summary>How far the sight looks for what the squad is to attack, metres: further than any gun reaches.</summary>
     private const float OrderSight = 800;
 
-    /// <summary>Whether each weapon has its own trigger in first person.</summary>
-    public bool WeaponButtons => World.Wired is not null || GameOptions.WeaponButtons;
+    /// <summary>Whether each weapon has its own trigger in first person: a gamepad has a button for each.</summary>
+    public bool WeaponButtons => World.Wired is not null || GameOptions.WeaponButtons || Gamepad.InUse;
 
     /// <summary>Whether an action has the key in first person as things stand.</summary>
     private bool TakenInFirstPerson(Key key) => KeyMap.Taken(key, firstPerson: true, World.Wired is not null, WeaponButtons);
@@ -42,7 +42,7 @@ public partial class Game
     /// </summary>
     private IReadOnlyList<WeaponDisplay.GunPlace> GunPlaces(Machine machine)
     {
-        var mountings = HeroOf(machine)?.ChassisEntry.Slots.Select(slot => slot.Mounting).Where(m => !m.IsAuto()).ToList() ?? machine.Weapons.Select(w => w.Mounting).Distinct().ToList();
+        var mountings = HeroOf(machine)?.ChassisEntry.Slots.Where(slot => !slot.Automatic).Select(slot => slot.Mounting).ToList() ?? machine.Weapons.Select(w => w.Mounting).Distinct().ToList();
         var places = WeaponTriggers.Places(machine.Weapons);
         return mountings.Select(mounting => machine.Weapons.FirstOrDefault(w => w.Mounting == mounting) is { } weapon
             ? new WeaponDisplay.GunPlace(mounting, weapon, WeaponTriggers.Of(mounting, places).Select(Trigger).ToList())
@@ -78,6 +78,7 @@ public partial class Game
     /// </summary>
     public override void _Input(InputEvent @event)
     {
+        SkillReleased(@event);
         if (TowerInput(@event))
         {
             GetViewport().SetInputAsHandled();
@@ -119,6 +120,8 @@ public partial class Game
         // A battle has no squad and no hangar: only the abilities, the dash and the special.
         if (World.Battle is not null)
         {
+            if (World.Growing && GrowthInput(@event))
+                return;
             if (KeyMap.Is(@event, KeyMap.Act.Ability1))
                 UseAbility(0);
             else if (KeyMap.Is(@event, KeyMap.Act.Ability2))
@@ -258,14 +261,20 @@ public partial class Game
             Issue(new WiredDashCommand(Player));
             return;
         }
+        Issue(new WiredDashCommand(Player, DriveWay(machine)));
+    }
+
+    /// <summary>The way the moves point, seen from the view; straight ahead with none held.</summary>
+    private NVector2 DriveWay(Machine machine)
+    {
         var yaw = FreeLook ? _aimYaw : machine.Facing + HeadNow(machine);
         var ahead = new NVector2(MathF.Cos(yaw), MathF.Sin(yaw));
         // The client shows the world mirrored: left on screen is the simulation's right.
         var left = new NVector2(ahead.Y, -ahead.X);
         // Sideways only where Left and Right step sideways while driving; where they turn, they turn and do not dash.
         var steps = !GameOptions.ClassicDriving && !GameOptions.ClassicKeys && machine.CanStrafe;
-        var sideways = steps ? (KeyMap.Held(KeyMap.Act.Left) ? 1f : 0f) - (KeyMap.Held(KeyMap.Act.Right) ? 1f : 0f) : 0;
+        var sideways = steps ? SideKeys() : 0;
         var way = ahead * ForwardKeys() + left * sideways;
-        Issue(new WiredDashCommand(Player, way == NVector2.Zero ? ahead : way));
+        return way == NVector2.Zero ? ahead : way;
     }
 }

@@ -118,15 +118,16 @@ public partial class Effects : Node3D
     /// it lies, that runs from the locator out to <paramref name="reach"/> metres in about two thirds of a second and fades
     /// as it gets there. It shines by itself, by night as by day. Only the ground takes it.
     /// </summary>
-    public void LocatePulse(Vector3 at, float reach, Color colour)
+    public void LocatePulse(Vector3 at, float reach, Color colour, float strength = 1)
     {
-        const float Out = 0.7f, Gone = 1, Energy = 1.6f;
+        const float Out = 0.7f, Gone = 1;
+        var energy = 1.6f * strength;
         var decal = new Decal
         {
             TextureAlbedo = Ring,
             TextureEmission = RingGlow,
-            EmissionEnergy = Energy,
-            Modulate = colour,
+            EmissionEnergy = energy,
+            Modulate = colour with { A = colour.A * strength },
             Size = new Vector3(4, 80, 4),
             UpperFade = 0.1f,
             LowerFade = 0.1f,
@@ -564,9 +565,7 @@ public partial class Effects : Node3D
         if (Flipbooks.TryGetValue(key, out var cached))
             return cached;
         var texture = Particle($"flipbooks/{name}");
-        var mesh = Billboard(grey ? Greyed(texture) : texture, additive);
-        var material = (StandardMaterial3D)mesh.Material;
-        (material.ParticlesAnimHFrames, material.ParticlesAnimVFrames, material.ParticlesAnimLoop) = (4, 4, false);
+        var mesh = Paged($"flipbooks/{name}", grey ? Greyed(texture) : texture, 4, 4, additive, tear: name == "billow" ? 0.85f : 0);
         if (tall)
             mesh.Size = new Vector2(1, 2);
         return Flipbooks[key] = mesh;

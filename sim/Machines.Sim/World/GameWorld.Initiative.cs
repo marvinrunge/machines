@@ -1,5 +1,6 @@
 using System.Numerics;
 using Machines.Import.Model;
+using Machines.Sim.Survival;
 
 namespace Machines.Sim.World;
 
@@ -122,7 +123,9 @@ public sealed partial class GameWorld
             if (victim is null)
                 continue;
             LandMines.Remove(mine);
-            Damage(victim, 80, mine.Race, weapon: LandMineBlast, player: mine.Owner);
+            Damage(victim, MineDamage(mine), mine.Race, weapon: LandMineBlast, player: mine.Owner);
+            if (Growing && victim is Machine caught && Arena!.Heroes.GetValueOrDefault(mine.Owner)?.Has("mines2") == true)
+                Slow(caught, ArenaPower.MineSlow, ArenaPower.MineSlowTime);
             Raise(new GameEvent(GameEventKind.MineExploded, victim.Id, mine.Position, mine.Id));
         }
     }

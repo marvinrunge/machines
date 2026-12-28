@@ -143,6 +143,9 @@ public sealed class Machine : Actor
     /// </summary>
     public MachineBodies.Body? FittedBody { get; private set; }
 
+    /// <summary>Its size against its model's: 1 but for a hero of an arena's line (<see cref="Survival.ArenaStage.Size"/>).</summary>
+    public float Size { get; internal set; } = 1;
+
     private static MachineBodies.Body? BodyOf(MachineSpec spec, MachineLevel stats) =>
         stats.Locomotion == Locomotion.Glider ? null : MachineBodies.Of(spec.Type, spec.SubType, stats.HardwareLevel);
 

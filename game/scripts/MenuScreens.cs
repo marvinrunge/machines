@@ -106,9 +106,9 @@ public partial class MenuScreens : Control
         }
 
         // A packaged game starts only with the Machines CD in a drive, and brings its downloaded assets up to date first.
-        if (!DiscGate.Passed && (shot is [_, "cd" or "cd-download", ..] || (DiscGate.Decide(ClassicImport.Packed, DiscGate.Skipped, true, true) != DiscGate.Verdict.Open && shot[0].Length == 0)))
+        if (!DiscGate.Passed && (shot is [_, "cd" or "cd-download" or "cd-look", ..] || (DiscGate.Decide(ClassicImport.Packed, DiscGate.Skipped, true, true) != DiscGate.Verdict.Open && shot[0].Length == 0)))
         {
-            ShowGate(shot[0].Length > 0 ? shot[0] : null, sample: shot is [_, "cd-download", ..]);
+            ShowGate(shot[0].Length > 0 ? shot[0] : null, sample: shot is [_, "cd-download" or "cd-look", ..], asking: shot is [_, "cd-look", ..]);
             return;
         }
         _assets = new ClassicAssets(Paths.Root);
@@ -157,7 +157,7 @@ public partial class MenuScreens : Control
     /// the assets downloaded and opened with it) the menus start again from the beginning. With <paramref name="shot"/>
     /// it is saved there, with <paramref name="sample"/> showing a made-up download.
     /// </summary>
-    private void ShowGate(string? shot, bool sample = false)
+    private void ShowGate(string? shot, bool sample = false, bool asking = false)
     {
         OptionsPage.ApplyWindow();
         _host = this;
@@ -167,7 +167,7 @@ public partial class MenuScreens : Control
         {
             DiscGate.Passed = true;
             GetTree().ReloadCurrentScene();
-        }, sample));
+        }, sample, asking));
         if (shot is not null)
             _shotPath = shot;
     }
@@ -279,6 +279,7 @@ public partial class MenuScreens : Control
             case "keys": _stage.Show(new KeysPage(ShowOptions)); break;
             case "keys-run": _stage.Show(new KeysPage(ShowOptions, run: true)); break;
             case "keys-story": _stage.Show(new KeysPage(ShowOptions, story: StoryGate.Open)); break;
+            case "pad": _stage.Show(new PadPage(ShowOptions)); break;
             case "models": ShowModels(); break;
             case "hangar": ShowHangar(); break;
             case "pod": ShowPod(); break;
@@ -293,6 +294,7 @@ public partial class MenuScreens : Control
             case "story": ShowStory(); break;
             case "singleplayer": ShowSinglePlayer(); break;
             case "proving": Game.StartProving(GetTree()); break;
+            case "arena-proving": Game.StartArenaProving(GetTree()); break;
             case "arena": ShowArena(); break;
             case "arena-rules": ShowArenaRules(ShowArena); break;
             case "extras": ShowExtras(); break;

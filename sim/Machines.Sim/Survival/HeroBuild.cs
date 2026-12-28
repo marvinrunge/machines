@@ -241,8 +241,11 @@ public sealed record HeroBuild
     /// is when the reload is over and the burst's last round out, which goes one gap short of its duration, so that a single
     /// round waits for the reload alone; and the world counts in ticks, so a reload between two lasts to the next.
     /// </summary>
-    private static float DamageRate(WeaponSpec weapon)
+    internal static float DamageRate(WeaponSpec weapon)
     {
+        // A supercharger's DAMAGE is what it mends.
+        if (weapon.TypeName.StartsWith("SUPERCHARGE", StringComparison.Ordinal))
+            return 0;
         var rounds = Math.Max(1, weapon.BurstRounds);
         var cycle = MathF.Max(weapon.ReloadTime, weapon.BurstDuration * (rounds - 1) / rounds);
         var ticks = MathF.Ceiling(cycle * GameWorld.TicksPerSecond - TickSlack);

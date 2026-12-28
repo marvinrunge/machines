@@ -14,14 +14,14 @@ public static class WeaponTriggers
 {
     /// <summary>The triggers of a gun on <paramref name="mounting"/>, on a machine with guns on <paramref name="places"/> mountings (<see cref="Places"/>).</summary>
     public static IReadOnlyList<Mounting> Of(Mounting mounting, int places) =>
-        places == 1 && mounting != Mounting.Left ? [Mounting.Left, mounting] : [mounting];
+        mounting.Trigger() is var own && places == 1 && own != Mounting.Left ? [Mounting.Left, own] : [own];
 
-    /// <summary>How many mountings carry a gun: the copies of a battery count once.</summary>
+    /// <summary>How many triggers' mountings carry a gun: the copies of a battery count once, and so do two guns above each other.</summary>
     public static int Places(IReadOnlyList<WeaponMount> weapons)
     {
         var mountings = 0;
         foreach (var weapon in weapons)
-            mountings |= 1 << (int)weapon.Mounting;
+            mountings |= 1 << (int)weapon.Mounting.Trigger();
         return System.Numerics.BitOperations.PopCount((uint)mountings);
     }
 

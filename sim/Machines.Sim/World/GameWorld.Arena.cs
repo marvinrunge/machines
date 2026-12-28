@@ -46,7 +46,7 @@ public sealed partial class GameWorld
             }
         }
         arena.NextWave = battle.OpeningEnds + ArenaBalance.FirstWave;
-        arena.BossAt = battle.OpeningEnds + ArenaBalance.BossFirst;
+        arena.BossAt = battle.OpeningEnds + (arena.Options.Boss is null ? ArenaBalance.BossFirst : ArenaCatalogue.TriedBossAfter);
 
         ArenaBuilding Put(ArenaKind kind, int team, int lane, int place, ArenaPlace at)
         {
@@ -77,8 +77,12 @@ public sealed partial class GameWorld
     /// <summary>A hero of the arena gets its form, its purse and its bank; every hero has its own.</summary>
     private void EnterArena(WiredState state, BattleHero hero)
     {
-        var entered = new ArenaHero(ArenaCatalogue.Machine(hero.Chassis)!);
+        var line = Growing ? ArenaLines.Starting(hero.Chassis)! : null;
+        var variant = line?.Variant(hero.Variant);
+        var entered = line is null ? new ArenaHero(ArenaCatalogue.Machine(hero.Chassis)!) : new ArenaHero(ArenaLines.Machine(line, variant!, 0), line, variant);
         Arena!.Heroes[state.Player] = entered;
+        if (Arena.Options.Level > 1)
+            (entered.Level, entered.Form) = (Arena.Options.Level, new ArenaForm(entered.Machine, Arena.Options.Level));
         state.Form = entered.Form;
         (state.OwnBank, state.Bank) = (true, ArenaBalance.StartCredits);
     }
@@ -88,10 +92,20 @@ public sealed partial class GameWorld
     /// <summary>A tick of the arena once its opening is over.</summary>
     private void UpdateArena(BattleRun battle, ArenaRun arena)
     {
+        if (arena.Proving is { } proving)
+            UpdateArenaProving(arena, proving);
         NoteFallenBuildings(battle, arena);
         UpdateTroops(arena);
-        UpdateBoss(arena);
+        if (Growing)
+            UpdateBossFight(arena);
+        else
+            UpdateBoss(arena);
         UpdatePoints(battle, arena);
+        if (Growing)
+        {
+            UpdateZones(arena);
+            UpdateTurrets(arena);
+        }
         foreach (var (player, hero) in arena.Heroes)
             UpdateArenaHero(battle, arena, player, hero);
         foreach (var building in arena.Buildings)
@@ -110,7 +124,18 @@ public sealed partial class GameWorld
         if (HeroOf(state) is not { } machine)
         {
             hero.RecallAt = null;
+            if (Growing)
+            {
+                hero.Powers.End();
+                UpdateStage(state, hero, null);
+            }
             return;
+        }
+        if (Growing)
+        {
+            UpdatePowers(state, hero, machine);
+            UpdateHealingGun(battle, hero, machine);
+            UpdateStage(state, hero, machine);
         }
         Learn(state, hero, ArenaBalance.XpIncome * Dt);
         if (AtHome(state, machine))
@@ -136,7 +161,7 @@ public sealed partial class GameWorld
     /// <summary>XP for a hero, and the levels they come to: its machine grows where it stands, by as much as it gains.</summary>
     private void Learn(WiredState state, ArenaHero hero, float xp)
     {
-        if (hero.XpNeeded == 0)
+        if (hero.XpNeeded == 0 || Arena!.Proving is not null)
             return;
         hero.Xp += xp;
         while (hero.XpNeeded is > 0 and var needed && hero.Xp >= needed)
@@ -156,6 +181,8 @@ public sealed partial class GameWorld
     private void Reward(PlayerId player, float credits, float xp, Vector2 where)
     {
         var (state, hero) = (Wired!.Heroes[player], Arena!.Heroes[player]);
+        if (Arena.Proving is not null)
+            return;
         if (Battle!.Bots.Contains(player))
             credits *= ArenaBalance.BotIncome(Arena.Options.Bots);
         Pay(state, hero, credits);
@@ -217,13 +244,7 @@ public sealed partial class GameWorld
         hero.RecallAt = null;
         hero.RecallReadyAt = Time + ArenaBalance.RecallWait;
         var from = machine.Position;
-        // The wheel stays its driver's: only the way and the fight it was in are over.
-        machine.Order = Order.Idle;
-        machine.Path.Clear();
-        machine.PathIndex = 0;
-        _motion.Remove(machine.Id);
-        machine.Position = BattleSpot(core, machine.Radius, BattlePod(1 - Battle!.TeamOf(state.Player))?.Position, out var facing);
-        machine.Facing = facing;
+        PutAt(machine, BattleSpot(core, machine.Radius, BattlePod(1 - Battle!.TeamOf(state.Player))?.Position, out var facing), facing);
         Raise(new GameEvent(GameEventKind.ArenaRecall, machine.Id, from, Detail: "home", Player: state.Player));
     }
 
@@ -297,7 +318,8 @@ public sealed partial class GameWorld
 
     /// <summary>Whether a battle leaves a building alone: always, but for the arena's own while they can be hurt (<see cref="ArenaRun.Open"/>).</summary>
     private bool BattleSpares(Construction building) =>
-        Battle is not null && !(Arena?.Find(building.Id) is { } works && Arena.Open(works));
+        Battle is not null && !(Arena?.Find(building.Id) is { } works && Arena.Open(works) && !(Arena.Proving is not null && works.Kind == ArenaKind.Core))
+        && TurretOf(building) is null;
 
     /// <summary>
     /// What a hit of the arena's comes to: a hero's by its level, its team's points and the boss' fall, and less on a building
@@ -313,7 +335,7 @@ public sealed partial class GameWorld
             share *= ArenaBalance.Damage(hero.Level) * arena.DamageOf(team, Time);
             if (battle.Bots.Contains(state.Player))
                 share *= ArenaBalance.BotDamage(arena.Options.Bots);
-            if (target is Construction building)
+            if (target is Construction building && TurretOf(building) is null)
             {
                 if (!arena.Troops.Exists(t => t.Team == team && !t.Machine.IsDead && t.Machine.DistanceTo(building) <= ArenaBalance.GuardReach))
                     share *= ArenaBalance.WithoutTroops;
@@ -326,7 +348,7 @@ public sealed partial class GameWorld
         {
             if (arena.Troops.Find(t => t.Machine == machine) is { } troop)
                 share *= troop.Damage;
-            else if (machine == arena.BossMachine)
+            else if (machine == arena.BossMachine && !Growing)
                 share *= ArenaCatalogue.Boss.Damage;
         }
         else if (shooter is Construction tower && arena.Find(tower.Id) is { } works && HeroStateOf(target) is not null)
@@ -355,7 +377,11 @@ public sealed partial class GameWorld
         }
         var dealer = hitter is { } player && arena.Heroes.ContainsKey(player) && Players.RaceOf(player) == race ? player : (PlayerId?)null;
         if (target == arena.BossMachine)
+        {
             arena.BossHitAt = Time;
+            if (Growing && dealer is { } fighter)
+                BossHurt(arena, arena.BossMachine, lost, fighter);
+        }
         if (arena.Find(target.Id) is { } building)
         {
             building.LastHitAt = Time;
@@ -393,6 +419,8 @@ public sealed partial class GameWorld
         if (killer is { } last)
         {
             battle.Tally[last].Killed.Add(hero.Spec.TypeName);
+            if (Growing)
+                ReadyLeap(arena.Heroes[last]);
             Reward(last, credits, xp, hero.Position);
             foreach (var helper in recent.Skip(1))
             {
@@ -418,10 +446,13 @@ public sealed partial class GameWorld
     private Actor? ArenaMark(Construction tower)
     {
         var (battle, arena) = (Battle!, Arena!);
-        if (battle.InOpening(Time) || battle.Over || arena.Find(tower.Id) is not { } works)
+        if (TurretOf(tower) is not null)
+            return TurretMark(tower);
+        // On the proving ground a tower would shoot down what was set up beside it.
+        if (battle.InOpening(Time) || battle.Over || arena.Proving is not null || arena.Find(tower.Id) is not { } works)
             return null;
         var reach = MaximumWeaponRange(tower) * FiringRangeShare;
-        bool Shootable(Machine machine) => !machine.IsDead && machine.Inside is null && tower.DistanceTo(machine) <= reach;
+        bool Shootable(Machine machine) => !machine.IsDead && machine.Inside is null && tower.DistanceTo(machine) <= reach && !Shadowed(tower, machine);
         var current = _turretTargets.TryGetValue(tower.Id, out var id) && Find<Machine>(id) is { } kept && AreEnemies(tower.Race, kept.Race) && Shootable(kept) ? kept : null;
         foreach (var player in battle.Members[1 - works.Team])
         {
@@ -445,6 +476,8 @@ public sealed partial class GameWorld
     /// <summary>The arena ends with a core; when its time is up the team with more left standing has it, then the one with the stronger core, then the one with more kills.</summary>
     private void CheckArenaEnd(BattleRun battle, ArenaRun arena)
     {
+        if (arena.Proving is not null)
+            return;
         var down = new[] { arena.Core(0).Building.IsDead, arena.Core(1).Building.IsDead };
         if (down[0] || down[1])
         {
@@ -463,8 +496,20 @@ public sealed partial class GameWorld
     /// <returns>null if the arena takes a command for a hero, otherwise why not: it has the shop at the core, abilities, the dash and the way home.</returns>
     private string? WhyNotInArena(WiredState state, WiredCommand command) => command switch
     {
+        ArenaProvingCommand => null,
+        ArenaSkillCommand or ArenaChoiceCommand => Growing ? null : "not in this arena",
+        // A line has its own weapons and one place for an ability bought; what its chassis can do is among its abilities.
+        WiredSpecialCommand when Growing => "that is among its abilities",
+        WiredAbilityCommand when Growing && HeroOf(state) is { } jammed && (Silenced(jammed) || ArenaHoldsFire(jammed)) => "not now",
+        WiredSellCommand { Item: var sold } when Growing && state.Item(sold)?.Kind == WiredKind.Weapon => "its weapons are its line's",
+        WiredEquipCommand { Slot: var onto } when Growing && !ForLine(onto) => "its weapons are its line's",
+        WiredBuyCommand { Slot: { } onto } when Growing && !ForLine(onto) => "its weapons are its line's",
+        WiredUnequipCommand { Item: var off } when Growing && state.Item(off)?.Kind == WiredKind.Weapon => "its weapons are its line's",
         WiredAbilityCommand or WiredDashCommand or WiredSpecialCommand or WiredRecallCommand or WiredHangarCommand => null,
         WiredBuyCommand or WiredSellCommand or WiredEquipCommand or WiredUnequipCommand or WiredUpgradeCommand => WhyNoHangar(state),
         _ => "not in the arena",
     };
+
+    /// <summary>Whether a hero of a line may put something it buys on a slot: any module's, and the first for abilities.</summary>
+    private static bool ForLine(WiredSlot slot) => slot.Kind == WiredSlotKind.Module || slot is { Kind: WiredSlotKind.Ability, Index: 0 };
 }

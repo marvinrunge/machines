@@ -45,10 +45,78 @@ public partial class Studio
         return exports;
     }
 
+    /// <summary>
+    /// The maps' objects (classic/planets/&lt;planet&gt;/artefacts), <c>planet/name</c> each or <c>planet/*</c>: the original's and the
+    /// one built for the HD look side by side in the same frame, from MACHINES_STUDIO_OBJECT_VIEWS (azimuth_elevation, ...).
+    /// </summary>
+    private async Task Objects(string output, string wanted)
+    {
+        Directory.CreateDirectory(output);
+        var views = (System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_OBJECT_VIEWS") ?? "35_25").Split(',')
+            .Select(v => v.Split('_').Select(float.Parse).ToArray()).ToArray();
+        var cells = new List<(string Label, Image Picture)>();
+        foreach (var item in wanted.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var (planet, name) = (item.Split('/')[0], item.Split('/')[1]);
+            var names = name != "*" ? [name] : Directory.GetFiles(Path.Combine(Paths.Classic, "planets", planet, "artefacts"), "*.json")
+                .Select(f => Path.GetFileNameWithoutExtension(f)!).Order().ToArray();
+            foreach (var one in names)
+            {
+                var meshes = new[] { ModelLook.Original, ModelLook.Hd }.Select(l => new ClassicAssets(Paths.Root, l).ArtefactMesh(planet, one)).ToArray();
+                if (meshes[0] is not { } first)
+                    continue;
+                var box = first.GetAabb();
+                foreach (var view in views)
+                    foreach (var (mesh, look) in meshes.Zip(new[] { "original", "hd" }))
+                    {
+                        var node = new MeshInstance3D { Mesh = mesh, Position = -box.GetCenter() };
+                        _stage.AddChild(node);
+                        // The largest (under01) are over a kilometre away from end to end.
+                        var distance = box.Size.Length() / 2 / Mathf.Sin(Mathf.DegToRad(Fov / 2));
+                        (_camera.Near, _camera.Far) = (distance / 100, distance * 3);
+                        var towards = Towards(Mathf.DegToRad(view[0]), Mathf.DegToRad(view[1]));
+                        _camera.Transform = new Transform3D(Basis.LookingAt(-towards, Vector3.Up), towards * distance);
+                        cells.Add(($"{planet}/{one} {look} {view[0]}/{view[1]}", (await Shoot(LineupCell)).OnWhite()));
+                        node.QueueFree();
+                    }
+            }
+        }
+        Save(await Compose(cells, LineupCell, 44, 24, cells.Count > 24 ? 8 : cells.Count > 8 ? 6 : 4), Path.Combine(output, "objects.png"));
+        GD.Print($"Studio: {cells.Count} pictures of objects");
+    }
+
+    private async Task SameScale(string output, string[] ids, List<Export> exports)
+    {
+        _assets = new ClassicAssets(Paths.Root, ModelLook.Hd);
+        var units = ids.Select(id => (Id: id, Unit: Build(exports.Concat(ReadExports()).FirstOrDefault(e => e.Id == id.Split('/')[0]) ?? new Export(id.Split('/')[0], "STORY", 0, null))))
+            .Where(u => u.Unit is not null).ToList();
+        static Func<int, bool> Wanted(string id, Unit unit) => id.Split('/') is [_, { Length: 1 } side] ? i => unit.Weapon.GetValueOrDefault(i) == side[0] : _ => true;
+        var points = units.Select(u => Points(u.Unit!, Wanted(u.Id, u.Unit!))).ToList();
+        var distance = points.Max(p => Frame(p).Distance) * 1.12f;
+        foreach (var ((id, unit), own) in units.Zip(points))
+        {
+            unit!.View.Visible = true;
+            Show(unit, Wanted(id, unit));
+            Aim(Frame(own).Centre, distance);
+            Save(await Shoot(1800), Path.Combine(output, $"{id.Replace('/', '-')}.png"));
+            GD.Print($"Studio: {id} {own.Max(p => p.Y) - own.Min(p => p.Y):F1} m high, picture {distance:F1} m away");
+            unit.View.Visible = false;
+        }
+    }
+
     private async Task Lineup(string output, string looks)
     {
         Directory.CreateDirectory(output);
         var exports = LineupExports();
+        // MACHINES_STUDIO_LINEUP_ONLY=<model id>,...: only these, each a picture of its own without a background, all from the
+        // same distance, so their sizes compare; a semicolon starts another scale.
+        // <model id>/L (R, T) is only the weapon on that side.
+        if (System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_LINEUP_ONLY") is { Length: > 0 } only)
+        {
+            foreach (var group in only.Split(';'))
+                await SameScale(output, group.Split(','), exports.Select(e => e.Export).ToList());
+            return;
+        }
         var faces = System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_LINEUP_FACE") == "1";
         // MACHINES_STUDIO_LINEUP_RACE=Blue: them all in that race.
         var race = Enum.TryParse<Race>(System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_LINEUP_RACE"), out var asked) ? asked : Race.Red;

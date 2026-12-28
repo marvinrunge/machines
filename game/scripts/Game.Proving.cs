@@ -12,7 +12,7 @@ namespace Machines.Game;
 /// left the machine to drive and what is on it, on the right the machines to set down before it. Each choice goes to the
 /// world at once as a command, and the panel shows what the world made of it.
 /// </summary>
-public partial class ProvingPanel(Game game, ClassicAssets assets) : Control
+public partial class ProvingPanel(Game game, ClassicAssets assets) : Control, IProvingPanel
 {
     private const float LeftWidth = 640, RightWidth = 480, NameWidth = 140;
     private static readonly int[] Counts = [1, 3, 5, 10];
@@ -60,7 +60,7 @@ public partial class ProvingPanel(Game game, ClassicAssets assets) : Control
         MenuTheme.FitFont(scale);
     }
 
-    private static ChipPanel Half(float width, VBoxContainer column)
+    internal static ChipPanel Half(float width, VBoxContainer column)
     {
         var chip = new ChipPanel { Padding = 18, CustomMinimumSize = new Vector2(width, 0), SizeFlagsVertical = SizeFlags.ShrinkBegin };
         chip.AddChild(column);
@@ -109,7 +109,7 @@ public partial class ProvingPanel(Game game, ClassicAssets assets) : Control
     private bool Shielded => game.World.Time < State.InvulnerableUntil;
 
     /// <summary>A list that opens on a click, with one of its entries chosen.</summary>
-    private static OptionButton Drop(IEnumerable<string> entries, int selected, Action<int> chosen)
+    internal static OptionButton Drop(IEnumerable<string> entries, int selected, Action<int> chosen)
     {
         var drop = new OptionButton { ClipText = true, FitToLongestItem = false, CustomMinimumSize = new Vector2(0, 42), SizeFlagsHorizontal = SizeFlags.ExpandFill, Alignment = HorizontalAlignment.Left };
         drop.AddThemeFontSizeOverride("font_size", 20);
@@ -242,7 +242,7 @@ public partial class Game
     /// <summary>Where the proving ground lies: open, even ground.</summary>
     private const string ProvingArena = "m_desert";
 
-    private ProvingPanel? _proving;
+    private Control? _proving;
     private bool _provingScripted;
 
     /// <summary>Whether the proving ground's panel is up.</summary>
@@ -282,7 +282,7 @@ public partial class Game
         _rig.Drag = Vector2I.Zero;
         var layer = new CanvasLayer { Layer = 10, Name = "Proving" };
         AddChild(layer);
-        layer.AddChild(_proving = new ProvingPanel(this, _assets));
+        layer.AddChild(_proving = World.Arena is not null ? new ArenaProvingPanel(this, _assets) : new ProvingPanel(this, _assets));
         _rig.Active = false;
         Input.MouseMode = Input.MouseModeEnum.Visible;
     }
@@ -325,7 +325,7 @@ public partial class Game
             PressHangarKey();
         await Seconds(0.5);
         if (words.Contains("click") && ProvingOpen)
-            await _proving!.ClickThrough();
+            await ((ProvingPanel)_proving!).ClickThrough();
         if (words.Contains("close"))
         {
             PressHangarKey();

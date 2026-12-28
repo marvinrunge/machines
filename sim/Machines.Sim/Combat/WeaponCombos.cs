@@ -27,6 +27,18 @@ public static class Mountings
 
     public static bool IsAuto(this Mounting mounting) => mounting > Mounting.Top;
 
+    /// <summary>
+    /// The trigger of a weapon its driver fires: its own mounting's; for one on an upper mount a chassis leaves to its driver
+    /// (<see cref="Survival.ChassisSlot.Driven"/>, the Paladin's) that of the gun below it, the first being on the left.
+    /// </summary>
+    public static Mounting Trigger(this Mounting mounting) => mounting switch
+    {
+        Mounting.Auto1 => Mounting.Left,
+        Mounting.Auto2 => Mounting.Right,
+        Mounting.Auto3 => Mounting.Top,
+        _ => mounting,
+    };
+
     /// <summary>How a combo names a mounting: L, R, T, and A1 to A3 for the automatic ones.</summary>
     public static string Token(this Mounting mounting) => mounting.IsAuto() ? $"A{mounting - Mounting.Top}" : mounting.ToString()[..1];
 }

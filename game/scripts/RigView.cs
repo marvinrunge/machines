@@ -121,6 +121,7 @@ public partial class RigView : Node3D
     private float _workTime;
     private RigAnimation? _action;
     private float _actionTime;
+    private float _actionPace = 1;
     private readonly List<StandardMaterial3D> _leftTread = [], _rightTread = [];
 
     public static RigView Create(Rig rig)
@@ -715,6 +716,15 @@ public partial class RigView : Node3D
         return index >= 0 && _nodes[index].IsInsideTree() ? _nodes[index].GlobalTransform : null;
     }
 
+    /// <summary>A part's transform in the view's own space, as it stands now.</summary>
+    public Transform3D PartInView(int part)
+    {
+        var at = _nodes[part].Transform;
+        for (var up = _nodes[part].GetParent() as Node3D; up is not null && up != this; up = up.GetParent() as Node3D)
+            at = up.Transform * at;
+        return at;
+    }
+
     /// <summary>The index of the part called <paramref name="name"/> in the model, or -1.</summary>
     public int Find(string name) => Array.FindIndex(_rig.Nodes, n => n.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
 
@@ -804,7 +814,8 @@ public partial class RigView : Node3D
     /// Plays the animation <paramref name="name"/> once from its start, over the cycles (a machine's
     /// <c>plan</c> in the original); false when the export has none of that name.
     /// </summary>
-    public bool Play(string name)
+    /// <param name="pace">How much faster than its plan it goes.</param>
+    public bool Play(string name, float pace = 1)
     {
         // A silo's dome stays as its plan leaves it.
         if (name is "opening" or "closing")
@@ -816,6 +827,7 @@ public partial class RigView : Node3D
             return false;
         _action = animation;
         _actionTime = 0;
+        _actionPace = pace;
         return true;
     }
 
@@ -931,7 +943,7 @@ public partial class RigView : Node3D
         var turning = !moving && Mathf.Abs(turnRate) > 0.3f;
 
         // A finished action gives its parts back: to rest, then to the cycles below.
-        if (_action is { } done && (_actionTime += delta) >= done.Duration)
+        if (_action is { } done && (_actionTime += delta * _actionPace) >= done.Duration)
         {
             foreach (var track in done.Tracks)
                 if (track.Node < _nodes.Length)

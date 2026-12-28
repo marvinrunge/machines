@@ -73,6 +73,8 @@ public static class HeroDonors
         ["grunt6"] = "AGGRESSOR_6_GRUNT",
         ["grunt7"] = "AGGRESSOR_7_GRUNT",
         ["boss5"] = "ADMINISTRATOR_5_BOSS",
+        // The end of the Knight line (renders/hd-parts/hand-knight6).
+        ["knight6"] = "AGGRESSOR_6_KNIGHT",
     };
 
     /// <summary>
@@ -90,6 +92,7 @@ public static class HeroDonors
         ["AGGRESSOR_6_GRUNT"] = "AGGRESSOR_4_GRUNT_LR_HEAVY_BOLTER1_X2",
         ["AGGRESSOR_7_GRUNT"] = "AGGRESSOR_5_GRUNT_LR_HEAVY_BOLTER1_X2",
         ["ADMINISTRATOR_5_BOSS"] = "ADMINISTRATOR_3_BOSS_T_WASP_LIGHT_STING",
+        ["AGGRESSOR_6_KNIGHT"] = "AGGRESSOR_5_KNIGHT_LRT_PLASMA_CANNON2_X3",
     };
 
     /// <summary>How a weapon stands on an automatic mount: upright on it, forward out of it with its back at it, or hanging under it.</summary>
@@ -115,6 +118,9 @@ public static class HeroDonors
         [("manta7", Mounting.Auto1)] = new(AutoStand.On, 2.6f, -0.9f, 2.1f, -1.9f),
         [("manta7", Mounting.Auto2)] = new(AutoStand.On, 2.6f, -0.9f, 2.1f, 1.9f),
         [("manta7", Mounting.Auto3)] = new(AutoStand.Forward, 2, -0.4f, 3.7f, 0),
+        // As large as the guns below them (user 2026-12-28).
+        [("knight6", Mounting.Auto1)] = new(AutoStand.On, float.MaxValue, -1.2f, 2, -1),
+        [("knight6", Mounting.Auto2)] = new(AutoStand.On, float.MaxValue, -1.2f, 2, 1),
         [("boss4", Mounting.Auto1)] = new(AutoStand.On, 2.2f, -1.9f, -3.2f, -1.8f),
         [("boss4", Mounting.Auto2)] = new(AutoStand.On, 2.2f, -1.9f, -3.2f, 1.8f),
         [("boss4", Mounting.Auto3)] = new(AutoStand.Forward, 2.2f, 4, -3, 0),
@@ -144,6 +150,9 @@ public static class HeroDonors
         ["FLAME_THROWER2"] = [("AGGRESSOR_2_GRUNT_L_FLAME_THROWER2", [L])],
         ["PULSE_RIFLE"] = [("ADMINISTRATOR_2_OVERSEER_LR_PULSE_RIFLE_X2", [L, R])],
         ["PLASMA_RIFLE"] = [("AGGRESSOR_3_ASSASSIN_LR_PLASMA_RIFLE_X2", [L, R])],
+        // The arena's healing guns (ArenaLines), from the machines that carry them.
+        ["SUPERCHARGE_ADVANCED"] = [("ADMINISTRATOR_3_OVERSEER_L_PULSE_RIFLE_R_SUPERCHARGE_ADVANCED", [R])],
+        ["SUPERCHARGE_SUPER"] = [("ADMINISTRATOR_5_COMMANDER_L_PULSE_CANNON_R_SUPERCHARGE_SUPER", [R])],
         ["HEAVY_BOLTER1"] = [("AGGRESSOR_3_GRUNT_LR_HEAVY_BOLTER1_X2", [L, R])],
         ["PLASMA_CANNON1"] = [("AGGRESSOR_3_KNIGHT_LR_PLASMA_CANNON1_X2", [L, R])],
         ["MULTI_LAUNCHER3"] = [("AGGRESSOR_4_KNIGHT_LR_MULTI_LAUNCHER3_X2", [L, R])],
@@ -189,6 +198,18 @@ public static class HeroDonors
     /// draw it in over the roof and into the antennas.
     /// </summary>
     public static bool Hangs(string chassis) => chassis is "geo1" or "geo_spider";
+
+    /// <summary>
+    /// Whether a chassis wears its weapons in a ring round its upper body, each foot towards the middle (the Knight 6, user
+    /// 2026-12-27: as the Knight 5's stand): its side mounts lie on their sides, and a weapon stands on them with its foot.
+    /// </summary>
+    public static bool Ringed(string chassis) => chassis is "knight6";
+
+    /// <summary>
+    /// Whether a weapon was built to stand on a roof and so rolls over with a side mount of a ring; one built for a
+    /// machine's side is upright there already and stays so.
+    /// </summary>
+    public static bool Rolls(string weapon) => weapon is "MULTI_LAUNCHER4" or "PLASMA_CANNON2";
 
     /// <summary>
     /// Whether a chassis' arms end in a flat mount before which a weapon stands with its middle on it: the Commander 7's

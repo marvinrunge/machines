@@ -22,6 +22,10 @@ boot_splash/use_filter=true
 config/icon="res://assets/icon.png"
 config/windows_native_icon="res://assets/icon.ico"
 
+[autoload]
+
+Gamepad="*res://scripts/Gamepad.cs"
+
 [dotnet]
 
 project/assembly_name="Machines"

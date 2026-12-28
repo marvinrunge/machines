@@ -128,6 +128,9 @@ public partial class ActorView : Node3D
 
     // Animated parts
     private RigView? _rigView;
+
+    /// <summary>The model with its moving parts; null for one without.</summary>
+    public RigView? Parts => _rigView;
     // The speed the walk is clocked by and the walk's top rate (see Gait).
     private float _maxSpeed;
     private float _fastestWalk = RigView.FastestWalk;
@@ -234,6 +237,21 @@ public partial class ActorView : Node3D
     /// <summary>Where the upper body turns whatever the machine attacks, as <see cref="UpperBodyAngle"/> (a film's direction); null leaves it to the target.</summary>
     public float? Steered { get; set; }
 
+    /// <summary>Where the weapons point while a steady beam leaves them, as <see cref="GunBearing"/>; null when none does.</summary>
+    public float? BeamBearing
+    {
+        get => _beamBearing;
+        set
+        {
+            // Without an upper body the weapons were angled on their mounts; whoever drives angles them anew each frame.
+            if (value is null && _beamBearing is not null && _rigView is { Rig.UpperBody: <= 0 })
+                GunSwing = 0;
+            _beamBearing = value;
+        }
+    }
+
+    private float? _beamBearing;
+
     /// <summary>Where the upper body has turned to so far (it turns at its own rate), radians as <see cref="UpperBodyAngle"/>.</summary>
     public float UpperBodyNow => _rigView?.UpperBody ?? 0;
 
@@ -255,7 +273,7 @@ public partial class ActorView : Node3D
     public void TurnAutoGuns(IReadOnlyList<Machines.Sim.Combat.AutoGun> guns)
     {
         foreach (var gun in guns)
-            _rigView?.TurnTurret(gun.Mounting, gun.Bearing);
+            _rigView?.TurnTurret(gun.Mounting, BeamBearing is null ? gun.Bearing : 0); // The body faces along the beam.
     }
 
     /// <summary>The middle of the model, where rounds fired at it fly to (high up for a flyer).</summary>
@@ -315,7 +333,10 @@ public partial class ActorView : Node3D
     public void Punch() => Play(Random.Shared.Next(2) == 0 ? "punchA" : "punchB");
 
     /// <summary>Plays one of the machine's exported animations once; false without a rig or that animation.</summary>
-    public bool Play(string animation) => _rigView?.Play(animation) ?? false;
+    public bool Play(string animation, float pace = 1) => _rigView?.Play(animation, pace) ?? false;
+
+    /// <summary>Where a part of the machine stands now, by its name in the model; the machine itself where it has no such part.</summary>
+    public Transform3D PartTransform(string part) => _rigView?.PartTransform(part) ?? GlobalTransform;
 
     /// <summary>A silo's dome stands open or shut (see <see cref="RigView.Dome"/>); true when it started to move, as only a silo's can.</summary>
     public bool Dome(bool open) => _rigView?.Dome(open) ?? false;
@@ -1190,7 +1211,7 @@ public partial class ActorView : Node3D
             (_from, _fromYaw) = there ? (_target, _targetYaw) : (Position, _yaw);
             (_stepTick, _stepFresh) = (StepTick, true);
         }
-        _target = World(actor.Position);
+        _target = World(actor.Position) + Vector3.Up * Lifted;
         if (_placed && _from.DistanceSquaredTo(_target) > StepReach * StepReach)
             _from = _target;
         // The upper body's (or a tower head's) angle relative to the hull, in the original's sense
@@ -1258,8 +1279,32 @@ public partial class ActorView : Node3D
         // Unfinished buildings stand as a pulsing green hologram, more solid as the work goes on.
         Hologram(actor is Construction { Complete: false } site ? 100 * site.Built / Mathf.Max(1, site.Stats.Cost) : null);
 
-        Visible = (actor is not Machine { Inside: not null } || SeenInside) && FilmedAway?.Invoke(ActorId) != true;
+        Visible = (actor is not Machine { Inside: not null } || SeenInside) && FilmedAway?.Invoke(ActorId) != true && _cloak < 1;
     }
+
+    private float _cloak;
+
+    /// <summary>
+    /// The model fades towards how far it is to be cloaked, in <see cref="CloakFade"/> seconds: 1 is gone altogether, an enemy
+    /// spy nobody near sees (user 2026-12-28); an own one stays half see-through.
+    /// </summary>
+    public void Cloak(float goal, double delta)
+    {
+        if (_cloak == goal)
+            return;
+        var was = _cloak;
+        _cloak = Mathf.MoveToward(_cloak, goal, (float)delta / CloakFade);
+        if (was >= 1 != _cloak >= 1)
+            Visible = _cloak < 1;
+        foreach (var part in FindChildren("*", nameof(GeometryInstance3D), true, false).Cast<GeometryInstance3D>())
+        {
+            part.Transparency = Mathf.Min(_cloak, 0.98f);
+            if (was == 0 || _cloak == 0)
+                part.CastShadow = _cloak > 0 ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On;
+        }
+    }
+
+    private const float CloakFade = 0.45f;
 
     // A building under construction is drawn all in see-through glowing green whose opacity swings between a least
     // and a peak, and from 40 % it shows itself for some frames of each cycle (MachPhysConstruction::doPercentageComplete,
@@ -1325,6 +1370,9 @@ public partial class ActorView : Node3D
     }
 
     private bool _ionTop;
+
+    /// <summary>How high above the ground the machine is, as in an arena's leap.</summary>
+    public float Lifted { get; set; }
 
     /// <summary>A hit shakes the machine's head and body (MachPhysMachine::shake).</summary>
     public void Shake() => _rigView?.Shake();
@@ -1427,6 +1475,13 @@ public partial class ActorView : Node3D
             if (UpperBodySnaps)
                 _aim = Mathf.Wrap(GunBearing + _yaw, -Mathf.Pi, Mathf.Pi);
             _rigView.Snaps = UpperBodySnaps;
+            if (BeamBearing is { } beam)
+            {
+                var along = Mathf.Wrap(beam + _yaw, -Mathf.Pi, Mathf.Pi);
+                (_aim, _rigView.Snaps) = (along, true);
+                if (_rigView.Rig.UpperBody <= 0)
+                    _rigView.GunSwing = along;
+            }
             _rigView.Animate((float)delta, speed, turnRate, _maxSpeed, _aim, sideways, _fastestWalk);
             if (_locomotion is not null)
             {

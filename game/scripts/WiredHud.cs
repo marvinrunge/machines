@@ -328,6 +328,16 @@ public partial class WiredHud : Control
         ? Lang.T("{0} BMU on the ground, half of it in {1} s", Thousands(now.Grounded), seconds)
         : Lang.T("{0} BMU on the ground", Thousands(now.Grounded));
 
+    /// <summary>The plate of either proving ground: which it is, the key to its panel and how many machines are there.</summary>
+    private void DrawProving(float middle, string title, int standing)
+    {
+        var box = new Rect2(middle - WavePlateWidth * _u / 2, 0, WavePlateWidth * _u, WavePlateHeight * _u);
+        Plate(Corners(box, 0, 0, 22, 22), Plating, MenuTheme.Edge, 2);
+        Say(new Vector2(middle, 26 * _u), Lang.T(title).Caps(), 21, MenuTheme.Text, 0.5f);
+        Say(new Vector2(middle, 58 * _u), Fit(Lang.T("{0}: machine and enemies", KeyMap.Name(KeyMap.Act.Hangar)), 20, 390), 20, MenuTheme.Glow, 0.5f);
+        Say(new Vector2(middle, 90 * _u), Lang.T("{0} on the field", standing), 18, standing > 0 ? Gold : MenuTheme.Dim, 0.5f);
+    }
+
     /// <summary>The plate hanging from the top bar: what comes next and when between waves, what is left of it during one.</summary>
     private void DrawWave(WiredReadout now)
     {
@@ -336,10 +346,7 @@ public partial class WiredHud : Control
         var box = new Rect2(middle - width / 2, 0, width, height);
         if (now.Proving)
         {
-            Plate(Corners(box, 0, 0, 22, 22), Plating, MenuTheme.Edge, 2);
-            Say(new Vector2(middle, 26 * _u), Lang.T("Proving ground").Caps(), 21, MenuTheme.Text, 0.5f);
-            Say(new Vector2(middle, 58 * _u), Fit(Lang.T("{0}: machine and enemies", KeyMap.Name(KeyMap.Act.Hangar)), 20, 390), 20, MenuTheme.Glow, 0.5f);
-            Say(new Vector2(middle, 90 * _u), Lang.T("{0} on the field", now.EnemiesLeft), 18, now.EnemiesLeft > 0 ? Gold : MenuTheme.Dim, 0.5f);
+            DrawProving(middle, "Proving ground", now.EnemiesLeft);
             return;
         }
         var boss = now.BossName is not null;
@@ -761,6 +768,7 @@ public partial class WiredHud : Control
     // The keys are shown while they work, in first person: the abilities' by their slots, -1 the thrusters', -2 the chassis' special.
     private string? KeyOf(int slot) => !Driving ? null : KeyMap.Name(slot switch
     {
+        0 when _arena is { Skills.Count: > 0 } => KeyMap.Act.Bought,
         0 => KeyMap.Act.Ability1,
         1 => KeyMap.Act.Ability2,
         -2 => KeyMap.Act.Special,

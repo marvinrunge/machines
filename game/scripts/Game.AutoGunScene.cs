@@ -14,6 +14,7 @@ public partial class Game
     private static readonly (string Chassis, (Mounting Mounting, string Weapon)[] Weapons)[] AutoGunRow =
     [
         ("commander7", [(Mounting.Left, "PLASMA_CANNON2"), (Mounting.Right, "PULSE_CANNON"), (Mounting.Auto1, "MULTI_LAUNCHER3"), (Mounting.Auto2, "MULTI_LAUNCHER3"), (Mounting.Auto3, "AUTO_CANNON")]),
+
         ("manta7", [(Mounting.Left, "PLASMA_CANNON2"), (Mounting.Right, "PLASMA_CANNON2"), (Mounting.Auto1, "MULTI_LAUNCHER3"), (Mounting.Auto2, "MULTI_LAUNCHER3"), (Mounting.Auto3, "PULSE_RIFLE")]),
         ("boss4", [(Mounting.Left, "PLASMA_CANNON1"), (Mounting.Right, "PLASMA_CANNON1"), (Mounting.Top, "HEAVY_BOLTER1"), (Mounting.Auto1, "MULTI_LAUNCHER3"), (Mounting.Auto2, "MULTI_LAUNCHER3"), (Mounting.Auto3, "AUTO_CANNON")]),
     ];

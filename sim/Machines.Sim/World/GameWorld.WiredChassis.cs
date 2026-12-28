@@ -104,7 +104,7 @@ public sealed partial class GameWorld
     /// <summary>Whether a machine is a hero that wears a chassis with the Phantom's shadow.</summary>
     private bool IsShadowChassis(Actor target) =>
         target is Machine && Wired is { } run && run.Heroes.Values.FirstOrDefault(s => s.Hero == target.Id) is { } state
-        && (WornSpecial(state) & ChassisSpecial.Shadow) != 0;
+        && HasShadow(state);
 
     /// <summary>
     /// A hero gives itself away: the shadow of a chassis that has one starts over. Any other hero has no shadow to lose and
@@ -112,7 +112,7 @@ public sealed partial class GameWorld
     /// </summary>
     private void Reveal(WiredState state)
     {
-        if ((WornSpecial(state) & ChassisSpecial.Shadow) != 0)
+        if (HasShadow(state))
             state.RevealedAt = Time;
     }
 

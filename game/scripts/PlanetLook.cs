@@ -36,6 +36,30 @@ public partial class PlanetLook : Node
     private const float RemakeMinimumAmbient = 0.45f;
     private const float RemakeSun = 1.6f;
 
+    /// <summary>
+    /// The green planets' light (user 2026-12-28: "zu überbelichtet ... ein bisschen mehr wie bei Crysis"): the shade under the leaves deep
+    /// and cooler than the sunlight, which stays as it is, and the whole a little darker.
+    /// </summary>
+    private const float GreenMinimumAmbient = 0.26f, GreenAmbient = 0.72f, GreenExposure = 0.92f;
+    private bool Green => _softShadows && Weather.KindOf(_planet) == Weather.Kind.Green;
+
+    /// <summary>
+    /// A gloomy planet's light in the remake's look, over its own colours: the sun's strength, the ambient's floor as a share of the
+    /// sunlight, the exposure, the colours' strength, and how far the machines' and buildings' lamps are lit though the sun is up.
+    /// </summary>
+    /// <param name="Mist">The colour of the mist on the ground (<see cref="GroundMist"/>), and what the shade's light gives it.</param>
+    private readonly record struct Mood(float Sun, float Floor, float Exposure, float Saturation, float Lamps, Color Mist, Color MistGlow);
+
+    /// <summary>The arena's other planets (user 2026-12-28: "zu überbelichtet ... eher so Mondstimmung, relativ düster, und auf dem Mars auch").</summary>
+    private static readonly Dictionary<string, Mood> Moods = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["arena_moon"] = new(1.35f, 0.2f, 0.95f, 0.8f, 0.8f, new(0.62f, 0.7f, 0.85f), new(0.010f, 0.013f, 0.019f)),
+        ["arena_gracko"] = new(1.35f, 0.2f, 0.95f, 0.68f, 0.7f, new(0.72f, 0.48f, 0.38f), new(0.016f, 0.009f, 0.007f)),
+        ["arena_desert"] = new(1.15f, 0.2f, 0.88f, 0.78f, 0.6f, new(0.85f, 0.66f, 0.48f), new(0.018f, 0.013f, 0.010f)),
+    };
+    private Mood? _mood;
+    private const float MistDensity = 0.03f;
+
     /// <summary>The remake's contrast, in a world with light in its sky (see Update).</summary>
     private const float RemakeContrast = 1.12f;
 
@@ -225,7 +249,7 @@ public partial class PlanetLook : Node
             look.AddChild(look._skylineView);
         }
 
-        _adapting = false;
+        _adapting = _gloomy = false;
         if (GraphicsSettings.Lighting)
             look.Enhance();
         ApplyBloom(look._environment);
@@ -343,9 +367,15 @@ public partial class PlanetLook : Node
     private void Enhance()
     {
         _environment.TonemapMode = Godot.Environment.ToneMapper.Agx;
-        _environment.TonemapExposure = 1.0f;
+        _environment.TonemapExposure = Weather.KindOf(_planet) == Weather.Kind.Green ? GreenExposure : 1.0f;
         _environment.AdjustmentEnabled = true;
         _environment.AdjustmentSaturation = 1.1f;
+        if (Moods.TryGetValue(_planet, out var mood))
+        {
+            (_mood, _gloomy) = (mood, true);
+            _environment.TonemapExposure = mood.Exposure;
+            _environment.AdjustmentSaturation = mood.Saturation;
+        }
         _environment.AdjustmentContrast = RemakeContrast;
         // Each kind of planet has its own grade: the shade and the light tinted apart (ColourGrade).
         _environment.AdjustmentColorCorrection = ColourGrade.For(_planet);
@@ -398,6 +428,8 @@ public partial class PlanetLook : Node
             _environment.VolumetricFogDetailSpread = 2;
             _environment.VolumetricFogSkyAffect = 0;
             _environment.VolumetricFogTemporalReprojectionEnabled = true;
+            if (_mood is { } gloom)
+                AddChild(new GroundMist(gloom.Mist, gloom.MistGlow, MistDensity));
         }
 
         // Stars come out at night (a painted night sky when there is one for the planet), and the other
@@ -579,13 +611,13 @@ public partial class PlanetLook : Node
     /// </summary>
     private static readonly Dictionary<string, string> SkyThemes = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["m_desert"] = "desert", ["desspy"] = "desert", ["daynight"] = "desert", ["desert"] = "desert", ["wrackoede"] = "desert",
+        ["m_desert"] = "desert", ["desspy"] = "desert", ["daynight"] = "desert", ["desert"] = "desert", ["wrackoede"] = "desert", ["arena_desert"] = "desert",
         ["m_green"] = "green", ["mgreendn"] = "green", ["m_dales"] = "green", ["mdalesdn"] = "green", ["finger"] = "green",
         ["hilly"] = "green", ["talonth8"] = "green", ["arena"] = "green",
         ["ice"] = "ice", ["icedn"] = "ice", ["micey"] = "ice", ["miceydn"] = "ice", ["resfac"] = "ice",
         ["m_moon"] = "lunar", ["mmoony"] = "lunar", ["1o1"] = "lunar", ["1o2"] = "lunar", ["1o3"] = "lunar", ["CommSat"] = "lunar",
         ["dogbar"] = "lunar", ["multidog"] = "lunar", ["seekndes"] = "lunar", ["tut"] = "lunar",
-        ["gracko"] = "volcanic", ["mgrack"] = "volcanic",
+        ["gracko"] = "volcanic", ["mgrack"] = "volcanic", ["arena_gracko"] = "volcanic", ["arena_moon"] = "lunar",
         ["fortmult"] = "fortress", ["fortmdn"] = "fortress", ["fortsdn"] = "fortress", ["fortseig"] = "fortress", ["seige"] = "fortress",
         ["5o1"] = "fortress",
         ["home"] = "industrial", ["joust"] = "industrial", ["midian"] = "industrial", ["control"] = "industrial",
@@ -755,6 +787,12 @@ public partial class PlanetLook : Node
     /// <summary>Whether the eye adapts to the light (the remake's light, not in a film; see <see cref="Adapt"/>).</summary>
     private static bool _adapting;
 
+    /// <summary>The planet is meant to be gloomy (<see cref="Moods"/>): the eye does not open up to it.</summary>
+    private static bool _gloomy;
+
+    /// <summary>How much of the night's dark a gloomy planet's day has, for what is drawn in colours of its own (Weather's billows).</summary>
+    public static float Dusk => _gloomy ? 0.75f : 0;
+
     /// <summary>
     /// The eye adapts to what it looks at, within a stop either way of the light as set: a canyon's shade, the night or a
     /// dark station opens up a little over a few seconds, the glare of a burning base or a nuclear blast closes it down.
@@ -768,7 +806,7 @@ public partial class PlanetLook : Node
         // for, lower opens up (220, half a stop), higher closes down (450, half a stop). The scale is set so a sunlit
         // desert by day stays where it was.
         // Indoors the eye does not open up: the dark there is meant, and the lamps are to tell.
-        attributes.AutoExposureMinSensitivity = Enclosed ? 310 : 220;
+        attributes.AutoExposureMinSensitivity = Enclosed || _gloomy ? 310 : 220;
         attributes.AutoExposureMaxSensitivity = 450;
         attributes.AutoExposureSpeed = 0.6f;
         attributes.AutoExposureScale = 0.5f;
@@ -901,7 +939,7 @@ public partial class PlanetLook : Node
         // The goggles turn every light into their own colour, as bright as its strongest part (EnvNVGLightTransform).
         _sun.LightColor = NightVision ? _nvgFilter * direct.V : direct;
         // The remake's sun is stronger and its ambient weaker (below): lit sides and shade stand apart.
-        _sun.LightEnergy = elevation > 0 ? (_softShadows ? RemakeSun : 1.1f) : 0.15f;
+        _sun.LightEnergy = elevation > 0 ? (_softShadows ? _mood?.Sun ?? RemakeSun : 1.1f) : 0.15f;
         _sun.LightEnergy = Mathf.Lerp(_sun.LightEnergy, _softShadows ? RemakeMoon : MoonEnergy, ForcedNight);
         // A storm's thick air dims the sun (Weather).
         _sun.LightEnergy *= 1 - 0.35f * Weather.Haze;
@@ -925,7 +963,9 @@ public partial class PlanetLook : Node
         // the ambient too.
         var lamp = _sunOrbit is { } still && still.MinElevation == still.MaxElevation;
         var high = _softShadows && !lamp ? Mathf.Clamp(elevation / 35, 0, 1) : 0;
-        var floor = direct * Mathf.Lerp(MinimumAmbient, RemakeMinimumAmbient, high);
+        var floor = direct * (_mood?.Floor ?? Mathf.Lerp(MinimumAmbient, Green ? GreenMinimumAmbient : RemakeMinimumAmbient, high));
+        if (Green)
+            ambient *= Mathf.Lerp(1, GreenAmbient, high);
         // The remake never lets a night go fully black: a little starlight stays.
         if (_softShadows)
             floor = new Color(Mathf.Max(floor.R, 0.04f), Mathf.Max(floor.G, 0.05f), Mathf.Max(floor.B, 0.085f));
@@ -937,7 +977,7 @@ public partial class PlanetLook : Node
             ShadowPlate.SetShaderParameter("strength", Mathf.Clamp(direct.V - ambient.V, 0.2f, 0.75f));
 
         Night = Mathf.Clamp((4 - elevation) / 6, 0, 1);
-        Dark = Enclosed ? 1 : Night;
+        Dark = Enclosed ? 1 : Mathf.Max(Night, _mood?.Lamps ?? 0);
         if (NightVision)
         {
             // The goggles multiply the ambient light; by day it is blinding, whatever the planet's (planet.cpp, accumulateAmbient).
@@ -1062,7 +1102,7 @@ public partial class PlanetLook : Node
             // sky and fog: the stations, space) the scene is mostly such tones and its walls went black (kidnap at
             // half the original's light); there it keeps the original's.
             var world = Mathf.Max(fogColour.Luminance, horizon.Luminance);
-            _environment.AdjustmentContrast = Mathf.Lerp(1, RemakeContrast, Mathf.Clamp(world / (2 * BlackHaze), 0, 1));
+            _environment.AdjustmentContrast = _mood is not null ? 1 : Mathf.Lerp(1, RemakeContrast, Mathf.Clamp(world / (2 * BlackHaze), 0, 1));
         }
         UpdateShadowReach();
         if (Interior)

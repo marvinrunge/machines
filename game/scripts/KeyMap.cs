@@ -67,6 +67,9 @@ public static class KeyMap
         GruntCarry,
         DroneView,
         MouseLook,
+        Bought,
+        Choice1,
+        Choice2,
     }
 
     /// <summary>Where an action's key works. Two actions that work in the same place cannot share a key.</summary>
@@ -172,6 +175,11 @@ public static class KeyMap
         // M for mouse, which first person had no use for; it came after the players' own choices, so one of theirs on M
         // stands and this moves to a spare key (Later).
         [Act.MouseLook] = new("Mouse look on/off", Key.M, Where.FirstPerson),
+        // An arena's, whose heroes have three abilities of their own on the two abilities' keys and the special's: the one bought in
+        // the shop, and the choice between two upgrades a new machine brings, on the numbers a battle has no squadrons for.
+        [Act.Bought] = new("Bought ability", Key.R, Where.FirstPerson | Where.Run),
+        [Act.Choice1] = new("Take the first upgrade", Key.Key1, Where.FirstPerson | Where.Run),
+        [Act.Choice2] = new("Take the second upgrade", Key.Key2, Where.FirstPerson | Where.Run),
     };
 
     /// <summary>
@@ -227,7 +235,8 @@ public static class KeyMap
 
     public static bool IsMouse(Key key) => (long)key > MouseKeys;
 
-    private static MouseButton ButtonOf(Key key) => (MouseButton)((long)key - MouseKeys);
+    /// <summary>The mouse button a key of the map stands for (<see cref="IsMouse"/>).</summary>
+    public static MouseButton ButtonOf(Key key) => (MouseButton)((long)key - MouseKeys);
 
     /// <summary>Whether the action may lie on a mouse button: only what works in first person, where the mouse is free for it.</summary>
     public static bool TakesMouse(Act act) => IsRun(act) && (Entries[act].Where & Where.FirstPerson) != 0;
@@ -237,8 +246,8 @@ public static class KeyMap
     /// <summary>The action's key.</summary>
     public static Key Of(Act act) => GameOptions.ClassicKeys && Original.TryGetValue(act, out var original) ? original : Keys[act];
 
-    /// <summary>The action's key's name as the keyboard shows it.</summary>
-    public static string Name(Act act) => Name(Of(act));
+    /// <summary>The action's key's name as the keyboard shows it, or its button's while a gamepad is played (<see cref="Gamepad"/>).</summary>
+    public static string Name(Act act) => Gamepad.NameOf(act) ?? Name(Of(act));
 
     /// <summary>The name of the key the player picked for the action, which the Classic Keys may be standing over.</summary>
     public static string ChosenName(Act act) => Name(Keys[act]);
@@ -311,7 +320,8 @@ public static class KeyMap
         or Key.Kp6 or Key.Kp8 or >= Key.F5 and <= Key.F8;
 
     /// <summary>Whether the action cannot have the key. With the Classic Keys a run's action keeps off the original's keys as well.</summary>
-    public static bool Refuses(Act act, Key key) => Reserved(key) && !(act == Act.Creep && key == Key.Ctrl) || IsRun(act) && (HardWired(key) || GameOptions.ClassicKeys && ClassicHas(act, key));
+    public static bool Refuses(Act act, Key key) => Reserved(key) && !(act == Act.Creep && key == Key.Ctrl)
+        && !(act is Act.Choice1 or Act.Choice2 && key is >= Key.Key0 and <= Key.Key9) || IsRun(act) && (HardWired(key) || GameOptions.ClassicKeys && ClassicHas(act, key));
 
     /// <summary>Whether the original's layout puts the key on an action that works where <paramref name="act"/> does.</summary>
     private static bool ClassicHas(Act act, Key key) => Original.Any(original => original.Value == key && Crosses(original.Key, act));

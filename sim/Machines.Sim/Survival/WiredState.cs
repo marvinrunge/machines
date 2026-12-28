@@ -459,6 +459,9 @@ public sealed class WiredState
     {
         if (WiredCatalogue.FindModule(item.Catalogue) is { } module)
             return item.Mk < module.Prices.Count ? Priced(module.Prices[item.Mk]) : null;
+        // A line's weapons go up together, for one price.
+        if (item.Kind == WiredKind.Weapon && Form is { Machine.Kit: not null })
+            return item.Mk < WiredBalance.MostMk ? Priced(ArenaLines.WeaponPrices[item.Mk - 1]) : null;
         if (WiredCatalogue.FindWeapon(item.Catalogue) is { } weapon && item.Mk < WiredBalance.MostMk)
             return Priced((weapon.Price * WiredBalance.WeaponUpgradePercent[item.Mk - 1] + 50) / 100);
         return null;

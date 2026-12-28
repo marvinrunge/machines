@@ -18,6 +18,21 @@ public enum ArenaBots
 public sealed record ArenaOptions
 {
     public ArenaBots Bots { get; init; } = ArenaBots.Normal;
+
+    /// <summary>
+    /// Whether the heroes grow along a line of machines (<see cref="ArenaLines"/>) with weapons chosen before the match, three
+    /// abilities and choices on the way; without it each keeps one machine and buys its weapons, as in recordings from before.
+    /// </summary>
+    public bool Growth { get; init; }
+
+    /// <summary>The level every hero enters at: 1, but where something is to be tried out or pictured.</summary>
+    public int Level { get; init; } = 1;
+
+    /// <summary>The boss that comes first, and that soon after the opening; null but where one is to be tried out or pictured.</summary>
+    public string? Boss { get; init; }
+
+    /// <summary>Whether this is the proving ground instead of a match (<see cref="ArenaProving"/>): the player alone, and only what is set down.</summary>
+    public bool Proving { get; init; }
 }
 
 /// <summary>A map an arena can be fought on; its places are in <see cref="ArenaMap"/>.</summary>
@@ -31,7 +46,20 @@ public sealed record ArenaGround(string Scenario, string Planet, string Name);
 /// <param name="Role">What it is good at, in a word or two, for the menu (English, translated by the game).</param>
 /// <param name="Repair">Points of armour that grow back a second.</param>
 /// <param name="Might">What the damage of every weapon it carries is multiplied by.</param>
-public sealed record ArenaMachine(string Chassis, string Role, int HitPoints, int Armour, float Repair, float Speed, float Might, int Load, int Power);
+public sealed record ArenaMachine(string Chassis, string Role, int HitPoints, int Armour, float Repair, float Speed, float Might, int Load, int Power)
+{
+    /// <summary>Its size against its model's.</summary>
+    public float Size { get; init; } = 1;
+
+    /// <summary>The weapons of a line's stage, which it carries and none else; null for a machine that buys its own.</summary>
+    public IReadOnlyList<ArenaKit>? Kit { get; init; }
+
+    /// <summary>The damage a second its <see cref="Kit"/> deals, in place of <see cref="Might"/>.</summary>
+    public float Fire { get; init; }
+
+    /// <summary>What its reloads are multiplied by.</summary>
+    public float Rate { get; init; } = 1;
+}
 
 /// <summary>What a troop is: a small machine of the original's, tougher or weaker by the arena's own shares.</summary>
 public sealed record ArenaTroopKind(string Type, string SubType, int Level, string Combo, float Toughness, float Damage, int Xp, int Credits);
@@ -57,6 +85,10 @@ public static class ArenaCatalogue
     public static readonly IReadOnlyList<ArenaGround> Maps =
     [
         new("arena", "arena", "Canyon and Shore"),
+        // The same ground on other planets (tools/planet-maker/arena_worlds.py).
+        new("arena_gracko", "arena_gracko", "Canyon and Shore: Gracko"),
+        new("arena_moon", "arena_moon", "Canyon and Shore: Moon"),
+        new("arena_desert", "arena_desert", "Canyon and Shore: Desert"),
         new("fortmult", "fortmult", "Central Dominance"),
     ];
 
@@ -79,7 +111,8 @@ public static class ArenaCatalogue
         Lives = 1,
         Win = BattleWin.Both,
         TimeLimit = ArenaBalance.TimeLimit,
-        Arena = arena with { Bots = Enum.IsDefined(arena.Bots) ? arena.Bots : ArenaBots.Normal },
+        Arena = arena with { Growth = arena.Growth || arena.Proving, Bots = Enum.IsDefined(arena.Bots) ? arena.Bots : ArenaBots.Normal, Level = Math.Clamp(arena.Level, 1, ArenaBalance.MostLevel),
+            Boss = ArenaBosses.All.FirstOrDefault(b => b.Id == arena.Boss)?.Id },
     };
 
     public static readonly IReadOnlyList<ArenaMachine> Machines =
@@ -102,7 +135,10 @@ public static class ArenaCatalogue
     public static readonly ArenaTroopKind Gunner = new("AGGRESSOR", "ASSASSIN", 2, "L_PLASMA_RIFLE", 1.8f, 1.2f, 45, 34);
     public static readonly ArenaTroopKind Breaker = new("AGGRESSOR", "GRUNT", 3, "LR_HEAVY_BOLTER1_X2", 2.4f, 1.3f, 60, 40);
 
-    /// <summary>The neutral machine in the middle, and what its fall brings each hero of the team.</summary>
+    /// <summary>Seconds after the opening at which a boss to be tried out comes (<see cref="ArenaOptions.Boss"/>).</summary>
+    public const float TriedBossAfter = 8;
+
+    /// <summary>The neutral machine in the middle, and what its fall brings each hero of the team; a growing arena has two (<see cref="ArenaBosses"/>).</summary>
     public static readonly ArenaTroopKind Boss = new("AGGRESSOR", "NINJA", 5, "L_MULTI_LAUNCHER7_T_GORILLA_PUNCH_R_MULTI_LAUNCHER7", 3.4f, 0.8f, 220, 160);
 
     public static ArenaWorks Works(ArenaKind kind, int place) => kind switch
@@ -118,10 +154,20 @@ public static class ArenaCatalogue
     public static bool Sells(string id) => WiredCatalogue.KindOf(id) is WiredKind.Weapon or WiredKind.Module or WiredKind.Ability
         && !BattleCatalogue.NotOffered.Contains(id) && id != "scrap" && WiredCatalogue.FindWeapon(id) is not { GliderOnly: true };
 
+    /// <summary>
+    /// What a hero of a line may buy: modules and abilities, no weapons, as its line has its own; no minefield, which is the
+    /// spies' ability, and no ion call for the tactician, who has one.
+    /// </summary>
+    public static bool Sells(string id, ArenaLine line) => Sells(id) && WiredCatalogue.KindOf(id) != WiredKind.Weapon && id != "minefield"
+        && !(id == "ionstrike" && line.Id == "tactician");
+
     // ---- the heroes of a match -----------------------------------------------------------------------
 
     /// <summary>What a bot at a place drives, in this order, leaving out what the people of its team drive.</summary>
     private static readonly string[] BotMachines = ["knight3", "reaper3", "grunt3", "overseer3", "commander4", "ballista3"];
+
+    /// <summary>The same for lines: a bulwark, a duellist and an all-rounder first.</summary>
+    private static readonly string[] BotLines = ["knight4", "reaper3", "grunt3", "overseer3", "ballista3", "spy3", "dozer1"];
 
     /// <summary>
     /// The options with a hero for every seat of the two teams, those given and bots for the rest; the only place that says so,
@@ -135,22 +181,30 @@ public static class ArenaCatalogue
         var seats = BattleSeats.Of(sized);
         BattleHero? Given(BattleSeat seat) => given.FirstOrDefault(h => (h.Player ?? PlayerId.Of(h.Race)) == seat.Player);
         var heroes = new List<BattleHero>();
+        var growth = options.Arena is { Growth: true };
         foreach (var team in seats.GroupBy(s => s.Team))
         {
             var taken = team.Select(Given).Select(h => h?.Chassis).OfType<string>().ToHashSet();
-            var free = new Queue<string>(BotMachines.Where(m => !taken.Contains(m)));
+            var free = new Queue<string>((growth ? BotLines : BotMachines).Where(m => !taken.Contains(m)));
             foreach (var seat in team)
             {
                 var hero = Given(seat) ?? new BattleHero(seat.Race, BattleBots.TeamName(seat.Team, seat.Place), free.Dequeue(), [], Bot: true);
-                heroes.Add(Resolved(hero with { Race = seat.Race, Player = seat.Player }, seat));
+                heroes.Add(Resolved(hero with { Race = seat.Race, Player = seat.Player }, seat, growth));
             }
         }
         return sized with { Heroes = heroes.OrderBy(h => h.Player!.Value).ToList() };
     }
 
     /// <summary>A hero as it plays: on a machine of the arena's, with what everyone starts with.</summary>
-    public static BattleHero Resolved(BattleHero hero, BattleSeat seat)
+    public static BattleHero Resolved(BattleHero hero, BattleSeat seat, bool growth = false)
     {
+        if (growth)
+        {
+            var line = ArenaLines.Starting(hero.Chassis) ?? ArenaLines.Starting(BotLines[seat.Place % BotLines.Length])!;
+            // A bot that names none takes another by its seat, so that both teams do not carry the same.
+            var variant = hero.Variant is null && hero.Bot ? line.Variants[(seat.Team + seat.Place) % line.Variants.Count] : line.Variant(hero.Variant);
+            return hero with { Chassis = line.Chassis, Variant = variant.Id, Items = ArenaLines.StartKit(variant), Paint = HeroPaint.Kept(hero.Paint) };
+        }
         var chassis = Machine(hero.Chassis)?.Chassis ?? BotMachines[seat.Place % BotMachines.Length];
         return hero with { Chassis = chassis, Items = StartKit(chassis), Paint = HeroPaint.Kept(hero.Paint) };
     }
@@ -165,8 +219,9 @@ public static class ArenaCatalogue
     }
 
     /// <returns>null if a hero may play in an arena, otherwise why not.</returns>
-    public static string? WhyNot(BattleHero hero) =>
-        Machine(hero.Chassis) is null ? "that machine does not drive in the arena"
+    public static string? WhyNot(BattleHero hero, bool growth = false) =>
+        (growth ? ArenaLines.Starting(hero.Chassis) is null : Machine(hero.Chassis) is null) ? "that machine does not drive in the arena"
+        : growth && hero.Variant is { } variant && ArenaLines.Starting(hero.Chassis)!.Variants.All(v => v.Id != variant) ? "that machine has no such weapons"
         : hero.Paint?.IsValid() == false ? "no such colour"
         : null;
 }
@@ -310,6 +365,10 @@ public sealed record ArenaForm(ArenaMachine Machine, int Level)
         var build = HeroBuild.Resolve(data, loadout, row);
         var level = WiredMachines.AsHero(row.TypeName, data.Parm.Machine(row.TypeName).Level(row.Level));
         var tough = ArenaBalance.Toughness(Level);
+        // A kit deals what its stage is to deal, whatever its weapons do elsewhere; Mks, modules and levels come on top.
+        var might = Machine.Kit is { } kit
+            ? Machine.Fire / kit.Sum(k => k.Copies * HeroBuild.DamageRate(data.Parm.Weapon(k.Weapon)) / Machine.Rate)
+            : Machine.Might;
         var pace = Machine.Speed / MathF.Max(1, level.Speed);
         var stats = build.Stats with
         {
@@ -319,17 +378,24 @@ public sealed record ArenaForm(ArenaMachine Machine, int Level)
             Speed = build.Stats.Speed * pace,
             TaskSpeed = build.Stats.TaskSpeed * pace,
             Acceleration = build.Stats.Acceleration * MathF.Max(1, pace),
+            HighClearance = build.Stats.HighClearance * Machine.Size,
+            LowClearance = build.Stats.LowClearance * Machine.Size,
         };
         var weapons = build.Weapons.Select(w => w with
         {
-            Spec = w.Spec with { Damage = w.Spec.Damage * Machine.Might, Range = ArenaBalance.Range(w.Spec.Range) },
-            DamagePerSecond = w.DamagePerSecond * Machine.Might,
+            Spec = w.Spec with
+            {
+                Damage = w.Spec.Damage * might,
+                Range = Machine.Kit is not null ? MathF.Max(ArenaPower.ShortReach, ArenaBalance.Range(w.Spec.Range)) : ArenaBalance.Range(w.Spec.Range),
+                ReloadTime = w.Spec.ReloadTime * Machine.Rate,
+            },
+            DamagePerSecond = w.DamagePerSecond * might / Machine.Rate,
         }).ToList();
         return build with
         {
             Stats = stats,
             Weapons = weapons,
-            DamagePerSecond = build.DamagePerSecond * Machine.Might,
+            DamagePerSecond = build.DamagePerSecond * might / Machine.Rate,
             Range = weapons.Select(w => w.Spec.Range).DefaultIfEmpty(0).Max(),
         };
     }

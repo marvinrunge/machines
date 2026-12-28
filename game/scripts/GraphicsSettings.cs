@@ -131,7 +131,27 @@ public static class GraphicsSettings
     /// every machine and building has one (user 2026-12-26: "HD für Standard vorbereiten"). Without them no look, part or
     /// model viewer shows them, and a choice of them kept from before shows the overhauled models.
     /// </summary>
-    public static bool HdModels => HdSetThere;
+    public static bool HdModels => HdSetThere && (Downloaded & AssetDownload.HdLook) != 0;
+
+    /// <summary>The overhauled models are there: always, but in a download without that look.</summary>
+    public static bool OverhauledModels => (Downloaded & AssetDownload.OverhauledLook) != 0;
+
+    private static int? _downloaded;
+
+    /// <summary>The looks whose files the packaged game has downloaded (<see cref="AssetDownload.State.Looks"/>); every one in a checkout.</summary>
+    public static int Downloaded => _downloaded ??= AssetDownload.Variant(Paths.Root) is null ? AssetDownload.EveryLook
+        : AssetDownload.State.Load(Paths.Root).Looks ?? AssetDownload.EveryLook;
+
+    /// <summary>After a download: what is there is read anew, and a <paramref name="look"/> that came with it is chosen.</summary>
+    public static void DownloadChanged(Look? look = null)
+    {
+        (_downloaded, _parts) = (null, null);
+        if (look is { } fresh)
+            Look = fresh;
+    }
+
+    /// <summary>What a look is called where downloads are chosen (<see cref="AssetDownload.OriginalLook"/> ...).</summary>
+    public static int DownloadOf(Look look) => look switch { Look.Classic => AssetDownload.OriginalLook, Look.Overhauled => AssetDownload.OverhauledLook, _ => AssetDownload.HdLook };
 
     /// <summary>
     /// The HD models' files are there (<c>classic/built</c> or <c>classic/meshy</c>): an asset pack from before 0.9.6 has
@@ -142,13 +162,30 @@ public static class GraphicsSettings
         Directory.Exists(System.IO.Path.Combine(Paths.Classic, "built", "models")) || Directory.Exists(System.IO.Path.Combine(Paths.Classic, "meshy", "models"));
 
     /// <summary>The looks the menus offer, in their order.</summary>
-    public static Look[] Looks => HdModels ? Enum.GetValues<Look>() : [Look.Classic, Look.Overhauled, Look.Custom];
+    public static Look[] Looks => [.. Enum.GetValues<Look>().Where(look => look switch
+    {
+        Look.Overhauled => OverhauledModels,
+        Look.Hd => HdModels,
+        _ => true,
+    })];
+
+    /// <summary>The models that can be shown, in their order.</summary>
+    public static ModelLook[] ModelLooks => [.. Enum.GetValues<ModelLook>().Where(Shows)];
+
+    private static bool Shows(ModelLook models) => models switch { ModelLook.Overhauled => OverhauledModels, ModelLook.Hd => HdModels, _ => true };
 
     /// <summary><paramref name="parts"/> as this build can show them (see <see cref="HdModels"/>).</summary>
-    private static GraphicsParts Offered(GraphicsParts parts) =>
-        HdModels || parts.Models != ModelLook.Hd ? parts
-        : parts == GraphicsParts.Hd ? GraphicsParts.Overhauled
-        : parts with { Models = ModelLook.Overhauled };
+    private static GraphicsParts Offered(GraphicsParts parts)
+    {
+        // The sharpened ground is made of pictures only the remake's looks bring.
+        if (parts.Terrain == TerrainLook.Sharpened && Downloaded == AssetDownload.OriginalLook)
+            parts = parts with { Terrain = TerrainLook.Original };
+        if (Shows(parts.Models))
+            return parts;
+        var other = parts.Models == ModelLook.Hd && OverhauledModels ? ModelLook.Overhauled : HdModels ? ModelLook.Hd : ModelLook.Original;
+        return parts.Look == Look.Custom ? parts with { Models = other }
+            : other switch { ModelLook.Hd => GraphicsParts.Hd, ModelLook.Overhauled => GraphicsParts.Overhauled, _ => GraphicsParts.Classic };
+    }
 
     /// <summary>
     /// Whether a story chapter is being played: the story is told in the remake's look, never the original's (its decks

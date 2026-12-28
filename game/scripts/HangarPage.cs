@@ -442,7 +442,7 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
             return Lang.T("Ability {0}", slot.Index + 1);
         if (slot.Kind == WiredSlotKind.Chip)
             return Lang.T("Socket {0}", slot.Index + 1);
-        var side = HangarText.Side((Mounting)slot.Index);
+        var side = HangarText.Side((Mounting)slot.Index, mount);
         return mount is null ? side : $"{side} · {HangarText.Size(mount.Size)}";
     }
 
@@ -455,6 +455,9 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
         card.Plus = null;
         if (card.Slot.Kind != WiredSlotKind.Weapon || card.Absent || _shown.At(card.Slot) is null || card.Capacity < 2 || (_held ?? _picked) is not null
             || trial is { Copy: null } && (trial.Chassis || card.Trial || card.Note is not null))
+            return;
+        // A line's weapons never change: nothing to offer.
+        if (desk is ArenaShopDesk { Line: not null } or ArenaDraftDesk)
             return;
         card.Plus = Lang.T("+1 · fires {0}× as often", _shown.Battery((Mounting)card.Slot.Index).Count + 1);
         card.PlusPrice = desk.CopyPrice(card.Slot);

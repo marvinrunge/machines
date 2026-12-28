@@ -198,7 +198,7 @@ public class HeroRigTests
     public void Every_part_of_the_catalogue_has_its_donor()
     {
         Assert.Equal(WiredCatalogue.Chassis.Concat(WiredCatalogue.StoryChassis).Select(c => c.Id).Order(), HeroDonors.Chassis.Keys.Order());
-        Assert.Equal(WiredCatalogue.Weapons.Select(w => w.Id).Order(), HeroDonors.Weapons.Order());
+        Assert.Equal(WiredCatalogue.Weapons.Concat(WiredCatalogue.ArenaWeapons).Select(w => w.Id).Order(), HeroDonors.Weapons.Order());
     }
 
     [Fact]
@@ -744,7 +744,7 @@ public class HeroRigTests
             var what = $"{chassis} {string.Join(", ", worn.Select(w => $"{w.Side} {w.Count}x {w.Weapon}"))}";
             Assert.True(worn.All(w => battery.Battery(w.Side).Count == w.Count && single.Battery(w.Side).Count == 1), $"{what}: the hangar did not put it on");
             // Each mounting shows its battery's copy 0, and nothing where it carries none.
-            Assert.Equal((battery.Weapons.Count > 3 ? Enum.GetValues<Mounting>() : Mountings.Driven).Select(m => battery.Battery(m).FirstOrDefault()?.Catalogue), HeroDonors.Shown(battery));
+            Assert.Equal(Enum.GetValues<Mounting>().Take(battery.Weapons.Count).Select(m => battery.Battery(m).FirstOrDefault()?.Catalogue), HeroDonors.Shown(battery));
             Assert.Equal(HeroDonors.Shown(single), HeroDonors.Shown(battery));
             foreach (var race in Enum.GetValues<Machines.Import.Model.Race>())
                 Assert.Equal(HeroDonors.Worn(race, single), HeroDonors.Worn(race, battery));

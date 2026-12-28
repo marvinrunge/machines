@@ -69,11 +69,14 @@ public sealed partial class GameWorld
     private FireData AutoAim(Actor shooter, Actor target) =>
         Drifted(GunneryOf(shooter).Inaccuracy, MathF.Min(100, Random.NextSingle() * 100 - AimPenalty(shooter, target)) - Random.NextSingle() * 10);
 
+    /// <summary>Whether a build's weapon on that mounting fires on its own.</summary>
+    private static bool Automatic(HeroBuild build, Mounting mounting) => mounting.IsAuto() && build.Chassis.Slot(mounting)!.Automatic;
+
     /// <summary>The automatic guns a hero's build has, with the arcs of its chassis' slots.</summary>
     private static IEnumerable<AutoGun> AutoGuns(HeroBuild build)
     {
         const float radians = MathF.PI / 180;
-        foreach (var weapons in build.Weapons.Where(w => w.Mounting.IsAuto()).GroupBy(w => w.Mounting))
+        foreach (var weapons in build.Weapons.Where(w => Automatic(build, w.Mounting)).GroupBy(w => w.Mounting))
         {
             var slot = build.Chassis.Slot(weapons.Key)!;
             yield return new AutoGun(weapons.Key, slot.Facing * radians, slot.Arc * radians,

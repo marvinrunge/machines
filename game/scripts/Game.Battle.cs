@@ -220,7 +220,7 @@ public partial class Game
     /// at its pod had the camera inside the pod's walls), never nearer than four metres; what it loses it gains in height.
     /// <paramref name="lowest"/> is the least height the arm passes at, if known: a building it passes over is not on the way.
     /// </summary>
-    private float Arm(Vector3 centre, Vector3 back, float length, float lowest = float.MinValue)
+    private float Arm(Vector3 centre, Vector3 back, float length, float lowest = float.MinValue, float least = 4)
     {
         var from = new System.Numerics.Vector2(centre.X, centre.Z);
         var way = new System.Numerics.Vector2(back.X, back.Z);
@@ -232,7 +232,7 @@ public partial class Game
         {
             var at = from + way * step;
             if (near.Any(c => at.X > c.Footprint.Min.X - 1 && at.X < c.Footprint.Max.X + 1 && at.Y > c.Footprint.Min.Y - 1 && at.Y < c.Footprint.Max.Y + 1))
-                return Mathf.Max(4, step - 1);
+                return Mathf.Max(least, step - 1);
         }
         return length;
     }

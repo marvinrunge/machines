@@ -19,6 +19,7 @@ namespace Machines.Game;
 /// <item><c>tour</c>: goes to a point and to the boss itself, so that both are pictured;</item>
 /// <item><c>speed=&lt;n&gt;</c>: once the pictures of play are taken, or ten minutes in, the match runs that many times as fast;</item>
 /// <item><c>stop=&lt;seconds&gt;</c>: ends after that much of the match;</item>
+/// <item><c>skills</c>: before anything else, chooses the upgrades due and uses the three abilities one after the other on the ground ahead, each pictured while aimed and after;</item>
 /// <item><c>online</c>: the arena of the multiplayer page's room (MACHINES_MP) instead of the menu's.</item>
 /// </list>
 /// Arena is the remake's own addition.
@@ -34,7 +35,9 @@ public partial class ArenaDriver(string folder, IReadOnlyDictionary<string, stri
     private BattleBot _brain = null!;
     private Game? _game;
     private int? _building;
-    private bool _recall, _dealt, _viewed;
+    private bool _recall, _dealt, _viewed, _shown;
+    private int _skill = -1, _choice = -1;
+    private readonly List<(float At, string Name)> _shots = [];
     private double _downSince = -1, _levelAt = -1, _overSince = -1;
 
     /// <summary>Comes along if the switch says so, from the first screen on; it outlives every change of scene.</summary>
@@ -65,7 +68,7 @@ public partial class ArenaDriver(string folder, IReadOnlyDictionary<string, stri
                 if (FilesPage.OpenReplay(GetTree(), System.Environment.GetEnvironmentVariable("MACHINES_REPLAY")!) is { } error)
                     throw new InvalidOperationException($"the recording does not open: {error}");
             }
-            if (!watch && !set.ContainsKey("online") && Scene is not Game)
+            if (!watch && !set.ContainsKey("online") && Scene is not Game && System.Environment.GetEnvironmentVariable("MACHINES_ARENA") is null)
                 await Menus();
             if (await Fight(watch) && !watch)
                 await End();
@@ -112,7 +115,7 @@ public partial class ArenaDriver(string folder, IReadOnlyDictionary<string, stri
             await Wait(2);
             await Picture("arena-machine");
         }
-        var choices = page.FindChildren("*", "", true, false).OfType<ChipChoice>().ToList();
+        var choices = page.FindChildren("*", "", true, false).OfType<ChipChoice>().Where(c => c.Name != "Weapons").ToList();
         if (set.TryGetValue("map", out var map) && choices.Count > 0)
             await Step(choices[0], ArenaPage.MapName(map));
         if (set.TryGetValue("bots", out var bots) && Enum.TryParse<ArenaBots>(bots, true, out var strength) && choices.Count > 1)
@@ -169,6 +172,11 @@ public partial class ArenaDriver(string folder, IReadOnlyDictionary<string, stri
                 continue;
             }
             await Moments(game);
+            foreach (var shot in _shots.Where(s => s.At <= world.Time).ToList())
+            {
+                _shots.Remove(shot);
+                await Picture(shot.Name);
+            }
             if (set.ContainsKey("stop") && world.Time > Number("stop", 0))
                 return false;
             if (!world.Battle!.Over && (OfPlay.All(_taken.Contains) || world.Time > 600))
@@ -228,6 +236,16 @@ public partial class ArenaDriver(string folder, IReadOnlyDictionary<string, stri
             if (e.Kind is GameEventKind.ArenaBuildingFell or GameEventKind.ArenaPointTaken or GameEventKind.ArenaBossCame or GameEventKind.ArenaBossFell or GameEventKind.BattleHeroKilled
                 or GameEventKind.BattleEnded || e.Kind is GameEventKind.ArenaLevelUp or GameEventKind.ArenaRecall && e.Player == Game.Me)
                 Say($"tick {world.Tick}: {e.Kind} {e.Detail} {e.Other}");
+            if (e.Kind is GameEventKind.ArenaBossBurst or GameEventKind.ArenaBossAway or GameEventKind.ArenaBossAttacks)
+                Say($"tick {world.Tick}: {e.Kind} {e.Detail}");
+            // "boss": pictures of each of its attacks, as its ground is marked and as it is struck, and of a burst.
+            if (set.ContainsKey("boss") && world.HeroOf(Game.Me) is { } fighter && NVector2.Distance(fighter.Position, e.Position) < 42 && e.Kind is GameEventKind.ArenaBossAttacks or GameEventKind.ArenaBossBurst && _taken.Add($"attack-{e.Detail}"))
+            {
+                var warns = arena.Fight is { AttackUntil: var until } && e.Kind == GameEventKind.ArenaBossAttacks ? until - world.Time : 0;
+                _shots.Add((world.Time + warns * 0.6f, $"{e.Detail}-marked"));
+                _shots.Add((world.Time + warns + 0.15f, $"{e.Detail}-struck"));
+                _shots.Add((world.Time + warns + 1.2f, $"{e.Detail}-after"));
+            }
             if (e.Kind is GameEventKind.ArenaLevelUp && e.Player == Game.Me && e.Detail is "4" or "5" or "6")
                 _levelAt = Now;
             if (e.Kind == GameEventKind.ArenaBuildingFell && _taken.Add($"fell-{e.Detail}"))
@@ -286,6 +304,14 @@ public partial class ArenaDriver(string folder, IReadOnlyDictionary<string, stri
             await Once("point");
         if (world.Find<Machine>(arena.Boss ?? -1) is { IsDead: false } boss && Near(boss.Position, 60) && firing && boss.HitPoints < boss.MaxHitPoints)
             await Once("boss");
+        // The sign on the Gorilla's back while it glows, from behind; and the Bumblebee's ball while it grows.
+        if (set.ContainsKey("boss") && arena.Fight is { } fight && world.Find<Machine>(fight.Id) is { IsDead: false } giant && Near(giant.Position, 42) && firing)
+        {
+            if (fight.CoreGlows(world.Time) && GameWorld.BossSide(giant, hero.Position) < 0 && world.Time > fight.CoreFrom + 0.4f)
+                await Once(fight.CoreLoad > 0.4f ? "core-loaded" : "core-glows");
+            if (fight.BallCharges(world.Time) && !fight.BallLaid && world.Time > fight.BallFrom + 0.6f)
+                await Once("ball-charges");
+        }
         if (world.Time > 300 && arena.Troops.Count > 14)
             await Once("middle");
     }
@@ -296,8 +322,42 @@ public partial class ArenaDriver(string folder, IReadOnlyDictionary<string, stri
     {
         var world = game.World;
         var hero = game.Driven!;
+        if ((set.ContainsKey("skills") || set.ContainsKey("film")) && !_shown && !world.Battle!.InOpening(world.Time))
+        {
+            if (world.ArenaHeroOf(Game.Me) is not { } grown || ArenaLines.StageAt(grown.Level) > grown.Stage)
+                return;
+            _shown = true;
+            if (!set.ContainsKey("film"))
+                await ShowSkills(game, grown);
+            else
+            {
+                await Film(game, grown);
+                GetTree().Quit();
+            }
+            return;
+        }
         if (world.Tick >= _thinkAt)
             Think(world, hero);
+        if (_choice >= 0)
+        {
+            await Once($"choice-{world.ArenaHeroOf(Game.Me)?.ChoiceDue}");
+            await Tap(KeyMap.Of(_choice == 0 ? KeyMap.Act.Choice1 : KeyMap.Act.Choice2));
+            _choice = -1;
+            return;
+        }
+        if (_skill >= 0)
+        {
+            var used = world.ArenaHeroOf(Game.Me)!.Skill(_skill).Id;
+            var key = KeyMap.Of(SkillKey(_skill));
+            _skill = -1;
+            HoldKey(key, true);
+            await Wait(0.25);
+            await Once($"aim-{used}");
+            HoldKey(key, false);
+            await Wait(0.3);
+            await Once($"use-{used}");
+            return;
+        }
         if (_dash is { } dash)
         {
             _dash = null;
@@ -392,6 +452,12 @@ public partial class ArenaDriver(string folder, IReadOnlyDictionary<string, stri
                 case WiredRecallCommand:
                     _recall = true;
                     break;
+                case ArenaSkillCommand skill:
+                    _skill = skill.Slot;
+                    break;
+                case ArenaChoiceCommand choice:
+                    _choice = choice.Choice;
+                    break;
                 case WiredBuyCommand or WiredSellCommand or WiredUpgradeCommand:
                     _byCommand.Add(order);
                     break;
@@ -400,7 +466,7 @@ public partial class ArenaDriver(string folder, IReadOnlyDictionary<string, stri
         if (!set.ContainsKey("tour") || _target is not null || hero.HitPoints < hero.MaxHitPoints * 0.45f)
             return;
         var arena = world.Arena!;
-        if (!_taken.Contains("boss") && world.Find<Machine>(arena.Boss ?? -1) is { IsDead: false } boss)
+        if ((set.ContainsKey("boss") || !_taken.Contains("boss")) && world.Find<Machine>(arena.Boss ?? -1) is { IsDead: false } boss)
         {
             if (NVector2.Distance(boss.Position, hero.Position) < 55)
                 _target = boss.Id;
@@ -409,6 +475,38 @@ public partial class ArenaDriver(string folder, IReadOnlyDictionary<string, stri
         }
         else if (!_taken.Contains("point") && _taken.Contains("lane"))
             (_place, _building) = (arena.Points[0].Place.Position, null);
+    }
+
+    private static KeyMap.Act SkillKey(int slot) => slot switch { 0 => KeyMap.Act.Ability1, 1 => KeyMap.Act.Ability2, _ => KeyMap.Act.Special };
+
+    /// <summary>The choices due and the three abilities, one after the other, by their keys, with pictures of each.</summary>
+    private async Task ShowSkills(Game game, ArenaHero hero)
+    {
+        Say($"skills of {hero.Line?.Id} at stage {hero.Stage}, size {game.Driven?.Size}");
+        await Wait(1);
+        await Picture("skills-start");
+        for (var due = 0; due < 2 && hero.ChoiceDue > 0; due++)
+        {
+            await Tap(KeyMap.Of(due == 0 ? KeyMap.Act.Choice1 : KeyMap.Act.Choice2));
+            await Wait(0.4);
+        }
+        Say($"chosen: {string.Join(",", hero.Choices)}");
+        for (var slot = 0; slot < 3; slot++)
+        {
+            var id = hero.Skill(slot).Id;
+            HoldKey(KeyMap.Of(SkillKey(slot)), true);
+            await Wait(0.5);
+            await Picture($"skill-{id}-aim");
+            HoldKey(KeyMap.Of(SkillKey(slot)), false);
+            for (var after = 0; after < 4; after++)
+            {
+                await Wait(0.45);
+                await Picture($"skill-{id}-{after}");
+            }
+            Say($"skill {id}: ready at {hero.ReadyAt[slot]:0.0}, now {game.World.Time:0.0}");
+            await Until(() => game.World.WhyNoSkill(game.World.Wired!.Heroes[Game.Me], Math.Min(slot + 1, 2)) != "not now" ? this : null, 6);
+            await Wait(1.5);
+        }
     }
 
     /// <summary>The shop as a player uses it: its key, a card's strip clicked, a look at every shelf, and out again.</summary>

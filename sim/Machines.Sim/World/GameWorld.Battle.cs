@@ -83,10 +83,12 @@ public sealed partial class GameWorld
     private void StartArenaBattle(BattleOptions options, string scenario)
     {
         var played = ArenaCatalogue.Compose(ArenaCatalogue.Settled(options), options.Heroes);
-        var run = Battle = new BattleRun(played, played.TeamA, played.TeamB, Time + BattleBalance.Opening);
+        var run = Battle = new BattleRun(played, played.TeamA, played.TeamB, Time + (played.Arena!.Proving ? 0 : BattleBalance.Opening));
         StartArena(run, ArenaMap.Load(Data, scenario)!);
         var seats = BattleSeats.Of(played);
         SeatHeroes(run, seats, [.. seats.Select(seat => played.Heroes.First(h => h.Player == seat.Player))], played.Lives);
+        if (Arena!.Proving is not null)
+            OpenArenaProving(run, Arena);
     }
 
     /// <summary>Every seat gets its hero, set down at its team's pod, and every bot of the table a bot.</summary>
@@ -104,11 +106,11 @@ public sealed partial class GameWorld
             Wired.Heroes[seat.Player] = state;
             run.Tally[seat.Player] = new BattleTally { Chassis = hero.Chassis };
             state.Pod = pod?.Id;
-            if (pod is null)
+            if (pod is null || IsGuest(seat.Player))
                 continue;
             state.Hero = AddHeroAtPod(state, pod, state.Build(Data)).Id;
         }
-        foreach (var bot in Players.ById.Where(row => row.Kind == PlayerKind.Bot))
+        foreach (var bot in Players.ById.Where(row => row.Kind == PlayerKind.Bot && !IsGuest(row.Id)))
             AddBot(bot.Id);
     }
 
@@ -166,6 +168,7 @@ public sealed partial class GameWorld
     {
         var enemyPod = Battle!.TeamOf(state.Player) is var team and >= 0 ? BattlePod(1 - team)?.Position : null;
         var hero = AddHero(state.Race, BattleSpot(pod, Machine.RadiusOf(build.Stats), enemyPod, out var facing), build, state.Player);
+        hero.Size = state.Form?.Machine.Size ?? 1;
         hero.Facing = facing;
         return hero;
     }

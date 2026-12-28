@@ -27,6 +27,9 @@ public partial class ActorView
         _fastestWalk = share < 1 ? 2 * RigView.FastestWalk : RigView.FastestWalk;
         if (_rigView is not null)
             _rigView.RunAbove = RigView.RunTop / share;
+        // A Reaper's legs step whichever way it goes (user 2026-12-28); the story has its own gaits for them (StorySyncStealth).
+        if (_rigView is not null && hero && !StoryGaits && machine.IsType("AGGRESSOR", "ASSASSIN"))
+            _rigView.AgileGait = true;
     }
 
     /// <summary>

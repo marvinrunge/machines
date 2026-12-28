@@ -14,7 +14,12 @@ public enum SlotSize
 /// <summary>A chassis' weapon slot. <paramref name="Fixed"/> names a weapon that is part of the chassis and cannot come off.</summary>
 /// <param name="Facing">Of an automatic mount: the middle of its arc, degrees from where the upper body, or the hull without one, points; positive to the machine's right as the game shows it (anticlockwise in the simulation's axes, which the view mirrors).</param>
 /// <param name="Arc">Of an automatic mount: how far it turns either way of that, degrees; 180 is all the way round.</param>
-public sealed record ChassisSlot(Mounting Mounting, SlotSize Size, string? Fixed = null, float Facing = 0, float Arc = 0);
+/// <param name="Driven">Of an automatic mount: it is none, its weapon stands fast and fires at its driver's trigger (<see cref="Mountings.Trigger"/>).</param>
+public sealed record ChassisSlot(Mounting Mounting, SlotSize Size, string? Fixed = null, float Facing = 0, float Arc = 0, bool Driven = false)
+{
+    /// <summary>Whether what stands here picks its targets and fires on its own.</summary>
+    public bool Automatic => Mounting.IsAuto() && !Driven;
+}
 
 /// <summary>
 /// What a chassis can do besides carrying weapons, Wired's own. The body's (<see cref="WiredMachines.BodySpecials"/>:
@@ -177,6 +182,7 @@ public static class WiredCatalogue
     private static ChassisSlot Right(SlotSize size) => new(Mounting.Right, size);
     private static ChassisSlot Top(SlotSize size) => new(Mounting.Top, size);
     private static ChassisSlot Auto(int number, SlotSize size, float facing, float arc) => new(Mounting.Top + number, size, null, facing, arc);
+    private static ChassisSlot Upper(int number, SlotSize size) => new(Mounting.Top + number, size, Driven: true);
 
     public static readonly IReadOnlyList<WiredChassis> Chassis =
     [
@@ -237,6 +243,8 @@ public static class WiredCatalogue
         new("grunt7", "AGGRESSOR", "GRUNT", 7, [Left(H), Right(M), Top(L)], 3, 27, 17, 1600, ["grunt4"], 16, Dash: 10,
             Special: ChassisSpecial.Plough, PloughShare: 0.8f, RamDamage: 35),
         new("boss5", "ADMINISTRATOR", "BOSS", 5, [Left(L), Right(L), Top(M)], 2, 14, 20, 1700, ["boss1"], 14, Dash: 8, Special: ChassisSpecial.Afterburner),
+        // The Paladin, the end of the Knight line: two guns to a shoulder, all four driven, each side at its own trigger (user 2026-12-28).
+        new("knight6", "AGGRESSOR", "KNIGHT", 6, [Left(H), Right(H), Upper(1, M), Upper(2, M)], 4, 46, 38, 4400, ["knight5", "gorilla5"], 28),
     ];
 
     /// <summary>
@@ -317,6 +325,13 @@ public static class WiredCatalogue
         new(VirusRules.Weapon, L, 3, 4, 650, 12, Single: true, SpyOnly: true),
     ];
 
+    /// <summary>Weapons only the arena's lines carry (ArenaLines), never for sale: the original's superchargers, which mend.</summary>
+    public static readonly IReadOnlyList<WiredWeapon> ArenaWeapons =
+    [
+        new("SUPERCHARGE_ADVANCED", L, 2, 3, 0, 1, Single: true),
+        new("SUPERCHARGE_SUPER", M, 5, 5, 0, 1, Single: true),
+    ];
+
     public static readonly IReadOnlyList<WiredModule> Modules =
     [
         new("plates", "Armour plates", 3, 0, [90, 180, 320], 1, new ModuleEffect { Armour = 0.25f, HitPoints = 0.1f }),
@@ -382,7 +397,7 @@ public static class WiredCatalogue
 
     /// <summary>A chassis by its id: the catalogue's, or one the story alone has (<see cref="StoryChassis"/>).</summary>
     public static WiredChassis? FindChassis(string id) => Chassis.FirstOrDefault(c => c.Id == id) ?? StoryChassis.FirstOrDefault(c => c.Id == id);
-    public static WiredWeapon? FindWeapon(string id) => Weapons.FirstOrDefault(w => w.Id == id);
+    public static WiredWeapon? FindWeapon(string id) => Weapons.FirstOrDefault(w => w.Id == id) ?? ArenaWeapons.FirstOrDefault(w => w.Id == id);
     public static WiredModule? FindModule(string id) => Modules.FirstOrDefault(m => m.Id == id);
     public static WiredAbility? FindAbility(string id) => Abilities.FirstOrDefault(a => a.Id == id);
     public static WiredTower? FindTower(string id) => Towers.FirstOrDefault(t => t.Id == id);

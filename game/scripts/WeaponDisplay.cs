@@ -71,12 +71,15 @@ public partial class WeaponDisplay : Control
 
     public static WeaponDisplay Create() => new() { Name = "Weapons", MouseFilter = MouseFilterEnum.Ignore, Visible = false };
 
+    /// <summary>The panels from left to right: each upper gun its driver fires (the Paladin's) next to the one below it.</summary>
+    private static readonly Mounting[] Panels = [Mounting.Left, Mounting.Auto1, Mounting.Top, Mounting.Auto2, Mounting.Right];
+
     /// <summary>Starts the panels dropping down, one after another, as on taking over a machine.</summary>
     public void Start()
     {
         _drop.Clear();
         var order = 0;
-        foreach (var mounting in new[] { Mounting.Left, Mounting.Top, Mounting.Right })
+        foreach (var mounting in Panels)
             _drop[mounting] = -DropDelay * order++ / DropTime * DropFrames;
         _toolDrop = -DropDelay * order / DropTime * DropFrames;
     }
@@ -130,7 +133,7 @@ public partial class WeaponDisplay : Control
         var at = new Vector2(1, (int)Mathf.Max(GetViewportRect().Size.Y * 0.05f, Mathf.Ceil(Top)));
         var (start, end) = (at, at);
         Bottom = 0;
-        foreach (var mounting in new[] { Mounting.Left, Mounting.Top, Mounting.Right })
+        foreach (var mounting in Panels)
         {
             var battery = _weapons.Where(w => w.Weapon.Mounting == mounting).Select(w => w.Weapon).ToList();
             var weapon = battery.FirstOrDefault();
@@ -287,7 +290,7 @@ public partial class WeaponDisplay : Control
     }
 
     // The three a little mouse can show; the thumb buttons go by name.
-    private static bool IsPlainButton(KeyMap.Act act) => KeyMap.Button(act) is MouseButton.Left or MouseButton.Right or MouseButton.Middle;
+    private static bool IsPlainButton(KeyMap.Act act) => Gamepad.NameOf(act) is null && KeyMap.Button(act) is MouseButton.Left or MouseButton.Right or MouseButton.Middle;
 
     /// <summary>A mouse seen from above with the one button filled in.</summary>
     private void DrawMouse(MouseButton button, Rect2 box, Color colour, float scale)

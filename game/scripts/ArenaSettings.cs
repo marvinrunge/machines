@@ -13,6 +13,7 @@ public static class ArenaSettings
     private const string Settings = "user://settings.cfg", Section = "arena";
 
     private static string? _machine;
+    private static readonly Dictionary<string, string> _variants = [];
     private static string _map = "";
     private static ArenaBots _bots = ArenaBots.Normal;
     private static Race _colour = Race.Red;
@@ -22,7 +23,21 @@ public static class ArenaSettings
     /// <summary>The colours a team may wear here; the fourth is the boss'.</summary>
     public static readonly IReadOnlyList<Race> Colours = [Race.Red, Race.Blue, Race.Green];
 
-    /// <summary>The chassis of the machine to drive, one of <see cref="ArenaCatalogue.Machines"/>.</summary>
+    /// <summary>The line to drive (<see cref="ArenaLines"/>).</summary>
+    public static ArenaLine Line => ArenaLines.Starting(Machine) ?? ArenaLines.All[0];
+
+    /// <summary>What the line is armed with; kept for each line of its own.</summary>
+    public static ArenaVariant Variant
+    {
+        get => Line.Variant(_variants.GetValueOrDefault(Line.Id));
+        set
+        {
+            _variants[Line.Id] = value.Id;
+            Keep("variant_" + Line.Id, value.Id);
+        }
+    }
+
+    /// <summary>The chassis the line to drive begins on.</summary>
     public static string Machine
     {
         get { Read(); return _machine!; }
@@ -62,7 +77,7 @@ public static class ArenaSettings
         {
             Read();
             _paint = HeroPaint.Kept(value);
-            Keep("paint", _paint is { } p ? string.Join(",", p.Main, p.Second, p.Metal, p.Energy) : "");
+            Keep("paint", _paint is { } p ? string.Join(",", p.Main, p.Second, p.Metal, p.Energy, p.Camo) : "");
         }
     }
 
@@ -73,13 +88,16 @@ public static class ArenaSettings
         var config = new ConfigFile();
         _ = config.Load(Settings);
         string Text(string key) => (string)config.GetValue(Section, key, "");
-        _machine = ArenaCatalogue.Machine(Text("machine"))?.Chassis ?? ArenaCatalogue.Machines[0].Chassis;
+        _machine = (ArenaLines.Of(Text("machine")) ?? ArenaLines.All[0]).Chassis;
+        foreach (var line in ArenaLines.All)
+            _variants[line.Id] = Text("variant_" + line.Id);
         _map = ArenaCatalogue.Ground(Text("map"))?.Scenario ?? ArenaCatalogue.Maps[0].Scenario;
         _bots = Enum.TryParse<ArenaBots>(Text("bots"), out var bots) ? bots : ArenaBots.Normal;
         _colour = Enum.TryParse<Race>(Text("colour"), out var colour) && Colours.Contains(colour) ? colour : Race.Red;
         _told = Text("told") == "yes";
         var words = Text("paint").Split(',').Select(w => w.Length > 0 ? w : null).ToArray();
-        _paint = words.Length == 4 && new HeroPaint(words[0], words[1], words[2], words[3]) is var paint && paint.IsValid() ? HeroPaint.Kept(paint) : null;
+        _paint = words.Length is 4 or 5
+            && new HeroPaint(words[0], words[1], words[2], words[3], words.Length == 5 && int.TryParse(words[4], out var camo) ? camo : 0) is var paint && paint.IsValid() ? HeroPaint.Kept(paint) : null;
     }
 
     private static void Keep(string key, string value)

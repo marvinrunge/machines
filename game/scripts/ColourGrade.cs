@@ -12,11 +12,12 @@ namespace Machines.Game;
 public static class ColourGrade
 {
     /// <summary>How the shade and the light are tinted (added in the picture's colours, 0 to 1) and how saturated.</summary>
-    private readonly record struct Grade(Vector3 Shade, Vector3 Light, float Saturation);
+    /// <param name="Leaves">How far olive and lime are turned towards a deeper green.</param>
+    private readonly record struct Grade(Vector3 Shade, Vector3 Light, float Saturation, float Leaves = 0);
 
     private static readonly Dictionary<Weather.Kind, Grade> Grades = new()
     {
-        [Weather.Kind.Green] = new(new(-0.012f, 0.006f, 0.022f), new(0.024f, 0.012f, -0.022f), 1.04f),
+        [Weather.Kind.Green] = new(new(-0.012f, 0.006f, 0.022f), new(0.024f, 0.012f, -0.022f), 1.06f, Leaves: 0.09f),
         [Weather.Kind.Desert] = new(new(-0.016f, 0.0f, 0.032f), new(0.03f, 0.012f, -0.03f), 1.03f),
         [Weather.Kind.Ice] = new(new(-0.022f, 0.004f, 0.04f), new(-0.004f, 0.0f, 0.01f), 0.97f),
         [Weather.Kind.Ash] = new(new(0.028f, -0.01f, -0.006f), new(0.034f, 0.008f, -0.03f), 1.05f),
@@ -31,6 +32,7 @@ public static class ColourGrade
     private static readonly Dictionary<string, Grade> PlanetGrades = new(StringComparer.OrdinalIgnoreCase)
     {
         ["wrackoede"] = new(new(0.022f, 0.01f, -0.012f), new(0.035f, 0.016f, -0.035f), 0.9f),
+        ["arena_desert"] = new(new(0.022f, 0.01f, -0.012f), new(0.035f, 0.016f, -0.035f), 0.9f),
     };
 
     private static readonly Dictionary<string, Texture3D> Tables = [];
@@ -84,6 +86,13 @@ public static class ColourGrade
         var shade = 1 - Smooth(0.05f, 0.55f, light);
         var lit = Smooth(0.4f, 0.95f, light);
         var graded = colour + grade.Shade * shade + grade.Light * lit;
+        if (grade.Leaves > 0)
+        {
+            // Olive and lime go over to green: only what is about as green as red and has little blue, so no paint of a machine's.
+            var leaf = Smooth(0.02f, 0.14f, Mathf.Min(colour.X, colour.Y) - colour.Z) * Smooth(-0.045f, 0.03f, colour.Y - colour.X);
+            graded.X *= 1 - grade.Leaves * leaf;
+            graded.Z *= 1 + 0.5f * grade.Leaves * leaf;
+        }
         var grey = graded.Dot(new Vector3(0.2126f, 0.7152f, 0.0722f));
         graded = new Vector3(grey, grey, grey).Lerp(graded, grade.Saturation);
         // Black stays black and white white: the tints fade at the very ends.

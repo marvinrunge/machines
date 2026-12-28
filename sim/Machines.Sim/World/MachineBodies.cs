@@ -93,6 +93,8 @@ public static class MachineBodies
         [("AGGRESSOR", "KNIGHT", 4)] = new(1.75f, 2.05f, 3.50f, 8.10f),
         // KNIGHT 5 (radius 2.20, 3 models): classic 4.33 x 6.87 x 6.43, overhauled 4.29 x 6.78 x 6.43, HD 4.28 x 6.31 x 6.30 m.
         [("AGGRESSOR", "KNIGHT", 5)] = new(2.10f, 2.25f, 3.45f, 6.45f),
+        // KNIGHT 6 (2026-12-27): HD 3.90 x 8.80 x 9.95 m, the other looks show the Knight 5.
+        [("AGGRESSOR", "KNIGHT", 6)] = new(2.00f, 2.05f, 4.40f, 9.95f),
         // NINJA 5 (radius 6.00, 2 models): classic 8.27 x 17.61 x 14.09, overhauled 8.16 x 17.39 x 14.09, HD 7.58 x 17.43 x 14.13 m.
         [("AGGRESSOR", "NINJA", 5)] = new(3.95f, 4.45f, 8.85f, 14.15f),
         // APC 2 (radius 6.13, 1 model): classic 15.63 x 10.79 x 5.57, overhauled 15.61 x 10.79 x 5.57, HD 13.36 x 9.72 x 5.21 m.

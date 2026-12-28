@@ -6,7 +6,7 @@ classic/meshy holds every picture ever made for the remade machines (13 GB on 20
 tenth of it. This lists what the models in classic/built/models/red name (every race is mixed from the red one,
 game/scripts/LackShader.cs) and writes it as <target>/built and <target>/meshy:
 
-  built/models/red, built/icons, built/panel-icons and built's own small files, as they are
+  built/models/red, built/objects (the maps' things), built/icons, built/panel-icons and built's own small files, as they are
   every map as <picture>.dds.gz: the compressed texture the game made beside it, without the mipmaps the game leaves out
   (ClassicAssets.MakeLack reads some maps at 1024), packed. The game reads it where the picture itself is not there
   (ClassicAssets.LoadPng).
@@ -48,7 +48,7 @@ def needed(classic):
         else:
             sides[path] = 0 if side == 0 or sides.get(path, side) == 0 else side
 
-    for file in sorted((classic / "built/models/red").glob("*.json")):
+    for file in sorted([*(classic / "built/models/red").glob("*.json"), *(classic / "built/objects").glob("*.json")]):
         for maps in maps_of(json.loads(file.read_text(encoding="utf-8"))):
             mixed = all(isinstance(maps.get(key), str) for key in ("lack", "maske", "fest"))
             for key in MAPS:
@@ -97,7 +97,7 @@ def main():
         sys.exit("no compressed texture, or an old one, beside these (show them once in the game, in HD):\n  " + "\n  ".join(stale))
     for path, side in sides.items():
         jobs.append((classic / f"{path}.dds", f"{path}.dds.gz", side))
-    for folder in ("built/models/red", "built/icons", "built/panel-icons"):
+    for folder in ("built/models/red", "built/objects", "built/icons", "built/panel-icons"):
         for file in sorted((classic / folder).rglob("*")):
             if file.is_file():
                 jobs.append((file, file.relative_to(classic).as_posix(), None))

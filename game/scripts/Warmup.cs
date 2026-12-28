@@ -357,14 +357,14 @@ public partial class Warmup : Node3D
             if (_world.Battle is { Options.Arena: not null } arena)
             {
                 var plays = arena.Teams.Any(team => team.Contains(race));
-                foreach (var (kind, key) in ArenaCast(!plays))
+                foreach (var (kind, key) in ArenaCast(!plays, _world.Growing))
                     if (Add(world, race, kind, key, ground) is { } actor)
                     {
                         actors.Add(actor);
                         if (ActorView.ModelOf(actor) is var (id, size) && shown.Add(id))
                             models.Add((id, look, size));
                     }
-                foreach (var id in (plays ? ArenaDonors() : []).Where(shown.Add))
+                foreach (var id in (plays ? ArenaDonors(_world.Growing) : []).Where(shown.Add))
                 {
                     models.Add((id, look, Vector3.One * 3));
                     bare.Add((id, look));
@@ -676,6 +676,22 @@ public partial class Warmup : Node3D
             particles.Emitting = true;
             stage.AddChild(particles);
             particles.GlobalPosition = at + Vector3.Up;
+        }
+        // What the abilities of an arena's growing heroes are drawn with.
+        if (_world.Growing)
+        {
+            var smoke = Effects.SmokeBank(4);
+            smoke.Emitting = true;
+            foreach (var skill in new Node3D[]
+            {
+                new MeshInstance3D { Mesh = new QuadMesh { Size = Vector2.One * 4 }, MaterialOverride = WiredMarks.AreaSample(), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off },
+                new MeshInstance3D { Mesh = new QuadMesh { Size = Vector2.One * 4 }, MaterialOverride = WiredMarks.AreaSample(over: true), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off },
+                Effects.NewShield(HudInk.Ice, -1), FormShell.Rehearsal(), Effects.NewBeam(HudInk.Ice, 5), smoke, Effects.NewAtomSign(HudInk.Gold, 4),
+            })
+            {
+                stage.AddChild(skill);
+                skill.GlobalPosition = at + Vector3.Up;
+            }
         }
         // A wreck, a land mine and an artefact's damage, as Game lays them.
         foreach (var name in new[] { "debris", "lmine" })

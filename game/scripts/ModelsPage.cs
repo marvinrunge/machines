@@ -32,7 +32,8 @@ public partial class ModelsPage(Action back) : MenuPage(back)
     }
 
     // The HD models, unfinished, only where the build offers them (GraphicsSettings.HdModels).
-    private static readonly string[] Looks = GraphicsSettings.HdModels ? ["Original", "Overhauled", "HD"] : ["Original", "Overhauled"];
+    private static readonly string[] Looks = GraphicsSettings.HdModels ? ["Original", "Overhauled", "HD"]
+        : GraphicsSettings.OverhauledModels ? ["Original", "Overhauled"] : ["Original"];
     private static readonly Race[] Races = [Race.Red, Race.Blue, Race.Green, Race.Yellow];
     private static readonly string[] Motions = ["Stand", "Forward", "Backward", "Turn left", "Turn right"];
 

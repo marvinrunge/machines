@@ -31,8 +31,8 @@ public static partial class HdTextures
         && int.TryParse(File.ReadAllText(FormatFile).Trim(), out var format) && format >= Format;
 
     /// <summary>
-    /// Textures drawn again in high detail (tools/texture-redraw, with their maps) take the place of the enlarged ones:
-    /// <c>classic/redraw</c>, laid out as <c>classic/hd</c>.
+    /// Textures drawn again in high detail (tools/texture-redraw and tools/ground-tiles, with their maps) take the place of
+    /// the enlarged ones in the HD look: <c>classic/redraw</c>, laid out as <c>classic/hd</c>.
     /// </summary>
     private static string RedrawFolder => Path.Combine(Paths.Classic, "redraw");
 
@@ -41,7 +41,12 @@ public static partial class HdTextures
 
     /// <summary>Where an original texture's sharp picture and maps lie: redrawn, or else enlarged.</summary>
     private static string Base(string relative) =>
-        Path.Combine(File.Exists(Path.Combine(RedrawFolder, Key(relative) + ".png")) ? RedrawFolder : Folder, Key(relative));
+        Path.Combine(Redrawn(relative) ? RedrawFolder : Folder, Key(relative));
+
+    /// <summary>Whether a texture was drawn again and the HD look shows it.</summary>
+    public static bool Redrawn(string relative) =>
+        GraphicsSettings.Models == ModelLook.Hd && Path.Combine(RedrawFolder, Key(relative) + ".png") is var path
+        && (File.Exists(path) || File.Exists(path + ".dds"));
 
     /// <summary>The enlarged (or redrawn) texture for an original one (its path in the game folder), whether made or not.</summary>
     public static string AlbedoPath(string relative) => Base(relative) + ".png";
@@ -63,7 +68,7 @@ public static partial class HdTextures
     public static bool MakeMetalMap(string relative)
     {
         var path = MetalPath(relative);
-        if (File.Exists(path))
+        if (File.Exists(path) || File.Exists(path + ".dds"))
             return true;
         var albedoPath = AlbedoPath(relative);
         if (!File.Exists(albedoPath) || Image.LoadFromFile(albedoPath) is not { } albedo)

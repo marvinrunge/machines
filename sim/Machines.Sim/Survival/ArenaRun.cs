@@ -55,8 +55,13 @@ public sealed class ArenaTroop(Machine machine, ArenaTroopKind kind, int team, i
 {
     public Machine Machine { get; } = machine;
     public ArenaTroopKind Kind { get; } = kind;
-    public int Team { get; } = team;
+    public int Team { get; internal set; } = team;
     public int Lane { get; } = lane;
+
+    /// <summary>When a troop taken over falls; null for one that marches for its own. One whose time was up is worth nothing to anyone.</summary>
+    public float? FallsAt { get; internal set; }
+
+    internal bool Spent { get; set; }
 
     /// <summary>How far beside the lane's way it goes, so that a wave does not go in single file.</summary>
     public float Side { get; } = side;
@@ -76,9 +81,50 @@ public sealed class ArenaTroop(Machine machine, ArenaTroopKind kind, int team, i
 }
 
 /// <summary>What a hero of an arena has earned and done in this match, beside its <see cref="WiredState"/>.</summary>
-public sealed class ArenaHero(ArenaMachine machine)
+public sealed class ArenaHero(ArenaMachine machine, ArenaLine? line = null, ArenaVariant? variant = null)
 {
-    public ArenaMachine Machine { get; } = machine;
+    public ArenaMachine Machine { get; internal set; } = machine;
+
+    /// <summary>The line it grows along and what it is armed with, in an arena with growth; null in one without.</summary>
+    public ArenaLine? Line { get; } = line;
+
+    public ArenaVariant? Variant { get; } = variant;
+
+    /// <summary>The stage of its line it is at, from 0.</summary>
+    public int Stage { get; internal set; }
+
+    /// <summary>When the change to its next stage is through, while it changes.</summary>
+    public float? ChangeUntil { get; internal set; }
+
+    /// <summary>The Mk of all its weapons.</summary>
+    public int WeaponMk { get; internal set; } = 1;
+
+    /// <summary>What it chose at its second and third stage: 0 or 1, or -1 while it has not.</summary>
+    public int[] Choices { get; } = [-1, -1];
+
+    /// <summary>When each of its three abilities can be used again.</summary>
+    public float[] ReadyAt { get; } = [0, 0, 0];
+
+    /// <summary>What its abilities do to itself now.</summary>
+    public ArenaPowers Powers { get; } = new();
+
+    /// <summary>The stage, 1 or 2, it still has to choose for; 0 for none.</summary>
+    public int ChoiceDue => Stage >= 1 && Choices[0] < 0 ? 1 : Stage >= 2 && Choices[1] < 0 ? 2 : 0;
+
+    /// <summary>Whether it has chosen an upgrade.</summary>
+    public bool Has(string upgrade)
+    {
+        for (var stage = 0; stage < Choices.Length; stage++)
+        {
+            if (Line is not null && Choices[stage] >= 0 && Line.Upgrades[stage][Choices[stage]].Id == upgrade)
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>The ability of its line in a slot, as its variant has it.</summary>
+    public ArenaSkill Skill(int slot) => Line!.Skill(slot, Variant!);
+
     public int Level { get; internal set; } = 1;
 
     /// <summary>XP since the last level.</summary>
@@ -115,6 +161,143 @@ public sealed class ArenaHero(ArenaMachine machine)
     public ArenaForm Form { get; internal set; } = new(machine, 1);
 }
 
+/// <summary>How an ability carries its hero along.</summary>
+public enum ArenaMotion
+{
+    None,
+    Charge,
+    Step,
+    Leap,
+    Recoil,
+}
+
+/// <summary>What a hero's abilities do to itself, each until a time of the world's.</summary>
+public sealed class ArenaPowers
+{
+    public float PlateUntil { get; internal set; }
+    public float MantleUntil { get; internal set; }
+
+    /// <summary>The damage the mantle still takes up, of so much in all.</summary>
+    public float MantleLeft { get; internal set; }
+
+    public float MantleWhole { get; internal set; }
+
+    /// <summary>Until when its weapons hit harder after a step, and until when a second step is open.</summary>
+    public float BoostUntil { get; internal set; }
+
+    public float StepAgainUntil { get; internal set; }
+
+    /// <summary>Until when it is overloaded, and until when its weapons cool down after.</summary>
+    public float OverUntil { get; internal set; }
+
+    public float CoolUntil { get; internal set; }
+
+    /// <summary>Until when its beam burns, and which way it goes.</summary>
+    public float BeamUntil { get; internal set; }
+
+    public float BeamFacing { get; internal set; }
+
+    public ArenaMotion Motion { get; internal set; }
+
+    public Vector2 MotionFrom { get; internal set; }
+    public Vector2 MotionWay { get; internal set; }
+    public float MotionAt { get; internal set; }
+    public float MotionEnds { get; internal set; }
+
+    /// <summary>The machine its healing gun mends now; 0 for none.</summary>
+    public int Mending { get; internal set; }
+
+    /// <summary>When its plate or mantle last held something off, for the view.</summary>
+    public float GuardedAt { get; internal set; } = float.NegativeInfinity;
+
+    /// <summary>The machines the assault under way has met already.</summary>
+    internal List<int> Struck { get; } = [];
+
+    public bool Moving(float now) => Motion != ArenaMotion.None;
+
+    /// <summary>Whether something of it is under way that a change would cut off.</summary>
+    public bool Busy(float now) => Motion != ArenaMotion.None || BeamUntil > now || OverUntil > now;
+
+    /// <summary>A hero that fell comes back with nothing of it.</summary>
+    internal void End()
+    {
+        (PlateUntil, MantleUntil, MantleLeft, BoostUntil, StepAgainUntil) = (0, 0, 0, 0, 0);
+        (OverUntil, CoolUntil, BeamUntil, Motion, Mending) = (0, 0, 0, ArenaMotion.None, 0);
+        Struck.Clear();
+    }
+
+    internal void MixInto(Action<long> mix)
+    {
+        foreach (var value in (ReadOnlySpan<float>)[PlateUntil, MantleUntil, MantleLeft, BoostUntil, StepAgainUntil, OverUntil, CoolUntil, BeamUntil, BeamFacing,
+            MotionFrom.X, MotionFrom.Y, MotionWay.X, MotionWay.Y, MotionEnds])
+            mix(BitConverter.SingleToInt32Bits(value));
+        mix((int)Motion);
+        mix(Mending);
+        foreach (var struck in Struck)
+            mix(struck);
+    }
+}
+
+/// <summary>A turret a hero of the builder's line has set up.</summary>
+public sealed record ArenaTurret(Construction Building, PlayerId Owner, int Team, float From, float Until);
+
+/// <summary>What an ability has done to a machine, hero, troop or not, each until a time of the world's.</summary>
+public sealed class ArenaStatus
+{
+    /// <summary>The share of its speed it lacks.</summary>
+    public float Slow { get; internal set; }
+
+    public float SlowUntil { get; internal set; }
+    public float StunUntil { get; internal set; }
+
+    /// <summary>Until when it cannot be stunned again.</summary>
+    public float StunGuard { get; internal set; }
+
+    /// <summary>While a blow has it in the air: straight up and down again.</summary>
+    public float LiftFrom { get; internal set; }
+
+    public float LiftUntil { get; internal set; }
+
+    public float SilentUntil { get; internal set; }
+    public float HotUntil { get; internal set; }
+}
+
+/// <summary>
+/// What an ability has put on the ground: a circle, or with a <paramref name="length"/> a strip along <paramref name="way"/>, both
+/// with <see cref="At"/> in the middle. It strikes from <paramref name="strikeAt"/> on and is gone at <paramref name="until"/>.
+/// </summary>
+public sealed class ArenaZone(int id, string kind, PlayerId owner, int team, Vector2 way, float length, float radius, float from, float strikeAt, float until, float share)
+{
+    public int Id { get; } = id;
+
+    /// <summary>The ability's id.</summary>
+    public string Kind { get; } = kind;
+
+    public PlayerId Owner { get; } = owner;
+    public int Team { get; } = team;
+    public Vector2 At { get; internal set; }
+    public Vector2 Way { get; } = way;
+    public float Length { get; } = length;
+
+    /// <summary>A circle's radius, or half a strip's width.</summary>
+    public float Radius { get; } = radius;
+
+    public float From { get; } = from;
+    public float StrikeAt { get; } = strikeAt;
+    public float Until { get; } = until;
+
+    /// <summary>Half the angle of a cone in degrees, with <see cref="At"/> its tip; 0 for a circle or a strip.</summary>
+    public float Half { get; init; }
+
+    /// <summary>What its damage is multiplied by.</summary>
+    public float Share { get; } = share;
+
+    /// <summary>The parts of a strip struck so far, and whom.</summary>
+    internal int Done { get; set; }
+
+    internal List<int> Struck { get; } = [];
+}
+
 /// <summary>
 /// An arena under way: its buildings, troops, points and boss, and what each hero has grown to. The teams, the clock, the bots
 /// and the end are the <see cref="BattleRun"/>'s, the heroes themselves <see cref="WiredState"/>s, as in any battle.
@@ -131,6 +314,9 @@ public sealed class ArenaRun(ArenaMap map, ArenaOptions options)
 
     public ArenaOptions Options { get; } = options;
 
+    /// <summary>What the proving ground keeps; null in a match.</summary>
+    public ArenaProving? Proving { get; } = options.Proving ? new ArenaProving() : null;
+
     public List<ArenaBuilding> Buildings { get; } = [];
 
     public List<ArenaPointState> Points { get; } = [.. map.Points.Select(p => new ArenaPointState(p))];
@@ -139,6 +325,16 @@ public sealed class ArenaRun(ArenaMap map, ArenaOptions options)
     public List<ArenaTroop> Troops { get; } = [];
 
     public PlayerMap<ArenaHero> Heroes { get; } = [];
+
+    /// <summary>What abilities have put on the ground, in the order it came, and what they have done to machines, by their ids. Only with growth.</summary>
+    public List<ArenaZone> Zones { get; } = [];
+
+    public SortedDictionary<int, ArenaStatus> Statuses { get; } = [];
+
+    /// <summary>The turrets heroes have set up, in the order they came. Only with growth.</summary>
+    public List<ArenaTurret> Turrets { get; } = [];
+
+    internal int NextZone { get; set; } = 1;
 
     /// <summary>Waves sent so far, and when the next one comes (world time).</summary>
     public int Wave { get; internal set; }
@@ -155,6 +351,18 @@ public sealed class ArenaRun(ArenaMap map, ArenaOptions options)
     internal Machine? BossMachine { get; set; }
 
     internal float BossHitAt { get; set; } = float.NegativeInfinity;
+
+    /// <summary>How the fight against the boss of a growing arena stands, while it is there.</summary>
+    public ArenaBossFight? Fight { get; internal set; }
+
+    /// <summary>Whether the next boss has been announced.</summary>
+    internal bool BossTold { get; set; }
+
+    /// <summary>The boss of a growing arena that comes next: they take turns, the Bumblebee first.</summary>
+    public ArenaBossKind NextBoss => Proving?.Called ?? ArenaBosses.All[(BossCame + (Options.Boss == ArenaBosses.Gorilla ? 1 : 0)) % ArenaBosses.All.Count];
+
+    /// <summary>Which boss of a growing arena made each team stronger last.</summary>
+    public ArenaBossKind?[] BoostOf { get; } = [null, null];
 
     /// <summary>Until when each team is stronger for having beaten it.</summary>
     public float[] BoostUntil { get; } = [float.NegativeInfinity, float.NegativeInfinity];
@@ -247,11 +455,15 @@ public sealed class ArenaRun(ArenaMap map, ArenaOptions options)
 
     /// <summary>What a team's heroes deal more, with its points and the boss' fall.</summary>
     public float DamageOf(int team, float now) =>
-        1 + ArenaBalance.PointDamage * PointsOf(team) + (Boosted(team, now) ? ArenaBalance.BossDamage : 0);
+        1 + ArenaBalance.PointDamage * PointsOf(team) + (Boosted(team, now) ? Options.Growth ? BoostOf[team]?.Damage ?? 0 : ArenaBalance.BossDamage : 0);
+
+    /// <summary>What a team's heroes drive faster after a boss' fall, as a share.</summary>
+    public float SpeedOf(int team, float now) => team >= 0 && Boosted(team, now) ? BoostOf[team]?.Speed ?? 0 : 0;
 
     public void MixInto(Action<long> mix)
     {
         void MixFloat(float value) => mix(BitConverter.SingleToInt32Bits(value));
+        Proving?.MixInto(mix);
         mix(Wave);
         MixFloat(NextWave);
         mix(Boss ?? -1);
@@ -298,6 +510,43 @@ public sealed class ArenaRun(ArenaMap map, ArenaOptions options)
                 mix(by.Value);
                 MixFloat(at);
             }
+            if (!Options.Growth)
+                continue;
+            mix(hero.Stage);
+            mix(hero.WeaponMk);
+            MixFloat(hero.ChangeUntil ?? -1);
+            mix(hero.Choices[0] * 4 + hero.Choices[1]);
+            foreach (var ready in hero.ReadyAt)
+                MixFloat(ready);
+            hero.Powers.MixInto(mix);
+        }
+        if (!Options.Growth)
+            return;
+        Fight?.MixInto(mix);
+        foreach (var boost in BoostOf)
+            MixFloat(boost?.Speed ?? -1);
+        foreach (var zone in Zones)
+        {
+            mix(zone.Id);
+            MixFloat(zone.At.X);
+            MixFloat(zone.At.Y);
+            mix(zone.Done);
+        }
+        foreach (var turret in Turrets)
+        {
+            mix(turret.Building.Id);
+            MixFloat(turret.Until);
+        }
+        foreach (var (id, status) in Statuses)
+        {
+            mix(id);
+            foreach (var value in (ReadOnlySpan<float>)[status.Slow, status.SlowUntil, status.StunUntil, status.StunGuard, status.LiftUntil, status.SilentUntil, status.HotUntil])
+                MixFloat(value);
+        }
+        foreach (var troop in Troops)
+        {
+            mix(troop.Team);
+            MixFloat(troop.FallsAt ?? -1);
         }
     }
 }

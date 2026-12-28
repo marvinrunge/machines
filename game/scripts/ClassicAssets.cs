@@ -324,7 +324,7 @@ public sealed partial class ClassicAssets
     private bool Sharp(string relative) =>
         relative.Replace('\\', '/').StartsWith("models/planet/", StringComparison.OrdinalIgnoreCase)
             ? GraphicsSettings.Terrain != TerrainLook.Original
-            : Models != ModelLook.Original && !relative.EndsWith("/scrn1.bmp", StringComparison.OrdinalIgnoreCase);
+            : Models != ModelLook.Original && (!relative.EndsWith("/scrn1.bmp", StringComparison.OrdinalIgnoreCase) || HdTextures.Redrawn(relative));
 
     /// <summary>The ids of every machine and building exported in a race's colour (for <see cref="Warmup"/>).</summary>
     public IEnumerable<string> ModelIds(Race race) =>
@@ -452,8 +452,31 @@ public sealed partial class ClassicAssets
     {
         var folder = Path.GetFileNameWithoutExtension(modelsFile.Replace('\\', '/'));
         return Cached(_meshes, $"artefact/{folder}/{name}".ToLowerInvariant(),
-            () => ArtefactPath(folder, name) is { } path ? MeshFromJson(path) : null);
+            () => (RemadeObject(folder, name) ?? ArtefactPath(folder, name)
+                ?? (NatureOf.GetValueOrDefault(name) is { } home ? ArtefactPath(home, name) : null)) is { } path ? MeshFromJson(path) : null);
     }
+
+    /// <summary>What grows and stands on the arena's other planets beside the hills' own rock, and the planet whose objects hold it.</summary>
+    private static readonly Dictionary<string, string> NatureOf = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["baob"] = "m_desert", ["rok4"] = "m_moon", ["spike"] = "m_moon", ["spike2"] = "m_moon",
+    };
+
+    /// <summary>
+    /// A map's object built anew for the HD look (user 2026-12-26: the stations' machinery, the temple, the asteroids ...):
+    /// <c>classic/built/objects/&lt;name&gt;.json</c>, or <c>&lt;planet&gt;-&lt;name&gt;.json</c> where planets have different objects of one
+    /// name (door, light, walla). It stands exactly where the original's does. Null in the other looks and where there is none.
+    /// </summary>
+    private string? RemadeObject(string planet, string name)
+    {
+        if (Models != ModelLook.Hd || _planetFolder is null)
+            return null;
+        var folder = ObjectTrial ?? Path.Combine(_planetFolder, "..", "built", "objects");
+        return new[] { $"{planet}-{name}", name }.Select(n => Path.Combine(folder, n.ToLowerInvariant() + ".json")).FirstOrDefault(File.Exists);
+    }
+
+    // For trying them out (MACHINES_OBJECT_TRIAL=<folder>): objects from there only.
+    private static readonly string? ObjectTrial = System.Environment.GetEnvironmentVariable("MACHINES_OBJECT_TRIAL") is { Length: > 0 } objects ? objects : null;
 
     private string? ArtefactPath(string folder, string name)
     {
@@ -1281,6 +1304,18 @@ public sealed partial class ClassicAssets
             material.RoughnessTexture = rough;
             material.RoughnessTextureChannel = BaseMaterial3D.TextureChannel.Red;
             material.Roughness = 1;
+            // A planet's texture drawn again says itself where its metal is bare (tools/ground-tiles).
+            if (race is null && HdTextures.Redrawn(texture))
+            {
+                material.SetMeta("redrawn", texture);
+                material.NormalScale = 1;
+                if (LoadPng(HdTextures.MetalPath(texture), Image.CompressSource.Generic) is { } bare)
+                {
+                    material.MetallicTexture = bare;
+                    material.MetallicTextureChannel = BaseMaterial3D.TextureChannel.Red;
+                    material.Metallic = ModelMetal;
+                }
+            }
             // Bare metal where the texture is grey and light (HdTextures.MakeMetalMap). A texture tinted by a
             // colour (the race's paint on grey) is paint, however grey the picture.
             if (race is not null && Upgraded && MakeMetalMap(texture)
@@ -1337,7 +1372,8 @@ public sealed partial class ClassicAssets
         // The planets' water tiles move on the painted ground: the lakes and rivers (watr*, the hills' wat00), the
         // falling water (watfal) and the foam at its foot (watflw).
         var name = Path.GetFileName(texture).ToLowerInvariant();
-        var hills = texture.Contains("/hilly/", StringComparison.OrdinalIgnoreCase) || texture.Contains("/talonth8/", StringComparison.OrdinalIgnoreCase);
+        var hills = texture.Contains("/hilly/", StringComparison.OrdinalIgnoreCase) || texture.Contains("/talonth8/", StringComparison.OrdinalIgnoreCase)
+            || texture.Contains("/roller/", StringComparison.OrdinalIgnoreCase);
         var kind = name.StartsWith("watfal") ? 1 : name.StartsWith("watflw") ? 2 : name.StartsWith("watr") || (hills && name.StartsWith("wat00")) ? 0 : -1;
         if (GraphicsSettings.Terrain == TerrainLook.Painted && race is null && material.AlbedoTexture is { } water && kind >= 0)
         {
@@ -1471,7 +1507,10 @@ public sealed partial class ClassicAssets
     {
         // The download brings the HD models' maps compressed and packed, without the pictures (tools/release/hd-set.py).
         if (!File.Exists(path))
-            return File.Exists(path + Packed) && Unpacked(path + Packed) is { } packed ? ImageTexture.CreateFromImage(NoLarger(packed, most)) : null;
+            return File.Exists(path + Packed) && Unpacked(path + Packed) is { } packed ? ImageTexture.CreateFromImage(NoLarger(packed, most))
+                // Of an enlarged picture it brings the compressed one alone where there is one (tools/release/looks.py).
+                : File.Exists(path + ".dds") && new Image() is var alone && alone.LoadDdsFromBuffer(File.ReadAllBytes(path + ".dds")) == Error.Ok && !alone.IsEmpty()
+                    ? ImageTexture.CreateFromImage(NoLarger(alone, most)) : null;
         var kept = path + ".dds";
         if (File.Exists(kept) && File.GetLastWriteTimeUtc(kept) >= File.GetLastWriteTimeUtc(path)
             && new Image() is var compressed && compressed.LoadDdsFromBuffer(File.ReadAllBytes(kept)) == Error.Ok && !compressed.IsEmpty())

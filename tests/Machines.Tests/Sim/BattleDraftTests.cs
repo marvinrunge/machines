@@ -71,7 +71,7 @@ public class BattleDraftTests
         // The locators: the crab a start beside Grunt 1, the glider on the second row.
         Assert.Equal(new[] { 1, 2 }, new[] { "geo1", "geo3" }.Select(id => tree[id].Tier));
         // The machines with automatic mounts fight among the lines' other ends.
-        Assert.Equal(new[] { 8, 8, 8 }, new[] { "commander7", "manta7", "boss4" }.Select(id => tree[id].Tier));
+        Assert.Equal(new[] { 8, 8, 8, 8 }, new[] { "commander7", "manta7", "boss4", "knight6" }.Select(id => tree[id].Tier));
         Assert.All(WiredCatalogue.Chassis, c => Assert.InRange(tree[c.Id].Tier, 1, BattleCatalogue.MostTier));
 
         var grunt2 = tree["grunt2"];

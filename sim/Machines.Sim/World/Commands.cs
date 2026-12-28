@@ -236,11 +236,38 @@ public sealed record WiredSpecialCommand(Race Race, bool On = true) : WiredComma
 /// <summary>In an arena, calls the hero back to its core: it comes there after a few seconds standing still and unharmed. Without <paramref name="On"/> it stays.</summary>
 public sealed record WiredRecallCommand(Race Race, bool On = true) : WiredCommand(Race);
 
+/// <summary>In an arena whose heroes grow, uses the ability of the hero's line in <paramref name="Slot"/> (0 to 2) at or towards <paramref name="Aim"/>.</summary>
+public sealed record ArenaSkillCommand(Race Race, int Slot, Vector2 Aim) : WiredCommand(Race);
+
+/// <summary>In an arena whose heroes grow, takes one of the two upgrades (0 or 1) that the change to <paramref name="Stage"/> (1 or 2) brought.</summary>
+public sealed record ArenaChoiceCommand(Race Race, int Stage, int Choice) : WiredCommand(Race);
+
 /// <summary>A constructor hero places a tower of the catalogue (<c>WiredCatalogue.Towers</c>) near it, turned by <paramref name="Orientation"/> degrees, and pays for it. Needs no open hangar.</summary>
 public sealed record WiredTowerCommand(Race Race, string Tower, Vector2 Position, int Orientation) : WiredCommand(Race);
 
 /// <summary>Pulls down one of the race's towers near the hero, for part of its price. Needs no open hangar.</summary>
 public sealed record WiredScrapTowerCommand(Race Race, int Tower) : WiredCommand(Race);
+
+/// <summary>What only the arena's proving ground takes (<see cref="ArenaOptions.Proving"/>).</summary>
+public abstract record ArenaProvingCommand(Race Race) : WiredCommand(Race);
+
+/// <summary>Makes the hero a machine of a line at a level, with a variant's weapons at <paramref name="WeaponMk"/> and the choices of both changes (0, 1, or -1 for none).</summary>
+public sealed record ArenaProvingHeroCommand(Race Race, string Line, string Variant, int Level, int WeaponMk = 1, int First = -1, int Second = -1) : ArenaProvingCommand(Race);
+
+/// <summary>Sets heroes down before the player's: enemies or <paramref name="Mates"/>, to fight or, <paramref name="Still"/>, to stand there.</summary>
+public sealed record ArenaProvingGuestsCommand(Race Race, string Line, string Variant, int Level, int Count, bool Still, bool Mates = false) : ArenaProvingCommand(Race);
+
+/// <summary>Sets five troops of the enemy's down before the hero.</summary>
+public sealed record ArenaProvingTroopsCommand(Race Race, bool Still) : ArenaProvingCommand(Race);
+
+/// <summary>Calls one of the bosses to its lair, and the hero before it.</summary>
+public sealed record ArenaProvingBossCommand(Race Race, string Boss) : ArenaProvingCommand(Race);
+
+/// <summary>Takes everything that was set down off the ground.</summary>
+public sealed record ArenaProvingClearCommand(Race Race) : ArenaProvingCommand(Race);
+
+/// <summary>Whether the hero's abilities have no wait, and whether nothing hurts it.</summary>
+public sealed record ArenaProvingRulesCommand(Race Race, bool Free, bool Shield) : ArenaProvingCommand(Race);
 
 /// <summary>What only the proving ground takes (<see cref="WiredOptions.Proving"/>).</summary>
 public abstract record WiredProvingCommand(Race Race) : WiredCommand(Race);

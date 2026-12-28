@@ -6,7 +6,7 @@ using NVector2 = System.Numerics.Vector2;
 
 namespace Machines.Game;
 
-// For automated checks of the machines at the lines' ends that came last, Imperator, Manta, Bumblebee and the rebuilt Phantom:
+// For automated checks of the machines at the lines' ends that came last, Imperator, Paladin, Manta, Bumblebee and the rebuilt Phantom:
 // MACHINES_WIRED_SCENE=<folder>,newmachines has the hero buy each on the tree, wear small, great and mixed weapons on every
 // mount, drive, and fire every gun, seen from the hangar, from outside and through its own eyes, and logs where the shots
 // start against the barrels' ends. MACHINES_SCENE_CHASSIS names one or more of them (with +), for shorter runs.
@@ -17,6 +17,9 @@ public partial class Game
         ("commander7", "commander6",
             [(Mounting.Left, "BOLTER"), (Mounting.Right, "FLAME_THROWER2"), (Mounting.Auto1, "BOLTER"), (Mounting.Auto2, "PULSE_RIFLE"), (Mounting.Auto3, "BOLTER")],
             [(Mounting.Left, "PLASMA_CANNON2"), (Mounting.Right, "PULSE_CANNON"), (Mounting.Auto1, "MULTI_LAUNCHER3"), (Mounting.Auto2, "MULTI_LAUNCHER3"), (Mounting.Auto3, "AUTO_CANNON")]),
+        ("knight6", "knight5",
+            [(Mounting.Left, "MULTI_LAUNCHER4"), (Mounting.Right, "MULTI_LAUNCHER4"), (Mounting.Auto1, "MULTI_LAUNCHER4"), (Mounting.Auto2, "MULTI_LAUNCHER4")],
+            [(Mounting.Left, "PLASMA_CANNON2"), (Mounting.Right, "PLASMA_CANNON2"), (Mounting.Auto1, "MULTI_LAUNCHER4"), (Mounting.Auto2, "MULTI_LAUNCHER4")]),
         ("manta7", "reaper5",
             [(Mounting.Left, "BOLTER"), (Mounting.Right, "PULSE_RIFLE"), (Mounting.Auto1, "AUTO_CANNON"), (Mounting.Auto2, "PLASMA_RIFLE"), (Mounting.Auto3, "BOLTER")],
             [(Mounting.Left, "PLASMA_CANNON2"), (Mounting.Right, "PLASMA_CANNON2"), (Mounting.Auto1, "MULTI_LAUNCHER3"), (Mounting.Auto2, "MULTI_LAUNCHER3"), (Mounting.Auto3, "PULSE_RIFLE")]),

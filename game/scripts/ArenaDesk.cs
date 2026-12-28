@@ -25,48 +25,71 @@ public abstract class ArenaDesk : HangarDesk
 
     public override HeroBuild Build(HeroLoadout loadout) => State.Resolve(Data, loadout);
 
-    /// <summary>The arena's six machines carry and supply what the arena says, not the tree of Wired.</summary>
+    /// <summary>What the hero is as the arena has it, on a chassis the desk shows.</summary>
+    protected abstract ArenaMachine? Machine(string chassis);
+
+    /// <summary>The arena's machines carry and supply what the arena says, not the tree of Wired.</summary>
     public override string Facts(WiredChassis chassis) =>
-        HangarText.Plate(ArenaCatalogue.Machine(chassis.Id) is { } machine ? chassis with { Load = machine.Load, Power = machine.Power } : chassis);
+        HangarText.Plate(Machine(chassis.Id) is { } machine ? chassis with { Load = machine.Load, Power = machine.Power } : chassis);
+
+    /// <summary>A hero of a line has one place for an ability it buys: its own three have their keys.</summary>
+    protected static bool OneAbility(WiredSlot slot) => slot.Kind != WiredSlotKind.Ability || slot.Index == 0;
 
     public override IEnumerable<HangarGood> Tree() => [];
 
     public override bool Reached(string chassis) => false;
 
     /// <summary>What a machine of the arena is good at, in the player's language (de.po has it under the context arena).</summary>
-    public static string Role(ArenaMachine machine) => Godot.TranslationServer.Translate(machine.Role, "arena");
+    public static string Role(ArenaLine line) => Godot.TranslationServer.Translate(line.Role, "arena");
 
-    /// <summary>A machine's figures in a line: hit points, armour, speed.</summary>
-    public static string Figures(ArenaMachine machine) =>
-        Lang.T("{0} hit points · {1} armour · {2} m/s", machine.HitPoints, machine.Armour,
-            machine.Speed.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture).Replace('.', Lang.Code == "de" ? ',' : '.'));
-
-    /// <summary>What a machine is for, in a sentence.</summary>
-    public static string About(ArenaMachine machine) => Lang.T(machine.Chassis switch
-    {
-        "grunt3" => "Does everything well and nothing best. A good first machine.",
-        "reaper3" => "The fastest of the six. Hunts heroes that are alone, but does not last under a tower.",
-        "overseer3" => "Much power for modules and abilities. Strongest beside its team-mates.",
-        "knight3" => "The toughest of the six. Stands in front and takes the fire for the troops.",
-        "ballista3" => "The hardest hits and room for launchers. Breaks towers and gates.",
-        _ => "Slots for heavy weapons. Weak at first, frightening once it has bought them.",
-    });
+    /// <summary>An ability in a line: its name and how long it waits; the anchor, which has no wait, by its name alone.</summary>
+    public static string Named(ArenaSkill skill) => skill.Wait > 0 ? $"{Lang.T(skill.Name)}  ·  {(int)skill.Wait} s" : Lang.T(skill.Name);
 }
 
 /// <summary>
-/// The machine for the next arena on the hangar's turntable: six to choose from, all with the same two bolters. Only its paint is
-/// the player's to change.
+/// The line for the next arena on the hangar's turntable: seven to choose from, each with its weapons to choose, and a look at what
+/// it grows into. Its paint is the player's to change.
 /// </summary>
 public sealed class ArenaDraftDesk(GameData data, ClassicAssets assets) : ArenaDesk
 {
-    private const string Later = "weapons are bought in the match";
+    private const string Later = "its weapons are its line's";
 
-    private WiredState _state = Draft(data, ArenaSettings.Machine);
+    private int _stage;
+    private WiredState _state = Draft(data, ArenaSettings.Line, ArenaSettings.Variant, 0);
 
     protected override WiredState State => _state;
 
-    /// <summary>The machine chosen.</summary>
-    public static ArenaMachine Chosen => ArenaCatalogue.Machine(ArenaSettings.Machine)!;
+    protected override ArenaMachine? Machine(string chassis) => Row(chassis) is var (line, stage) ? ArenaLines.Machine(line, Armed(line), stage) : null;
+
+    /// <summary>The stage of the line on show; the match always begins with the first.</summary>
+    public int Stage
+    {
+        get => _stage;
+        set
+        {
+            _stage = value;
+            Redraft();
+        }
+    }
+
+    /// <summary>What the line is armed with.</summary>
+    public ArenaVariant Variant
+    {
+        get => ArenaSettings.Variant;
+        set
+        {
+            ArenaSettings.Variant = value;
+            Redraft();
+        }
+    }
+
+    private void Redraft() => _state = Draft(data, ArenaSettings.Line, ArenaSettings.Variant, _stage);
+
+    private static ArenaVariant Armed(ArenaLine line) => line == ArenaSettings.Line ? ArenaSettings.Variant : line.Variants[0];
+
+    /// <summary>Which line's which stage a chassis is.</summary>
+    private static (ArenaLine Line, int Stage)? Row(string chassis) =>
+        ArenaLines.Of(chassis) is { } line ? (line, line.Stages.Select(s => s.Chassis).ToList().IndexOf(chassis)) : null;
 
     public override GameData Data => data;
 
@@ -90,26 +113,32 @@ public sealed class ArenaDraftDesk(GameData data, ClassicAssets assets) : ArenaD
 
     public override string Title => "Machines";
 
-    public override string Hint => "Everyone starts with the same weapons.";
+    public override string Hint => "The weapons stay for the whole match.";
+
+    public override bool HasSlot(WiredSlot slot, WiredChassis chassis) => OneAbility(slot);
 
     public override IReadOnlyList<HangarShelf> Shelves => [HangarShelf.Chassis];
 
     public override HangarShelf FirstShelf => HangarShelf.Chassis;
 
-    /// <summary>A hero's first state on a machine, as the match sets it down.</summary>
-    private static WiredState Draft(GameData data, string machine) =>
-        WiredState.ForBattle(data, Race.Red, new BattleHero(Race.Red, "", machine, ArenaCatalogue.StartKit(machine)), 1);
+    /// <summary>A hero's state at a stage of its line, as the match sets it down there.</summary>
+    private static WiredState Draft(GameData data, ArenaLine line, ArenaVariant variant, int stage) =>
+        WiredState.ForBattle(data, Race.Red, new BattleHero(Race.Red, "", line.Stages[stage].Chassis,
+            [.. variant.Kits[stage].Select(k => new BattleItem(k.Weapon, WiredSlot.Weapon(k.Mounting), 1, k.Copies))]), 1);
 
-    public override HeroBuild Build(HeroLoadout loadout) =>
-        new ArenaForm(ArenaCatalogue.Machine(loadout.Chassis.Catalogue) ?? Chosen, 1).Resolve(data, loadout);
-
-    public override IEnumerable<HangarGood> Goods(WiredKind kind) => kind != WiredKind.Chassis ? [] : ArenaCatalogue.Machines.Select((machine, at) =>
+    public override HeroBuild Build(HeroLoadout loadout)
     {
-        var worn = machine.Chassis == ArenaSettings.Machine;
-        return new HangarGood(worn ? Loadout.Chassis : new WiredItem(-100 - at, WiredKind.Chassis, machine.Chassis)) { Step = worn ? ChassisStep.Worn : ChassisStep.Owned };
+        var (line, stage) = Row(loadout.Chassis.Catalogue) ?? (ArenaSettings.Line, _stage);
+        return new ArenaForm(ArenaLines.Machine(line, Armed(line), stage), ArenaLines.From[stage]).Resolve(data, loadout);
+    }
+
+    public override IEnumerable<HangarGood> Goods(WiredKind kind) => kind != WiredKind.Chassis ? [] : ArenaLines.All.Select((line, at) =>
+    {
+        var worn = line == ArenaSettings.Line;
+        return new HangarGood(worn && _stage == 0 ? Loadout.Chassis : new WiredItem(-100 - at, WiredKind.Chassis, line.Chassis)) { Step = worn ? ChassisStep.Worn : ChassisStep.Owned };
     });
 
-    public override string? Pointing(HangarGood good, bool onTree) => ArenaCatalogue.Machine(good.Item.Catalogue) is { } machine ? About(machine) : null;
+    public override string? Pointing(HangarGood good, bool onTree) => ArenaLines.Of(good.Item.Catalogue) is { } line ? Lang.T(line.About) : null;
 
     public override string? WhyNot(HangarGood good, WiredSlot slot, bool replace = false) => Later;
 
@@ -131,12 +160,13 @@ public sealed class ArenaDraftDesk(GameData data, ClassicAssets assets) : ArenaD
     public override string? Wear(HangarGood chassis)
     {
         ArenaSettings.Machine = chassis.Item.Catalogue;
-        _state = Draft(data, chassis.Item.Catalogue);
+        _stage = 0;
+        Redraft();
         return null;
     }
 
-    /// <summary>On another machine: its own two bolters, whatever the last one had.</summary>
-    public override HeroLoadout Trying(HangarGood chassis) => Draft(data, chassis.Item.Catalogue).Loadout;
+    /// <summary>On another machine: its own weapons, whatever the last one had.</summary>
+    public override HeroLoadout Trying(HangarGood chassis) => ArenaLines.Of(chassis.Item.Catalogue) is { } line ? Draft(data, line, Armed(line), 0).Loadout : Loadout;
 
     public override bool IsSpare(HangarGood good) => false;
 
@@ -151,6 +181,15 @@ public sealed class ArenaDraftDesk(GameData data, ClassicAssets assets) : ArenaD
 public sealed class ArenaShopDesk(Game game, ClassicAssets assets) : ArenaDesk
 {
     protected override WiredState State => game.World.Wired!.Heroes[Game.Me];
+
+    private ArenaHero? Hero => World.ArenaHeroOf(Game.Me);
+
+    /// <summary>The line the hero grows along; null in an arena without growth, whose shop sells weapons.</summary>
+    public ArenaLine? Line => Hero?.Line;
+
+    private const string Lines = "its weapons are its line's";
+
+    protected override ArenaMachine? Machine(string chassis) => Hero?.Machine;
 
     private GameWorld World => game.World;
 
@@ -168,7 +207,13 @@ public sealed class ArenaShopDesk(Game game, ClassicAssets assets) : ArenaDesk
 
     public override string Hint => "Right click takes off, or sells a spare.";
 
-    public override IReadOnlyList<HangarShelf> Shelves => [HangarShelf.Weapons, HangarShelf.Modules, HangarShelf.Abilities, HangarShelf.Upgrades];
+    public override IReadOnlyList<HangarShelf> Shelves => Line is null
+        ? [HangarShelf.Weapons, HangarShelf.Modules, HangarShelf.Abilities, HangarShelf.Upgrades]
+        : [HangarShelf.Upgrades, HangarShelf.Modules, HangarShelf.Abilities];
+
+    public override HangarShelf FirstShelf => Shelves[0];
+
+    public override bool HasSlot(WiredSlot slot, WiredChassis chassis) => Line is null || OneAbility(slot);
 
     /// <summary>The bank is left out: it grows all the time, and the page follows it by itself.</summary>
     public override int Stamp
@@ -179,6 +224,7 @@ public sealed class ArenaShopDesk(Game game, ClassicAssets assets) : ArenaDesk
             foreach (var item in State.Items)
                 hash.Add(item);
             hash.Add(State.Form?.Level ?? 0);
+            hash.Add(Hero?.Stage ?? 0);
             return hash.ToHashCode();
         }
     }
@@ -194,11 +240,13 @@ public sealed class ArenaShopDesk(Game game, ClassicAssets assets) : ArenaDesk
             WiredKind.Ability => WiredCatalogue.Abilities.Select(a => a.Id),
             _ => [],
         };
-        return spares.Concat(sold.Where(ArenaCatalogue.Sells).OrderBy(WiredCatalogue.Price).ThenBy(id => id, StringComparer.Ordinal)
+        return spares.Concat(sold.Where(id => Line is { } line ? ArenaCatalogue.Sells(id, line) : ArenaCatalogue.Sells(id)).OrderBy(WiredCatalogue.Price).ThenBy(id => id, StringComparer.Ordinal)
             .Select((id, at) => new HangarGood(new WiredItem(-1 - at - 1000 * (int)kind, kind, id), State.Priced(WiredCatalogue.Price(id))) { Deal = HangarDeal.Buy }));
     }
 
+    /// <summary>What it wears that has Mks; the weapons of a line go up all together, so that one card stands for them.</summary>
     public override IEnumerable<HangarGood> Upgrades() => State.Items.Where(i => i.Kind is WiredKind.Weapon or WiredKind.Module && Loadout.Holds(i.Id))
+        .Where((item, _) => Line is null || item.Kind != WiredKind.Weapon || item.Id == State.Items.First(i => i.Kind == WiredKind.Weapon && Loadout.Holds(i.Id)).Id)
         .Select(i => State.UpgradePrice(i) is { } price
             ? new HangarGood(i) { Deal = HangarDeal.Upgrade, Amount = price, Stays = true }
             : new HangarGood(i, Locked: "that has no higher Mk") { Stays = true });
@@ -210,6 +258,8 @@ public sealed class ArenaShopDesk(Game game, ClassicAssets assets) : ArenaDesk
 
     public override string? WhyNot(HangarGood good, WiredSlot slot, bool replace = false)
     {
+        if (Line is not null && good.Item.Kind == WiredKind.Weapon)
+            return Lines;
         if (Loadout.WhyNotFit(good.Item, slot) is { } misfit)
             return misfit;
         var (join, lowest) = Joining(good, slot, replace);
@@ -222,7 +272,7 @@ public sealed class ArenaShopDesk(Game game, ClassicAssets assets) : ArenaDesk
         return State.WhyNotWear(Data, Trying(good, slot, replace));
     }
 
-    public override string? WhyNotWear(HangarGood chassis) => "the machine stays the same for the whole match";
+    public override string? WhyNotWear(HangarGood chassis) => Line is null ? "the machine stays the same for the whole match" : "it changes by itself at levels 5 and 9";
 
     public override string? Put(HangarGood good, WiredSlot slot, bool replace = false)
     {
@@ -236,10 +286,12 @@ public sealed class ArenaShopDesk(Game game, ClassicAssets assets) : ArenaDesk
         return null;
     }
 
-    public override int? CopyPrice(WiredSlot slot) => HasRoom(slot) ? State.Priced(WiredCatalogue.Price(CopyWeapon(slot)!)) : null;
+    public override int? CopyPrice(WiredSlot slot) => Line is null && HasRoom(slot) ? State.Priced(WiredCatalogue.Price(CopyWeapon(slot)!)) : null;
 
     public override string? WhyNoCopy(WiredSlot slot)
     {
+        if (Line is not null)
+            return Lines;
         if (CopyWeapon(slot) is not { } weapon)
             return NoWeapon;
         var copy = Copy(weapon);
@@ -256,6 +308,8 @@ public sealed class ArenaShopDesk(Game game, ClassicAssets assets) : ArenaDesk
 
     public override string? TakeOff(WiredItem item)
     {
+        if (Line is not null && item.Kind == WiredKind.Weapon)
+            return Lines;
         game.Issue(new WiredUnequipCommand(Game.Player, item.Id));
         return null;
     }

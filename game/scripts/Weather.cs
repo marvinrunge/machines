@@ -21,11 +21,12 @@ public partial class Weather : Node3D
 
     private static readonly Dictionary<string, Kind> Planets = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["m_desert"] = Kind.Desert, ["desspy"] = Kind.Desert, ["daynight"] = Kind.Desert, ["desert"] = Kind.Desert, ["wrackoede"] = Kind.Desert,
+        ["m_desert"] = Kind.Desert, ["desspy"] = Kind.Desert, ["daynight"] = Kind.Desert, ["desert"] = Kind.Desert, ["wrackoede"] = Kind.Desert, ["arena_desert"] = Kind.Desert,
         ["m_green"] = Kind.Green, ["mgreendn"] = Kind.Green, ["m_dales"] = Kind.Green, ["mdalesdn"] = Kind.Green, ["finger"] = Kind.Green,
         ["hilly"] = Kind.Green, ["talonth8"] = Kind.Green, ["arena"] = Kind.Green, ["fortmdn"] = Kind.Green, ["fortmult"] = Kind.Green, ["fortsdn"] = Kind.Green,
         ["fortseig"] = Kind.Green, ["seige"] = Kind.Green, ["5o1"] = Kind.Green,
         ["ice"] = Kind.Ice, ["icedn"] = Kind.Ice, ["micey"] = Kind.Ice, ["miceydn"] = Kind.Ice, ["resfac"] = Kind.Ice,
+        ["arena_gracko"] = Kind.Ash, ["arena_moon"] = Kind.Moon,
         ["gracko"] = Kind.Ash, ["mgrack"] = Kind.Ash, ["dogbar"] = Kind.Ash, ["multidog"] = Kind.Ash, ["commsat"] = Kind.Ash,
         ["m_moon"] = Kind.Moon, ["mmoony"] = Kind.Moon, ["1o1"] = Kind.Moon, ["1o2"] = Kind.Moon, ["1o3"] = Kind.Moon, ["seekndes"] = Kind.Moon,
     };
@@ -251,7 +252,7 @@ public partial class Weather : Node3D
             _drift.AmountRatio = Mathf.Clamp(drift, 0.05f, 1);
             _driftMaterial.SetShaderParameter("wind", Wind);
             _driftMaterial.SetShaderParameter("area", Mathf.Clamp(distance * 0.8f, 40, 260));
-            _driftMaterial.SetShaderParameter("strength", Mathf.Clamp(drift, 0, 1) * (1 - 0.9f * PlanetLook.ForcedDark));
+            _driftMaterial.SetShaderParameter("strength", Mathf.Clamp(drift, 0, 1) * (1 - 0.9f * Mathf.Max(PlanetLook.ForcedDark, PlanetLook.Dusk)));
             _driftMaterial.SetShaderParameter("size", Mathf.Sqrt(seen));
         }
         if (_embers is not null)
@@ -270,7 +271,7 @@ public partial class Weather : Node3D
             // As bright as the day, dark at night.
             if (_clouds.DrawPass1 is QuadMesh { Material: ShaderMaterial cloudLook })
             {
-                var lit = _cloudColour * Mathf.Lerp(1, 0.18f, PlanetLook.Night);
+                var lit = _cloudColour * Mathf.Lerp(1, 0.18f, Mathf.Max(PlanetLook.Night, PlanetLook.Dusk));
                 cloudLook.SetShaderParameter("tint", new Vector3(lit.R, lit.G, lit.B));
             }
         }

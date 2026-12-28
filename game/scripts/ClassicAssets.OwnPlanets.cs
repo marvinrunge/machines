@@ -39,11 +39,32 @@ public sealed partial class ClassicAssets
     ];
 
     /// <summary>
+    /// The arena on Gracko and on the moon (tools/planet-maker/arena_worlds.py), in the same order. Their rock lies only in strips
+    /// on the original's tiles, which would run over an own ground as stripes: it is the hills', toned to the planet's.
+    /// </summary>
+    private static readonly (string Texture, float[] Diffuse)[] GrackoGround =
+    [
+        ("models/planet/gracko/texture4/grnd2_b.bmp", [1, 1, 1, 1]),
+        ("models/planet/hilly/texture4/mud_b.bmp", [0.8f, 0.7f, 0.65f, 1]),
+        ("models/planet/gracko/texture4/grnd2_b.bmp", [0.86f, 0.84f, 0.82f, 1]),
+        ("models/planet/hilly/texture4/rock_b.bmp", [0.75f, 0.68f, 0.7f, 1]),
+    ];
+
+    private static readonly (string Texture, float[] Diffuse)[] MoonGround =
+    [
+        ("models/planet/m_moon/texture4/groun1_b.bmp", [1, 1, 1, 1]),
+        ("models/planet/m_moon/texture4/groun3_b.bmp", [1, 1, 1, 1]),
+        // The moon's yellow sand has the grey of its neighbours in the tile's corners, which shows as a grid.
+        ("models/planet/m_moon/texture4/groun1_b.bmp", [0.8f, 0.76f, 0.66f, 1]),
+        ("models/planet/hilly/texture4/rock_b.bmp", [0.85f, 0.88f, 0.9f, 1]),
+    ];
+
+    /// <summary>
     /// The planets whose kinds of ground run into one another where the look shows the original's pictures as they are (the
     /// original has tiles with the border painted in; an own ground's borders would run in squares): the first kind lies
     /// everywhere, the others over it, clearer towards their edges. The painted look softens the borders itself.
     /// </summary>
-    private static readonly HashSet<string> SoftBorders = new(StringComparer.OrdinalIgnoreCase) { "hilly" };
+    private static readonly HashSet<string> SoftBorders = new(StringComparer.OrdinalIgnoreCase) { "hilly", "gracko", "m_moon" };
 
     /// <summary>What an own planet's water shows, by the planet whose sky it takes; how high it lies says its <c>water.txt</c>.</summary>
     private static readonly Dictionary<string, string> OwnWaters = new(StringComparer.OrdinalIgnoreCase)
@@ -63,6 +84,8 @@ public sealed partial class ClassicAssets
         ["m_desert"] = DesertGround,
         ["daynight"] = DesertGround,
         ["hilly"] = HillsGround,
+        ["gracko"] = GrackoGround,
+        ["m_moon"] = MoonGround,
     };
 
     /// <summary>The folder of one of the remake's own planets, or null when the planet is the original's.</summary>

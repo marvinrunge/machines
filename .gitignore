@@ -31,6 +31,8 @@ classic/*
 classic/meshy/*
 !classic/meshy/textures/
 classic/meshy/textures/*
+# The maps' objects (classic/built/objects): every folder of theirs starts with obj-.
+!classic/meshy/textures/obj-*/
 !classic/meshy/textures/administrator-4-commander-hull/
 !classic/meshy/textures/administrator-4-commander-launcher/
 !classic/meshy/textures/administrator-4-commander-treachery/
@@ -206,6 +208,7 @@ classic/meshy/textures/*
 !classic/meshy/textures/aggressor-6-assassin-abdomen-hand/
 !classic/meshy/textures/aggressor-6-assassin-hand/
 !classic/meshy/textures/aggressor-6-assassin-leg-hand/
+!classic/meshy/textures/aggressor-6-knight-hand/
 !classic/meshy/textures/aggressor-7-manta-hand/
 !classic/meshy/textures/aggressor-7-manta-leg-hand/
 !classic/meshy/textures/aggressor-7-manta-weapon-hand/

@@ -4915,8 +4915,8 @@ msgstr "Ein Turm nimmt dich ins Visier, wenn du unter ihm einen feindlichen Held
 msgid "Middle"
 msgstr "Mitte"
 
-msgid "Hold a point by standing in its circle for {0} seconds: the whole team deals more damage and earns more. The boss between them comes after {1} minutes; whoever beats it is much stronger for {2} seconds."
-msgstr "Nimm einen Punkt ein, indem du {0} Sekunden in seinem Kreis stehst: Das ganze Team macht mehr Schaden und verdient mehr. Der Boss zwischen den Punkten kommt nach {1} Minuten; wer ihn besiegt, ist {2} Sekunden lang viel stärker."
+msgid "Hold a point by standing in its circle for {0} seconds: the whole team deals more damage and earns more."
+msgstr "Nimm einen Punkt ein, indem du {0} Sekunden in seinem Kreis stehst: Das ganze Team macht mehr Schaden und verdient mehr."
 
 msgid "Credits come by themselves, and for heroes, troops and buildings that fall near you. Spend them at your own core ({0}), or while you are down. The way home is on {1}."
 msgstr "Credits kommen von selbst und für Helden, Truppen und Gebäude, die in deiner Nähe fallen. Gib sie am eigenen Kern aus ({0}) oder während du ausgefallen bist. Nach Hause geht es mit {1}."
@@ -4965,6 +4965,78 @@ msgstr "Mehr Schaden und Credits für ihn"
 
 msgid "{0} is lost"
 msgstr "{0} ist verloren"
+
+msgid "Bosses"
+msgstr "Bosse"
+
+msgid "Bumblebee and Gorilla take turns between the points, the first after {0} minutes. Leave the ground they mark before it is struck, and hit them only from inside their circle. Gorilla is weak at its back, where a sign glows after its attacks: its fall means more damage. Bumblebee is weak while its blue ball charges and when it has landed: its fall makes the team faster."
+msgstr "Bumblebee und Gorilla wechseln sich zwischen den Punkten ab, der erste kommt nach {0} Minuten. Fahr vom markierten Boden, bevor der Schlag kommt. Schaden nehmen beide nur von innerhalb ihres Kreises. Der Gorilla ist am Rücken schwach, wo nach seinen Angriffen ein Zeichen leuchtet; sein Fall bringt mehr Schaden. Bumblebee ist schwach, solange seine blaue Kugel lädt und wenn er gelandet ist; sein Fall macht das Team schneller."
+
+msgid "{0} {1} %"
+msgstr "{0} {1} %"
+
+msgid "{0} in {1}"
+msgstr "{0} in {1}"
+
+msgid "{0} % more damage for {1} s"
+msgstr "{0} % mehr Schaden für {1} s"
+
+msgid "{0} % faster for {1} s"
+msgstr "{0} % schneller für {1} s"
+
+msgid "{0} comes in {1} s"
+msgstr "{0} kommt in {1} s"
+
+msgid "{0} is here"
+msgstr "{0} ist da"
+
+msgid "Take it from behind, when the sign on its back glows"
+msgstr "Greif von hinten an, wenn das Zeichen auf dem Rücken leuchtet"
+
+msgid "Shoot at its blue ball while it charges, and at it when it has landed"
+msgstr "Schieß auf die blaue Kugel, während sie lädt, und wenn er gelandet ist"
+
+msgid "Your team beat {0}"
+msgstr "Dein Team hat {0} besiegt"
+
+msgid "The enemy beat {0}"
+msgstr "Der Feind hat {0} besiegt"
+
+msgid "Too far: only from inside its circle"
+msgstr "Zu weit weg: nur von innerhalb des Kreises"
+
+msgid "The ball has burst"
+msgstr "Die Kugel ist geplatzt"
+
+msgid "The core has burst"
+msgstr "Der Kern ist geplatzt"
+
+msgid "Hit it now, it lies still"
+msgstr "Jetzt drauf, er liegt still"
+
+msgid "{0} goes home"
+msgstr "{0} kehrt heim"
+
+msgid "It mends there: fight it close to its lair"
+msgstr "Dort heilt er: Kämpf nah an seinem Lager"
+
+msgid "Goes home and mends"
+msgstr "Kehrt heim und heilt"
+
+msgid "Core open: hit its back"
+msgstr "Kern offen: triff den Rücken"
+
+msgid "Shoot the ball"
+msgstr "Schieß auf die Kugel"
+
+msgid "Landed: takes more"
+msgstr "Gelandet: nimmt mehr Schaden"
+
+msgid "Lies still"
+msgstr "Liegt still"
+
+msgid "Losing patience"
+msgstr "Verliert die Geduld"
 
 msgid "The boss is here"
 msgstr "Der Boss ist da"
@@ -5019,12 +5091,6 @@ msgstr "Truppen in {0} s"
 
 msgid "Wave {0} in {1} s"
 msgstr "Welle {0} in {1} s"
-
-msgid "Boss {0} %"
-msgstr "Boss {0} %"
-
-msgid "Boss in {0}"
-msgstr "Boss in {0}"
 
 msgid "Stronger: {0} s"
 msgstr "Stärker: {0} s"
@@ -5110,6 +5176,21 @@ msgstr "Süd"
 msgctxt "arena"
 msgid "Canyon and Shore"
 msgstr "Schlucht und Ufer"
+
+msgctxt "arena"
+msgid "Canyon and Shore: Gracko"
+msgstr "Schlucht und Ufer: Gracko"
+
+msgctxt "arena"
+msgid "Canyon and Shore: Moon"
+msgstr "Schlucht und Ufer: Mond"
+
+msgctxt "arena"
+msgid "Canyon and Shore: Desert"
+msgstr "Schlucht und Ufer: Wüste"
+
+msgid "Healing gun"
+msgstr "Heilkanone"
 
 msgid "{0}   ·   Arena on {1}   ·   {2}/{3} players"
 msgstr "{0}   ·   Arena auf {1}   ·   {2}/{3} Spieler"
@@ -7994,6 +8075,48 @@ msgstr "Unter Windows bindet ein Doppelklick auf die .iso sie als Laufwerk ein. 
 msgid "The game goes on by itself once the CD is found. Nothing is copied from it: the first start downloads the remake's assets, locked, and opens them with the CD; later starts download only what an update changed. After that the CD only has to be there."
 msgstr "Sobald die CD gefunden ist, geht es von selbst weiter. Von ihr wird nichts kopiert: Der erste Start lädt die Assets des Remakes verschlossen herunter und schließt sie mit der CD auf; spätere Starts laden nur, was ein Update geändert hat. Danach muss die CD nur da sein."
 
+msgid "Which look do you want to download? Another one can be added later in the graphics options."
+msgstr "Welchen Look möchtest du herunterladen? Ein anderer lässt sich später in den Grafikoptionen ergänzen."
+
+msgid "The game as it looked in 1999."
+msgstr "Das Spiel, wie es 1999 aussah."
+
+msgid "The original's models sharpened, with new light, weather and effects."
+msgstr "Die Modelle des Originals geschärft, mit neuem Licht, Wetter und neuen Effekten."
+
+msgid "Every machine and building built anew, for stronger graphics cards."
+msgstr "Jede Maschine und jedes Gebäude neu gebaut, für stärkere Grafikkarten."
+
+msgid "Plain"
+msgstr "Ohne Muster"
+
+msgid "Blotches"
+msgstr "Flecken"
+
+msgid "Splinters"
+msgstr "Splitter"
+
+msgid "Pixels"
+msgstr "Pixel"
+
+msgid "Stripes"
+msgstr "Streifen"
+
+msgid "Hexagons"
+msgstr "Sechsecke"
+
+msgid "Download Overhauled"
+msgstr "Überarbeitet laden"
+
+msgid "Download HD"
+msgstr "HD laden"
+
+msgid "Remove the other looks"
+msgstr "Andere Looks entfernen"
+
+msgid "Changes to the download come at the next start, with the CD in."
+msgstr "Änderungen am Download kommen beim nächsten Start, mit eingelegter CD."
+
 msgid "Looking for the CD…"
 msgstr "Suche die CD …"
 
@@ -8104,3 +8227,551 @@ msgstr "diese Fähigkeit gibt es nicht"
 
 msgid "one of each to a hero"
 msgstr "jedes nur einmal pro Maschine"
+
+msgid "Controller"
+msgstr "Controller"
+
+msgid "Battle and arena"
+msgstr "Schlacht und Arena"
+
+msgid "Look speed"
+msgstr "Blicktempo"
+
+msgid "Reverse up/down"
+msgstr "Hoch/runter umkehren"
+
+msgid "Click a button to change it."
+msgstr "Klick auf eine Taste, um sie zu ändern."
+
+msgid "Every button is back on its first."
+msgstr "Jede Taste ist wieder wie am Anfang belegt."
+
+msgid "Press the controller's button for {0}, Esc keeps {1}."
+msgstr "Controller-Taste für {0} drücken, Esc behält {1}."
+
+msgid "Left stick: move. Right stick: look. Start: menus."
+msgstr "Linker Stick: fahren. Rechter Stick: umsehen. Start: Menü."
+
+msgid "Left stick: move, pressed in: sprint. Right stick: look, pressed in: creep. Start: menus."
+msgstr "Linker Stick: gehen, gedrückt: sprinten. Rechter Stick: umsehen, gedrückt: schleichen. Start: Menü."
+
+msgid "In the menus the left stick moves the cursor, the cross jumps from button to button, A clicks, B goes back and the right stick scrolls. {0} held gives a button a second use."
+msgstr "In den Menüs bewegt der linke Stick den Cursor, das Steuerkreuz springt von Knopf zu Knopf, A klickt, B geht zurück und der rechte Stick scrollt. Mit gehaltenem {0} hat eine Taste eine zweite Belegung."
+
+msgid "D-up"
+msgstr "K. hoch"
+
+msgid "D-down"
+msgstr "K. runter"
+
+msgid "D-left"
+msgstr "K. links"
+
+msgid "D-right"
+msgstr "K. rechts"
+
+msgid "Button {0}"
+msgstr "Taste {0}"
+
+msgid "Square"
+msgstr "Viereck"
+
+msgid "Triangle"
+msgstr "Dreieck"
+
+msgid "Holds a lane, takes cover behind its plate and breaks through."
+msgstr "Hält eine Linie, deckt sich hinter der Schildplatte und bricht durch."
+
+msgid "Shrapnel grenade"
+msgstr "Splittergranate"
+
+msgid "Bursts where it lands and hurts all enemies near."
+msgstr "Explodiert beim Aufschlag und trifft alle Gegner in der Nähe."
+
+msgid "Shield plate"
+msgstr "Schildplatte"
+
+msgid "For 3 s nothing from the front gets through."
+msgstr "3 s lang kommt von vorne nichts durch."
+
+msgid "Assault"
+msgstr "Sturmlauf"
+
+msgid "Storms ahead and throws enemies aside. Whoever hits a wall is stunned."
+msgstr "Stürmt nach vorn und wirft Gegner zur Seite. Wer an eine Wand prallt, ist betäubt."
+
+msgid "Double throw"
+msgstr "Doppelwurf"
+
+msgid "Two grenades side by side."
+msgstr "Zwei Granaten nebeneinander."
+
+msgid "Wide plate"
+msgstr "Breite Platte"
+
+msgid "The plate covers the sides as well."
+msgstr "Die Platte deckt auch die Seiten."
+
+msgid "Bulldozer"
+msgstr "Planierraupe"
+
+msgid "The assault goes 40 m."
+msgstr "Der Sturmlauf reicht 40 m weit."
+
+msgid "Battering ram"
+msgstr "Rammbock"
+
+msgid "Troops in the way of the assault are destroyed."
+msgstr "Truppen im Weg des Sturmlaufs werden zerstört."
+
+msgid "Reaper"
+msgstr "Reaper"
+
+msgid "Quick on its legs, strong from behind, brings down lone enemies."
+msgstr "Schnell auf den Beinen, stark von hinten, erledigt einzelne Gegner."
+
+msgid "Side step"
+msgstr "Seitensprung"
+
+msgid "Jumps 10 m the way it drives. Its weapons hit 30 % harder for 1.5 s."
+msgstr "Springt 10 m in Fahrtrichtung. Seine Waffen treffen 1,5 s lang 30 % härter."
+
+msgid "Blade strike"
+msgstr "Klingenhieb"
+
+msgid "Cuts all enemies close in front, twice as hard from behind."
+msgstr "Trifft alle Gegner dicht vor sich, von hinten doppelt so hart."
+
+msgid "Leap"
+msgstr "Sprung"
+
+msgid "Leaps up to 40 m, hurts and slows where it lands. A kill halves the wait."
+msgstr "Springt bis zu 40 m weit, trifft und bremst bei der Landung. Ein Abschuss halbiert die Wartezeit."
+
+msgid "Second step"
+msgstr "Zweiter Sprung"
+
+msgid "A second side step right after the first."
+msgstr "Ein zweiter Seitensprung direkt nach dem ersten."
+
+msgid "Long blades"
+msgstr "Lange Klingen"
+
+msgid "The blade strike reaches 13 m."
+msgstr "Der Klingenhieb reicht 13 m weit."
+
+msgid "Hunter"
+msgstr "Jäger"
+
+msgid "A kill readies the leap at once."
+msgstr "Ein Abschuss macht den Sprung sofort wieder bereit."
+
+msgid "Impact"
+msgstr "Einschlag"
+
+msgid "The leap's landing covers twice the area."
+msgstr "Die Landung trifft die doppelte Fläche."
+
+msgid "Knight"
+msgstr "Knight"
+
+msgid "Stands in front of its team and burns down what comes near."
+msgstr "Steht vor seinem Team und verbrennt, was ihm zu nahe kommt."
+
+msgid "Jet burn"
+msgstr "Düsenbrand"
+
+msgid "Leaves 20 m of fire. Hot plates take 15 % more damage."
+msgstr "Hinterlässt 20 m Feuer. Erhitzte Panzerung nimmt 15 % mehr Schaden."
+
+msgid "Energy mantle"
+msgstr "Energiemantel"
+
+msgid "For 4 s takes up damage worth a quarter of its life. What holds shortens the great ability's wait."
+msgstr "Fängt 4 s lang Schaden in Höhe von einem Viertel seines Lebens ab. Was übrig bleibt, verkürzt die Wartezeit der großen Fähigkeit."
+
+msgid "Fires twice as fast for 6 s, then the weapons cool down for 3 s."
+msgstr "Feuert 6 s lang doppelt so schnell, danach kühlen die Waffen 3 s ab."
+
+msgid "Steady beam"
+msgstr "Dauerstrahl"
+
+msgid "A beam goes through everything 45 m ahead for 2.5 s. It stands still and turns slowly."
+msgstr "Ein Strahl durchdringt 2,5 s lang alles auf 45 m. Er steht dabei still und dreht sich langsam."
+
+msgid "Long glow"
+msgstr "Lange Glut"
+
+msgid "The fire burns for 7 s."
+msgstr "Das Feuer brennt 7 s."
+
+msgid "Thick mantle"
+msgstr "Dicker Mantel"
+
+msgid "The mantle takes up half as much again."
+msgstr "Der Mantel fängt um die Hälfte mehr ab."
+
+msgid "The great ability lasts a third longer."
+msgstr "Die große Fähigkeit hält ein Drittel länger."
+
+msgid "Team shield"
+msgstr "Teamschild"
+
+msgid "Allies within 8 m get a mantle too."
+msgstr "Verbündete im Umkreis von 8 m bekommen auch einen Mantel."
+
+msgid "Ballista"
+msgstr "Ballista"
+
+msgid "Hits from far away and brings towers down. Weak up close."
+msgstr "Trifft aus großer Entfernung und reißt Türme nieder. Schwach im Nahkampf."
+
+msgid "Recoil shot"
+msgstr "Rückstoßschuss"
+
+msgid "Throws enemies close in front back 6 m and itself 8 m."
+msgstr "Wirft Gegner dicht vor sich 6 m zurück und sich selbst 8 m."
+
+msgid "Locked down it shoots further and faster and takes less damage, but cannot move."
+msgstr "Verankert schießt sie weiter und schneller und nimmt weniger Schaden, kann aber nicht fahren."
+
+msgid "Rocket carpet"
+msgstr "Raketenteppich"
+
+msgid "Rockets come down on a strip of 40 m from front to back."
+msgstr "Raketen schlagen auf einem 40 m langen Streifen von vorn nach hinten ein."
+
+msgid "Quick anchor"
+msgstr "Schnellanker"
+
+msgid "It locks down in 1 s."
+msgstr "Verankert sich in 1 s."
+
+msgid "Strong push"
+msgstr "Starker Stoß"
+
+msgid "The recoil shot throws enemies back 10 m."
+msgstr "Der Rückstoßschuss wirft Gegner 10 m zurück."
+
+msgid "Broad carpet"
+msgstr "Breiter Teppich"
+
+msgid "The strip is 18 m wide."
+msgstr "Der Streifen ist 18 m breit."
+
+msgid "Second wave"
+msgstr "Zweite Welle"
+
+msgid "A weaker wave follows after 2 s."
+msgstr "Nach 2 s folgt eine schwächere Welle."
+
+msgid "Tactician"
+msgstr "Taktiker"
+
+msgid "Blocks the enemy's abilities and keeps its team going."
+msgstr "Blockiert gegnerische Fähigkeiten und hält sein Team am Laufen."
+
+msgid "Jamming pulse"
+msgstr "Störimpuls"
+
+msgid "Hits the first enemy in its way, marks it and blocks its abilities for 1.5 s."
+msgstr "Trifft den ersten Gegner im Weg, markiert ihn und blockiert 1,5 s lang seine Fähigkeiten."
+
+msgid "Repair field"
+msgstr "Reparaturfeld"
+
+msgid "Repairs allies within 10 m for 5 s, half as much while they are hit."
+msgstr "Repariert 5 s lang Verbündete im Umkreis von 10 m, unter Beschuss nur halb so viel."
+
+msgid "Ion strike"
+msgstr "Ionenschlag"
+
+msgid "Comes down after 1.8 s, very hard in the middle."
+msgstr "Schlägt nach 1,8 s ein, in der Mitte besonders hart."
+
+msgid "Chain pulse"
+msgstr "Kettenimpuls"
+
+msgid "The pulse jumps to a second enemy."
+msgstr "Der Impuls springt auf einen zweiten Gegner über."
+
+msgid "Mobile workshop"
+msgstr "Mobile Werkstatt"
+
+msgid "The repair field moves along."
+msgstr "Das Reparaturfeld fährt mit."
+
+msgid "Double strike"
+msgstr "Doppelschlag"
+
+msgid "Two smaller strikes in place of one."
+msgstr "Zwei kleinere Einschläge statt einem."
+
+msgid "Emergency power"
+msgstr "Notstrom"
+
+msgid "Allies in the field ready their abilities twice as fast."
+msgstr "Im Feld werden Fähigkeiten von Verbündeten doppelt so schnell wieder bereit."
+
+msgid "Three mines in a row, nine at most. Enemies see them only from 12 m."
+msgstr "Drei Minen in einer Reihe, höchstens neun. Gegner sehen sie erst aus 12 m."
+
+msgid "Smoke"
+msgstr "Rauch"
+
+msgid "For 5 s nobody can be picked out in the cloud."
+msgstr "5 s lang kann in der Wolke niemand anvisiert werden."
+
+msgid "Takeover"
+msgstr "Übernahme"
+
+msgid "Up to four enemy troops fight for you for 20 s, then they fall."
+msgstr "Bis zu vier gegnerische Truppen kämpfen 20 s für dich, dann fallen sie aus."
+
+msgid "Sticky mines"
+msgstr "Haftminen"
+
+msgid "The mines slow what they hit."
+msgstr "Die Minen bremsen, was sie treffen."
+
+msgid "Dense smoke"
+msgstr "Dichter Rauch"
+
+msgid "The cloud reaches 14 m."
+msgstr "Die Wolke reicht 14 m weit."
+
+msgid "Bigger pack"
+msgstr "Größeres Rudel"
+
+msgid "Up to six troops."
+msgstr "Bis zu sechs Truppen."
+
+msgid "Long leash"
+msgstr "Lange Leine"
+
+msgid "They stay for 30 s."
+msgstr "Sie bleiben 30 s."
+
+msgid "Bolters"
+msgstr "Bolter"
+
+msgid "Flame throwers"
+msgstr "Flammenwerfer"
+
+msgid "Plasma guns"
+msgstr "Plasmagewehre"
+
+msgid "Machine guns"
+msgstr "Maschinengewehre"
+
+msgid "Plasma cannons"
+msgstr "Plasmakanonen"
+
+msgid "Launchers"
+msgstr "Raketenwerfer"
+
+msgid "Missiles"
+msgstr "Raketen"
+
+msgid "Pulse guns"
+msgstr "Pulsgewehre"
+
+msgid "Virus"
+msgstr "Virus"
+
+msgid "Weapons, for the whole match"
+msgstr "Waffen, für das ganze Match"
+
+msgid "Grows at levels 5 and 9"
+msgstr "Wächst auf Stufe 5 und 9"
+
+msgid "Growing"
+msgstr "Wachsen"
+
+msgid "At levels 5 and 9 your hero becomes the next machine of its line, once it has not been hit for {0} s or is at its core. Each time you choose one of two upgrades for its abilities with {1} and {2}."
+msgstr "Auf Stufe 5 und 9 wird dein Held zur nächsten Maschine seiner Reihe, sobald er {0} s lang nicht getroffen wurde oder an seinem Kern ist. Jedes Mal wählst du mit {1} und {2} eine von zwei Verbesserungen für seine Fähigkeiten."
+
+msgid "Each line has two abilities on {0} and {1}, and a great one on {2} from the second machine on. Hold the key to see where it goes, let go to use it; another ability's key calls it off."
+msgstr "Jede Reihe hat zwei Fähigkeiten auf {0} und {1} und ab der zweiten Maschine eine große auf {2}. Halte die Taste, um zu sehen, wohin sie geht, und lass sie los, um sie einzusetzen. Die Taste einer anderen Fähigkeit bricht ab."
+
+msgid "The weapons stay for the whole match."
+msgstr "Die Waffen bleiben für das ganze Match."
+
+msgid "it changes by itself at levels 5 and 9"
+msgstr "sie verwandelt sich auf Stufe 5 und 9 von selbst"
+
+msgid "from level {0}"
+msgstr "ab Stufe {0}"
+
+msgid "Choose an upgrade"
+msgstr "Verbesserung wählen"
+
+msgid "Stunned"
+msgstr "Betäubt"
+
+msgid "You are now: {0}"
+msgstr "Du bist jetzt: {0}"
+
+msgid "Your great ability is ready to use"
+msgstr "Deine große Fähigkeit ist jetzt einsetzbar"
+
+msgid "The last machine of its line"
+msgstr "Die letzte Maschine ihrer Reihe"
+
+msgid "Changing into {0}"
+msgstr "Verwandlung in {0}"
+
+msgid "{0}: {1} s without a hit, or go home"
+msgstr "{0}: {1} s ohne Treffer oder Kern"
+
+msgid "Bought ability"
+msgstr "Gekaufte Fähigkeit"
+
+msgid "Take the first upgrade"
+msgstr "Erste Verbesserung nehmen"
+
+msgid "Take the second upgrade"
+msgstr "Zweite Verbesserung nehmen"
+
+msgid "These work in an arena, beside Wired's: its hangar key opens the shop at your own core. The machine's own three abilities lie on Wired's Ability 1, Ability 2 and Special."
+msgstr "Diese gelten in einer Arena, neben denen von Wired: Die Hangar-Taste öffnet den Shop am eigenen Kern. Die drei Fähigkeiten der Maschine liegen auf Fähigkeit 1, Fähigkeit 2 und Spezial von Wired."
+
+msgid "Abilities (hold to aim)"
+msgstr "Fähigkeiten (halten zum Zielen)"
+
+msgid "Bought ability, dash"
+msgstr "Gekaufte Fähigkeit, Schub"
+
+msgid "only in the arena"
+msgstr "nur in der Arena"
+
+msgid "nothing to choose"
+msgstr "nichts zu wählen"
+
+msgid "that is chosen already"
+msgstr "das ist schon gewählt"
+
+msgid "from the second stage on"
+msgstr "erst ab der zweiten Maschine"
+
+msgid "its abilities are blocked"
+msgstr "seine Fähigkeiten sind blockiert"
+
+msgid "not now"
+msgstr "gerade nicht"
+
+msgid "the machine is anchored"
+msgstr "die Maschine ist verankert"
+
+msgid "its weapons are its line's"
+msgstr "die Waffen gehören zu seiner Reihe"
+
+msgid "not in this arena"
+msgstr "nicht in dieser Arena"
+
+msgid "that is among its abilities"
+msgstr "das gehört zu seinen Fähigkeiten"
+
+msgctxt "arena"
+msgid "Saboteur"
+msgstr "Saboteur"
+
+msgid "Arena proving ground"
+msgstr "Arena-Testgelände"
+
+msgid "Every machine at once, nothing counts"
+msgstr "Jede Maschine sofort, nichts zählt"
+
+msgid "Line"
+msgstr "Linie"
+
+msgid "Upgrade {0}"
+msgstr "Verbesserung {0}"
+
+msgid "Shop: modules and abilities"
+msgstr "Laden: Module und Fähigkeiten"
+
+msgid "On the field"
+msgstr "Auf dem Feld"
+
+msgid "Allies"
+msgstr "Verbündete"
+
+msgid "Side"
+msgstr "Seite"
+
+msgid "Five enemy troops"
+msgstr "Fünf gegnerische Truppen"
+
+msgid "Call a boss"
+msgstr "Boss rufen"
+
+msgid "No waiting"
+msgstr "Ohne Wartezeit"
+
+msgid "there is a boss on the ground already"
+msgstr "es steht schon ein Boss auf dem Feld"
+
+msgid "only at your own core"
+msgstr "nur am eigenen Kern"
+
+msgid "Upper left"
+msgstr "Oben links"
+
+msgid "Upper right"
+msgstr "Oben rechts"
+
+msgid "Unseen from afar until it attacks. Infects, lays mines and turns the enemy's troops."
+msgstr "Aus der Ferne unsichtbar, bis er angreift. Infiziert, legt Minen und übernimmt gegnerische Truppen."
+
+msgid "Pulse gun and healing gun"
+msgstr "Impulskanone und Heilkanone"
+
+msgctxt "arena"
+msgid "Builder"
+msgstr "Baumeister"
+
+msgid "Weak in a duel, strong where it has built: turrets, a wall and the towers of its team."
+msgstr "Schwach im Duell, stark, wo er gebaut hat: Geschütztürme, eine Wand und die Türme seines Teams."
+
+msgid "Gun turret"
+msgstr "Geschützturm"
+
+msgid "Sets up a turret for 40 s, two at most."
+msgstr "Stellt für 40 s einen Geschützturm auf, höchstens zwei."
+
+msgid "Energy wall"
+msgstr "Energiewand"
+
+msgid "A wall 14 m wide holds off the enemy's shots for 6 s."
+msgstr "Eine 14 m breite Wand hält 6 s lang gegnerische Schüsse auf."
+
+msgid "Red alert"
+msgstr "Alarmstufe Rot"
+
+msgid "For 8 s towers and troops of its team within 40 m fire half as fast again and are repaired."
+msgstr "8 s lang feuern Türme und Truppen seines Teams im Umkreis von 40 m um die Hälfte schneller und werden repariert."
+
+msgid "Third turret"
+msgstr "Dritter Turm"
+
+msgid "Up to three turrets stand at once."
+msgstr "Bis zu drei Geschütztürme stehen gleichzeitig."
+
+msgid "Long wall"
+msgstr "Lange Wand"
+
+msgid "The wall is 22 m wide."
+msgstr "Die Wand ist 22 m breit."
+
+msgid "Heavy turrets"
+msgstr "Schwere Türme"
+
+msgid "Turrets take and deal half as much again."
+msgstr "Geschütztürme halten die Hälfte mehr aus und richten die Hälfte mehr Schaden an."
+
+msgid "Long alert"
+msgstr "Langer Alarm"
+
+msgid "The alert lasts 12 s."
+msgstr "Der Alarm dauert 12 s."

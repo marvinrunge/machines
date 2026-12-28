@@ -50,8 +50,10 @@ public static class NetJson
     /// pick from the longer list would be other bots there; and a hero's own colours (<see cref="Machines.Sim.Survival.HeroPaint"/>),
     /// which a relay of 29 would drop on their way to the others; and the arena (the battle options' Arena, the way home, the
     /// rooms' mode "arena"), added while no release and no relay spoke 30 yet.
+    /// 31: the arena's heroes grow along a line (the arena options' Growth, a hero's Variant, the commands for its abilities and
+    /// its choices), so a client of 30 would play the arena without all of it.
     /// </summary>
-    public const int Protocol = 30;
+    public const int Protocol = 31;
 
     public static readonly JsonSerializerOptions Options = Create();
 

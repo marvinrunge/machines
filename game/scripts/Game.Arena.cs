@@ -13,8 +13,8 @@ public partial class Game
 
     private readonly Dictionary<string, double> _alarms = [];
 
-    /// <summary>How high above the ground a building's top stands, as it is drawn.</summary>
-    public float TopOf(Construction building) => _views.TryGetValue(building.Id, out var view)
+    /// <summary>How high above the ground the top of a building or a machine stands, as it is drawn.</summary>
+    public float TopOf(Actor building) => _views.TryGetValue(building.Id, out var view)
         ? Mathf.Max(4, view.Top - ActorView.World(building.Position).Y) : 10;
 
     /// <summary>An arena's own keys beside a battle's: the shop, the way home and the corner map.</summary>
@@ -61,6 +61,7 @@ public partial class Game
         foreach (var e in World.Events)
         {
             var at = ActorView.World(e.Position);
+            ShowSkillEvent(hud, e, at);
             switch (e.Kind)
             {
                 case GameEventKind.ArenaWave when e.Other == 1:
@@ -89,6 +90,8 @@ public partial class Game
                 case GameEventKind.ArenaPointLost when e.Other == own && int.TryParse(e.Detail, out var lost):
                     _hud.Message(Lang.T("{0} is lost", WiredHud.PlaceName(arena.Points[lost].Place.Name)));
                     _audio.PlayGui("gui/sounds/ctrlpoff.wav");
+                    break;
+                case var _ when World.Growing && ShowBossEvent(hud, e, at, own):
                     break;
                 case GameEventKind.ArenaBossCame:
                     hud.Call(Lang.T("The boss is here"), Lang.T("Whoever beats it: {0} s more damage for the team and its troops", (int)ArenaBalance.BossBoost), HudInk.Gold, 3.2f);

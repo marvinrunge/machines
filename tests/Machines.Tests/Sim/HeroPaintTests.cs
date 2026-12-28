@@ -10,7 +10,7 @@ namespace Machines.Tests.Sim;
 /// <summary>The colours a player gives a hero of Wired or a battle: what counts as one, and that they go wherever the hero goes.</summary>
 public class HeroPaintTests
 {
-    private static readonly HeroPaint Violet = new("#4a2f7a", null, "#B89A6C", "#3cff4a");
+    private static readonly HeroPaint Violet = new("#4a2f7a", null, "#B89A6C", "#3cff4a", 3);
 
     [Fact]
     public void Only_colours_are_kept()
@@ -20,6 +20,10 @@ public class HeroPaintTests
         Assert.Null(HeroPaint.Kept(new HeroPaint()));
         foreach (var bad in new[] { "", "red", "#12345", "#1234567", "#12345g", "1234567" })
             Assert.Null(HeroPaint.Kept(new HeroPaint(Second: bad)));
+        // A pattern alone is a paint, one that does not exist is none.
+        Assert.NotNull(HeroPaint.Kept(new HeroPaint(Camo: 1)));
+        Assert.Null(HeroPaint.Kept(new HeroPaint(Camo: 99)));
+        Assert.Null(HeroPaint.Kept(new HeroPaint(Camo: -1)));
     }
 
     [Fact]

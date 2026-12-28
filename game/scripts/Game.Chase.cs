@@ -122,7 +122,9 @@ public partial class Game
         if (_chaseFor != machine.Id)
             (_chaseArm, _chaseFor) = (-1, machine.Id);
         var radius = machine.Radius;
-        var wanted = ChaseCamera.Arm(radius, GameOptions.ChaseDistance * ChaseCamera.Zooms[_chaseZoom]);
+        // An arena's machines grow far beyond their tracks: the camera stands back as far as they are high.
+        var bulk = World.Growing ? Mathf.Max(radius, view.Bounds.Size.Y * view.Scale.X * 0.6f) : radius;
+        var wanted = ChaseCamera.Arm(bulk, GameOptions.ChaseDistance * ChaseCamera.Zooms[_chaseZoom]);
         var pitch = ChasePitch;
         var centre = view.Centre;
         var top = view.Top - centre.Y;
@@ -134,8 +136,8 @@ public partial class Game
         ChaseCamera.Spot Out(float pivotY, float arm)
         {
             var from = new Vector3(view.GlobalPosition.X, pivotY, view.GlobalPosition.Z);
-            var walls = Arm(from, new Vector3(-ahead.X, 0, -ahead.Z).Normalized(), arm * flat, pivotY + Mathf.Min(0, -ahead.Y * arm)) / flat;
-            return ChaseCamera.Place(Of(from), _aimYaw, pitch, arm, ChaseCamera.ShortestArm(radius), walls,
+            var walls = Arm(from, new Vector3(-ahead.X, 0, -ahead.Z).Normalized(), arm * flat, pivotY + Mathf.Min(0, -ahead.Y * arm), 0.5f) / flat;
+            return ChaseCamera.Place(Of(from), _aimYaw, pitch, arm, Mathf.Min(ChaseCamera.ShortestArm(radius), walls), walls,
                 ground is null ? null : (x, z) => ground.At(x, z), ground is null ? null : at => GroundNear(ground, at.X, at.Z));
         }
         // How far the arm comes out from the pivot at its full height; where a wall or hill brings it in, the pivot comes
@@ -155,7 +157,8 @@ public partial class Game
         _firstPersonCamera.GlobalRotation = new Vector3(ChaseCamera.Tipped(pitch, Of(camera), Of(new Vector3(centre.X, Mathf.Max(centre.Y, view.Top - 1), centre.Z)), _firstPersonCamera.Fov * Mathf.Pi / 180),
             -_aimYaw - Mathf.Pi / 2, 0);
         _firstPersonCamera.Basis *= CameraRig.ShakeAt(camera);
-        var inside = ChaseCamera.InsideHero(Of(camera), Of(centre), radius);
+        // With its back to a wall the arm is short: the camera then looks from just over the hero, never out of the wall.
+        var inside = World.Growing ? view.Bounds.Grow(0.4f / view.Scale.X).HasPoint(view.ToLocal(camera)) : ChaseCamera.InsideHero(Of(camera), Of(centre), radius);
         _firstPersonCamera.CullMask = inside ? ~ActorView.DrivenLayer & 0xFFFFF : 0xFFFFF;
         _chaseSpot = (camera, pivot, placed.Arm);
         // The cabin's hum is a sound from inside; from behind the engine is heard instead.

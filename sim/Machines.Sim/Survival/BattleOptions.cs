@@ -30,6 +30,9 @@ public sealed record BattleHero(Race Race, string Name, string Chassis, IReadOnl
 
     /// <summary>The colours its player gave it; null for its race's.</summary>
     public HeroPaint? Paint { get; init; }
+
+    /// <summary>In an arena whose heroes grow, the weapons its line carries all match (<see cref="ArenaVariant"/>); null for the line's first.</summary>
+    public string? Variant { get; init; }
 }
 
 /// <summary>

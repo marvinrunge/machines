@@ -59,6 +59,7 @@ public partial class WiredHud
             var trail = _buildingTrail.GetValueOrDefault(building.Id, building.Left);
             _buildingTrail[building.Id] = Mathf.Max(building.Left, Mathf.MoveToward(trail, building.Left, 0.15f * delta));
         }
+        FollowSkills(now);
         var ready = now.RecallWait <= 0;
         if (ready && !_recallWasReady)
             _recallReadyAt = _time;
@@ -81,7 +82,10 @@ public partial class WiredHud
         DrawArenaTeams(now, arena);
         DrawArenaFoot(now, arena);
         if (now.Outcome is null)
+        {
+            DrawChoice(arena);
             DrawArenaPrompts(now, arena);
+        }
         DrawBattleDown(now);
         DrawWatching(now);
         DrawOpening(now);
@@ -92,6 +96,11 @@ public partial class WiredHud
     private void DrawArenaTeams(BattleReadout now, ArenaReadout arena)
     {
         var middle = Left + (_size.X - Left) / 2;
+        if (arena.Standing is { } standing)
+        {
+            DrawProving(middle, "Arena proving ground", standing);
+            return;
+        }
         var height = BattlePlateHeight * _u;
         var width = (2 * TeamWidth + ClockWidth + 4 * PlatePad) * _u;
         var box = new Rect2(middle - width / 2, 0, width, height);
@@ -136,7 +145,8 @@ public partial class WiredHud
 
         // The last row: the points left and right of the boss' clock.
         var row = box.Position.Y + (7 + arena.Lanes.Count * LaneRow) * _u;
-        var boss = arena.Boss is { } left ? Lang.T("Boss {0} %", Mathf.CeilToInt(left * 100)) : Lang.T("Boss in {0}", ArenaReadout.Clock(arena.BossIn ?? 0));
+        var boss = arena.Boss is { } left ? Lang.T("{0} {1} %", arena.BossFight?.Name ?? Lang.T("Boss"), Mathf.CeilToInt(left * 100))
+            : Lang.T("{0} in {1}", arena.NextBoss ?? Lang.T("Boss"), ArenaReadout.Clock(arena.BossIn ?? 0));
         if (arena.Ours.BoostLeft is { } ourBoost)
             boss = Lang.T("Stronger: {0} s", Mathf.CeilToInt(ourBoost));
         else if (arena.Theirs.BoostLeft is { } theirBoost)
@@ -255,14 +265,49 @@ public partial class WiredHud
             Say(at - new Vector2(0, 6 * _u), building.Open ? BuildingName(building.Kind) : Lang.T("{0} · shielded", BuildingName(building.Kind)), 14,
                 building.Open ? Colors.White : MenuTheme.Dim.Lightened(0.3f), 0.5f, outline: 3);
         }
+        // Of a boss close by, whose head is out of the picture, the bar stays at the upper edge.
         if (arena.Boss is { } id && _game.World.Find<Machine>(id) is { IsDead: false } boss && now.Boss is { } left
-            && Over(ActorView.World(boss.Position) + Vector3.Up * (boss.Radius * 1.6f + 6), BuildingReach, out var over, out _))
+            && ActorView.World(boss.Position) + Vector3.Up * (_game.TopOf(boss) + 3) is var head && camera.GlobalPosition.DistanceTo(head) < BuildingReach
+            && !camera.IsPositionBehind(head) && camera.UnprojectPosition(head) is var over && over.X > Left && over.X < _size.X && over.Y < _size.Y)
         {
+            over.Y = Mathf.Max(over.Y, BattleHanging + 26 * _u);
             var bar = new Rect2(over - new Vector2(100, 0) * _u, new Vector2(200, 11) * _u);
             DrawRect(bar.Grow(2 * _u), new Color(0, 0, 0, 0.75f));
             DrawRect(new Rect2(bar.Position, new Vector2(bar.Size.X * left, bar.Size.Y)), Gold);
-            Say(over - new Vector2(0, 7 * _u), Lang.T("Boss").Caps(), 17, Gold, 0.5f, outline: 3);
+            Say(over - new Vector2(0, 7 * _u), (now.BossFight?.Name ?? Lang.T("Boss")).Caps(), 17, Gold, 0.5f, outline: 3);
+            if (now.BossFight is { } fight)
+                DrawBossState(fight, over);
         }
+    }
+
+    /// <summary>Under a boss' bar: its patience once that runs out, and what to do now while its weak spot is open.</summary>
+    private void DrawBossState(ArenaBossReadout fight, Vector2 over)
+    {
+        var y = 14f;
+        if (fight.Patience < 0.995f && !fight.GoesHome)
+        {
+            var left = new Rect2(over + new Vector2(-100, y) * _u, new Vector2(200, 4) * _u);
+            DrawRect(left.Grow(_u), new Color(0, 0, 0, 0.75f));
+            DrawRect(new Rect2(left.Position, new Vector2(left.Size.X * fight.Patience, left.Size.Y)), Colors.White);
+            y += 8;
+        }
+        var (text, colour) = fight.GoesHome ? (Lang.T("Goes home and mends"), MenuTheme.Dim.Lightened(0.3f))
+            : fight.Weak switch
+            {
+                "core" => (Lang.T("Core open: hit its back"), Warning),
+                "ball" => (Lang.T("Shoot the ball"), HudInk.Ice),
+                "landed" => (Lang.T("Landed: takes more"), Warning),
+                "slumped" => (Lang.T("Lies still"), Warning),
+                _ => fight.Patience < 0.6f ? (Lang.T("Losing patience"), Colors.White) : ("", Colors.White),
+            };
+        if (text.Length == 0)
+            return;
+        Say(over + new Vector2(0, y + 14) * _u, text, 14, colour, 0.5f, outline: 3);
+        if (fight.Weak is not ("core" or "ball"))
+            return;
+        var load = new Rect2(over + new Vector2(-60, y + 20) * _u, new Vector2(120, 6) * _u);
+        DrawRect(load.Grow(_u), new Color(0, 0, 0, 0.75f));
+        DrawRect(new Rect2(load.Position, new Vector2(load.Size.X * fight.Load, load.Size.Y)), colour);
     }
 
     /// <summary>The ways: to the enemy's building that lies open nearest, to a point somebody takes from the team, and home once the hero is hurt.</summary>
@@ -313,6 +358,15 @@ public partial class WiredHud
             Going(Lang.T("Back to the core in {0} s: stand still", Mathf.CeilToInt(left)), 1 - left / ArenaBalance.RecallTime, Ice);
             return;
         }
+        if (arena.Next is { } next)
+        {
+            var name = HangarText.Name(next);
+            if (arena.Changing is { } share)
+                Going(Lang.T("Changing into {0}", name), share, Gold);
+            else if (arena.QuietLeft > 0 && !arena.AtHome)
+                Going(Lang.T("{0}: {1} s without a hit, or go home", name, Mathf.CeilToInt(arena.QuietLeft)), 1 - arena.QuietLeft / ArenaPower.ChangeQuiet, Gold);
+            return;
+        }
         var run = _game.World.Arena!;
         for (var i = 0; i < run.Points.Count; i++)
         {
@@ -328,7 +382,7 @@ public partial class WiredHud
                 Prompt(new Vector2(middle, y), Lang.T("{0} is yours", name), MenuTheme.Glow, 20);
             return;
         }
-        if (arena.ShopHere)
+        if (arena.ShopHere && arena.Standing is null)
             Prompt(new Vector2(middle, y), Lang.T("Open the shop ({0})", KeyMap.Name(KeyMap.Act.Hangar)), arena.Bank >= 150 ? Gold : MenuTheme.Glow, 24);
         else if (hero.HitPoints < hero.MaxHitPoints * 0.35f && arena.RecallWait <= 0)
             Prompt(new Vector2(middle, y), Lang.T("Hurt: back to the core with {0}", KeyMap.Name(KeyMap.Act.ArenaRecall)), Warning, 20);
@@ -340,11 +394,16 @@ public partial class WiredHud
     private void DrawArenaFoot(BattleReadout now, ArenaReadout arena)
     {
         var blocks = new List<Block> { new(Foot(250), at => DrawGrowth(now, arena, at)) };
+        foreach (var skill in arena.Skills)
+            blocks.Add(new Block(Foot(Rise), at => DrawSkill(skill, at)));
+        if (arena.Cloak is { } cloak)
+            blocks.Add(new Block(Foot(CloakWidth), at => DrawCloak(cloak, at)));
         foreach (var ability in now.Abilities)
             blocks.Add(new Block(Foot(Rise), at => DrawAbility(ability, at)));
         if (now.Dash is { } dash)
             blocks.Add(new Block(Foot(Rise), at => DrawDash(dash, at, DashName(now.SpecialView))));
-        if (OwnBlock(now.SpecialView) is { } special)
+        // A line has its own great ability where a chassis has its special.
+        if (arena.Skills.Count == 0 && OwnBlock(now.SpecialView) is { } special)
             blocks.Add(new Block(Foot(SpecialWidth), at => DrawSpecial(special, at)));
         blocks.Add(new Block(Foot(Rise), at => DrawRecall(arena, at)));
         var end = _hud.Radar.Visible ? _size.X - _hud.Radar.ScreenWidth - Gap * _u : _size.X - 16 * _u;

@@ -78,6 +78,9 @@ public class BattleBotTests
                     Assert.NotEqual(a[0], a[1]);
                 Assert.All(a, c => Assert.Contains(c, line));
                 seen.UnionWith(a);
+                // The top tier has more chassis than the maps have places for two a team: the last comes up as a team's third.
+                if (line.Count > 2 * BattleCatalogue.Maps.Count)
+                    seen.Add(BattleBots.Pick(map.Scenario, tier, 2));
             }
             // Over the maps every chassis of the tier comes up, the constructors never.
             Assert.Equal(line, seen.ToList());
@@ -457,7 +460,7 @@ public class BattleBotTests
         Assert.True(Vector2.Distance(mate.Position, door) >= 2 * mate.Radius, $"{map} {chassis}: the guard stands {Vector2.Distance(mate.Position, door)} m from the door");
     }
 
-    public static IEnumerable<object[]> NewMates => BattleCatalogue.Maps.SelectMany(m => new[] { "commander7", "manta7", "boss4" }.Select(c => new object[] { m.Scenario, c }));
+    public static IEnumerable<object[]> NewMates => BattleCatalogue.Maps.SelectMany(m => new[] { "commander7", "manta7", "boss4", "knight6" }.Select(c => new object[] { m.Scenario, c }));
 
     /// <summary>What a bot new to the battle would order for <paramref name="race"/> now.</summary>
     private static List<Command> Think(GameWorld world, Race race)

@@ -42,14 +42,14 @@ public partial class Effects
 
     /// <summary>
     /// MachPhysTrailedProjectile's explosion: three balls of fire 2.5 to 4.5 m across within a metre of the point, a
-    /// flash, smoke, sparks and a small scorch, for a missile of strength 3 (see <see cref="Blowup.BlastStrength"/>).
+    /// flash, smoke behind the fire, sparks and a small scorch, for a missile of strength 3 (see <see cref="Blowup.BlastStrength"/>).
     /// </summary>
     private void MissileBurst(Vector3 at, float strength = 3)
     {
         var scale = strength / 3;
         Light(at + Vector3.Up, new Color(1, 0.6f, 0.25f), 4, 12 * scale, 0.35f);
         FlashOrb(at + Vector3.Up * 0.5f, new Color(1, 0.7f, 0.35f), 3 * scale, 0.12f);
-        Burst(at + Vector3.Up * 0.5f, amount: 3, lifetime: 0.9f, Flipbook("fireball"), new ParticleProcessMaterial
+        Layered(Burst(at + Vector3.Up * 0.5f, amount: 3, lifetime: 0.9f, Flipbook("fireball"), new ParticleProcessMaterial
         {
             EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere,
             EmissionSphereRadius = 1,
@@ -66,7 +66,7 @@ public partial class Effects
             AnimSpeedMin = 1,
             AnimSpeedMax = 1,
             ColorRamp = Ramp(new Color(2.4f, 2.2f, 2f, 1), new Color(1.5f, 1.4f, 1.3f, 1), new Color(1, 1, 1, 0)),
-        }, explosiveness: 0.8f);
+        }, explosiveness: 0.8f), scale);
         Smoke(at + Vector3.Up, amount: 3, size: 4 * scale, lifetime: 2.5f);
         Sparks(at, new Color(1, 0.6f, 0.25f), 12, Vector3.Up, spread: 70, speed: 9, lifetime: 0.7f, size: 0.5f);
         Shimmer(at + Vector3.Up * 0.5f, 3.5f * scale, 0.8f, 0.6f);
@@ -123,19 +123,7 @@ public partial class Effects
         Sparks(centre, new Color(1, 0.55f, 0.2f), (int)(24 * scale), Vector3.Up, spread: 80, speed: 12 * Mathf.Sqrt(scale),
             lifetime: 1.4f, size: 0.7f);
 
-        // Debris: shards of plate thrown up and falling, turning with their flight, landing and skidding to a stop.
-        Burst(centre, amount: (int)(14 * scale), lifetime: 2.2f, Shard.Value, Bouncing(new ParticleProcessMaterial
-        {
-            Direction = Vector3.Up,
-            Spread = 60,
-            InitialVelocityMin = 6 * Mathf.Sqrt(scale),
-            InitialVelocityMax = 14 * Mathf.Sqrt(scale),
-            Gravity = new Vector3(0, -20, 0),
-            ScaleMin = 0.3f,
-            ScaleMax = 0.8f,
-            ParticleFlagAlignY = true,
-        }, bounce: 0.25f));
-
+        // No shards of plate: they were plain triangles and read as such (user 2026-12-28); a machine's own parts fly (Debris).
         Scorch(at, 3.5f * scale);
     }
 
@@ -183,11 +171,11 @@ public partial class Effects
     /// The blast's fire around <paramref name="centre"/>, about <paramref name="scale"/> times 6 m across: as the mothership's
     /// blasts in the cutscene, filmed fireballs rolling into their own smoke (Unity Labs' Explosion02HD), a few
     /// overlapping, and smaller ones bursting round them (Explosion01), each from white-hot to dark smoke over its life,
-    /// rising a little as hot air does.
+    /// rising a little as hot air does. The small ones always lie over the large, and both over the dark smoke.
     /// </summary>
     private void Fireballs(Vector3 centre, float scale, int amount)
     {
-        Large(Burst(centre, Mathf.Clamp(amount / 3, 2, 4), 2.4f, Book("explosion_big", 5, 5, fade: 3 * scale), new ParticleProcessMaterial
+        Large(Layered(Burst(centre, Mathf.Clamp(amount / 3, 2, 4), 2.4f, Book("explosion_big", 5, 5, fade: 3 * scale), new ParticleProcessMaterial
         {
             EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere,
             EmissionSphereRadius = 0.6f * scale,
@@ -206,8 +194,8 @@ public partial class Effects
             AnimSpeedMin = 1,
             AnimSpeedMax = 1,
             ColorRamp = Ramp(new Color(1.9f, 1.7f, 1.5f, 1), new Color(1.15f, 1.1f, 1.05f, 1), new Color(0.9f, 0.88f, 0.86f, 0), hold: 0.5f),
-        }, explosiveness: 0.9f), 30 * scale);
-        Large(Burst(centre, amount, 2f, Book("explosion_small", 5, 5, fade: 2 * scale), new ParticleProcessMaterial
+        }, explosiveness: 0.9f), scale), 30 * scale);
+        Large(Layered(Burst(centre, amount, 2f, Book("explosion_small", 5, 5, fade: 2 * scale), new ParticleProcessMaterial
         {
             EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere,
             EmissionSphereRadius = 1.6f * scale,
@@ -226,12 +214,12 @@ public partial class Effects
             AnimSpeedMin = 1,
             AnimSpeedMax = 1.2f,
             ColorRamp = Ramp(new Color(1.6f, 1.45f, 1.3f, 1), new Color(1.1f, 1.05f, 1f, 1), new Color(0.9f, 0.88f, 0.86f, 0), hold: 0.5f),
-        }, explosiveness: 0.5f), 30 * scale);
+        }, explosiveness: 0.5f), 2 * scale), 30 * scale);
     }
 
     /// <summary>Dark smoke rolling up (the billowing flipbook, darkened), <paramref name="size"/> metres across.</summary>
     private void Smoke(Vector3 at, int amount, float size, float lifetime) =>
-        Burst(at, amount, lifetime, Flipbook("billow"), new ParticleProcessMaterial
+        Layered(Burst(at, amount, lifetime, Flipbook("billow"), new ParticleProcessMaterial
         {
             EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Sphere,
             EmissionSphereRadius = size * 0.15f,
@@ -250,7 +238,7 @@ public partial class Effects
             AnimSpeedMin = 1,
             AnimSpeedMax = 1,
             ColorRamp = Ramp(new Color(0.16f, 0.14f, 0.13f, 0), new Color(0.15f, 0.14f, 0.13f, 0.8f), new Color(0.3f, 0.29f, 0.28f, 0)),
-        }, explosiveness: 0.6f);
+        }, explosiveness: 0.6f), 0);
 
     /// <summary>A bolt glances off metal: a spray of sparks thrown back the way it came, and a white flash.</summary>
     private void MetalHit(Vector3 at, Vector3 direction, Vector3? normal = null)
@@ -389,19 +377,6 @@ public partial class Effects
         run.Chain().TweenCallback(Callable.From(ring.QueueFree));
     }
 
-    /// <summary>A shard of dark, scorched plate, lit by the scene (unlike the other particles), its long side along y.</summary>
-    private static readonly Lazy<PrismMesh> Shard = new(() => new PrismMesh
-    {
-        Size = new Vector3(0.5f, 0.8f, 0.07f),
-        LeftToRight = 0.25f,
-        Material = new StandardMaterial3D
-        {
-            AlbedoColor = new Color(0.34f, 0.3f, 0.27f),
-            Metallic = 0.45f,
-            Roughness = 0.5f,
-            CullMode = BaseMaterial3D.CullModeEnum.Disabled,
-        },
-    });
 
     /// <summary>A thin ring of light, brightest at its outer edge and soft inside it.</summary>
     internal static readonly Texture2D Ring = Generate(128, (x, y) =>

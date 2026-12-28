@@ -191,6 +191,9 @@ public static class LackShader
         RenderingServer.GlobalShaderParameterAdd("ground_bounce", RenderingServer.GlobalShaderParameterType.Vec3, Vector3.Zero);
     }
 
+    /// <summary>A camouflage pattern on the main colour, for trying them out: MACHINES_CAMO=1 blotches, 2 splinters, 3 pixels, 4 stripes, 5 hexagons.</summary>
+    private static readonly int Trial = int.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_CAMO"), out var camo) ? camo : 0;
+
     private static readonly Lazy<Shader> BothSides = new(() => new Shader { Code = Code("cull_disabled") });
     private static readonly Lazy<Shader> FrontSide = new(() => new Shader { Code = Code("cull_back") });
 
@@ -218,6 +221,7 @@ public static class LackShader
         material.SetShaderParameter("specular", specular);
         material.SetShaderParameter("normal_scale", normalScale);
         material.SetShaderParameter("coat_gloss", Gloss);
+        material.SetShaderParameter("camo", (float)Trial);
         material.SetShaderParameter("gloss_share", glossShare);
         if (emblems is not null)
             material.SetShaderParameter("emblems", emblems);
@@ -257,7 +261,7 @@ public static class LackShader
     /// energy fields (null: their own amber), <paramref name="glow"/> how strongly they shine; a weapon's green or blue core
     /// says what it fires and keeps its colour.
     /// </summary>
-    public static int Paint(Node root, Color? main, Color? second, Color? metal, float age, Color? energy = null, float glow = 1, float wreck = 0)
+    public static int Paint(Node root, Color? main, Color? second, Color? metal, float age, Color? energy = null, float glow = 1, float wreck = 0, int camo = 0)
     {
         var painted = 0;
         foreach (var instance in root.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
@@ -269,7 +273,7 @@ public static class LackShader
             instance.SetInstanceShaderParameter(MetalOwn, Own(metal));
             instance.SetInstanceShaderParameter(EnergyOwn, Own(energy));
             instance.SetInstanceShaderParameter(Glow, glow);
-            instance.SetInstanceShaderParameter(Age, Packed(age, wreck, 0));
+            instance.SetInstanceShaderParameter(Age, Packed(age, wreck, 0) + camo * Pattern);
             painted++;
         }
         return painted;
@@ -291,7 +295,12 @@ public static class LackShader
         var packed = Packed(age, wreck, seed, building);
         foreach (var instance in root.FindChildren("*", nameof(MeshInstance3D), true, false).OfType<MeshInstance3D>())
             if (Covers(instance))
-                instance.SetInstanceShaderParameter(Age, packed);
+            {
+                // The hero's pattern (Paint) stays.
+                var had = instance.GetInstanceShaderParameter(Age);
+                var camo = had.VariantType == Variant.Type.Float ? Mathf.Floor(had.AsSingle() / Pattern) * Pattern : 0;
+                instance.SetInstanceShaderParameter(Age, packed + camo);
+            }
     }
 
     /// <summary>Whether this paint is on any of its surfaces.</summary>
@@ -299,7 +308,9 @@ public static class LackShader
         instance.Mesh is { } mesh && Enumerable.Range(0, mesh.GetSurfaceCount()).Any(s => Is(mesh.SurfaceGetMaterial(s)));
 
     // All in one number, since the shader has all sixteen values an instance may have: age, 2 for each twentieth of the
-    // wreck, 64 for each of 64 seeds, 4096 for a building, whose damage is larger and less sooty.
+    // wreck, 64 for each of 64 seeds, 4096 for a building, whose damage is larger and less sooty, 8192 for each of the patterns.
+    private const float Pattern = 8192;
+
     private static float Packed(float age, float wreck, int seed, bool building = false) =>
         Mathf.Clamp(age, 0, 1) + 2 * Mathf.RoundToInt(Mathf.Clamp(wreck, 0, 1) * 20) + 64 * (seed & 63) + (building ? 4096 : 0);
 
@@ -307,7 +318,7 @@ public static class LackShader
     public static int Paint(Node root, HeroPaint? paint)
     {
         paint = HeroPaint.Kept(paint);
-        return Paint(root, Of(paint?.Main), Of(paint?.Second), Of(paint?.Metal), ActorView.Weathered ? 1 : FreshAge, Of(paint?.Energy));
+        return Paint(root, Of(paint?.Main), Of(paint?.Second), Of(paint?.Metal), ActorView.Weathered ? 1 : FreshAge, Of(paint?.Energy), camo: paint?.Camo ?? 0);
 
         static Color? Of(string? html) => html is null ? null : Color.FromHtml(html);
     }
@@ -331,6 +342,7 @@ public static class LackShader
         uniform float specular = 0.5;
         uniform float normal_scale = 1.0;
         uniform float coat_gloss = 0.0;
+        uniform float camo = 0.0;  // the pattern on the main colour, 0 none
         uniform float gloss_share = 1.0;  // of the picked gloss, that this part takes
         // sRGB as they are: the paint is mixed as the painter mixed it and turned to light at the end.
         uniform vec3 main_dark; uniform vec3 main_base; uniform vec3 main_light;
@@ -413,6 +425,66 @@ public static class LackShader
             return vec4(q - middle, mix(0.5, 1.0, hash(k + 5.3)), step(hash(k + 1.9), share));
         }
 
+        // Camouflage out of the main colour itself, so that a race is still told by it: its own tone, a dark and a dusty one.
+        // The patterns lie in the plane a plate mostly faces; blotches and stripes run on round the corners.
+        vec3 camouflage(vec3 c, vec3 at, vec3 way, float kind) {
+            vec3 dark = c * 0.40 + vec3(0.012);
+            at *= 1.9;
+            vec3 dusty = mix(c, vec3(0.60, 0.55, 0.46) * (0.45 + 0.9 * max(c.r, max(c.g, c.b))), 0.55);
+            vec3 most = abs(way);
+            vec2 q = most.x > most.y && most.x > most.z ? at.zy : most.y > most.z ? at.xz : at.xy;
+            float a;
+            float b;
+            if (kind < 1.5) {
+                a = noise(at * 0.95) * 0.72 + noise(at * 2.7) * 0.28;
+                b = noise(at * 0.85 + 31.0) * 0.72 + noise(at * 2.5 + 7.0) * 0.28;
+            } else if (kind < 2.5) {
+                // Long shards: which side of a few crossing lines a spot lies on.
+                a = 0.0;
+                b = 0.0;
+                for (int i = 0; i < 2; i++) {
+                    float turn = i == 0 ? 0.46 : 2.05;
+                    vec2 r = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * q / vec2(2.3, 0.95) + float(i) * 13.7;
+                    vec2 cell = floor(r);
+                    vec2 f = fract(r);
+                    float half_ = step(f.x * (0.6 + 0.8 * hash(vec3(cell, 3.0))) + 0.15, f.y);
+                    float h = hash(vec3(cell, half_ + 5.0 * float(i)));
+                    if (i == 0) { a = h; } else { b = h; }
+                }
+                a = a * 0.45 + 0.29;
+                b = b * 0.45 + 0.27;
+            } else if (kind < 3.5) {
+                vec3 k = vec3(floor(q / 0.21), dot(sign(way), step(vec3(0.57), most)) * 9.0);
+                a = noise(k * vec3(0.19, 0.27, 1.0)) * 0.70 + noise(k * vec3(0.45, 0.60, 1.0) + 5.0) * 0.18 + hash(k) * 0.12;
+                b = noise(k * vec3(0.17, 0.25, 1.0) + 40.0) * 0.70 + noise(k * vec3(0.45, 0.60, 1.0) + 60.0) * 0.18 + hash(k + 9.0) * 0.12;
+            } else if (kind < 4.5) {
+                vec3 bent = at + vec3(0.0, 0.9, 0.0) * (noise(at * 0.9) - 0.5) + 0.35 * (noise(at * 2.3) - 0.5);
+                float tiger = sin((bent.y * 1.5 + (bent.x + bent.z) * 0.55) * 5.2) * 0.5 + 0.5;
+                a = 0.30 + 0.40 * tiger * (0.45 + 0.9 * noise(at * vec3(0.8, 1.6, 0.8) + 3.0));
+                b = noise(at * 0.8 + 31.0);
+            } else {
+                vec2 s = vec2(1.0, 1.7320508);
+                vec2 u = q / 0.50;
+                vec4 cells = floor(vec4(u, u - vec2(0.5, 1.0)) / s.xyxy) + 0.5;
+                vec4 h = vec4(u - cells.xy * s, u - (cells.zw + 0.5) * s);
+                bool nearer = dot(h.xy, h.xy) < dot(h.zw, h.zw);
+                vec2 middle = nearer ? cells.xy : cells.zw + 0.5;
+                vec2 f = abs(nearer ? h.xy : h.zw);
+                float edge = 0.5 - max(dot(f, s * 0.5), f.x);
+                a = noise(vec3(middle * 0.42, 1.0)) * 0.8 + hash(vec3(middle, 2.0)) * 0.2;
+                b = noise(vec3(middle * 0.36, 17.0)) * 0.8 + hash(vec3(middle, 8.0)) * 0.2;
+                c = mix(c * 0.72, c, smoothstep(0.015, 0.05, edge));
+            }
+            float soft = max(fwidth(a), 0.004);
+            float soft_b = max(fwidth(b), 0.004);
+            if (kind > 1.5 && kind < 3.5 || kind > 4.5) {
+                soft = 0.001;
+                soft_b = 0.001;
+            }
+            c = mix(c, dusty, smoothstep(0.535 - soft_b, 0.535 + soft_b, b));
+            return mix(c, dark, smoothstep(0.520 - soft, 0.520 + soft, a));
+        }
+
         void vertex() {
             spot = VERTEX;
             facing = NORMAL;
@@ -424,7 +496,8 @@ public static class LackShader
             float age = mod(wear, 2.0);
             float wreck = floor(mod(wear, 64.0) * 0.5) * 0.05;
             float seed = floor(mod(wear, 4096.0) / 64.0);
-            float building = step(4096.0, wear);
+            float building = step(4096.0, mod(wear, 8192.0));
+            float pattern = max(camo, floor(wear / 8192.0));
             vec3 place = spot * mix(1.0, 0.36, building);
             float a = (l.r * 2.0 - 1.0) * 0.28 * mix(0.4, 1.0, age);
             // Lamps and energy fields are amber in the maps; the green and blue of weapons is no energy of the machine,
@@ -456,7 +529,11 @@ public static class LackShader
                 ground *= mix(1.0, 0.45 + 0.55 * lit, fails * amber);
             }
             float rest = clamp(1.0 - m.r - m.g - m.b, 0.0, 1.0);
-            vec3 c = coat(main_dark, main_base, main_light, main_own, a) * m.r
+            vec3 first = coat(main_dark, main_base, main_light, main_own, a);
+            if (pattern > 0.5) {
+                first = camouflage(first, place, normalize(facing), pattern);
+            }
+            vec3 c = first * m.r
                 + coat(second_dark, second_base, second_light, second_own, a) * m.g
                 + coat(metal_dark, metal_base, metal_light, metal_own, a) * m.b
                 + ground * (1.0 + 0.28 * max(a, 0.0) - 0.42 * max(-a, 0.0)) * rest;

@@ -172,7 +172,8 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
         blur.SizeFlagsHorizontal = film.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         rows.AddChild(CrosshairOpacity());
 
-        columns.AddChild(Controls(() => stage.Show(new KeysPage(() => stage.Show(new OptionsPage(_back, inGame)))), HudSize()));
+        columns.AddChild(Controls(() => stage.Show(new KeysPage(() => stage.Show(new OptionsPage(_back, inGame)))),
+            () => stage.Show(new PadPage(() => stage.Show(new OptionsPage(_back, inGame)))), HudSize()));
 
         var backButton = Button("Back", Back);
         backButton.CustomMinimumSize = new Vector2(400, 76);
@@ -286,10 +287,10 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
     /// <summary>
     /// The rest of the original's options (MachGuiCtxOptions): the gamma correction beside its calibration picture
     /// (gammacal.bmp of the player's game copy), the up and down keys and the first-person mouse reversed, and the
-    /// 2D selection box; and beside its title the button to the <paramref name="keys"/> page; beside the mouse speed the
+    /// 2D selection box; and beside its title the buttons to the <paramref name="pad"/>'s and the <paramref name="keys"/> page; beside the mouse speed the
     /// <paramref name="hudSize"/>.
     /// </summary>
-    private static ChipPanel Controls(Action keys, Control hudSize)
+    private static ChipPanel Controls(Action keys, Action pad, Control hudSize)
     {
         var chip = new ChipPanel { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkBegin, Padding = 28 };
         var title = MenuTheme.Label("CONTROLS AND PICTURE", 24, MenuTheme.Bright);
@@ -297,8 +298,10 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
         title.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         var change = Button("Change keys", keys, 56, 22);
         change.CustomMinimumSize = new Vector2(240, 56);
+        var controller = Button("Controller", pad, 56, 22);
+        controller.CustomMinimumSize = new Vector2(220, 56);
         // Closer than the other panels' rows, and its notes in one paragraph, so that Back stays on the screen.
-        var rows = Column(14, Line(18, title, change));
+        var rows = Column(14, Line(18, title, controller, change));
         chip.AddChild(rows);
 
         var gamma = Slider(GameOptions.Gamma, value => GameOptions.Gamma = value, GameOptions.GammaLowest, GameOptions.GammaHighest);

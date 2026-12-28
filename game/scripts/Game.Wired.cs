@@ -35,7 +35,8 @@ public partial class Game
     /// it, the sight neither its bars nor a lock, a battle's marks leave it out; its model stands in the view as ever, for a
     /// player to find by eye.
     /// </summary>
-    public bool InShadow(Actor actor) => World.Wired is not null && actor is Machine && Eyes is { } eyes && World.Shadowed(eyes, actor);
+    public bool InShadow(Actor actor) => World.Wired is not null && actor is Machine machine && Eyes is { } eyes
+        && (World.Growing ? World.OutOfSight(eyes, machine) : World.Shadowed(eyes, actor));
 
     /// <summary>Whether an enemy of the player stands located by a geo locator's pulse (GameWorld.LocatedFor): the view marks it.</summary>
     public bool LocatedFoe(Actor actor) => World.Wired is not null && actor is Machine && World.AreEnemies(Player, actor.Race) && World.LocatedFor(actor.Id) > 0;
@@ -75,7 +76,7 @@ public partial class Game
         ActorView.Weathered = World.Story is not null;
         if (World.Wired is null)
             return;
-        AddChild(_marks = new WiredMarks(this));
+        AddChild(_marks = new WiredMarks(this) { EnergyOf = EnergyOf });
         AddChild(_portrait = new WiredPortrait(_assets));
         WiredEndScript.Attend(GetTree());
         if (World.Battle is not null)
@@ -92,6 +93,7 @@ public partial class Game
         FollowNight((float)delta);
         FollowWatch(delta);
         var hero = World.HeroOf(Me);
+        FollowSkills(delta);
         _marks!.Show(delta, hero is not null && _views.TryGetValue(hero.Id, out var view) ? view.Centre : null);
         if (run.Heroes.TryGetValue(Me, out var state))
             _portrait!.Follow(Look(Player), state.Loadout, PaintOf(Me));
@@ -422,7 +424,7 @@ public partial class Game
                 _vaporised.Add(e.Actor);
                 _audio.Play("SID_RECYCLE", at);
                 // The scrap goes to the tower's owner (its constructor's hero), so only they see it come in.
-                if (view?.Race == Player && view.OwnedBy == Me)
+                if (view?.Race == Player && view.OwnedBy == Me && !World.Growing)
                     _hud.Wired?.Float(at + Vector3.Up * 3, $"+{e.Detail} BMU");
                 break;
             case GameEventKind.WiredLocated:

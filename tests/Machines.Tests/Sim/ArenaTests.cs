@@ -59,6 +59,9 @@ public class ArenaTests
 {
     [Theory]
     [InlineData("arena")]
+    [InlineData("arena_gracko")]
+    [InlineData("arena_moon")]
+    [InlineData("arena_desert")]
     [InlineData("fortmult")]
     public void An_arena_stands_as_its_map_says_with_three_heroes_a_side(string map)
     {

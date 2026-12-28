@@ -53,7 +53,7 @@ public partial class RigView
     /// <summary>A foot of the heavy gait came down: the part, and whether it is a front foot.</summary>
     public Action<RigPlant>? FootDown { get; set; }
 
-    private sealed class Gait
+    private sealed partial class Gait
     {
         // The share of the cycle a foot is in the air (under a quarter: one foot up at a time, the next lifts only after it
         // landed); how high a foot goes slow and at the quickest beat (shares of the hip's height); how long the cycle may
@@ -79,6 +79,7 @@ public partial class RigView
             public float[] Bends = [];     // knee angles of the reach table, and the foot's distance from the hip at each
             public float[] Reach = [];
             public float Phase;
+            public float Begun;            // the point of its swing at which it left the ground (the gait of a fight)
         }
 
         private readonly RigView _view;
@@ -189,6 +190,11 @@ public partial class RigView
         /// </summary>
         public void Step(float delta, float speed, float sideways, float turnRate)
         {
+            if (Agile)
+            {
+                StepAgile(delta, speed, sideways, turnRate);
+                return;
+            }
             var scale = _view.IsInsideTree() ? Mathf.Max(0.01f, _view.GlobalBasis.Scale.X) : 1;
             // The ground's motion under the body in the rig's axes, smoothed against the view's frame-to-frame jitter.
             var follow = 1 - Mathf.Exp(-delta * 6);

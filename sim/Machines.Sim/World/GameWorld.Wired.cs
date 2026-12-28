@@ -142,7 +142,7 @@ public sealed partial class GameWorld
 
     /// <summary>A hero's own mounts for the weapons its driver fires, each copy of a battery knowing its place, next to each other as the build has them.</summary>
     private static IEnumerable<WeaponMount> Mounts(HeroBuild build) =>
-        build.Weapons.Where(w => !w.Mounting.IsAuto()).Select(w => new WeaponMount(w.Mounting, w.Spec) { Copy = w.Copy });
+        build.Weapons.Where(w => !Automatic(build, w.Mounting)).Select(w => new WeaponMount(w.Mounting, w.Spec) { Copy = w.Copy });
 
     /// <summary>
     /// A tick of the run: its heroes first, then the wave under way, then the clock. A hangar closes when its hero leaves,
@@ -311,7 +311,7 @@ public sealed partial class GameWorld
         // Once a battle is over a fall costs no body and is not counted.
         var over = Battle is { Over: true };
         if (ArenaHeroOf(state.Player) is { } fallen)
-            state.RespawnAt = over ? null : Time + ArenaBalance.RespawnWait(fallen.Level);
+            state.RespawnAt = over || IsGuest(state.Player) ? null : Time + (Arena!.Proving is null ? ArenaBalance.RespawnWait(fallen.Level) : 2);
         else if (state.SpareBodies > 0 && !over)
         {
             if (!Proving)
@@ -551,11 +551,19 @@ public sealed partial class GameWorld
         share *= LocatedShare(target, shooter);
         if (Arena is not null)
             share *= ArenaShare(target, shooter, weapon);
+        if (Growing)
+        {
+            share *= ArenaSkillShare(target, shooter, weapon);
+            if (target == Arena!.BossMachine && !BossTakes(Arena, Arena.BossMachine, shooter, ref share))
+                return false;
+        }
         // The story's hunters hit the trio by its difficulty (GameWorld.StorySight); exactly 1 elsewhere.
         if (Story is not null)
             share *= StoryHarm(target, shooter);
         if (share != 1 && damage > 0)
             damage = Math.Max(1, WholeDamage(damage * share));
+        if (Growing && !ArenaGuards(target, shooter, weapon, ref damage))
+            return false;
         // The armoury's boss holds the trio's rounds off (GameWorld.StoryBarrels): a tenth gets through.
         return Story is null || StoryDent(target, ref damage, shooter);
     }
@@ -756,7 +764,7 @@ public sealed partial class GameWorld
         if (Arena is not null)
         {
             return Battle is { Over: true } ? "the battle is over"
-                : HeroOf(state) is not { } shopper ? null
+                : Arena.Proving is not null || HeroOf(state) is not { } shopper ? null
                 : AtHome(state, shopper) ? null : "only at your own core";
         }
         if (Borrowed)
@@ -779,7 +787,8 @@ public sealed partial class GameWorld
     public string? WhyCannotBuy(WiredState state, string id, WiredSlot? copyOnto = null)
     {
         var kind = WiredCatalogue.KindOf(id);
-        if (kind is null or WiredKind.Chip || Arena is not null && !ArenaCatalogue.Sells(id))
+        if (kind is null or WiredKind.Chip || WiredCatalogue.ArenaWeapons.Any(w => w.Id == id) || Arena is not null && !ArenaCatalogue.Sells(id)
+            || Growing && Arena!.Heroes.GetValueOrDefault(state.Player)?.Line is { } line && !ArenaCatalogue.Sells(id, line))
             return "that is not for sale";
         if (WiredCatalogue.FindChassis(id) is { } chassis)
         {
@@ -890,6 +899,8 @@ public sealed partial class GameWorld
             WiredTowerCommand tower => PlaceTower(state, tower),
             WiredScrapTowerCommand scrap => ScrapTower(state, scrap.Tower),
             WiredRecallCommand recall => Recall(state, recall.On),
+            ArenaSkillCommand skill => UseSkill(state, skill.Slot, skill.Aim),
+            ArenaChoiceCommand choice => Choose(state, choice.Stage, choice.Choice),
             _ when !state.HangarOpen && Arena is null => "the hangar is closed",
             WiredBuyCommand buy => Buy(state, buy.Item, buy.Slot, buy.Add),
             WiredSellCommand sell => Sell(state, sell.Item),
@@ -1052,6 +1063,8 @@ public sealed partial class GameWorld
             return "you do not own that";
         if (WhyNoUpgrade(state, item) is { } why)
             return why;
+        if (item.Kind == WiredKind.Weapon && Growing)
+            return RaiseWeapons(state, Arena!.Heroes[state.Player]);
         var price = state.UpgradePrice(item)!.Value;
         Charge(state, price);
         state.Replace(item with { Mk = item.Mk + 1, Paid = item.Paid + price });

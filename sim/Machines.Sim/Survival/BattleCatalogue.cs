@@ -62,6 +62,8 @@ public static class BattleCatalogue
         ["grunt6"] = 5,
         ["grunt7"] = 7,
         ["boss5"] = 7,
+        // The end of the Knight line, with automatic mounts too.
+        ["knight6"] = 8,
     };
 
     /// <summary>The tier of a chassis, or 0 for one without a row.</summary>
