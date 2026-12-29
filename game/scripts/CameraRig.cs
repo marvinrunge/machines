@@ -48,9 +48,17 @@ public partial class CameraRig : Node3D
     /// <summary>
     /// Whether the zenith camera keeps to the original's rules, in a match of the original's kind: the heights of zenith.dat
     /// whatever the keys, and its view inside the planet, the focus held back so that what the window shows of the ground
-    /// stays on the map (MachLogZenithCameraMotionConstraint::move and footprint). Wired, battles and films leave it off.
+    /// stays on the map (MachLogZenithCameraMotionConstraint::move and footprint), but never further from the edge than
+    /// <see cref="EdgeReach"/>. Wired, battles and films leave it off.
     /// </summary>
     public bool Confined { get; set; }
+
+    /// <summary>
+    /// How near the planet's edge the focus may always come, metres, whatever lies beyond it in the window. Held back for the
+    /// whole window, it stayed up to 200 m off: a start in a corner lay at the window's rim or out of it, and coming nearer
+    /// did not help (a player, 2026-12-29: "the starting position was unreachable").
+    /// </summary>
+    private const float EdgeReach = 20;
 
     private const float ClimbSpeed = 15f, MaxRise = 40f;
 
@@ -234,13 +242,16 @@ public partial class CameraRig : Node3D
     /// <summary>
     /// The focus held back so that the ground the window shows lies on the planet: the corners of the window cast from
     /// the camera onto the level of the focus give the view's extent around it, which must stay inside the planet's
-    /// edges (MachLogZenithCameraMotionConstraint::footprint). Where the planet is narrower than the view, the focus
-    /// keeps to its middle.
+    /// edges (MachLogZenithCameraMotionConstraint::footprint), or come within <see cref="EdgeReach"/> of them.
     /// </summary>
     private Vector3 Confine(Vector3 focus)
     {
         var (low, high) = Footprint();
-        float Keep(float value, float min, float max, float size) => min > max ? size / 2 : Mathf.Clamp(value, min, max);
+        float Keep(float value, float min, float max, float size)
+        {
+            (min, max) = (Mathf.Min(min, EdgeReach), Mathf.Max(max, size - EdgeReach));
+            return min > max ? size / 2 : Mathf.Clamp(value, min, max);
+        }
         return new Vector3(Keep(focus.X, -low.X, _bounds.X - high.X, _bounds.X), focus.Y, Keep(focus.Z, -low.Y, _bounds.Y - high.Y, _bounds.Y));
     }
 

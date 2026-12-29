@@ -56,6 +56,8 @@ public partial class Weather : Node3D
     private Random _random = null!;
 
     private GpuParticles3D? _fall, _fallNear, _splash, _embers, _drift, _clouds;
+    private RainStreaks? _rain, _rainNear;
+    private GpuParticlesCollisionHeightField3D? _ground;
     private CloudShadows? _cloudShadows;
     private Color _cloudColour = Colors.White;
     private ShaderMaterial? _driftMaterial;
@@ -156,7 +158,9 @@ public partial class Weather : Node3D
         switch (_kind)
         {
             case Kind.Green:
-                (_fall, _fallNear, _splash) = Rain();
+                (_fall, _splash) = Splashes();
+                AddChild(_rain = new RainStreaks("Rain", Math.Max(1, (int)(6500 * QualityTiers.WeatherShare)), 1));
+                AddChild(_rainNear = new RainStreaks("RainNear", Math.Max(1, (int)(1500 * QualityTiers.WeatherShare)), 2));
                 _mistMaterial = new FogMaterial { Albedo = new Color(0.85f, 0.88f, 0.92f), HeightFalloff = 0.12f, EdgeFade = 0.3f, Density = 0 };
                 _mist = new FogVolume { Size = new Vector3(600, 30, 600), Shape = RenderingServer.FogVolumeShape.Box, Material = _mistMaterial, Name = "Mist" };
                 AddChild(_mist);
@@ -191,12 +195,13 @@ public partial class Weather : Node3D
                 particles.Amount = Math.Max(1, (int)(particles.Amount * QualityTiers.WeatherShare));
         if (_fall is not null)
         {
-            // The ground under the view stops what falls (splashing rain): a height field of what is drawn, following
-            // the camera.
-            AddChild(new GpuParticlesCollisionHeightField3D
+            // The ground under the view stops what falls (splashing rain): a height field of what is drawn. It lies round
+            // the focus and follows it in steps: fastened to the camera it moved with every turn, and until it was drawn
+            // anew everything falling counted as having met the ground and was gone.
+            AddChild(_ground = new GpuParticlesCollisionHeightField3D
             {
-                Size = new Vector3(420, 900, 420), Resolution = GpuParticlesCollisionHeightField3D.ResolutionEnum.Resolution1024,
-                UpdateMode = GpuParticlesCollisionHeightField3D.UpdateModeEnum.WhenMoved, FollowCameraEnabled = true, Name = "Ground",
+                Size = new Vector3(520, 900, 520), Resolution = GpuParticlesCollisionHeightField3D.ResolutionEnum.Resolution1024,
+                UpdateMode = GpuParticlesCollisionHeightField3D.UpdateModeEnum.WhenMoved, Name = "Ground",
             });
         }
         if (_kind != Kind.Moon)
@@ -238,6 +243,22 @@ public partial class Weather : Node3D
         // Seen from high up, what falls is drawn larger, or it would vanish under a pixel.
         var seen = Mathf.Clamp(distance / 45, 1, 5);
         Place(_fall, focus + new Vector3(0, _kind == Kind.Desert ? 8 : 35, 0), reach, Mathf.Clamp(fall, 0, 1) * Mathf.Clamp(reach * reach / (220 * 220), 0.25f, 1));
+        if (_ground is not null)
+        {
+            var step = new Vector3(Mathf.Snapped(focus.X, GroundStep), Mathf.Snapped(focus.Y, 100), Mathf.Snapped(focus.Z, GroundStep));
+            if (_ground.GlobalPosition != step)
+                _ground.GlobalPosition = step;
+        }
+        if (_rain is not null && _rainNear is not null)
+        {
+            var velocity = new Vector3(Wind.X, -26, Wind.Y);
+            var amount = Mathf.Clamp(fall, 0, 1);
+            // The box round the focus grows with the view in steps, or its streaks would jump all through a zoom.
+            var wide = 40 * Mathf.Pow(1.5f, Mathf.Ceil(Mathf.Log(reach / 40) / Mathf.Log(1.5f)));
+            _rain.Fall(focus + Vector3.Up * 16, new Vector3(2 * wide, 44, 2 * wide), velocity, amount * Mathf.Clamp(wide * wide / (220 * 220), 0.25f, 1), seen, dt);
+            if (camera is not null)
+                _rainNear.Fall(camera.GlobalPosition - camera.GlobalBasis.Z * 18, new Vector3(50, 40, 50), velocity, amount, Mathf.Sqrt(seen), dt);
+        }
         if (camera is not null)
             Place(_fallNear, camera.GlobalPosition - camera.GlobalBasis.Z * 18 + Vector3.Up * 12, 25, Mathf.Clamp(fall, 0, 1));
         Blow(_fall, fall, seen);
@@ -357,8 +378,14 @@ public partial class Weather : Node3D
 
     // ---- the particles --------------------------------------------------------------------------
 
-    /// <summary>Rain: streaks falling 26 m/s, splashing where they meet the ground; and a few close to the camera.</summary>
-    private static (GpuParticles3D Far, GpuParticles3D Near, GpuParticles3D Splash) Rain()
+    /// <summary>How far the focus goes before the height field follows it, metres.</summary>
+    private const float GroundStep = 60;
+
+    /// <summary>
+    /// The rain's splashes: drops falling 26 m/s that nobody sees (what is seen falling is <see cref="RainStreaks"/>), each
+    /// splashing where it meets the ground.
+    /// </summary>
+    private static (GpuParticles3D Drops, GpuParticles3D Splash) Splashes()
     {
         // Each splash plays its flipbook once (a crown of drops and a spreading ring, rendered in Blender), standing where
         // the drop met the ground.
@@ -377,35 +404,30 @@ public partial class Weather : Node3D
                 ColorRamp = Effects.Ramp(new Color(0.85f, 0.9f, 1, 0.7f), new Color(0.85f, 0.9f, 1, 0.6f), new Color(0.85f, 0.9f, 1, 0.2f)),
             },
         };
-        GpuParticles3D Streaks(string name, int amount, float reach, bool splashes)
+        var drops = new GpuParticles3D
         {
-            var process = new ParticleProcessMaterial
+            Name = "Drops", Amount = 9000, Lifetime = 2.2f, Emitting = false, LocalCoords = false, CollisionBaseSize = 0.02f,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, VisibilityAabb = new Aabb(-Vector3.One * 400, Vector3.One * 800),
+            // Drawn as nothing: a mesh there has to be, or they would not fall.
+            DrawPass1 = new QuadMesh
             {
-                EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Box, EmissionBoxExtents = new Vector3(reach, 2, reach),
+                Size = Vector2.One * 0.001f,
+                Material = new StandardMaterial3D
+                {
+                    AlbedoColor = Colors.Transparent, Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                    ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded, DisableReceiveShadows = true,
+                },
+            },
+            ProcessMaterial = new ParticleProcessMaterial
+            {
+                EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Box, EmissionBoxExtents = new Vector3(120, 2, 120),
                 Direction = Vector3.Down, Spread = 2, InitialVelocityMin = 24, InitialVelocityMax = 29, Gravity = Vector3.Zero,
-                ScaleMin = 0.8f, ScaleMax = 1.2f,
                 CollisionMode = ParticleProcessMaterial.CollisionModeEnum.HideOnContact,
-            };
-            if (splashes)
-                process.SubEmitterMode = ParticleProcessMaterial.SubEmitterModeEnum.AtCollision;
-            var material = new StandardMaterial3D
-            {
-                AlbedoTexture = Effects.Particle("trace_06"), AlbedoColor = new Color(0.8f, 0.85f, 0.95f, 0.55f), ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-                Transparency = BaseMaterial3D.TransparencyEnum.Alpha, VertexColorUseAsAlbedo = true, DisableReceiveShadows = true,
-                BillboardMode = BaseMaterial3D.BillboardModeEnum.Disabled,
-            };
-            return new GpuParticles3D
-            {
-                Name = name, Amount = amount, Lifetime = 2.2f, Emitting = false, LocalCoords = false, CollisionBaseSize = 0.02f,
-                TransformAlign = GpuParticles3D.TransformAlignEnum.ZBillboardYToVelocity,
-                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, VisibilityAabb = new Aabb(-Vector3.One * 400, Vector3.One * 800),
-                DrawPass1 = new QuadMesh { Size = new Vector2(0.25f, 1.2f), Material = material },
-                ProcessMaterial = process,
-            };
-        }
-        var far = Streaks("Rain", 9000, 120, splashes: true);
-        far.SubEmitter = "../Splash";
-        return (far, Streaks("RainNear", 1500, 25, splashes: false), splash);
+                SubEmitterMode = ParticleProcessMaterial.SubEmitterModeEnum.AtCollision,
+            },
+            SubEmitter = "../Splash",
+        };
+        return (drops, splash);
     }
 
     /// <summary>Snow, ash or blown sand: flakes or grit drifting down (or along, for sand) and tumbling.</summary>

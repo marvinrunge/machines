@@ -1671,6 +1671,9 @@ public partial class Game : Node3D
             if (_runTime < after + _framesKept * apart)
                 return;
             GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.ChangeExtension(path, null) + $"-{_framesKept}.png");
+            // MACHINES_SCREENSHOT_TURN=<degrees> turns the camera by that much after each of them.
+            if (float.TryParse(System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_TURN"), System.Globalization.CultureInfo.InvariantCulture, out var turned))
+                _rig.Yaw += Mathf.DegToRad(turned);
             if (++_framesKept < frames)
                 return;
         }
