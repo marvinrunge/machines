@@ -202,7 +202,7 @@ public sealed partial class AiController
         Vector2 near;
         if (far is not null)
             near = far.Position + Vector2.Normalize(pod.Position - far.Position) * SmelterFromMine;
-        else if (_fullSince >= 0 && world.Time - _fullSince >= FullFor && stores.Count(s => s.Spec.Type == "SMELTER") < MaxSmelters)
+        else if (_fullSince >= 0 && world.Time - _fullSince >= FullFor && stores.Count(s => s.Spec.Type == "SMELTER") < SmeltersAllowed(world))
             near = pod.Position;
         else
             return;

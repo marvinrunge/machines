@@ -24,8 +24,9 @@ namespace Machines.Tests.Sim;
 /// in fitted bodies, on hard, and their economy as it was before (<see cref="MatchOptions.SkirmishEconomy"/> false); G14 is
 /// G13 with that economy, without their late game (<see cref="MatchOptions.SkirmishLateGame"/> false); G15 is G14
 /// with it, without the hard ones' war (<see cref="MatchOptions.SkirmishWar"/> false); G16 is G15 with it;
-/// G17 is G16 with shots from the middle of the body (<see cref="MatchOptions.TallShots"/>) and
-/// crowds that get past each other (<see cref="MatchOptions.Crowds"/>), both false in all before it.
+/// G17 is G16 with shots from the middle of the body (<see cref="MatchOptions.TallShots"/>),
+/// crowds that get past each other (<see cref="MatchOptions.Crowds"/>) and computers that renew what they have
+/// (<see cref="MatchOptions.SkirmishRenewal"/>), all false in all before it.
 /// </summary>
 /// <remarks>
 /// The constants were copied from the printed <c>0x…UL</c> and held three runs in a row. Later changes may adapt the calls
@@ -248,7 +249,8 @@ public class GoldenSumTests(ITestOutputHelper output)
     // G16 is G15 with the hard computers' war (MatchOptions.SkirmishWar), taken on the user's computer on 2026-12-10 and held three runs.
     private static readonly ulong[] SkirmishWarFourWaySums = [0x0484F3792FF67943UL, 0xCC962F0F43B22CF1UL, 0x908F91318F04A7E3UL, 0x99773C0FB419C366UL];
     // G17 is G16 with shots from the middle of the body (MatchOptions.TallShots), technicians that leave their labs
-    // (MatchOptions.LeaveLabs) and machines that get past each other in a crowd (MatchOptions.Crowds), taken on the user's
-    // computer on 2026-12-29 and held three runs; it parts from G16 after its first sum.
-    private static readonly ulong[] TallShotsFourWaySums = [0x0484F3792FF67943UL, 0x4136D125880B4532UL, 0x932EF3434C3DC214UL, 0x80A2735D1E320C3FUL];
+    // (MatchOptions.LeaveLabs), machines that get past each other in a crowd (MatchOptions.Crowds) and computers that renew
+    // what they have (MatchOptions.SkirmishRenewal, which moves its last sum only), taken on the user's computer on
+    // 2026-12-29 and held three runs; it parts from G16 after its first sum.
+    private static readonly ulong[] TallShotsFourWaySums = [0x0484F3792FF67943UL, 0x4136D125880B4532UL, 0x932EF3434C3DC214UL, 0x456DEB1BCD4A22C8UL];
 }

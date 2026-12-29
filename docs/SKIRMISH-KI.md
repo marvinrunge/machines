@@ -2,7 +2,8 @@
 
 > Status: Entwurf. Umgesetzt sind die Wahl **Remake-KI / Original-KI** (siehe „Umgesetzt: Original-KI“),
 > **Phase 1, die Wirtschaft** (siehe „Umgesetzt: Phase 1“), **Phase 2, das Lategame** (siehe „Umgesetzt: Phase 2“) und
-> von Phase 3 **die Stufe Schwer** (siehe „Umgesetzt: Schwer führt Krieg“).
+> von Phase 3 **die Stufe Schwer** (siehe „Umgesetzt: Schwer führt Krieg“), dazu **die Erneuerung** (siehe
+> „Umgesetzt: Die KI erneuert sich“).
 > Phase 0 nur zum Teil: Die Messbank lief, liegt aber noch nicht im Repo.
 > Anlass ist das Review eines Testers (gespielt auf 0.7.6 oder kurz danach). Geprüft
 > wurde am 2026-12-09 der Stand nach 0.8.1 (`d2a5029`), also **mit** den Skirmish-Verbesserungen aus 0.7.7. Die Zahlen
@@ -285,6 +286,37 @@ in Minute 19 bis 25 statt 16 bis 18.
 
 Tests: `SkirmishAiTests` (Abschnitt „the hard computers' war“) und eine alte Aufnahme. G1 bis G15 bleiben gleich (G15 jetzt mit
 `SkirmishWar = false`), G16 ist G15 mit Schalter. Das Online-Protokoll steigt auf 26.
+
+## Umgesetzt: Die KI erneuert sich
+
+Anlass ist eine Meldung vom Dezember 2026: Die Wirtschaft der KI wächst nach dem Anfang kaum weiter, und alte Maschinen
+behält sie für immer. Schalter `MatchOptions.SkirmishRenewal` (an für neue Skirmishes, wirkt nur mit `SkirmishLateGame`),
+Code in `AiController.Renewal.cs`.
+
+| Regel | Was die KI tut |
+|---|---|
+| Schmelzer | Bleibt die Bank voll, baut sie für jede fördernde Mine einen Schmelzer, drei bis fünf statt höchstens drei. |
+| Zweite Mine | Nach 8 Minuten, wenn sie keine freie Mine mehr planen kann, stellt sie an ein reiches Vorkommen eine zweite Mine neben die erste: die beste Stufe, die ihre halbe Bank bezahlt. Nicht bei voller Bank und nicht mit dem Feind in der Basis. |
+| Alte Kämpfer | Höchstens alle 30 Sekunden recycelt sie zu Hause einen Kämpfer, der weit hinter dem liegt, was sie jetzt baut (Schwer zwei Stufen, Normal eine), wenn Geld und eine freie Fabrik für den besseren da sind. Leicht behält alle. |
+
+**Verworfen:** die alte Mine abreißen und an ihrer Stelle eine bessere bauen. In 30 schweren Duellen gewann das 13 und verlor
+17; die neue Mine förderte erst Minuten später, und fast die Hälfte wurde nie fertig.
+
+**Gemessen:** Duell neu gegen alt auf m_contrl, m_dales, m_desert, m_green und m_moon, Seeds 11 bis 16, beide Seiten
+getauscht, 50 Minuten:
+
+| | Neue vorn | Alte vorn | Erz je Minute alt → neu | Gebaute Einheiten alt → neu |
+|---|---|---|---|---|
+| Schwer | 31 | 29 | 295 → 323 | 45,5 → 47,0 |
+| Normal | 34 | 25 (1 gleich) | 264 → 295 | 63,0 → 67,7 |
+
+Der Gewinn ist klein: rund ein Zehntel mehr Erz. Der Vorsprung bei den Siegen (65 zu 54) kann Zufall sein. Zu viert (45
+Minuten, Seeds 11 und 12, alle neu gegen alle alt) fördert Schwer 283 → 306, baut aber weniger (82 → 72); Normal bleibt
+gleich (201 → 203).
+
+Tests: `SkirmishAiTests` (Abschnitt „the computers renew what they have“) und eine alte Aufnahme in `LogisticsTests`. G1 bis
+G16 bleiben gleich (G13 bis G16 mit `SkirmishRenewal = false`), G17 spielt mit Schalter. Das Online-Protokoll bleibt 32,
+das noch nicht veröffentlicht ist.
 
 ## Plan
 

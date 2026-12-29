@@ -868,7 +868,7 @@ public class LogisticsTests
     }
 
     [Fact]
-    public void A_recording_from_before_technicians_left_labs_tall_shots_and_crowds_plays_back_without_them()
+    public void A_recording_from_before_technicians_left_labs_tall_shots_crowds_and_renewal_plays_back_without_them()
     {
         var match = new GoldenMatch(GoldenCase.SkirmishWarFourWay with { Match = GoldenCase.SkirmishWarFourWay.Match with { Options = new MatchOptions() } }, DataLoader.Value);
         match.PlayTo(10);
@@ -876,14 +876,15 @@ public class LogisticsTests
         try
         {
             match.Recording.Save(path);
-            Assert.True(Machines.Net.Replay.Load(path).Match.Options is { LeaveLabs: true, TallShots: true, Crowds: true });
+            Assert.True(Machines.Net.Replay.Load(path).Match.Options is { LeaveLabs: true, TallShots: true, Crowds: true, SkirmishRenewal: true });
             var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
             Assert.True(json["Match"]!["Options"]!.AsObject().Remove(nameof(MatchOptions.LeaveLabs)));
             Assert.True(json["Match"]!["Options"]!.AsObject().Remove(nameof(MatchOptions.TallShots)));
             Assert.True(json["Match"]!["Options"]!.AsObject().Remove(nameof(MatchOptions.Crowds)));
+            Assert.True(json["Match"]!["Options"]!.AsObject().Remove(nameof(MatchOptions.SkirmishRenewal)));
             File.WriteAllText(path, json.ToJsonString());
 
-            Assert.True(Machines.Net.Replay.Load(path).Match.Options is { LeaveLabs: false, TallShots: false, Crowds: false });
+            Assert.True(Machines.Net.Replay.Load(path).Match.Options is { LeaveLabs: false, TallShots: false, Crowds: false, SkirmishRenewal: false });
         }
         finally
         {

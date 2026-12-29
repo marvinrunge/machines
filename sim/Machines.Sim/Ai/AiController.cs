@@ -78,6 +78,7 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
         _economy = world.Options.EconomyAi && !StandsIn;
         _lateGame = world.Options.LateGameAi && !StandsIn;
         _war = world.Options.WarAi && !StandsIn && !WithoutWar;
+        _renews = world.Options.RenewalAi && !StandsIn && !WithoutRenewal;
         if (_tuned)
             SaveForMine(world, mine);
         _upgrades = _tuned && (world.Options.AiLevel == AiLevel.Hard || _lateGame) && !StandsIn;
@@ -117,6 +118,8 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
 
         if (_war)
             MakeWar(world, mine);
+        if (_renews)
+            RecycleOld(world, mine);
 
         var carriers = mine.Where(m => m.Spec.Type == "RESOURCE_CARRIER" && !m.IsScavenger).ToList();
         if (_economy)
@@ -687,6 +690,8 @@ public sealed partial class AiController(Race race, AiScript script, RaceSetup s
             PlanLab(world, plans, buildable);
             PlanSilo(world, plans, buildable);
         }
+        if (_renews)
+            PlanSecondMine(world, plans, buildable);
         // Sites it found itself, without a mine of its own yet (MachLogAIController::hasMineOnSite); a site taken by
         // someone else's mine is only skipped when that mine stands in the way.
         foreach (var site in world.Sites.Where(s => s.DiscoveredBy.Contains(Race) && s.Ore > 100

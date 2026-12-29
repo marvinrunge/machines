@@ -266,6 +266,18 @@ public sealed record MatchOptions
     public bool WarAi => SkirmishWar && LateGameAi && AiLevel == AiLevel.Hard;
 
     /// <summary>
+    /// Whether the computers of a skirmish renew what they have (<see cref="RenewalAi"/>), on top of
+    /// <see cref="SkirmishLateGame"/>: up to five smelters as their mines grow in number, a second mine beside the first at a
+    /// deposit rich enough, and fighters far behind what they build recycled, but by an easy one. Recordings and saved games made before
+    /// say nothing and play without it.
+    /// </summary>
+    public bool SkirmishRenewal { get; init; } = true;
+
+    /// <summary>Whether the computers renew what they have as <see cref="SkirmishRenewal"/> says: with their late game, in a skirmish.</summary>
+    [JsonIgnore]
+    public bool RenewalAi => SkirmishRenewal && LateGameAi;
+
+    /// <summary>
     /// Whether the Demon Warlord (<see cref="Combat.VirusRules.Demon"/>), the remake's own addition, can be researched and built
     /// (<see cref="HasDemon"/>): by every race whose scenario lets it have the commander of his level with two pulse
     /// cannons. Recordings and saved games made before say nothing and play without him.

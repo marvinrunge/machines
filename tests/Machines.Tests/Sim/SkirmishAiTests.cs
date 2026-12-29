@@ -23,10 +23,10 @@ public class SkirmishAiTests
 
     private static GameData Data => DataLoader.Value;
 
-    private static GameWorld NewMatch(string scenario, bool tuned, AiLevel level = AiLevel.Normal, bool original = false, bool economy = true, bool lateGame = true, bool war = false) =>
+    private static GameWorld NewMatch(string scenario, bool tuned, AiLevel level = AiLevel.Normal, bool original = false, bool economy = true, bool lateGame = true, bool war = false, bool renewal = true) =>
         MatchSetup.Create(Data, scenario, scenario,
             new Dictionary<Race, Controller> { [Race.Red] = Controller.Player, [Race.Blue] = Controller.Ai }, seed: 7,
-            new MatchOptions { SkirmishAi = tuned, AiLevel = level, OriginalAi = original, SkirmishEconomy = economy, SkirmishLateGame = lateGame, SkirmishWar = war });
+            new MatchOptions { SkirmishAi = tuned, AiLevel = level, OriginalAi = original, SkirmishEconomy = economy, SkirmishLateGame = lateGame, SkirmishWar = war, SkirmishRenewal = renewal });
 
     private static bool IsFighter(Machine machine) => machine.Spec.Type is "AGGRESSOR" or "ADMINISTRATOR";
 
@@ -765,6 +765,62 @@ public class SkirmishAiTests
 
         var away = army.Count(m => !m.IsDead && Vector2.Distance(m.Position, target.Position) < Vector2.Distance(home.Position, target.Position) - 220);
         Assert.Equal(goes, away >= 4);
+    }
+
+    // ---- the computers renew what they have (MatchOptions.SkirmishRenewal) ----------------------
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_computer_puts_a_second_mine_beside_its_first_where_the_deposit_has_the_ore(bool renewal)
+    {
+        // Every deposit but the two it digs is dry, so nothing is left to it but a second mine.
+        var world = NewMatch("m_desert", tuned: true, renewal: renewal);
+        Run(world, 1);
+        var first = new[] { MineOn(world, Race.Blue, 7), MineOn(world, Race.Blue, 12) };
+        world.AddMachine(Race.Blue, PodOf(world, Race.Blue).Position + new Vector2(0, 60), "CONSTRUCTOR", "DOZER", 1, null);
+        foreach (var site in world.Sites.Where(s => s.Id is not (7 or 12)))
+            site.Ore = 0;
+        List<Construction> Seconds() => world.Constructions.Where(c => c.Race == Race.Blue && c.IsType("MINE") && !first.Contains(c)).ToList();
+        for (var second = 0; second < 16 * 60 && !Seconds().Any(c => c.Complete); second++)
+        {
+            foreach (var site in new[] { 7, 12 })
+                world.Sites[site].Ore = 5000;
+            foreach (var mine in first)
+                mine.HitPoints = mine.MaxHitPoints;
+            RunWith(world, Race.Blue, 250, 1);
+            Assert.True(world.Time >= 8 * 60 || Seconds().Count == 0, "a second mine in the opening");
+        }
+
+        Assert.Equal(renewal, Seconds().Any(c => c.Complete && c.MineralSite is 7 or 12));
+        Assert.All(first, mine => Assert.False(mine.IsDead));
+    }
+
+    [Theory]
+    [InlineData(AiLevel.Normal, true, true)]
+    [InlineData(AiLevel.Hard, true, true)]
+    [InlineData(AiLevel.Easy, true, false)]
+    [InlineData(AiLevel.Normal, false, false)]
+    public void A_computer_recycles_a_fighter_far_behind_what_it_builds(AiLevel level, bool renewal, bool recycles)
+    {
+        // Blue knows every Grunt and has a dozen of level 1 at home, more than a wave, and factories with nothing to do.
+        var world = NewMatch("m_desert", tuned: true, level, renewal: renewal);
+        Run(world, 1);
+        var blue = world.Races[Race.Blue];
+        var pod = PodOf(world, Race.Blue);
+        foreach (var at in new[] { new Vector2(-80, 80), new Vector2(-80, 0), new Vector2(-80, -80), new Vector2(0, -90) })
+            world.AddConstruction(Race.Blue, pod.Position + at, "FACTORY", "MILITARY", 1, 0, complete: true);
+        foreach (var key in Data.FactoryOffer("MILITARY", 1).Where(k => k.SubType == "GRUNT"))
+            blue.Researched.Add(key);
+        var old = Enumerable.Range(0, 12).Select(i => world.AddMachine(Race.Blue, FormationTests.FreePointNear(world, pod.Position + new Vector2(60 + i % 4 * 10, 60 + i / 4 * 10)), "AGGRESSOR", "GRUNT", 1, "R_BOLTER")).ToList();
+        foreach (var grunt in old)
+            grunt.Squad = 8;
+        var recycled = new HashSet<int>();
+        RunWith(world, Race.Blue, 400, 240, () => recycled.UnionWith(world.Events.Where(e => e.Kind == GameEventKind.Recycled).Select(e => e.Actor)));
+
+        Assert.Equal(recycles, recycled.Count > 0);
+        Assert.True(recycled.Count <= 8, $"{recycled.Count} recycled in four minutes, at most one in thirty seconds");
+        Assert.Subset(old.Select(m => m.Id).ToHashSet(), recycled);
     }
 
     [Fact]

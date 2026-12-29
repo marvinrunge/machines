@@ -109,9 +109,9 @@ internal sealed record GoldenCase(string Name, MatchInfo Match, int[] Ticks, Fun
     /// the computers' economy from before (<see cref="MatchOptions.SkirmishEconomy"/> false), as a recording from then plays back,
     /// and so do G14 to G16 the carriers' put-down from before whole ore (<see cref="MatchOptions.WholeOre"/> false),
     /// technicians that stay in their labs, shots at the height of the aim point and machines that wait for one another in a
-    /// crowd (<see cref="MatchOptions.LeaveLabs"/>, <see cref="MatchOptions.TallShots"/> and <see cref="MatchOptions.Crowds"/> false).
+    /// crowd (<see cref="MatchOptions.LeaveLabs"/>, <see cref="MatchOptions.TallShots"/> and <see cref="MatchOptions.Crowds"/> false) and computers that renew nothing (<see cref="MatchOptions.SkirmishRenewal"/> false).
     /// </summary>
-    public static GoldenCase SkirmishAiFourWay => new("G13 four-way of the skirmish AI", Relayed("fortmult", "fortmult", new MatchOptions { AiLevel = AiLevel.Hard, SkirmishEconomy = false, DemonWarlord = false, WholeOre = false, LeaveLabs = false, TallShots = false, Crowds = false }, 3, [Race.Red, Race.Yellow], [Race.Blue, Race.Green]),
+    public static GoldenCase SkirmishAiFourWay => new("G13 four-way of the skirmish AI", Relayed("fortmult", "fortmult", new MatchOptions { AiLevel = AiLevel.Hard, SkirmishEconomy = false, DemonWarlord = false, WholeOre = false, LeaveLabs = false, TallShots = false, Crowds = false, SkirmishRenewal = false }, 3, [Race.Red, Race.Yellow], [Race.Blue, Race.Green]),
         [1000, 2000, 4000, 12000], () => [new SkirmishScript(Race.Red, 201, alliances: true), new SkirmishScript(Race.Yellow, 202, alliances: true)],
         new PlayerLeft(PlayerId.Of(Race.Yellow), 600), new PlayerReturned(PlayerId.Of(Race.Yellow), 1400));
 
@@ -142,11 +142,11 @@ internal sealed record GoldenCase(string Name, MatchInfo Match, int[] Ticks, Fun
         Match = SkirmishLateGameFourWay.Match with { Options = SkirmishLateGameFourWay.Match.Options with { SkirmishWar = true } },
     };
 
-    /// <summary>G17: G16 with machines firing from the middle of their bodies (<see cref="MatchOptions.TallShots"/>), technicians that leave their labs (<see cref="MatchOptions.LeaveLabs"/>), and machines that get past each other in a crowd (<see cref="MatchOptions.Crowds"/>), as every skirmish plays since protocol 32.</summary>
+    /// <summary>G17: G16 with machines firing from the middle of their bodies (<see cref="MatchOptions.TallShots"/>), technicians that leave their labs (<see cref="MatchOptions.LeaveLabs"/>), machines that get past each other in a crowd (<see cref="MatchOptions.Crowds"/>), and computers that renew what they have (<see cref="MatchOptions.SkirmishRenewal"/>), as every skirmish plays since protocol 32.</summary>
     public static GoldenCase TallShotsFourWay => SkirmishWarFourWay with
     {
         Name = "G17 four-way with shots from the middle of the body",
-        Match = SkirmishWarFourWay.Match with { Options = SkirmishWarFourWay.Match.Options with { LeaveLabs = true, TallShots = true, Crowds = true } },
+        Match = SkirmishWarFourWay.Match with { Options = SkirmishWarFourWay.Match.Options with { LeaveLabs = true, TallShots = true, Crowds = true, SkirmishRenewal = true } },
     };
 
     public static IReadOnlyList<GoldenCase> All => [Skirmish, FourWay, Wired, Battle, BotBattle, LeaverBattle, ReturningBattle, Orders, WiredOrders, FittedSkirmish, FittedWired, FittedBattle, SkirmishAiFourWay, SkirmishEconomyFourWay, SkirmishLateGameFourWay, SkirmishWarFourWay, TallShotsFourWay];
