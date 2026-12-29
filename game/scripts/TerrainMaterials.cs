@@ -1057,6 +1057,7 @@ public static class TerrainMaterials
     private static readonly Lazy<Shader> Shader = new(() =>
     {
         SkyView.EnsureGlobals();
+        GrassShade.EnsureGlobals();
         return new Shader { Code = ShaderCode };
     });
 
@@ -1106,6 +1107,7 @@ public static class TerrainMaterials
             uniform vec2 context_size = vec2(1600.0);
             uniform float patches = 0.12;
             global uniform float weather_wetness;
+            {{GrassShade.Uniforms}}
             global uniform sampler2D sky_view : filter_linear;
             global uniform vec2 sky_view_size;
             uniform float shade_strength = 1.0;
@@ -1384,6 +1386,8 @@ public static class TerrainMaterials
                 EMISSION = glow * (sulphur_ground ? 1.0 : bk);
                 NORMAL = normalize((VIEW_MATRIX * vec4(surface, 0.0)).xyz);
                 ROUGHNESS = roughness + mix(0.92, 0.05, water_ground ? 1.0 : 0.0) * bk;
+                // Dark under the grass.
+                {{GrassShade.Apply}}
                 // Rain darkens the ground and makes it glisten, more where it lies flat and in its hollows.
                 float wet = weather_wetness * (1.0 - steep) * (1.0 - water) * mix(0.75, 1.0, 1.0 - (l0.albedo.a * b.x + l1.albedo.a * b.y + l2.albedo.a * b.z + l3.albedo.a * b.w));
                 ALBEDO *= mix(1.0, 0.55, wet);

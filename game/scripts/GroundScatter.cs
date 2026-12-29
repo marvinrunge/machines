@@ -33,6 +33,7 @@ public partial class GroundScatter : Node3D
     };
 
     private readonly List<MultiMeshInstance3D> _pieces = [];
+    private GrassShade? _shade;
 
     /// <summary>
     /// The scatter for the ground's surfaces: those the ground detail sorted into layers, as their layer has it, and those
@@ -40,7 +41,7 @@ public partial class GroundScatter : Node3D
     /// </summary>
     public static GroundScatter? Create(TerrainGeometry.Part[] ground,
         IReadOnlyDictionary<int, (string Layer, Color Colour, string Texture, TerrainDetail.Picture? Picture)> surfaces,
-        TerrainMaterials.Ground? painted, string planet, int seed)
+        TerrainMaterials.Ground? painted, string planet, int seed, float width, float depth)
     {
         // Scanned stones where the planet has them (Scenery), else coarse balls; and the bushes and dead trees between.
         var scans = Scenery.Stones(planet);
@@ -161,6 +162,8 @@ public partial class GroundScatter : Node3D
         grassMaterial.SetShaderParameter("fade_to", fadeTo);
         grassMaterial.SetShaderParameter("fade_jitter", GrassFadeJitter);
         var grassReach = fadeTo + GrassFadeJitter / 2 + ChunkSize * 0.75f;
+        if (grass.Count > 0)
+            scatter._shade = new GrassShade(grass.Values.SelectMany(items => items).Select(i => i.Item1), width, depth);
         foreach (var (chunk, items) in grass)
             scatter.AddPiece(tuft, grassMaterial, items, grassReach, shadows: false, fade: false);
         if (scans.Length > 0)
@@ -301,6 +304,7 @@ public partial class GroundScatter : Node3D
     /// <summary>Takes away the grass and stones within a rectangle on the ground (a building's footprint, in metres).</summary>
     public void ClearUnder(Vector2 min, Vector2 max)
     {
+        _shade?.Clear(min, max);
         foreach (var piece in _pieces)
         {
             var aabb = piece.Multimesh.GetAabb();
@@ -334,7 +338,8 @@ public partial class GroundScatter : Node3D
             foreach (var i in new[] { 0, 1, 2, 0, 2, 3 })
             {
                 tool.SetUV(uvs[i]);
-                tool.SetNormal(Vector3.Up);
+                // The way the quad leans, for the shader to round the light over the tuft and over each blade.
+                tool.SetNormal(outward);
                 tool.SetColor(Colors.White);
                 tool.AddVertex(corners[i]);
             }
@@ -371,13 +376,16 @@ public partial class GroundScatter : Node3D
         return tool.Commit();
     }
 
-    /// <summary>Blades of grass on a clear picture, white at the tips and darker at the root, for the instance colour to tint.</summary>
+    /// <summary>
+    /// Blades of grass on a clear picture: in red each blade's own lightness, for the instance colour to tint, in green
+    /// where across the blade a pixel lies (0 its left edge, 1 its right), in blue how far up the blade (0 the root, 1 the tip).
+    /// </summary>
     private static readonly Lazy<Texture2D> Blades = new(() =>
     {
         const int size = 256;
         var image = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
         // The clear pixels carry the blades' colour, or the smaller mipmaps would mix black into the blades far away.
-        image.Fill(new Color(0.8f, 0.8f, 0.8f, 0));
+        image.Fill(new Color(0.85f, 0.5f, 0.5f, 0));
         var random = new Random(1999);
         for (var blade = 0; blade < 58; blade++)
         {
@@ -392,11 +400,9 @@ public partial class GroundScatter : Node3D
                 var x = root + lean * t * t;
                 var half = width * (1 - t) * 0.5f + 0.3f;
                 var y = size - 1 - step;
-                // Dark among the roots, where the blades shade one another, and light at the tips; each blade its own.
-                var light = Mathf.Min(1, (0.42f + 0.62f * t) * own);
                 for (var px = (int)(x - half); px <= (int)(x + half); px++)
                     if (px >= 0 && px < size)
-                        image.SetPixel(px, y, new Color(light, light, light, 1));
+                        image.SetPixel(px, y, new Color(Mathf.Min(1, own), Mathf.Clamp(0.5f + (px + 0.5f - x) / (2 * half), 0, 1), t, 1));
             }
         }
         // The smaller mipmaps keep as much of each pixel above the shader's cut (0.3) as the full picture has: plain
@@ -444,11 +450,14 @@ public partial class GroundScatter : Node3D
     {
         if (GetViewport().GetCamera3D() is { } camera)
             Trample(GetTree(), camera.GlobalPosition);
+        _shade?.Refresh();
     }
 
     /// <summary>
-    /// Grass: the blades cut out of their picture, tinted by the instance's colour, lit as the ground beneath them is
-    /// (their normals point up) and swaying in a wind that runs across the planet; the tips move, the roots stay.
+    /// Grass: the blades cut out of their picture, tinted by the instance's colour and swaying in a wind that runs across
+    /// the planet; the tips move, the roots stay. Near the camera a tuft is lit as a round clump of round blades: a light
+    /// and a dark side, the sun shining through when it stands behind, a sheen towards the tips and shade among the roots
+    /// (user 2026-12-29: the grass looked oddly flat). Further off it goes over into the light of the ground beneath it.
     /// Machines driving through press it down and aside (<see cref="Trample"/>).
     /// </summary>
     private static readonly Lazy<Shader> GrassShader = new(() => new Shader
@@ -456,14 +465,20 @@ public partial class GroundScatter : Node3D
         Code = EnsureTrample() + """
             shader_type spatial;
             render_mode cull_disabled;
-            uniform sampler2D blades : source_color, filter_linear_mipmap;
+            uniform sampler2D blades : filter_linear_mipmap;
             uniform float fade_from = 200.0;
             uniform float fade_to = 250.0;
             uniform float fade_jitter = 30.0;
             global uniform vec2 weather_wind;
             global uniform sampler2D grass_trample : filter_nearest;
             varying flat float dryness;
+            // How much of the tuft's own light shows (1 near the camera, 0 where only the ground's is left), how much sun
+            // comes through a blade, and the way across the quad's blades as the camera sees it.
+            varying float round_light;
+            varying float through;
+            varying vec3 across;
             void vertex() {
+                vec3 outward = NORMAL;
                 vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
                 // Far off the tuft shrinks into the ground, each a little nearer or further than its neighbours.
                 vec3 root = MODEL_MATRIX[3].xyz;
@@ -496,15 +511,25 @@ public partial class GroundScatter : Node3D
                     VERTEX += aside * 0.7 * (1.0 - UV.y);
                     VERTEX.y *= 1.0 - 0.6 * pressed;
                 }
-                NORMAL = vec3(0.0, 1.0, 0.0);
+                round_light = 1.0 - smoothstep(35.0, 110.0, distance(root, CAMERA_POSITION_WORLD));
+                // Round as a clump: outwards at its sides, up in its middle.
+                NORMAL = normalize(mix(vec3(0.0, 1.0, 0.0), vec3(VERTEX.x, 0.42, VERTEX.z), round_light));
+                across = normalize(mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX) * vec3(-outward.z, 0.0, outward.x));
             }
             void fragment() {
                 vec4 blade = texture(blades, UV);
-                // Greener than the ground between them, by patches fresher or drier.
-                ALBEDO = blade.rgb * COLOR.rgb * mix(vec3(0.80, 0.94, 0.66), vec3(1.10, 0.98, 0.70), dryness);
-                // Lit as the ground they stand on from either side: seen from behind, a blade's normal is turned
-                // round to face down, away from all light, and the tufts showed as black specks.
-                NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+                float up = blade.b;
+                // Dark among the roots, where the blades shade one another, and light at the tips; each blade its own.
+                // Near the camera the shade is deeper.
+                float shade = mix(mix(0.16, 1.0, up), mix(0.08, 1.05, smoothstep(0.0, 0.9, up)), round_light);
+                // Greener than the ground between them, by patches fresher or drier, and lighter towards the tips.
+                vec3 tint = mix(vec3(0.80, 0.94, 0.66), vec3(1.10, 0.98, 0.70), dryness);
+                ALBEDO = blade.r * blade.r * shade * COLOR.rgb * tint * mix(vec3(1.0), vec3(0.96, 1.05, 0.88), up * round_light);
+                // The same from either side: seen from behind, Godot turns a normal round to face down, away from all
+                // light, and the tufts showed as black specks. Each blade is rounded a little across its width.
+                vec3 clump = FRONT_FACING ? NORMAL : -NORMAL;
+                NORMAL = normalize(clump + across * (blade.g * 2.0 - 1.0) * 0.55 * round_light);
+                through = round_light * up;
                 ALPHA = blade.a;
                 ALPHA_SCISSOR_THRESHOLD = 0.3;
                 // Soft blade edges under MSAA (alpha to coverage), so the grass does not shimmer.
@@ -512,6 +537,18 @@ public partial class GroundScatter : Node3D
                 // blast above them, and leaves them black in the picture of the screen its hot air bends (2026-12-28).
                 ROUGHNESS = 0.85;
                 SPECULAR = 0.2;
+            }
+            void light() {
+                // Light wraps round the thin blades, so the side turned away is dim, not black.
+                float wrap = 0.35 * round_light;
+                float lit = max(0.0, (dot(NORMAL, LIGHT) + wrap) / (1.0 + wrap));
+                // The sun behind the blades shines through them fresh green, most when looked at against it.
+                float against = pow(max(0.0, dot(VIEW, -LIGHT)), 3.0);
+                vec3 glow = vec3(0.62, 1.0, 0.40) * through * (0.12 + 0.9 * against);
+                DIFFUSE_LIGHT += (lit + glow) * ATTENUATION * LIGHT_COLOR / PI;
+                // The sheen of the waxy blades.
+                float sheen = pow(max(0.0, dot(NORMAL, normalize(VIEW + LIGHT))), 24.0) * through * 0.1;
+                SPECULAR_LIGHT += sheen * ATTENUATION * LIGHT_COLOR * SPECULAR_AMOUNT / PI;
             }
             """,
     });

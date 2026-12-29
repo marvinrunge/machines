@@ -290,9 +290,10 @@ public static class TerrainDetail
     /// and its roughness replaces the matt default. The detail is sampled twice, at its size and a turned 3.7 times
     /// larger copy, so its repeats do not show; steep faces sample the cliff layer from the side (triplanar).
     /// </summary>
-    private static readonly Lazy<Shader> Shader = new(() => new Shader
+    private static readonly Lazy<Shader> Shader = new(() =>
     {
-        Code = """
+        GrassShade.EnsureGlobals();
+        return new Shader { Code = $$"""
             shader_type spatial;
             render_mode cull_disabled;
             uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic;
@@ -309,6 +310,7 @@ public static class TerrainDetail
             uniform float cliff_brightness = 0.5;
             uniform float strength = 0.75;
             uniform float relief = 0.9;
+            {{GrassShade.Uniforms}}
             varying vec3 world_pos;
             varying vec3 world_normal;
 
@@ -355,6 +357,8 @@ public static class TerrainDetail
 
                 float light = mix(flat_light, cliff_light, steep);
                 ALBEDO = base * mix(1.0, light, strength * near);
+                // Dark under the grass.
+                {{GrassShade.Apply}}
 
                 // The relief bends the normal in world space: the maps' x runs east, their y (OpenGL, up the
                 // picture) north, against the picture's rows.
@@ -363,6 +367,6 @@ public static class TerrainDetail
                 ROUGHNESS = mix(0.92, mix(flat_rough, cliff_rough, steep), near);
                 SPECULAR = 0.35;
             }
-            """,
+            """ };
     });
 }
