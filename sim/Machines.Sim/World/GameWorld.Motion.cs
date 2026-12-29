@@ -173,6 +173,13 @@ public sealed partial class GameWorld
         public int HeldBy;
         public float HeldSince;
         public Vector2 SidestepGoal;
+        // In a crowd (GameWorld.Crowds): where it was held up and since when, and whether it now goes through its own side's
+        // machines, those on the same move too, and from where.
+        public Vector2 JamAt;
+        public float JamSince = -1;
+        public bool Passing;
+        public bool PassesMates;
+        public Vector2 PassFrom;
         // A crab walker's hull against the way it walks (a multiple of a quarter turn; see Crabs): 0 for every other machine.
         public float Crab;
     }
@@ -326,8 +333,10 @@ public sealed partial class GameWorld
             motion.WaitUntil = Time + LeafRetry;
             return index;
         }
+        if (motion.Passing)
+            EndPassing(machine, motion);
         if (Blocker(machine, machine.Position, position) is { } blocker)
-            return HeldUp(machine, motion, blocker, path, index, way);
+            return CrowdHeldUp(machine, motion, blocker, path, index, way);
 
         // It faces along its way, and over the last metres before a gentle corner turns to the next stretch.
         var heading = position != machine.Position
@@ -570,6 +579,8 @@ public sealed partial class GameWorld
                 continue;
             var already = Vector2.DistanceSquared(from, other.Position);
             if (restingOnly && !IsResting(other))
+                continue;
+            if (PassesThrough(machine, other))
                 continue;
             var end = other.DrivenByPlayer && !(Story is not null && FollowsInStory(machine, other)) ? to + ahead : to;
             // In fitted bodies, where their bodies would meet, not their circles (GameWorld.Bodies); in a story so for

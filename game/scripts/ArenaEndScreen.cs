@@ -32,8 +32,8 @@ public partial class ArenaShopState(Game game) : Control
         Figure(Lang.T("Level {0}", now.Level), now.TopLevel ? Lang.T("Highest level") : $"{Mathf.FloorToInt(now.Towards * 100)} %", HudInk.Gold, 190);
         Figure(Lang.T("Kills"), $"{now.Ours.Kills} : {now.Theirs.Kills}", MenuTheme.Text, 130);
         Figure(Lang.T("Time"), ArenaReadout.Clock(now.Elapsed), MenuTheme.Text, 130);
-        Figure(Lang.T("Your core"), now.Ours.Core.Open ? $"{Mathf.CeilToInt(now.Ours.Core.Left * 100)} %" : Lang.T("Shielded"), now.Ours.Core.Struck ? HudInk.Danger : MenuTheme.Glow, 190);
-        Figure(Lang.T("Enemy core"), now.Theirs.Core.Open ? $"{Mathf.CeilToInt(now.Theirs.Core.Left * 100)} %" : Lang.T("Shielded"), MenuTheme.Text, 190);
+        Figure(Lang.T("Your pod"), now.Ours.Core.Open ? $"{Mathf.CeilToInt(now.Ours.Core.Left * 100)} %" : Lang.T("Shielded"), now.Ours.Core.Struck ? HudInk.Danger : MenuTheme.Glow, 190);
+        Figure(Lang.T("Enemy pod"), now.Theirs.Core.Open ? $"{Mathf.CeilToInt(now.Theirs.Core.Left * 100)} %" : Lang.T("Shielded"), MenuTheme.Text, 190);
         if (game.World.HeroOf(Game.Me) is null && game.World.Wired?.Heroes.GetValueOrDefault(Game.Me)?.RespawnAt is { } back)
             Figure(Lang.T("Hero down"), Lang.T("Back in {0} s", Mathf.CeilToInt(MathF.Max(0, back - game.World.Time))), HudInk.Warning, 220);
     }

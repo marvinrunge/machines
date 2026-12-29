@@ -271,13 +271,13 @@ public partial class InGameMenu(Game game, bool statistics = false, bool debrief
             [
                 ("Abilities (hold to aim)", K(KeyMap.Act.Ability1, KeyMap.Act.Ability2, KeyMap.Act.Special)), ("Bought ability, dash", K(KeyMap.Act.Bought, KeyMap.Act.Dash)),
                 ("Choose an upgrade", K(KeyMap.Act.Choice1, KeyMap.Act.Choice2)),
-                ("Shop, at your own core", K(KeyMap.Act.Hangar)), ("Back to the core", K(KeyMap.Act.ArenaRecall)),
+                ("Shop, at your own pod", K(KeyMap.Act.Hangar)), ("Back to the pod", K(KeyMap.Act.ArenaRecall)),
                 ("Whole map or radar", K(KeyMap.Act.ArenaMap)), ("First or third person", ChaseKeys),
             ] :
             game.World.Arena is not null ?
             [
                 ("Abilities, dash", K(KeyMap.Act.Ability1, KeyMap.Act.Ability2, KeyMap.Act.Dash)), ("Chassis special", K(KeyMap.Act.Special)),
-                ("Shop, at your own core", K(KeyMap.Act.Hangar)), ("Back to the core", K(KeyMap.Act.ArenaRecall)),
+                ("Shop, at your own pod", K(KeyMap.Act.Hangar)), ("Back to the pod", K(KeyMap.Act.ArenaRecall)),
                 ("Whole map or radar", K(KeyMap.Act.ArenaMap)), ("First or third person", ChaseKeys),
             ] :
             game.World.Battle is not null ?

@@ -54,7 +54,7 @@ internal static class Matches
         var world = MatchSetup.Create(data, scenario, planet, new Dictionary<Race, Controller> { [map.TeamA] = Controller.Ai, [map.TeamB] = Controller.Ai }, seed,
             new MatchOptions
             {
-                Battle = new BattleOptions { TeamA = [map.TeamA], TeamB = [map.TeamB], TeamSize = 3, Arena = new ArenaOptions { Bots = bots, Growth = !Old }, Heroes = mirrored ? Line(seed, map) : [] },
+                Battle = new BattleOptions { TeamA = [map.TeamA], TeamB = [map.TeamB], TeamSize = 3, Arena = new ArenaOptions { Bots = bots, Growth = !Old, TurretSize = Old ? 1 : ArenaCatalogue.TurretSize }, Heroes = mirrored ? Line(seed, map) : [] },
             });
         var heights = Path.Combine(repo, "data", "planets", planet, "heights.bin");
         if (!File.Exists(heights))

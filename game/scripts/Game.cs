@@ -3899,9 +3899,16 @@ public partial class Game : Node3D
     /// </summary>
     private bool ViewOnKeys(Machine machine) => HullFollowsView(machine) || !MouseLooks;
 
-    /// <summary>The mouse as driving wants it: held for looking, or free with the mouse look off.</summary>
-    private void CaptureDrivingMouse() =>
-        Input.MouseMode = MouseLooks ? Input.MouseModeEnum.Captured : Input.MouseModeEnum.Visible;
+    /// <summary>
+    /// The mouse as driving wants it: held for looking, or free with the mouse look off. Not under a screen, which keeps it
+    /// until it goes (<see cref="ScreenOver"/>): an arena's shop stays open to a hero that is down, and its next body, driven
+    /// at once, took the mouse away from the shop.
+    /// </summary>
+    private void CaptureDrivingMouse()
+    {
+        if (!ScreenOver)
+            Input.MouseMode = MouseLooks ? Input.MouseModeEnum.Captured : Input.MouseModeEnum.Visible;
+    }
 
     /// <summary>The mouse look's key: off, the cursor comes free and the view stays where it is; on, the mouse looks again.</summary>
     private void ToggleMouseLook()

@@ -65,7 +65,7 @@ public partial class Game
             switch (e.Kind)
             {
                 case GameEventKind.ArenaWave when e.Other == 1:
-                    hud.Call(Lang.T("The troops set out"), Lang.T("Go with them: towers fire at troops first"), MenuTheme.Glow, 3);
+                    hud.Call(Lang.T("The troops set out"), Lang.T("Go with them: turrets fire at troops first"), MenuTheme.Glow, 3);
                     _audio.PlayGui("gui/sounds/ctrlpon.wav");
                     break;
                 case GameEventKind.ArenaBuildingFell when e.Other is { } loser && ArenaPlaceOf(e.Detail) is var (kind, lane):
@@ -133,12 +133,12 @@ public partial class Game
         var place = lane < 0 ? "" : WiredHud.PlaceName(World.Arena!.Map.Lanes[lane].Name);
         var (title, line) = (kind, ours) switch
         {
-            (ArenaKind.Gate, true) => (Lang.T("Your gate has fallen"), Lang.T("{0}: their troops there grow stronger, and your core lies open", place)),
-            (ArenaKind.Gate, false) => (Lang.T("Enemy gate destroyed"), Lang.T("{0}: your troops there grow stronger, and their core lies open", place)),
-            (ArenaKind.Tower, true) => (Lang.T("You lost a tower"), place),
-            (ArenaKind.Tower, false) => (Lang.T("Enemy tower destroyed"), place),
-            (ArenaKind.BaseTower, true) => (Lang.T("You lost a core tower"), ""),
-            (ArenaKind.BaseTower, false) => (Lang.T("Enemy core tower destroyed"), ""),
+            (ArenaKind.Gate, true) => (Lang.T("Your military factory has fallen"), Lang.T("{0}: their troops there grow stronger, and your pod lies open", place)),
+            (ArenaKind.Gate, false) => (Lang.T("Enemy military factory destroyed"), Lang.T("{0}: your troops there grow stronger, and their pod lies open", place)),
+            (ArenaKind.Tower, true) => (Lang.T("You lost a turret"), place),
+            (ArenaKind.Tower, false) => (Lang.T("Enemy turret destroyed"), place),
+            (ArenaKind.BaseTower, true) => (Lang.T("You lost a turret at the pod"), ""),
+            (ArenaKind.BaseTower, false) => (Lang.T("Enemy turret at the pod destroyed"), ""),
             _ => ("", ""),
         };
         // The core's fall is the battle's end, which has its own call.

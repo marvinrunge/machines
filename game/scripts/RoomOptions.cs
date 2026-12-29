@@ -77,7 +77,7 @@ public static class RoomOptions
         BroadcastAlliances = false,
         DisableFirstPerson = false,
         Wired = null,
-        Battle = ArenaCatalogue.Settled(new BattleOptions { Arena = new ArenaOptions { Bots = bots, Growth = true } }),
+        Battle = ArenaCatalogue.Settled(new BattleOptions { Arena = new ArenaOptions { Bots = bots, Growth = true, TurretSize = ArenaCatalogue.TurretSize } }),
     };
 
     /// <summary>

@@ -356,9 +356,10 @@ public sealed class LandMineState(int id, Race race, Vector2 position, PlayerId?
 /// <summary>A building: placed by constructors, or present at the start.</summary>
 public sealed class Construction : Actor
 {
-    public Construction(int id, Race race, Vector2 position, ConstructionSpec spec, ConstructionLevel stats, int orientation)
+    public Construction(int id, Race race, Vector2 position, ConstructionSpec spec, ConstructionLevel stats, int orientation, float size = 1)
         : base(id, race, position)
     {
+        Size = size;
         Spec = spec;
         Stats = stats;
         Orientation = orientation;
@@ -366,7 +367,7 @@ public sealed class Construction : Actor
         MaxArmour = Armour = stats.Armour;
         HitPoints = 1;
         var (min, max) = LocalFootprint(stats, orientation);
-        Footprint = (min + position, max + position);
+        Footprint = (min * size + position, max * size + position);
         // ENTRANCE: the point outside the door first (MachPhysConstructionData::addEntrance).
         if (stats.Geometry.FirstOrDefault(g => g.Keyword == "ENTRANCE") is { Args.Count: >= 2 } entrance)
         {
@@ -431,6 +432,10 @@ public sealed class Construction : Actor
 
     public ConstructionSpec Spec { get; }
     public ConstructionLevel Stats { get; }
+
+    /// <summary>Its size against its model's: 1 but for the turrets of an arena (<see cref="Survival.ArenaOptions.TurretSize"/>).</summary>
+    public float Size { get; }
+
     public int Orientation { get; }
 
     /// <summary>The building's ground boundary in world space (axis-aligned, after rotation).</summary>

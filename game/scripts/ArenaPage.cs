@@ -14,7 +14,7 @@ namespace Machines.Game;
 public static class ArenaPage
 {
     /// <summary>What an arena asks of the player, in a sentence: the opening's goal line.</summary>
-    public static string Goal => Lang.T("Break through a lane and destroy the enemy core");
+    public static string Goal => Lang.T("Break through a lane and destroy the enemy pod");
 
     /// <summary>An arena map's name in the player's language.</summary>
     public static string MapName(string scenario) => ArenaCatalogue.Ground(scenario) is { } ground ? TranslationServer.Translate(ground.Name, "arena") : scenario;
@@ -246,19 +246,19 @@ public static class ArenaPage
     /// <summary>How an arena is played, in a few short parts.</summary>
     public static IReadOnlyList<(string Head, string Text)> Rules() =>
     [
-        (Lang.T("Goal"), Lang.T("Destroy the enemy core. It is shielded until one of its two gates has fallen, and in each lane the towers fall before the gate.")),
-        (Lang.T("Troops"), Lang.T("Every {0} seconds troops set out from both bases and march down both lanes. Attack towers together with them: towers fire at troops first, and without troops near by a building takes far less damage.", (int)ArenaBalance.WaveEvery)),
-        (Lang.T("Towers"), Lang.T("A tower turns on you if you hit an enemy hero under it, and hits harder each time. A fallen gate makes the attackers' troops in that lane stronger.")),
+        (Lang.T("Goal"), Lang.T("Destroy the enemy pod. It is shielded until one of its two military factories has fallen, and in each lane the turrets fall before the factory.")),
+        (Lang.T("Troops"), Lang.T("Every {0} seconds troops set out from both bases and march down both lanes. Attack turrets together with them: turrets fire at troops first, and without troops near by a building takes far less damage.", (int)ArenaBalance.WaveEvery)),
+        (Lang.T("Turrets"), Lang.T("A turret turns on you if you hit an enemy hero under it, and hits harder each time. A fallen military factory makes the attackers' troops in that lane stronger.")),
         (Lang.T("Middle"), Lang.T("Hold a point by standing in its circle for {0} seconds: the whole team deals more damage and earns more.", (int)ArenaBalance.CaptureTime)),
         (Lang.T("Bosses"), Lang.T("Bumblebee and Gorilla take turns between the points, the first after {0} minutes. Leave the ground they mark before it is struck, and hit them only from inside their circle. Gorilla is weak at its back, where a sign glows after its attacks: its fall means more damage. Bumblebee is weak while its blue ball charges and when it has landed: its fall makes the team faster.",
             (int)(ArenaBalance.BossFirst / 60))),
-        (Lang.T("Growing"), Lang.T("At levels 5 and 9 your hero becomes the next machine of its line, once it has not been hit for {0} s or is at its core. Each time you choose one of two upgrades for its abilities with {1} and {2}.",
+        (Lang.T("Growing"), Lang.T("At levels 5 and 9 your hero becomes the next machine of its line, once it has not been hit for {0} s or is at its pod. Each time you choose one of two upgrades for its abilities with {1} and {2}.",
             (int)ArenaPower.ChangeQuiet, KeyMap.Name(KeyMap.Act.Choice1), KeyMap.Name(KeyMap.Act.Choice2))),
         (Lang.T("Abilities"), Lang.T("Each line has two abilities on {0} and {1}, and a great one on {2} from the second machine on. Hold the key to see where it goes, let go to use it; another ability's key calls it off.",
             KeyMap.Name(KeyMap.Act.Ability1), KeyMap.Name(KeyMap.Act.Ability2), KeyMap.Name(KeyMap.Act.Special))),
-        (Lang.T("Shop"), Lang.T("Credits come by themselves, and for heroes, troops and buildings that fall near you. Spend them at your own core ({0}), or while you are down. The way home is on {1}.",
+        (Lang.T("Shop"), Lang.T("Credits come by themselves, and for heroes, troops and buildings that fall near you. Spend them at your own pod ({0}), or while you are down. The way home is on {1}.",
             KeyMap.Name(KeyMap.Act.Hangar), KeyMap.Name(KeyMap.Act.ArenaRecall))),
-        (Lang.T("Hero down"), Lang.T("Whoever falls stands at the core again after a few seconds, later in the match after up to {0} seconds. Nothing carries over: everyone starts each arena at level 1.", 30)),
+        (Lang.T("Hero down"), Lang.T("Whoever falls stands at the pod again after a few seconds, later in the match after up to {0} seconds. Nothing carries over: everyone starts each arena at level 1.", 30)),
     ];
 
     /// <summary>
@@ -267,7 +267,7 @@ public static class ArenaPage
     /// </summary>
     public static MatchRequest Request(string scenario, ArenaBots bots, Race colour, BattleHero? hero, bool watch, int level = 1, string? boss = null, bool proving = false, string? foe = null)
     {
-        var settled = new BattleOptions { Arena = new ArenaOptions { Bots = bots, Growth = true, Level = level, Boss = boss, Proving = proving } };
+        var settled = new BattleOptions { Arena = new ArenaOptions { Bots = bots, Growth = true, TurretSize = ArenaCatalogue.TurretSize, Level = level, Boss = boss, Proving = proving } };
         var map = ArenaCatalogue.MapFor(settled, scenario)!;
         var side = colour == map.TeamB[0] ? map.TeamB[0] : map.TeamA[0];
         var me = PlayerId.Of(side);

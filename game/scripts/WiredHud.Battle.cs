@@ -473,7 +473,7 @@ public partial class WiredHud
         Say(new Vector2(middle, box.Position.Y + 136 * _u), Lang.T("Back in {0} s", Mathf.CeilToInt(seconds)), 64 + beat * 6, Colors.White, 0.5f);
         if (_arena is not null)
         {
-            Say(new Vector2(middle, box.Position.Y + 190 * _u), Lang.T("The next body stands at your core"), 22, MenuTheme.Text, 0.5f);
+            Say(new Vector2(middle, box.Position.Y + 190 * _u), Lang.T("The next body stands at your pod"), 22, MenuTheme.Text, 0.5f);
             Say(new Vector2(middle, box.Position.Y + 218 * _u), Lang.T("Until then: shop with {0}", KeyMap.Name(KeyMap.Act.Hangar)), 19, Gold, 0.5f);
             return;
         }

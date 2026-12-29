@@ -28,10 +28,10 @@ public class BattleRegressionTests(ITestOutputHelper output)
 
     /// <summary>
     /// The original's circles and the computers as they played, as the constants were taken before machines had fitted bodies
-    /// (MatchOptions.FittedBodies), before the computers' skirmish rules (MatchOptions.SkirmishAi) and before carriers put down
-    /// whole ore (MatchOptions.WholeOre).
+    /// (MatchOptions.FittedBodies), before the computers' skirmish rules (MatchOptions.SkirmishAi), before carriers put down
+    /// whole ore (MatchOptions.WholeOre) and before machines got past each other in a crowd (MatchOptions.Crowds).
     /// </summary>
-    private static MatchOptions Circles => new() { FittedBodies = false, SkirmishAi = false, WholeOre = false };
+    private static MatchOptions Circles => new() { FittedBodies = false, SkirmishAi = false, WholeOre = false, Crowds = false };
 
     private static GameWorld Normal() => MatchSetup.Create(Data, "m_desert", "m_desert",
         new Dictionary<Race, Controller> { [Race.Red] = Controller.Ai, [Race.Blue] = Controller.Ai }, seed: 11, Circles);

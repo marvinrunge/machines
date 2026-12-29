@@ -33,6 +33,12 @@ public sealed record ArenaOptions
 
     /// <summary>Whether this is the proving ground instead of a match (<see cref="ArenaProving"/>): the player alone, and only what is set down.</summary>
     public bool Proving { get; init; }
+
+    /// <summary>
+    /// How big the turrets of the lanes and the pods stand against the original's: <see cref="ArenaCatalogue.TurretSize"/> in
+    /// every match begun since protocol 32 (user 2026-12-29), 1 in recordings from before, which do not say.
+    /// </summary>
+    public float TurretSize { get; init; } = 1;
 }
 
 /// <summary>A map an arena can be fought on; its places are in <see cref="ArenaMap"/>.</summary>
@@ -82,6 +88,9 @@ public static class ArenaCatalogue
     /// <summary>Heroes in a team.</summary>
     public const int TeamSize = 3;
 
+    /// <summary>The turrets' size in the matches the game begins (<see cref="ArenaOptions.TurretSize"/>).</summary>
+    public const float TurretSize = 3;
+
     public static readonly IReadOnlyList<ArenaGround> Maps =
     [
         new("arena", "arena", "Canyon and Shore"),
@@ -112,7 +121,7 @@ public static class ArenaCatalogue
         Win = BattleWin.Both,
         TimeLimit = ArenaBalance.TimeLimit,
         Arena = arena with { Growth = arena.Growth || arena.Proving, Bots = Enum.IsDefined(arena.Bots) ? arena.Bots : ArenaBots.Normal, Level = Math.Clamp(arena.Level, 1, ArenaBalance.MostLevel),
-            Boss = ArenaBosses.All.FirstOrDefault(b => b.Id == arena.Boss)?.Id },
+            Boss = ArenaBosses.All.FirstOrDefault(b => b.Id == arena.Boss)?.Id, TurretSize = float.IsFinite(arena.TurretSize) ? Math.Clamp(arena.TurretSize, 1, TurretSize) : 1 },
     };
 
     public static readonly IReadOnlyList<ArenaMachine> Machines =

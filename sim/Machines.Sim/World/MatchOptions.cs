@@ -170,6 +170,14 @@ public sealed record MatchOptions
     public bool TallShots { get; init; } = true;
 
     /// <summary>
+    /// Whether machines of one side get past each other where many are in one place (GameWorld.Crowds), in the original's own
+    /// matches. Until 0.9.7 they waited for one another, and a group sent through another stood for minutes (a player:
+    /// "machines bump into each other and jumble when many are in one place"). Recordings and saved games made before say
+    /// nothing and play without it.
+    /// </summary>
+    public bool Crowds { get; init; } = true;
+
+    /// <summary>
     /// Whether the scenario's RESTRICT_CONSTRUCTION lines keep their building from a race, as in the original
     /// (MachLogScenario::parseRestrictConstruction, MachLogConstructionItem::activationLocked): neither its
     /// constructors' menu nor its AI offers it. Recordings made before say false, so they play back as they were played.

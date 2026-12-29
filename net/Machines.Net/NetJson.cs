@@ -54,7 +54,8 @@ public static class NetJson
     /// its choices), so a client of 30 would play the arena without all of it.
     /// 32: a player's technicians come out of their labs when ordered (the options' LeaveLabs), so a client of 31 would leave
     /// them inside; and machines fire from the middle of their bodies (TallShots), so that a client of 31 would hold its fire
-    /// where one of 32 shoots over a ridge.
+    /// where one of 32 shoots over a ridge; machines of one side get past each other in a crowd (Crowds); and an arena's
+    /// turrets stand three times as big (ArenaOptions.TurretSize).
     /// </summary>
     public const int Protocol = 32;
 

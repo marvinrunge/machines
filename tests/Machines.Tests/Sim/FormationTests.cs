@@ -230,10 +230,13 @@ public class FormationTests
         Assert.Equal(2f, ai, 1);
     }
 
-    [Fact]
-    public void Two_groups_sent_to_one_place_end_apart()
+    // Since crowds (MatchOptions.Crowds) one held up goes through those that got there before it; in the end all stand apart.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Two_groups_sent_to_one_place_end_apart(bool crowds)
     {
-        var world = NewMatch();
+        var world = NewMatch(options: new MatchOptions { Crowds = crowds });
         var home = FreePointNear(world, new Vector2(445, 1250));
         var first = Grunts(world, home, 6);
         var second = Grunts(world, home + new Vector2(0, 30), 6);
@@ -242,27 +245,55 @@ public class FormationTests
         world.Step();
 
         world.Issue(new MoveCommand(Race.Red, first.Select(m => m.Id).ToList(), target));
-        Run(world, all, 60, () => first.All(m => m.Order is IdleOrder));
+        Go(world, all, 60, crowds, () => first.All(m => m.Order is IdleOrder));
         world.Issue(new MoveCommand(Race.Red, second.Select(m => m.Id).ToList(), target));
         // They wait for each other where the places are taken, and look for a new way only after 10 s without headway.
-        Run(world, all, 150, () => all.All(m => m.Order is IdleOrder));
+        Go(world, all, 150, crowds, () => all.All(m => m.Order is IdleOrder));
 
         // The second lot finds the places taken: the first make way, or the second step aside or take places near by.
         Assert.All(all, m => Assert.IsType<IdleOrder>(m.Order));
         Assert.All(all, m => Assert.InRange(Vector2.Distance(m.Position, target), 0, 60));
+        EndApart(world, all);
     }
 
-    [Fact]
-    public void A_short_group_move_never_drives_into_itself()
+    /// <summary>Steps until done: with crowds that wait none may ever stand in another, else only in the end.</summary>
+    private static void Go(GameWorld world, IReadOnlyList<Machine> watched, float seconds, bool crowds, Func<bool> done)
     {
-        var world = NewMatch();
+        if (!crowds)
+        {
+            Run(world, watched, seconds, done);
+            return;
+        }
+        for (var i = 0; i < seconds * GameWorld.TicksPerSecond; i++)
+        {
+            world.Step();
+            if (done())
+                return;
+        }
+    }
+
+    private static void EndApart(GameWorld world, IReadOnlyList<Machine> watched)
+    {
+        for (var i = 0; i < 100; i++)
+            world.Step();
+        Assert.Empty(Overlaps(watched));
+    }
+
+    // Since crowds (MatchOptions.Crowds) one held up goes through those that got there before it; in the end all stand apart.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_short_group_move_never_drives_into_itself(bool crowds)
+    {
+        var world = NewMatch(options: new MatchOptions { Crowds = crowds });
         var home = FreePointNear(world, new Vector2(445, 1250));
         var machines = Grunts(world, home);
         world.Step();
 
         world.Issue(new MoveCommand(Race.Red, machines.Select(m => m.Id).ToList(), FreePointNear(world, home + new Vector2(260, -80))));
-        AssertNeverOverlap(world, machines, 20 * 60, () => machines.All(m => m.Order is IdleOrder));
+        Go(world, machines, 60, crowds, () => machines.All(m => m.Order is IdleOrder));
 
         Assert.All(machines, m => Assert.IsType<IdleOrder>(m.Order));
+        EndApart(world, machines);
     }
 }

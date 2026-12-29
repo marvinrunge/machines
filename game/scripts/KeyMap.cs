@@ -160,7 +160,7 @@ public static class KeyMap
         // Silences a hero's automatic guns and lets them fire again.
         [Act.AutoGuns] = new("Automatic guns", Key.K, Where.FirstPerson | Where.Run),
         // An arena's: the way home to the own core, on the key the story goes back to its pod by, and the corner map near or whole.
-        [Act.ArenaRecall] = new("Back to the core", Key.B, Where.FirstPerson | Where.Run),
+        [Act.ArenaRecall] = new("Back to the pod", Key.B, Where.FirstPerson | Where.Run),
         [Act.ArenaMap] = new("Whole map or radar", Key.N, Where.FirstPerson | Where.Run),
         // The quest log of the crash planet (StoryHud.Log; play test 2026-12-12, A1-06): K, which nothing in first person has.
         [Act.Log] = new("Quest log", Key.K, Where.FirstPerson | Where.Story),

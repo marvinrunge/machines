@@ -35,10 +35,10 @@ public partial class WiredHud
     /// <summary>What a building of the arena is called.</summary>
     public static string BuildingName(ArenaKind kind) => Lang.T(kind switch
     {
-        ArenaKind.Gate => "Gate",
-        ArenaKind.Core => "Core",
-        ArenaKind.BaseTower => "Core tower",
-        _ => "Tower",
+        ArenaKind.Gate => "Military Factory",
+        ArenaKind.Core => "Pod",
+        ArenaKind.BaseTower => "Turret at the pod",
+        _ => "Turret",
     });
 
     private void FollowArena(ArenaReadout now, float delta)
@@ -131,8 +131,8 @@ public partial class WiredHud
     {
         Plate(box, Plating, arena.HomeStruck ? Danger.Lerp(MenuTheme.Edge, (MathF.Sin((float)_time * 10) + 1) / 2) : MenuTheme.Edge, 8);
         const float Core = 128;
-        DrawCore(arena.Ours.Core, new Rect2(box.Position + new Vector2(10, 8) * _u, new Vector2(Core, 54) * _u), Lang.T("Your core"), MenuTheme.Glow);
-        DrawCore(arena.Theirs.Core, new Rect2(new Vector2(box.End.X - (Core + 10) * _u, box.Position.Y + 8 * _u), new Vector2(Core, 54) * _u), Lang.T("Enemy core"), Danger);
+        DrawCore(arena.Ours.Core, new Rect2(box.Position + new Vector2(10, 8) * _u, new Vector2(Core, 54) * _u), Lang.T("Your pod"), MenuTheme.Glow);
+        DrawCore(arena.Theirs.Core, new Rect2(new Vector2(box.End.X - (Core + 10) * _u, box.Position.Y + 8 * _u), new Vector2(Core, 54) * _u), Lang.T("Enemy pod"), Danger);
         var middle = box.GetCenter().X;
         var inner = box.Size.X / 2 - (Core + 26) * _u;
         for (var lane = 0; lane < arena.Lanes.Count; lane++)
@@ -336,7 +336,7 @@ public partial class WiredHud
         var hurt = from.HitPoints < from.MaxHitPoints * 0.35f;
         if ((hurt || now.Ours.Core.Struck) && !now.AtHome && world.Find<Construction>(now.Ours.Core.Id) is { } core)
             Pointer(camera, ActorView.World(core.Position) + Vector3.Up * 14, now.Ours.Core.Struck ? Danger : MenuTheme.Glow,
-                Lang.T("{0} {1} m", Lang.T("Your core"), Mathf.RoundToInt(from.DistanceTo(core))).Caps(), now.Ours.Core.Struck, clearSight: true);
+                Lang.T("{0} {1} m", Lang.T("Your pod"), Mathf.RoundToInt(from.DistanceTo(core))).Caps(), now.Ours.Core.Struck, clearSight: true);
     }
 
     /// <summary>Under the sight: the way home under way, the point the hero stands at, the shop where it opens, and home as a way out once it is hurt.</summary>
@@ -355,7 +355,7 @@ public partial class WiredHud
         }
         if (arena.RecallLeft is { } left)
         {
-            Going(Lang.T("Back to the core in {0} s: stand still", Mathf.CeilToInt(left)), 1 - left / ArenaBalance.RecallTime, Ice);
+            Going(Lang.T("Back to the pod in {0} s: stand still", Mathf.CeilToInt(left)), 1 - left / ArenaBalance.RecallTime, Ice);
             return;
         }
         if (arena.Next is { } next)
@@ -385,7 +385,7 @@ public partial class WiredHud
         if (arena.ShopHere && arena.Standing is null)
             Prompt(new Vector2(middle, y), Lang.T("Open the shop ({0})", KeyMap.Name(KeyMap.Act.Hangar)), arena.Bank >= 150 ? Gold : MenuTheme.Glow, 24);
         else if (hero.HitPoints < hero.MaxHitPoints * 0.35f && arena.RecallWait <= 0)
-            Prompt(new Vector2(middle, y), Lang.T("Hurt: back to the core with {0}", KeyMap.Name(KeyMap.Act.ArenaRecall)), Warning, 20);
+            Prompt(new Vector2(middle, y), Lang.T("Hurt: back to the pod with {0}", KeyMap.Name(KeyMap.Act.ArenaRecall)), Warning, 20);
     }
 
     // ---- the plates out of the lower bar ----------------------------------------------------------
@@ -454,7 +454,7 @@ public partial class WiredHud
             Sweep(box.Grow(-4 * _u), 1 - arena.RecallWait / ArenaBalance.RecallWait);
             Say(box.GetCenter() + new Vector2(0, 11) * _u, $"{Mathf.CeilToInt(arena.RecallWait)}", 30, Colors.White, 0.5f, outline: 3);
         }
-        Say(box.Position + new Vector2(Rise / 2, 88) * _u, Fit(Lang.T("Core"), 13, Rise - 8), 13, colour, 0.5f);
+        Say(box.Position + new Vector2(Rise / 2, 88) * _u, Fit(Lang.T("Pod"), 13, Rise - 8), 13, colour, 0.5f);
         Cap(box, Driving ? KeyMap.Name(KeyMap.Act.ArenaRecall) : null);
     }
 

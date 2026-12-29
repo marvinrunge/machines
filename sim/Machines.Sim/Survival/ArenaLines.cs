@@ -136,7 +136,7 @@ public static class ArenaLines
                 [new("burn2", "Long glow", "The fire burns for 7 s.", 0), new("mantle2", "Thick mantle", "The mantle takes up half as much again.", 1)],
                 [new("great2", "Sustained fire", "The great ability lasts a third longer.", 2), new("mantle3", "Team shield", "Allies within 8 m get a mantle too.", 1)],
             ]),
-        new("ballista", "Ballista", "Siege", "Hits from far away and brings towers down. Weak up close.",
+        new("ballista", "Ballista", "Siege", "Hits from far away and brings turrets down. Weak up close.",
             [new("ballista3", 225, 90, 2.1f, 13), new("ballista4", 260, 105, 2.3f, 12), new("ballista5", 305, 130, 2.6f, 11)],
             [
                 new("recoil", "Recoil shot", "Throws enemies close in front back 6 m and itself 8 m.", 12, ArenaAim.Way, 12, 35, Cone: true),
@@ -182,12 +182,12 @@ public static class ArenaLines
                 [new("takeover2", "Bigger pack", "Up to six troops.", 2), new("takeover3", "Long leash", "They stay for 30 s.", 2)],
             ]),
         // User 2026-12-28: the Dozer back in the arena, "der kann halt nicht so gut kämpfen, aber ist ja nicht schlimm".
-        new("dozer", "Dozer", "Builder", "Weak in a duel, strong where it has built: turrets, a wall and the towers of its team.",
+        new("dozer", "Dozer", "Builder", "Weak in a duel, strong where it has built: its own turrets, a wall and those of its team.",
             [new("dozer1", 235, 90, 2.4f, 14), new("behemoth4", 275, 105, 2.6f, 13.5f), new("titan6", 330, 130, 2.9f, 12.5f)],
             [
                 new("turret", "Gun turret", "Sets up a turret for 40 s, two at most.", 12, ArenaAim.Place, 22, 4),
                 new("wall", "Energy wall", "A wall 14 m wide holds off the enemy's shots for 6 s.", 18, ArenaAim.Way, 8, 7),
-                new("alarm", "Red alert", "For 8 s towers and troops of its team within 40 m fire half as fast again and are repaired.", 60, ArenaAim.Self, 0, 40),
+                new("alarm", "Red alert", "For 8 s turrets and troops of its team within 40 m fire half as fast again and are repaired.", 60, ArenaAim.Self, 0, 40),
             ],
             [
                 new("bolter", "Bolters", [[new(Top, "BOLTER")], [new(Top, "HEAVY_BOLTER1")], [new(Top, "HEAVY_BOLTER2")]], [13, 20, 28]),

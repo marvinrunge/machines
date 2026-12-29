@@ -105,7 +105,7 @@ public sealed partial class GameWorld
         {
             Machine { Stats.Locomotion: Locomotion.Glider } => 10,
             Machine machine => MathF.Max(1.2f, machine.Radius * 0.6f),
-            Construction building => MathF.Min(6, 1 + building.Radius * 0.3f),
+            Construction building => building.Size * MathF.Min(6, 1 + building.Radius / building.Size * 0.3f),
             Artefact artefact => MathF.Max(1, (artefact.Type.Height ?? 2) * 0.5f),
             _ => 1,
         };

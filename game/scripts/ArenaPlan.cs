@@ -130,8 +130,8 @@ public partial class ArenaPlan(ArenaMap? map, Texture2D? picture, Vector2 ground
         // The signs' meaning, under the map.
         (string Text, Action<Vector2> Sign)[] key =
         [
-            (Lang.T("Core"), at => signs.Building(ArenaKind.Core, at, a)), (Lang.T("Gate"), at => signs.Building(ArenaKind.Gate, at, a)),
-            (Lang.T("Tower"), at => signs.Building(ArenaKind.Tower, at, a)), (Lang.T("Point"), at => signs.Point(at, 0, MenuTheme.Glow, 1)), (Lang.T("Boss"), at => signs.Boss(at, true)),
+            (Lang.T("Pod"), at => signs.Building(ArenaKind.Core, at, a)), (Lang.T("Military Factory"), at => signs.Building(ArenaKind.Gate, at, a)),
+            (Lang.T("Turret"), at => signs.Building(ArenaKind.Tower, at, a)), (Lang.T("Point"), at => signs.Point(at, 0, MenuTheme.Glow, 1)), (Lang.T("Boss"), at => signs.Boss(at, true)),
         ];
         var step = Size.X / key.Length;
         for (var i = 0; i < key.Length; i++)

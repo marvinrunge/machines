@@ -15,9 +15,9 @@ internal static class Arenas
     public static GameData Data => Battles.Data;
 
     /// <summary>The players of team A are red's (its own number, then the lowest free ones), those of B blue's.</summary>
-    public static GameWorld New(string map = "arena", int seed = 5, bool bots = false, ArenaBots strength = ArenaBots.Normal, params string[] machines)
+    public static GameWorld New(string map = "arena", int seed = 5, bool bots = false, ArenaBots strength = ArenaBots.Normal, float turrets = 1, params string[] machines)
     {
-        var options = new BattleOptions { TeamSize = 3, TeamA = [Race.Red], TeamB = [Race.Blue], Arena = new ArenaOptions { Bots = strength } };
+        var options = new BattleOptions { TeamSize = 3, TeamA = [Race.Red], TeamB = [Race.Blue], Arena = new ArenaOptions { Bots = strength, TurretSize = turrets } };
         var seats = BattleSeats.Of(options);
         var heroes = seats.Select((s, i) => new BattleHero(s.Race, $"H{i}", machines.Length > 0 ? machines[i % machines.Length] : "grunt3", [], Bot: bots, Player: s.Player)).ToList();
         var ground = ArenaCatalogue.Ground(map)!;
@@ -26,9 +26,9 @@ internal static class Arenas
     }
 
     /// <summary>An arena past its opening, its heroes at the wheel, so that they do nothing of themselves.</summary>
-    public static GameWorld Begun(string map = "arena", params string[] machines)
+    public static GameWorld Begun(string map = "arena", float turrets = 1, params string[] machines)
     {
-        var world = New(map, machines: machines);
+        var world = New(map, turrets: turrets, machines: machines);
         foreach (var player in world.Battle!.Members.SelectMany(m => m))
             world.HeroOf(player)!.DrivenByPlayer = true;
         Battles.Run(world, BattleBalance.Opening + GameWorld.Dt);
@@ -81,6 +81,35 @@ public class ArenaTests
             for (var step = 0; step + 1 < arena.Steps(lane); step++)
                 Assert.True(world.Nav.LineOfSight(arena.WayOf(lane, 0, step), arena.WayOf(lane, 0, step + 1), Machines.Sim.Navigation.Mobility.Land), $"lane {lane}, step {step}");
         }
+    }
+
+    [Theory]
+    [InlineData("arena")]
+    [InlineData("arena_gracko")]
+    [InlineData("arena_moon")]
+    [InlineData("arena_desert")]
+    [InlineData("fortmult")]
+    public void Turrets_three_times_as_big_stand_clear_of_the_lanes(string map)
+    {
+        var (world, before) = (Arenas.New(map, turrets: ArenaCatalogue.TurretSize), Arenas.New(map));
+        var arena = world.Arena!;
+        foreach (var (turret, small) in arena.Buildings.Zip(before.Arena!.Buildings))
+        {
+            var big = turret.Kind is ArenaKind.Tower or ArenaKind.BaseTower;
+            Assert.Equal((big ? 3 : 1) * small.Building.Radius, turret.Building.Radius, 0.001f);
+            var ground = world.Terrain?.At(turret.Building.Position) ?? 0;
+            Assert.Equal((big ? 3 : 1) * (before.AimPoint(small.Building).Z - ground), world.AimPoint(turret.Building).Z - ground, 0.001f);
+        }
+        // Troops and the biggest heroes still pass from end to end.
+        for (var lane = 0; lane < arena.Map.Lanes.Count; lane++)
+            for (var step = 0; step + 1 < arena.Steps(lane); step++)
+            {
+                var (from, to) = (arena.WayOf(lane, 0, step), arena.WayOf(lane, 0, step + 1));
+                Assert.True(world.Nav.LineOfSight(from, to, Machines.Sim.Navigation.Mobility.Land), $"lane {lane}, step {step}");
+                foreach (var turret in arena.Buildings.Where(b => b.Building.Size > 1))
+                    for (var share = 0f; share <= 1; share += 0.02f)
+                        Assert.True(turret.Building.DistanceFrom(Vector2.Lerp(from, to, share)) >= 5, $"{turret.Kind} {turret.Lane}/{turret.Place} is {turret.Building.DistanceFrom(Vector2.Lerp(from, to, share)):0.0} m from the way");
+            }
     }
 
     [Fact]
@@ -181,10 +210,12 @@ public class ArenaTests
         Assert.Equal(Tough(0, 1), Tough(1, 1));
     }
 
-    [Fact]
-    public void A_tower_prefers_troops_until_a_hero_hits_one_of_its_own_beside_it()
+    [Theory]
+    [InlineData(1)]
+    [InlineData(ArenaCatalogue.TurretSize)]
+    public void A_tower_prefers_troops_until_a_hero_hits_one_of_its_own_beside_it(float turrets)
     {
-        var world = Arenas.Begun();
+        var world = Arenas.Begun(turrets: turrets);
         var tower = Arenas.Building(world, ArenaKind.Tower, 1, 0);
         Battles.Run(world, ArenaBalance.FirstWave + 0.5f);
         var troop = world.Arena!.Troops.First(t => t.Team == 0 && t.Lane == 0).Machine;
@@ -385,9 +416,12 @@ public class ArenaTests
     [Fact]
     public void The_options_of_an_arena_and_its_commands_go_over_the_wire()
     {
-        var options = new MatchOptions { Battle = ArenaCatalogue.Settled(new BattleOptions { Arena = new ArenaOptions { Bots = ArenaBots.Hard } }) };
+        var options = new MatchOptions { Battle = ArenaCatalogue.Settled(new BattleOptions { Arena = new ArenaOptions { TurretSize = 3, Bots = ArenaBots.Hard } }) };
         var back = JsonSerializer.Deserialize<MatchOptions>(JsonSerializer.Serialize(options, NetJson.Options), NetJson.Options)!;
         Assert.Equal(ArenaBots.Hard, back.Battle!.Arena!.Bots);
+        Assert.Equal(ArenaCatalogue.TurretSize, back.Battle!.Arena!.TurretSize);
+        // One from before the turrets grew does not say, and plays with the original's size.
+        Assert.Equal(1, JsonSerializer.Deserialize<ArenaOptions>("{}", NetJson.Options)!.TurretSize);
         Command command = new WiredRecallCommand(Race.Blue, On: false);
         Assert.Equal(command, JsonSerializer.Deserialize<Command>(JsonSerializer.Serialize(command, NetJson.Options), NetJson.Options));
         // A battle that is no arena says nothing of one.

@@ -773,7 +773,8 @@ public class LogisticsTests
         RunFed(60);
         var paid = Paid();
         RunFed(120);
-        Assert.InRange(state.Bmu, cap - 5, cap);
+        // Full but for what the factory takes between two loads (1.25 a second; crowds let the carriers come in other gaps).
+        Assert.InRange(state.Bmu, cap - 10, cap);
         Assert.InRange(Paid() - paid, 2 * 75 - 3, 2 * 75 + 3);
 
         // Without income it falls by that rate, less the pod's trickle.
@@ -867,7 +868,7 @@ public class LogisticsTests
     }
 
     [Fact]
-    public void A_recording_from_before_technicians_left_labs_and_tall_shots_plays_back_without_them()
+    public void A_recording_from_before_technicians_left_labs_tall_shots_and_crowds_plays_back_without_them()
     {
         var match = new GoldenMatch(GoldenCase.SkirmishWarFourWay with { Match = GoldenCase.SkirmishWarFourWay.Match with { Options = new MatchOptions() } }, DataLoader.Value);
         match.PlayTo(10);
@@ -875,13 +876,14 @@ public class LogisticsTests
         try
         {
             match.Recording.Save(path);
-            Assert.True(Machines.Net.Replay.Load(path).Match.Options is { LeaveLabs: true, TallShots: true });
+            Assert.True(Machines.Net.Replay.Load(path).Match.Options is { LeaveLabs: true, TallShots: true, Crowds: true });
             var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
             Assert.True(json["Match"]!["Options"]!.AsObject().Remove(nameof(MatchOptions.LeaveLabs)));
             Assert.True(json["Match"]!["Options"]!.AsObject().Remove(nameof(MatchOptions.TallShots)));
+            Assert.True(json["Match"]!["Options"]!.AsObject().Remove(nameof(MatchOptions.Crowds)));
             File.WriteAllText(path, json.ToJsonString());
 
-            Assert.True(Machines.Net.Replay.Load(path).Match.Options is { LeaveLabs: false, TallShots: false });
+            Assert.True(Machines.Net.Replay.Load(path).Match.Options is { LeaveLabs: false, TallShots: false, Crowds: false });
         }
         finally
         {

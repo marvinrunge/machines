@@ -91,8 +91,8 @@ internal sealed record GoldenCase(string Name, MatchInfo Match, int[] Ticks, Fun
         Relayed("m_desert", "m_desert", Circles with { Wired = new WiredOptions { Chassis = "spy3" }, HeroGunArc = false }, 19, [Race.Red], [Race.Blue]),
         [2000, 6000, 10000], () => [new WiredOrdersScript(Race.Red, 901)]);
 
-    /// <summary>G10: G1 with machines in their fitted bodies (<see cref="MatchOptions.FittedBodies"/>), as every match since plays.</summary>
-    public static GoldenCase FittedSkirmish => new("G10 skirmish in fitted bodies", Relayed("m_desert", "m_desert", new MatchOptions(), 11, [Race.Red, Race.Blue], []),
+    /// <summary>G10: G1 with machines in their fitted bodies (<see cref="MatchOptions.FittedBodies"/>), as every match played until crowds (<see cref="MatchOptions.Crowds"/> false).</summary>
+    public static GoldenCase FittedSkirmish => new("G10 skirmish in fitted bodies", Relayed("m_desert", "m_desert", new MatchOptions { Crowds = false }, 11, [Race.Red, Race.Blue], []),
         [1000, 3000], () => [new SkirmishScript(Race.Red, 101), new SkirmishScript(Race.Blue, 102)]);
 
     /// <summary>G11: G3 with fitted bodies.</summary>
@@ -108,10 +108,10 @@ internal sealed record GoldenCase(string Name, MatchInfo Match, int[] Ticks, Fun
     /// bodies, with the computers on hard; ten minutes, so they find their deposits, save for mines and build. It keeps
     /// the computers' economy from before (<see cref="MatchOptions.SkirmishEconomy"/> false), as a recording from then plays back,
     /// and so do G14 to G16 the carriers' put-down from before whole ore (<see cref="MatchOptions.WholeOre"/> false),
-    /// technicians that stay in their labs and shots at the height of the aim point (<see cref="MatchOptions.LeaveLabs"/> and
-    /// <see cref="MatchOptions.TallShots"/> false).
+    /// technicians that stay in their labs, shots at the height of the aim point and machines that wait for one another in a
+    /// crowd (<see cref="MatchOptions.LeaveLabs"/>, <see cref="MatchOptions.TallShots"/> and <see cref="MatchOptions.Crowds"/> false).
     /// </summary>
-    public static GoldenCase SkirmishAiFourWay => new("G13 four-way of the skirmish AI", Relayed("fortmult", "fortmult", new MatchOptions { AiLevel = AiLevel.Hard, SkirmishEconomy = false, DemonWarlord = false, WholeOre = false, LeaveLabs = false, TallShots = false }, 3, [Race.Red, Race.Yellow], [Race.Blue, Race.Green]),
+    public static GoldenCase SkirmishAiFourWay => new("G13 four-way of the skirmish AI", Relayed("fortmult", "fortmult", new MatchOptions { AiLevel = AiLevel.Hard, SkirmishEconomy = false, DemonWarlord = false, WholeOre = false, LeaveLabs = false, TallShots = false, Crowds = false }, 3, [Race.Red, Race.Yellow], [Race.Blue, Race.Green]),
         [1000, 2000, 4000, 12000], () => [new SkirmishScript(Race.Red, 201, alliances: true), new SkirmishScript(Race.Yellow, 202, alliances: true)],
         new PlayerLeft(PlayerId.Of(Race.Yellow), 600), new PlayerReturned(PlayerId.Of(Race.Yellow), 1400));
 
@@ -142,21 +142,21 @@ internal sealed record GoldenCase(string Name, MatchInfo Match, int[] Ticks, Fun
         Match = SkirmishLateGameFourWay.Match with { Options = SkirmishLateGameFourWay.Match.Options with { SkirmishWar = true } },
     };
 
-    /// <summary>G17: G16 with machines firing from the middle of their bodies (<see cref="MatchOptions.TallShots"/>) and technicians that leave their labs (<see cref="MatchOptions.LeaveLabs"/>), as every skirmish plays since protocol 32.</summary>
+    /// <summary>G17: G16 with machines firing from the middle of their bodies (<see cref="MatchOptions.TallShots"/>), technicians that leave their labs (<see cref="MatchOptions.LeaveLabs"/>), and machines that get past each other in a crowd (<see cref="MatchOptions.Crowds"/>), as every skirmish plays since protocol 32.</summary>
     public static GoldenCase TallShotsFourWay => SkirmishWarFourWay with
     {
         Name = "G17 four-way with shots from the middle of the body",
-        Match = SkirmishWarFourWay.Match with { Options = SkirmishWarFourWay.Match.Options with { LeaveLabs = true, TallShots = true } },
+        Match = SkirmishWarFourWay.Match with { Options = SkirmishWarFourWay.Match.Options with { LeaveLabs = true, TallShots = true, Crowds = true } },
     };
 
     public static IReadOnlyList<GoldenCase> All => [Skirmish, FourWay, Wired, Battle, BotBattle, LeaverBattle, ReturningBattle, Orders, WiredOrders, FittedSkirmish, FittedWired, FittedBattle, SkirmishAiFourWay, SkirmishEconomyFourWay, SkirmishLateGameFourWay, SkirmishWarFourWay, TallShotsFourWay];
 
     /// <summary>
     /// The options of G1 to G9, taken before machines had fitted bodies and before the computers' skirmish rules: the
-    /// original's circles and the AI as it was, without the Demon Warlord, as a recording from then plays back (<see cref="Replay.Load"/>), so their
+    /// original's circles and the AI as it was, without the Demon Warlord and with crowds that wait, as a recording from then plays back (<see cref="Replay.Load"/>), so their
     /// sums stay as they were taken.
     /// </summary>
-    private static MatchOptions Circles => new() { FittedBodies = false, SkirmishAi = false, DemonWarlord = false, WholeOre = false };
+    private static MatchOptions Circles => new() { FittedBodies = false, SkirmishAi = false, DemonWarlord = false, WholeOre = false, Crowds = false };
 
     private static MatchInfo CommandedBattle(bool fitted = false) =>
         RelayedBattle("m_desert", new BattleOptions { Tier = 3, Lives = 2 }, 5, fitted, (Race.Red, 3), (Race.Green, 2));

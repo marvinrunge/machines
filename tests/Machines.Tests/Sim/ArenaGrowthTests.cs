@@ -15,7 +15,7 @@ public class ArenaGrowthTests
 {
     private static GameWorld New(bool bots, int seed, params (string Chassis, string? Variant)[] heroes)
     {
-        var options = new BattleOptions { TeamSize = 3, TeamA = [Race.Red], TeamB = [Race.Blue], Arena = new ArenaOptions { Growth = true } };
+        var options = new BattleOptions { TeamSize = 3, TeamA = [Race.Red], TeamB = [Race.Blue], Arena = new ArenaOptions { Growth = true, TurretSize = ArenaCatalogue.TurretSize } };
         var seats = BattleSeats.Of(options);
         var given = seats.Select((s, i) => new BattleHero(s.Race, $"H{i}", heroes[i % heroes.Length].Chassis, [], Bot: bots, Player: s.Player) { Variant = heroes[i % heroes.Length].Variant }).ToList();
         var ground = ArenaCatalogue.Ground("arena")!;

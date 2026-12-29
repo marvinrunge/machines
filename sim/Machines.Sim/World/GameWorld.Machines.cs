@@ -120,6 +120,7 @@ public sealed partial class GameWorld
             NextInSeries(machine);
             return;
         }
+        StepClear(machine);
         // One asked to make way steps aside first, then goes on with its order.
         if (!StepAside(machine))
             UpdateOrder(machine);

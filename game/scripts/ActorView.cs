@@ -760,6 +760,8 @@ public partial class ActorView : Node3D
         view._demolition = DemolitionOf(actor);
 
         view.Measure(actor, view, Transform3D.Identity);
+        if (actor is Construction { Size: not 1 and var grown })
+            view.Scale = Vector3.One * grown;
 
         // Selected or pointed at, the model stands in a wireframe box, as the original marked it (MachPhysMarker).
         view._markerMaterial = new StandardMaterial3D

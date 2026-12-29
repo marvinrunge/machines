@@ -51,18 +51,18 @@ public sealed partial class GameWorld
         ArenaBuilding Put(ArenaKind kind, int team, int lane, int place, ArenaPlace at)
         {
             var works = ArenaCatalogue.Works(kind, place);
-            var built = new ArenaBuilding(AddArenaWorks(battle.Teams[team][0], works, at), kind, team, lane, place, works);
+            var built = new ArenaBuilding(AddArenaWorks(battle.Teams[team][0], works, at, kind is ArenaKind.Tower or ArenaKind.BaseTower ? arena.Options.TurretSize : 1), kind, team, lane, place, works);
             arena.Buildings.Add(built);
             return built;
         }
     }
 
     /// <summary>One of the arena's buildings: the original's in shape and place, with the arena's strength, and a tower's weapons tuned.</summary>
-    private Construction AddArenaWorks(Race race, ArenaWorks works, ArenaPlace at)
+    private Construction AddArenaWorks(Race race, ArenaWorks works, ArenaPlace at, float size = 1)
     {
         var spec = Data.Parm.Construction(works.SubType is null ? works.Type : $"{works.Type} {works.SubType}");
         var stats = spec.Level(works.Level) with { HitPoints = works.HitPoints, Armour = works.Armour };
-        var building = new Construction(_nextId++, race, at.Position, spec, stats, at.Turn) { WeaponCombo = works.Combo };
+        var building = new Construction(_nextId++, race, at.Position, spec, stats, at.Turn, size) { WeaponCombo = works.Combo };
         building.MakeComplete();
         if (works.Combo is { } combo)
         {

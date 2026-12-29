@@ -437,7 +437,7 @@ public partial class SkirmishPage(MenuScreens screens, bool forRoom = false, Roo
             _title.Text = item.GetText(0);
             _facts.Text = $"{Lang.T("Arena").ToUpperInvariant()}   ·   {Lang.T("3 against 3")}";
             _preview.Texture = ArenaPage.MapPicture(arena.Scenario, screens.Assets);
-            _description.Text = Lang.T("Destroy the enemy core. It is shielded until one of its two gates has fallen, and in each lane the towers fall before the gate.");
+            _description.Text = Lang.T("Destroy the enemy pod. It is shielded until one of its two military factories has fallen, and in each lane the turrets fall before the factory.");
             _start.Disabled = false;
             return;
         }

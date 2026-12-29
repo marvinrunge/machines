@@ -765,7 +765,7 @@ public sealed partial class GameWorld
         {
             return Battle is { Over: true } ? "the battle is over"
                 : Arena.Proving is not null || HeroOf(state) is not { } shopper ? null
-                : AtHome(state, shopper) ? null : "only at your own core";
+                : AtHome(state, shopper) ? null : "only at your own pod";
         }
         if (Borrowed)
             return Battle is not null ? "there is no hangar in a battle" : "there is no hangar in the story";
