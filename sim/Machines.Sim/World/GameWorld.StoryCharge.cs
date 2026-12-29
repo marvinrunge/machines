@@ -290,7 +290,7 @@ public sealed partial class GameWorld
     /// Where a wave unit of the armoury carries its gun, as a share of its body's height (never below its middle, where every
     /// other line of fire starts): a Grunt's Bolter stays at 1.2 m and a Grunt 2's comes to 1.6 m, both below the room's
     /// cover blocks (2 m) and crates (2.2 m), which hide the trio from them as before; Old Iron's come to 3.2 m of its 5.4 m,
-    /// above all of it. An estimate of the models, not measured on them.
+    /// above all of it. An estimate of the models, for matches from before the guns were measured (<see cref="GunHeights"/>).
     /// </summary>
     public const float GunShare = 0.6f;
 
@@ -323,7 +323,7 @@ public sealed partial class GameWorld
     /// <summary>Whether a wave unit would have a clear shot at its mark from another place than where it stands (<see cref="ClearShot"/>'s line, from there).</summary>
     private bool ClearShotFrom(Machine shooter, Vector2 at, Actor target)
     {
-        var up = StoryGunPoint(shooter, AimPoint(shooter)).Z - (Terrain?.At(shooter.Position) ?? 0);
+        var up = (Options.ShotsFromGuns ? MuzzlePoint(shooter) : StoryGunPoint(shooter, AimPoint(shooter))).Z - (Terrain?.At(shooter.Position) ?? 0);
         var (from, to) = (new Vector3(at, (Terrain?.At(at) ?? 0) + up), AimPoint(target));
         if (Terrain is { } ground && ground.FirstBlocked(from, to, ends: ShotEnds) is not null)
             return false;

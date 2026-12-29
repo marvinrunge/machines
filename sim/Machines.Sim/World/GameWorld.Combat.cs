@@ -78,9 +78,9 @@ public sealed partial class GameWorld
     /// </summary>
     public bool ClearShot(Actor shooter, Actor target)
     {
-        var (from, to) = (ShotPoint(shooter), ShotPoint(target));
+        var (from, to) = (MuzzlePoint(shooter), ShotPoint(target));
         // A wave unit of the armoury fires from its gun, which a tall one carries above the room's scrap (GameWorld.StoryCharge).
-        if (Story is not null && shooter is Machine gunner)
+        if (Story is not null && !Options.ShotsFromGuns && shooter is Machine gunner)
             from = StoryGunPoint(gunner, from);
         if (Terrain is { } ground && ground.FirstBlocked(from, to, ends: ShotEnds) is not null)
             return false;
@@ -93,6 +93,9 @@ public sealed partial class GameWorld
     private Construction? Holding(Actor actor, Race race) =>
         Constructions.Where(c => c.Race == race && !c.IsDead && c.DistanceFrom(actor.Position) <= 0).OrderBy(c => c.Id).FirstOrDefault();
 
+    /// <summary>How high the middle of every flyer lay in matches from before (<see cref="FlightOf"/>), and what a gun's tilt still goes by (<see cref="WithinTilt(Actor, WeaponMount, Actor)"/>).</summary>
+    private const float FlyerMiddle = 10;
+
     /// <summary>
     /// An actor's middle in the air, as the original aimed between its bounding box's corners: a little over a
     /// machine's own height, higher for a flyer, a few metres up a building. With fitted bodies it stays where it was: it
@@ -103,7 +106,7 @@ public sealed partial class GameWorld
         var ground = Terrain?.At(actor.Position) ?? 0;
         var up = actor switch
         {
-            Machine { Stats.Locomotion: Locomotion.Glider } => 10,
+            Machine { Stats.Locomotion: Locomotion.Glider } => FlightOf(actor) is { } flight ? (flight.Bottom + flight.Top) / 2 : FlyerMiddle,
             Machine machine => MathF.Max(1.2f, machine.Radius * 0.6f),
             Construction building => building.Size * MathF.Min(6, 1 + building.Radius / building.Size * 0.3f),
             Artefact artefact => MathF.Max(1, (artefact.Type.Height ?? 2) * 0.5f),
@@ -506,7 +509,7 @@ public sealed partial class GameWorld
         else if (weapon.IsArea)
             StartBlast(weapon.Spec, target.Position, shooter.Race, shooter: shooter.Id, owner: shooter.Owner);
         else if (Sprays(weapon.Spec))
-            Spray(shooter, weapon.Spec, Aimed(shooter, weapon, target));
+            Spray(shooter, weapon.Spec, Aimed(shooter, weapon, target), weapon);
         else
             Bolt(shooter, weapon, target);
     }
@@ -532,7 +535,7 @@ public sealed partial class GameWorld
         {
             // Beyond the weapon's reach: as far along the line of sight as it reaches.
             if (height is { } beyond)
-                height = ShotPoint(shooter).Z + (beyond - ShotPoint(shooter).Z) * weapon.Spec.Range / offset.Length();
+                height = MuzzlePoint(shooter, weapon).Z + (beyond - MuzzlePoint(shooter, weapon).Z) * weapon.Spec.Range / offset.Length();
             point = shooter.Position + Vector2.Normalize(offset) * weapon.Spec.Range;
         }
         float Off(Actor a) => a is Construction building ? building.DistanceFrom(point) : MathF.Max(0, Vector2.Distance(a.Position, point) - a.Radius);
@@ -556,7 +559,7 @@ public sealed partial class GameWorld
             return;
         }
         if (!offSight && !Flies(weapon) && !weapon.IsArea && Terrain is { } ground
-            && ground.FirstBlocked(ShotPoint(shooter), new Vector3(point, aimHeight), ends: ShotEnds) is { } share)
+            && ground.FirstBlocked(MuzzlePoint(shooter, weapon), new Vector3(point, aimHeight), ends: ShotEnds) is { } share)
         {
             Raise(new GameEvent(GameEventKind.Fired, shooter.Id, shooter.Position, null, weapon.Spec.TypeName, Gun: GunOf(shooter, weapon)));
             Raise(new GameEvent(GameEventKind.Impact, shooter.Id, Vector2.Lerp(shooter.Position, point, share), null, weapon.Spec.TypeName));
@@ -572,7 +575,7 @@ public sealed partial class GameWorld
         else if (weapon.IsArea)
             StartBlast(weapon.Spec, point, shooter.Race, shooter: shooter.Id, owner: shooter.Owner);
         else if (Sprays(weapon.Spec))
-            Spray(shooter, weapon.Spec, new Vector3(point, aimHeight));
+            Spray(shooter, weapon.Spec, new Vector3(point, aimHeight), weapon);
         else
             Burst(InWorld(new Vector3(point, aimHeight)), weapon.Spec, shooter.Id, shooter.Race, shooter.Owner);
     }
@@ -585,7 +588,7 @@ public sealed partial class GameWorld
     /// </summary>
     private void BoltAlongTheGun(Actor shooter, WeaponMount weapon, Vector2 point, float aimHeight, Actor? there)
     {
-        var from = AimPoint(shooter);
+        var from = Options.ShotsFromGuns ? MuzzlePoint(shooter, weapon) : AimPoint(shooter);
         var through = new Vector3(point, aimHeight);
         var across = Vector2.Distance(shooter.Position, point);
         var end = across < 0.01f ? through : from + (through - from) * (weapon.Spec.Range / across);

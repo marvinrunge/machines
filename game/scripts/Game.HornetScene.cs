@@ -17,7 +17,12 @@ public partial class Game
         run.Countdown = 100_000;
         World.Races[Player].Bmu = 100000;
         _chase = true;
-        await WearAllForScene(state, "boss3", [(Mounting.Left, "PLASMA_RIFLE"), (Mounting.Right, "PLASMA_RIFLE"), (Mounting.Top, "HEAVY_BOLTER1")]);
+        // MACHINES_WIRED_SCENE_CHASSIS=commander5 (another chassis of WiredCatalogue with a gun at either side): that machine
+        // instead, to the end of its flying backwards.
+        var chassis = System.Environment.GetEnvironmentVariable("MACHINES_WIRED_SCENE_CHASSIS");
+        await WearAllForScene(state, chassis ?? "boss3", chassis is null
+            ? [(Mounting.Left, "PLASMA_RIFLE"), (Mounting.Right, "PLASMA_RIFLE"), (Mounting.Top, "HEAVY_BOLTER1")]
+            : [(Mounting.Left, "PLASMA_RIFLE"), (Mounting.Right, "PLASMA_RIFLE")]);
         if (World.HeroOf(Me) is not { } hero || _driven is null || World.WiredPod(Me) is not { } pod)
         {
             GD.PrintErr("scene: hornet: no hero to drive");
@@ -75,6 +80,10 @@ public partial class Game
         {
             var rig = _views[hero.Id].FindChildren("*", "", true, false).OfType<RigView>().First();
             var node = rig.Find(part);
+            if (node < 0)
+                node = rig.Find(part == "l_wing" ? "l_hv" : "r_hv");
+            if (node < 0)
+                return 0;
             var turned = rig.Rig.Nodes[node].Rest.Basis.Orthonormalized().Inverse() * rig[node].Basis.Orthonormalized();
             return -Mathf.RadToDeg(turned.GetEuler().Z);
         }
@@ -99,6 +108,8 @@ public partial class Game
         Key(KeyMap.Act.Back, true);
         await Watch(0.8, Side, "4-rueckwaerts-08");
         Key(KeyMap.Act.Back, false);
+        if (chassis is not null)
+            return;
         await Home();
         for (var i = 0; i < 2; i++)
         {

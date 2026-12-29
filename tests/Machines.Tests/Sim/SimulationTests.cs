@@ -487,7 +487,7 @@ public class SimulationTests
     [InlineData("GRUNT", 1, "R_BOLTER", 2.5f, true, false)]
     public void A_tall_machine_shoots_over_a_low_ridge_and_a_small_one_does_not(string kind, int level, string weapons, float height, bool tallShots, bool over)
     {
-        var world = NewMatch(red: Controller.Player, blue: Controller.Player, options: new MatchOptions { TallShots = tallShots });
+        var world = NewMatch(red: Controller.Player, blue: Controller.Player, options: new MatchOptions { TallShots = tallShots, ShotsFromGuns = false });
         world.Terrain = Ridge(world, height);
         // As tall as the shooter, or as low: the line runs from the middle of the one to the middle of the other.
         var shooter = world.AddMachine(Race.Red, new Vector2(806, 800), "AGGRESSOR", kind, level, weapons);
@@ -510,9 +510,65 @@ public class SimulationTests
     [Fact]
     public void Shots_go_by_the_aim_point_as_before_in_the_remakes_own_modes()
     {
-        var world = NewMatch(red: Controller.Player, options: new MatchOptions { Wired = new Machines.Sim.Survival.WiredOptions() });
+        var world = NewMatch(red: Controller.Player, options: new MatchOptions { Wired = new Machines.Sim.Survival.WiredOptions(), ShotsFromGuns = false });
         var knight = world.AddMachine(Race.Red, new Vector2(806, 800), "AGGRESSOR", "KNIGHT", 4, "LR_PLASMA_CANNON2_X2");
         Assert.Equal(world.AimPoint(knight), world.ShotPoint(knight));
+    }
+
+    /// <summary>A round starts where its gun stands, as it is drawn, in the original's matches and in the remake's own modes.</summary>
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    public void A_round_starts_as_high_as_its_gun_and_clears_a_ridge_the_gun_looks_over(bool wired, bool fromGuns)
+    {
+        var options = new MatchOptions { Wired = wired ? new Machines.Sim.Survival.WiredOptions() : null, ShotsFromGuns = fromGuns };
+        var world = NewMatch(red: Controller.Player, blue: Controller.Player, options: options);
+        world.Terrain = Ridge(world, wired ? 4 : 4.5f);
+        var knight = world.AddMachine(Race.Red, new Vector2(806, 800), "AGGRESSOR", "KNIGHT", 4, "LR_PLASMA_CANNON2_X2");
+        var target = world.AddMachine(Race.Blue, new Vector2(880, 800), "AGGRESSOR", "KNIGHT", 4, "LR_PLASMA_CANNON2_X2");
+        target.Durability = target.Durability with { HitPoints = 100000 };
+        var gun = GunHeights.Of("AGGRESSOR", "KNIGHT", 4, knight.Weapons[0].Mounting)!.Value;
+        Assert.True(gun > 5);
+        Assert.Equal(fromGuns ? gun : world.ShotPoint(knight).Z, world.MuzzlePoint(knight).Z, 0.001f);
+        Assert.Equal(fromGuns, world.ClearShot(knight, target));
+    }
+
+    [Fact]
+    public void Every_armed_machine_and_tower_of_the_data_has_the_height_of_its_gun()
+    {
+        var parm = DataLoader.Value.Parm;
+        var armed = parm.Machines.SelectMany(m => m.Levels.Select(l => (m.Type, m.SubType, l.HardwareLevel))).ToHashSet();
+        var fighters = armed.Where(m => m.Type is "AGGRESSOR" or "ADMINISTRATOR").ToList();
+        Assert.NotEmpty(fighters);
+        Assert.All(fighters, m => Assert.NotNull(GunHeights.Of(m.Type, m.SubType, m.HardwareLevel, Machines.Sim.Combat.Mounting.Left)));
+        foreach (var (sub, level) in new[] { ("TURRET", 1), ("TURRET", 2), ("TURRET", 3), ("SENTRY", 3), ("SENTRY", 4), ("LAUNCHER", 4) })
+            Assert.NotNull(GunHeights.Of("MISSILE_EMPLACEMENT", sub, level, Machines.Sim.Combat.Mounting.Left));
+    }
+
+    [Fact]
+    public void Every_flyer_of_the_data_has_the_height_its_model_is_seen_at()
+    {
+        var flyers = DataLoader.Value.Parm.Machines.SelectMany(m => m.Levels.Where(l => l.Locomotion == Locomotion.Glider)
+            .Select(l => (m.Type, m.SubType, l.HardwareLevel))).ToList();
+        Assert.NotEmpty(flyers);
+        Assert.All(flyers, m => Assert.NotNull(GunHeights.Flight(m.Type, m.SubType, m.HardwareLevel)));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_flyer_is_met_where_it_is_seen_and_over_a_ridge(bool fromGuns)
+    {
+        var world = NewMatch(red: Controller.Player, options: new MatchOptions { ShotsFromGuns = fromGuns });
+        world.Terrain = Ridge(world, 9);
+        var knight = world.AddMachine(Race.Red, new Vector2(800, 800), "AGGRESSOR", "KNIGHT", 4, "L_PLASMA_RIFLE");
+        var wasp = world.AddMachine(Race.Green, new Vector2(845, 800), "ADMINISTRATOR", "BOSS", 1, "T_WASP_LIGHT_STING");
+        var ground = world.Terrain.At(wasp.Position);
+        Assert.Equal(fromGuns ? 19.09f : 10, world.AimPoint(wasp).Z - ground, 0.01f);
+        Assert.Equal(fromGuns, world.ClearShot(knight, wasp));
+        // A sight on its picture stays there, instead of being taken down to the old box.
+        Assert.Equal(fromGuns, world.AimInside(wasp, wasp.Position, ground + 21).Height == ground + 21);
     }
 
     [Fact]

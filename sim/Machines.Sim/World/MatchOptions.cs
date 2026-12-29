@@ -170,6 +170,16 @@ public sealed record MatchOptions
     public bool TallShots { get; init; } = true;
 
     /// <summary>
+    /// Whether shots start as high as the guns stand (<see cref="GunHeights"/>), where they are seen to leave, instead of at
+    /// the middle of the body, or in Wired and battles at the aim point: drawn over a ridge, a round ended in the air above
+    /// it (a player, 2026-12-29: "the projectiles still bump into invisible walls above the ground"). In a story
+    /// too (user, the same day), in place of the wave units' estimate (GameWorld.StoryGunPoint). Flyers are met
+    /// where they are seen as well, not 10 m up (<see cref="GunHeights.Flight"/>; user, the same day). Recordings and saved
+    /// games made before say nothing and play without it.
+    /// </summary>
+    public bool ShotsFromGuns { get; init; } = true;
+
+    /// <summary>
     /// Whether gliders fly over rocks, ridges and all else of the ground that stops what drives (<see cref="Navigation.NavGrid.OverRock"/>;
     /// user 2026-12-29: "Flugeinheiten können nicht über unebenes Gelände fliegen"), in a skirmish and the campaign. A hero of
     /// Wired or a battle keeps to where the others can follow. Recordings and saved games made before say nothing and play without it.

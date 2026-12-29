@@ -118,7 +118,7 @@ public sealed partial class GameWorld
     /// </summary>
     private Vector3 Aimed(Actor shooter, WeaponMount weapon, Actor target)
     {
-        var (from, spec) = (ShotPoint(shooter), weapon.Spec);
+        var (from, spec) = (MuzzlePoint(shooter, weapon), weapon.Spec);
         var mark = Predicted(target, Vector2.Distance(shooter.Position, target.Position) / MathF.Max(1, spec.ProjectileSpeed));
         var way = mark - from;
         var distance = way.Length();
@@ -272,7 +272,7 @@ public sealed partial class GameWorld
 
     /// <summary>
     /// The space an actor fills (its bounding volume), for what hits it and what it hides: from the ground to twice the
-    /// height of its middle; a flyer's in the air, as high as it is long. With fitted bodies a machine's is the box round
+    /// height of its middle; a flyer's in the air, where its model is seen (<see cref="FlightOf"/>). With fitted bodies a machine's is the box round
     /// its body on the map's axes (GameWorld.Bodies).
     /// </summary>
     private (Vector3 Min, Vector3 Max) BoxOf(Actor actor)
@@ -287,6 +287,8 @@ public sealed partial class GameWorld
         if (actor is Construction building)
             return (new Vector3(building.Footprint.Min, ground), new Vector3(building.Footprint.Max, 2 * top - ground));
         var reach = new Vector2(actor.Radius);
+        if (FlightOf(actor) is { } flight)
+            return (new Vector3(actor.Position - reach, ground + flight.Bottom), new Vector3(actor.Position + reach, ground + flight.Top));
         return actor is Machine { Stats.Locomotion: Locomotion.Glider }
             ? (new Vector3(actor.Position - reach, top - actor.Radius), new Vector3(actor.Position + reach, top + actor.Radius))
             : (new Vector3(actor.Position - reach, ground), new Vector3(actor.Position + reach, 2 * top - ground));
@@ -404,6 +406,15 @@ public sealed partial class GameWorld
         var angles = AnglesOf(weapon.Spec);
         var (min, max) = BoxOf(target);
         var height = AimPoint(shooter).Z;
+        // Flyers are drawn far higher than the 10 m every weapon's nearest reach was weighed with, and most guns could not
+        // tilt so far near by: the tilt goes on by those 10 m, for a flyer that fires and for one fired at.
+        if (FlightOf(shooter) is not null)
+            height = (Terrain?.At(shooter.Position) ?? 0) + FlyerMiddle;
+        if (FlightOf(target) is not null)
+        {
+            var middle = (Terrain?.At(target.Position) ?? 0) + FlyerMiddle;
+            (min.Z, max.Z) = (middle - target.Radius, middle + target.Radius);
+        }
         var pitch = shooter is Machine { Stats.Locomotion: not Locomotion.Glider } && Terrain is { } ground && !Nav.Fine
             ? DetMath.Atan2(ground.At(shooter.Position + forward * 2) - ground.At(shooter.Position - forward * 2), 4)
             : 0;
@@ -607,18 +618,21 @@ public sealed partial class GameWorld
     /// <summary>
     /// Sends off a spray towards a point. A flamethrower throws all its balls at once, each by its EXTRAS: when it leaves, how
     /// much further than the range it goes and how far up (MachPhysFlameThrower::createFlameBall). Each flies until it
-    /// meets something, what stands in its way found as it leaves (MachLogLinearProjectile's constructor).
+    /// meets something, what stands in its way found as it leaves (MachLogLinearProjectile's constructor). It leaves
+    /// from its gun, or without a <paramref name="mount"/> from the shooter's middle.
     /// </summary>
-    private void Spray(Actor shooter, WeaponSpec weapon, Vector3 towards)
+    private void Spray(Actor shooter, WeaponSpec weapon, Vector3 towards, WeaponMount? mount = null)
     {
-        var from = ShotPoint(shooter);
+        var from = mount is null ? ShotPoint(shooter) : MuzzlePoint(shooter, mount);
         var way = towards - from;
         var heading = Heading(shooter);
         var along = way.LengthSquared() > 1e-4f ? Vector3.Normalize(way) : new Vector3(DetMath.Cos(heading), DetMath.Sin(heading), 0);
         var extras = Blast.Extras(weapon);
         if (weapon.TypeName == "ELECTRIC_CHARGE" || extras.Count < 5)
         {
-            Throw(shooter, weapon, from, from + along * weapon.Range, 0);
+            // A weapon's range is measured over the ground, so that a charge at a flyer goes as far as the flyer.
+            var range = Options.ShotsFromGuns && new Vector2(way.X, way.Y).Length() <= weapon.Range ? MathF.Max(weapon.Range, way.Length()) : weapon.Range;
+            Throw(shooter, weapon, from, from + along * range, 0);
             return;
         }
         var first = Enumerable.Range(0, extras.Count / 5).Min(i => extras[i * 5]);

@@ -109,6 +109,40 @@ public partial class Studio
         GD.Print($"hitbox: {measured.Count} types and levels measured into {output}");
     }
 
+    /// <summary>
+    /// <c>MACHINES_STUDIO_HITBOX=guns</c>: how high the guns stand over the ground (the parts the rounds leave from,
+    /// <see cref="ActorView.Muzzle"/>), of every machine and tower with a model, in every look, in its rest pose, and from where to where its model reaches:
+    /// <c>&lt;out&gt;/guns.tsv</c>, from which <see cref="GunHeights"/> was made.
+    /// </summary>
+    private async Task GunNumbers(string output)
+    {
+        var subjects = HitboxSubjects();
+        subjects.AddRange(File.ReadLines(Path.Combine(Paths.Classic, "models.txt")).Where(l => l.StartsWith("CONSTRUCTION MISSILE_EMPLACEMENT "))
+            .Select(l => l.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            .Select(w => (Id: string.Join('_', w.Skip(1)), Sub: w[3], Level: int.Parse(w[2], CultureInfo.InvariantCulture)))
+            .Select(t => new HitboxSubject(t.Id.ToLowerInvariant(), t.Id, "MISSILE_EMPLACEMENT", t.Sub, t.Level, assets => assets.RigFor(t.Id, Race.Red))));
+        var tsv = new StringBuilder("look\tsubject\ttype\tsubtype\tlevel\tgun\tr_gun\tl_gun\tbottom\ttop\n");
+        foreach (var look in new[] { ModelLook.Original, ModelLook.Overhauled, ModelLook.Hd })
+        {
+            var assets = new ClassicAssets(Paths.Root, look);
+            foreach (var subject in subjects)
+            {
+                if (subject.Rig(assets) is not { } rig)
+                    continue;
+                var view = RigView.Create(rig);
+                _stage.AddChild(view);
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                var points = SolidPoints(view);
+                if (points.Count == 0)
+                    points.Add(Vector3.Zero);
+                string Height(string part) => view.PartTransform(part) is { } at ? at.Origin.Y.ToString("0.000", CultureInfo.InvariantCulture) : "";
+                tsv.Append(CultureInfo.InvariantCulture, $"{look}\t{subject.File}\t{subject.Type}\t{subject.SubType}\t{subject.Level}\t{Height("gun")}\t{Height("r_gun")}\t{Height("l_gun")}\t{points.Min(p => p.Y):0.000}\t{points.Max(p => p.Y):0.000}\n");
+                view.QueueFree();
+            }
+        }
+        File.WriteAllText(Path.Combine(output, "guns.tsv"), tsv.ToString());
+    }
+
     /// <summary>The file a subject's machine comes from in a look, to tell a look's own model from a fallback; the chassis' for a hero.</summary>
     private static string SourceOf(ClassicAssets assets, HitboxSubject subject)
     {

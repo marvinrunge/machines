@@ -83,6 +83,9 @@ public sealed record Replay(MatchInfo Match, IReadOnlyList<Turn> Turns, long Tic
         // Before gliders flew over rocks they went round them (MatchOptions.OverRock).
         if (stamp.Match?.Options?.OverRock is null)
             options = options with { OverRock = false };
+        // Before shots started at the guns they started at the bodies' middles (MatchOptions.ShotsFromGuns).
+        if (stamp.Match?.Options?.ShotsFromGuns is null)
+            options = options with { ShotsFromGuns = false };
         // Before heroes could be driven in one direction the shops had nothing for it (MatchOptions.Builds).
         if (stamp.Match?.Options?.Builds is null)
             options = options with { Builds = false };
@@ -114,7 +117,7 @@ public sealed record Replay(MatchInfo Match, IReadOnlyList<Turn> Turns, long Tic
 
     private sealed record StampedMatch(StampedOptions? Options = null);
 
-    private sealed record StampedOptions(bool? FittedBodies = null, bool? SkirmishAi = null, bool? SkirmishEconomy = null, bool? SkirmishLateGame = null, bool? SkirmishWar = null, bool? DemonWarlord = null, bool? WholeOre = null, bool? SharedResearch = null, bool? LeaveLabs = null, bool? TallShots = null, bool? Crowds = null, bool? OverRock = null, bool? SkirmishRenewal = null, bool? Builds = null, bool? HeroGunArc = null, StampedWired? Wired = null);
+    private sealed record StampedOptions(bool? FittedBodies = null, bool? SkirmishAi = null, bool? SkirmishEconomy = null, bool? SkirmishLateGame = null, bool? SkirmishWar = null, bool? DemonWarlord = null, bool? WholeOre = null, bool? SharedResearch = null, bool? LeaveLabs = null, bool? TallShots = null, bool? Crowds = null, bool? OverRock = null, bool? SkirmishRenewal = null, bool? Builds = null, bool? ShotsFromGuns = null, bool? HeroGunArc = null, StampedWired? Wired = null);
 
     private sealed record StampedWired(bool? BriskWaves = null);
 

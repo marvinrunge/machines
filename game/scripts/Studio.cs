@@ -131,10 +131,12 @@ public partial class Studio : Node
 
         // MACHINES_STUDIO_HITBOX=numbers: every machine measured in every look for its body; =1: pictured against its shapes (Studio.Hitbox).
         var hitbox = System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_HITBOX");
-        if (hitbox is "1" or "numbers")
+        if (hitbox is "1" or "numbers" or "guns")
         {
             Directory.CreateDirectory(output);
-            if (hitbox == "numbers")
+            if (hitbox == "guns")
+                await GunNumbers(output);
+            else if (hitbox == "numbers")
                 await HitboxNumbers(output);
             else
                 await HitboxSheets(output);

@@ -262,10 +262,12 @@ public sealed class LocomotionView
             case MoveKind.Halted:
                 Rock(_bodyPlan, start, Mathf.DegToRad(5), 0.3f, p => new Transform3D(Pitch(p), now.Origin));
                 break;
-            // Driven in first person: level, then the nose up a little going forwards, down going backwards.
+            // Driven: level, then the nose down a little going forwards and up going backwards, as on its way by orders. The
+            // original had these the other way round too (MOVING_FORWARDS, -5° about (0, 1, 0), called "pitches down" there), as
+            // with the boots (a player, 2026-12-29: "the hover units still hover in the opposite direction").
             case MoveKind.Forwards or MoveKind.Backwards:
                 _bodyPlan.Add(start + 0.3f, new Transform3D(Basis.Identity, now.Origin));
-                _bodyPlan.Add(start + 0.6f, new Transform3D(Pitch(Mathf.DegToRad(move.Kind == MoveKind.Forwards ? -5 : 5)), now.Origin));
+                _bodyPlan.Add(start + 0.6f, new Transform3D(Pitch(Mathf.DegToRad(move.Kind == MoveKind.Forwards ? 5 : -5)), now.Origin));
                 break;
         }
     }

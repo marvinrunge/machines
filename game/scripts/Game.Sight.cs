@@ -343,7 +343,7 @@ public partial class Game
         if (World.Terrain is { } terrain && !_towersUp)
         {
             var aim = _gun.On ? dot : GameWorld.GunPoint(machine.Position, _gun.Lag, dot);
-            var from = World.ShotPoint(machine);
+            var from = World.MuzzlePoint(machine);
             var to = new NVector3(aim.X, aim.Y, seen.Y);
             if (terrain.FirstBlocked(from, to, step: 1.5f, ends: 0) is { } share)
             {
