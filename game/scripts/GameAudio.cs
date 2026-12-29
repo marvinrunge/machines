@@ -119,6 +119,39 @@ public partial class GameAudio : Node
         }
     }
 
+    private static bool? _german;
+
+    /// <summary>
+    /// Whether the reports and briefings speak German (<see cref="GameVoices"/>): the player's choice, and until there is one
+    /// the language of the remake's words. Without the German recordings they speak as the game copy does. It holds from
+    /// the next report on. MACHINES_VOICES=de or en sets it for one run, unsaved.
+    /// </summary>
+    public static bool GermanVoices
+    {
+        get
+        {
+            if (_german is null)
+            {
+                var config = new ConfigFile();
+                var kept = config.Load("user://settings.cfg") == Error.Ok ? (string)config.GetValue("audio", "voice_language", "") : "";
+                var asked = System.Environment.GetEnvironmentVariable("MACHINES_VOICES") ?? "";
+                if (Lang.Codes.Contains(asked))
+                    _german = asked == "de";
+                else if (Lang.Codes.Contains(kept))
+                    _german = kept == "de";
+            }
+            return (_german ?? Lang.Code == "de") && GameVoices.Has(Paths.Root);
+        }
+        set
+        {
+            _german = value;
+            var config = new ConfigFile();
+            config.Load("user://settings.cfg");
+            config.SetValue("audio", "voice_language", value ? "de" : "en");
+            config.Save("user://settings.cfg");
+        }
+    }
+
     /// <summary>
     /// The Effects and Reports buses at the volumes the options keep, as their sliders set them. The buses live as long as
     /// the game, so whatever left one lowered (a film's silence, play test 2026-12-12, A1-33) would keep every match after
@@ -421,7 +454,7 @@ public partial class GameAudio : Node
             return;
         _voice.Stream = stream;
         _voice.Play();
-        Trace(id);
+        Trace(Tracing && GermanVoices && GameVoices.Of(Paths.Root, file) is not null ? $"{id} (de)" : id);
     }
 
     /// <summary>The next mail waiting, once the voice is free.</summary>
@@ -495,6 +528,11 @@ public partial class GameAudio : Node
     {
         // The definitions and the code spell the same file in different ways (Sounds\Bolter.wav, gui/sounds/waypoint.wav).
         var key = file.Replace('\\', '/').ToLowerInvariant();
+        // The spoken words in German, where the player wants them and has them.
+        var spoken = key.StartsWith("sounds/vemail/", StringComparison.Ordinal) || key.StartsWith("sounds/menus/", StringComparison.Ordinal);
+        var german = spoken && GermanVoices ? GameVoices.Of(Paths.Root, key) : null;
+        if (german is not null)
+            key = $"de:{key}";
         if (_streams.TryGetValue(key, out var cached))
             return cached;
         var start = HitchLog.Start;
@@ -502,6 +540,8 @@ public partial class GameAudio : Node
         // The remake's own sounds are the game's (SoundTable.Own), Ogg like the story's.
         if (file.StartsWith("res://", StringComparison.Ordinal))
             stream = ResourceLoader.Exists(file) ? GD.Load<AudioStream>(file) : null;
+        else if (german is not null)
+            stream = DecodeWav(File.ReadAllBytes(german));
         else if (_gameFolder is not null)
         {
             var path = CaseFiles.Resolve(System.IO.Path.Combine(_gameFolder, file.Replace('\\', '/')));

@@ -311,6 +311,21 @@ msgstr "Geräusche"
 msgid "Voices"
 msgstr "Stimmen"
 
+msgid "The language of the reports and briefings. The German ones come from a German Machines CD 1 or a copy installed from it."
+msgstr "Die Sprache der Funksprüche und Missionsansagen. Die deutschen kommen von einer deutschen Machines-CD 1 oder einer damit installierten Fassung."
+
+msgid "German voices"
+msgstr "Deutsche Stimmen"
+
+msgid "Pick a German Machines CD 1 or the folder it is installed in"
+msgstr "Wähle eine deutsche Machines-CD 1 oder den Ordner, in dem sie installiert ist"
+
+msgid "Copying ..."
+msgstr "Kopiere ..."
+
+msgid "There are no German voices in that folder."
+msgstr "In diesem Ordner sind keine deutschen Stimmen."
+
 msgid "3D Sound"
 msgstr "3D-Sound"
 

@@ -55,6 +55,7 @@
     <Compile Include="..\..\game\scripts\CrosshairOpacity.cs" Link="Sim\CrosshairOpacity.cs" />
     <Compile Include="..\..\game\scripts\GameLocator.cs" Link="Import\GameLocator.cs" />
     <Compile Include="..\..\game\scripts\GameDisc.cs" Link="Import\GameDisc.cs" />
+    <Compile Include="..\..\game\scripts\GameVoices.cs" Link="Import\GameVoices.cs" />
     <Compile Include="..\..\game\scripts\AssetPack.cs" Link="Import\AssetPack.cs" />
     <Compile Include="..\..\game\scripts\DiscGate.cs" Link="Import\DiscGate.cs" />
     <Compile Include="..\..\game\scripts\AssetDownload.cs" Link="Import\AssetDownload.cs" />

@@ -14,6 +14,9 @@ TestResults/
 /build/
 /replays/
 
+# The original's German recordings, taken from your own CD (GameVoices; never committed)
+/voices/
+
 # Exporter build output, and models/textures exported from your own copy of the game (never committed)
 tools/classic-export/build/
 tools/texture-upscale/bin/

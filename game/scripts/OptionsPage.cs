@@ -89,7 +89,11 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
         // A row for each volume, long enough to set it finely.
         rows.AddChild(Setting("Music", Volume(Music.Volume, value => Music.Volume = value)));
         rows.AddChild(Setting("Sounds", Volume(GameAudio.SoundVolume, value => GameAudio.SoundVolume = value)));
-        rows.AddChild(Setting("Voices", Volume(GameAudio.VoiceVolume, value => GameAudio.VoiceVolume = value)));
+        // The voices' language shares their volume's row, or Back would go off the screen.
+        var voices = Volume(GameAudio.VoiceVolume, value => GameAudio.VoiceVolume = value);
+        var spoken = VoiceLanguage();
+        rows.AddChild(Setting("Voices", Line(28, voices, spoken)));
+        voices.SizeFlagsHorizontal = spoken.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         // Which soundtrack plays shares a row with the 3D sound: one more would push Back off the screen.
         var soundtracks = Enum.GetValues<Soundtrack>();
         var soundtrack = new ChipChoice(soundtracks.Select(s => s.ToString()), Array.IndexOf(soundtracks, Music.Mode));
@@ -180,6 +184,75 @@ public partial class OptionsPage(Action back, bool inGame) : MenuPage(back)
         page.AddChild(Line(Gap, backButton));
         SwitchOn();
         Focus(look);
+    }
+
+    /// <summary>
+    /// The language of the reports and briefings (<see cref="GameAudio.GermanVoices"/>). German without its recordings
+    /// takes them from a German CD 1 or copy found on this computer (<see cref="GameVoices.Find"/>), off the main thread,
+    /// or from the folder the player then picks.
+    /// </summary>
+    private ChipChoice VoiceLanguage()
+    {
+        var choice = new ChipChoice(Lang.Names, GameAudio.GermanVoices ? 1 : 0)
+        {
+            TooltipText = Lang.T("The language of the reports and briefings. The German ones come from a German Machines CD 1 or a copy installed from it."),
+        };
+        var why = new AcceptDialog { Title = Lang.T("German voices"), OkButtonText = Lang.T("Close") };
+        AddChild(why);
+        var folder = new FileDialog
+        {
+            FileMode = FileDialog.FileModeEnum.OpenDir,
+            Access = FileDialog.AccessEnum.Filesystem,
+            Title = Lang.T("Pick a German Machines CD 1 or the folder it is installed in"),
+            UseNativeDialog = true,
+        };
+        AddChild(folder);
+
+        void Take(Func<string?> source, bool asks)
+        {
+            choice.Disabled = true;
+            choice.Text = Lang.T("Copying ...");
+            Task.Run(() =>
+            {
+                var (taken, error) = (0, "");
+                try
+                {
+                    taken = source() is { } from ? GameVoices.Take(from, Paths.Root) : 0;
+                }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException)
+                {
+                    error = exception.Message;
+                }
+                Callable.From(() =>
+                {
+                    if (taken > 0)
+                        GameAudio.GermanVoices = true;
+                    // The page may have been left meanwhile.
+                    if (!IsInstanceValid(this) || !IsInsideTree())
+                        return;
+                    choice.Disabled = false;
+                    choice.Selected = GameAudio.GermanVoices ? 1 : 0;
+                    if (taken > 0)
+                        return;
+                    if (error.Length == 0 && asks)
+                    {
+                        folder.PopupCentered(new Vector2I(900, 600));
+                        return;
+                    }
+                    why.DialogText = error.Length > 0 ? Lang.T("Reading the CD failed: {0}", error) : Lang.T("There are no German voices in that folder.");
+                    why.PopupCentered();
+                }).CallDeferred();
+            });
+        }
+        choice.ItemSelected += i =>
+        {
+            if (i == 1 && !GameVoices.Has(Paths.Root))
+                Take(GameVoices.Find, asks: true);
+            else
+                GameAudio.GermanVoices = i == 1;
+        };
+        folder.DirSelected += picked => Take(() => picked, asks: false);
+        return choice;
     }
 
     /// <summary>

@@ -1222,3 +1222,9 @@ same). The website (`site/index.html`) reads both variants' `latest.json` (`?moc
 `<folder>/downloads/<variant>/latest.json` instead, to check the page without the bucket) and lists the HD models from
 `site/hd-models.json` (`tools/release/hd-models.py`, run in the story branch's checkout: `classic/built` is what the HD
 look shows).
+
+The original's reports and briefings speak German with the recordings of a German CD 1 (`GameVoices`): the options'
+Voices row takes them from a CD, disc image, folder or installed copy found on the computer, or picked, into
+`voices/de/` (not in the repository). `MACHINES_VOICES=de` or `en` sets the language for one run; with
+`MACHINES_AUDIO_TRACE=1` a German report prints `(de)`. `MACHINES_DISC_GERMAN=<CD>` lets `GameVoicesTests` take them
+from a real CD.
