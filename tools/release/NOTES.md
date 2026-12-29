@@ -2,7 +2,17 @@ A **test build** of the Machines: Wired for War remake, for Windows 10/11 and Li
 
 **Download** the game for your system from the [website](https://marvinrunge.github.io/machines/#download), extract it and run `Machines.exe` (or `Machines.x86_64` on Linux) with your **Machines CD 1** in the drive or its disc image mounted. The first start downloads the assets. `README.txt` lists the controls.
 
-**New in 0.9.7: an Arena you grow in.**
+**New in 0.9.8: abilities you can see, and a smarter skirmish.**
+- **The Arena's abilities, reworked.** The Reaper really swings its blade and really jumps, and steps aside with **Shift**. The Knight jets back out of its own fire. The Knight's beam and the Ballista's recoil shot are readied with their key and go off with your next shot. The Ballista tips its launchers up and fires its carpet, the ion cannon aims before it burns, and the repair field is green. Many abilities have new sounds.
+- **New rules.** The Grunt's grenade reaches further with each stage. The builder builds its turret for 2.5 seconds, bigger with each stage, and has a real steel wall that stops everybody until it is shot down. Spies lay single mines from a store of three.
+- **Arena towers stand on a high base,** the Grunts from 3 up wear large weapons without the old boxes and closer to the hull, and shots fly straight from the barrel.
+- **The computers of a skirmish renew what they have:** more smelters, a second mine at a rich deposit, old fighters recycled.
+- **Crowds get past each other,** and gliders fly over rocks and ridges.
+- **From your reports:** technicians leave their labs, repaired machines look repaired, a restart draws random starts anew, and tall machines shoot over low ridges.
+- **HD is the default on good computers.** Menu and HUD sizes can be changed in the options, and there is a new icon and start picture.
+- **Online: 0.9.8 plays only with 0.9.8.** The public relay now speaks the new version, so update before you play together.
+
+**From 0.9.7: an Arena you grow in.**
 - **Seven lines of machines, each in three stages.** Your hero turns into a bigger machine at levels 5 and 9 and keeps its abilities, which grow with it: Grunt 3 → Sarge → Old Iron, Reaper 3 → Thresher → Harvester, Knight 4 → Knight 5 → Paladin, Ballista 3 → Ballista 4 → Colossus, Overseer 3 → Commander 5 → Marshal, Spy 3 → Spy 5 → Phantom, and the builders Dozer 1 → Behemoth 4 → Titan. At each change you pick one of two improvements.
 - **Three abilities for every line,** among them the Knight's energy shield and plasma beam, the Reaper's leap, the Ballista's carpet of missiles, the Commander's repair zone and ion strike, and the builder's turrets and walls. Spies stay unseen until an enemy comes close or they give themselves away.
 - **Weapons are chosen before the match** and hold for all three stages, for example plasma or launchers on the Knight. The Overseer line can carry a healing gun.

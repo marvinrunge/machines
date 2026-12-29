@@ -17,6 +17,40 @@ public sealed class Rig
     public RigWheels? Wheels { get; init; }
     public RigTracks? Tracks { get; init; }
 
+    /// <summary>The same rig with other parts: more of them at the end, or changed ones in their places.</summary>
+    public Rig With(RigNode[] nodes) => new()
+    {
+        Nodes = nodes, UpperBody = UpperBody, Animations = Animations, Wheels = Wheels, Tracks = Tracks, Idle = Idle, Working = Working,
+        Weapons = Weapons, Lights = Lights, Flaps = Flaps, Faceplate = Faceplate, Eye = Eye,
+    };
+
+    // The rigs on a higher base, by the plain one.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Rig, Rig> Taller = [];
+
+    /// <summary>
+    /// A tower's rig with its base (the part <c>hip</c>) drawn out <paramref name="times"/> as high and all it carries lifted by
+    /// as much: the arena's towers look out over the machines before them (user 2026-12-29). The same rig where there is no base.
+    /// </summary>
+    public Rig OnHigherBase(float times) => Taller.GetValue(this, _ =>
+    {
+        var hip = Array.FindIndex(Nodes, n => n.Name == "hip");
+        if (hip < 0 || Nodes[hip].Mesh is not ArrayMesh low)
+            return this;
+        var foot = low.GetAabb().Position.Y;
+        var lift = Vector3.Up * (low.GetAabb().Size.Y * (times - 1));
+        var high = new ArrayMesh();
+        for (var s = 0; s < low.GetSurfaceCount(); s++)
+        {
+            var arrays = low.SurfaceGetArrays(s);
+            arrays[(int)Mesh.ArrayType.Vertex] = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array().Select(p => p with { Y = foot + (p.Y - foot) * times }).ToArray();
+            if (arrays[(int)Mesh.ArrayType.Normal].VariantType != Variant.Type.Nil)
+                arrays[(int)Mesh.ArrayType.Normal] = arrays[(int)Mesh.ArrayType.Normal].AsVector3Array().Select(n => (n with { Y = n.Y / times }).Normalized()).ToArray();
+            high.AddSurfaceFromArrays(low.SurfaceGetPrimitiveType(s), arrays);
+            high.SurfaceSetMaterial(s, low.SurfaceGetMaterial(s));
+        }
+        return With(Nodes.Select((n, i) => i == hip ? n with { Mesh = high } : n.Parent == hip ? n with { Rest = n.Rest with { Origin = n.Rest.Origin + lift } } : n).ToArray());
+    });
+
     /// <summary>What parts do by themselves all the time: rotors spin, hips bob, a weapon's ball turns.</summary>
     public RigIdle[] Idle { get; init; } = [];
 

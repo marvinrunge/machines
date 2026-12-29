@@ -202,14 +202,26 @@ public partial class GroundBlast
     /// within a quarter second, a ring of light runs out over the ground to the radius and back, a thread of light
     /// shoots up, and the ring of burning cracks opens as the original's.
     /// </summary>
-    private static GroundBlast RemadeIonCannon(ClassicAssets assets, Blast blast, IReadOnlyList<float> extras)
+    private static GroundBlast RemadeIonCannon(ClassicAssets assets, Blast blast, IReadOnlyList<float> extras) => IonColumn(assets, blast.Position, extras, 6, new Color(0.55f, 0.75f, 1f));
+
+    /// <summary>
+    /// The same ion cannon as an arena's great ability calls it (user 2026-12-29: "Da könntest du eine richtige Ionenkanonen-Animation
+    /// machen"): as wide as the ability reaches, out there in its own time, in the colour of the hero's energy.
+    /// </summary>
+    public static GroundBlast SkillIon(ClassicAssets assets, System.Numerics.Vector2 at, float radius, float grows, Color colour) =>
+        IonColumn(assets, at, [radius, 1.3f, 1.2f, 0.8f, 0, 0.3f, 1.5f, 7, 0.5f, 2 * radius / 30, 1.6f], grows, colour);
+
+    private static GroundBlast IonColumn(ClassicAssets assets, System.Numerics.Vector2 position, IReadOnlyList<float> extras, float expansion, Color colour)
     {
         float Extra(int i, float fallback) => i < extras.Count ? extras[i] : fallback;
         var radius = Extra(0, 30);
-        const float expansion = 6, shrink = 0.25f;
+        const float shrink = 0.25f;
+        // The original's is 30 m wide; what its pieces measure goes with that.
+        var size = radius / 30;
+        // An ability's wave stops where its reach does, for the picture must not promise more.
+        var spread = expansion < 6 ? 0.35f : 1;
         var view = new GroundBlast { Name = "IonCannon" };
-        var at = ActorView.World(blast.Position);
-        var colour = new Color(0.55f, 0.75f, 1f);
+        var at = ActorView.World(position);
 
         // The columns start under the ground, so they meet it at full strength.
         var shell = FxShaders.NewStreak(colour, 1.2f, radius * 2, 320, head: 0, white: 0.3f);
@@ -248,7 +260,7 @@ public partial class GroundBlast
             ColorRamp = Effects.Ramp(new Color(2, 2.4f, 3), colour * 2, colour with { A = 0 }),
         };
         var sparks = view.Emitter(FxShaders.SparkQuad.Value, sparkLook, 80, 0.9f, at, 120);
-        view.IonWave(assets, at, radius, expansion, shrink, assets.EffectMesh("ionouter")?.SurfaceGetMaterial(0) as StandardMaterial3D ?? new StandardMaterial3D());
+        view.IonWave(assets, at, radius * spread, expansion, shrink, assets.EffectMesh("ionouter")?.SurfaceGetMaterial(0) as StandardMaterial3D ?? new StandardMaterial3D());
         var ripples = Enumerable.Range(0, IonRipples).Select(_ => view.Glowing(new PlaneMesh { Size = Vector2.One * 2 }, Effects.Ring)).ToList();
 
         view._parts.Add(age =>
@@ -283,7 +295,7 @@ public partial class GroundBlast
                 var run = age / IonRippleTime - (float)i / ripples.Count;
                 ripple.Visible = charging && run >= 0;
                 run = Mathf.PosMod(run, 1);
-                ripple.Transform = new Transform3D(Basis.FromScale(new Vector3(3.35f * width * run, 1, 3.35f * width * run)), at + Vector3.Up * 0.6f);
+                ripple.Transform = new Transform3D(Basis.FromScale(new Vector3(3.35f * spread * width * run, 1, 3.35f * spread * width * run)), at + Vector3.Up * 0.6f);
                 rippleLook.AlbedoColor = new Color(0.8f, 1, 1.4f, (1 - run) * flicker * dim);
             }
             sparks.Emitting = charging && age > 0.3f && dim > 0.9f;
@@ -307,12 +319,12 @@ public partial class GroundBlast
         view.Flash(at + Vector3.Up * 20, new Color(1.5f, 0.78f, 0), 4, radius * 4, expansion - 0.2f, 0.1f);
         if (assets.EffectMesh("punchcrack") is { } crack && assets.EffectMesh("punchfire") is { } fire)
         {
-            var path = RingPath(2).Select(p => blast.Position + p).ToList();
+            var path = RingPath(2).Select(p => position + p * size).ToList();
             var time = Extra(10, 3);
             for (var i = 0; i + 1 < path.Count; i++)
                 view.Section(crack, fire, path[i], path[i + 1], expansion,
-                    crackTime: time, crackFade: time / 3, crackWidth: (0.01f, 7.5f),
-                    fireTime: time * 2 / 3, fireFade: time / 3, fireHeight: 12, fireFalls: true);
+                    crackTime: time, crackFade: time / 3, crackWidth: (0.01f, 7.5f * size),
+                    fireTime: time * 2 / 3, fireFade: time / 3, fireHeight: 12 * size, fireFalls: true);
         }
         return view;
     }

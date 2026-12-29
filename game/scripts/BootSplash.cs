@@ -4,7 +4,8 @@ namespace Machines.Game;
 
 /// <summary>
 /// The splash Godot shows while the game starts, before it draws a frame of its own: the first frame of the loading
-/// screen (<see cref="StartupFilms.FirstFrame"/>), the original's loading picture with its bar at the start, so the one
+/// screen (<see cref="StartupFilms.FirstFrame"/>), the original's loading picture, or in the
+/// remake's looks its own, with its bar at the start, so the one
 /// follows the other without a seam. The picture comes from the player's own copy of the game and the project cannot
 /// carry it, so the game writes it to its user folder along with the settings that show it, which Godot reads at the
 /// next start (application/config/project_settings_override in project.godot). Without a copy that shows the loading
@@ -16,7 +17,7 @@ namespace Machines.Game;
 public static class BootSplash
 {
     private static string Settings => ProjectSettings.GlobalizePath("user://boot.cfg");
-    private static string Picture => ProjectSettings.GlobalizePath("user://boot_splash.png");
+    private static string Picture => ProjectSettings.GlobalizePath($"user://{StartupFilms.FirstFrameName}.png");
 
     private static string? _gameFolder;
     private static bool _known;
@@ -46,7 +47,7 @@ public static class BootSplash
             File.WriteAllText(Settings, text);
     }
 
-    /// <summary>The splash picture, made once: it is the same in every copy of the game.</summary>
+    /// <summary>The splash picture, made once for each of the two: it is the same in every copy of the game.</summary>
     private static bool Made(string picture)
     {
         if (File.Exists(Picture))

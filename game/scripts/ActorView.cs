@@ -329,6 +329,29 @@ public partial class ActorView : Node3D
         _lampEnergy = 30;
     }
 
+    /// <summary>Tips its weapons up (see <see cref="RigView.GunTilt"/>).</summary>
+    public float GunTilt
+    {
+        set
+        {
+            if (_rigView is not null)
+                _rigView.GunTilt = value;
+        }
+    }
+
+    /// <summary>A stroke with a blade (see <see cref="RigView.Strike"/>).</summary>
+    public void Strike() => _rigView?.Strike();
+
+    /// <summary>How far a leap is, 0 to 1, for the legs; null on the ground.</summary>
+    public float? Leap
+    {
+        set
+        {
+            if (_rigView is not null)
+                _rigView.Leap = value;
+        }
+    }
+
     /// <summary>The Gorilla's punch: one of its two plans, picked at random as the original did (MachPhysPunchWeapon).</summary>
     public void Punch() => Play(Random.Shared.Next(2) == 0 ? "punchA" : "punchB");
 
@@ -701,7 +724,8 @@ public partial class ActorView : Node3D
 
     /// <param name="paint">The colours its player gave a Wired hero, null for its race's.</param>
     /// <param name="hero">What a Wired hero wears; its model is put together from that, not found by its name.</param>
-    public static ActorView Create(Actor actor, ClassicAssets assets, GameAudio audio, HeroLoadout? hero = null, HeroPaint? paint = null)
+    /// <param name="baseHigh">How many times as high as its model a tower's base stands (<see cref="Rig.OnHigherBase"/>).</param>
+    public static ActorView Create(Actor actor, ClassicAssets assets, GameAudio audio, HeroLoadout? hero = null, HeroPaint? paint = null, float baseHigh = 1)
     {
         var view = new ActorView { ActorId = actor.Id, Race = actor.Race, Shown = actor.ShownRace, OwnedBy = actor.Owner, Name = $"Actor{actor.Id}", IsBuilding = actor is Construction };
         var (id, size) = ModelOf(actor);
@@ -722,7 +746,7 @@ public partial class ActorView : Node3D
         // Machines and buildings with an exported rig move their parts; everything else is one mesh.
         if ((hero is not null ? HeroRig.Compose(assets, Game.Look(actor.ShownRace), hero) : assets.RigFor(id, Game.Look(actor.ShownRace))) is { } rig)
         {
-            view._rigView = RigView.Create(rig);
+            view._rigView = RigView.Create(baseHigh == 1 ? rig : rig.OnHigherBase(baseHigh));
             view._paint = paint;
             if (paint is not null)
                 LackShader.Paint(view._rigView, paint);
@@ -769,8 +793,12 @@ public partial class ActorView : Node3D
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
             AlbedoColor = MarkerGreen,
             DisableReceiveShadows = true,
+            // Drawn after the rest and without a depth of its own: the sun's contact shadows and the shade in corners are worked out
+            // from the picture's depth, and laid the box's edges on the ground as black bars (user 2026-12-29).
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            DepthDrawMode = BaseMaterial3D.DepthDrawModeEnum.Disabled,
             // An edge passing right by the camera (a tall building's, seen from close) would sweep across the view.
-            DistanceFadeMode = BaseMaterial3D.DistanceFadeModeEnum.PixelDither,
+            DistanceFadeMode = BaseMaterial3D.DistanceFadeModeEnum.PixelAlpha,
             DistanceFadeMinDistance = 3,
             DistanceFadeMaxDistance = 10,
         };
@@ -1203,6 +1231,17 @@ public partial class ActorView : Node3D
             (_stepTick, _stepFresh) = (StepTick, true);
         }
         _target = World(actor.Position) + Vector3.Up * Lifted;
+        // What flies over rocks rises before them and sinks after them, rather than climb their sides (MatchOptions.OverRock).
+        if (Floor is null && actor is Machine { Stats.Locomotion: Locomotion.Glider } && HeightField.Current is { } under)
+        {
+            var highest = _target.Y;
+            for (var i = 0; i < 8; i++)
+            {
+                var (dx, dz) = (MathF.Cos(i * MathF.PI / 4), MathF.Sin(i * MathF.PI / 4));
+                highest = MathF.Max(highest, MathF.Max(under.At(_target.X + dx * 5, _target.Z + dz * 5), under.At(_target.X + dx * 10, _target.Z + dz * 10) - 3) + Lifted);
+            }
+            _target.Y = highest;
+        }
         if (_placed && _from.DistanceSquaredTo(_target) > StepReach * StepReach)
             _from = _target;
         // The upper body's (or a tower head's) angle relative to the hull, in the original's sense
@@ -1290,7 +1329,7 @@ public partial class ActorView : Node3D
         foreach (var part in FindChildren("*", nameof(GeometryInstance3D), true, false).Cast<GeometryInstance3D>())
         {
             part.Transparency = Mathf.Min(_cloak, 0.98f);
-            if (was == 0 || _cloak == 0)
+            if ((was == 0 || _cloak == 0) && part != _marker)
                 part.CastShadow = _cloak > 0 ? GeometryInstance3D.ShadowCastingSetting.Off : GeometryInstance3D.ShadowCastingSetting.On;
         }
     }

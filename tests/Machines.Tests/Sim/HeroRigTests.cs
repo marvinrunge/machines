@@ -51,6 +51,27 @@ public class HeroRigTests
         }).ToArray();
     });
 
+    [Fact]
+    public void A_grunts_shoulder_box_gives_way_to_a_weapon_larger_than_its_own()
+    {
+        if (!Exported)
+            return;
+        foreach (var chassis in new[] { "grunt3", "grunt4", "grunt5", "grunt6", "grunt7" })
+        {
+            var body = Shape("Hd", HeroDonors.Chassis[chassis]);
+            int Box(string side) => Array.FindIndex(body, p => p.Name == side + "_shoulder");
+            Assert.True(Box("l") >= 0 && Box("r") >= 0, chassis);
+            var mixed = HeroSeat.Shouldered(chassis, body, ["BOLTER", "PULSE_CANNON", null]);
+            Assert.NotEmpty(mixed[Box("l")].Surfaces);
+            Assert.Empty(mixed[Box("r")].Surfaces);
+            Assert.All(HeroSeat.Shouldered(chassis, body, [null, "HEAVY_BOLTER1", null]).Where(p => p.Name.EndsWith("_shoulder")), p => Assert.NotEmpty(p.Surfaces));
+            foreach (var side in new[] { Mounting.Left, Mounting.Right })
+                Assert.Equal(MathF.Abs(HeroSeat.MountPlace(body, side).M43) - HeroDonors.Nearer(chassis), MathF.Abs(HeroSeat.MountPlace(mixed, side).M43), 0.12f);
+        }
+        var knight = Shape("Hd", HeroDonors.Chassis["knight4"]);
+        Assert.Same(knight, HeroSeat.Shouldered("knight4", knight, ["PULSE_CANNON", "PULSE_CANNON", null]));
+    }
+
     private static HeroWorn Wearing(string look, string weapon, Mounting side)
     {
         var donor = HeroDonors.For(weapon, side)!;

@@ -22,6 +22,16 @@ public static class SoundTable
         Remake("SID_VIRUS_HIT", "res://assets/sounds/virus/zap.ogg", 90, 15, 1000, 1000),
         Remake("SID_VIRUS_JUMP", "res://assets/sounds/virus/jump.ogg", 100, 20, 1000, 1100),
         Remake("SID_VIRUS_HUM", "res://assets/sounds/virus/hum.ogg", 60, 8, 400, 500),
+        // The arena's abilities (tools/sfx/arena.py).
+        Remake("SID_ARENA_BLADE", "res://assets/sounds/arena/blade.ogg", 100, 20, 500, 1200),
+        Remake("SID_ARENA_CHARGE", "res://assets/sounds/arena/charge.ogg", 100, 28, 800, 1300),
+        Remake("SID_ARENA_STEP", "res://assets/sounds/arena/step.ogg", 90, 18, 500, 1100),
+        Remake("SID_ARENA_LEAP", "res://assets/sounds/arena/leap.ogg", 100, 24, 700, 1200),
+        Remake("SID_ARENA_WALL", "res://assets/sounds/arena/wall.ogg", 100, 24, 700, 1200),
+        Remake("SID_ARENA_ALARM", "res://assets/sounds/arena/alarm.ogg", 80, 25, 800, 1300),
+        Remake("SID_ARENA_ARMED", "res://assets/sounds/arena/armed.ogg", 80, 12, 300, 1100),
+        Remake("SID_ARENA_BEAM", "res://assets/sounds/arena/beam_start.ogg", 100, 30, 900, 1300),
+        Remake("SID_ARENA_BEAM_ON", "res://assets/sounds/arena/beam.ogg", 80, 25, 800, 1200),
     ];
 
     private static SoundDefinition Remake(string id, string file, int volume, float near, float far, int priority) =>

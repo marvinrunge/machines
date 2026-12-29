@@ -38,7 +38,7 @@ public partial class WiredHud
         // In the colour of the hero's energy, as the ground the ability covers (user 2026-12-28); nearly white while it works.
         var own = _game.EnergyOf(Game.Me);
         var colour = skill.Working > 0 ? own.Lerp(Colors.White, 0.6f) : skill.Ready ? own : MenuTheme.Dim;
-        var aimed = AimedSkill == skill.Slot;
+        var aimed = AimedSkill == skill.Slot || skill.Armed;
         Plate(box, aimed ? new Color(own, 0.25f) : Plating, aimed ? Colors.White : skill.Ready || skill.Working > 0 ? colour.Lerp(Colors.White, flash) : MenuTheme.Edge, 10);
         var inner = box.Grow(-20 * _u);
         Glyph(SkillGlyphs.All.GetValueOrDefault(skill.Id), new Rect2(inner.Position - new Vector2(0, 7 * _u), inner.Size), colour);
@@ -57,6 +57,15 @@ public partial class WiredHud
             DrawRect(box.Grow(-4 * _u), new Color(Danger, 0.2f));
             DrawLine(box.Position + new Vector2(14, 14) * _u, box.End - new Vector2(14, 14) * _u, Danger, 4 * _u, true);
         }
+        // Made ready, it waits for the trigger: it beats in white until the next shot sets it off.
+        if (skill.Armed)
+        {
+            DrawRect(box.Grow((3 + 3 * MathF.Sin((float)_time * 9)) * _u), Colors.White, false, 3 * _u);
+            Say(box.Position + new Vector2(Rise / 2, -10) * _u, Lang.T("Fire!"), 17, Colors.White, 0.5f, outline: 3);
+        }
+        if (skill.Store is { } store)
+            for (var i = 0; i < store.Most; i++)
+                DrawCircle(box.Position + new Vector2(14 + 13 * i, 14) * _u, 4.5f * _u, i < store.Has ? own : MenuTheme.Edge);
         if (skill.Working > 0)
             DrawRect(new Rect2(box.Position + new Vector2(6, 6) * _u, new Vector2((Rise - 12) * skill.Working, 4) * _u), Gold);
         if (flash > 0)
@@ -64,7 +73,7 @@ public partial class WiredHud
         var name = Lang.T(skill.Name);
         var size = Shrunk(name, 13, Rise - 8);
         Say(box.Position + new Vector2(Rise / 2, 88) * _u, Fit(name, size, Rise - 8), size, skill.Locked ? MenuTheme.Dim : MenuTheme.Text, 0.5f);
-        Cap(box, Driving ? KeyMap.Name(SkillKey(skill.Slot)) : null);
+        Cap(box, Driving ? KeyMap.Name(skill.Id == "step" ? KeyMap.Act.SideStep : SkillKey(skill.Slot)) : null);
     }
 
     private const float CloakWidth = 58;

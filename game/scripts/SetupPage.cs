@@ -179,8 +179,7 @@ public partial class SetupPage(MenuScreens screens, SetupPage.Step step)
     {
         page.AddChild(Top("Choose a look"));
         page.AddChild(MenuTheme.Paragraph(
-            "Both play the same game. The options change the look at any time, and under Customize part by part; " +
-            "a look with newly made HD models follows once they are finished.", 24, MenuTheme.Text));
+            "They all play the same game. The options change the look at any time, and under Customize part by part.", 24, MenuTheme.Text));
 
         var cards = Line(Gap);
         cards.SizeFlagsVertical = SizeFlags.ExpandFill;
@@ -188,10 +187,12 @@ public partial class SetupPage(MenuScreens screens, SetupPage.Step step)
         var first = MachineDisplay.AnyFirst();
         var classic = Card(cards, Look.Classic, first, "Classic",
             "The original as it was in 1999: its models, its tiled ground, its light and its effects.");
-        var overhauled = Card(cards, Look.Overhauled, first, "Overhauled · recommended",
+        var overhauled = Card(cards, Look.Overhauled, first, GraphicsSettings.HdModels ? "Overhauled" : "Overhauled · recommended",
             "The original's machines sharpened on painted ground: photographed ground and skies, soft shadows and " +
             "glow, new explosions and smoke, weather, trees and rocks.");
-        Focus(GraphicsSettings.Look == Look.Classic ? classic : overhauled);
+        var hd = !GraphicsSettings.HdModels ? overhauled : Card(cards, Look.Hd, first, "HD · recommended",
+            "Every machine and building built anew, with the overhauled look's ground, light and effects.");
+        Focus(GraphicsSettings.Look switch { Look.Classic => classic, Look.Overhauled => overhauled, _ => hd });
     }
 
     /// <summary>One look to choose: its machines turning on a screen, what it is, and the button that takes it.</summary>
@@ -212,7 +213,7 @@ public partial class SetupPage(MenuScreens screens, SetupPage.Step step)
             empty.SetAnchorsAndOffsetsPreset(LayoutPreset.Center);
             screen.AddChild(empty);
         }
-        var button = Button(look == Look.Classic ? "Play classic" : "Play overhauled", () =>
+        var button = Button(look switch { Look.Classic => "Play classic", Look.Overhauled => "Play overhauled", _ => "Play HD" }, () =>
         {
             GraphicsSettings.Look = look;
             screens.ShowSetup(Step.Music);

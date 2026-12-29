@@ -17,6 +17,22 @@ public partial class StartupFilms : Control
 {
     private static readonly Vector2 Screen = new(640, 480);
 
+    // The remake's looks open on a picture of their own (user 2026-12-29: "mit einem Render von unserer aktuellen Reaper mit den
+    // Autocannons"): the HD Reaper before a wall of fire (tools/icon/make-start-picture.py), its guns firing for as long as the
+    // original's film on its picture runs, to that film's sound. The bar lies under the title.
+    private const string OwnPicture = "res://assets/start/machine.jpg", OwnFiring = "res://assets/start/firing.jpg";
+    private static readonly Vector2 OwnScreen = new(2560, 1440);
+    private static readonly Rect2 OwnBarPlace = new(740, 1304, 1080, 12);
+    private const float BarStart = 5f / 441;
+
+    private static bool Own => GraphicsSettings.Lighting && ResourceLoader.Exists(OwnPicture) && ResourceLoader.Exists(OwnFiring);
+
+    private Vector2 _screen = Screen;
+    private Rect2 _barPlace = BarPlace;
+    private TextureRect? _firing;
+    private readonly Random _bursts = new();
+    private double _burst;
+
     private const double LogoSeconds = 5;
 
     private static bool _played;
@@ -92,15 +108,24 @@ public partial class StartupFilms : Control
     }
 
     /// <summary>
-    /// The films' first frame, 640×480: the loading picture with the loading bar at its start, as <see cref="LoadingFilm"/>
+    /// What <see cref="FirstFrame"/> shows, by name: the boot splash is kept under it.
+    /// </summary>
+    public static string FirstFrameName => Own ? "boot_splash_reaper" : "boot_splash";
+
+    /// <summary>
+    /// The films' first frame, 640×480 or the remake's own 2560×1440: the loading picture with the loading bar at its start, as <see cref="LoadingFilm"/>
     /// first shows them. The boot splash shows it before the game starts (<see cref="BootSplash"/>).
     /// </summary>
     public static Image? FirstFrame(string picture)
     {
-        if (ClassicAssets.DecodeBmp(File.ReadAllBytes(picture)) is not { } image)
+        var own = Own;
+        if ((own ? GD.Load<Texture2D>(OwnPicture).GetImage() : ClassicAssets.DecodeBmp(File.ReadAllBytes(picture))) is not { } image)
             return null;
+        if (image.IsCompressed())
+            image.Decompress();
         image.Convert(Image.Format.Rgba8);
-        image.FillRect(new Rect2I((Vector2I)BarPlace.Position, new Vector2I(5, (int)BarPlace.Size.Y)), BarColour);
+        var place = own ? OwnBarPlace : BarPlace;
+        image.FillRect(new Rect2I((Vector2I)place.Position, new Vector2I(Mathf.RoundToInt(place.Size.X * BarStart), (int)place.Size.Y)), BarColour);
         return image;
     }
 
@@ -135,7 +160,13 @@ public partial class StartupFilms : Control
             // eases on from where the boot splash showed it (BootSplash) rather than jumping.
             var share = _whenLoaded is null ? 1 : _loaded?.Invoke() ?? 1;
             _shown = Math.Max(_shown, Mathf.MoveToward(_shown, share, (float)Math.Min(delta, 1.0 / 30) * 2.5f));
-            _bar.Size = new Vector2(Math.Min(_shown * BarPlace.Size.X + 5, BarPlace.Size.X), BarPlace.Size.Y);
+            _bar.Size = new Vector2(Math.Min((_shown + BarStart) * _barPlace.Size.X, _barPlace.Size.X), _barPlace.Size.Y);
+        }
+        // The guns' fire flickers, burst by burst.
+        if (_firing is not null && _whenLoaded is null && (_burst -= delta) <= 0)
+        {
+            _burst = 0.03 + 0.03 * _bursts.NextDouble();
+            _firing.Modulate = Colors.White with { A = _firing.Modulate.A < 0.4f ? 0.75f + 0.25f * _bursts.NextSingle() : 0.1f + 0.25f * _bursts.NextSingle() };
         }
         if (_whenLoaded is not null && ((_loaded!() >= 1 && _shown >= 0.999f) || (_loadingLeft -= delta) <= 0))
         {
@@ -213,21 +244,28 @@ public partial class StartupFilms : Control
     {
         var picture = CaseFiles.Resolve(System.IO.Path.Combine(_gameFolder, "gui", "menu", "wait.bmp"));
         var film = CaseFiles.Resolve(System.IO.Path.Combine(_gameFolder, "flics", "postload.smk"));
-        if (!File.Exists(picture) || !File.Exists(film) || ClassicAssets.DecodeBmp(File.ReadAllBytes(picture)) is not { } image)
+        var own = Own;
+        Texture2D? shown = !File.Exists(picture) || !File.Exists(film) ? null : own ? GD.Load<Texture2D>(OwnPicture)
+            : ClassicAssets.DecodeBmp(File.ReadAllBytes(picture)) is { } image ? ImageTexture.CreateFromImage(image) : null;
+        if (shown is null)
         {
             IntroFilm();
             return;
         }
-        // The original's screen, scaled to the window whole (see Fit).
-        _frame = new Control { Size = Screen, MouseFilter = MouseFilterEnum.Ignore };
+        if (own)
+            (_screen, _barPlace) = (OwnScreen, OwnBarPlace);
+        // The original's screen or the remake's own, scaled to the window whole (see Fit).
+        _frame = new Control { Size = _screen, MouseFilter = MouseFilterEnum.Ignore };
         AddChild(_frame);
         _frame.AddChild(new TextureRect
         {
-            Texture = ImageTexture.CreateFromImage(image),
-            Size = Screen,
+            Texture = shown,
+            Size = _screen,
             MouseFilter = MouseFilterEnum.Ignore,
         });
-        _bar = new ColorRect { Color = BarColour, Position = BarPlace.Position, Size = new Vector2(5, BarPlace.Size.Y), MouseFilter = MouseFilterEnum.Ignore };
+        if (own)
+            _frame.AddChild(_firing = new TextureRect { Texture = GD.Load<Texture2D>(OwnFiring), Size = _screen, Modulate = Colors.Transparent, MouseFilter = MouseFilterEnum.Ignore });
+        _bar = new ColorRect { Color = BarColour, Position = _barPlace.Position, Size = new Vector2(BarStart * _barPlace.Size.X, _barPlace.Size.Y), MouseFilter = MouseFilterEnum.Ignore };
         _frame.AddChild(_bar);
         Fit();
         var frame = _frame;
@@ -237,6 +275,9 @@ public partial class StartupFilms : Control
             frame.AddChild(view);
             view.Position = new Vector2(32, 129);
             view.Size = view.VideoSize;
+            // Over the remake's picture only its sound is wanted; a click anywhere still skips it.
+            if (own)
+                view.SelfModulate = Colors.Transparent;
             Fit();
         }
         // The film comes after loading, as in the original: until the menus have what they need the picture waits,
@@ -257,6 +298,8 @@ public partial class StartupFilms : Control
         _frame?.QueueFree();
         _frame = null;
         _bar = null;
+        _firing = null;
+        (_screen, _barPlace) = (Screen, BarPlace);
         var view = Play(new SmackerView(CaseFiles.Resolve(System.IO.Path.Combine(_gameFolder, "flics", "animatic.smk"))), _logos ? Finish : Trailer);
         AddChild(view);
         view.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -318,13 +361,13 @@ public partial class StartupFilms : Control
         return view;
     }
 
-    /// <summary>Scales the 640×480 screen to fit the window, in the middle.</summary>
+    /// <summary>Scales the screen (640×480, or the remake's picture) to fit the window, in the middle.</summary>
     private void Fit()
     {
         if (_frame is null || Size.X <= 0 || Size.Y <= 0)
             return;
-        var scale = Mathf.Min(Size.X / Screen.X, Size.Y / Screen.Y);
+        var scale = Mathf.Min(Size.X / _screen.X, Size.Y / _screen.Y);
         _frame.Scale = new Vector2(scale, scale);
-        _frame.Position = (Size - Screen * scale) / 2;
+        _frame.Position = (Size - _screen * scale) / 2;
     }
 }

@@ -237,8 +237,17 @@ msgstr "Ohne Import erscheinen die Maschinen als einfache Formen; in den Optione
 msgid "Pick the folder Machines is installed in (it holds models.bin)"
 msgstr "Wähle den Ordner, in dem Machines installiert ist (mit models.bin)"
 
-msgid "Both play the same game. The options change the look at any time, and under Customize part by part; a look with newly made HD models follows once they are finished."
-msgstr "Beide spielen dasselbe Spiel. Die Optionen ändern die Grafik jederzeit, unter Anpassen auch Teil für Teil; eine Grafik mit neu gemachten HD-Modellen folgt, sobald sie fertig sind."
+msgid "They all play the same game. The options change the look at any time, and under Customize part by part."
+msgstr "Alle spielen dasselbe Spiel. Die Optionen ändern die Grafik jederzeit, unter Anpassen auch Teil für Teil."
+
+msgid "HD · recommended"
+msgstr "HD · empfohlen"
+
+msgid "Play HD"
+msgstr "HD spielen"
+
+msgid "Every machine and building built anew, with the overhauled look's ground, light and effects."
+msgstr "Jede Maschine und jedes Gebäude neu gebaut, mit Boden, Licht und Effekten der überarbeiteten Grafik."
 
 msgid "The original as it was in 1999: its models, its tiled ground, its light and its effects."
 msgstr "Das Original, wie es 1999 war: seine Modelle, sein gekachelter Boden, sein Licht und seine Effekte."
@@ -1364,7 +1373,13 @@ msgstr "GEBÄUDE"
 # In the match: HUD and messages
 
 msgid "PAUSED"
-msgstr "ANGEHALTEN"
+msgstr "PAUSE"
+
+msgid "Training complete"
+msgstr "Training geschafft"
+
+msgid "Training failed"
+msgstr "Training verfehlt"
 
 msgid "Paused"
 msgstr "Angehalten"
@@ -8273,11 +8288,11 @@ msgstr "Dreieck"
 msgid "Holds a lane, takes cover behind its plate and breaks through."
 msgstr "Hält eine Linie, deckt sich hinter der Schildplatte und bricht durch."
 
-msgid "Shrapnel grenade"
-msgstr "Splittergranate"
+msgid "Grenade"
+msgstr "Granate"
 
-msgid "Bursts where it lands and hurts all enemies near."
-msgstr "Explodiert beim Aufschlag und trifft alle Gegner in der Nähe."
+msgid "Bursts where it lands and hurts all enemies near. Its blast grows with each stage."
+msgstr "Explodiert, wo sie landet, und trifft alle Gegner in der Nähe. Der Radius wächst mit jeder Ausbaustufe."
 
 msgid "Shield plate"
 msgstr "Schildplatte"
@@ -8291,11 +8306,11 @@ msgstr "Sturmlauf"
 msgid "Storms ahead and throws enemies aside. Whoever hits a wall is stunned."
 msgstr "Stürmt nach vorn und wirft Gegner zur Seite. Wer an eine Wand prallt, ist betäubt."
 
-msgid "Double throw"
-msgstr "Doppelwurf"
+msgid "Heavy grenade"
+msgstr "Schwere Granate"
 
-msgid "Two grenades side by side."
-msgstr "Zwei Granaten nebeneinander."
+msgid "The blast reaches half as far again."
+msgstr "Die Explosion reicht um die Hälfte weiter."
 
 msgid "Wide plate"
 msgstr "Breite Platte"
@@ -8372,8 +8387,8 @@ msgstr "Steht vor seinem Team und verbrennt, was ihm zu nahe kommt."
 msgid "Jet burn"
 msgstr "Düsenbrand"
 
-msgid "Leaves 20 m of fire. Hot plates take 15 % more damage."
-msgstr "Hinterlässt 20 m Feuer. Erhitzte Panzerung nimmt 15 % mehr Schaden."
+msgid "Jets back and leaves a trail of fire. Hot plates take 15 % more damage."
+msgstr "Schießt mit den Düsen zurück und hinterlässt eine Feuerspur. Erhitzte Panzerung nimmt 15 % mehr Schaden."
 
 msgid "Energy mantle"
 msgstr "Energiemantel"
@@ -8387,8 +8402,8 @@ msgstr "Feuert 6 s lang doppelt so schnell, danach kühlen die Waffen 3 s ab."
 msgid "Steady beam"
 msgstr "Dauerstrahl"
 
-msgid "A beam goes through everything 45 m ahead for 2.5 s. It stands still and turns slowly."
-msgstr "Ein Strahl durchdringt 2,5 s lang alles auf 45 m. Er steht dabei still und dreht sich langsam."
+msgid "Readies a beam through everything 45 m ahead. Hold fire to burn, for 2.5 s at most; it stands still and turns slowly."
+msgstr "Macht einen Strahl bereit, der alles auf 45 m durchdringt. Feuertaste halten zum Brennen, höchstens 2,5 s; er steht dabei still und dreht sich langsam."
 
 msgid "Long glow"
 msgstr "Lange Glut"
@@ -8420,8 +8435,8 @@ msgstr "Trifft aus großer Entfernung und reißt Geschütztürme nieder. Schwach
 msgid "Recoil shot"
 msgstr "Rückstoßschuss"
 
-msgid "Throws enemies close in front back 6 m and itself 8 m."
-msgstr "Wirft Gegner dicht vor sich 6 m zurück und sich selbst 8 m."
+msgid "The next shot also throws enemies close in front back 6 m and itself 8 m."
+msgstr "Der nächste Schuss wirft zusätzlich Gegner dicht vor sich 6 m zurück und sich selbst 8 m."
 
 msgid "Locked down it shoots further and faster and takes less damage, but cannot move."
 msgstr "Verankert schießt sie weiter und schneller und nimmt weniger Schaden, kann aber nicht fahren."
@@ -8477,8 +8492,8 @@ msgstr "Repariert 5 s lang Verbündete im Umkreis von 10 m, unter Beschuss nur h
 msgid "Ion strike"
 msgstr "Ionenschlag"
 
-msgid "Comes down after 1.8 s, very hard in the middle."
-msgstr "Schlägt nach 1,8 s ein, in der Mitte besonders hart."
+msgid "The ion cannon comes down after 1.8 s and burns outwards, very hard in the middle."
+msgstr "Die Ionenkanone schlägt nach 1,8 s ein und brennt sich nach außen, in der Mitte besonders hart."
 
 msgid "Chain pulse"
 msgstr "Kettenimpuls"
@@ -8504,8 +8519,8 @@ msgstr "Notstrom"
 msgid "Allies in the field ready their abilities twice as fast."
 msgstr "Im Feld werden Fähigkeiten von Verbündeten doppelt so schnell wieder bereit."
 
-msgid "Three mines in a row, nine at most. Enemies see them only from 12 m."
-msgstr "Drei Minen in einer Reihe, höchstens neun. Gegner sehen sie erst aus 12 m."
+msgid "Lays a mine, up to three in store and nine on the ground. Enemies see them only from 12 m."
+msgstr "Legt eine Mine, bis zu drei im Vorrat und neun am Boden. Gegner sehen sie erst aus 12 m."
 
 msgid "Smoke"
 msgstr "Rauch"
@@ -8728,14 +8743,17 @@ msgstr "Schwach im Duell, stark, wo er gebaut hat: eigene Geschütztürme, eine 
 msgid "Gun turret"
 msgstr "Geschützturm"
 
-msgid "Sets up a turret for 40 s, two at most."
-msgstr "Stellt für 40 s einen Geschützturm auf, höchstens zwei."
+msgid "Builds a turret in 2.5 s that stands for 40 s, two at most. Drive away or be stunned and it is lost."
+msgstr "Baut in 2,5 s einen Geschützturm, der 40 s steht, höchstens zwei. Wer wegfährt oder betäubt wird, verliert ihn."
 
-msgid "Energy wall"
-msgstr "Energiewand"
+msgid "Steel wall"
+msgstr "Stahlmauer"
 
-msgid "A wall 14 m wide holds off the enemy's shots for 6 s."
-msgstr "Eine 14 m breite Wand hält 6 s lang gegnerische Schüsse auf."
+msgid "A wall 14 m wide rises for 10 s. Nobody drives or shoots through it until it is shot down."
+msgstr "Eine 14 m breite Mauer steht 10 s lang. Niemand fährt oder schießt hindurch, bis sie zerschossen ist."
+
+msgid "Fire!"
+msgstr "Feuer!"
 
 msgid "Red alert"
 msgstr "Alarmstufe Rot"

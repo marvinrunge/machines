@@ -114,6 +114,13 @@ public partial class Studio : Node
             GetTree().Quit();
             return;
         }
+        // MACHINES_STUDIO_POSTER=start,icon: the pictures of the start and of the icon (Studio.Poster).
+        if (System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_POSTER") is { Length: > 0 } posters)
+        {
+            await Posters(output, posters);
+            GetTree().Quit();
+            return;
+        }
         // MACHINES_STUDIO_LINEUP=original,overhauled,hd: every machine on one sheet per look (Studio.Lineup).
         if (System.Environment.GetEnvironmentVariable("MACHINES_STUDIO_LINEUP") is { Length: > 0 } looks)
         {
@@ -876,9 +883,11 @@ public partial class Studio : Node
         _camera.Transform = new Transform3D(Basis.LookingAt(-towards, Vector3.Up), centre + towards * distance);
     }
 
-    private async Task<Image> Shoot(int size)
+    private Task<Image> Shoot(int size) => Shoot(new Vector2I(size, size));
+
+    private async Task<Image> Shoot(Vector2I size)
     {
-        _viewport.Size = new Vector2I(size, size);
+        _viewport.Size = size;
         _viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Always;
         // A few frames, so the ambient occlusion and the glow have settled.
         for (var f = 0; f < 4; f++)

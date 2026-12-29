@@ -56,7 +56,8 @@ public static class NetJson
     /// them inside; and machines fire from the middle of their bodies (TallShots), so that a client of 31 would hold its fire
     /// where one of 32 shoots over a ridge; machines of one side get past each other in a crowd (Crowds); an arena's
     /// turrets stand three times as big (ArenaOptions.TurretSize); and a skirmish's computers renew their mines and
-    /// machines (SkirmishRenewal).
+    /// machines (SkirmishRenewal); gliders fly over rocks (OverRock); and the arena's abilities work as reworked on 2026-12-29
+    /// (a steady beam and a recoil shot set off by the trigger, turrets that are built, walls that close the way, mines in store).
     /// </summary>
     public const int Protocol = 32;
 

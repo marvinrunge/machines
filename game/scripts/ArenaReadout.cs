@@ -18,7 +18,10 @@ public sealed record ArenaPointReadout(string Name, float Held, int Owner, int T
 /// <param name="Locked">It comes with the line's next machine.</param>
 /// <param name="Blocked">An enemy's pulse has blocked it.</param>
 /// <param name="Working">What is left of its work while it works, 1 to 0.</param>
-public sealed record ArenaSkillReadout(int Slot, string Id, string Name, float Left, float Share, bool Ready, bool Locked, bool Blocked, float Working);
+/// <param name="Armed">It is ready to go with the next shot.</param>
+/// <param name="Store">How many of it lie in store, of how many; null where it has no store.</param>
+public sealed record ArenaSkillReadout(int Slot, string Id, string Name, float Left, float Share, bool Ready, bool Locked, bool Blocked, float Working, bool Armed = false,
+    (int Has, int Most)? Store = null);
 
 /// <summary>The boss of a growing arena while it is there.</summary>
 /// <param name="Patience">What is left before it goes home, 1 to 0.</param>
@@ -195,7 +198,8 @@ public sealed record ArenaReadout
             _ => 0f,
         };
         return new ArenaSkillReadout(slot, skill.Id, skill.Name, left, skill.Wait <= 0 ? 1 : Math.Clamp(1 - left / skill.Wait, 0, 1),
-            world.WhyNoSkill(state, slot) is null, slot == 2 && hero.Stage < ArenaLines.GreatFrom, body is not null && world.Silenced(body), working);
+            world.WhyNoSkill(state, slot) is null, slot == 2 && hero.Stage < ArenaLines.GreatFrom, body is not null && world.Silenced(body), working,
+            powers.Armed == slot, skill.Id == "mines" ? (hero.MineStock, ArenaPower.MineStock) : null);
     }
 
     private static ArenaSideReadout Side(ArenaRun arena, BattleRun run, int team, float now) => new(team,

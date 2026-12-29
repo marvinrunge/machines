@@ -174,17 +174,28 @@ public sealed class LocomotionView
             case MoveKind.Halted:
                 Rock(_boots, start, Mathf.DegToRad(25), 1, a => new Vector2(-a, -a));
                 break;
-            // Driven in first person the boots take their posture at once: back while it drives forwards, as on its way by
+            // Driven in first person the boots swing to their posture: back while it drives forwards, as on its way by
             // orders. The original had them the other way round (MOVING_FORWARDS, -25° about (0, 1, 0)), which nobody saw from
             // the faceplate; from behind the machine it looked as if it flew backwards (a player: "hover units face the
             // opposite direction when flying").
             case MoveKind.Forwards:
-                _boots.Add(start, Vector2.One * -Mathf.DegToRad(25));
+                Swing(start, -Mathf.DegToRad(25));
                 break;
             case MoveKind.Backwards:
-                _boots.Add(start, Vector2.One * Mathf.DegToRad(25));
+                Swing(start, Mathf.DegToRad(25));
                 break;
         }
+    }
+
+    // From wherever they stand to an angle, starting and ending softly, the longer the farther (user 2026-12-29: "gar keine
+    // Transition"; the original set them there at once): 0.35 s from rest, half as long again from one way to the other.
+    private void Swing(float start, float angle)
+    {
+        var from = _boots.At(start);
+        var goal = Vector2.One * angle;
+        var time = 0.35f * Mathf.Clamp(from.DistanceTo(goal) / (Vector2.One * Mathf.DegToRad(25)).Length(), 0.3f, 1.5f);
+        for (var i = 1; i <= 6; i++)
+            _boots.Add(start + time * i / 6, from.Lerp(goal, Mathf.SmoothStep(0, 1, i / 6f)));
     }
 
     // One straight chunk of a run: back while speeding up (20° a second of it, at most 30°, or 30° when it does

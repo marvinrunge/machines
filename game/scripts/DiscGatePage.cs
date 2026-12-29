@@ -182,7 +182,7 @@ public partial class DiscGatePage(Action passed, bool sample = false, bool askin
         _choice?.QueueFree();
         var choice = _choice = Column(12);
         ChipButton? first = null;
-        var suited = looks.Skip(1).Where(l => l.Size.Left < l.Size.All / 2).Select(l => (Look?)l.Look).LastOrDefault() ?? Machines.Game.Look.Overhauled;
+        var suited = looks.Skip(1).Where(l => l.Size.Left < l.Size.All / 2).Select(l => (Look?)l.Look).LastOrDefault() ?? Machines.Game.Look.Hd;
         for (var i = 0; i < looks.Length; i++)
         {
             var (look, size) = looks[i];

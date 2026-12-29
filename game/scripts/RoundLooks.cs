@@ -19,11 +19,24 @@ public static class RoundLooks
         "PLASMA_CANNON1" => Bolt(Plasma, 2f, 7f),
         "PLASMA_CANNON2" => Bolt(Plasma, 2.5f, 8f),
         "PULSE_RIFLE" => Bolt(Pulse, 1.1f, 4.5f),
-        "PULSE_CANNON" => Bolt(Pulse, 1.9f, 6.5f),
+        "PULSE_CANNON" => HeavyPulse(),
         "WASP_LIGHT_STING" => Bolt(Sting, 0.9f, 3.5f),
         "VIRUS" => Virus(),
         _ => null,
     };
+
+    /// <summary>
+    /// The pulse cannon's heavy round (user 2026-12-29: "Das sieht viel stumpfer aus jetzt"): a big ball of blue with a hot heart and
+    /// a long tail with a bright thread. ProjectileViews lays the original's arrow of light over it.
+    /// </summary>
+    private static Node3D HeavyPulse()
+    {
+        var bolt = Bolt(Pulse, 2.1f, 9f);
+        var thread = FxShaders.NewStreak(Pulse.Lerp(Colors.White, 0.4f), 4, 0.45f, 7, head: 1, taper: 0.2f, flicker: 0.3f, white: 0.7f);
+        thread.Basis = Backwards;
+        bolt.AddChild(thread);
+        return bolt;
+    }
 
     /// <summary>
     /// The virus's bolt, which the original never drew (its virusblt was not made): a crackling ball of yellow light, a short

@@ -71,6 +71,7 @@ public static class HeroRig
             return null;
         if (entry.Slots.Any(s => s.Mounting.IsAuto()))
             body = AutoMounts.On(body, entry);
+        body = Shouldered(assets, body, chassis, weapons);
 
         // What goes on each slot of the chassis; a fixed weapon such as the Gorilla's punch stays as it is.
         var donors = new Dictionary<Mounting, (Rig Rig, HeroDonor Donor)>();
@@ -136,6 +137,24 @@ public static class HeroRig
             Faceplate = graft.Chassis(body.Faceplate),
             Eye = body.Eye + new Vector3(HeroDonors.EyeAhead(chassis, bodyParts), 0, 0),
         };
+    }
+
+    // The Grunts' rigs under other weapons than their own, by which sides lost their box.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Rig, Dictionary<string, Rig>> Shoulders = [];
+
+    /// <summary>A chassis' rig as it is under these weapons (<see cref="HeroSeat.Shouldered"/>).</summary>
+    private static Rig Shouldered(ClassicAssets assets, Rig body, string chassis, IReadOnlyList<string?> weapons)
+    {
+        var plain = Shapes(assets, body);
+        var worn = HeroSeat.Shouldered(chassis, plain, weapons);
+        if (ReferenceEquals(worn, plain))
+            return body;
+        var key = string.Concat(weapons.Take(2).Select(w => HeroDonors.Unboxed(chassis, w) ? '-' : '+'));
+        var kept = Shoulders.GetOrCreateValue(body);
+        if (!kept.TryGetValue(key, out var rig))
+            kept[key] = rig = body.With(body.Nodes.Select((n, i) => ReferenceEquals(worn[i], plain[i]) ? n
+                : n with { Rest = Place(worn[i].Rest), Mesh = worn[i].Surfaces.Length == 0 ? null : n.Mesh }).ToArray());
+        return rig;
     }
 
     private static RigPart[] Parts(Rig rig) => rig.Nodes.Select(n => new RigPart(n.Parent, n.Name)).ToArray();

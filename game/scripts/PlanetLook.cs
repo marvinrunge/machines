@@ -228,6 +228,7 @@ public partial class PlanetLook : Node
                 Name = "SkyDome",
             };
             look._domeRadius = sky.Radius;
+            look._domeMean = Mean(sky.Texture);
             look.AddChild(look._domeView);
         }
 
@@ -546,6 +547,8 @@ public partial class PlanetLook : Node
     private ShaderMaterial? _dome;
     private MeshInstance3D? _domeView;
     private float _domeRadius = 1;
+    // What the dome's picture lets through of its bands' colours, on the whole.
+    private Color _domeMean = Colors.White;
     private const int MostBands = 8;
 
     private ShaderMaterial? _skyline;
@@ -898,6 +901,21 @@ public partial class PlanetLook : Node
     private Color Table(string? name, float key, Color fallback) =>
         name is not null && _env.ColourTables.TryGetValue(name, out var table) ? Lookup(table, key) : fallback;
 
+    /// <summary>A picture's colour on the whole, in linear light.</summary>
+    private static Color Mean(Texture2D texture)
+    {
+        if (texture.GetImage() is not { } image || image.IsEmpty())
+            return Colors.White;
+        if (image.IsCompressed())
+            image.Decompress();
+        const int side = 32;
+        image.Resize(side, side, Image.Interpolation.Bilinear);
+        var sum = Colors.Black;
+        for (var i = 0; i < side * side; i++)
+            sum += image.GetPixel(i % side, i / side).SrgbToLinear();
+        return new Color(sum.R / (side * side), sum.G / (side * side), sum.B / (side * side));
+    }
+
     /// <summary>The dome's colour at a height above the horizon (degrees), between its bands as the dome shader blends them.</summary>
     private Color BandAt(float height, float elevation, Color fallback)
     {
@@ -1079,6 +1097,26 @@ public partial class PlanetLook : Node
             // The storm hides the sky too, so the clear sky does not show above the hills.
             // An alien sky lays its own dust over itself, thick only along the horizon (PhotoSky's shader).
             _environment.FogSkyAffect = Mathf.Lerp(_photo?.Alien is null ? 0.6f : 0, 1, Weather.Haze);
+            // Under a photographed sky the far land fades into the colour the sky has behind it, not into one colour all round that
+            // stands off from it (user 2026-12-29: "Das sollte in die Hintergrundfarbe ausblenden"); the sky takes the air's colour itself.
+            if (_photo is { Alien: null })
+            {
+                _photo.SetAir(_environment.FogSkyAffect);
+                _environment.FogSkyAffect = 0;
+                _environment.FogAerialPerspective = 1;
+            }
+            else if (_dome is not null)
+            {
+                // The same under the original's dome, which is added over the sky: the sky behind it takes the air's share itself, and
+                // the far land fades into the two together, as they stand above the horizon.
+                var share = _environment.FogSkyAffect;
+                var air = fogColour.SrgbToLinear() * share;
+                var band = (NightVision ? _nvgSky : Forced(BandAt(4, elevation, horizon), NightHorizon)) * _domeMean;
+                _sky.SkyHorizonColor = _sky.SkyTopColor = (air with { A = 1 }).LinearToSrgb();
+                _sky.SkyCoverModulate = _sky.SkyCoverModulate with { A = _sky.SkyCoverModulate.A * (1 - share) };
+                _environment.FogLightColor = new Color(air.R + band.R, air.G + band.G, air.B + band.B).LinearToSrgb();
+                _environment.FogSkyAffect = 0;
+            }
             if (_environment.VolumetricFogEnabled)
             {
                 // A low sun shines through more air: the haze thickens a little as it sinks, and shafts stand out. It is
@@ -1092,8 +1130,10 @@ public partial class PlanetLook : Node
                 _environment.VolumetricFogAlbedo = haze;
                 _environment.VolumetricFogDensity = haze.Luminance < BlackHaze ? 0
                     : Mathf.Clamp(HazeReach / Mathf.Max(f.MaxVisibility, 1), MinimumHaze, HazeDensity) * (1 + 0.5f * low) * (1 + 3 * Weather.Haze);
-                // In a storm the haze hides the sky as it hides the hills, so no clear patch shows above them.
-                _environment.VolumetricFogSkyAffect = Weather.Haze;
+                // In a storm the haze hides the sky as it hides the hills, so no clear patch shows above them. Under the dome's dark
+                // skies it lies before both alike at any time: hills paler than the night behind them stood out against it (user
+                // 2026-12-29: "Das sollte in die Hintergrundfarbe ausblenden").
+                _environment.VolumetricFogSkyAffect = _dome is not null ? 1 : Mathf.Max(Weather.Haze, _photo is { Alien: null } ? 0.4f : 0);
             }
         }
         if (_softShadows)

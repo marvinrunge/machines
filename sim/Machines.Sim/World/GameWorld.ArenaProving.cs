@@ -47,6 +47,7 @@ public sealed partial class GameWorld
             if (!proving.Free)
                 continue;
             Array.Clear(hero.ReadyAt);
+            hero.MineStock = ArenaPower.MineStock;
             hero.RecallReadyAt = 0;
             state.AbilityReadyAt.Clear();
             state.AbilityReadyWave.Clear();

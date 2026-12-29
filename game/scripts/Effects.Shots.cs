@@ -130,7 +130,7 @@ public partial class Effects
     /// A pulse round leaves the muzzle: a ring of blue light across the line of fire opens from 1 to 5 m round in a
     /// third of a second and fades (MachPhysPulseWeapon::createPulseDisc).
     /// </summary>
-    public void PulseRing(Vector3 at, Vector3 direction)
+    public void PulseRing(Vector3 at, Vector3 direction, Color? colour = null)
     {
         if (direction.LengthSquared() < 0.0001f)
             return;
@@ -138,7 +138,7 @@ public partial class Effects
         {
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
             AlbedoTexture = Ring,
-            AlbedoColor = new Color(0.37f, 0.68f, 1f) * 2.2f,
+            AlbedoColor = (colour ?? new Color(0.37f, 0.68f, 1f)) * 2.2f,
             Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
             BlendMode = BaseMaterial3D.BlendModeEnum.Add,
             CullMode = BaseMaterial3D.CullModeEnum.Disabled,
@@ -160,7 +160,7 @@ public partial class Effects
     }
 
     /// <summary>A missile leaves its launcher in a puff of smoke.</summary>
-    private void LaunchSmoke(Vector3 at) =>
+    public void LaunchSmoke(Vector3 at) =>
         Burst(at, amount: 4, lifetime: 1.4f, texture: Particle("smoke_04"), new ParticleProcessMaterial
         {
             Spread = 180,

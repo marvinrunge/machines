@@ -87,7 +87,7 @@ public partial class KeysPage(Action back, bool run = false, bool story = false)
             "One trigger for each weapon in first person, with the options' Mouse button per weapon and always in Wired. Held ones fire together. A key or a mouse button will do; while these are on the mouse, the right button neither turns the upper body nor leaves by a double click."));
         columns.AddChild(List("WIRED", [KeyMap.Act.SquadFollow, KeyMap.Act.SquadAttack, KeyMap.Act.SquadHold, KeyMap.Act.SquadBack, KeyMap.Act.Ability1, KeyMap.Act.Ability2, KeyMap.Act.Dash, KeyMap.Act.Special, .. AutoGuns, KeyMap.Act.Hangar],
             "These work in the hero, in first person, which a run and a battle do not leave; the hangar at the pod between the waves. The options' Classic Keys leave them as they are."));
-        columns.AddChild(List("ARENA", [KeyMap.Act.Bought, KeyMap.Act.Choice1, KeyMap.Act.Choice2, KeyMap.Act.ArenaRecall, KeyMap.Act.ArenaMap],
+        columns.AddChild(List("ARENA", [KeyMap.Act.Bought, KeyMap.Act.Choice1, KeyMap.Act.Choice2, KeyMap.Act.ArenaRecall, KeyMap.Act.ArenaMap, KeyMap.Act.SideStep],
             "These work in an arena, beside Wired's: its hangar key opens the shop at your own pod. The machine's own three abilities lie on Wired's Ability 1, Ability 2 and Special."));
     }
 

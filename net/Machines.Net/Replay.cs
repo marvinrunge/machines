@@ -80,6 +80,9 @@ public sealed record Replay(MatchInfo Match, IReadOnlyList<Turn> Turns, long Tic
             options = options with { TallShots = false };
         if (stamp.Match?.Options?.Crowds is null)
             options = options with { Crowds = false };
+        // Before gliders flew over rocks they went round them (MatchOptions.OverRock).
+        if (stamp.Match?.Options?.OverRock is null)
+            options = options with { OverRock = false };
         if (stamp.Match?.Options?.SkirmishRenewal is null)
             options = options with { SkirmishRenewal = false };
         if (stamp.Match?.Options?.DemonWarlord is null)
@@ -108,7 +111,7 @@ public sealed record Replay(MatchInfo Match, IReadOnlyList<Turn> Turns, long Tic
 
     private sealed record StampedMatch(StampedOptions? Options = null);
 
-    private sealed record StampedOptions(bool? FittedBodies = null, bool? SkirmishAi = null, bool? SkirmishEconomy = null, bool? SkirmishLateGame = null, bool? SkirmishWar = null, bool? DemonWarlord = null, bool? WholeOre = null, bool? SharedResearch = null, bool? LeaveLabs = null, bool? TallShots = null, bool? Crowds = null, bool? SkirmishRenewal = null, bool? HeroGunArc = null, StampedWired? Wired = null);
+    private sealed record StampedOptions(bool? FittedBodies = null, bool? SkirmishAi = null, bool? SkirmishEconomy = null, bool? SkirmishLateGame = null, bool? SkirmishWar = null, bool? DemonWarlord = null, bool? WholeOre = null, bool? SharedResearch = null, bool? LeaveLabs = null, bool? TallShots = null, bool? Crowds = null, bool? OverRock = null, bool? SkirmishRenewal = null, bool? HeroGunArc = null, StampedWired? Wired = null);
 
     private sealed record StampedWired(bool? BriskWaves = null);
 

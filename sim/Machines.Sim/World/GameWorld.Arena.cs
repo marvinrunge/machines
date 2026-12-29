@@ -58,12 +58,13 @@ public sealed partial class GameWorld
     }
 
     /// <summary>One of the arena's buildings: the original's in shape and place, with the arena's strength, and a tower's weapons tuned.</summary>
-    private Construction AddArenaWorks(Race race, ArenaWorks works, ArenaPlace at, float size = 1)
+    private Construction AddArenaWorks(Race race, ArenaWorks works, ArenaPlace at, float size = 1, bool complete = true)
     {
         var spec = Data.Parm.Construction(works.SubType is null ? works.Type : $"{works.Type} {works.SubType}");
         var stats = spec.Level(works.Level) with { HitPoints = works.HitPoints, Armour = works.Armour };
         var building = new Construction(_nextId++, race, at.Position, spec, stats, at.Turn, size) { WeaponCombo = works.Combo };
-        building.MakeComplete();
+        if (complete)
+            building.MakeComplete();
         if (works.Combo is { } combo)
         {
             foreach (var (mounting, weapon) in WeaponCombos.Split(combo))
@@ -121,6 +122,8 @@ public sealed partial class GameWorld
         var team = battle.TeamOf(player);
         var share = battle.Bots.Contains(player) ? ArenaBalance.BotIncome(arena.Options.Bots) : 1;
         Pay(state, hero, (ArenaBalance.Income + ArenaBalance.IncomePerPoint * arena.PointsOf(team)) * share * Dt);
+        if (Growing)
+            FillMines(hero);
         if (HeroOf(state) is not { } machine)
         {
             hero.RecallAt = null;

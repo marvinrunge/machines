@@ -92,7 +92,7 @@ internal sealed record GoldenCase(string Name, MatchInfo Match, int[] Ticks, Fun
         [2000, 6000, 10000], () => [new WiredOrdersScript(Race.Red, 901)]);
 
     /// <summary>G10: G1 with machines in their fitted bodies (<see cref="MatchOptions.FittedBodies"/>), as every match played until crowds (<see cref="MatchOptions.Crowds"/> false).</summary>
-    public static GoldenCase FittedSkirmish => new("G10 skirmish in fitted bodies", Relayed("m_desert", "m_desert", new MatchOptions { Crowds = false }, 11, [Race.Red, Race.Blue], []),
+    public static GoldenCase FittedSkirmish => new("G10 skirmish in fitted bodies", Relayed("m_desert", "m_desert", new MatchOptions { Crowds = false, OverRock = false }, 11, [Race.Red, Race.Blue], []),
         [1000, 3000], () => [new SkirmishScript(Race.Red, 101), new SkirmishScript(Race.Blue, 102)]);
 
     /// <summary>G11: G3 with fitted bodies.</summary>
@@ -111,7 +111,7 @@ internal sealed record GoldenCase(string Name, MatchInfo Match, int[] Ticks, Fun
     /// technicians that stay in their labs, shots at the height of the aim point and machines that wait for one another in a
     /// crowd (<see cref="MatchOptions.LeaveLabs"/>, <see cref="MatchOptions.TallShots"/> and <see cref="MatchOptions.Crowds"/> false) and computers that renew nothing (<see cref="MatchOptions.SkirmishRenewal"/> false).
     /// </summary>
-    public static GoldenCase SkirmishAiFourWay => new("G13 four-way of the skirmish AI", Relayed("fortmult", "fortmult", new MatchOptions { AiLevel = AiLevel.Hard, SkirmishEconomy = false, DemonWarlord = false, WholeOre = false, LeaveLabs = false, TallShots = false, Crowds = false, SkirmishRenewal = false }, 3, [Race.Red, Race.Yellow], [Race.Blue, Race.Green]),
+    public static GoldenCase SkirmishAiFourWay => new("G13 four-way of the skirmish AI", Relayed("fortmult", "fortmult", new MatchOptions { AiLevel = AiLevel.Hard, SkirmishEconomy = false, DemonWarlord = false, WholeOre = false, LeaveLabs = false, TallShots = false, Crowds = false, OverRock = false, SkirmishRenewal = false }, 3, [Race.Red, Race.Yellow], [Race.Blue, Race.Green]),
         [1000, 2000, 4000, 12000], () => [new SkirmishScript(Race.Red, 201, alliances: true), new SkirmishScript(Race.Yellow, 202, alliances: true)],
         new PlayerLeft(PlayerId.Of(Race.Yellow), 600), new PlayerReturned(PlayerId.Of(Race.Yellow), 1400));
 
@@ -156,7 +156,7 @@ internal sealed record GoldenCase(string Name, MatchInfo Match, int[] Ticks, Fun
     /// original's circles and the AI as it was, without the Demon Warlord and with crowds that wait, as a recording from then plays back (<see cref="Replay.Load"/>), so their
     /// sums stay as they were taken.
     /// </summary>
-    private static MatchOptions Circles => new() { FittedBodies = false, SkirmishAi = false, DemonWarlord = false, WholeOre = false, Crowds = false };
+    private static MatchOptions Circles => new() { FittedBodies = false, SkirmishAi = false, DemonWarlord = false, WholeOre = false, Crowds = false, OverRock = false };
 
     private static MatchInfo CommandedBattle(bool fitted = false) =>
         RelayedBattle("m_desert", new BattleOptions { Tier = 3, Lives = 2 }, 5, fitted, (Race.Red, 3), (Race.Green, 2));

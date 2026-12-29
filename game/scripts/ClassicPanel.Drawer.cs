@@ -16,7 +16,14 @@ public partial class ClassicPanel
     /// <summary>Whether the drawer stands in the original panel's place.</summary>
     public bool Drawer => GraphicsSettings.Models == ModelLook.Hd && game.World is { Wired: null, Story: null, Borrowed: false };
 
-    private const float RailWidth = 94, PaneX = 98, PaneY = 8, PaneWidth = 466, Inset = 30, Inner = PaneWidth - 2 * Inset, MapTop = 750, MapPane = 322;
+    private const float RailWidth = 94, PaneX = 98, PaneY = 8, PaneWidth = 466, Inset = 30, Inner = PaneWidth - 2 * Inset, MapPane = 322;
+
+    // The options' HUD size draws the drawer larger or smaller (user 2026-12-29: "Wäre ganz gut"): the layout is then less or more
+    // than 1080 units high. What stands at its foot goes with the foot and the gauge between gives way, which has an end.
+    private const float LargestDrawer = 1.15f;
+    private float _high = 1080;
+
+    private float MapTop => 750 + _high - 1080;
 
     // Pixels to a unit of the layout, and how far the panel is slid out to the left, in units.
     private float _unit = 1, _slid;
@@ -52,7 +59,8 @@ public partial class ClassicPanel
         PanelArt.Warm(Game.Look(Game.Player));
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         (Position, Size) = (Vector2.Zero, viewport);
-        _unit = viewport.Y / 1080f;
+        _unit = viewport.Y / 1080f * Math.Min(GameOptions.HudSize, LargestDrawer);
+        _high = viewport.Y / _unit;
         _slid = (1 - RailShown) * (PaneX + PaneWidth + 10);
         (_pane, _card, _iconArea) = (null, null, null);
         LayRail();
@@ -138,9 +146,10 @@ public partial class ClassicPanel
             "Squadrons: pick one (or its number; Ctrl and the number forms one)", squadrons);
         Button(404, 71, "list", "Orders", _orders, game.Watching ? null : () => Page(orders: true), "What every factory and lab is working on", works.Sum(w => w.Queue.Count));
 
+        var foot = _high - 1080;
         var bmu = world.Races[Game.Player].Bmu;
         var most = world.BmuCapacity(Game.Player);
-        _widgets.Add(new Widget(U(15, 523, 64, 236), rect =>
+        _widgets.Add(new Widget(U(15, 523, 64, 236 + foot), rect =>
         {
             DrawFilled(rect, new Color("0c0e10"));
             DrawRect(rect, new Color("4a4f54"), filled: false, width: 2 * _unit);
@@ -156,9 +165,9 @@ public partial class ClassicPanel
         }, null, Lang.T("BMUs {0:F0} of {1}", bmu, most)));
 
         // Puts the panel away; while it is away the way back stays at the screen's edge.
-        var knob = new Rect2(U(15, 764, 64, 28).Position, new Vector2(64, 28) * _unit);
+        var knob = new Rect2(U(15, 764 + foot, 64, 28).Position, new Vector2(64, 28) * _unit);
         if (RailShown < 1)
-            knob = new Rect2(0, 764 * _unit, 26 * _unit, 40 * _unit);
+            knob = new Rect2(0, (764 + foot) * _unit, 26 * _unit, 40 * _unit);
         _widgets.Add(new Widget(knob, rect =>
         {
             DrawFilled(rect, new Color("15181b"));
@@ -167,13 +176,13 @@ public partial class ClassicPanel
         }, () => _on = !_on, _on ? "Put the control panel away (Alt and left arrow)" : "Bring the control panel out (Alt and right arrow)"));
 
         var zenith = game.ZenithCamera;
-        Button(845, 69, "cam", zenith ? "From above" : "Level", false, game.ToggleCamera, zenith ? "Ground camera (0 on the number pad)" : "Zenith camera (2 on the number pad)");
+        Button(845 + foot, 69, "cam", zenith ? "From above" : "Level", false, game.ToggleCamera, zenith ? "Ground camera (0 on the number pad)" : "Zenith camera (2 on the number pad)");
         var beacon = world.BeaconLevel(Game.Player) > 0;
-        Button(922, 69, _mapMode switch { MapMode.UnitsOnly => "machine", MapMode.ResourcesOnly => "ore", _ => "eye" },
+        Button(922 + foot, 69, _mapMode switch { MapMode.UnitsOnly => "machine", MapMode.ResourcesOnly => "ore", _ => "eye" },
             _mapMode switch { MapMode.UnitsOnly => "Units", MapMode.ResourcesOnly => "Ores", _ => "All" }, false,
             beacon ? () => _mapMode = _mapMode switch { MapMode.UnitsOnly => MapMode.ResourcesOnly, MapMode.ResourcesOnly => MapMode.All, _ => MapMode.UnitsOnly } : null,
             _mapMode switch { MapMode.UnitsOnly => "Map shows machines and buildings", MapMode.ResourcesOnly => "Map shows resources", _ => "Map shows everything" });
-        Button(998, 68, "hill", "Terrain", false, beacon ? () => _terrainOn = !_terrainOn : null, "Terrain on or off", lit: _terrainOn);
+        Button(998 + foot, 68, "hill", "Terrain", false, beacon ? () => _terrainOn = !_terrainOn : null, "Terrain on or off", lit: _terrainOn);
     }
 
     /// <summary>The rail's build button: the menu of the selected constructors, or that of the nearest free one, which it selects.</summary>
@@ -195,7 +204,7 @@ public partial class ClassicPanel
     /// <summary>The drawer as high as what it holds, of the rows as many as fit between the head and the foot; the wheel turns them.</summary>
     private void Lay(float head, Action<float>? layHead, List<(float High, Action<float> Lay)> rows, float foot = 0, Action<float>? layFoot = null)
     {
-        const float most = MapTop - PaneY - 8;
+        var most = MapTop - PaneY - 8;
         var room = most - 2 * Inset - head - foot;
         var last = rows.Count;
         for (var high = 0f; last > 0 && high + rows[last - 1].High <= room; last--)
@@ -687,10 +696,13 @@ public partial class ClassicPanel
     {
         if (RailShown > 0)
         {
-            DrawTextureRect(PanelArt.Rail, U(0, 0, RailWidth, 1080), false);
+            // The rail's picture in its own proportions above and below, stretched only where the gauge covers it.
+            var (rail, foot) = (PanelArt.Rail.GetSize(), _high - 1080);
+            foreach (var (from, to, at, end) in new[] { (0f, 530f, 0f, 530f), (530, 750, 530, 750 + foot), (750, 1080, 750 + foot, _high) })
+                DrawTextureRectRegion(PanelArt.Rail, U(0, at, RailWidth, end - at), new Rect2(0, from / 1080 * rail.Y, rail.X, (to - from) / 1080 * rail.Y));
             // The gauge and the knob under it stand where the rail is painted with a warning field.
-            DrawRect(U(11, 519, 71, 277), new Color("26292d"));
-            DrawRect(U(RailWidth, 0, 2, 1080), new Color(0, 0, 0, 0.6f));
+            DrawRect(U(11, 519, 71, 277 + foot), new Color("26292d"));
+            DrawRect(U(RailWidth, 0, 2, _high), new Color(0, 0, 0, 0.6f));
             DrawPane(U(PaneX, MapTop, MapPane, MapPane), Glass);
             if (_pane is { } pane)
                 DrawPane(pane, Glass);

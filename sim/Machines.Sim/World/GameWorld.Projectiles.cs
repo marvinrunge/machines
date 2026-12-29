@@ -108,9 +108,9 @@ public sealed partial class GameWorld
             var grounded = Terrain?.FirstBlocked(new Vector3(from, fromHeight), new Vector3(to, toHeight), step: 1.5f, ends: 0);
             if (grounded is { } share)
                 (to, toHeight) = (Vector2.Lerp(from, to, share), fromHeight + (toHeight - fromHeight) * share);
-            // So does an enemy's energy wall in a growing arena, where nothing bursts.
-            var walled = Growing ? WallBetween(projectile.Race, from, to) : null;
-            if (walled is { } along)
+            // So does a builder's wall in a growing arena, which the enemy's rounds wear down.
+            var walled = Growing ? WallBetween(from, to) : null;
+            if (walled is { Share: var along })
                 (to, toHeight) = (Vector2.Lerp(from, to, along), fromHeight + (toHeight - fromHeight) * along);
             var (start, end) = (new Vector3(from, fromHeight), new Vector3(to, toHeight));
             if (FirstOnLine(start, end, actor => actor.Id != projectile.Shooter) is { } struck)
@@ -119,8 +119,9 @@ public sealed partial class GameWorld
                 spent.Add(projectile);
                 continue;
             }
-            if (walled is not null)
+            if (walled is { Wall: var wall })
             {
+                BatterWall(wall, projectile.Race, projectile.Weapon.Damage);
                 Raise(new GameEvent(GameEventKind.ArenaSkillLanded, projectile.Shooter, to, null, "wall"));
                 spent.Add(projectile);
                 continue;

@@ -307,11 +307,13 @@ public partial class ActorView
     // ---- scanning -------------------------------------------------------------------------------
 
     private MeshInstance3D? _scan;
+    private GroundDisc? _scanDisc;
     private float _scanTime, _scanSize;
 
     /// <summary>
     /// A geo locator searching (MachPhysGeoLocator::isLocating): the radial disc over its hips, as wide as it can scan,
-    /// swelling from half to full size twice a second and turning, with its sound. Null stops it.
+    /// swelling from half to full size twice a second and turning, with its sound. It lies over the ground as that rises and
+    /// falls, so that no hill hides a part of it (user 2026-12-29); the original's was flat. Null stops it.
     /// </summary>
     public void Scan(Mesh? disc, float range)
     {
@@ -337,10 +339,16 @@ public partial class ActorView
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             Position = (hip is { } at ? ToLocal(at) : _bounds.GetCenter()) + Vector3.Up * _bounds.Size.Y * 0.2f,
         };
+        _scanDisc = Floor is null && HeightField.Current is { } ground ? new GroundDisc(disc, ground) : null;
         AddChild(_scan);
+        if (_scanDisc is not null)
+            (_scan.Mesh, _scan.TopLevel, _scanHigh) = (_scanDisc.Mesh, true, _scan.Position.Y * Scale.Y);
         _rigView.Locating = true;
         Hum = "SID_GEOLOCATE";
     }
+
+    /// <summary>How high over the ground the disc lies.</summary>
+    private float _scanHigh;
 
     private void UpdateScan(double delta)
     {
@@ -350,7 +358,14 @@ public partial class ActorView
         // Half to full size each half second; half a turn and back each second.
         var size = _scanSize * (0.5f + 0.5f * (_scanTime % 0.5f / 0.5f));
         var turn = _scanTime % 1;
+        var turned = Mathf.Pi * (turn < 0.5f ? turn * 2 : 2 - turn * 2);
+        if (_scanDisc is not null)
+        {
+            _scan.GlobalTransform = new Transform3D(Basis.Identity, GlobalPosition);
+            _scanDisc.Lay(GlobalPosition, size, _yaw + turned, _scanHigh);
+            return;
+        }
         _scan.Scale = Vector3.One * size;
-        _scan.Rotation = Vector3.Up * Mathf.Pi * (turn < 0.5f ? turn * 2 : 2 - turn * 2);
+        _scan.Rotation = Vector3.Up * turned;
     }
 }

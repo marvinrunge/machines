@@ -121,7 +121,15 @@ public sealed partial class GameWorld
 
     public Race? Winner { get; private set; }
 
-    public MatchOptions Options { get; set; } = new();
+    public MatchOptions Options
+    {
+        get;
+        set
+        {
+            field = value;
+            Nav.OverRock = value.OverRock && value.Wired is null && value.Battle is null && value.Story is null && !Nav.Fine;
+        }
+    } = new() { OverRock = false };
 
     /// <summary>Seconds left in a timed game, otherwise null.</summary>
     public float? TimeLeft => Options.Victory == VictoryCondition.Timer ? MathF.Max(0, Options.TimeLimit - Time) : null;

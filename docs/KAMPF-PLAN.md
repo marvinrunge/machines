@@ -27,7 +27,7 @@ und werden stärker, damit man sie wirklich lernt.
 ### Grunt: der Stürmer (Ideen vom Nutzer angenommen)
 | | Fähigkeit | Wirkung | Wartezeit |
 |---|---|---|---|
-| K | Splittergranate | Bogenwurf bis 35 m, Fläche 6 m, platzt nach 0,8 s | 8 s |
+| K | Granate | Bogenwurf bis 35 m, Fläche 6 m und 1,5 m mehr je Ausbaustufe, platzt nach 0,8 s | 8 s |
 | M | Schildplatte | 3 s hält eine Platte vorn alles auf, hinten bleibt offen | 14 s |
 | G | Sturmangriff | 25 m geradeaus, schiebt Gegner mit; wer gegen Fels oder Mauer prallt, steht 0,8 s | 45 s |
 
@@ -195,7 +195,7 @@ Bei jeder Verwandlung wählt man eine von zweien:
 
 | Linie | zu Stufe II | zu Stufe III |
 |---|---|---|
-| Grunt | **Doppelwurf** (zwei Granaten hintereinander); **Breite Platte** (die Schildplatte deckt auch die Seiten) | **Bulldozer** (der Sturmangriff geht 40 statt 25 m weit); **Rammbock** (Truppen im Weg des Sturmangriffs werden zerstört) |
+| Grunt | **Schwere Granate** (die Explosion reicht um die Hälfte weiter); **Breite Platte** (die Schildplatte deckt auch die Seiten) | **Bulldozer** (der Sturmangriff geht 40 statt 25 m weit); **Rammbock** (Truppen im Weg des Sturmangriffs werden zerstört) |
 | Reaper | **Zweiter Sprung** (der Seitensprung geht zweimal kurz nacheinander); **Lange Klingen** (der Klingenhieb reicht 13 statt 9 m) | **Jäger** (ein Abschuss macht den Sprung sofort wieder bereit); **Einschlag** (die Landung trifft eine doppelt so große Fläche) |
 | Knight | **Lange Glut** (die Feuerspur brennt 7 statt 4 s); **Dicker Mantel** (der Energiemantel hält die Hälfte mehr aus) | **Dauerfeuer** (die große Fähigkeit hält ein Drittel länger); **Teamschild** (der Energiemantel schützt auch Verbündete in 8 m) |
 | Ballista | **Schnellanker** (Verankern dauert 1 statt 2 s); **Weiter Stoß** (der Rückstoßschuss wirft 10 statt 6 m weit) | **Breiter Teppich** (der Streifen ist 18 statt 12 m breit); **Zweite Welle** (der Teppich schlägt nach 2 s noch einmal schwächer ein) |
@@ -495,3 +495,20 @@ Spione bekämen eine zweite Variante aus vorhandenen Waffen (Plasmakanone, Werfe
   Unterkörper dreht sich dafür nicht mehr zuerst. Seitlich so schnell wie vorwärts, rückwärts drei Viertel.
 - **Planeten** (seit 28.12. abends düster: tief stehende Sonne, kühle Schatten, Lampen an, ziehender Bodennebel `GroundMist` ab Grafik Mittel; `PlanetLook.Moods`): „Schlucht und Ufer“ gibt es auch auf Gracko, auf dem Mond und in der Wüste der Story
   (`tools/planet-maker/arena_worlds.py`). Höhen, Wege, Deckung und Plätze sind gleich, der See liegt trocken.
+
+## 17. Überarbeitet nach Probespiel (2026-12-29, Protokoll 32)
+Wo Abschnitt 2 anderes sagt, gilt das hier. Zahlen stehen in `ArenaPower` (`ArenaLines.cs`), Regeln in `GameWorld.ArenaPowers.cs`.
+- **Granate:** heißt nicht mehr Splittergranate, der Radius wächst mit der Ausbaustufe. „Schwere Granate“ ersetzt den Doppelwurf.
+- **Sturmangriff:** Rumpf und Räder drehen sich in die Sturmrichtung.
+- **Seitensprung:** auf der Umschalttaste, ohne Zielanzeige. G geht weiter.
+- **Klingenhieb und Sprung:** bewegen die Maschine selbst (`RigView.Strike`, `Gait.Fly`), statt nur Strahlen zu zeigen.
+- **Düsenbrand:** der Knight schießt 16 m zurück, die Feuerspur bleibt zwischen ihm und dem Gegner.
+- **Dauerstrahl, Rückstoßschuss:** die Taste macht bereit (8 s), der nächste Schuss löst aus. Nochmal drücken lässt es, ohne Abklingzeit.
+  Der Strahl brennt, solange die Feuertaste gehalten ist, höchstens 2,5 s. Den Strahl der Bots gibt es weiter sofort.
+- **Raketenteppich:** Die Werfer kippen hoch und feuern wirklich.
+- **Ionenschlag:** fünf Zielstrahlen kreisen ein, dann kommt die Säule und brennt sich in 1,6 s nach außen.
+- **Minen:** eine je Druck, drei im Vorrat, alle 8 s eine neue, neun am Boden.
+- **Geschützturm:** 2,5 s Bauzeit mit Bauanimation, der Dozer muss innerhalb von 20 m bleiben. Größer mit jeder Ausbaustufe.
+- **Stahlmauer** statt Energiewand: 10 s, 420 Punkte (mit Stufe mehr), sperrt Weg und Schüsse beider Seiten.
+- **Türme der Arena:** Der Sockel ist 2,5-mal so hoch (`Rig.OnHigherBase`), nur im Bild.
+- **Grunts ab 3:** Der Waffenkasten bleibt nur bei Bolter und Schwerem Bolter 1. Grunt 4 bis 7 tragen ihre Waffen 45 bis 75 cm näher am Rumpf.

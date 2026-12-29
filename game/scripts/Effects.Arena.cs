@@ -69,67 +69,87 @@ public partial class Effects
         return shield;
     }
 
-    /// <summary>
-    /// A builder's energy wall: tall panels with their corners cut off, folded against one another like a screen, of the same
-    /// see-through plasma as the Knight's mantle, each standing on the ground where it is.
-    /// </summary>
-    public static Node3D NewWall(Machines.Sim.Survival.ArenaZone zone, Color colour)
+    /// <summary>How high a builder's wall stands, metres.</summary>
+    public const float WallHigh = 7;
+
+    // The stations' wall in bare steel: theirs is blue, which on a red hero's would read as the enemy's.
+    private static readonly Dictionary<Mesh, Mesh> SteelOf = [];
+
+    private static Mesh Steel(Mesh wall)
     {
-        const float High = 6.5f, Wide = 3.6f, Fold = 0.26f, Cut = 0.7f, Frame = 0.45f;
-        var panels = Mathf.Max(2, Mathf.RoundToInt(zone.Radius * 2 / Wide));
-        var wide = zone.Radius * 2 / panels;
-        var root = new Node3D { Name = "EnergyWall", Position = ActorView.World(zone.At) };
-        var (ahead, across) = (new Vector3(zone.Way.X, 0, zone.Way.Y), new Vector3(-zone.Way.Y, 0, zone.Way.X));
-        var (points, normals, uvs, seconds, indices) = (new List<Vector3>(), new List<Vector3>(), new List<Vector2>(), new List<Vector2>(), new List<int>());
-        for (var i = 0; i < panels; i++)
+        if (SteelOf.TryGetValue(wall, out var known))
+            return known;
+        var steel = (Mesh)wall.Duplicate();
+        for (var s = 0; s < steel.GetSurfaceCount(); s++)
         {
-            var side = (i + 0.5f) * wide - zone.Radius;
-            var turn = i % 2 == 0 ? Fold : -Fold;
-            var along = across * Mathf.Cos(turn) + ahead * Mathf.Sin(turn);
-            var face = along.Cross(Vector3.Up).Normalized();
-            var foot = ActorView.World(zone.At + new System.Numerics.Vector2(across.X, across.Z) * side) - root.Position + Vector3.Down * 0.6f;
-            var half = wide / 2 / Mathf.Cos(Fold) - 0.08f;
-            Vector2[] outer = [new(-half, 0), new(half, 0), new(half, High - Cut), new(half - Cut, High), new(Cut - half, High), new(-half, High - Cut)];
-            Vector2[] inner = [new(Frame - half, 0), new(half - Frame, 0), new(half - Frame, High - Cut - Frame * 0.6f), new(half - Cut - Frame * 0.6f, High - Frame), new(Cut + Frame * 0.6f - half, High - Frame), new(Frame - half, High - Cut - Frame * 0.6f)];
-            foreach (var back in new[] { false, true })
-            {
-                int Corner(Vector2 at, float edge)
-                {
-                    var point = foot + along * at.X + Vector3.Up * at.Y;
-                    points.Add(point);
-                    normals.Add(back ? -face : face);
-                    uvs.Add(new Vector2(point.X, point.Y));
-                    seconds.Add(new Vector2(point.Z, edge));
-                    return points.Count - 1;
-                }
-                void Face(int a, int b, int c) => indices.AddRange(back ? [a, c, b] : [a, b, c]);
-                var rim = outer.Select(p => Corner(p, 1)).ToArray();
-                var core = inner.Select(p => Corner(p, 0)).ToArray();
-                for (var k = 0; k < rim.Length; k++)
-                {
-                    var next = (k + 1) % rim.Length;
-                    Face(rim[k], rim[next], core[k]);
-                    Face(core[k], rim[next], core[next]);
-                    if (k is > 0 and < 5)
-                        Face(core[0], core[k], core[next]);
-                }
-            }
+            if (steel.SurfaceGetMaterial(s)?.Duplicate() is not StandardMaterial3D look || look.AlbedoTexture?.GetImage() is not { } picture)
+                continue;
+            if (picture.IsCompressed())
+                picture.Decompress();
+            picture.ClearMipmaps();
+            picture.Convert(Image.Format.Rgb8);
+            if (picture.GetWidth() > 512)
+                picture.Resize(512, 512 * picture.GetHeight() / picture.GetWidth(), Image.Interpolation.Bilinear);
+            picture.AdjustBcs(1.5f, 1.05f, 0.12f);
+            picture.GenerateMipmaps();
+            look.AlbedoTexture = ImageTexture.CreateFromImage(picture);
+            ((ArrayMesh)steel).SurfaceSetMaterial(s, look);
         }
-        var arrays = new Godot.Collections.Array();
-        arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex] = points.ToArray();
-        arrays[(int)Mesh.ArrayType.Normal] = normals.ToArray();
-        arrays[(int)Mesh.ArrayType.TexUV] = uvs.ToArray();
-        arrays[(int)Mesh.ArrayType.TexUV2] = seconds.ToArray();
-        arrays[(int)Mesh.ArrayType.Index] = indices.ToArray();
-        var mesh = new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-        var skin = new MeshInstance3D { Name = "Panels", Mesh = mesh, MaterialOverride = FormShell.Look.Value, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
-        skin.SetInstanceShaderParameter("colour", new Vector3(colour.R, colour.G, colour.B));
-        skin.SetInstanceShaderParameter("strength", 1.3f);
-        root.AddChild(skin);
+        return SteelOf[wall] = steel;
+    }
+
+    /// <summary>
+    /// A builder's wall (user 2026-12-29: "vielleicht wäre es cool, einfach eine echte Mauer zu haben"): the stations' own armoured wall
+    /// <paramref name="model"/>, as wide as the ability closes; plain steel plates where there is none.
+    /// </summary>
+    public static Node3D NewWall(Machines.Sim.Survival.ArenaZone zone, Mesh? model)
+    {
+        var root = new Node3D { Name = "SteelWall" };
+        var across = new Vector3(-zone.Way.Y, 0, zone.Way.X);
+        var turned = new Basis(across, Vector3.Up, across.Cross(Vector3.Up));
+        var mesh = model is ArrayMesh ? Steel(model) : model ?? new BoxMesh { Size = new Vector3(4, 2, 0.5f), Material = new StandardMaterial3D { AlbedoColor = new Color(0.3f, 0.31f, 0.33f), Metallic = 0.6f, Roughness = 0.5f } };
+        var box = mesh.GetAabb();
+        var scale = new Vector3(zone.Radius * 2 / box.Size.X, WallHigh / box.Size.Y, Mathf.Max(zone.Radius * 2 / box.Size.X, 1.1f / box.Size.Z));
+        root.AddChild(new MeshInstance3D
+        {
+            Name = "Plates",
+            Mesh = mesh,
+            Transform = new Transform3D(turned * Basis.FromScale(scale), Vector3.Zero) * new Transform3D(Basis.Identity, -new Vector3(box.GetCenter().X, box.Position.Y + 0.5f / scale.Y, box.GetCenter().Z)),
+        });
         return root;
     }
+
+    /// <summary>Green sparks that rise over a field <paramref name="reach"/> metres round, while it is emitting: a repair field.</summary>
+    public static GpuParticles3D MendingMotes(float reach, Color colour) => new()
+    {
+        Name = "MendingMotes",
+        Amount = 90,
+        Lifetime = 1.6f,
+        Randomness = 0.5f,
+        LocalCoords = false,
+        Emitting = false,
+        CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        VisibilityAabb = new Aabb(-Vector3.One * reach * 1.5f, Vector3.One * reach * 3),
+        DrawPass1 = Billboard(Soft, additive: true),
+        ProcessMaterial = new ParticleProcessMaterial
+        {
+            EmissionShape = ParticleProcessMaterial.EmissionShapeEnum.Ring,
+            EmissionRingAxis = Vector3.Up,
+            EmissionRingRadius = reach * 0.95f,
+            EmissionRingInnerRadius = 0,
+            EmissionRingHeight = 0.2f,
+            Direction = Vector3.Up,
+            Spread = 8,
+            InitialVelocityMin = 1.5f,
+            InitialVelocityMax = 4.5f,
+            Gravity = Vector3.Zero,
+            TangentialAccelMin = 0.5f,
+            TangentialAccelMax = 2,
+            ScaleMin = 0.25f,
+            ScaleMax = 0.6f,
+            ColorRamp = Ramp((colour * 3) with { A = 0 }, (colour * 3) with { A = 1 }, (colour * 1.5f) with { A = 0 }),
+        },
+    };
 
     /// <summary>
     /// The sign of an atom, three rings about a core, that glows (<c>energy</c>) and burns whiter the more has gone into it
@@ -235,27 +255,74 @@ public partial class Effects
         Fade(bolt, lasts);
     }
 
-    /// <summary>The ion strike: a column from the sky as wide as its hard middle, and the ground torn up under it.</summary>
-    public void SkyStrike(Vector3 at, float radius, Color colour)
+    /// <summary>A blade's sweep: the blade itself at its head, and the light it leaves in the air behind it.</summary>
+    private static readonly Lazy<ShaderMaterial> SweepSkin = new(() => new ShaderMaterial
     {
-        Bolt(at, at + Vector3.Up * 160, colour, radius * 1.5f, 0.55f);
-        Bolt(at, at + Vector3.Up * 160, Colors.White, radius * 0.6f, 0.35f);
-        Explosion(at + Vector3.Up, radius * 0.9f);
-        Blast(at, radius, colour);
-        LocatePulse(at, radius * 1.5f, colour);
-        SparkShower(at + Vector3.Up, Vector3.Up, 40, colour);
-    }
+        Shader = new Shader
+        {
+            Code = """
+                shader_type spatial;
+                render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+                instance uniform vec3 colour = vec3(0.48, 0.8, 1.0);
+                instance uniform float head = 0.0;
+                instance uniform float fade = 1.0;
+                void fragment() {
+                    // UV.x runs along the sweep, UV.y from the grip to the tip.
+                    float behind = head - UV.x;
+                    float on = step(0.0, behind);
+                    float tail = on * pow(clamp(1.0 - behind / 0.75, 0.0, 1.0), 2.0);
+                    float rim = smoothstep(0.55, 0.93, UV.y) * smoothstep(1.0, 0.955, UV.y);
+                    float body = smoothstep(0.12, 0.8, UV.y) * smoothstep(1.0, 0.95, UV.y);
+                    float strands = 0.75 + 0.25 * sin(UV.y * 70.0 + sin(UV.x * 9.0) * 2.0);
+                    float edge = on * smoothstep(0.05, 0.0, behind) * smoothstep(0.1, 0.25, UV.y) * smoothstep(1.0, 0.96, UV.y);
+                    vec3 lit = colour * (tail * (body * 0.55 * strands + rim * 2.2)) + mix(colour, vec3(1.0), 0.75) * (edge * 3.0 + rim * tail * tail * 1.2);
+                    ALBEDO = lit * fade;
+                }
+                """,
+        },
+    });
 
-    /// <summary>A blade's cut: a fan of light before the machine, swept across.</summary>
+    /// <summary>
+    /// A blade's cut (user 2026-12-29: a real stroke, no rays): one blade swung across before the machine from its right to its left,
+    /// a little downwards, <paramref name="half"/> degrees to either side, with the light it draws behind it.
+    /// </summary>
     public void Slash(Vector3 at, float yaw, float reach, float half, Color colour)
     {
-        const int Steps = 9;
-        for (var i = 0; i < Steps; i++)
+        const int Steps = 28;
+        const float Windup = 0.1f, Sweep = 0.17f, Inner = 0.16f;
+        var (points, uvs, indices) = (new Vector3[(Steps + 1) * 2], new Vector2[(Steps + 1) * 2], new List<int>());
+        for (var i = 0; i <= Steps; i++)
         {
-            var angle = yaw + Mathf.DegToRad(half) * (2f * i / (Steps - 1) - 1);
+            var share = i / (float)Steps;
+            var angle = Mathf.DegToRad(half) * 1.15f * (1 - 2 * share);
             var way = new Vector3(MathF.Cos(angle), 0, MathF.Sin(angle));
-            Bolt(at + way * reach * 0.3f, at + way * reach, colour, 1.3f, 0.3f + 0.04f * i);
+            var drop = Vector3.Up * Mathf.Lerp(0.9f, -0.7f, share);
+            (points[i * 2], uvs[i * 2]) = (way * reach * Inner, new Vector2(share, 0));
+            (points[i * 2 + 1], uvs[i * 2 + 1]) = (way * reach + drop, new Vector2(share, 1));
+            if (i < Steps)
+                indices.AddRange([i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2]);
         }
-        Light(at, colour, 4, reach * 1.6f, 0.25f);
+        var arrays = new Godot.Collections.Array();
+        arrays.Resize((int)Mesh.ArrayType.Max);
+        arrays[(int)Mesh.ArrayType.Vertex] = points;
+        arrays[(int)Mesh.ArrayType.TexUV] = uvs;
+        arrays[(int)Mesh.ArrayType.Index] = indices.ToArray();
+        var mesh = new ArrayMesh();
+        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        var cut = new MeshInstance3D { Name = "Slash", Mesh = mesh, MaterialOverride = SweepSkin.Value, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+        cut.SetInstanceShaderParameter("colour", new Vector3(colour.R, colour.G, colour.B));
+        cut.SetInstanceShaderParameter("head", -1f);
+        AddChild(cut);
+        cut.GlobalTransform = new Transform3D(new Basis(Vector3.Up, -yaw), at);
+        var tween = cut.CreateTween();
+        tween.TweenInterval(Windup);
+        tween.TweenMethod(Callable.From<float>(h => cut.SetInstanceShaderParameter("head", h)), 0f, 1f, Sweep).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+        tween.TweenCallback(Callable.From(() => Light(at + new Vector3(MathF.Cos(yaw), 0, MathF.Sin(yaw)) * reach * 0.5f, colour, 2.5f, reach * 1.3f, 0.2f)));
+        tween.TweenMethod(Callable.From<float>(f =>
+        {
+            cut.SetInstanceShaderParameter("fade", f);
+            cut.SetInstanceShaderParameter("head", 1 + (1 - f) * 0.5f);
+        }), 1f, 0f, 0.22f);
+        tween.TweenCallback(Callable.From(cut.QueueFree));
     }
 }

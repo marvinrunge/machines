@@ -320,11 +320,15 @@ public class ArenaGrowthTests
     [Fact]
     public void Burnt_ground_hurts_and_makes_plates_weaker()
     {
-        var (world, _, foe) = Duel("knight4", apart: 14);
-        var before = Life(foe);
+        var (world, mine, foe) = Duel("knight4", apart: 5);
+        var (before, from) = (Life(foe), mine.Position);
         Assert.Null(Use(world, 0, foe.Position));
         Battles.Run(world, 2);
-        Assert.InRange(before - Life(foe), 30, 60);
+        // Its jets carry it back out of the fire, which reaches from before it to where it stands now.
+        Assert.InRange(from.X - mine.Position.X, 8, 20);
+        var trail = Assert.Single(world.Arena!.Zones);
+        Assert.InRange(trail.At.X - trail.Length / 2, mine.Position.X, mine.Position.X + mine.Radius + 3);
+        Assert.True(before - Life(foe) is >= 30 and <= 60, $"{before - Life(foe)}");
         Assert.True(world.Arena!.Statuses[foe.Id].HotUntil > world.Time);
         Battles.Run(world, 2.2f);
         Assert.Empty(world.Arena.Zones);
@@ -352,8 +356,20 @@ public class ArenaGrowthTests
         second.Position = foe.Position + new Vector2(10, 0);
         var (one, two, from) = (Life(foe), Life(second), mine.Position);
         world.PlayerYaws[mine.Id] = 0;
+        var powers = world.Arena!.Heroes[Arenas.Player(world, 0, 0)].Powers;
+        // The key only makes it ready, and a second press lets it be; a trigger held all along does not set it off.
         Assert.Null(Use(world, 2, foe.Position));
-        Battles.Run(world, ArenaPower.BeamTime + 0.2f);
+        Assert.Equal(2, powers.Armed);
+        Assert.Null(Use(world, 2, foe.Position));
+        Assert.Equal(-1, powers.Armed);
+        world.PlayerWeapons[mine.Id] = -1;
+        Assert.Null(Use(world, 2, foe.Position));
+        Hold(world, mine, 0.5f);
+        Assert.Equal(2, powers.Armed);
+        (one, two) = (Life(foe), Life(second));
+        Battles.Run(world, 0.2f);
+        Hold(world, mine, ArenaPower.BeamTime + 0.2f);
+        Assert.Equal(-1, powers.Armed);
         Assert.True(one - Life(foe) > 120 && two - Life(second) > 120, $"{one - Life(foe)}, {two - Life(second)}");
         Assert.True(Vector2.Distance(from, mine.Position) < 0.5f);
     }
@@ -365,6 +381,11 @@ public class ArenaGrowthTests
         var (from, stood) = (mine.Position, foe.Position);
         Assert.Null(Use(world, 0, foe.Position));
         Battles.Run(world, 0.6f);
+        // It goes with the next shot, not with the key.
+        Assert.Equal(from, mine.Position);
+        world.PlayerYaws[mine.Id] = 0;
+        world.PlayerAims[mine.Id] = (foe.Position, null);
+        Hold(world, mine, 0.8f);
         Assert.InRange(foe.Position.X - stood.X, 4, 7);
         Assert.InRange(from.X - mine.Position.X, 5, 9);
     }
@@ -426,15 +447,26 @@ public class ArenaGrowthTests
     }
 
     [Fact]
-    public void Mines_lie_in_a_row_and_nine_at_most()
+    public void Mines_are_laid_one_by_one_from_a_store_and_nine_at_most()
     {
         var (world, mine, foe) = Duel("spy3", apart: 90);
-        for (var i = 0; i < 4; i++)
+        var open = mine.Position;
+        for (var i = 0; i < ArenaPower.MineStock; i++)
         {
-            Assert.Null(Use(world, 0, mine.Position + new Vector2(0, 5)));
-            Battles.Run(world, 12.1f);
-            mine.Position -= new Vector2(12, 0);
+            Assert.Null(Use(world, 0, mine.Position));
+            world.Step();
+            Assert.Equal(i + 1, world.LandMines.Count);
+            Battles.Run(world, ArenaPower.MineGap + 0.1f);
+            mine.Position -= new Vector2(14, 0);
         }
+        Assert.NotNull(Use(world, 0, mine.Position));
+        for (var i = ArenaPower.MineStock; i < ArenaPower.MostMines + 2; i++)
+        {
+            Battles.Run(world, 8.1f);
+            Assert.Null(Use(world, 0, mine.Position));
+            mine.Position = open + new Vector2(-14 * (i % 4), i < 8 ? 14 : -14);
+        }
+        world.Step();
         Assert.Equal(ArenaPower.MostMines, world.LandMines.Count);
         var player = Arenas.Player(world, 1, 0);
         Assert.False(world.SeesMine(world.LandMines[0], player));
@@ -520,9 +552,14 @@ public class ArenaGrowthTests
             world.Arena.Zones.Clear();
             var shown = world.SkillAreas(state, slot, aim);
             Assert.Null(Use(world, slot, aim));
-            Assert.Equal(world.Arena.Zones.Select(z => (z.At, z.Length, z.Radius)), shown.Select(a => (a.At, a.Length, a.Radius)));
+            if (chassis == "knight4")
+                Battles.Run(world, ArenaPower.BurnDash + 0.1f);
+            Assert.Equal(world.Arena.Zones.Select(z => (z.At, z.Length, z.Radius)).Select(Rounded), shown.Select(a => (a.At, a.Length, a.Radius)).Select(Rounded));
         }
     }
+
+    private static (int, int, int, int) Rounded((Vector2 At, float Length, float Radius) area) =>
+        ((int)MathF.Round(area.At.X), (int)MathF.Round(area.At.Y), (int)MathF.Round(area.Length), (int)MathF.Round(area.Radius * 10));
 
     /// <summary>What the HUD says of a growing hero: its abilities, the change waited for and the choice due.</summary>
     [Fact]
@@ -618,6 +655,11 @@ public class ArenaGrowthTests
         Assert.Null(Use(world, 0, mine.Position + new Vector2(12, 0)));
         world.Step();
         var turret = Assert.Single(world.Arena!.Turrets);
+        Assert.False(turret.Building.Complete);
+        Assert.Same(turret.Building, world.ArenaSiteOf(mine));
+        Battles.Run(world, ArenaPower.TurretBuild + 0.1f);
+        Assert.True(turret.Building.Complete);
+        Assert.Null(world.ArenaSiteOf(mine));
         var before = Life(foe);
         Battles.Run(world, 12);
         // A tower misses now and then, and armour mends a little.
@@ -625,6 +667,21 @@ public class ArenaGrowthTests
         Battles.Run(world, ArenaPower.TurretTime);
         Assert.Empty(world.Arena.Turrets);
         Assert.Null(world.Find<Construction>(turret.Building.Id));
+        Assert.Equal(free, Open(world));
+    }
+
+    [Fact]
+    public void A_turret_is_lost_when_its_builder_leaves_it()
+    {
+        var (world, mine, _) = Duel("dozer1", apart: 160);
+        mine.Position = world.Arena!.Map.Boss.Position;
+        var free = Open(world);
+        Assert.Null(Use(world, 0, mine.Position + new Vector2(12, 0)));
+        Battles.Run(world, ArenaPower.TurretBuild / 2);
+        Assert.Single(world.Arena.Turrets);
+        mine.Position -= new Vector2(ArenaPower.TurretLeash + 5, 0);
+        Battles.Run(world, 0.1f);
+        Assert.Empty(world.Arena.Turrets);
         Assert.Equal(free, Open(world));
     }
 
@@ -645,7 +702,7 @@ public class ArenaGrowthTests
     }
 
     [Fact]
-    public void An_energy_wall_stops_the_enemys_shots_and_lets_its_own_through()
+    public void A_steel_wall_stops_the_shots_of_both_sides()
     {
         float Hurt(bool wall, bool own)
         {
@@ -664,7 +721,53 @@ public class ArenaGrowthTests
         }
         Assert.True(Hurt(false, own: false) > 10);
         Assert.Equal(0, Hurt(true, own: false));
-        Assert.True(Hurt(true, own: true) > 10);
+        Assert.True(Hurt(false, own: true) > 10);
+        Assert.Equal(0, Hurt(true, own: true));
+    }
+
+    [Fact]
+    public void A_steel_wall_closes_the_way_and_frees_it_when_shot_down_or_worn_out()
+    {
+        var (world, mine, foe) = Duel("dozer1", apart: 40);
+        var free = Open(world);
+        Assert.Null(Use(world, 1, foe.Position));
+        world.Step();
+        var wall = Assert.Single(world.Arena!.Zones);
+        Assert.False(world.Nav.IsFree(wall.At, Machines.Sim.Navigation.Mobility.Land));
+        Assert.True(Open(world) < free);
+        var whole = wall.Left;
+        world.PlayerAims[foe.Id] = (mine.Position, null);
+        Hold(world, foe, 3);
+        Assert.True(wall.Left < whole, $"{wall.Left} of {whole}");
+        Battles.Run(world, ArenaPower.WallTime);
+        Assert.Empty(world.Arena.Zones);
+        Assert.Equal(free, Open(world));
+    }
+
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(5, false)]
+    [InlineData(5, true)]
+    public void A_grenade_reaches_further_with_each_stage_and_its_upgrade(int level, bool heavy)
+    {
+        var (world, _, foe) = Duel("grunt3", level: level, apart: 20);
+        if (heavy)
+            Choose(world, 1, 0);
+        Assert.Null(Use(world, 0, foe.Position));
+        world.Step();
+        var stage = ArenaLines.StageAt(level);
+        Assert.Equal((6 + stage * ArenaPower.GrenadeGrows) * (heavy ? ArenaPower.GrenadeWider : 1), Assert.Single(world.Arena!.Zones).Radius, 3);
+    }
+
+    /// <summary>Runs on with a machine's trigger held, and lets it go.</summary>
+    private static void Hold(GameWorld world, Machine machine, float seconds)
+    {
+        for (var t = 0f; t < seconds; t += GameWorld.Dt)
+        {
+            world.PlayerWeapons[machine.Id] = -1;
+            world.Step();
+        }
+        world.PlayerWeapons.Remove(machine.Id);
     }
 
     [Fact]

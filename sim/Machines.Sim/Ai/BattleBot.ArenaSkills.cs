@@ -30,6 +30,9 @@ public sealed partial class BattleBot
         {
             if (world.WhyNoSkill(state, slot) is not null)
                 continue;
+            // One made ready waits for the next shot; another use would let it go.
+            if (mine.Powers.Armed == slot)
+                continue;
             if (mine.Skill(slot) is var skill && Aim(skill) is { } at)
             {
                 Issue(new ArenaSkillCommand(side, slot, at));
@@ -72,8 +75,8 @@ public sealed partial class BattleBot
                 case "leap":
                     return near is not null && distance is > 6 and < 38 && near.HitPoints < near.MaxHitPoints * 0.5f && health > 0.4f && !IntoTower(near) ? near.Position : null;
                 case "burn":
-                    return near is not null && distance < 17 ? near.Position
-                        : troops.Count(t => hero.DistanceTo(t) < 18) >= 3 ? Nearest(troops, hero.Position, 30)?.Position : null;
+                    return near is not null && distance < 9 ? near.Position
+                        : troops.Count(t => hero.DistanceTo(t) < 9) >= 3 ? Nearest(troops, hero.Position, 30)?.Position : null;
                 case "overload":
                     return near is not null && distance < 55 && health > 0.3f ? hero.Position : null;
                 case "beam":
@@ -99,7 +102,7 @@ public sealed partial class BattleBot
                             || arena.Troops.Count(t => t.Team == team && !t.Machine.IsDead && hero.DistanceTo(t.Machine) < skill.Width) >= 4) ? hero.Position : null;
                 case "mines":
                     var foe = near ?? Nearest(troops, hero.Position, 50);
-                    return foe is not null ? foe.Position : null;
+                    return foe is not null && world.LandMines.All(m => m.Owner != player || Vector2.Distance(m.Position, hero.Position) > 5) ? foe.Position : null;
                 case "smoke":
                     return hit && health < 0.55f ? hero.Position : null;
                 default:

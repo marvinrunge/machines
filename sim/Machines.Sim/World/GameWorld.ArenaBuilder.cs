@@ -6,7 +6,7 @@ using Machines.Sim.Survival;
 namespace Machines.Sim.World;
 
 /// <summary>
-/// What the two helpers of a growing arena bring along (user 2026-12-28): the turrets, the wall and the red alert of the
+/// What the two helpers of a growing arena bring along (user 2026-12-28): the turrets it builds, the wall and the red alert of the
 /// builder's line, and the healing gun of the tactician's second variant.
 /// </summary>
 public sealed partial class GameWorld
@@ -22,14 +22,14 @@ public sealed partial class GameWorld
     /// The nearest place to a point a turret can stand on: even ground with room to drive round it on every side, so that it
     /// never closes a way, off the cores and clear of every machine. Null when there is none close by.
     /// </summary>
-    private Vector2? TurretSpot(Vector2 at)
+    private Vector2? TurretSpot(Vector2 at, float size)
     {
         var spec = Data.Parm.Construction($"{TurretWorks.Type} {TurretWorks.SubType}");
         bool Fits(Vector2 place)
         {
             if (!Nav.OnPlanet(place))
                 return false;
-            var probe = new Construction(0, Race.Red, place, spec, spec.Level(TurretWorks.Level), 0);
+            var probe = new Construction(0, Race.Red, place, spec, spec.Level(TurretWorks.Level), 0, size);
             var room = new Vector2(ArenaPower.TurretRoom);
             return Nav.IsAreaFree((probe.Footprint.Min - room, probe.Footprint.Max + room))
                 && Arena!.Buildings.All(b => b.Kind != ArenaKind.Core || b.Down || probe.DistanceFrom(b.Building.Position) > ArenaPower.TurretFromCore)
@@ -51,7 +51,13 @@ public sealed partial class GameWorld
         return null;
     }
 
-    /// <summary>A turret stands at once, as strong as its builder's stage and level; beyond the most the oldest goes.</summary>
+    /// <summary>How big a hero's turrets stand: with each stage of its own bigger.</summary>
+    private static float TurretSizeOf(ArenaHero hero) => 1 + hero.Stage * ArenaPower.TurretGrows;
+
+    /// <summary>
+    /// A turret is begun, to be as strong as its builder's stage and level; beyond the most the oldest goes. Its builder works on
+    /// it from close by until it stands (user 2026-12-29: "so ähnlich bauen wie im Spiel").
+    /// </summary>
     private void SetUpTurret(ArenaRun arena, WiredState state, ArenaHero hero, int team, Vector2 at, Vector2 way)
     {
         var most = hero.Has("turret2") ? ArenaPower.TurretsMore : ArenaPower.Turrets;
@@ -67,10 +73,40 @@ public sealed partial class GameWorld
         {
             HitPoints = (int)MathF.Round(ArenaPower.TurretHitPoints * strong), Armour = (int)MathF.Round(ArenaPower.TurretArmour * strong), Damage = damage,
         };
-        var building = AddArenaWorks(state.Race, works, new ArenaPlace(at.X, at.Y, (turn + 360) % 360));
+        var building = AddArenaWorks(state.Race, works, new ArenaPlace(at.X, at.Y, (turn + 360) % 360), TurretSizeOf(hero), complete: false);
         building.GiveTo(state.Player);
-        arena.Turrets.Add(new ArenaTurret(building, state.Player, team, Time, Time + ArenaPower.TurretTime));
+        hero.Powers.Site = building.Id;
+        arena.Turrets.Add(new ArenaTurret(building, state.Player, team, Time, Time + ArenaPower.TurretBuild, Time + ArenaPower.TurretBuild + ArenaPower.TurretTime));
         Raise(new GameEvent(GameEventKind.WiredTowerPlaced, building.Id, building.Position, Detail: "bolter2", Player: state.Player));
+    }
+
+    /// <summary>The building a hero of the builder's line works on now, or null.</summary>
+    public Construction? ArenaSiteOf(Machine machine) => GrownHero(machine) is { Powers.Site: not 0 and var site } ? Find<Construction>(site) : null;
+
+    /// <summary>The turret rises while its builder is near it and at work; one it leaves, or is kept from, is lost, and half the wait with it.</summary>
+    private void UpdateSite(ArenaHero hero, Machine machine)
+    {
+        var arena = Arena!;
+        if (arena.Turrets.Find(t => t.Building.Id == hero.Powers.Site) is not { Building.IsDead: false } turret)
+        {
+            hero.Powers.Site = 0;
+            return;
+        }
+        if (Stunned(hero, machine) || Silenced(machine) || turret.Building.DistanceFrom(machine.Position) > ArenaPower.TurretLeash)
+        {
+            hero.Powers.Site = 0;
+            hero.ReadyAt[0] = MathF.Min(hero.ReadyAt[0], Time + hero.Skill(0).Wait / 2);
+            TakeDown(arena, turret);
+            Raise(new GameEvent(GameEventKind.ArenaSkillLanded, machine.Id, turret.Building.Position, null, "turret lost", Player: turret.Owner));
+            return;
+        }
+        turret.Building.AddConstruction(turret.Building.Stats.Cost * Dt / ArenaPower.TurretBuild);
+        if (!Came(turret.Built))
+            return;
+        if (!turret.Building.Complete)
+            turret.Building.AddConstruction(turret.Building.Stats.Cost);
+        hero.Powers.Site = 0;
+        Raise(new GameEvent(GameEventKind.ArenaSkillLanded, machine.Id, turret.Building.Position, turret.Building.Id, "turret", Player: turret.Owner));
     }
 
     private void UpdateTurrets(ArenaRun arena)
@@ -83,7 +119,8 @@ public sealed partial class GameWorld
                 if (turret.Building.LastHitByPlayer is { } by && arena.Heroes.ContainsKey(by) && Battle!.TeamOf(by) != turret.Team)
                     Reward(by, ArenaPower.TurretCredits, ArenaPower.TurretXp, turret.Building.Position);
             }
-            else if (Came(turret.Until))
+            // One whose builder fell over it is lost as well.
+            else if (Came(turret.Until) || !turret.Building.Complete && arena.Heroes[turret.Owner].Powers.Site != turret.Building.Id)
                 TakeDown(arena, turret);
         }
     }
@@ -116,21 +153,70 @@ public sealed partial class GameWorld
 
     // ---- the wall -----------------------------------------------------------------------------------
 
-    /// <summary>Where on its way a shot of a race meets an energy wall of its enemies, as a share of it; null when none is in between.</summary>
-    private float? WallBetween(Race race, Vector2 from, Vector2 to)
+    /// <summary>A wall rises: it closes the ground it stands on, and whatever stood there is put beside it.</summary>
+    private void Raise(ArenaZone wall)
     {
-        float? first = null;
+        wall.Left = wall.Whole = ArenaPower.WallHitPoints * wall.Share;
+        var across = new Vector2(-wall.Way.Y, wall.Way.X);
+        foreach (var machine in Machines.Where(m => !m.IsDead && m.Inside is null && m.Stats.Locomotion != Locomotion.Glider).ToList())
+        {
+            var to = machine.Position - wall.At;
+            var (along, aside) = (Vector2.Dot(to, wall.Way), MathF.Abs(Vector2.Dot(to, across)));
+            var room = wall.Length / 2 + machine.Radius + 1;
+            if (aside < wall.Radius + machine.Radius && MathF.Abs(along) < room && !Rooted(machine))
+                Shove(machine, wall.Way * ((along >= 0 ? room : -room) - along));
+        }
+        var steps = (int)MathF.Ceiling(wall.Radius);
+        for (var i = -steps; i <= steps; i++)
+        {
+            var place = wall.At + across * (wall.Radius * i / steps);
+            if (!Nav.OnPlanet(place) || wall.Closed.Exists(c => Nav.Cell(c) == Nav.Cell(place)))
+                continue;
+            wall.Closed.Add(place);
+            Nav.SetBuilding((place, place), present: true);
+        }
+        foreach (var machine in Machines.Where(m => !m.IsDead && m.Inside is null && Vector2.Distance(m.Position, wall.At) < wall.Radius + 12).ToList())
+        {
+            if (!Nav.IsFree(machine.Position, MobilityOf(machine)))
+                machine.Position = FreeSpotFor(machine.Position, machine.Radius, MobilityOf(machine), machine);
+        }
+    }
+
+    /// <summary>A wall that goes frees its ground.</summary>
+    private void Lower(ArenaZone wall)
+    {
+        foreach (var place in wall.Closed)
+            Nav.SetBuilding((place, place), present: false);
+        wall.Closed.Clear();
+    }
+
+    /// <summary>The enemy's shots wear a wall down; its own side's only stop at it.</summary>
+    private void BatterWall(ArenaZone wall, Race by, float damage)
+    {
+        if (wall.Left <= 0 || !AreEnemies(by, Players.RaceOf(wall.Owner)))
+            return;
+        wall.Left -= damage;
+        if (wall.Left > 0)
+            return;
+        wall.Until = Time;
+        Raise(new GameEvent(GameEventKind.ArenaSkillLanded, 0, wall.At, wall.Id, "wall down", Player: wall.Owner));
+    }
+
+    /// <summary>Where on its way a shot meets a builder's wall, as a share of it, and which; null when none is in between.</summary>
+    private (float Share, ArenaZone Wall)? WallBetween(Vector2 from, Vector2 to)
+    {
+        (float Share, ArenaZone Wall)? first = null;
         foreach (var zone in Arena!.Zones)
         {
-            if (zone.Kind != "wall" || !AreEnemies(race, Players.RaceOf(zone.Owner)))
+            if (zone.Kind != "wall" || Came(zone.Until))
                 continue;
             var (before, after) = (Vector2.Dot(from - zone.At, zone.Way), Vector2.Dot(to - zone.At, zone.Way));
             if (before > 0 == after > 0)
                 continue;
             var share = before / (before - after);
             var aside = Vector2.Lerp(from, to, share) - zone.At;
-            if (MathF.Abs(aside.X * zone.Way.Y - aside.Y * zone.Way.X) <= zone.Radius && (first is null || share < first))
-                first = share;
+            if (MathF.Abs(aside.X * zone.Way.Y - aside.Y * zone.Way.X) <= zone.Radius && (first is null || share < first.Value.Share))
+                first = (share, zone);
         }
         return first;
     }

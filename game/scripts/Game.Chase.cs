@@ -63,6 +63,12 @@ public partial class Game
         SetChase(!ChaseWanted);
     }
 
+    /// <summary>For a film of an ability (ArenaDriver's "side"): where the camera stands about the hero, degrees round from its sight, degrees up, metres away.</summary>
+    public static (float Turn, float Up, float Away)? FilmFrom { get; set; }
+
+    /// <summary>The film looks at the nearest of its own lanes' towers instead ("tower=1").</summary>
+    public static bool FilmTower { get; set; }
+
     private void SetChase(bool chase)
     {
         if (ChaseWanted == chase)
@@ -161,6 +167,16 @@ public partial class Game
         var inside = World.Growing ? view.Bounds.Grow(0.4f / view.Scale.X).HasPoint(view.ToLocal(camera)) : ChaseCamera.InsideHero(Of(camera), Of(centre), radius);
         _firstPersonCamera.CullMask = inside ? ~ActorView.DrivenLayer & 0xFFFFF : 0xFFFFF;
         _chaseSpot = (camera, pivot, placed.Arm);
+        if (FilmFrom is { } film)
+        {
+            var round = _aimYaw + Mathf.DegToRad(film.Turn);
+            var low = Mathf.DegToRad(film.Up);
+            var centred = FilmTower && World.Arena?.Buildings.FirstOrDefault(b => b.Kind == Machines.Sim.Survival.ArenaKind.Tower && b.Building.Owner == machine.Owner) is { } tower
+                && _views.TryGetValue(tower.Building.Id, out var standing) ? standing.Centre : view.Centre;
+            _firstPersonCamera.GlobalPosition = centred + new Vector3(MathF.Cos(round) * MathF.Cos(low), MathF.Sin(low), MathF.Sin(round) * MathF.Cos(low)) * film.Away;
+            _firstPersonCamera.LookAt(centred, Vector3.Up);
+            _firstPersonCamera.CullMask = 0xFFFFF;
+        }
         // The cabin's hum is a sound from inside; from behind the engine is heard instead.
         view.LeaveCabinSound();
         // The ears at the faceplate, facing where the view looks.

@@ -152,6 +152,9 @@ public static class TerrainMaterials
     /// <summary>How far the map is softened, in metres.</summary>
     private const float Softening = 3f;
 
+    /// <summary>How far the sulphur's and the moons' lava's map is softened, metres: grey specks within them close, their edge goes by noise.</summary>
+    private const float CrustSoftening = 2.2f;
+
     /// <summary>
     /// The material map's noise picture, along a side; and how far the borders wander over a couple of hundred metres
     /// (the original's tiles laid them in steps tens of metres long), in metres.
@@ -390,7 +393,7 @@ public static class TerrainMaterials
 
         // The natural tiles and what their pictures show.
         var natural = new Dictionary<int, StandardMaterial3D>();
-        var pictures = new Dictionary<Texture2D, (byte[] Class, byte[] Shade)>();
+        var pictures = new Dictionary<Texture2D, (byte[] Class, byte[] Shade, byte[] Colour)>();
         var roads = new HashSet<int>();
         for (var s = 0; s < terrain.GetSurfaceCount(); s++)
         {
@@ -413,7 +416,7 @@ public static class TerrainMaterials
 
         var cell = Mathf.Max(FinestCell, Mathf.Max(width, depth) / MaxCells);
         var (columns, rows) = (Mathf.CeilToInt(width / cell), Mathf.CeilToInt(depth / cell));
-        var (weights, shade, context) = Paint(terrain, natural, pictures, cell, columns, rows, family.Slots.Length);
+        var (weights, shade, context, colours) = Paint(terrain, natural, pictures, cell, columns, rows, family.Slots.Length, Sulphur.Contains(family.Planets[0]));
         if (System.Environment.GetEnvironmentVariable("MACHINES_MATERIAL_MAP") is { Length: > 0 } dump)
         {
             Dump(dump, weights, shade, columns, rows);
@@ -422,6 +425,9 @@ public static class TerrainMaterials
 
         var map = ImageTexture.CreateFromImage(Image.CreateFromData(columns, rows, false, Image.Format.Rgba8, weights));
         var shadeMap = ImageTexture.CreateFromImage(Image.CreateFromData(columns, rows, false, Image.Format.L8, shade));
+        // The old pictures' own colours in one map: what is drawn from them (lava, sulphur) meets across the tiles by it.
+        var drawnAnew = Lava.Contains(family.Planets[0]) || Sulphur.Contains(family.Planets[0]);
+        var oldMap = drawnAnew ? ImageTexture.CreateFromImage(Image.CreateFromData(columns, rows, false, Image.Format.Rgb8, colours)) : null;
         var contextMap = ImageTexture.CreateFromImage(Image.CreateFromData(context.Columns, context.Rows, false, Image.Format.Rg8, context.Data));
         var (lights, lightColumns, lightRows) = Light(ground, natural.Keys, width, depth);
         var lightMap = ImageTexture.CreateFromImage(Image.CreateFromData(lightColumns, lightRows, false, Image.Format.Rgb8, lights));
@@ -472,6 +478,8 @@ public static class TerrainMaterials
                 if (LavaMaps is { } lavaMaps)
                     shader.SetShaderParameter("lava_maps", lavaMaps);
                 shader.SetShaderParameter("sulphur_ground", Sulphur.Contains(family.Planets[0]));
+                if (oldMap is not null)
+                    shader.SetShaderParameter("old_map", oldMap);
                 // Only the green planets keep water in their painted tiles (the hills keep their water tiles whole).
                 shader.SetShaderParameter("water_ground", family.Planets[0] == "m_green");
                 shader.SetShaderParameter("true_sides", TrueSides.Contains(planet));
@@ -519,7 +527,7 @@ public static class TerrainMaterials
     /// colour (4 where the old picture stays), and how light the texel is against the picture's other texels of that
     /// material (128 = as light; 0 to 255 = none to twice).
     /// </summary>
-    private static (byte[] Class, byte[] Shade) Classify(Texture2D picture, Family family, bool road = false)
+    private static (byte[] Class, byte[] Shade, byte[] Colour) Classify(Texture2D picture, Family family, bool road = false)
     {
         var classes = new byte[Grid * Grid];
         var shade = new byte[Grid * Grid];
@@ -527,7 +535,7 @@ public static class TerrainMaterials
         if (picture.GetImage() is not { } source || source.IsEmpty())
         {
             Array.Fill(classes, (byte)4);
-            return (classes, shade);
+            return (classes, shade, new byte[Grid * Grid * 3]);
         }
         var image = (Image)source.Duplicate();
         if (image.IsCompressed())
@@ -564,7 +572,7 @@ public static class TerrainMaterials
             var mean = sum[classes[i]] / Math.Max(count[classes[i]], 1);
             shade[i] = (byte)Math.Clamp(Mathf.RoundToInt(light[i] / Mathf.Max(mean, 1e-3f) * 128), 0, 255);
         }
-        return (classes, shade);
+        return (classes, shade, data);
     }
 
     /// <summary>
@@ -573,23 +581,23 @@ public static class TerrainMaterials
     /// Four bytes a cell for the slots' shares (what is left keeps the old picture), and one for the brightness; and
     /// the context map (see <see cref="Context"/>).
     /// </summary>
-    private static (byte[] Weights, byte[] Shade, (byte[] Data, int Columns, int Rows) Context) Paint(Mesh terrain, Dictionary<int, StandardMaterial3D> natural,
-        Dictionary<Texture2D, (byte[] Class, byte[] Shade)> pictures, float cell, int columns, int rows, int slots)
+    private static (byte[] Weights, byte[] Shade, (byte[] Data, int Columns, int Rows) Context, byte[] Colours) Paint(Mesh terrain, Dictionary<int, StandardMaterial3D> natural,
+        Dictionary<Texture2D, (byte[] Class, byte[] Shade, byte[] Colour)> pictures, float cell, int columns, int rows, int slots, bool crust)
     {
-        var triangles = new List<(Vector2 A, Vector2 B, Vector2 C, Vector2 Ua, Vector2 Ub, Vector2 Uc, float Flat, byte[] Class, byte[] Shade)>();
+        var triangles = new List<(Vector2 A, Vector2 B, Vector2 C, Vector2 Ua, Vector2 Ub, Vector2 Uc, float Flat, byte[] Class, byte[] Shade, byte[] Colour)>();
         foreach (var (s, material) in natural)
         {
             var arrays = terrain.SurfaceGetArrays(s);
             var vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             var uvs = arrays[(int)Mesh.ArrayType.TexUV].AsVector2Array();
             var indices = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
-            var (classes, lightness) = pictures[material.AlbedoTexture];
+            var (classes, lightness, colour) = pictures[material.AlbedoTexture];
             for (var t = 0; t + 2 < indices.Length; t += 3)
             {
                 var (a, b, c) = (vertices[indices[t]], vertices[indices[t + 1]], vertices[indices[t + 2]]);
                 var flat = Mathf.Abs((b - a).Cross(c - a).Normalized().Y);
                 triangles.Add((new Vector2(a.X, a.Z), new Vector2(b.X, b.Z), new Vector2(c.X, c.Z),
-                    uvs[indices[t]], uvs[indices[t + 1]], uvs[indices[t + 2]], flat, classes, lightness));
+                    uvs[indices[t]], uvs[indices[t + 1]], uvs[indices[t + 2]], flat, classes, lightness, colour));
             }
         }
 
@@ -598,6 +606,7 @@ public static class TerrainMaterials
         var classOf = new byte[cells];
         var shadeOf = new byte[cells];
         var flatOf = new float[cells];
+        var colourOf = new byte[cells * 3];
         Array.Fill(classOf, none);
         Array.Fill(flatOf, -1);
         // Cells that only take a neighbour's material keep the middle brightness.
@@ -646,12 +655,27 @@ public static class TerrainMaterials
                         var tx = Math.Clamp((int)((uv.X - MathF.Floor(uv.X)) * Grid), 0, Grid - 1);
                         var ty = Math.Clamp((int)((uv.Y - MathF.Floor(uv.Y)) * Grid), 0, Grid - 1);
                         (classOf[o], shadeOf[o], flatOf[o]) = (t.Class[ty * Grid + tx], t.Shade[ty * Grid + tx], t.Flat);
+                        t.Colour.AsSpan((ty * Grid + tx) * 3, 3).CopyTo(colourOf.AsSpan(o * 3));
                     }
                 }
             }
         });
 
         var context = Context(classOf, flatOf, cell, columns, rows);
+
+        // Where sulphur lies the ground is painted on under it, and the map of colours says how much sulphur (red) and lava (green)
+        // lies there: read from the pictures cell by cell the crust kept their coarse texels, blocks and smears of grey (user
+        // 2026-12-29: "Siehst du die harten Kanten?"). The shader draws its edge.
+        if (crust)
+            Parallel.For(0, cells, o =>
+            {
+                var (r, g, b) = (Linear(colourOf[o * 3] / 255f), Linear(colourOf[o * 3 + 1] / 255f), Linear(colourOf[o * 3 + 2] / 255f));
+                var lava = Mathf.SmoothStep(0.1f, 0.25f, r - Math.Max(g, b) * 1.1f);
+                var sulphur = Mathf.SmoothStep(0.06f, 0.16f, Math.Min(r, g) - b) * (1 - Mathf.SmoothStep(0.25f, 0.4f, Math.Abs(r - g))) * (1 - lava);
+                (colourOf[o * 3], colourOf[o * 3 + 1], colourOf[o * 3 + 2]) = ((byte)(255 * sulphur), (byte)(255 * lava), 0);
+                if (classOf[o] == 4)
+                    (classOf[o], shadeOf[o]) = (0, 128);
+            });
 
         // Cells beside the natural tiles (under roads, walls, water) take their neighbours', so nothing fades at the edge.
         for (var pass = 0; pass < 6; pass++)
@@ -687,7 +711,8 @@ public static class TerrainMaterials
         var radius = Math.Max(1, Mathf.RoundToInt(Softening / cell));
         Soften(weights, columns, rows, 4, radius);
         Soften(shade, columns, rows, 1, radius);
-        return (weights, shade, context);
+        Soften(colourOf, columns, rows, 3, crust ? Math.Max(1, Mathf.RoundToInt(CrustSoftening / cell)) : 2);
+        return (weights, shade, context, colourOf);
     }
 
     /// <summary>
@@ -1055,6 +1080,9 @@ public static class TerrainMaterials
             uniform bool lava_ground = false;
             uniform sampler2DArray lava_maps : source_color, filter_linear_mipmap, repeat_enable;
             uniform bool sulphur_ground = false;
+            // The old pictures' colours over the whole map, a little soft: beside a tile's rim lava and sulphur are read from it, as
+            // the pictures of two tiles do not always go on in one another there and left hard straight edges.
+            uniform sampler2D old_map : source_color, filter_linear, repeat_disable;
             // The water the shore tiles keep, drawn anew (WaterGlsl), on the planets that have water.
             uniform bool water_ground = false;
             // The relief of the side pictures as they lie, the same on either face; else turned by the face, which lights
@@ -1293,30 +1321,52 @@ public static class TerrainMaterials
                     old = mix(old, mix(vec3(0.03), vec3(0.78, 0.58, 0.04), yellow), band);
                 }
                 vec3 glow = vec3(0.0);
+                float rim = 0.0;
+                vec3 over = vec3(0.0);
+                if (lava_ground && !sulphur_ground) {
+                    vec2 inside = min(fract(UV), 1.0 - fract(UV));
+                    // Its width wanders, so that no frame shows round the tiles.
+                    float wide = 0.13 + 0.12 * texture(warp, world_pos.xz / 23.0).r;
+                    rim = 1.0 - smoothstep(0.02, wide, min(inside.x, inside.y));
+                    over = texture(old_map, world_pos.xz / map_size).rgb;
+                    old = mix(old, over, rim);
+                }
                 // Told apart by the old picture's colour: lava is red to orange (and its brightest spots, yellow, lie
                 // in red), sulphur yellow.
-                float lava = lava_ground ? smoothstep(0.1, 0.25, old.r - max(old.g, old.b) * 1.1) : 0.0;
+                float lava = lava_ground && !sulphur_ground ? smoothstep(0.1, 0.25, old.r - max(old.g, old.b) * 1.1) : 0.0;
                 if (lava > 0.0) {
                     // Hot and open where the old picture was brightest, crusted towards its rim.
                     vec3 heat_glow;
-                    float bright = dot(textureLod(albedo_tex, UV, 3.0).rgb, vec3(0.5, 0.4, 0.1));
+                    float bright = dot(mix(textureLod(albedo_tex, UV, 3.0).rgb, over, rim), vec3(0.5, 0.4, 0.1));
                     vec3 melt = lava_at(lava_maps, warp, world_pos, 0.2 + 0.9 * bright, TIME, heat_glow);
                     old = mix(old, melt, lava);
                     glow = heat_glow * lava;
                 }
-                float sulphur = sulphur_ground
-                    ? smoothstep(0.1, 0.22, min(old.r, old.g) - old.b) * (1.0 - smoothstep(0.25, 0.4, abs(old.r - old.g))) * (1.0 - lava) : 0.0;
-                if (sulphur > 0.0) {
+                if (sulphur_ground) {
+                    // How much sulphur and lava lies here (old_map), with a crumbling edge of their own.
+                    vec2 cover = texture(old_map, at).rg;
+                    float ragged = (texture(warp, world_pos.xz / 9.0 + 0.4).r - 0.5) * 0.55 + (texture(warp, world_pos.zx / 1.7).r - 0.5) * 0.3;
+                    float hot = lava_ground ? smoothstep(0.44, 0.56, cover.g + ragged * 0.6) : 0.0;
+                    float sulphur = smoothstep(0.28, 0.5, cover.r + cover.g * 0.5 + ragged) * (1.0 - hot) * step(0.01, cover.r);
                     // A crust of small crystals, bright where they catch the light, stained brown in patches, as light
                     // or dark at large as the old picture was there.
                     float grain = texture(warp, world_pos.xz / 4.0).r;
                     float fine = texture(warp, world_pos.zx / 1.1 + 0.5).r;
                     float stain = texture(warp, world_pos.xz / 17.0 + 0.2).r;
                     vec3 crystals = mix(vec3(0.6, 0.42, 0.04), vec3(0.88, 0.72, 0.1), smoothstep(0.3, 0.7, grain));
-                    crystals = mix(crystals, vec3(0.97, 0.9, 0.45), smoothstep(0.7, 0.88, fine) * 0.45);
+                    crystals = mix(crystals, vec3(0.97, 0.9, 0.45), smoothstep(0.7, 0.88, fine) * 0.25);
                     crystals = mix(crystals, vec3(0.34, 0.22, 0.05), smoothstep(0.55, 0.75, stain) * 0.4);
-                    float broad_light = dot(textureLod(albedo_tex, UV, 4.0).rgb, vec3(0.3, 0.6, 0.1));
-                    old = mix(old, crystals * (0.55 + 0.7 * broad_light), sulphur);
+                    // The photographed dust's own grain and pebbles go on in the crust, and its edge is thin and dirty.
+                    float dust = b.x > 0.05 ? clamp(dot(l0.albedo.rgb, vec3(0.2126, 0.7152, 0.0722)) / 0.075, 0.35, 1.9) : 1.0;
+                    float thick = smoothstep(0.35, 0.7, cover.r + ragged);
+                    crystals *= mix(1.0, dust, 0.75) * mix(0.62, 0.85, thick) * mix(1.0, shade, 0.4);
+                    colour = mix(colour, crystals * texture(light_map, world_pos.xz / light_size).rgb, sulphur * mix(0.75, 1.0, thick));
+                    if (hot > 0.0) {
+                        vec3 heat_glow;
+                        vec3 melt = lava_at(lava_maps, warp, world_pos, 0.25 + 0.75 * smoothstep(0.5, 1.0, cover.g), TIME, heat_glow);
+                        colour = mix(colour, melt, hot);
+                        glow = heat_glow * hot;
+                    }
                 }
                 old *= tint * (vertex_colours ? COLOR.rgb : vec3(1.0));
                 // The water: lighter where the land is near, a fringe of foam coming and going where it laps the bank.
@@ -1331,7 +1381,7 @@ public static class TerrainMaterials
                     surface = normalize(mix(surface, water_waves(waves, world_pos.xz, TIME, 0.35 * (1.0 - fringe)), water));
                 }
                 ALBEDO = colour + old * bk;
-                EMISSION = glow * bk;
+                EMISSION = glow * (sulphur_ground ? 1.0 : bk);
                 NORMAL = normalize((VIEW_MATRIX * vec4(surface, 0.0)).xyz);
                 ROUGHNESS = roughness + mix(0.92, 0.05, water_ground ? 1.0 : 0.0) * bk;
                 // Rain darkens the ground and makes it glisten, more where it lies flat and in its hollows.

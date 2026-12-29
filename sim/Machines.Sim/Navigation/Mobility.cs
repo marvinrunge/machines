@@ -15,7 +15,8 @@ namespace Machines.Sim.Navigation;
 /// middle is at least <see cref="Room"/> metres from the nearest blocked cell.
 /// </param>
 /// <param name="Crawl">It may go into ducts and over their lips (spider legs and the smallest access size: the Locator).</param>
-public readonly record struct Mobility(bool Water, int Size, bool Crawl)
+/// <param name="Air">It flies, over the rocks and ridges of a planet too where the match lets it (<see cref="NavGrid.OverRock"/>).</param>
+public readonly record struct Mobility(bool Water, int Size, bool Crawl, bool Air = false)
 {
     /// <summary>A point on land: no water, no room asked, no ducts. What every query of the original planets is.</summary>
     public static readonly Mobility Land = new(false, 0, false);
@@ -45,7 +46,8 @@ public readonly record struct Mobility(bool Water, int Size, bool Crawl)
     public static Mobility Of(MachineLevel stats, float radius) => new(
         stats.Locomotion is Locomotion.Hover or Locomotion.Glider,
         SizeOf(radius),
-        stats.Locomotion == Locomotion.Spider && stats.MinAccessSizeIndex == 0);
+        stats.Locomotion == Locomotion.Spider && stats.MinAccessSizeIndex == 0,
+        stats.Locomotion == Locomotion.Glider);
 
     /// <summary>Only the water, as the 4 m grid of the original planets knows it.</summary>
     public Mobility Coarse => Water ? Waterborne : Land;

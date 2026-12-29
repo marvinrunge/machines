@@ -17,6 +17,7 @@ public partial class Hud : CanvasLayer
     private Label _messageLabel = null!;
     private Label _banner = null!;
     private TextureRect _picture = null!;
+    private WordSign _sign = null!;
     private Control _dragBox = null!;
     /// <summary>The first-person crosshair.</summary>
     public Crosshair Crosshair { get; private set; } = null!;
@@ -112,6 +113,7 @@ public partial class Hud : CanvasLayer
 
         _picture = new TextureRect { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
         root.AddChild(_picture);
+        root.AddChild(_sign = new WordSign { Visible = false });
 
         _dragBox = new DragBox(this) { MouseFilter = Control.MouseFilterEnum.Ignore };
         _dragBox.SetAnchorsPreset(Control.LayoutPreset.FullRect);
@@ -201,11 +203,20 @@ public partial class Hud : CanvasLayer
 
     /// <summary>
     /// A bitmap of the original's in the middle of the view beside the panel (MachWorldViewWindow::doDisplay): paused,
-    /// victory, defeat; null hides it.
+    /// victory, defeat; null hides it. In the remake's looks the word is written in the menus' letters instead, sharp at any size
+    /// and in the player's language (<see cref="WordSign"/>; user 2026-12-29: "noch sehr verpixelt").
     /// </summary>
     public void Picture(string? bitmap)
     {
-        var texture = bitmap is null ? null : ClassicGui.Bitmap(bitmap);
+        var word = GraphicsSettings.Lighting && bitmap is not null ? WordSign.WordOf(bitmap) : null;
+        _sign.Visible = word is not null;
+        if (word is { } sign)
+        {
+            var beside = _panel.Visible ? _panel.ScreenWidth : 0;
+            var all = GetViewport().GetVisibleRect().Size;
+            _sign.Show(Lang.T(sign.Text), sign.Colour, new Rect2(beside, 0, all.X - beside, all.Y));
+        }
+        var texture = bitmap is null || word is not null ? null : ClassicGui.Bitmap(bitmap);
         _picture.Visible = texture is not null;
         if (texture is null)
             return;
@@ -257,7 +268,8 @@ public partial class Hud : CanvasLayer
         _figures.Text = string.Join("     ", new[]
         {
             world.TimeLeft is { } timeLeft ? Lang.T("Time left {0}", TimeSpan.FromSeconds(timeLeft).ToString(@"h\:mm\:ss")) : "",
-            _game.Paused ? Lang.T("PAUSED") : "",
+            // (the word in the middle of the view says it already, where it stands)
+            _game.Paused && !_sign.Visible ? Lang.T("PAUSED") : "",
         }.Where(t => t.Length > 0));
         _figures.Visible = Wired is null && Story is null && _figures.Text.Length > 0;
         // The chat and the messages move up into its line while it is away.

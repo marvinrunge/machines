@@ -26,13 +26,15 @@ public static class GameOptions
     /// <summary>The third-person camera's distance's range, times its standard arm.</summary>
     public const float ChaseDistanceLowest = 0.7f, ChaseDistanceHighest = 1.5f;
 
-    private static bool _read, _reverseKeys, _reverseMouse, _selection2d, _sound3d = true, _classicDriving, _filmLook, _classicMouse, _classicKeys, _weaponButtons, _transitions = true, _fireWaits = true, _softScares, _mouseLook = true;
+    private static bool _read, _reverseKeys, _reverseMouse, _selection2d, _sound3d = true, _classicDriving, _classicMouse, _classicKeys, _weaponButtons, _transitions = true, _fireWaits = true, _softScares, _mouseLook = true;
     private static Captions _subtitles = Captions.Normal;
     private static float _gamma = 1, _mouseSpeed = 1, _hudSize = 1, _crosshairOpacity = Machines.Game.CrosshairOpacity.Default, _chaseDistance = 1;
     private static bool _thirdPerson = true, _padInvert;
     private static float _padSpeed = 1;
     private static bool _storyDrone;
-    private static Blur _depthOfField;
+    // Null until chosen: as the computer is (GraphicsSettings.GoodComputer).
+    private static Blur? _depthOfField;
+    private static bool? _filmLook;
     private static string? _playerName, _publicRelay;
 
     /// <summary>How far from what the camera looks at the picture blurs (<see cref="DepthOfField"/>).</summary>
@@ -41,11 +43,12 @@ public static class GameOptions
     /// <summary>
     /// Depth of field: what lies nearer or further than what the camera looks at blurs, a little (Subtle) or much
     /// (Strong); the strategy camera sharp around its focus on the ground, the first-person view in the distance.
-    /// Not in the original. Kept as <c>depth_of_field = off</c>, <c>subtle</c> or <c>strong</c>.
+    /// Not in the original. Until chosen it is subtle in the remake's look on a good computer (<see cref="GraphicsSettings.GoodComputer"/>),
+    /// off otherwise. Kept as <c>depth_of_field = off</c>, <c>subtle</c> or <c>strong</c>.
     /// </summary>
     public static Blur DepthOfField
     {
-        get { Read(); return _depthOfField; }
+        get { Read(); return _depthOfField ?? (GraphicsSettings.GoodComputer && GraphicsSettings.Lighting ? Blur.Subtle : Blur.Off); }
         set
         {
             Read();
@@ -115,7 +118,8 @@ public static class GameOptions
 
     /// <summary>
     /// How large the first-person HUD (the sight, the radar, the weapon panels) and Wired's own HUD are drawn, times their
-    /// standard size, which grows with the screen's height (<see cref="HudScale"/>). Not in the original. Kept as <c>hud_size</c>.
+    /// standard size, which grows with the screen's height (<see cref="HudScale"/>), and the HD look's panel of a strategy game. Not in
+    /// the original. Kept as <c>hud_size</c>.
     /// </summary>
     public static float HudSize
     {
@@ -141,11 +145,16 @@ public static class GameOptions
         set => Keep(ref _transitions, value, "display", "transitions");
     }
 
-    /// <summary>Whether the match looks filmed: darker corners, fine grain and graded colours (<see cref="FilmLook"/>). Not in the original.</summary>
+    /// <summary>Whether the match looks filmed: darker corners, fine grain and graded colours (<see cref="FilmLook"/>). Not in the original; until chosen as <see cref="DepthOfField"/>.</summary>
     public static bool FilmLook
     {
-        get { Read(); return _filmLook; }
-        set => Keep(ref _filmLook, value, "display", "film_look");
+        get { Read(); return _filmLook ?? (GraphicsSettings.GoodComputer && GraphicsSettings.Lighting); }
+        set
+        {
+            var chosen = !value;
+            Keep(ref chosen, value, "display", "film_look");
+            _filmLook = value;
+        }
     }
 
     /// <summary>
@@ -402,10 +411,10 @@ public static class GameOptions
             _sound3d = (bool)config.GetValue("audio", "sound_3d", true);
             _gamma = Mathf.Clamp((float)(double)config.GetValue("display", "gamma", 1.0), GammaLowest, GammaHighest);
             _mouseSpeed = Mathf.Clamp((float)(double)config.GetValue("controls", "mouse_speed", 1.0), MouseSpeedLowest, MouseSpeedHighest);
-            _depthOfField = Enum.TryParse<Blur>((string)config.GetValue("display", "depth_of_field", "off"), true, out var blur) ? blur : Blur.Off;
+            _depthOfField = Enum.TryParse<Blur>((string)config.GetValue("display", "depth_of_field", ""), true, out var blur) ? blur : null;
             _padSpeed = Mathf.Clamp((float)(double)config.GetValue("controls", "pad_speed", 1.0), PadSpeedLowest, PadSpeedHighest);
             _padInvert = (bool)config.GetValue("controls", "pad_invert", false);
-            _filmLook = (bool)config.GetValue("display", "film_look", false);
+            _filmLook = config.HasSectionKey("display", "film_look") ? (bool)config.GetValue("display", "film_look") : null;
             _transitions = (bool)config.GetValue("display", "transitions", true);
             _classicMouse = (bool)config.GetValue("controls", "classic_mouse", false);
             _classicKeys = (bool)config.GetValue("controls", "classic_keys", false);

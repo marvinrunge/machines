@@ -8,25 +8,28 @@ namespace Machines.Game;
 /// Chooses the graphics quality for this computer while the player has not (user 2026-12-25): before the main menu it
 /// draws a fixed test picture for about a second and lets the processor do a fixed sum, and compares both with the
 /// computer the qualities were measured on. The best quality expected to hold <see cref="Aim"/> is kept
-/// (<see cref="GraphicsSettings.Measured"/>); Ultra is only ever chosen by hand. It measures again when the graphics card
+/// (<see cref="GraphicsSettings.Measured"/>), Ultra too where the computer is as good as the one the user plays it on (user
+/// 2026-12-29: "Meine aktuellen Grafikeinstellungen sollten der Default sein für gute Rechner"). It measures again when the graphics card
 /// is another one. Automated runs (any MACHINES_* switch) are left alone; MACHINES_QUALITY_PROBE=1 measures and prints,
 /// and keeps nothing.
 /// </summary>
 public partial class QualityProbe : CanvasLayer
 {
     /// <summary>
-    /// The mean frames a second aimed at in a big fight: some way over the 60 most screens show, for the slower moments.
+    /// The mean frames a second aimed at in a big fight, from Fastest to Ultra: some way over the 60 most screens show, for the slower
+    /// moments, but less for the qualities one takes for their looks.
     /// </summary>
-    private const double Aim = 90;
+    private static readonly double[] Aim = [90, 90, 90, 60, 50];
 
     // The computer the figures below come from (RTX 3060 Laptop, 2026-12-25): what the test took it.
     private const double ReferenceGpu = 7.28, ReferenceCpu = 11;
 
     /// <summary>
-    /// What a frame of each quality took there, from Fastest to High: the graphics card in the arena at 1920 x 1080, HD
+    /// What a frame of each quality took there, from Fastest to Ultra (whose card's time is High's times what it took more on an RTX
+    /// 2070 Super in the arena, 2026-12-29: 19.3 ms to 13.8): the graphics card in the arena at 1920 x 1080, HD
     /// look, and the processor in a battle of ten against ten.
     /// </summary>
-    private static readonly double[] GpuMs = [4.2, 6.6, 10.1, 14.1], CpuMs = [6.2, 6.8, 7.5, 8.2];
+    private static readonly double[] GpuMs = [4.2, 6.6, 10.1, 14.1, 19.7], CpuMs = [6.2, 6.8, 7.5, 8.2, 8.6];
 
     /// <summary>The share of the graphics card's time that goes with the picture's size; the rest (shadow maps, the haze) does not.</summary>
     private const double PixelShare = 0.75;
@@ -108,14 +111,14 @@ public partial class QualityProbe : CanvasLayer
     }
 
     /// <summary>
-    /// The best quality up to High whose frame stays within the aim on a computer whose graphics card and processor take
+    /// The best quality whose frame stays within the aim on a computer whose graphics card and processor take
     /// <paramref name="gpu"/> and <paramref name="cpu"/> times as long as the reference, at <paramref name="pixels"/>.
     /// </summary>
     public static GraphicsQuality Choose(double gpu, double cpu, double pixels)
     {
         var size = 1 - PixelShare + PixelShare * pixels / (1920.0 * 1080);
-        for (var q = GraphicsQuality.High; q > GraphicsQuality.Fastest; q--)
-            if (Math.Max(GpuMs[(int)q] * gpu * size, CpuMs[(int)q] * cpu) <= 1000 / Aim)
+        for (var q = GraphicsQuality.Ultra; q > GraphicsQuality.Fastest; q--)
+            if (Math.Max(GpuMs[(int)q] * gpu * size, CpuMs[(int)q] * cpu) <= 1000 / Aim[(int)q])
                 return q;
         return GraphicsQuality.Fastest;
     }

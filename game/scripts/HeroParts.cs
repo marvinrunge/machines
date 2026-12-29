@@ -200,6 +200,24 @@ public static class HeroDonors
     public static bool Hangs(string chassis) => chassis is "geo1" or "geo_spider";
 
     /// <summary>
+    /// Whether a Grunt's shoulder box comes off its side for a weapon: the box was made round the bolters it came with, and
+    /// anything larger stood half in it (user 2026-12-29). An empty side keeps it.
+    /// </summary>
+    public static bool Unboxed(string chassis, string? weapon) =>
+        chassis is "grunt3" or "grunt4" or "grunt5" or "grunt6" or "grunt7" && weapon is not (null or "BOLTER" or "HEAVY_BOLTER1");
+
+    /// <summary>
+    /// How much nearer the body the later Grunts wear their side weapons than their models have the mounts, in metres: those
+    /// hung far out at the end of the arms (user 2026-12-29: "könnten enger ans Chassis").
+    /// </summary>
+    public static float Nearer(string chassis) => chassis switch
+    {
+        "grunt4" or "grunt6" => 0.45f,
+        "grunt5" or "grunt7" => 0.75f,
+        _ => 0,
+    };
+
+    /// <summary>
     /// Whether a chassis wears its weapons in a ring round its upper body, each foot towards the middle (the Knight 6, user
     /// 2026-12-27: as the Knight 5's stand): its side mounts lie on their sides, and a weapon stands on them with its foot.
     /// </summary>

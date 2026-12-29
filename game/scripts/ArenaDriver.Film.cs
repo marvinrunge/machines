@@ -59,6 +59,9 @@ public partial class ArenaDriver
         _filming = true;
         var foeHero = others.First(o => world.Battle.TeamOf(o.Owner) != team && world.ArenaHeroOf(o.Owner)?.Line?.Id is not ("spy" or "tactician"));
         var home = foeHero.Position;
+        // "side=90": the camera looks at the hero from its side ("away" metres off) rather than over its shoulder.
+        if (set.ContainsKey("side"))
+            (Game.FilmTower, Game.FilmFrom) = (set.ContainsKey("tower"), (Number("side", 90), 12, Number("away", 24)));
         var choices = set["film"] is { Length: 2 } given ? given : "00";
         for (var due = 0; due < 2 && hero.ChoiceDue > 0; due++)
         {
@@ -183,6 +186,12 @@ public partial class ArenaDriver
             }
             else if (id == "mines")
             {
+                // One mine a time, from a store of three.
+                for (var more = 0; more < 2; more++)
+                {
+                    await Hold(0.7, false);
+                    await Tap(key);
+                }
                 await Hold(1.5, false);
                 foreach (var foe in foes)
                 {
@@ -193,6 +202,9 @@ public partial class ArenaDriver
             }
             else
             {
+                // The beam and the recoil shot wait for the trigger; the beam burns while it is held.
+                if (id is "beam" or "recoil")
+                    await Hold(id == "beam" ? 3.2 : 0.8, true);
                 await Hold(id switch { "turret" => 9, "wall" => 6.5, "alarm" => 7, "burn" => 5, "carpet" => 6.5, "workshop" => 5.5, "smoke" => 5, "takeover" => 7, "mantle" => 4.5, "beam" => 4.2, "plate" => 3.8, "ion" => 4.5, _ => 3.5 },
                     id is "jam");
             }

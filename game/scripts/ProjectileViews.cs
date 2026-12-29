@@ -28,8 +28,12 @@ public partial class ProjectileViews : Node3D
     private readonly Dictionary<int, (Projectile Projectile, Node3D View, Vector3 Muzzle)> _shown = [];
     private Func<int, ActorView?> _viewOf = _ => null;
 
-    /// <summary>Over this distance a round goes from its muzzle onto the line the simulation flies it along.</summary>
-    private const float Converge = 20;
+    /// <summary>
+    /// A round flies straight from its muzzle to the point it was fired at, where it meets the line the simulation flies it along
+    /// from the machine's middle; one fired at a point nearer than this meets that line here. It once came onto it within 20 m and
+    /// was seen to bend (user 2026-12-29: "der fliegt in so eine Kurve am Anfang").
+    /// </summary>
+    private const float NearestAim = 10;
     private GameWorld _world = null!;
     private ClassicAssets _assets = null!;
 
@@ -67,7 +71,7 @@ public partial class ProjectileViews : Node3D
             live.Add(projectile.Id);
             if (!_shown.TryGetValue(projectile.Id, out var shown))
             {
-                // It leaves the weapon's muzzle and comes onto its line of flight as it goes.
+                // It leaves the weapon's muzzle, straight to where it was fired at.
                 var muzzle = _viewOf(projectile.Shooter)?.Muzzle(projectile.Mounting, projectile.Weapon, _barrelOf(projectile)) is { } at
                     ? at - Ground(projectile.Start)
                     : Vector3.Zero;
@@ -108,7 +112,10 @@ public partial class ProjectileViews : Node3D
             var travelled = System.Numerics.Vector2.Distance(_line[projectile.Id], projectile.Start);
             var (height, slope) = _climb[projectile.Id];
             var sideways = shown.Muzzle with { Y = 0 };
-            Place(shown.View, _line[projectile.Id], projectile, sideways * Mathf.Clamp(1 - travelled / Converge, 0, 1), height + slope * travelled, slope);
+            // Past the point it was fired at it goes on straight, but never farther from its line than it began.
+            var meets = Mathf.Max(NearestAim, System.Numerics.Vector2.Distance(projectile.Start, projectile.Aim));
+            var share = 1 - travelled / meets;
+            Place(shown.View, _line[projectile.Id], projectile, sideways * Mathf.Max(share, -1), share > -1 ? -sideways / meets : Vector3.Zero, height + slope * travelled, slope);
             if (shown.View is MeshInstance3D { Mesh: { } round })
                 TextureMotion.Show(round, _world.Time);
             MissileLook.Of(projectile.Weapon.TypeName)?.Flick(shown.View, projectile.Id, _world.Time);
@@ -195,11 +202,11 @@ public partial class ProjectileViews : Node3D
         return target is not null && _viewOf(target.Id) is { } view ? view.Centre.Y : Ground(projectile.Aim).Y;
     }
 
-    private static void Place(Node3D view, System.Numerics.Vector2 at, Projectile projectile, Vector3 offset, float height, float slope)
+    private static void Place(Node3D view, System.Numerics.Vector2 at, Projectile projectile, Vector3 offset, Vector3 drift, float height, float slope)
     {
         // Nose along the line of flight, climbing or falling with it; the models point along their x axis and
         // the basis keeps Godot's handedness.
-        var forward = (Direction(projectile) + Vector3.Up * slope).Normalized();
+        var forward = (Direction(projectile) + drift + Vector3.Up * slope).Normalized();
         var side = forward.Cross(Vector3.Up).Normalized();
         var position = ActorView.World(at) + offset;
         view.GlobalTransform = new Transform3D(new Basis(forward, side.Cross(forward), side), position with { Y = height });
@@ -326,8 +333,8 @@ public partial class ProjectileViews : Node3D
             view.AddChild(new OmniLight3D
             {
                 LightColor = colour,
-                LightEnergy = 2f,
-                OmniRange = 9,
+                LightEnergy = name == "PULSE_CANNON" ? 5 : 2,
+                OmniRange = name == "PULSE_CANNON" ? 18 : 9,
                 ShadowEnabled = false,
             });
             view.TreeExiting += () => _litRounds--;
@@ -359,7 +366,21 @@ public partial class ProjectileViews : Node3D
             return RoundLooks.Virus();
         // The remake's energy bolts in place of the original's flares.
         if (GraphicsSettings.Effects && RoundLooks.Bolt(projectile.Weapon.TypeName) is { } bolt)
+        {
+            if (projectile.Weapon.TypeName == "PULSE_CANNON" && _assets.EffectMesh("pulboltc") is { } arrow)
+            {
+                var light = new MeshInstance3D { Mesh = arrow, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+                // Its flare in blue and faint: white and whole it glowed out into a ball of wool that hid the arrow.
+                for (var s = 0; s < arrow.GetSurfaceCount(); s++)
+                    if (arrow.SurfaceGetMaterial(s) is ShaderMaterial flare && flare.Duplicate() is ShaderMaterial faint)
+                    {
+                        faint.SetShaderParameter("colour", new Vector3(0.05f, 0.16f, 0.42f));
+                        light.SetSurfaceOverrideMaterial(s, faint);
+                    }
+                bolt.AddChild(light);
+            }
             return bolt;
+        }
         if (Models.TryGetValue(projectile.Weapon.TypeName, out var model) && _assets.EffectMesh(model) is { } mesh)
             return new MeshInstance3D { Mesh = mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
 

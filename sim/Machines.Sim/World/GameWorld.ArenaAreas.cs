@@ -29,23 +29,22 @@ public sealed partial class GameWorld
         var way = aim - from;
         way = way.LengthSquared() > 1e-4f ? Vector2.Normalize(way) : new Vector2(DetMath.Cos(machine.Facing), DetMath.Sin(machine.Facing));
         var at = Vector2.Distance(from, aim) > skill.Reach ? from + way * skill.Reach : aim;
-        var across = new Vector2(-way.Y, way.X);
         ArenaArea Ahead(float length, float half, float gap = 0) => new(from + way * (gap + length / 2), way, length, half);
         ArenaArea Cone(float reach) => new(from, way, 0, reach + machine.Radius, skill.Width);
         ArenaArea Round(Vector2 middle, float radius) => new(middle, way, 0, radius);
         return skill.Id switch
         {
-            "grenade" when hero.Has("grenade2") => [Round(at + across * ArenaPower.GrenadeApart, skill.Width), Round(at - across * ArenaPower.GrenadeApart, skill.Width)],
+            "grenade" => [Round(at, hero.GrenadeRadius)],
             "charge" => [Ahead(hero.Has("charge2") ? ArenaPower.ChargeLonger : skill.Reach, skill.Width)],
             "blade" => [Cone(hero.Has("blade2") ? ArenaPower.BladeLonger : skill.Reach)],
             "recoil" => [Cone(skill.Reach)],
             "leap" => [Round(at, skill.Width * (hero.Has("leap3") ? ArenaPower.LeapWider : 1))],
-            "burn" => [Ahead(skill.Reach, skill.Width, machine.Radius)],
+            // From a little ahead of where it stands back to where its jets leave it.
+            "burn" => [new(from + way * (machine.Radius + (ArenaPower.BurnAhead - skill.Reach) / 2), way, skill.Reach + ArenaPower.BurnAhead, skill.Width)],
             "carpet" => [new(at, way, ArenaPower.CarpetLength, hero.Has("carpet2") ? ArenaPower.CarpetWider : skill.Width)],
             "ion" when hero.Has("ion2") => [Round(at, skill.Width * ArenaPower.IonTwinSize), Round(at + way * ArenaPower.IonTwinApart, skill.Width * ArenaPower.IonTwinSize)],
-            "turret" => [Round(TurretSpot(at) ?? at, skill.Width)],
+            "turret" => [Round(TurretSpot(at, TurretSizeOf(hero)) ?? at, skill.Width)],
             "wall" => [new(from + way * (machine.Radius + skill.Reach), way, ArenaPower.WallThick, hero.Has("wall2") ? ArenaPower.WallWider : skill.Width)],
-            "mines" => [new(from + way * skill.Reach, across, ArenaPower.MineGap * ArenaPower.MinesLaid, 2)],
             _ when skill.Aim == ArenaAim.Way => [Ahead(skill.Reach, skill.Width)],
             _ when skill.Aim == ArenaAim.Place => [Round(at, skill.Width)],
             _ => [],

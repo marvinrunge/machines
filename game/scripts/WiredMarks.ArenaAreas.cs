@@ -95,7 +95,9 @@ public partial class WiredMarks
             var ours = zone.Team == own;
             var warns = zone.StrikeAt > zone.From;
             // Nobody may take an enemy's area for their own team's, whatever colour its hero chose: its rim stays red.
-            if (zone.Team < 0)
+            if (zone.Kind is "workshop" or "alarm" && zone.Team >= 0)
+                Tint(patch, zone.Kind == "workshop" ? new Color(0.2f, 1f, 0.35f) : new Color(1f, 0.15f, 0.08f), ours ? null : EnemyRing);
+            else if (zone.Team < 0)
                 Tint(patch, zone.Kind == GameWorld.BossField ? FieldRing : HudInk.Warning);
             else
                 Tint(patch, EnergyOf(zone.Owner), ours ? null : EnemyRing);

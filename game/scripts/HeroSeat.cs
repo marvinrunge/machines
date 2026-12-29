@@ -260,6 +260,32 @@ public static class HeroSeat
         return new HeroSolid(surfaces);
     }
 
+    /// <summary>
+    /// A chassis' parts as they are under these weapons, by <see cref="Mounting"/>: a Grunt's shoulder box off where its weapon is
+    /// too large for it (<see cref="HeroDonors.Unboxed"/>) and its mounts nearer the body (<see cref="HeroDonors.Nearer"/>). Others stay as they are.
+    /// </summary>
+    public static IReadOnlyList<RigShape> Shouldered(string chassis, IReadOnlyList<RigShape> body, IReadOnlyList<string?> weapons)
+    {
+        var nearer = HeroDonors.Nearer(chassis);
+        Mounting[] sides = [Mounting.Left, Mounting.Right];
+        var boxed = sides.Where(s => (int)s < weapons.Count && HeroDonors.Unboxed(chassis, weapons[(int)s])).ToList();
+        if (nearer == 0 && boxed.Count == 0)
+            return body;
+        var changed = body.ToArray();
+        var parts = Parts(body);
+        foreach (var side in sides)
+        {
+            if (RigGraft.MountOf(parts, side) is not (>= 0 and var mount))
+                continue;
+            var rest = changed[mount].Rest;
+            rest.M43 -= MathF.Sign(rest.M43) * nearer;
+            changed[mount] = changed[mount] with { Rest = rest };
+            if (boxed.Contains(side) && Array.FindIndex(changed, p => p.Parent == mount && p.Name.EndsWith("_shoulder", StringComparison.Ordinal)) is >= 0 and var box)
+                changed[box] = changed[box] with { Surfaces = [] };
+        }
+        return changed;
+    }
+
     /// <summary>Triangles by their corners, three by three, wound the other way: those named, or all. A mesh turned over needs it to be lit from outside.</summary>
     public static int[] Rewound(int[] corners, IEnumerable<int>? triangles = null) =>
         (triangles ?? Enumerable.Range(0, corners.Length / 3)).SelectMany(t => new[] { corners[t * 3], corners[t * 3 + 2], corners[t * 3 + 1] }).ToArray();

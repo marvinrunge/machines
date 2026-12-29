@@ -38,6 +38,35 @@ public partial class RigView : Node3D
     /// </summary>
     public float GunSwing { get; set; }
 
+    /// <summary>How far its weapons are to be tipped up on their mounts, radians: they go there at their own pace (a rocket carpet).</summary>
+    public float GunTilt { get; set; }
+    private float _tilted;
+
+    // How long ago a blade's stroke began; past its length there is none.
+    private float _stroke = StrokeTime;
+    private const float StrokeTime = 0.6f, StrokeWindup = 0.1f, StrokeSweep = 0.18f;
+
+    /// <summary>The machine strikes with its whole upper body: a short wind-up to its right, the sweep across to its left, and back.</summary>
+    public void Strike() => _stroke = 0;
+
+    // How far the upper body is turned (to the left) and leant forward by a stroke, radians.
+    private (float Turn, float Lean) Stroke(float delta)
+    {
+        if (_stroke >= StrokeTime)
+            return (0, 0);
+        _stroke += delta;
+        const float Back = 0.65f, Through = 0.95f;
+        if (_stroke < StrokeWindup)
+            return (-Back * Mathf.SmoothStep(0, 1, _stroke / StrokeWindup), -0.08f * _stroke / StrokeWindup);
+        if (_stroke < StrokeWindup + StrokeSweep)
+        {
+            var t = Mathf.SmoothStep(0, 1, (_stroke - StrokeWindup) / StrokeSweep);
+            return (Mathf.Lerp(-Back, Through, t), Mathf.Lerp(-0.08f, 0.22f, t));
+        }
+        var home = 1 - Mathf.SmoothStep(0, 1, (_stroke - StrokeWindup - StrokeSweep) / (StrokeTime - StrokeWindup - StrokeSweep));
+        return (Through * home, 0.22f * home);
+    }
+
     // The mounting parts, found once; what each stood at before its swing was laid over it, and what the swing made of it.
     private int[]? _mounts;
     private readonly Dictionary<int, (Transform3D Before, Transform3D Swung)> _swung = [];
@@ -90,20 +119,39 @@ public partial class RigView : Node3D
         return false;
     }
 
+    // Each weapon's own mount tipped up about the axle across it, whatever carries it.
+    private int[]? _tipping;
+
+    private void Tilt()
+    {
+        _tipping ??= Enumerable.Range(0, Math.Min(_rig.Nodes.Length, _nodes.Length)).Where(i => IsMount(i) && !UnderMount(i)).ToArray();
+        foreach (var node in _tipping)
+        {
+            var before = _nodes[node].Transform;
+            var ahead = GunSwing != 0 || _rig.UpperBody > 0 ? _upperBody : 0;
+            var axle = _nodes[node].IsInsideTree() ? (_nodes[node].GlobalBasis.Inverse() * (GlobalBasis * new Basis(Vector3.Up, -ahead)).Z).Normalized() : Vector3.Back;
+            _nodes[node].Transform = before * new Transform3D(new Basis(axle, _tilted), Vector3.Zero);
+            _swung[node] = (before, _nodes[node].Transform);
+        }
+    }
+
     /// <summary>Lays the swing over the mounting parts as they stand after this frame's motions.</summary>
     private void Swing()
     {
+        if (!Mathf.IsZeroApprox(_tilted))
+            Tilt();
         if (Mathf.IsZeroApprox(GunSwing))
             return;
         _mounts ??= _rig.UpperBody > 0 && _rig.Nodes[_rig.UpperBody].Name == "turret" ? [_rig.UpperBody] : Enumerable.Range(0, Math.Min(_rig.Nodes.Length, _nodes.Length)).Where(i => IsMount(i) && !UnderMount(i) && i != _rig.UpperBody && _rig.Turrets.All(t => t.Node != i)).ToArray();
         foreach (var node in _mounts)
         {
             var before = _nodes[node].Transform;
+            var bare = _swung.TryGetValue(node, out var tipped) ? tipped.Before : before;
             // A mount that stands rolled (the Ballista 4's, and the Colossus' where it has no turret) turns about the machine's upright, or its barrel would climb as it swings.
             var upright = _nodes[node].IsInsideTree() ? (_nodes[node].GlobalBasis.Inverse() * GlobalBasis.Y).Normalized() : Vector3.Up;
             var swung = before * new Transform3D(new Basis(upright.Y < 0.9f ? upright : Vector3.Up, -GunSwing), Vector3.Zero);
             _nodes[node].Transform = swung;
-            _swung[node] = (before, swung);
+            _swung[node] = (bare, swung);
         }
     }
 
@@ -1066,7 +1114,10 @@ public partial class RigView : Node3D
             _upperBody += step;
             // The original turns about its vertical z axis; with the axis swap that is Godot's y, reversed.
             _nodes[_rig.UpperBody].Transform = (_head ?? _rig.Nodes[_rig.UpperBody].Rest) * new Transform3D(new Basis(Vector3.Up, -_upperBody), Vector3.Zero);
+            if (Stroke(delta) is var (turn, lean) && (turn != 0 || lean != 0))
+                _nodes[_rig.UpperBody].Transform *= new Transform3D(new Basis(Vector3.Up, turn) * new Basis(Vector3.Back, -lean), Vector3.Zero);
         }
+        _tilted = Mathf.MoveToward(_tilted, GunTilt, delta * 4.5f);
         MoveShake(delta);
         Swing();
         TurnTurrets(delta);

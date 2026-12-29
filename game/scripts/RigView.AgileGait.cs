@@ -27,8 +27,63 @@ public partial class RigView
         }
     }
 
+    /// <summary>How far a leap is, 0 to 1; null while the feet are on the ground.</summary>
+    public float? Leap
+    {
+        set
+        {
+            if (_gait is not null)
+                _gait.Leap = value;
+        }
+    }
+
     private sealed partial class Gait
     {
+        /// <inheritdoc cref="RigView.Leap"/>
+        public float? Leap { get; set; }
+
+        private bool _leapt;
+
+        // A leap (user 2026-12-29: "eine echte Springen-Animation"): the legs push off and trail behind, are drawn up under the
+        // body at the top, and reach out ahead for the ground; the body goes up nose first and comes down on its legs.
+        private void Fly(float t, float delta)
+        {
+            _leapt = true;
+            var push = 1 - Mathf.SmoothStep(0.1f, 0.4f, t);
+            var land = Mathf.SmoothStep(0.55f, 0.9f, t);
+            var tuck = (1 - push) * (1 - land);
+            var follow = 1 - Mathf.Exp(-delta * 22);
+            foreach (var leg in _legs)
+            {
+                var hind = leg.Front ? 0.35f : 1;
+                var want = leg.Home + new Vector3(
+                    _height * (-0.75f * push * hind + (leg.Front ? 0.2f : -0.15f) * tuck + (leg.Front ? 0.45f : 0.2f) * land),
+                    _height * (-0.12f * push * hind + 0.68f * tuck + 0.08f * land), 0);
+                leg.At = leg.At.Lerp(want, follow);
+                leg.Up = true;
+                (leg.From, leg.Begun) = (leg.At, 0);
+            }
+            var pitch = Mathf.Lerp(0.55f, -0.3f, Mathf.SmoothStep(0, 0.85f, t));
+            _tilt = _tilt.Lerp(new Vector3(-pitch, 0, 0), 1 - Mathf.Exp(-delta * 14));
+            _sag = 0;
+            Hips(0);
+            foreach (var leg in _legs)
+                Reach(leg);
+        }
+
+        // Down again: every foot under it at once, and the body sinks deep into its knees before it comes up.
+        private void Land()
+        {
+            _leapt = false;
+            foreach (var leg in _legs)
+            {
+                (leg.At, leg.Up) = (leg.Home, false);
+                _view.FootDown?.Invoke(new RigPlant(leg.Shin, 0, leg.Front));
+            }
+            _sag = 0.42f * _height;
+            _tilt = new Vector3(0.12f, 0, 0);
+        }
+
         /// <summary>The gait of a fight.</summary>
         public bool Agile { get; set; }
 
@@ -48,6 +103,13 @@ public partial class RigView
         {
             if (delta <= 0)
                 return;
+            if (Leap is { } flown)
+            {
+                Fly(flown, delta);
+                return;
+            }
+            if (_leapt)
+                Land();
             var scale = _view.IsInsideTree() ? Mathf.Max(0.01f, _view.GlobalBasis.Scale.X) : 1;
             var now = new Vector3(speed, 0, sideways) / scale;
             // What the next steps are planned by is smoothed; the feet on the ground move by what the body truly did, so they do not skate.
@@ -136,9 +198,14 @@ public partial class RigView
             var want = (_velocity * (PaceLean / top) + (_velocity - _slow) * (PushLean / _height * 2)).LimitLength(MostLean);
             _tilt = _tilt.Lerp(want, 1 - Mathf.Exp(-delta * 9));
             _sag = Mathf.Lerp(_sag, Crouch * _trot * _height, 1 - Mathf.Exp(-delta * 8));
+            Hips(Bob * _trot * _height * Mathf.Sin(_phase * 2 * Mathf.Tau));
+        }
+
+        private void Hips(float bob)
+        {
             var rest = Rig.Nodes[_hip].Rest;
             var lean = _tilt.Length() is > 1e-4f and var by ? new Basis(Vector3.Up.Cross(_tilt / by).Normalized(), by) : Basis.Identity;
-            var shift = Vector3.Up * (Bob * _trot * _height * Mathf.Sin(_phase * 2 * Mathf.Tau) - _sag);
+            var shift = Vector3.Up * (bob - _sag);
             var parent = Rig.Nodes[_hip].Parent;
             var parentRest = parent >= 0 ? _view._nodes[parent].Transform.Basis : Basis.Identity;
             _view._nodes[_hip].Transform = new Transform3D(parentRest.Inverse() * lean * parentRest * rest.Basis, rest.Origin + parentRest.Inverse() * shift);

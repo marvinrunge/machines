@@ -179,6 +179,12 @@ public sealed class PhotoSky
 
     public void SetStars(Texture2D stars) => Material.SetShaderParameter("stars", stars);
 
+    /// <summary>
+    /// How much of the ground's colour, the air's, lies over the whole of an earthly sky. The sky does this itself rather than the
+    /// engine's fog, so that the fog on the far land can take the sky's colour as it is seen (Environment.FogAerialPerspective).
+    /// </summary>
+    public void SetAir(float share) => Material.SetShaderParameter("air", share);
+
     public void SetGround(Color ground) => Material.SetShaderParameter("ground", new Vector3(ground.R, ground.G, ground.B));
 
     private static Vector3 Gain(Vector3 target, Vector3 picture) =>
@@ -450,6 +456,8 @@ public sealed class PhotoSky
             uniform sampler2D stars : source_color, filter_linear;
             uniform float stars_alpha = 0.0;
             uniform vec3 ground = vec3(0.3);
+            // How much of the air's colour (the ground's, the fog's) lies over the whole sky.
+            uniform float air = 0.0;
             // The alien sky (AlienSky): thin air, a ringed giant, moons, a second sun and wreckage in orbit.
             uniform float alien = 0.0;
             uniform vec3 zenith_tint = vec3(1.0);
@@ -473,7 +481,8 @@ public sealed class PhotoSky
                 vec3 d = EYEDIR;
                 float polar = acos(clamp(d.y, -1.0, 1.0)) / PI;
                 float azimuth = atan(d.x, -d.z);
-                vec2 uv = vec2(fract((azimuth + turn) / TAU + 0.5), polar);
+                // Below the horizon the sky just above it goes on, for the far land fades into what stands behind it there.
+                vec2 uv = vec2(fract((azimuth + turn) / TAU + 0.5), alien > 0.0 ? polar : min(polar, 0.49));
                 float up = smoothstep(0.08, 0.8, d.y);
                 vec3 raw_a = texture(sky_a, uv).rgb;
                 vec3 raw_b = texture(sky_b, uv).rgb;
@@ -569,7 +578,7 @@ public sealed class PhotoSky
                     // The dust in the air: thick along the horizon, thin overhead (the fog leaves this sky alone).
                     colour = mix(colour, ground, mix(haze_span.y, haze_span.x, exp(-max(d.y, 0.0) * 5.5)));
                 }
-                COLOR = mix(colour, ground, smoothstep(0.02, -0.12, d.y));
+                COLOR = mix(colour, ground, alien > 0.0 ? smoothstep(0.02, -0.12, d.y) : air);
             }
             """,
     });

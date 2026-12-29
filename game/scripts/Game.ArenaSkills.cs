@@ -43,13 +43,14 @@ public partial class Game
         public FormShell? Mantle;
         public List<Node3D> Beams { get; } = [];
         public double Sparks;
+        public GameAudio.LoopSound? Burning;
     }
 
     private sealed class ZoneLook
     {
         public required Node3D Node { get; init; }
         public Action<float>? Follow { get; init; }
-        public List<GpuParticles3D> Particles { get; } = [];
+        public List<GpuParticles3D> Particles { get; init; } = [];
     }
 
     private readonly Dictionary<int, HeroLights> _heroLights = [];
@@ -59,12 +60,15 @@ public partial class Game
 
     private static KeyMap.Act SkillKey(int slot) => slot switch { 0 => KeyMap.Act.Ability1, 1 => KeyMap.Act.Ability2, _ => KeyMap.Act.Special };
 
+    /// <summary>Whether an ability is the side step, which has a key of its own.</summary>
+    private bool Steps(int slot) => World.ArenaHeroOf(Me) is { Line: { } } hero && hero.Skill(slot).Id == "step";
+
     /// <summary>The keys only a growing hero has. True if the event was one of them.</summary>
     private bool GrowthInput(InputEvent @event)
     {
         for (var slot = 0; slot < 3; slot++)
         {
-            if (!KeyMap.Is(@event, SkillKey(slot)))
+            if (!KeyMap.Is(@event, SkillKey(slot)) && !(Steps(slot) && KeyMap.Is(@event, KeyMap.Act.SideStep)))
                 continue;
             BeginSkill(slot);
             return true;
@@ -103,7 +107,8 @@ public partial class Game
         }
         if (held >= 0 && held != slot)
             return;
-        if (hero.Skill(slot).Aim == ArenaAim.Self)
+        // A side step gets out of the way of something: it goes at once, with no area shown first.
+        if (hero.Skill(slot).Aim == ArenaAim.Self || hero.Skill(slot).Id is "step" or "beam" or "recoil")
             Issue(new ArenaSkillCommand(Player, slot, SkillAim(slot)));
         else
             _aimingSkill = slot;
@@ -196,7 +201,7 @@ public partial class Game
         }
         if (lights.Mantle is null && view.Parts is { } parts)
             _effects.AddChild(lights.Mantle = new FormShell(parts, colour));
-        lights.Mantle?.Follow(powers.MantleUntil > now && powers.MantleLeft > 0 ? 0.55f + 0.45f * Math.Clamp(powers.MantleLeft / MathF.Max(1, powers.MantleWhole), 0, 1) : 0, struck, seen);
+        lights.Mantle?.Follow(powers.MantleUntil > now && powers.MantleLeft > 0 ? 0.1f + 0.12f * Math.Clamp(powers.MantleLeft / MathF.Max(1, powers.MantleWhole), 0, 1) : 0, struck, seen);
 
         BeamOf(hero, machine, view, lights);
         view.Cloak(InShadow(machine) && World.Cloaked(machine) ? 1 : World.CloakLeft(World.Wired!.Heroes[player]) == 0 ? 0.55f : 0, delta);
@@ -225,6 +230,7 @@ public partial class Game
             foreach (var beam in lights.Beams)
                 beam.QueueFree();
             lights.Beams.Clear();
+            lights.Burning?.Play(null);
             view.BeamBearing = null;
             return;
         }
@@ -239,7 +245,13 @@ public partial class Game
                 _effects.AddChild(beam);
                 lights.Beams.Add(beam);
             }
-            _audio.Play("SID_IONCANNON", view.Centre);
+            _audio.Play("SID_ARENA_BEAM", view.Centre);
+            if (lights.Burning is null || !IsInstanceValid(lights.Burning.Player))
+            {
+                lights.Burning = _audio.Loop("Beam");
+                view.AddChild(lights.Burning.Player);
+            }
+            lights.Burning.Play("SID_ARENA_BEAM_ON");
         }
         var way = new Vector3(MathF.Cos(powers.BeamFacing), 0, MathF.Sin(powers.BeamFacing));
         // Along the ground where that rises or falls away ahead.
@@ -310,13 +322,25 @@ public partial class Game
                     },
                 };
             case "burn":
-                const int Fires = 7;
-                return Burning(Enumerable.Range(0, Fires).Select(i =>
+                // They spread out along the strip as the Knight's jets lay it.
+                const int Fires = 8;
+                Vector3 Fire(int i) => ActorView.World(zone.At + zone.Way * ((i + 0.5f) / Fires - 0.5f) * zone.Length) + Vector3.Up * 0.3f;
+                var burning = Burning(Enumerable.Range(0, Fires).Select(i =>
                 {
                     var fire = Effects.DamageFire(zone.Radius * 1.5f, 3.2f);
-                    fire.Position = ActorView.World(zone.At + zone.Way * ((i + 0.5f) / Fires - 0.5f) * zone.Length) + Vector3.Up * 0.3f;
+                    fire.Position = Fire(i);
                     return fire;
                 }));
+                return new ZoneLook
+                {
+                    Node = node,
+                    Particles = burning.Particles,
+                    Follow = _ =>
+                    {
+                        for (var i = 0; i < Fires; i++)
+                            burning.Particles[i].Position = Fire(i);
+                    },
+                };
             case "smoke":
                 const int Clouds = 7;
                 return Burning(Enumerable.Range(0, Clouds).Select(i =>
@@ -330,49 +354,130 @@ public partial class Game
             case "carpet":
                 return new ZoneLook { Node = node, Follow = Rockets(zone, node) };
             case "ion":
-                // A thin light from the sky says where it will strike, and grows as it comes.
-                var pointer = FxShaders.NewStreak(ShineOf(zone.Owner), 3, 0.8f, 160, head: 0, flicker: 0.3f);
-                node.AddChild(pointer);
-                pointer.LookAtFromPosition(at, at + Vector3.Down, Vector3.Right);
-                return new ZoneLook
-                {
-                    Node = node,
-                    Follow = now => pointer.SetInstanceShaderParameter("thickness", Mathf.Lerp(0.5f, 2.6f, Math.Clamp((now - zone.From) / (zone.StrikeAt - zone.From), 0, 1))),
-                };
+                return new ZoneLook { Node = node, Follow = IonPointers(zone, node, at) };
             case "wall":
-                var wall = Effects.NewWall(zone, ShineOf(zone.Owner));
+                var wall = Effects.NewWall(zone, _assets.ArtefactMesh("commsat", "walla"));
                 node.AddChild(wall);
+                var risen = false;
                 return new ZoneLook
                 {
                     Node = node,
                     Follow = now =>
                     {
-                        // Up out of the ground, and gone as fast.
-                        var up = Math.Clamp(MathF.Min((now - zone.From) / 0.25f, (zone.Until - now) / 0.3f), 0.02f, 1);
-                        wall.Scale = new Vector3(1, up, 1);
+                        // Pushed up out of the ground, trembling when it is struck, and drawn back into it.
+                        var up = Math.Clamp(MathF.Min((now - zone.From) / 0.3f, (zone.Until - now) / 0.6f), 0, 1);
+                        var worn = 1 - Math.Clamp(zone.Left / MathF.Max(1, zone.Whole), 0, 1);
+                        wall.Position = at + Vector3.Down * ((1 - up * up * (3 - 2 * up)) * Effects.WallHigh + worn * 0.5f);
+                        if (up >= 1 && !risen)
+                        {
+                            risen = true;
+                            _effects.KickUp(at, new Vector2(zone.Radius, zone.Radius) * 0.7f);
+                            CameraRig.Shake(at, 1.5f, 0.25f);
+                        }
                     },
                 };
             case "alarm":
-                return new ZoneLook { Node = node, Follow = Alarm(zone) };
+                return new ZoneLook { Node = node, Follow = Alarm(zone, node) };
+            case "workshop":
+                return Mended(zone, node);
             default:
                 return BossLookOf(zone, node, at) ?? new ZoneLook { Node = node };
         }
     }
 
-    /// <summary>A ring runs out from an alert every other second, and each tower and turret in it throws sparks.</summary>
-    private Action<float> Alarm(ArenaZone zone)
+    /// <summary>What a red alert looks like, whoever calls it.</summary>
+    private static readonly Color AlarmRed = new(1f, 0.12f, 0.06f);
+
+    /// <summary>What mends glows green, whatever energy the hero chose (user 2026-12-29).</summary>
+    private static readonly Color MendGreen = new(0.2f, 1f, 0.35f);
+
+    /// <summary>
+    /// A red alert: a red ring runs out every other second, and over each machine, tower and turret it speeds up a red lamp
+    /// flashes, so that everybody sees whom it makes stronger.
+    /// </summary>
+    private Action<float> Alarm(ArenaZone zone, Node3D node)
     {
         var next = zone.From;
+        var lamps = new Dictionary<int, MeshInstance3D>();
         return now =>
         {
-            if (now < next)
-                return;
-            next = now + 2;
-            _effects.LocatePulse(ActorView.World(zone.At), zone.Radius, EnergyOf(zone.Owner), 0.3f);
-            foreach (var building in World.Constructions.Where(c => c.Weapons.Count > 0 && !World.AreEnemies(c.Race, World.Players.RaceOf(zone.Owner)) && NVector2.Distance(c.Position, zone.At) < zone.Radius))
+            if (now >= next)
             {
-                if (_views.TryGetValue(building.Id, out var tower))
-                    _effects.SparkShower(tower.Centre + Vector3.Up * tower.Bounds.Size.Y * 0.4f, Vector3.Up, 14, ShineOf(zone.Owner));
+                next = now + 1.6f;
+                _effects.LocatePulse(ActorView.World(zone.At), zone.Radius, AlarmRed, 0.6f);
+            }
+            var race = World.Players.RaceOf(zone.Owner);
+            var stirred = World.Constructions.Where(c => c.Weapons.Count > 0 && c.Complete && !World.AreEnemies(c.Race, race)).Cast<Actor>()
+                .Concat(World.Machines.Where(m => !m.IsDead && !World.AreEnemies(m.Race, race))).Where(a => NVector2.Distance(a.Position, zone.At) < zone.Radius).Select(a => a.Id).ToHashSet();
+            var beat = MathF.Pow(0.5f + 0.5f * MathF.Sin((now - zone.From) * MathF.Tau * 1.6f), 3);
+            foreach (var id in stirred)
+            {
+                if (!_views.TryGetValue(id, out var view))
+                    continue;
+                if (!lamps.TryGetValue(id, out var lamp))
+                    node.AddChild(lamps[id] = lamp = FxShaders.NewOrb(AlarmRed.SrgbToLinear(), 3, 1.6f));
+                lamp.Visible = view.Visible;
+                lamp.GlobalPosition = view.Centre with { Y = view.Top + 1.2f };
+                lamp.SetInstanceShaderParameter("energy", 0.4f + 5 * beat);
+            }
+            foreach (var id in lamps.Keys.Where(id => !stirred.Contains(id) || !_views.ContainsKey(id)).ToList())
+            {
+                lamps[id].QueueFree();
+                lamps.Remove(id);
+            }
+        };
+    }
+
+    /// <summary>A repair field: green sparks rise all over it, a green ring runs out, and welding light plays over whoever it mends.</summary>
+    private ZoneLook Mended(ArenaZone zone, Node3D node)
+    {
+        var motes = Effects.MendingMotes(zone.Radius, MendGreen);
+        node.AddChild(motes);
+        motes.Emitting = true;
+        var (next, spark) = (zone.From, zone.From + 0.2f);
+        return new ZoneLook
+        {
+            Node = node,
+            Particles = [motes],
+            Follow = now =>
+            {
+                motes.Position = ActorView.World(zone.At) + Vector3.Up * 0.3f;
+                if (now >= next)
+                {
+                    next = now + 1.1f;
+                    _effects.LocatePulse(ActorView.World(zone.At), zone.Radius, MendGreen, 0.45f);
+                }
+                if (now < spark)
+                    return;
+                spark = now + 0.35f;
+                var race = World.Players.RaceOf(zone.Owner);
+                foreach (var patient in World.Machines.Where(m => !m.IsDead && !World.AreEnemies(m.Race, race) && NVector2.Distance(m.Position, zone.At) < zone.Radius
+                    && (m.HitPoints < m.MaxHitPoints || m.Armour < m.MaxArmour)))
+                    if (_views.TryGetValue(patient.Id, out var view) && view.Visible)
+                        _effects.SparkShower(view.Centre + new Vector3((float)GD.RandRange(-1.2, 1.2), (float)GD.RandRange(-0.5, 1.2), (float)GD.RandRange(-1.2, 1.2)), Vector3.Up, 9, MendGreen);
+            },
+        };
+    }
+
+    /// <summary>
+    /// Before the ion cannon strikes, five thin rays from the sky feel out the ground it will burn: they circle in from its rim,
+    /// faster and faster, and meet where the column comes down.
+    /// </summary>
+    private Action<float> IonPointers(ArenaZone zone, Node3D node, Vector3 at)
+    {
+        var rays = Enumerable.Range(0, 5).Select(_ => FxShaders.NewStreak(ShineOf(zone.Owner), 3, 0.7f, 160, head: 0, flicker: 0.3f)).ToList();
+        foreach (var ray in rays)
+            node.AddChild(ray);
+        return now =>
+        {
+            var t = Math.Clamp((now - zone.From) / (zone.StrikeAt - zone.From), 0, 1);
+            for (var i = 0; i < rays.Count; i++)
+            {
+                rays[i].Visible = t < 1;
+                var angle = Mathf.Tau * i / rays.Count + t * t * 7;
+                var foot = at + new Vector3(MathF.Cos(angle), 0, MathF.Sin(angle)) * (zone.Radius * (1 - t * t));
+                rays[i].LookAtFromPosition(foot, foot + Vector3.Down, Vector3.Right);
+                rays[i].SetInstanceShaderParameter("thickness", Mathf.Lerp(0.35f, 1.4f, t));
             }
         };
     }
@@ -391,10 +496,14 @@ public partial class Game
         }
     }
 
-    /// <summary>The rockets of a carpet: three abreast for each part of the strip, coming down in the half second before it is struck.</summary>
-    private static Action<float> Rockets(ArenaZone zone, Node3D node)
+    /// <summary>
+    /// The rockets of a carpet: the hero's guns tip up and send them off one after another in a high arc (user 2026-12-29), and they
+    /// come down three abreast for each part of the strip in the half second before it is struck.
+    /// </summary>
+    private Action<float> Rockets(ArenaZone zone, Node3D node)
     {
-        const float Falls = 0.55f, High = 70;
+        const float Falls = 0.55f, High = 70, Raise = 0.3f, Speed = 75, Climbs = 0.8f, Steep = 0.95f;
+        var glow = new Color(1f, 0.6f, 0.25f);
         var rockets = new List<(MeshInstance3D Light, Vector3 At, float Lands)>();
         var across = new NVector2(-zone.Way.Y, zone.Way.X);
         for (var step = 0; step < ArenaPower.CarpetSteps; step++)
@@ -402,7 +511,7 @@ public partial class Game
             for (var row = -1; row <= 1; row++)
             {
                 var place = zone.At + zone.Way * (((step + 0.5f) / ArenaPower.CarpetSteps - 0.5f) * zone.Length) + across * (row * zone.Radius * 0.62f);
-                var light = FxShaders.NewStreak(new Color(1f, 0.6f, 0.25f), 4, 0.9f, 7);
+                var light = FxShaders.NewStreak(glow, 4, 0.9f, 7);
                 light.Visible = false;
                 node.AddChild(light);
                 rockets.Add((light, ActorView.World(place), zone.StrikeAt + step * ArenaPower.CarpetSpread / ArenaPower.CarpetSteps));
@@ -410,8 +519,47 @@ public partial class Game
         }
         // They come in over the shooter's head, not straight down.
         var slant = new Vector3(-zone.Way.X, 1.6f, -zone.Way.Y).Normalized();
+        var rise = new Vector3(zone.Way.X * MathF.Cos(Steep), MathF.Sin(Steep), zone.Way.Y * MathF.Cos(Steep));
+        // Those that leave: when each goes, and from where once it has. A second carpet begins to be fired only shortly before it.
+        var begin = MathF.Max(zone.From, zone.StrikeAt - ArenaPower.CarpetDelay);
+        var pause = (zone.StrikeAt - Falls - begin - Raise) / rockets.Count;
+        var leaving = Enumerable.Range(0, rockets.Count).Select(i =>
+        {
+            var light = FxShaders.NewStreak(glow, 5, 1, 5);
+            light.Visible = false;
+            node.AddChild(light);
+            return (Light: light, Goes: begin + Raise + i * pause);
+        }).ToList();
+        var from = new Vector3?[rockets.Count];
         return now =>
         {
+            if (World.HeroOf(zone.Owner) is { } shooter && _views.TryGetValue(shooter.Id, out var view))
+            {
+                view.GunTilt = now >= begin && now < leaving[^1].Goes + 0.25f ? Steep : 0;
+                var guns = shooter.Weapons;
+                for (var i = 0; i < leaving.Count && guns.Count > 0; i++)
+                {
+                    if (from[i] is not null || now < leaving[i].Goes)
+                        continue;
+                    var gun = guns[i % guns.Count];
+                    var muzzle = view.Muzzle(gun.Mounting, gun.Spec, i / guns.Count) ?? view.Centre + Vector3.Up * 2;
+                    from[i] = muzzle;
+                    view.Fire(gun.Mounting, gun.Spec);
+                    _effects.LaunchSmoke(muzzle);
+                    if (i % 2 == 0)
+                        _audio.Play("SID_MLAUNCH1", muzzle);
+                }
+            }
+            for (var i = 0; i < leaving.Count; i++)
+            {
+                var flown = now - leaving[i].Goes;
+                leaving[i].Light.Visible = from[i] is not null && flown is >= 0 and < Climbs;
+                if (from[i] is { } left && leaving[i].Light.Visible)
+                {
+                    var here = left + rise * (Speed * flown);
+                    leaving[i].Light.LookAtFromPosition(here, here - rise, Vector3.Up);
+                }
+            }
             foreach (var (light, at, lands) in rockets)
             {
                 var left = lands - now;
@@ -479,20 +627,26 @@ public partial class Game
                 _audio.Play("SID_SUPERHEAL", centre);
                 break;
             case "charge":
+                _effects.KickUp(from, Vector2.One * machine.Radius);
+                _audio.Play("SID_ARENA_CHARGE", centre);
+                break;
             case "step":
                 _effects.KickUp(from, Vector2.One * machine.Radius);
-                _audio.Play("SID_APC_FLY_SMALL", centre);
+                _audio.Play("SID_ARENA_STEP", centre);
                 break;
             case "leap":
                 _effects.KickUp(from, Vector2.One * machine.Radius * 1.5f);
-                _audio.Play("SID_FLY_BLAST", centre);
+                _audio.Play("SID_ARENA_LEAP", centre);
                 break;
             case "blade":
                 var facing = World.HeadingOf(machine);
-                _effects.Slash(centre, facing, machine.Radius + (hero.Has("blade2") ? ArenaPower.BladeLonger : hero.Skill(1).Reach), hero.Skill(1).Width, shine);
-                _audio.Play("SID_PUNCH", centre);
+                view.Strike();
+                _effects.Slash(from + Vector3.Up * MathF.Max(1.6f, (centre.Y - from.Y) * 0.9f), facing, machine.Radius + (hero.Has("blade2") ? ArenaPower.BladeLonger : hero.Skill(1).Reach), hero.Skill(1).Width, shine);
+                _audio.Play("SID_ARENA_BLADE", centre);
                 break;
             case "burn":
+                _effects.KickUp(from, Vector2.One * machine.Radius * 1.3f);
+                _audio.Play("SID_ARENA_STEP", centre);
                 _audio.Play("SID_FLAMETHROWER", centre);
                 break;
             case "overload":
@@ -513,26 +667,28 @@ public partial class Game
                 _audio.Play("SID_MISSDOMECLOSE", centre);
                 break;
             case "carpet":
-                _audio.Play("SID_MLAUNCH8", centre);
+                _audio.Play("SID_ELECTRICCHARGE", centre);
                 break;
             case "turret":
                 _effects.SparkShower(at + Vector3.Up * 2, Vector3.Up, 40, shine);
                 _audio.Play("SID_CONSTRUCTING", at);
                 break;
             case "wall":
-                _audio.Play("SID_SUPERHEAL", centre);
+                _effects.KickUp(at, Vector2.One * 5);
+                _audio.Play("SID_ARENA_WALL", at);
                 break;
             case "alarm":
-                _audio.Play("SID_GEOLOCATE", centre);
+                _audio.Play("SID_ARENA_ALARM", centre);
                 break;
             case "jam":
                 _effects.Bolt(centre, at + Vector3.Up * 2.5f, shine, 1.4f, 0.35f);
-                _effects.PulseRing(at + Vector3.Up * 2.5f, (at - from).Normalized());
+                _effects.PulseRing(at + Vector3.Up * 2.5f, (at - from).Normalized(), shine);
+                _effects.SparkShower(at + Vector3.Up * 2.5f, null, 30, energy);
                 _audio.Play("SID_PULSECANNON", centre);
                 break;
             case "workshop":
                 _audio.Play("SID_SUPERHEAL", centre);
-                _effects.LocatePulse(from, hero.Skill(1).Width, energy);
+                _effects.LocatePulse(from, hero.Skill(1).Width, MendGreen);
                 break;
             case "ion":
                 _audio.Play("SID_GEOLOCATE", at);
@@ -560,10 +716,9 @@ public partial class Game
                 CameraRig.Shake(at, 1.5f, 0.35f);
                 break;
             case "ion":
-                _effects.SkyStrike(at, radius, e.Player is { } caller ? ShineOf(caller) : HudInk.Ice);
+                _effects.AddChild(GroundBlast.SkillIon(_assets, e.Position, radius, ArenaPower.IonGrow, e.Player is { } caller ? ShineOf(caller) : HudInk.Ice));
                 _audio.Play("SID_IONCANNON", at);
-                _audio.Play("SID_XPLODE_CONSTR_SMALL", at);
-                CameraRig.Shake(at, 5, 0.8f);
+                CameraRig.Shake(at, 4, ArenaPower.IonGrow);
                 break;
             case "carpet" when World.Arena?.Zones.Find(z => z.Id == e.Other) is { } zone:
                 for (var row = -1; row <= 1; row++)
@@ -579,7 +734,29 @@ public partial class Game
                 CameraRig.Shake(at, 4, 0.5f);
                 break;
             case "wall":
-                _effects.SparkShower(at + Vector3.Up * 2.5f, null, 8, World.Arena?.Zones.Find(z => z.Kind == "wall" && NVector2.Distance(z.At, e.Position) <= z.Radius + 1) is { } held ? ShineOf(held.Owner) : HudInk.Ice);
+                _effects.SparkShower(at + Vector3.Up * 2.5f, null, 12);
+                break;
+            case "wall down":
+                for (var i = -1; i <= 1; i++)
+                    _effects.KickUp(at + new Vector3(i * 3, 0, i * 2), Vector2.One * 4);
+                _effects.Explosion(at + Vector3.Up * 2.5f, 5);
+                _effects.SparkShower(at + Vector3.Up * 3, Vector3.Up, 60);
+                _audio.Play("SID_XPLODE_CONSTR_SMALL", at);
+                CameraRig.Shake(at, 3, 0.5f);
+                break;
+            case "armed":
+                _effects.SparkShower(view?.Centre ?? at, Vector3.Up, 14, e.Player is { } readies ? ShineOf(readies) : HudInk.Ice);
+                _audio.Play("SID_ARENA_ARMED", view?.Centre ?? at);
+                break;
+            case "turret":
+                _effects.SparkShower(at + Vector3.Up * 3, Vector3.Up, 40, MendGreen);
+                _effects.LocatePulse(at, 8, e.Player is { } builder ? EnergyOf(builder) : HudInk.Ice);
+                _audio.Play("SID_SUPERHEAL", at);
+                break;
+            case "turret lost":
+                _effects.KickUp(at, Vector2.One * 4);
+                _effects.Explosion(at + Vector3.Up, 3);
+                _audio.Play("SID_XPLODE_CONSTR_SMALL", at);
                 break;
             case "mantle":
                 _effects.SparkShower(view?.Centre ?? at, null, 50, e.Player is { } bearer ? ShineOf(bearer) : HudInk.Ice);

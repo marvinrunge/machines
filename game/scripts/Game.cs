@@ -1524,6 +1524,9 @@ public partial class Game : Node3D
             // A building type (FACTORY, HARDWARE_LAB ...) selects the newest such building instead (one MACHINES_SCREENSHOT_BUILT put down).
             var machines = World.Machines.Where(m => m.Race == Player && (m.Spec.Type == select || m.Spec.SubType == select)).OrderByDescending(m => m.Id).Select(m => m.Id).ToList();
             Select(machines.Count > 0 ? machines : World.Constructions.Where(c => c.Race == Player && c.Spec.Type == select).OrderByDescending(c => c.Id).Take(1).Select(c => c.Id).ToList());
+            // MACHINES_SCREENSHOT_LOCATE=x,y: the selected geo-locators look for ore there.
+            if (System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_LOCATE")?.Split(',') is [var ore, var there])
+                Issue(new LocateCommand(Player, machines, new NVector2(float.Parse(ore, System.Globalization.CultureInfo.InvariantCulture), float.Parse(there, System.Globalization.CultureInfo.InvariantCulture))));
             // MACHINES_SCREENSHOT_MENU=build,2: the selected constructors' build menu, scrolled down two rows.
             if (System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_MENU")?.Split(',') is ["build", .. var scroll])
                 _hud.Panel.OpenBuildMenu(scroll.Length > 0 ? int.Parse(scroll[0]) : 0);
@@ -1537,6 +1540,9 @@ public partial class Game : Node3D
                 _hud.Panel.OpenSelfDestructCover();
             if (System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_MENU") is "navm" or "navc")
                 _hud.Panel.OpenNavigator(machines: System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_MENU") == "navm");
+            // MACHINES_SCREENSHOT_MENU=paused: the match stands paused.
+            if (System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_MENU") == "paused")
+                Paused = true;
             // MACHINES_SCREENSHOT_MENU=menus or stats: the in-game menus, or the statistics; hotkeys: the hot keys page.
             if (System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_MENU") is "menus" or "stats" or "hotkeys")
                 OpenMenu(statistics: System.Environment.GetEnvironmentVariable("MACHINES_SCREENSHOT_MENU") == "stats");
@@ -1688,6 +1694,9 @@ public partial class Game : Node3D
     // The constructor heroes whose views are at work on a tower.
     private readonly HashSet<int> _heroesAtWork = [];
 
+    // How many times as high as the original's a tower of the arena's lanes and pods has its base (user 2026-12-29: two to three times).
+    private const float ArenaTowerBase = 2.5f;
+
     private void SyncViews()
     {
         using var _ = PerfLog.Timed("SyncViews");
@@ -1716,7 +1725,8 @@ public partial class Game : Node3D
             {
                 if (turned is null && actor is Machine && !IsHero(actor) && --room < 0)
                     continue;
-                view = ActorView.Create(actor, _assets, _audio, HeroOf(actor), IsHero(actor) ? PaintOf(actor.Owner) : null);
+                view = ActorView.Create(actor, _assets, _audio, HeroOf(actor), IsHero(actor) ? PaintOf(actor.Owner) : null,
+                    World.Arena?.Buildings.Any(b => b.Kind is Machines.Sim.Survival.ArenaKind.Tower or Machines.Sim.Survival.ArenaKind.BaseTower && b.Building.Id == actor.Id) == true ? ArenaTowerBase : 1);
                 _views[actor.Id] = view;
                 AddChild(view);
                 view.SplatMesh = _assets.EffectMesh("groundsplat");
@@ -1744,6 +1754,7 @@ public partial class Game : Node3D
                     if (!Mathf.IsEqualApprox(view.Scale.X, machine.Size))
                         view.Scale = Vector3.One * machine.Size;
                     view.Lifted = World.LeapHeight(machine);
+                    view.Leap = World.LeapShare(machine);
                 }
             }
             // Upper bodies and towers' heads turn to what they attack, ordered or of their own choice, and to
@@ -1808,7 +1819,7 @@ public partial class Game : Node3D
             if (actor is Machine { Spec.Type: "CONSTRUCTOR" } constructor)
             {
                 var hero = HeroOf(constructor) is not null;
-                var site = hero ? World.TowerWorkOf(constructor) : World.WorkedOn(constructor);
+                var site = hero ? World.TowerWorkOf(constructor) ?? World.ArenaSiteOf(constructor) : World.WorkedOn(constructor);
                 if (!hero || site is not null || _heroesAtWork.Remove(constructor.Id))
                     view.Construct(site is null ? null : ActorView.World((site.Footprint.Min + site.Footprint.Max) / 2) + Vector3.Up * 2,
                         _assets.EffectMesh("torch"), _assets.EffectMesh("sparks"), _assets.EffectMesh("groundlight"));

@@ -73,6 +73,9 @@ public sealed class NavGrid
     /// <summary>A cell's side in metres: 4 on the original planets, 1 on a ship deck.</summary>
     public float CellSize { get; }
 
+    /// <summary>Whether what flies passes over solid ground, rocks and ridges (<see cref="World.MatchOptions.OverRock"/>); buildings stay in its way. Set before the match begins, never on a deck.</summary>
+    public bool OverRock { get; internal set; }
+
     /// <summary>Whether this is a ship deck's fine grid, where machines need room for their size and only crawlers enter ducts.</summary>
     public bool Fine { get; }
 
@@ -100,7 +103,7 @@ public sealed class NavGrid
         var index = y * Width + x;
         if (_buildings[index] != 0)
             return false;
-        var open = _static[index] switch { 0 => true, 2 => mobility.Water, 3 => mobility.Crawl, _ => false };
+        var open = _static[index] switch { 0 => true, 2 => mobility.Water, 3 => mobility.Crawl, _ => mobility.Air && OverRock };
         if (!open || mobility.Size <= 0 || _roomLand is null)
             return open;
         return (mobility.Crawl ? _roomCrawl! : _roomLand)[index] >= mobility.Size;
@@ -121,7 +124,7 @@ public sealed class NavGrid
     public bool IsGround(Vector2 p, Mobility mobility)
     {
         var (x, y) = Cell(p);
-        return _static[y * Width + x] switch { 0 => true, 2 => mobility.Water, 3 => mobility.Crawl, _ => false };
+        return _static[y * Width + x] switch { 0 => true, 2 => mobility.Water, 3 => mobility.Crawl, _ => mobility.Air && OverRock };
     }
 
     /// <summary>On a fine grid, the largest size class (<see cref="Mobility.Size"/>) a cell has room for; 0 for a blocked one.</summary>
@@ -376,7 +379,7 @@ public sealed class NavGrid
     }
 
     /// <summary>The caches' key for a way of moving: on a coarse grid only the water tells them apart.</summary>
-    private int KeyOf(Mobility mobility) => Fine ? mobility.Key : mobility.Water ? 1 : 0;
+    private int KeyOf(Mobility mobility) => Fine ? mobility.Key : mobility.Air && OverRock ? 2 : mobility.Water ? 1 : 0;
 
     private int[] Label(Mobility mobility)
     {

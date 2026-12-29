@@ -215,14 +215,14 @@ public static class GraphicsSettings
     public static readonly string[] BloomLevels = ["Off", "Low", "High"];
 
     /// <summary>
-    /// How much bright light glows (an index into <see cref="BloomLevels"/>). Not chosen yet, it is low with the remake's
-    /// lighting and off with the original's, which never glowed. MACHINES_BLOOM=off|low|high sets it for one run, unsaved.
+    /// How much bright light glows (an index into <see cref="BloomLevels"/>). Not chosen yet, it is high with the remake's
+    /// lighting on a good computer (<see cref="GoodComputer"/>), low on others, and off with the original's, which never glowed. MACHINES_BLOOM=off|low|high sets it for one run, unsaved.
     /// </summary>
     public static int Bloom
     {
         get => Array.FindIndex(BloomLevels, l => l.Equals(System.Environment.GetEnvironmentVariable("MACHINES_BLOOM"), StringComparison.OrdinalIgnoreCase)) is >= 0 and var asked
             ? asked
-            : Math.Clamp((int)SavedValue("bloom", Lighting ? 1 : 0), 0, BloomLevels.Length - 1);
+            : Math.Clamp((int)SavedValue("bloom", Lighting ? GoodComputer ? 2 : 1 : 0), 0, BloomLevels.Length - 1);
         set => Save("bloom", value);
     }
 
@@ -255,17 +255,18 @@ public static class GraphicsSettings
     private static GraphicsParts Saved()
     {
         var config = new ConfigFile();
-        return config.Load(File) == Error.Ok ? Read(config) : GraphicsParts.Overhauled;
+        return config.Load(File) == Error.Ok ? Read(config) : GraphicsParts.Hd;
     }
 
     /// <summary>
     /// The parts kept in settings: each as saved, those not saved as the saved look has them. Settings from before the
-    /// parts kept only the look, and those from before the three looks only whether the remake was on.
+    /// parts kept only the look, and those from before the three looks only whether the remake was on. With nothing kept it is
+    /// the HD look (user 2026-12-29: "HD sollte immer Default sein jetzt"), or the best one that is there (<see cref="Offered"/>).
     /// </summary>
     public static GraphicsParts Read(ConfigFile config)
     {
         var look = Enum.TryParse<Look>((string)config.GetValue("graphics", "look", ""), out var kept) ? kept
-            : (bool)config.GetValue("graphics", "remake", true) ? Look.Overhauled : Look.Classic;
+            : (bool)config.GetValue("graphics", "remake", true) ? Look.Hd : Look.Classic;
         var custom = Read(config, CustomSection, FirstCustom);
         // A whole look is kept as that look has its parts now, whatever parts were saved with it: settings from before
         // 0.7.4 kept the Overhauled look's sharpened ground, which would otherwise make it a custom look of its own.
@@ -349,6 +350,13 @@ public static class GraphicsSettings
             PictureChanged?.Invoke();
         }
     }
+
+    /// <summary>
+    /// Whether the picture's quality is High or Ultra, as measured or chosen: the glow, the depth of field and the film look not
+    /// chosen by the player are then on, as the user plays (2026-12-29: "Meine aktuellen Grafikeinstellungen sollten der Default sein
+    /// für gute Rechner").
+    /// </summary>
+    public static bool GoodComputer => Quality >= GraphicsQuality.High;
 
     /// <summary>The graphics card the quality was measured on, or empty once the player has chosen one.</summary>
     private static string MeasuredOn => (string)SavedValue("quality_measured_on", "");

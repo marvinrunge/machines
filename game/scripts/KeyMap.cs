@@ -70,6 +70,7 @@ public static class KeyMap
         Bought,
         Choice1,
         Choice2,
+        SideStep,
     }
 
     /// <summary>Where an action's key works. Two actions that work in the same place cannot share a key.</summary>
@@ -131,6 +132,8 @@ public static class KeyMap
         [Act.SquadBack] = new("Squad: back to the pod", Key.T, Where.FirstPerson | Where.Run),
         [Act.Ability1] = new("Ability 1", Key.G, Where.FirstPerson | Where.Run),
         [Act.Ability2] = new("Ability 2", Key.H, Where.FirstPerson | Where.Run),
+        // A Reaper's first ability in an arena, on the key it lies under in most games (user 2026-12-29); G does the same.
+        [Act.SideStep] = new("Side step", Key.Shift, Where.FirstPerson | Where.Run),
         // In a run Space no longer fires: that is what the triggers are for.
         [Act.Dash] = new("Dash", Key.Space, Where.FirstPerson | Where.Run),
         // What the hero's chassis has of its own: an anchor, a rally, a mine, towers, a pulse.
@@ -320,7 +323,7 @@ public static class KeyMap
         or Key.Kp6 or Key.Kp8 or >= Key.F5 and <= Key.F8;
 
     /// <summary>Whether the action cannot have the key. With the Classic Keys a run's action keeps off the original's keys as well.</summary>
-    public static bool Refuses(Act act, Key key) => Reserved(key) && !(act == Act.Creep && key == Key.Ctrl)
+    public static bool Refuses(Act act, Key key) => Reserved(key) && !(act == Act.Creep && key == Key.Ctrl) && !(act == Act.SideStep && key == Key.Shift)
         && !(act is Act.Choice1 or Act.Choice2 && key is >= Key.Key0 and <= Key.Key9) || IsRun(act) && (HardWired(key) || GameOptions.ClassicKeys && ClassicHas(act, key));
 
     /// <summary>Whether the original's layout puts the key on an action that works where <paramref name="act"/> does.</summary>

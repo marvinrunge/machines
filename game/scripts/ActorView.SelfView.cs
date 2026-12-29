@@ -22,11 +22,18 @@ public partial class ActorView
     {
         if (!_driven || _model is null)
             return;
+        // What stands straight before the camera stays out too: the HD Commander's hull, whose eye box lies under the roof, filled the view.
+        var way = camera is null || GetViewport()?.GetCamera3D() is not { } eye ? Vector3.Zero : -eye.GlobalBasis.Z;
+        _ahead = new Vector3(way.X, 0, way.Z).Normalized() * AheadClear;
         // The model only: its marker, shadow plate, lamp cones and effects stay out of the picture.
         if (_model is MeshInstance3D whole)
             ShowPart(whole, camera);
         Layer(_model, camera);
     }
+
+    // Which way the camera looks along the ground, and how far before it nothing of the machine's own may stand.
+    private static Vector3 _ahead;
+    private const float AheadClear = 3;
 
     private static void Layer(Node node, Vector3? camera)
     {
@@ -77,7 +84,7 @@ public partial class ActorView
         }
     }
 
-    /// <summary>Whether a part stands clear of the camera: its box, grown by the clearance, does not hold it.</summary>
+    /// <summary>Whether a part stands clear of the camera: its box, grown by the clearance, does not hold it, nor stands in its way ahead.</summary>
     private static bool Clear(MeshInstance3D mesh, Vector3 camera)
     {
         var box = mesh.GetAabb();
@@ -85,6 +92,7 @@ public partial class ActorView
             return false;
         var scale = mesh.GlobalBasis.Scale;
         var grow = SelfClearance / Mathf.Max(0.001f, Mathf.Min(scale.X, Mathf.Min(scale.Y, scale.Z)));
-        return !box.Grow(grow).HasPoint(mesh.GlobalTransform.AffineInverse() * camera);
+        var inside = mesh.GlobalTransform.AffineInverse();
+        return !box.Grow(grow).HasPoint(inside * camera) && !box.IntersectsSegment(inside * camera, inside * (camera + _ahead));
     }
 }

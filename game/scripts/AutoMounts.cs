@@ -31,21 +31,7 @@ public static class AutoMounts
             var at = HeroDonors.AutoAt(chassis, mounting);
             return new RigNode(parent, new Transform3D(Basis.Identity, new Vector3(at.Ahead, at.Up, at.Aside)), null, HeroDonors.AutoPart(mounting)!);
         });
-        return new Rig
-        {
-            Nodes = [.. body.Nodes, .. nodes],
-            UpperBody = body.UpperBody,
-            Animations = body.Animations,
-            Wheels = body.Wheels,
-            Tracks = body.Tracks,
-            Idle = body.Idle,
-            Working = body.Working,
-            Weapons = body.Weapons,
-            Lights = body.Lights,
-            Flaps = body.Flaps,
-            Faceplate = body.Faceplate,
-            Eye = body.Eye,
-        };
+        return body.With([.. body.Nodes, .. nodes]);
     }
 
     /// <summary>What turns on the automatic mounts that carry something: <paramref name="mountOf"/> says which part of the new rig each is.</summary>
