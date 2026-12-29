@@ -440,6 +440,14 @@ public partial class RigView : Node3D
         }
     }
 
+    /// <summary>Stands the barrels of its side weapons turned by <paramref name="angle"/>, radians (the start picture's guns, Studio.Poster).</summary>
+    public void TurnBarrels(float angle)
+    {
+        foreach (var weapon in _rig.Weapons)
+            if (weapon.Mounting is "left" or "right" && weapon.Node > 0 && weapon.Node < _nodes.Length)
+                _nodes[weapon.Node].Transform = _rig.Nodes[weapon.Node].Rest * new Transform3D(new Basis(Vector3.Right, -angle), Vector3.Zero);
+    }
+
     private void MoveFiring(float delta)
     {
         foreach (var firing in _firing.Values)

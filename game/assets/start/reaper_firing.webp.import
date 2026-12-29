@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://csu7r38f1xmx3"
-path.bptc="res://.godot/imported/firing.jpg-7de5fe42c81a817dbf8449dcd1bf0fcf.bptc.ctex"
+uid="uid://m8q0ohpt10nb"
+path.bptc="res://.godot/imported/reaper_firing.webp-4dd6b397b07cf194dd72894f3596fd15.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/start/firing.jpg"
-dest_files=["res://.godot/imported/firing.jpg-7de5fe42c81a817dbf8449dcd1bf0fcf.bptc.ctex"]
+source_file="res://assets/start/reaper_firing.webp"
+dest_files=["res://.godot/imported/reaper_firing.webp-4dd6b397b07cf194dd72894f3596fd15.bptc.ctex"]
 
 [params]
 

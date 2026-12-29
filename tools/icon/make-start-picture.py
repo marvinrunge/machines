@@ -1,10 +1,12 @@
 """The start's loading picture in the remake's looks: the HD Reaper with both its auto cannons before a wall of fire, as the original's
-picture had its own (gui/menu/wait.bmp), with nothing taken from that. Two pictures, the guns still and firing.
+picture had its own (gui/menu/wait.bmp), with nothing taken from that. The game fades over from it to the
+moving picture (StartPicture.cs), which burns the same fire.
 
     MACHINES_LOOK=hd MACHINES_STUDIO=<folder> MACHINES_STUDIO_POSTER=start godot --path game res://scenes/Studio.tscn
     python tools/icon/make-start-picture.py <folder>
 
-Writes game/assets/start/machine.jpg and firing.jpg (2560 x 1440; StartupFilms shows them)."""
+Writes game/assets/start/machine.jpg (2560 x 1440). The moving machine's pictures (reaper.webp, reaper_firing.webp, guns.webp) are
+written to <folder> by the first command and copied to game/assets/start as they are."""
 import os
 import sys
 
@@ -69,17 +71,6 @@ def embers(draw, count, near):
                   width=max(1, int(rng.uniform(1, 4) * near)))
 
 
-def flash(at, size):
-    """A gun's fire: a white heart, tongues all round, a wide glow; added to the picture."""
-    y, x = np.mgrid[0:H, 0:W].astype(np.float32)
-    dx, dy = (x - at[0]) / size, (y - at[1]) / size
-    r, a = np.hypot(dx, dy), np.arctan2(dy, dx)
-    tongues = 0.55 + 0.3 * np.cos(a * 5 + rng.uniform(0, 6)) + 0.2 * np.cos(a * 11 + rng.uniform(0, 6))
-    core = np.exp(-(r / (0.16 + 0.24 * tongues)) ** 2)
-    glow = np.exp(-(r / 1.1) ** 2) * 0.5
-    return core[..., None] * np.array((255, 236, 170), np.float32) * 1.2 + glow[..., None] * np.array((255, 130, 30), np.float32)
-
-
 def title(img):
     font = ImageFont.truetype(FONT, 132)
     font.set_variation_by_axes([600, 125])
@@ -99,13 +90,12 @@ def title(img):
 def main():
     folder = sys.argv[1]
     os.makedirs(OUT, exist_ok=True)
-    muzzles = [tuple(float(v) * SCALE + o for v, o in zip(line.split()[1:], AT)) for line in open(os.path.join(folder, "start.txt"))]
     back = Image.fromarray(np.clip(fire(), 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5))
     embers(ImageDraw.Draw(back, "RGBA"), 260, 0.7)
     y = np.arange(H, dtype=np.float32)[:, None, None]
     x = np.arange(W, dtype=np.float32)[None, :, None]
     fade = np.clip((FLOOR - y) / 230, 0, 1) ** 0.8 * np.clip((y + 60) / 260, 0, 1) * np.clip((W - x) / 260, 0, 1)
-    for name in ("machine", "firing"):
+    for name in ("machine",):
         img = back.copy()
         machine = Image.open(os.path.join(folder, f"start-{name}.png")).convert("RGBA")
         machine = machine.resize((int(machine.width * SCALE), int(machine.height * SCALE)), Image.LANCZOS)
@@ -118,9 +108,6 @@ def main():
         rim = (alpha * np.clip(1.15 - inner, 0, 1))[..., None]
         img.paste(layer, (0, 0), layer)
         pixels = np.asarray(img, np.float32) + glow * rim * 0.9
-        if name == "firing":
-            for at in muzzles:
-                pixels += flash(at, 300)
         front = Image.new("RGB", (W, H))
         embers(ImageDraw.Draw(front, "RGBA"), 60, 1.5)
         pixels += np.asarray(front.filter(ImageFilter.GaussianBlur(1.5)), np.float32)
@@ -128,7 +115,7 @@ def main():
         done = Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8))
         title(done)
         done.save(os.path.join(OUT, f"{name}.jpg"), quality=90, optimize=True)
-        print(name, done.size, muzzles)
+        print(name, done.size)
 
 
 if __name__ == "__main__":

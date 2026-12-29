@@ -6,7 +6,8 @@ namespace Machines.Game;
 /// The pictures the game's own art is made of, each on a see-through background: MACHINES_STUDIO_POSTER=start,icon beside
 /// MACHINES_STUDIO=&lt;out folder&gt;. <c>start</c> is the HD Reaper with both its auto cannons from low in front, lit by a fire behind it
 /// (start-machine.png), the same with the guns firing (start-firing.png) and where their muzzles are in the picture (start.txt), for
-/// tools/icon/make-start-picture.py; <c>icon</c> is an eye box with two angry eyes and its antennas (icon-eyes.png), for
+/// tools/icon/make-start-picture.py, and the three pictures of the start's moving machine (<see cref="StartPicture"/>): reaper.webp,
+/// reaper_firing.webp and guns.webp, its barrels in each place of their turn, which go to game/assets/start; <c>icon</c> is an eye box with two angry eyes and its antennas (icon-eyes.png), for
 /// tools/icon/make-icon.py. MACHINES_STUDIO_POSTER_MODEL=&lt;id&gt; takes another machine, MACHINES_STUDIO_POSTER_VIEW=&lt;azimuth&gt;,&lt;elevation&gt;
 /// another view.
 /// </summary>
@@ -54,6 +55,13 @@ public partial class Studio
             }
             var picture = start ? new Vector2I(2560, 1440) : new Vector2I(1024, 1024);
             Save(await Shoot(picture), Path.Combine(output, start ? "start-machine.png" : "icon-eyes.png"));
+            var guns = Image.CreateEmpty(StartPicture.Guns.Size.X * 2, StartPicture.Guns.Size.Y * StartPicture.Turns, false, Image.Format.Rgba8);
+            if (start)
+            {
+                await MovingMachine(unit, guns, firing: false, output);
+                // Back to the picture's own size, which the muzzles are measured in.
+                await Shoot(picture);
+            }
             if (start)
             {
                 var lines = new List<string>();
@@ -72,8 +80,30 @@ public partial class Studio
                 }
                 File.WriteAllLines(Path.Combine(output, "start.txt"), lines);
                 Save(await Shoot(picture), Path.Combine(output, "start-firing.png"));
+                await MovingMachine(unit, guns, firing: true, output);
+                guns.SaveWebp(Path.Combine(output, "guns.webp"), true, 0.9f);
             }
             unit.View.QueueFree();
         }
+    }
+
+    // How large the machine is in the start picture, and where its picture's corner goes (SCALE and AT of make-start-picture.py).
+    private const float StartScale = 1.42f;
+    private static readonly Vector2I StartAt = new(560, 390);
+
+    /// <summary>The machine as it stands in the start picture, and its guns' part of it in each place of the barrels' turn, into the sheet.</summary>
+    private async Task MovingMachine(Unit unit, Image sheet, bool firing, string output)
+    {
+        var whole = new Rect2I(StartAt, (Vector2I)StartPicture.Whole);
+        for (var turn = 0; turn < StartPicture.Turns; turn++)
+        {
+            unit.View.TurnBarrels(turn * Mathf.Pi / 3 / StartPicture.Turns);
+            var shot = (await Shoot((Vector2I)(StartPicture.Whole * StartScale))).GetRegion(whole);
+            shot.Convert(Image.Format.Rgba8);
+            if (turn == 0)
+                shot.SaveWebp(Path.Combine(output, firing ? "reaper_firing.webp" : "reaper.webp"), true, 0.9f);
+            sheet.BlitRect(shot, StartPicture.Guns, new Vector2I(firing ? StartPicture.Guns.Size.X : 0, turn * StartPicture.Guns.Size.Y));
+        }
+        unit.View.TurnBarrels(0);
     }
 }
