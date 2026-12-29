@@ -36,15 +36,15 @@ public sealed partial class GameWorld
         {
             "grenade" => [Round(at, hero.GrenadeRadius)],
             "charge" => [Ahead(hero.Has("charge2") ? ArenaPower.ChargeLonger : skill.Reach, skill.Width)],
-            "blade" => [Cone(hero.Has("blade2") ? ArenaPower.BladeLonger : skill.Reach)],
+            "blade" => [Cone(hero.Has("blade2") ? hero.Gear.Wide(ArenaPower.BladeLonger) : skill.Reach)],
             "recoil" => [Cone(skill.Reach)],
             "leap" => [Round(at, skill.Width * (hero.Has("leap3") ? ArenaPower.LeapWider : 1))],
             // From a little ahead of where it stands back to where its jets leave it.
             "burn" => [new(from + way * (machine.Radius + (ArenaPower.BurnAhead - skill.Reach) / 2), way, skill.Reach + ArenaPower.BurnAhead, skill.Width)],
-            "carpet" => [new(at, way, ArenaPower.CarpetLength, hero.Has("carpet2") ? ArenaPower.CarpetWider : skill.Width)],
+            "carpet" => [new(at, way, ArenaPower.CarpetLength, hero.Has("carpet2") ? hero.Gear.Wide(ArenaPower.CarpetWider) * (hero.Is("artillery") ? ArenaCores.ArtilleryCarpet : 1) : skill.Width)],
             "ion" when hero.Has("ion2") => [Round(at, skill.Width * ArenaPower.IonTwinSize), Round(at + way * ArenaPower.IonTwinApart, skill.Width * ArenaPower.IonTwinSize)],
             "turret" => [Round(TurretSpot(at, TurretSizeOf(hero)) ?? at, skill.Width)],
-            "wall" => [new(from + way * (machine.Radius + skill.Reach), way, ArenaPower.WallThick, hero.Has("wall2") ? ArenaPower.WallWider : skill.Width)],
+            "wall" => [new(from + way * (machine.Radius + skill.Reach), way, ArenaPower.WallThick, hero.Has("wall2") ? hero.Gear.Wide(ArenaPower.WallWider) : skill.Width)],
             _ when skill.Aim == ArenaAim.Way => [Ahead(skill.Reach, skill.Width)],
             _ when skill.Aim == ArenaAim.Place => [Round(at, skill.Width)],
             _ => [],

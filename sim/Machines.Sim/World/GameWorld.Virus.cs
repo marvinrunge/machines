@@ -1,6 +1,7 @@
 using System.Numerics;
 using Machines.Import.Model;
 using Machines.Sim.Combat;
+using Machines.Sim.Survival;
 
 namespace Machines.Sim.World;
 
@@ -14,6 +15,20 @@ public sealed class VirusOutbreak(int id, int carrier, Race race, PlayerId? owne
     public Race Race { get; } = race;
     public PlayerId? Owner { get; } = owner;
     public int Reached { get; set; }
+
+    /// <summary>What its hero's modules and core make of it: how strongly it drains, how long it lasts, how often it jumps and to how many in all.</summary>
+    public HeroGear Gear { get; init; }
+
+    /// <summary>Whether a plague core drives it. Kept as what it is, not as the numbers, so that a game saved before has the plain ones.</summary>
+    public bool Plague { get; init; }
+
+    public int Lasts => (int)MathF.Round(Gear.Long(VirusRules.Lasts));
+
+    public int JumpEvery => Plague ? ArenaCores.PlagueJump : VirusRules.JumpEvery;
+
+    public int MostPerShot => Plague ? ArenaCores.PlagueMost : VirusRules.MostPerShot;
+
+    public int MostPerCarrier => Plague ? ArenaCores.PlagueMost : VirusRules.MostPerCarrier;
 }
 
 /// <summary>A machine's infection: the outbreak it belongs to and the tick it began.</summary>
@@ -83,14 +98,23 @@ public sealed partial class GameWorld
             .OrderBy(m => m.Off).ThenBy(m => m.Machine.Id)
             .Select(m => m.Machine).FirstOrDefault();
         if (struck is not null)
-            Infect(new VirusOutbreak(_nextOutbreak++, bolt.Shooter, bolt.Race, bolt.Owner), struck, bolt.Shooter);
+            Infect(OutbreakOf(bolt.Shooter, bolt.Race, bolt.Owner), struck, bolt.Shooter);
+    }
+
+    /// <summary>A new outbreak, with what the hero it comes from makes of it, if it comes from one.</summary>
+    private VirusOutbreak OutbreakOf(int carrier, Race race, PlayerId? owner)
+    {
+        var id = _nextOutbreak++;
+        if (Find<Machine>(carrier) is not { } machine || HeroStateOf(machine) is not { } state)
+            return new VirusOutbreak(id, carrier, race, owner);
+        return new VirusOutbreak(id, carrier, race, owner) { Gear = state.Build(Data).Gear, Plague = GrownHero(machine)?.Is("plague") == true };
     }
 
     /// <returns>Whether the machine caught it.</returns>
     private bool Infect(VirusOutbreak outbreak, Machine machine, int from)
     {
-        if (outbreak.Reached >= VirusRules.MostPerShot || !CanInfect(outbreak.Race, machine)
-            || _infections.Values.Count(i => i.Outbreak.Carrier == outbreak.Carrier) >= VirusRules.MostPerCarrier)
+        if (outbreak.Reached >= outbreak.MostPerShot || !CanInfect(outbreak.Race, machine)
+            || _infections.Values.Count(i => i.Outbreak.Carrier == outbreak.Carrier) >= outbreak.MostPerCarrier)
             return false;
         outbreak.Reached++;
         _immuneUntil.Remove(machine.Id);
@@ -140,10 +164,10 @@ public sealed partial class GameWorld
                 DrainHost(host, infection.Outbreak, seconds);
                 if (host.IsDead)
                     continue;
-                if (seconds % VirusRules.JumpEvery == 0)
+                if (seconds % infection.Outbreak.JumpEvery == 0)
                     Jump(host, infection.Outbreak);
             }
-            if (seconds >= VirusRules.Lasts)
+            if (seconds >= infection.Outbreak.Lasts)
                 EndInfection(host);
         }
     }
@@ -151,6 +175,7 @@ public sealed partial class GameWorld
     private void DrainHost(Machine host, VirusOutbreak outbreak, int second)
     {
         var drain = IsWiredHero(host) ? VirusRules.HeroDrain : IsWiredBoss(host) ? VirusRules.BossDrain : VirusRules.Drain;
+        drain = (int)MathF.Round(outbreak.Gear.Strong(drain));
         var whole = host.MaxArmour + host.MaxHitPoints;
         var share = VirusRules.Taken(whole, drain, second) - VirusRules.Taken(whole, drain, second - 1);
         if (share > 0)
@@ -160,7 +185,7 @@ public sealed partial class GameWorld
     /// <summary>The virus goes from its host to the nearest machine it can infect, on whichever side of the shooter's enemies.</summary>
     private void Jump(Machine host, VirusOutbreak outbreak)
     {
-        if (outbreak.Reached >= VirusRules.MostPerShot)
+        if (outbreak.Reached >= outbreak.MostPerShot)
             return;
         var next = Machines.Where(m => m.Id != host.Id && host.DistanceTo(m) <= VirusRules.JumpReach && CanInfect(outbreak.Race, m))
             .OrderBy(host.DistanceTo).ThenBy(m => m.Id).FirstOrDefault();

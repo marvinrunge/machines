@@ -170,6 +170,13 @@ public static class ArenaCatalogue
     public static bool Sells(string id, ArenaLine line) => Sells(id) && WiredCatalogue.KindOf(id) != WiredKind.Weapon && id != "minefield"
         && !(id == "ionstrike" && line.Id == "tactician");
 
+    /// <summary>
+    /// The same where heroes can be driven in one direction (<see cref="MatchOptions.Builds"/>): without the modules that only
+    /// turn, look or see in the dark, which nobody builds on.
+    /// </summary>
+    public static bool Sells(string id, ArenaLine line, bool builds) => Sells(id, line) && !(builds && id is "gyro" or "scanner" or "nightvision")
+        && (WiredCatalogue.FindModule(id) is not { } module || WiredCatalogue.Offered(module, builds));
+
     // ---- the heroes of a match -----------------------------------------------------------------------
 
     /// <summary>What a bot at a place drives, in this order, leaving out what the people of its team drive.</summary>
@@ -364,6 +371,9 @@ public static class ArenaBalance
 /// <summary>What a hero of an arena has grown to: its machine and its level, worked into every <see cref="HeroBuild"/> of it.</summary>
 public sealed record ArenaForm(ArenaMachine Machine, int Level)
 {
+    /// <summary>The core it has bought (<see cref="ArenaCores"/>), or null.</summary>
+    public string? Core { get; init; }
+
     private static WiredChassis Row(ArenaMachine machine) =>
         WiredCatalogue.FindChassis(machine.Chassis)! with { Load = machine.Load, Power = machine.Power };
 
@@ -390,12 +400,13 @@ public sealed record ArenaForm(ArenaMachine Machine, int Level)
             HighClearance = build.Stats.HighClearance * Machine.Size,
             LowClearance = build.Stats.LowClearance * Machine.Size,
         };
+        var reach = Core == "artillery" ? ArenaCores.ArtilleryRange : 1;
         var weapons = build.Weapons.Select(w => w with
         {
             Spec = w.Spec with
             {
                 Damage = w.Spec.Damage * might,
-                Range = Machine.Kit is not null ? MathF.Max(ArenaPower.ShortReach, ArenaBalance.Range(w.Spec.Range)) : ArenaBalance.Range(w.Spec.Range),
+                Range = (Machine.Kit is not null ? MathF.Max(ArenaPower.ShortReach, ArenaBalance.Range(w.Spec.Range)) : ArenaBalance.Range(w.Spec.Range)) * reach,
                 ReloadTime = w.Spec.ReloadTime * Machine.Rate,
             },
             DamagePerSecond = w.DamagePerSecond * might / Machine.Rate,

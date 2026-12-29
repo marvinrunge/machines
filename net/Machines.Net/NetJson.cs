@@ -58,8 +58,10 @@ public static class NetJson
     /// turrets stand three times as big (ArenaOptions.TurretSize); and a skirmish's computers renew their mines and
     /// machines (SkirmishRenewal); gliders fly over rocks (OverRock); and the arena's abilities work as reworked on 2026-12-29
     /// (a steady beam and a recoil shot set off by the trigger, turrets that are built, walls that close the way, mines in store).
+    /// 33: heroes driven in one direction (the options' Builds: modules with two values each, six places and a core in the
+    /// arena, critical hits and hits past the armour), so a client of 32 would neither sell nor work them.
     /// </summary>
-    public const int Protocol = 32;
+    public const int Protocol = 33;
 
     public static readonly JsonSerializerOptions Options = Create();
 

@@ -291,7 +291,7 @@ public sealed partial class GameWorld
         var hitter = player ?? shooter?.Owner ?? dealer?.Owner;
         var before = target.HitPoints;
         var armour = target.Armour;
-        target.Durability = drains ? ArmourModel.Drain(target.Durability, damage) : ArmourModel.ApplyHit(target.Durability, damage);
+        target.Durability = drains ? ArmourModel.Drain(target.Durability, damage) : ArmourModel.ApplyHit(target.Durability, damage, Wired is null ? 1 : PastArmour(damage, dealer, weapon));
         // A Grunt of the story is never destroyed: it lies downed at one hit point instead.
         if (Story is not null)
             StoryStruck(target);

@@ -59,22 +59,23 @@ public sealed partial class GameWorld
         var hero = HeroOf(state)!;
         var item = state.Loadout.Abilities[slot]!;
         var ability = WiredCatalogue.FindAbility(item.Catalogue)!;
+        var gear = state.Build(Data).Gear;
         switch (ability.Id)
         {
             case "vortex":
-                FireAbilityBlast(hero, ability, VortexPoint(hero, Data.Parm.Weapon(ability.Based!), aim));
+                FireAbilityBlast(hero, ability, VortexPoint(hero, Data.Parm.Weapon(ability.Based!), aim), gear);
                 break;
             case "ionstrike":
-                FireAbilityBlast(hero, ability, aim);
+                FireAbilityBlast(hero, ability, aim, gear);
                 break;
             case "treachery":
                 ThrowOrb(hero, ability, Aimed(state, aim)!);
                 break;
             case "discharge":
-                Discharge(hero, ability);
+                Discharge(hero, ability, gear);
                 break;
             case "supercharge":
-                Supercharge(state, hero, ability);
+                Supercharge(state, hero, ability, gear);
                 break;
             case "minefield":
                 LayMinefield(hero, aim);
@@ -85,21 +86,21 @@ public sealed partial class GameWorld
             Reveal(state);
         // A battle, the story and the proving ground have no waves to count a cooldown in.
         if ((Borrowed || Proving) && ability.Id == "ionstrike")
-            state.AbilityReadyAt[item.Id] = Time + BattleBalance.IonCooldown;
+            state.AbilityReadyAt[item.Id] = Time + gear.Soon(BattleBalance.IonCooldown);
         else if (ability.CooldownWaves > 0)
             state.AbilityReadyWave[item.Id] = Wired!.Wave + ability.CooldownWaves;
         else
-            state.AbilityReadyAt[item.Id] = Time + ability.Cooldown;
+            state.AbilityReadyAt[item.Id] = Time + gear.Soon(ability.Cooldown);
         Raise(new GameEvent(GameEventKind.WiredAbilityUsed, hero.Id, aim, slot, ability.Id));
         return null;
     }
 
     /// <summary>The real blast of the weapon behind an ability. Unlike the Eradicator's vortex this leaves the hero free to move.</summary>
-    private void FireAbilityBlast(Machine hero, WiredAbility ability, Vector2 point)
+    private void FireAbilityBlast(Machine hero, WiredAbility ability, Vector2 point, HeroGear gear)
     {
         var weapon = Data.Parm.Weapon(ability.Based!);
         Raise(new GameEvent(GameEventKind.Fired, hero.Id, hero.Position, null, weapon.TypeName));
-        StartBlast(weapon, point, hero.Race, owner: hero.Owner);
+        StartBlast(weapon, point, hero.Race, owner: hero.Owner, gear: gear);
     }
 
     /// <summary>A real orb from a mount that exists for this one round, aimed where the target will be. It can miss, as any orb can.</summary>
@@ -111,23 +112,25 @@ public sealed partial class GameWorld
         Launch(hero, orb, new Vector2(mark.X, mark.Y), mark.Z);
     }
 
-    // The discharge's lightning, made at its first use: it is told apart from an electric charger's by being this one.
-    private WeaponSpec? _discharge;
+    // The discharge's lightning, made at its first use with each strength and reach: it is told apart from an electric charger's by being one of these.
+    private readonly Dictionary<(float Reach, float Damage), WeaponSpec> _discharges = [];
 
     /// <summary>What a round's hits count for in a run's statistics: its weapon, or none for the discharge, which is an ability.</summary>
-    private string? WeaponOf(WeaponSpec weapon) => ReferenceEquals(weapon, _discharge) ? null : weapon.TypeName;
+    private string? WeaponOf(WeaponSpec weapon) => _discharges.Values.Any(d => ReferenceEquals(d, weapon)) ? null : weapon.TypeName;
 
     /// <summary>
     /// Arcs of the electric charger's lightning run out from the hero, as far as the ability reaches, and strike what they
     /// meet. They look for the enemies in reach first, as one could slip between arcs that keep to their places, and the
     /// others spread out all round.
     /// </summary>
-    private void Discharge(Machine hero, WiredAbility ability)
+    private void Discharge(Machine hero, WiredAbility ability, HeroGear gear)
     {
-        var charge = _discharge ??= Data.Parm.Weapon(ability.Based!) with { Range = ability.Reach, Damage = WiredBalance.DischargeDamage };
+        var (reach, damage) = (gear.Wide(ability.Reach), gear.Strong(WiredBalance.DischargeDamage));
+        if (!_discharges.TryGetValue((reach, damage), out var charge))
+            _discharges[(reach, damage)] = charge = Data.Parm.Weapon(ability.Based!) with { Range = reach, Damage = damage };
         Raise(new GameEvent(GameEventKind.Fired, hero.Id, hero.Position, null, charge.TypeName));
-        var inReach = FiledNear(hero.Position, ability.Reach + _spatialReach).OfType<Machine>()
-            .Where(m => !m.IsDead && m.Inside is null && AreEnemies(hero.Race, m.Race) && m.DistanceTo(hero) <= ability.Reach)
+        var inReach = FiledNear(hero.Position, reach + _spatialReach).OfType<Machine>()
+            .Where(m => !m.IsDead && m.Inside is null && AreEnemies(hero.Race, m.Race) && m.DistanceTo(hero) <= reach)
             .OrderBy(m => Vector2.DistanceSquared(m.Position, hero.Position)).ThenBy(m => m.Id).Take(WiredBalance.DischargeArcs).ToList();
         foreach (var enemy in inReach)
             Spray(hero, charge, AimPoint(enemy));
@@ -135,18 +138,18 @@ public sealed partial class GameWorld
         for (var arc = inReach.Count; arc < WiredBalance.DischargeArcs; arc++)
         {
             var angle = MathF.Tau * arc / WiredBalance.DischargeArcs;
-            Spray(hero, charge, middle + new Vector3(DetMath.Cos(angle), DetMath.Sin(angle), 0) * ability.Reach);
+            Spray(hero, charge, middle + new Vector3(DetMath.Cos(angle), DetMath.Sin(angle), 0) * reach);
         }
     }
 
     /// <summary>The hero and the escorts near it get a share of their hit points back at once.</summary>
-    private void Supercharge(WiredState state, Machine hero, WiredAbility ability)
+    private void Supercharge(WiredState state, Machine hero, WiredAbility ability, HeroGear gear)
     {
         Raise(new GameEvent(GameEventKind.Fired, hero.Id, hero.Position, null, ability.Based));
         // In the story the others of the trio are mended with the escorts (they are heroes of their own, not an escort).
         var trio = Story is { } run ? run.Seats.Select(HeroOf).OfType<Machine>().Where(m => m.Id != hero.Id && !m.IsDead) : [];
-        foreach (var machine in Escorts(state).Concat(trio).Where(e => e.Inside is null && e.DistanceTo(hero) <= ability.Reach).Append(hero).Distinct())
-            AddHitPoints(machine, machine.MaxHitPoints * WiredBalance.SuperchargeHeal);
+        foreach (var machine in Escorts(state).Concat(trio).Where(e => e.Inside is null && e.DistanceTo(hero) <= gear.Wide(ability.Reach)).Append(hero).Distinct())
+            AddHitPoints(machine, machine.MaxHitPoints * gear.Strong(WiredBalance.SuperchargeHeal));
     }
 
     /// <summary>A row of real mines across the way to the aim point, in front of the hero. A mine that would lie on blocked ground moves to the nearest free one.</summary>

@@ -8784,3 +8784,231 @@ msgstr "Langer Alarm"
 
 msgid "The alert lasts 12 s."
 msgstr "Der Alarm dauert 12 s."
+
+msgid "Cores"
+msgstr "Kerne"
+
+msgid "Only one at a time"
+msgstr "Nur einer zugleich"
+
+msgid "that is its core already"
+msgstr "das ist schon ihr Kern"
+
+msgid "Heavy rounds"
+msgstr "Schwere Munition"
+
+msgid "Weak-point optics"
+msgstr "Schwachstellenoptik"
+
+msgid "Autoloader"
+msgstr "Ladeautomat"
+
+msgid "Tungsten core"
+msgstr "Wolframkern"
+
+msgid "Capacitor"
+msgstr "Kondensator"
+
+msgid "Coolant loop"
+msgstr "Kühlkreislauf"
+
+msgid "Field projector"
+msgstr "Feldprojektor"
+
+msgid "Long-burn cell"
+msgstr "Langbrennzelle"
+
+msgid "Battle armour"
+msgstr "Kampfpanzer"
+
+msgid "Shield coil"
+msgstr "Schildspule"
+
+msgid "Nano loop"
+msgstr "Nanokreislauf"
+
+msgid "Combat servos"
+msgstr "Kampfservos"
+
+msgid "{0} % more weapon damage"
+msgstr "{0} % mehr Waffenschaden"
+
+msgid "{0} % more critical hits"
+msgstr "{0} % mehr kritische Treffer"
+
+msgid "{0} % of the damage goes past armour"
+msgstr "{0} % des Schadens gehen an der Panzerung vorbei"
+
+msgid "reloads {0} % faster"
+msgstr "lädt {0} % schneller nach"
+
+msgid "abilities {0} % stronger"
+msgstr "Fähigkeiten {0} % stärker"
+
+msgid "abilities ready {0} % sooner"
+msgstr "Fähigkeiten {0} % früher bereit"
+
+msgid "abilities reach {0} % wider"
+msgstr "Fähigkeiten wirken {0} % weiter"
+
+msgid "effects last {0} % longer"
+msgstr "Wirkungen halten {0} % länger"
+
+msgid "{0} % more hit points"
+msgstr "{0} % mehr Trefferpunkte"
+
+msgid "{0} % more armour"
+msgstr "{0} % mehr Panzerung"
+
+msgid "{0} % more repair"
+msgstr "{0} % mehr Reparatur"
+
+msgid "{0} % faster"
+msgstr "{0} % schneller"
+
+msgid "aims {0} points better"
+msgstr "zielt {0} Punkte besser"
+
+msgid "Critical hits"
+msgstr "Kritische Treffer"
+
+msgid "Past armour"
+msgstr "Durchschlag"
+
+msgid "Ability strength"
+msgstr "Fähigkeitsstärke"
+
+msgid "Ability haste"
+msgstr "Abklingzeit kürzer"
+
+msgid "Ability area"
+msgstr "Fähigkeitsfläche"
+
+msgid "Effect time"
+msgstr "Wirkungsdauer"
+
+msgid "Storm core"
+msgstr "Sturmkern"
+
+msgid "The assault readies the shield plate at once and comes back a quarter sooner."
+msgstr "Der Sturmangriff macht die Schildplatte sofort bereit und kommt ein Viertel früher wieder."
+
+msgid "Grenadier core"
+msgstr "Grenadierkern"
+
+msgid "Grenades leave a field of splinters for 4 s that hurts and slows."
+msgstr "Granaten hinterlassen 4 s lang ein Splitterfeld, das verletzt und bremst."
+
+msgid "Sharpshooter core"
+msgstr "Schützenkern"
+
+msgid "Every fifth hit of the weapons is critical."
+msgstr "Jeder fünfte Treffer der Waffen ist kritisch."
+
+msgid "Executioner core"
+msgstr "Henkerkern"
+
+msgid "30 % more damage to machines below 40 % of their hit points."
+msgstr "30 % mehr Schaden an Maschinen unter 40 % ihrer Trefferpunkte."
+
+msgid "Blade core"
+msgstr "Klingenkern"
+
+msgid "The blade strike gains twice from ability power and gives back a third of its damage as hit points."
+msgstr "Der Klingenhieb zieht doppelten Nutzen aus Fähigkeitsstärke und gibt ein Drittel seines Schadens als Trefferpunkte zurück."
+
+msgid "Shade core"
+msgstr "Schattenkern"
+
+msgid "Takes half the damage for 2.5 s after the leap lands."
+msgstr "Nimmt nach der Landung des Sprungs 2,5 s lang nur halben Schaden."
+
+msgid "Bulwark core"
+msgstr "Bollwerkkern"
+
+msgid "The energy mantle throws a third of what it takes up back at the shooter."
+msgstr "Der Energiemantel wirft ein Drittel dessen, was er aufnimmt, auf den Schützen zurück."
+
+msgid "Burner core"
+msgstr "Brennerkern"
+
+msgid "The jet burn is wider and burns longer, both by 40 %."
+msgstr "Der Düsenbrand ist 40 % breiter und brennt 40 % länger."
+
+msgid "Reactor core"
+msgstr "Reaktorkern"
+
+msgid "What the mantle takes up makes the next great ability up to half as strong again."
+msgstr "Was der Mantel aufnimmt, macht die nächste große Fähigkeit um bis zur Hälfte stärker."
+
+msgid "Fortress core"
+msgstr "Festungskern"
+
+msgid "Anchored, it shields allies within 18 m behind it: they take 40 % less damage."
+msgstr "Verankert schützt sie Verbündete bis 18 m hinter sich: Sie nehmen 40 % weniger Schaden."
+
+msgid "Artillery core"
+msgstr "Artilleriekern"
+
+msgid "Its weapons reach 20 % further and the rocket carpet is a third wider."
+msgstr "Ihre Waffen reichen 20 % weiter, und der Raketenteppich ist ein Drittel breiter."
+
+msgid "Barrage core"
+msgstr "Dauerfeuerkern"
+
+msgid "Fires faster the longer it stands still, up to half as fast again after 6 s."
+msgstr "Feuert schneller, je länger sie steht, nach 6 s um die Hälfte."
+
+msgid "Engineer core"
+msgstr "Werkstattkern"
+
+msgid "The repair field also gives allies in it an energy mantle."
+msgstr "Das Reparaturfeld gibt Verbündeten darin auch einen Energiemantel."
+
+msgid "Disruptor core"
+msgstr "Störkern"
+
+msgid "The jamming pulse hits all enemies within 12 m of the first."
+msgstr "Der Störimpuls trifft alle Gegner bis 12 m um den ersten."
+
+msgid "Orbital core"
+msgstr "Orbitalkern"
+
+msgid "The ion strike is ready again 35 % sooner."
+msgstr "Der Ionenschlag ist 35 % früher wieder bereit."
+
+msgid "Plague core"
+msgstr "Seuchenkern"
+
+msgid "What a mine hits catches the virus, and the virus jumps sooner and to more machines."
+msgstr "Was eine Mine trifft, fängt sich das Virus ein, und das Virus springt früher und auf mehr Maschinen über."
+
+msgid "Minelayer core"
+msgstr "Minenlegerkern"
+
+msgid "Five mines in store, fourteen on the ground, and each deals 40 % more."
+msgstr "Fünf Minen im Vorrat, vierzehn am Boden, und jede macht 40 % mehr Schaden."
+
+msgid "Puppeteer core"
+msgstr "Puppenspielerkern"
+
+msgid "Troops taken over deal half as much again, take a third less and stay half as long again."
+msgstr "Übernommene Truppen machen die Hälfte mehr Schaden, nehmen ein Drittel weniger und bleiben die Hälfte länger."
+
+msgid "Foreman core"
+msgstr "Polierkern"
+
+msgid "Turrets are built in 1.5 s and stand half as long again."
+msgstr "Geschütztürme sind in 1,5 s gebaut und stehen die Hälfte länger."
+
+msgid "Mason core"
+msgstr "Maurerkern"
+
+msgid "The steel wall repairs allies within 12 m of it."
+msgstr "Die Stahlwand repariert Verbündete bis 12 m um sie."
+
+msgid "Siren core"
+msgstr "Sirenenkern"
+
+msgid "The red alert makes allied heroes fire faster too."
+msgstr "Der rote Alarm lässt auch verbündete Helden schneller feuern."

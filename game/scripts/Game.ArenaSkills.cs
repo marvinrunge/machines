@@ -376,6 +376,21 @@ public partial class Game
                         }
                     },
                 };
+            case "splinters":
+                // Splinters of the grenade keep springing up where they lie.
+                var next = zone.From;
+                return new ZoneLook
+                {
+                    Node = node,
+                    Follow = now =>
+                    {
+                        if (now < next)
+                            return;
+                        next = now + 0.12f;
+                        var (angle, off) = (GD.Randf() * Mathf.Tau, MathF.Sqrt(GD.Randf()) * zone.Radius);
+                        _effects.SparkShower(ActorView.World(zone.At + new NVector2(MathF.Cos(angle), MathF.Sin(angle)) * off) + Vector3.Up * 0.3f, Vector3.Up, 7, new Color(1f, 0.75f, 0.35f));
+                    },
+                };
             case "alarm":
                 return new ZoneLook { Node = node, Follow = Alarm(zone, node) };
             case "workshop":
@@ -641,7 +656,7 @@ public partial class Game
             case "blade":
                 var facing = World.HeadingOf(machine);
                 view.Strike();
-                _effects.Slash(from + Vector3.Up * MathF.Max(1.6f, (centre.Y - from.Y) * 0.9f), facing, machine.Radius + (hero.Has("blade2") ? ArenaPower.BladeLonger : hero.Skill(1).Reach), hero.Skill(1).Width, shine);
+                _effects.Slash(from + Vector3.Up * MathF.Max(1.6f, (centre.Y - from.Y) * 0.9f), facing, machine.Radius + (hero.Has("blade2") ? hero.Gear.Wide(ArenaPower.BladeLonger) : hero.Skill(1).Reach), hero.Skill(1).Width, shine);
                 _audio.Play("SID_ARENA_BLADE", centre);
                 break;
             case "burn":

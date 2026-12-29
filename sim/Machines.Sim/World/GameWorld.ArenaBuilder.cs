@@ -51,6 +51,9 @@ public sealed partial class GameWorld
         return null;
     }
 
+    /// <summary>How long a hero's turrets take to build.</summary>
+    private static float TurretBuildOf(ArenaHero hero) => hero.Is("foreman") ? ArenaPower.TurretBuild * ArenaCores.ForemanBuild : ArenaPower.TurretBuild;
+
     /// <summary>How big a hero's turrets stand: with each stage of its own bigger.</summary>
     private static float TurretSizeOf(ArenaHero hero) => 1 + hero.Stage * ArenaPower.TurretGrows;
 
@@ -76,7 +79,8 @@ public sealed partial class GameWorld
         var building = AddArenaWorks(state.Race, works, new ArenaPlace(at.X, at.Y, (turn + 360) % 360), TurretSizeOf(hero), complete: false);
         building.GiveTo(state.Player);
         hero.Powers.Site = building.Id;
-        arena.Turrets.Add(new ArenaTurret(building, state.Player, team, Time, Time + ArenaPower.TurretBuild, Time + ArenaPower.TurretBuild + ArenaPower.TurretTime));
+        arena.Turrets.Add(new ArenaTurret(building, state.Player, team, Time, Time + TurretBuildOf(hero),
+            Time + TurretBuildOf(hero) + hero.Gear.Long(ArenaPower.TurretTime) * (hero.Is("foreman") ? ArenaCores.ForemanTime : 1)));
         Raise(new GameEvent(GameEventKind.WiredTowerPlaced, building.Id, building.Position, Detail: "bolter2", Player: state.Player));
     }
 
@@ -100,7 +104,7 @@ public sealed partial class GameWorld
             Raise(new GameEvent(GameEventKind.ArenaSkillLanded, machine.Id, turret.Building.Position, null, "turret lost", Player: turret.Owner));
             return;
         }
-        turret.Building.AddConstruction(turret.Building.Stats.Cost * Dt / ArenaPower.TurretBuild);
+        turret.Building.AddConstruction(turret.Building.Stats.Cost * Dt / TurretBuildOf(hero));
         if (!Came(turret.Built))
             return;
         if (!turret.Building.Complete)
@@ -249,6 +253,13 @@ public sealed partial class GameWorld
             if (troop.Team == zone.Team)
                 Rouse(troop.Machine, troop.Machine.Weapons, ArenaPower.AlarmMend);
         }
+        if (!arena.Heroes[zone.Owner].Is("siren"))
+            return;
+        foreach (var ally in Battle!.Members[zone.Team].Select(HeroOf).OfType<Machine>())
+        {
+            if (Vector2.Distance(ally.Position, zone.At) - ally.Radius <= zone.Radius)
+                Hasten(ally, ArenaCores.SirenHaste);
+        }
     }
 
     // ---- the healing gun ----------------------------------------------------------------------------
@@ -269,7 +280,7 @@ public sealed partial class GameWorld
             return;
         powers.Mending = patient.Id;
         EndInfection(patient, healed: true);
-        var rate = ArenaPower.HealRate[hero.Stage] * ArenaBalance.Toughness(hero.Level) * (1 + ArenaPower.HealPerMk * (hero.WeaponMk - 1));
+        var rate = hero.Gear.Strong(ArenaPower.HealRate[hero.Stage]) * ArenaBalance.Toughness(hero.Level) * (1 + ArenaPower.HealPerMk * (hero.WeaponMk - 1));
         if (HeroStateOf(patient) is { } struck && Time - struck.LastHitAt < ArenaPower.WorkshopHit)
             rate *= ArenaPower.HealHit;
         if (patient.HitPoints < patient.MaxHitPoints)

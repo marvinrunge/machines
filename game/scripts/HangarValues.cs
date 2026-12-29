@@ -31,6 +31,17 @@ public partial class HangarValues : Control
         new("Range", (b, _) => MathF.Floor(b.Range), "0", " m"),
     ];
 
+    /// <summary>What only some modules give (<see cref="HeroGear"/>): shown once a hero has any of it or would have.</summary>
+    private static readonly Row[] Gear =
+    [
+        new("Critical hits", (b, _) => b.Gear.Crit * 100, "0", " %"),
+        new("Past armour", (b, _) => b.Gear.Pierce * 100, "0", " %"),
+        new("Ability strength", (b, _) => b.Gear.Might * 100, "0", " %"),
+        new("Ability haste", (b, _) => b.Gear.Haste * 100, "0", " %"),
+        new("Ability area", (b, _) => b.Gear.Area * 100, "0", " %"),
+        new("Effect time", (b, _) => b.Gear.Duration * 100, "0", " %"),
+    ];
+
     private HeroBuild? _now, _then;
 
     /// <summary>The first-person limit a driven hull turns under; set before it enters the tree.</summary>
@@ -52,10 +63,11 @@ public partial class HangarValues : Control
         var warnings = (_then ?? _now).Warnings;
         var warningRoom = 24 * Math.Min(warnings.Count, 3) + 6;
         var barsRoom = 2 * (BarHeight + 34);
-        var rowHeight = Math.Min(38, (Size.Y - barsRoom - warningRoom) / Rows.Length);
-        var size = (int)Math.Clamp(rowHeight * 0.6f, 15, 22);
+        var rows = Rows.Concat(Gear.Where(r => r.Read(_now, TurnLimit) > 0 || _then is not null && r.Read(_then, TurnLimit) > 0)).ToList();
+        var rowHeight = Math.Min(38, (Size.Y - barsRoom - warningRoom) / rows.Count);
+        var size = (int)Math.Clamp(rowHeight * 0.6f, 13, 22);
         var y = 0f;
-        foreach (var row in Rows)
+        foreach (var row in rows)
         {
             DrawRow(row, y, rowHeight, size);
             y += rowHeight;

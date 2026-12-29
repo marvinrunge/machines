@@ -258,11 +258,14 @@ public partial class Game
     /// <summary>
     /// For automated checks, on the arena's proving ground (MACHINES_ARENA=&lt;map&gt;,proving): MACHINES_ARENA_PROVING=&lt;folder&gt; opens the panel,
     /// clicks through it, tries abilities on targets, sets enemies down to fight, calls both bosses, opens the shop, takes a picture of each and ends.
+    /// With "cores" after the folder it only fits a Grunt with modules and a core in the shop and throws its grenade.
     /// </summary>
     private async void ScriptArenaProving()
     {
         if (_provingScripted || World.Arena?.Proving is null || Watching || System.Environment.GetEnvironmentVariable("MACHINES_ARENA_PROVING") is not { Length: > 0 } folder)
             return;
+        var fits = folder.EndsWith(",cores");
+        folder = folder.Split(',')[0];
         _provingScripted = true;
         System.IO.Directory.CreateDirectory(folder);
         Ticked += () =>
@@ -285,6 +288,32 @@ public partial class Game
             await Seconds(1);
         }
         await Seconds(3);
+        if (fits)
+        {
+            Issue(new ArenaProvingHeroCommand(Player, "grunt", "bolter", 9, 3, 0, 0));
+            await Seconds(1);
+            PressHangarKey();
+            await Seconds(0.5);
+            OpenShopFromProving();
+            await Seconds(1);
+            foreach (var (id, at) in new[] { "optics", "capacitor", "projector", "penetrator", "fuelcell", "battleplate" }.Select((id, at) => (id, at)))
+                Issue(new WiredBuyCommand(Player, id, WiredSlot.Module(at)));
+            Issue(new WiredBuyCommand(Player, "grenadier"));
+            await Seconds(1.5);
+            await Picture("11-bestueckt");
+            ((HangarPage)HangarShown!).ShowShelf(HangarShelf.Cores);
+            await Seconds(1);
+            await Picture("12-kerne");
+            CloseHangar();
+            Issue(new ArenaProvingGuestsCommand(Player, "reaper", "plasma", 9, 3, Still: true));
+            await Seconds(1.5);
+            await Skill(0, 20);
+            await Seconds(0.6);
+            await Picture("13-splitter");
+            GD.Print($"arena proving: core {World.ArenaHeroOf(Me)!.Core}, gear {World.ArenaHeroOf(Me)!.Gear}, zones {string.Join(",", World.Arena!.Zones.Select(z => z.Kind))}");
+            GetTree().Quit();
+            return;
+        }
         await Picture("01-start");
         PressHangarKey();
         await Seconds(0.8);

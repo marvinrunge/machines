@@ -22,6 +22,8 @@ public static partial class HangarText
             return Word(module.Name);
         if (WiredCatalogue.FindAbility(catalogue) is { } ability)
             return Lang.T(ability.Name);
+        if (ArenaCores.Find(catalogue) is { } core)
+            return Lang.T(core.Name);
         return WiredChips.Find(catalogue) is { } chip ? Lang.T(chip.Name) : catalogue;
     }
 
@@ -58,6 +60,8 @@ public static partial class HangarText
             return Lang.T("Slots {0} + {1}", chassis.Slots.Count(s => s.Fixed is null), chassis.Modules);
         if (WiredCatalogue.FindWeapon(item.Catalogue) is { } weapon)
             return $"Mk {item.Mk} · {Size(weapon.Size)}";
+        if (ArenaCores.Find(item.Catalogue) is not null)
+            return Lang.T("Only one at a time");
         return item.Kind == WiredKind.Chip ? Family(item.Catalogue) : $"Mk {item.Mk}";
     }
 
@@ -70,7 +74,7 @@ public static partial class HangarText
             : WiredCatalogue.FindWeapon(item.Catalogue) is { } weapon ? (weapon.Load, weapon.Power)
             : WiredCatalogue.FindModule(item.Catalogue) is { } module ? (module.Load, module.Power)
             : (0, WiredCatalogue.FindAbility(item.Catalogue)?.Power ?? 0);
-        return item.Kind == WiredKind.Chip ? "" : Lang.T("Load {0} · Power {1}", load, power);
+        return item.Kind == WiredKind.Chip || ArenaCores.Find(item.Catalogue) is not null ? "" : Lang.T("Load {0} · Power {1}", load, power);
     }
 
     /// <summary>The second line of a battery's card: its Mk, "Mk 1–3" where the copies differ, and its size.</summary>

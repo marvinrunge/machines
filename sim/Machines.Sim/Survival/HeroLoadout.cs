@@ -215,9 +215,9 @@ public sealed record HeroLoadout
     /// The loadout moved to another chassis. Nothing is lost: each weapon stays on its mounting if that still takes it,
     /// else it takes the first free slot that does, else it comes off; a battery goes with its first copy and is cut to
     /// what its new slot carries, its last copies coming off. Modules keep their places as far as the new chassis has
-    /// them. Abilities and chips do not depend on the chassis.
+    /// them, or as far as the <paramref name="places"/> given go. Abilities and chips do not depend on the chassis.
     /// </summary>
-    public HeroLoadout OnChassis(WiredItem chassis)
+    public HeroLoadout OnChassis(WiredItem chassis, int? places = null)
     {
         var entry = WiredCatalogue.FindChassis(chassis.Catalogue) ?? throw new KeyNotFoundException($"no chassis '{chassis.Catalogue}'");
         var weapons = new WiredItem?[WeaponPlaces(entry)];
@@ -246,8 +246,8 @@ public sealed record HeroLoadout
             if (weapons[i] is { } first && copies[i].Count > 0)
                 copies[i] = [.. copies[i].Take(WiredCatalogue.Copies(entry, WiredSlot.Weapon((Mounting)i), first.Catalogue, copies[i].Count + 1) - 1)];
         }
-        var modules = new WiredItem?[entry.Modules];
-        var kept = Modules.OfType<WiredItem>().Take(entry.Modules).ToList();
+        var modules = new WiredItem?[places ?? entry.Modules];
+        var kept = Modules.OfType<WiredItem>().Take(modules.Length).ToList();
         for (var i = 0; i < kept.Count; i++)
             modules[i] = kept[i];
         return this with { Chassis = chassis, Weapons = weapons, Copies = copies.All(c => c.Count == 0) ? NoCopies : copies, Modules = modules };

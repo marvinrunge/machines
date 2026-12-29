@@ -876,16 +876,17 @@ public class LogisticsTests
         try
         {
             match.Recording.Save(path);
-            Assert.True(Machines.Net.Replay.Load(path).Match.Options is { LeaveLabs: true, TallShots: true, Crowds: true, SkirmishRenewal: true, OverRock: true });
+            Assert.True(Machines.Net.Replay.Load(path).Match.Options is { LeaveLabs: true, TallShots: true, Crowds: true, SkirmishRenewal: true, OverRock: true, Builds: true });
             var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
             Assert.True(json["Match"]!["Options"]!.AsObject().Remove(nameof(MatchOptions.LeaveLabs)));
             Assert.True(json["Match"]!["Options"]!.AsObject().Remove(nameof(MatchOptions.TallShots)));
             Assert.True(json["Match"]!["Options"]!.AsObject().Remove(nameof(MatchOptions.Crowds)));
             Assert.True(json["Match"]!["Options"]!.AsObject().Remove(nameof(MatchOptions.SkirmishRenewal)));
             Assert.True(json["Match"]!["Options"]!.AsObject().Remove(nameof(MatchOptions.OverRock)));
+            Assert.True(json["Match"]!["Options"]!.AsObject().Remove(nameof(MatchOptions.Builds)));
             File.WriteAllText(path, json.ToJsonString());
 
-            Assert.True(Machines.Net.Replay.Load(path).Match.Options is { LeaveLabs: false, TallShots: false, Crowds: false, SkirmishRenewal: false, OverRock: false });
+            Assert.True(Machines.Net.Replay.Load(path).Match.Options is { LeaveLabs: false, TallShots: false, Crowds: false, SkirmishRenewal: false, OverRock: false, Builds: false });
         }
         finally
         {

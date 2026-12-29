@@ -51,6 +51,9 @@ public sealed record HeroBuild
     /// <summary>The cooldown of its dash in seconds: of the thrusters or the chassis' own, the shorter; null without either.</summary>
     public required float? DashCooldown { get; init; }
 
+    /// <summary>What its modules make of its hits and its abilities.</summary>
+    public HeroGear Gear { get; init; }
+
     /// <summary>What a player should know about it, in plain words for the hangar.</summary>
     public required IReadOnlyList<string> Warnings { get; init; }
 
@@ -95,7 +98,8 @@ public sealed record HeroBuild
         // A hero wears a few of the original's levels tuned (the crab); every other level as it is, the same reference.
         var level = WiredMachines.AsHero(chassis.TypeName, spec.Level(chassis.Level));
 
-        float armour = 0, hitPoints = 0, repair = 0, speed = 0, turn = 0, scanner = 0, reload = 0, wrecks = 0;
+        float armour = 0, hitPoints = 0, repair = 0, speed = 0, turn = 0, scanner = 0, reload = 0, wrecks = 0, damage = 0;
+        var gear = default(HeroGear);
         int capacity = chassis.Load, supply = chassis.Power, accuracy = 0, load = 0, draw = 0;
         var nightVision = level.NightVision;
         float? dash = null;
@@ -114,6 +118,8 @@ public sealed record HeroBuild
             scanner += effect.Scanner * mk;
             reload += effect.Reload * mk;
             wrecks += effect.Wrecks * mk;
+            damage += effect.Damage * mk;
+            gear = gear.Plus(effect.Gear, mk);
             capacity += effect.Capacity * mk;
             supply += effect.Power * mk;
             accuracy += effect.Accuracy * mk;
@@ -127,6 +133,8 @@ public sealed record HeroBuild
         // A dash built into the chassis: thrusters can only make it come round sooner.
         if (chassis.Dash is { } builtIn)
             dash = dash is { } thrusters ? MathF.Min(thrusters, builtIn) : builtIn;
+        gear = gear.Capped();
+        dash = dash is { } wait ? gear.Soon(wait) : null;
         foreach (var item in loadout.Abilities.OfType<WiredItem>())
             draw += WiredCatalogue.FindAbility(item.Catalogue)?.Power ?? 0;
         var chips = WiredChips.Building(loadout);
@@ -158,7 +166,7 @@ public sealed record HeroBuild
 
         var powerShare = draw <= supply ? 1 : supply / (float)draw;
         var coolers = MathF.Max(WiredBalance.LeastReload, 1 - reload);
-        var weapons = mounted.Select(w => Carried(w.Mounting, w.Spec, w.Item, coolers / powerShare, chips, w.Copy)).ToList();
+        var weapons = mounted.Select(w => Carried(w.Mounting, w.Spec, w.Item, coolers / powerShare, 1 + damage, chips, w.Copy)).ToList();
 
         var overload = capacity <= 0 ? 0 : MathF.Max(0, load / (float)capacity - 1);
         var burden = MathF.Max(0, 1 - overload * WiredBalance.OverloadCost);
@@ -212,6 +220,7 @@ public sealed record HeroBuild
             // Whatever flies reaches further down for a wreck: the Boss line and the geo locator's glider alike.
             PickupReach = MathF.Max(WiredBalance.PickupReach, chips.PickupReach) * (level.Locomotion == Locomotion.Glider ? WiredBalance.GliderPickup : 1),
             DashCooldown = dash,
+            Gear = gear,
             Warnings = warnings,
         };
     }
@@ -223,13 +232,13 @@ public sealed record HeroBuild
     public static int BatteryAccuracy(int accuracy, int extraBarrels, int loss) =>
         extraBarrels * loss <= 0 ? accuracy : Math.Max(0, accuracy - extraBarrels * loss);
 
-    /// <summary>A weapon with its Mk (+20 % damage and -8 % reload each), the hero's reload and what the chips add worked in.</summary>
-    private static HeroWeapon Carried(Mounting mounting, WeaponSpec real, WiredItem? item, float reloadShare, ChipBuild chips, int copy)
+    /// <summary>A weapon with its Mk (+20 % damage and -8 % reload each), the hero's reload and damage and what the chips add worked in.</summary>
+    private static HeroWeapon Carried(Mounting mounting, WeaponSpec real, WiredItem? item, float reloadShare, float damageShare, ChipBuild chips, int copy)
     {
         var steps = (item?.Mk ?? 1) - 1;
         var spec = real with
         {
-            Damage = real.Damage * (1 + WiredBalance.DamagePerMk * steps) * (1 + chips.Damage),
+            Damage = real.Damage * (1 + WiredBalance.DamagePerMk * steps) * (1 + chips.Damage) * damageShare,
             Range = real.Range * (1 + chips.Range),
             ReloadTime = real.ReloadTime * (1 - WiredBalance.ReloadPerMk * steps) * reloadShare,
         };

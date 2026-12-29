@@ -1,6 +1,7 @@
 using System.Numerics;
 using Machines.Import.Model;
 using Machines.Sim.Combat;
+using Machines.Sim.Survival;
 
 namespace Machines.Sim.World;
 
@@ -32,9 +33,18 @@ public sealed partial class GameWorld
     public static bool IsSilo(string type, string? subType) => type == "MISSILE_EMPLACEMENT" && subType == "ICBM";
 
     /// <summary>An area weapon goes off now; <paramref name="owner"/> is the player who set it off, credited with what it hurts.</summary>
-    public Blast StartBlast(WeaponSpec weapon, Vector2 position, Race? by, Vector2 direction = default, int? shooter = null, PlayerId? owner = null)
+    /// <param name="gear">What a hero's modules make of it, where it is a hero's ability: harder and wider.</param>
+    public Blast StartBlast(WeaponSpec weapon, Vector2 position, Race? by, Vector2 direction = default, int? shooter = null, PlayerId? owner = null, HeroGear gear = default)
     {
-        var blast = new Blast(weapon.TypeName, position, by, Time, Blast.WavesFor(weapon),
+        var waves = Blast.WavesFor(weapon);
+        if (gear != default)
+        {
+            waves = [.. waves.Select(w => w with
+            {
+                Damage = (int)MathF.Round(gear.Strong(w.Damage)), FromRadius = gear.Wide(w.FromRadius), ToRadius = gear.Wide(w.ToRadius),
+            })];
+        }
+        var blast = new Blast(weapon.TypeName, position, by, Time, waves,
             direction == default ? default : Vector2.Normalize(direction), shooter, owner);
         Blasts.Add(blast);
         Raise(new GameEvent(GameEventKind.Blast, 0, position, Detail: weapon.TypeName));

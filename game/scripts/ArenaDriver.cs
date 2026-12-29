@@ -527,6 +527,15 @@ public partial class ArenaDriver(string folder, IReadOnlyDictionary<string, stri
         await Wait(1);
         Say($"shop: dealt {bought}, {bank} before, {page.Desk.Bank} after{(page.Banner is { Length: > 0 } banner ? $", it says '{banner}'" : "")}");
         await Picture("shop-bought");
+        if (page.Shelves.Contains(HangarShelf.Cores))
+        {
+            await Open(page, HangarShelf.Cores);
+            await Wait(0.6);
+            await Picture("shop-cores");
+            var core = await Deal(page, HangarShelf.Cores, card => card.Good is { Locked: null, Price: > 0 }, strip: true);
+            await Wait(1);
+            Say($"core: dealt {core}, has {game.World.ArenaHeroOf(Game.Me)?.Core ?? "none"}");
+        }
         foreach (var shelf in new[] { HangarShelf.Abilities, HangarShelf.Upgrades })
         {
             await Open(page, shelf);

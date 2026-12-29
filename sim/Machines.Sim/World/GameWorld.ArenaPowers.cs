@@ -66,7 +66,7 @@ public sealed partial class GameWorld
     {
         hero.Stage = stage;
         hero.Machine = ArenaLines.Machine(hero.Line!, hero.Variant!, stage);
-        state.Form = hero.Form = new ArenaForm(hero.Machine, hero.Level);
+        state.Form = hero.Form = new ArenaForm(hero.Machine, hero.Level) { Core = hero.Core };
         var loadout = state.Loadout;
         foreach (var weapon in state.Items.Where(i => i.Kind == WiredKind.Weapon).ToList())
         {
@@ -74,7 +74,7 @@ public sealed partial class GameWorld
             state.Items.Remove(weapon);
         }
         var old = loadout.Chassis;
-        loadout = loadout.OnChassis(state.Add(WiredKind.Chassis, hero.Machine.Chassis, 0));
+        loadout = loadout.OnChassis(state.Add(WiredKind.Chassis, hero.Machine.Chassis, 0), Cores ? ArenaCores.ModulePlaces : null);
         state.Items.RemoveAll(i => i.Id == old.Id);
         foreach (var part in hero.Machine.Kit!)
         {
@@ -199,6 +199,8 @@ public sealed partial class GameWorld
             case "charge":
                 var length = hero.Has("charge2") ? ArenaPower.ChargeLonger : skill.Reach;
                 Move(machine, powers, ArenaMotion.Charge, way * length, length / ArenaPower.ChargeSpeed);
+                if (hero.Is("storm"))
+                    hero.ReadyAt[1] = MathF.Min(hero.ReadyAt[1], Time);
                 break;
             case "step":
                 Move(machine, powers, ArenaMotion.Step, way * skill.Reach, ArenaPower.StepTime);
@@ -213,29 +215,34 @@ public sealed partial class GameWorld
                     powers.StepAgainUntil = 0;
                 break;
             case "blade":
-                Cut(hero, machine, way, hero.Has("blade2") ? ArenaPower.BladeLonger : skill.Reach, skill.Width, ArenaPower.BladeDamage, 0);
+                var cut = Cut(hero, machine, way, hero.Has("blade2") ? hero.Gear.Wide(ArenaPower.BladeLonger) : skill.Reach, skill.Width,
+                    hero.Is("bladecore") ? hero.Gear.Strong(ArenaPower.BladeDamage) : ArenaPower.BladeDamage, 0);
+                if (hero.Is("bladecore"))
+                    AddHitPoints(machine, cut * ArenaCores.BladeHeal);
                 break;
             case "leap":
                 Move(machine, powers, ArenaMotion.Leap, Landing(machine, at) - from, ArenaPower.LeapTime);
                 break;
             case "burn":
                 // The fire begins a little ahead of it and grows as its jets carry it back (UpdateMotion).
-                powers.Trail = Lay("burn", from + way * (machine.Radius + ArenaPower.BurnAhead / 2), skill.Width, 0, hero.Has("burn2") ? ArenaPower.BurnLonger : ArenaPower.BurnTime, ArenaPower.BurnAhead).Id;
+                powers.Trail = Lay("burn", from + way * (machine.Radius + ArenaPower.BurnAhead / 2), skill.Width, 0,
+                    hero.Gear.Long(hero.Has("burn2") ? ArenaPower.BurnLonger : ArenaPower.BurnTime) * (hero.Is("burner") ? ArenaCores.BurnerMore : 1), ArenaPower.BurnAhead).Id;
                 Move(machine, powers, ArenaMotion.Burn, -way * skill.Reach, ArenaPower.BurnDash);
                 break;
             case "mantle":
-                Mantle(hero, machine, hero.Has("mantle2") ? ArenaPower.MantleShare * ArenaPower.MantleThicker : ArenaPower.MantleShare);
+                Mantle(hero, machine, hero.Gear.Strong(hero.Has("mantle2") ? ArenaPower.MantleShare * ArenaPower.MantleThicker : ArenaPower.MantleShare));
                 if (hero.Has("mantle3"))
                 {
                     foreach (var mate in Battle.Members[team])
                     {
                         if (mate != state.Player && HeroOf(mate) is { Inside: null } ally && ally.DistanceTo(machine) <= ArenaPower.TeamReach)
-                            Mantle(arena.Heroes[mate], ally, ArenaPower.MantleShare * ArenaPower.TeamPart);
+                            Mantle(arena.Heroes[mate], ally, hero.Gear.Strong(ArenaPower.MantleShare * ArenaPower.TeamPart));
                     }
                 }
                 break;
             case "overload":
-                powers.OverUntil = Time + ArenaPower.OverloadTime * (hero.Has("great2") ? ArenaPower.GreatLonger : 1);
+                Surge(powers);
+                powers.OverUntil = Time + hero.Gear.Long(ArenaPower.OverloadTime * (hero.Has("great2") ? ArenaPower.GreatLonger : 1)) * (1 + powers.Surge * ArenaCores.ReactorSurge);
                 foreach (var weapon in machine.Weapons.Concat(machine.AutoGuns.SelectMany(a => a.Weapons)))
                 {
                     TuneTo(weapon, weapon.Base with { ReloadTime = weapon.Base.ReloadTime * ArenaPower.OverloadRate });
@@ -249,7 +256,7 @@ public sealed partial class GameWorld
                 Anchor(state, AnchorPhaseOf(machine) == AnchorPhase.Free);
                 break;
             case "carpet":
-                var wide = hero.Has("carpet2") ? ArenaPower.CarpetWider : skill.Width;
+                var wide = hero.Has("carpet2") ? hero.Gear.Wide(ArenaPower.CarpetWider) * (hero.Is("artillery") ? ArenaCores.ArtilleryCarpet : 1) : skill.Width;
                 Lay("carpet", at, wide, ArenaPower.CarpetDelay, ArenaPower.CarpetSpread, ArenaPower.CarpetLength);
                 if (hero.Has("carpet3"))
                     Lay("carpet", at, wide, ArenaPower.CarpetDelay + ArenaPower.CarpetAgain, ArenaPower.CarpetSpread, ArenaPower.CarpetLength, ArenaPower.CarpetAgainShare);
@@ -258,7 +265,17 @@ public sealed partial class GameWorld
                 at = Jam(hero, machine, way, skill);
                 break;
             case "workshop":
-                Lay("workshop", from, skill.Width, 0, ArenaPower.WorkshopTime);
+                Lay("workshop", from, skill.Width, 0, hero.Gear.Long(ArenaPower.WorkshopTime));
+                if (hero.Is("engineer"))
+                {
+                    foreach (var mate in Battle.Members[team])
+                    {
+                        var share = hero.Gear.Strong(ArenaCores.EngineerMantle);
+                        if (HeroOf(mate) is { Inside: null } ally && ally.DistanceTo(machine) <= skill.Width
+                            && arena.Heroes[mate].Powers.MantleLeft < (ally.MaxHitPoints + ally.MaxArmour) * share)
+                            Mantle(arena.Heroes[mate], ally, share);
+                    }
+                }
                 break;
             case "ion":
                 if (hero.Has("ion2"))
@@ -276,19 +293,19 @@ public sealed partial class GameWorld
                 SetUpTurret(arena, state, hero, team, spot, way);
                 break;
             case "wall":
-                Raise(Lay("wall", from + way * (machine.Radius + skill.Reach), hero.Has("wall2") ? ArenaPower.WallWider : skill.Width, 0, ArenaPower.WallTime, ArenaPower.WallThick));
+                Raise(Lay("wall", from + way * (machine.Radius + skill.Reach), hero.Has("wall2") ? hero.Gear.Wide(ArenaPower.WallWider) : skill.Width, 0, hero.Gear.Long(ArenaPower.WallTime), ArenaPower.WallThick));
                 break;
             case "alarm":
-                Lay("alarm", from, skill.Width, 0, hero.Has("alarm2") ? ArenaPower.AlarmLonger : ArenaPower.AlarmTime);
+                Lay("alarm", from, skill.Width, 0, hero.Gear.Long(hero.Has("alarm2") ? ArenaPower.AlarmLonger : ArenaPower.AlarmTime));
                 break;
             case "mines":
-                LayMine(state, machine, at);
-                if (hero.MineStock == ArenaPower.MineStock)
+                LayMine(state, hero, machine, at);
+                if (hero.MineStock == hero.MineStore)
                     hero.NextMineAt = Time + wait;
                 wait = --hero.MineStock > 0 ? ArenaPower.MineGap : MathF.Max(ArenaPower.MineGap, hero.NextMineAt - Time);
                 break;
             case "smoke":
-                Lay("smoke", from, hero.Has("smoke2") ? ArenaPower.SmokeWider : skill.Width, 0, ArenaPower.SmokeTime);
+                Lay("smoke", from, hero.Has("smoke2") ? hero.Gear.Wide(ArenaPower.SmokeWider) : skill.Width, 0, hero.Gear.Long(ArenaPower.SmokeTime));
                 break;
             case "takeover":
                 TakeTroops(arena, state, hero, team, at, skill.Width);
@@ -302,9 +319,13 @@ public sealed partial class GameWorld
         return null;
     }
 
+    /// <summary>What a reactor core has gathered goes into the great ability that begins.</summary>
+    private static void Surge(ArenaPowers powers) => (powers.Surge, powers.Charge) = (powers.Charge, 0);
+
     /// <summary>The steady beam begins to burn.</summary>
     private void Burn(ArenaHero hero, Vector2 way)
     {
+        Surge(hero.Powers);
         hero.Powers.BeamFrom = Time;
         hero.Powers.BeamUntil = Time + ArenaPower.BeamTime * (hero.Has("great2") ? ArenaPower.GreatLonger : 1);
         hero.Powers.BeamFacing = DetMath.Atan2(way.Y, way.X);
@@ -344,8 +365,8 @@ public sealed partial class GameWorld
         Raise(new GameEvent(GameEventKind.ArenaSkillUsed, machine.Id, machine.Position, slot, skill.Id, Player: state.Player));
     }
 
-    /// <summary>What a hero's abilities deal against the table: by its stage. Its level and its team's points come on top as for its weapons.</summary>
-    private static float SkillShare(ArenaHero hero) => ArenaLines.SkillShare[hero.Stage];
+    /// <summary>What a hero's abilities deal against the table: by its stage and its modules. Its level and its team's points come on top as for its weapons.</summary>
+    private static float SkillShare(ArenaHero hero) => hero.Gear.Strong(ArenaLines.SkillShare[hero.Stage]);
 
     /// <summary>An ability's hit, dealt by the hero.</summary>
     private void Strike(PlayerId player, Machine victim, float damage)
@@ -362,10 +383,12 @@ public sealed partial class GameWorld
     }
 
     /// <summary>All enemies in a cone before the hero are hit, twice as hard from behind for a blade, and thrown back by a push.</summary>
-    private void Cut(ArenaHero hero, Machine machine, Vector2 way, float reach, float half, float damage, float push)
+    /// <returns>What they lost by it in all.</returns>
+    private int Cut(ArenaHero hero, Machine machine, Vector2 way, float reach, float half, float damage, float push)
     {
         var least = DetMath.Cos(half * MathF.PI / 180);
         var player = machine.Owner;
+        var dealt = 0;
         foreach (var victim in Prey(player))
         {
             var to = victim.Position - machine.Position;
@@ -374,10 +397,13 @@ public sealed partial class GameWorld
                 continue;
             var away = distance > 0.1f ? to / distance : way;
             var behind = push <= 0 && Vector2.Dot(new Vector2(DetMath.Cos(victim.Facing), DetMath.Sin(victim.Facing)), away) > 0.3f;
+            var before = victim.HitPoints + victim.Armour;
             Strike(player, victim, damage * SkillShare(hero) * (behind ? 2 : 1));
+            dealt += before - Math.Max(0, victim.HitPoints) - victim.Armour;
             if (push > 0 && !victim.IsDead)
                 Throw(victim, away * push, 0);
         }
+        return dealt;
     }
 
     /// <summary>Whether no rise of the ground lies between two machines; what stands on it does not matter to an ability.</summary>
@@ -410,7 +436,15 @@ public sealed partial class GameWorld
         if (first is null)
             return machine.Position + way * skill.Reach;
         Shock(first);
-        if (hero.Has("jam2") && prey.Where(m => m != first && !m.IsDead && Vector2.Distance(m.Position, first.Position) <= ArenaPower.JamJump)
+        if (hero.Is("disruptor"))
+        {
+            foreach (var other in prey.Where(m => m != first && !m.IsDead && Vector2.Distance(m.Position, first.Position) - m.Radius <= hero.Gear.Wide(ArenaCores.DisruptorReach)))
+            {
+                Shock(other);
+                Raise(new GameEvent(GameEventKind.ArenaSkillLanded, first.Id, other.Position, other.Id, "jam", Player: player));
+            }
+        }
+        else if (hero.Has("jam2") && prey.Where(m => m != first && !m.IsDead && Vector2.Distance(m.Position, first.Position) <= ArenaPower.JamJump)
                 .OrderBy(m => HeroStateOf(m) is null).ThenBy(m => Vector2.DistanceSquared(m.Position, first.Position)).ThenBy(m => m.Id).FirstOrDefault() is { } second)
         {
             Shock(second);
@@ -442,28 +476,28 @@ public sealed partial class GameWorld
         hero.Powers.MantleWhole = hero.Powers.MantleLeft = (machine.MaxHitPoints + machine.MaxArmour) * share;
     }
 
-    /// <summary>A mine from the hero's store; beyond nine of the hero's the oldest go.</summary>
-    private void LayMine(WiredState state, Machine machine, Vector2 place)
+    /// <summary>A mine from the hero's store; beyond the most a hero has on the ground its oldest go.</summary>
+    private void LayMine(WiredState state, ArenaHero hero, Machine machine, Vector2 place)
     {
         var mine = new LandMineState(_nextMineId++, machine.Race, OnFreeGround(place), state.Player);
         LandMines.Add(mine);
         Raise(new GameEvent(GameEventKind.MineLaid, machine.Id, mine.Position, mine.Id));
-        while (LandMines.Count(m => m.Owner == state.Player) > ArenaPower.MostMines)
+        while (LandMines.Count(m => m.Owner == state.Player) > hero.MostMines)
             LandMines.Remove(LandMines.Where(m => m.Owner == state.Player).MinBy(m => m.Id)!);
     }
 
     /// <summary>A hero's store of mines fills up one at a time, whether it is down or not.</summary>
     private void FillMines(ArenaHero hero)
     {
-        if (hero.Line?.Id != "spy" || hero.MineStock >= ArenaPower.MineStock || !Came(hero.NextMineAt))
+        if (hero.Line?.Id != "spy" || hero.MineStock >= hero.MineStore || !Came(hero.NextMineAt))
             return;
         hero.MineStock++;
         hero.NextMineAt = Time + hero.Skill(0).Wait;
     }
 
-    /// <summary>What a mine deals: the original's 80 points, in a growing arena by the hero that laid it.</summary>
-    private int MineDamage(LandMineState mine) => !Growing || Arena!.Heroes.GetValueOrDefault(mine.Owner) is not { } hero ? 80
-        : (int)MathF.Round(ArenaPower.MineDamage * SkillShare(hero) * ArenaBalance.Damage(hero.Level));
+    /// <summary>What a mine deals: the original's 80 points, more from a hero with stronger abilities, in a growing arena by the hero that laid it.</summary>
+    private int MineDamage(LandMineState mine) => !Growing || Arena!.Heroes.GetValueOrDefault(mine.Owner) is not { } hero ? (int)MathF.Round(GearOf(mine.Owner).Strong(80))
+        : (int)MathF.Round(ArenaPower.MineDamage * SkillShare(hero) * ArenaBalance.Damage(hero.Level) * (hero.Is("minelayer") ? ArenaCores.MinelayerDamage : 1));
 
     /// <summary>Whether a player sees a mine: always its own team's, in a growing arena an enemy's only from near.</summary>
     public bool SeesMine(LandMineState mine, PlayerId player) => !Growing || !AreEnemies(Players.RaceOf(player), mine.Race)
@@ -473,7 +507,7 @@ public sealed partial class GameWorld
     private void TakeTroops(ArenaRun arena, WiredState state, ArenaHero hero, int team, Vector2 at, float radius)
     {
         var most = hero.Has("takeover2") ? ArenaPower.TakenMore : ArenaPower.Taken;
-        var ends = Time + (hero.Has("takeover3") ? ArenaPower.TakenLonger : ArenaPower.TakenTime);
+        var ends = Time + hero.Gear.Long(hero.Has("takeover3") ? ArenaPower.TakenLonger : ArenaPower.TakenTime) * (hero.Is("puppeteer") ? ArenaCores.PuppetTime : 1);
         foreach (var troop in arena.Troops.Where(t => t.Team != team && !t.Machine.IsDead && Vector2.Distance(t.Machine.Position, at) - t.Machine.Radius <= radius)
             .OrderBy(t => Vector2.DistanceSquared(t.Machine.Position, at)).ThenBy(t => t.Machine.Id).ToList())
         {
@@ -482,6 +516,7 @@ public sealed partial class GameWorld
             Defect(troop.Machine, state.Race);
             troop.Machine.GiveTo(ArenaRun.Nobody);
             troop.Team = team;
+            troop.Puppet = hero.Is("puppeteer");
             arena.Proving?.Still.Remove(troop.Machine.Id);
             troop.FallsAt = ends;
             troop.Step = Math.Clamp(arena.Steps(troop.Lane) - troop.Step, 1, arena.Steps(troop.Lane) - 1);
@@ -571,6 +606,8 @@ public sealed partial class GameWorld
                 Strike(state.Player, victim, ArenaPower.LeapDamage * SkillShare(hero));
                 Slow(victim, ArenaPower.LeapSlow, ArenaPower.LeapSlowTime);
             }
+            if (hero.Is("shade"))
+                powers.ShadeUntil = Time + ArenaCores.ShadeTime;
             Raise(new GameEvent(GameEventKind.ArenaSkillLanded, machine.Id, machine.Position, null, "leap", Player: state.Player));
         }
         else
@@ -642,7 +679,7 @@ public sealed partial class GameWorld
         var way = new Vector2(DetMath.Cos(powers.BeamFacing), DetMath.Sin(powers.BeamFacing));
         var skill = hero.Skill(2);
         foreach (var victim in Prey(state.Player).Where(v => OnStrip(v, machine.Position, way, skill.Reach, skill.Width) && Vector2.Dot(v.Position - machine.Position, way) > 0 && OpenGround(machine, v)))
-            Strike(state.Player, victim, ArenaPower.BeamDamage * SkillShare(hero) * every * Dt);
+            Strike(state.Player, victim, ArenaPower.BeamDamage * SkillShare(hero) * (1 + powers.Surge * ArenaCores.ReactorSurge) * every * Dt);
     }
 
     /// <summary>What the abilities have left on the ground strikes when its time comes, burns, mends or goes.</summary>
@@ -671,6 +708,15 @@ public sealed partial class GameWorld
                     foreach (var victim in Within(zone, zone.Radius))
                         Strike(zone.Owner, victim, ArenaPower.GrenadeDamage * zone.Share);
                     Landed(zone, zone.At);
+                    if (arena.Heroes[zone.Owner] is var thrower && thrower.Is("grenadier"))
+                        arena.Zones.Add(new ArenaZone(arena.NextZone++, "splinters", zone.Owner, zone.Team, zone.Way, 0, zone.Radius, Time, Time,
+                            Time + thrower.Gear.Long(ArenaCores.SplinterTime), zone.Share) { At = zone.At });
+                    break;
+                case "splinters" when (Tick + zone.Id) % every == 0:
+                    Splinter(zone, Within(zone, zone.Radius), every * Dt);
+                    break;
+                case "wall":
+                    MendAtWall(arena, zone);
                     break;
                 case "ion" when Came(zone.StrikeAt):
                     // The column burns outwards and hits each machine once, as it gets there.
@@ -735,7 +781,7 @@ public sealed partial class GameWorld
         {
             if (HeroOf(player) is not { Inside: null } ally || Vector2.Distance(ally.Position, zone.At) - ally.Radius > zone.Radius)
                 continue;
-            var share = ArenaPower.WorkshopMend * Dt * (Time - Wired!.Heroes[player].LastHitAt < ArenaPower.WorkshopHit ? 0.5f : 1);
+            var share = owner.Gear.Strong(ArenaPower.WorkshopMend) * Dt * (Time - Wired!.Heroes[player].LastHitAt < ArenaPower.WorkshopHit ? 0.5f : 1);
             AddHitPoints(ally, ally.MaxHitPoints * share);
             if (ally.Armour < ally.MaxArmour)
                 ally.ArmourRegen += ally.MaxArmour * share;
@@ -748,7 +794,7 @@ public sealed partial class GameWorld
         foreach (var troop in arena.Troops)
         {
             if (troop.Team == zone.Team && !troop.Machine.IsDead && Vector2.Distance(troop.Machine.Position, zone.At) - troop.Machine.Radius <= zone.Radius)
-                AddHitPoints(troop.Machine, troop.Machine.MaxHitPoints * ArenaPower.WorkshopMend * Dt);
+                AddHitPoints(troop.Machine, troop.Machine.MaxHitPoints * owner.Gear.Strong(ArenaPower.WorkshopMend) * Dt);
         }
     }
 
@@ -869,6 +915,11 @@ public sealed partial class GameWorld
         var taken = MathF.Min(powers.MantleLeft, damage);
         powers.MantleLeft -= taken;
         damage -= (int)MathF.Round(taken);
+        if (hero.Is("reactorcore"))
+            powers.Charge = MathF.Min(1, powers.Charge + taken / ((machine.MaxHitPoints + machine.MaxArmour) * ArenaCores.ReactorFull));
+        // Never what an ability dealt, or two bulwarks would throw one hit back and forth.
+        if (hero.Is("bulwark") && weapon != SkillWeapon && weapon != VirusRules.Weapon && shooter is Machine { IsDead: false } from && taken > 0)
+            Damage(from, Math.Max(1, (int)MathF.Round(taken * ArenaCores.BulwarkBack)), machine.Race, weapon: SkillWeapon, player: machine.Owner);
         if (powers.MantleLeft <= 0)
         {
             powers.MantleUntil = powers.MantleLeft = 0;

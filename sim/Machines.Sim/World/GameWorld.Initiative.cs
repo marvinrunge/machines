@@ -126,6 +126,8 @@ public sealed partial class GameWorld
             Damage(victim, MineDamage(mine), mine.Race, weapon: LandMineBlast, player: mine.Owner);
             if (Growing && victim is Machine caught && Arena!.Heroes.GetValueOrDefault(mine.Owner)?.Has("mines2") == true)
                 Slow(caught, ArenaPower.MineSlow, ArenaPower.MineSlowTime);
+            if (Growing && victim is Machine ill && Arena!.Heroes.GetValueOrDefault(mine.Owner)?.Is("plague") == true)
+                Infect(OutbreakOf(HeroOf(mine.Owner)?.Id ?? 0, mine.Race, mine.Owner), ill, HeroOf(mine.Owner)?.Id ?? ill.Id);
             Raise(new GameEvent(GameEventKind.MineExploded, victim.Id, mine.Position, mine.Id));
         }
     }

@@ -36,6 +36,7 @@ public partial class HangarPage(HangarDesk desk, Action back, Func<HangarPage, C
         (HangarShelf.Abilities, "Abilities"),
         (HangarShelf.Chips, "Chips"),
         (HangarShelf.Chassis, "Chassis"),
+        (HangarShelf.Cores, "Cores"),
     ];
 
     /// <summary>A build being tried: <paramref name="Chassis"/> says the hero changes chassis, <paramref name="Copy"/> that one more copy joins the battery on that slot.</summary>

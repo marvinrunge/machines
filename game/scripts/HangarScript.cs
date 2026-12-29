@@ -292,7 +292,7 @@ public partial class HangarScript(HangarPage page, string folder, string what) :
     /// <summary>Every shelf for what sticks out, then the one that says most, named by the look and the language.</summary>
     private async Task View()
     {
-        foreach (var shelf in Enum.GetValues<HangarShelf>())
+        foreach (var shelf in page.Shelves.ToList())
         {
             await Open(shelf);
             await Wait(0.3);

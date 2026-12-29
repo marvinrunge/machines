@@ -206,8 +206,12 @@ public static partial class HangarText
     /// <summary>What the values do not show of a module: all but those shares and points of the chassis' own that stand there anyway.</summary>
     private static string? ModuleEffect(WiredItem item)
     {
-        if (WiredCatalogue.FindModule(item.Catalogue) is not { Effect: var effect })
+        if (ArenaCores.Find(item.Catalogue) is { } core)
+            return Lang.T(core.About);
+        if (WiredCatalogue.FindModule(item.Catalogue) is not { Effect: var effect } module)
             return null;
+        if (module.Directs)
+            return Directed(effect, item.Mk);
         if (effect.Dash)
             return Lang.T("A dash, every {0} s.", WiredBalance.DashCooldowns[Math.Clamp(item.Mk - 1, 0, WiredBalance.DashCooldowns.Count - 1)]);
         if (effect.Wrecks > 0)
@@ -217,6 +221,23 @@ public static partial class HangarText
         if (effect.Reload > 0)
             return Lang.T("Reloads {0} % faster.", Percent(effect.Reload * item.Mk));
         return null;
+    }
+
+    /// <summary>Both values of a module that drives the hero in one direction, as it has them at a Mk.</summary>
+    private static string Directed(ModuleEffect effect, int mk)
+    {
+        var gear = effect.Gear;
+        var values = new (float Value, string Text)[]
+        {
+            (effect.Damage, "{0} % more weapon damage"), (gear.Crit, "{0} % more critical hits"), (gear.Pierce, "{0} % of the damage goes past armour"),
+            (effect.Reload, "reloads {0} % faster"), (gear.Might, "abilities {0} % stronger"), (gear.Haste, "abilities ready {0} % sooner"),
+            (gear.Area, "abilities reach {0} % wider"), (gear.Duration, "effects last {0} % longer"), (effect.HitPoints, "{0} % more hit points"),
+            (effect.Armour, "{0} % more armour"), (effect.Repair, "{0} % more repair"), (effect.Speed, "{0} % faster"),
+        }.Where(v => v.Value > 0).Select(v => Lang.T(v.Text, Percent(v.Value * mk))).ToList();
+        if (effect.Accuracy > 0)
+            values.Add(Lang.T("aims {0} points better", Number(effect.Accuracy * mk)));
+        var line = string.Join(", ", values);
+        return $"{char.ToUpper(line[0])}{line[1..]}.";
     }
 
     private static string? AbilityEffect(string ability)

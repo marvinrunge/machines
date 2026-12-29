@@ -129,7 +129,9 @@ public sealed partial class GameWorld
     {
         foe.Machine.DefCon = DefCon.Low;
         foe.Machine.Alert.Raise(FullAlert);
-        run.Turned.Add(new WiredTurned(foe, Time + WiredBalance.TreacheryTime));
+        // As long as the hero whose side it is on makes it stay.
+        var side = run.Heroes.Values.FirstOrDefault(h => HeroOf(h)?.Race == foe.Machine.Race);
+        run.Turned.Add(new WiredTurned(foe, Time + (side?.Build(Data).Gear ?? default).Long(WiredBalance.TreacheryTime)));
     }
 
     /// <summary>Turned machines that fell are off the list, and those whose time is up go back. With nobody left to fight they go back at once.</summary>

@@ -673,7 +673,7 @@ public class WiredHeroTests
         Assert.All(WiredCatalogue.Towers, t => Assert.True(Data.Parm.Construction(t.TypeName).Level(t.Level).Cost > 0, t.Id));
         Assert.All(towers, id => Assert.Equal(id, WiredCatalogue.FindTower(id)?.Id));
 
-        Assert.Equal(12, WiredCatalogue.Modules.Count);
+        Assert.Equal((12, 12), (WiredCatalogue.Modules.Count(m => !m.Directs), WiredCatalogue.Modules.Count(m => m.Directs)));
         Assert.Equal(6, WiredCatalogue.Abilities.Count);
         Assert.Equal(24, WiredChips.All.Count);
         Assert.Equal(12, WiredChips.BasePool.Count);
@@ -721,7 +721,7 @@ public class WiredHeroTests
         Assert.Equal(VictoryCondition.Wired, world.Options.Victory);
         Assert.Equal(WiredPhase.Prepare, world.Wired!.Phase);
         Assert.Equal(0, world.Wired.Wave);
-        Assert.Equal(WiredBalance.OfferSize, state.Offer.Count);
+        Assert.Equal(WiredBalance.BuildsOfferSize, state.Offer.Count);
         Assert.Equal(state.Offer.Count, state.Offer.Distinct().Count());
     }
 
@@ -987,7 +987,7 @@ public class WiredHeroTests
 
         Assert.Null(state.Offer[3]);
         Assert.Equal("that is not on offer", Do(world, new WiredBuyCommand(Race.Red, offer)));
-        Assert.Equal(WiredBalance.OfferSize, state.Offer.Count);
+        Assert.Equal(WiredBalance.BuildsOfferSize, state.Offer.Count);
         Assert.Equal(offer, state.Items[^1].Catalogue);
     }
 
@@ -1084,7 +1084,7 @@ public class WiredHeroTests
 
         Assert.Equal(100 - WiredBalance.RerollCost, Bank(world));
         Assert.NotEqual(offer, state.Offer);
-        Assert.Equal(WiredBalance.OfferSize, state.Offer.Count);
+        Assert.Equal(WiredBalance.BuildsOfferSize, state.Offer.Count);
         Assert.Equal("only one reroll per intermission", Do(world, new WiredRerollCommand(Race.Red)));
 
         Assert.Null(Do(world, new WiredReadyCommand(Race.Red)));

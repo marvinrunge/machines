@@ -58,7 +58,8 @@ public sealed partial class GameWorld
         var run = Wired!;
         var hero = HeroOf(state)!;
         var reach = ScannerReach(hero);
-        var until = Time + WiredBalance.LocateTime;
+        var gear = state.Build(Data).Gear;
+        var until = Time + gear.Long(WiredBalance.LocateTime);
         var located = 0;
         foreach (var machine in Machines.Where(m => !m.IsDead && m.Inside is null && AreEnemies(hero.Race, m.Race)
                      && Vector2.DistanceSquared(m.Position, hero.Position) <= reach * reach).OrderBy(m => m.Id).ToList())
@@ -66,7 +67,7 @@ public sealed partial class GameWorld
             run.Located[machine.Id] = run.Located.TryGetValue(machine.Id, out var old) && old > until ? old : until;
             located++;
         }
-        state.LocateReadyAt = Time + WiredBalance.LocateCooldown;
+        state.LocateReadyAt = Time + gear.Soon(WiredBalance.LocateCooldown);
         Raise(new GameEvent(GameEventKind.WiredLocated, hero.Id, hero.Position, located));
         return null;
     }

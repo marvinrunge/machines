@@ -302,6 +302,9 @@ public enum GameEventKind
     /// <summary>A destroyed machine burst into shrapnel (Actor: the machine; Position: where it stood).</summary>
     WiredShrapnel,
 
+    /// <summary>A hero's hit was critical (Actor: what it hit; Position: where that stands; Other: the hero; Detail: the weapon; Player: the hero's).</summary>
+    WiredCritical,
+
     /// <summary>The wrecks left lying were swept up as a wave began, at a share of their worth (Other: the hero's race; Detail: the BMUs).</summary>
     WiredWrecksSwept,
 

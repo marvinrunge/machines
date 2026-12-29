@@ -12,13 +12,14 @@ public readonly record struct Durability(int HitPoints, int Armour)
 /// </summary>
 public static class ArmourModel
 {
-    public static Durability ApplyHit(Durability current, int damage)
+    /// <param name="past">The points that go past the armour whatever there is of it: the original's one, more from a hero that pierces.</param>
+    public static Durability ApplyHit(Durability current, int damage, int past = 1)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(damage);
 
         // Kept exactly as in 1999: a zero-damage hit gives absorbed = -1, so it adds one armour
         // point and takes one hit point. Weapons with no damage never call this in the original.
-        var absorbed = Math.Min(damage - 1, current.Armour);
+        var absorbed = Math.Min(damage - past, current.Armour);
 
         return new Durability(
             HitPoints: current.HitPoints - (damage - absorbed),

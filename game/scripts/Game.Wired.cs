@@ -385,6 +385,9 @@ public partial class Game
         var view = _views.GetValueOrDefault(e.Actor);
         switch (e.Kind)
         {
+            case GameEventKind.WiredCritical:
+                _effects.SparkShower(view?.Centre ?? at + Vector3.Up * 2, null, 16, new Color(1f, 0.85f, 0.2f));
+                break;
             case GameEventKind.WiredRammed:
                 _audio.Play("SID_PUNCH", at);
                 view?.Shake();

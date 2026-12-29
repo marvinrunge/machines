@@ -14,6 +14,9 @@ public enum HangarShelf
     Abilities,
     Chips,
     Chassis,
+
+    /// <summary>The cores of an arena's line (<see cref="ArenaCores"/>).</summary>
+    Cores,
     Tree,
     Offer,
     Upgrades,
@@ -295,6 +298,9 @@ public abstract class HangarDesk
 
     /// <summary>Why there is no further copy to be had of what a slot carries: it carries no weapon.</summary>
     protected const string NoWeapon = "that is not on the hero";
+
+    /// <summary>The cores on offer, on a desk that has them: each goes into the machine itself, not into a slot.</summary>
+    public virtual IEnumerable<HangarGood> Cores() => [];
 
     /// <summary>Why a good has no <see cref="BestSlot"/>.</summary>
     public string WhyNoSlot(HangarGood good) => Loadout.WhyNoSlot(good.Item) ?? "this chassis has no such slot";

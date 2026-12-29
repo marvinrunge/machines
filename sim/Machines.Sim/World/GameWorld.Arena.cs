@@ -85,6 +85,8 @@ public sealed partial class GameWorld
         if (Arena.Options.Level > 1)
             (entered.Level, entered.Form) = (Arena.Options.Level, new ArenaForm(entered.Machine, Arena.Options.Level));
         state.Form = entered.Form;
+        if (Cores)
+            state.Loadout = state.Loadout.OnChassis(state.Loadout.Chassis, ArenaCores.ModulePlaces);
         (state.OwnBank, state.Bank) = (true, ArenaBalance.StartCredits);
     }
 
@@ -138,6 +140,7 @@ public sealed partial class GameWorld
         {
             UpdatePowers(state, hero, machine);
             UpdateHealingGun(battle, hero, machine);
+            UpdateCore(hero, machine);
             UpdateStage(state, hero, machine);
         }
         Learn(state, hero, ArenaBalance.XpIncome * Dt);
@@ -171,7 +174,7 @@ public sealed partial class GameWorld
         {
             hero.Xp -= needed;
             hero.Level++;
-            state.Form = hero.Form = new ArenaForm(hero.Machine, hero.Level);
+            state.Form = hero.Form = new ArenaForm(hero.Machine, hero.Level) { Core = hero.Core };
             var machine = HeroOf(state);
             machine?.Grow(state.Build(Data).Stats);
             Raise(new GameEvent(GameEventKind.ArenaLevelUp, machine?.Id ?? 0, machine?.Position ?? Vector2.Zero, Detail: hero.Level.ToString(), Player: state.Player));

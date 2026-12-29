@@ -145,6 +145,7 @@ public static class ArenaLines
             ],
             [
                 new("missiles", "Missiles", [[new(Top, "MULTI_LAUNCHER1")], Sides("MULTI_LAUNCHER2"), Topped(Sides("AUTO_CANNON"), "MULTI_LAUNCHER2", 2)], [19, 28, 40]),
+                new("plasma", "Plasma cannons", [[new(Top, "PLASMA_CANNON2")], Sides("PLASMA_CANNON2"), Topped(Sides("AUTO_CANNON"), "PLASMA_CANNON2", 2)], [17, 25.5f, 36]),
             ],
             [
                 [new("anchor2", "Quick anchor", "It locks down in 1 s.", 1), new("recoil2", "Strong push", "The recoil shot throws enemies back 10 m.", 0)],
@@ -176,6 +177,7 @@ public static class ArenaLines
             ],
             [
                 new("virus", "Virus", [[new(Top, "VIRUS")], Sides("VIRUS"), Sides("VIRUS")], [7, 11, 16], Rate: [1, 1, 0.5f]),
+                new("pulse", "Pulse guns", [[new(Top, "PULSE_RIFLE")], Sides("PULSE_RIFLE"), Sides("PULSE_CANNON")], [13, 20, 28]),
             ],
             [
                 [new("mines2", "Sticky mines", "The mines slow what they hit.", 0), new("smoke2", "Dense smoke", "The cloud reaches 14 m.", 1)],

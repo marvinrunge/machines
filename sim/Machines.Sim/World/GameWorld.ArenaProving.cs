@@ -47,7 +47,7 @@ public sealed partial class GameWorld
             if (!proving.Free)
                 continue;
             Array.Clear(hero.ReadyAt);
-            hero.MineStock = ArenaPower.MineStock;
+            hero.MineStock = hero.MineStore;
             hero.RecallReadyAt = 0;
             state.AbilityReadyAt.Clear();
             state.AbilityReadyWave.Clear();
@@ -124,7 +124,9 @@ public sealed partial class GameWorld
     {
         var grown = ArenaLines.Find(line)!;
         var armed = grown.Variant(variant);
-        var hero = arena.Heroes[state.Player] = new ArenaHero(ArenaLines.Machine(grown, armed, 0), grown, armed) { Level = level, WeaponMk = mk };
+        // On another stage or variant of its line it keeps the core it has.
+        var core = arena.Heroes.GetValueOrDefault(state.Player)?.Core is { } worn && ArenaCores.Find(worn)!.Line == line && ArenaLines.StageAt(level) >= ArenaCores.FromStage ? worn : null;
+        var hero = arena.Heroes[state.Player] = new ArenaHero(ArenaLines.Machine(grown, armed, 0), grown, armed) { Level = level, WeaponMk = mk, Core = core };
         Change(state, hero, ArenaLines.StageAt(level), machine);
     }
 

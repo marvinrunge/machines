@@ -161,6 +161,9 @@ public partial class HangarPage
                 Head("Pod repair");
                 _extra.AddChild(new PodPanel(this, (MatchDesk)desk));
                 break;
+            case HangarShelf.Cores:
+                Goods(desk.Cores());
+                break;
             default:
                 Goods(desk.Goods(Stock[(int)_shelf].Shelf switch
                 {

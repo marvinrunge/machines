@@ -185,6 +185,13 @@ public sealed record MatchOptions
     public bool Crowds { get; init; } = true;
 
     /// <summary>
+    /// Whether a hero can be driven in one direction (user 2026-12-29: "eigene builds einbauen"): the shops offer the modules
+    /// with two values each (<see cref="Survival.WiredModule.Directs"/>), and a growing arena six places for modules and a
+    /// core for each hero (<see cref="Survival.ArenaCores"/>). Recordings and saved games made before say nothing and play without it.
+    /// </summary>
+    public bool Builds { get; init; } = true;
+
+    /// <summary>
     /// Whether the scenario's RESTRICT_CONSTRUCTION lines keep their building from a race, as in the original
     /// (MachLogScenario::parseRestrictConstruction, MachLogConstructionItem::activationLocked): neither its
     /// constructors' menu nor its AI offers it. Recordings made before say false, so they play back as they were played.

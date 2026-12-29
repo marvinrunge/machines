@@ -15,7 +15,7 @@ namespace Machines.ArenaBench;
 /// </summary>
 internal static class Matches
 {
-    private sealed record Hero(PlayerId Player, int Team, string Chassis, int Kills, int Falls, int Assists, int Troops, int Level, float Earned, int Damage, int BuildingDamage, string Wears);
+    private sealed record Hero(PlayerId Player, int Team, string Chassis, int Kills, int Falls, int Assists, int Troops, int Level, float Earned, int Damage, int BuildingDamage, string Wears, string? Core = null);
 
     private sealed record Outcome(int Seed, int? Winner, BattleEnd End, float Minutes, float? FirstTower, float? FirstGate, int Bosses, int Captures,
         int Pulled, int MostTroops, int Stuck, double MeanTick, double WorstTick, List<Hero> Heroes);
@@ -86,6 +86,8 @@ internal static class Matches
             Console.WriteLine($"{group.Key,-17} {group.Count(x => x.won) * 100.0 / group.Count(),5:0}% {group.Average(x => x.h.Kills),6:0.0} {group.Average(x => x.h.Falls),6:0.0} {group.Average(x => x.h.Assists),6:0.0} "
                 + $"{group.Average(x => x.h.Troops),6:0} {group.Average(x => x.h.Level),6:0.0} {group.Average(x => x.h.Earned),7:0} {group.Average(x => x.h.Damage),7:0} {group.Average(x => x.h.BuildingDamage),7:0}  ({group.Count()})");
         }
+        foreach (var group in all.SelectMany(r => r.Heroes.Where(h => h.Core is not null).Select(h => (h, won: r.Winner == h.Team))).GroupBy(x => $"{x.h.Chassis.Split('/')[0]} {x.h.Core}").OrderBy(g => g.Key))
+            Console.WriteLine($"core {group.Key,-24} {group.Count(x => x.won) * 100.0 / group.Count(),5:0}% kills {group.Average(x => x.h.Kills):0.0} falls {group.Average(x => x.h.Falls):0.0} damage {group.Average(x => x.h.Damage):0}  ({group.Count()})");
         foreach (var odd in all.Where(r => r.End != BattleEnd.Core || r.Minutes is < 10 or > 28).Take(12))
             Console.WriteLine($"  seed {odd.Seed}: {odd.End} after {odd.Minutes:0.0} min, winner {odd.Winner}");
     }
@@ -190,7 +192,7 @@ internal static class Matches
         {
             var (tally, state) = (battle.Tally[h.Key], world.Wired!.Heroes[h.Key]);
             var wears = string.Join(" ", state.Items.Where(i => state.Loadout.Holds(i.Id)).Select(i => $"{i.Catalogue}{i.Mk}"));
-            return new Hero(h.Key, battle.TeamOf(h.Key), NameOf(h.Value), tally.Kills, tally.Deaths, h.Value.Assists, h.Value.Troops, h.Value.Level, h.Value.Earned, tally.Damage, h.Value.BuildingDamage, wears);
+            return new Hero(h.Key, battle.TeamOf(h.Key), NameOf(h.Value), tally.Kills, tally.Deaths, h.Value.Assists, h.Value.Troops, h.Value.Level, h.Value.Earned, tally.Damage, h.Value.BuildingDamage, wears, h.Value.Core);
         }).ToList();
         return new Outcome(seed, battle.Result?.Winner, battle.Result?.Reason ?? BattleEnd.Time, battle.Elapsed / 60, tower, gate, bosses, captures, pulled, most, stuck, total / ticks, worst, heroes);
 

@@ -413,7 +413,7 @@ public sealed partial class GameWorld
             var crate = WiredPickups[i];
             if (Vector2.DistanceSquared(hero.Position, crate.Position) > reach * reach || state.Inventory.Count() >= WiredBalance.InventoryLimit)
                 continue;
-            var (catalogue, mk) = WiredDirector.Crate(crate.Wave, ChipsToFind(state), Random, Options.DemonWarlord);
+            var (catalogue, mk) = WiredDirector.Crate(crate.Wave, ChipsToFind(state), Random, Options.DemonWarlord, Options.Builds);
             state.AddLoot(catalogue, mk);
             WiredPickups.RemoveAt(i--);
             state.Stats.CratesCollected++;
@@ -551,9 +551,10 @@ public sealed partial class GameWorld
         share *= LocatedShare(target, shooter);
         if (Arena is not null)
             share *= ArenaShare(target, shooter, weapon);
+        share *= CritShare(target, shooter, weapon);
         if (Growing)
         {
-            share *= ArenaSkillShare(target, shooter, weapon);
+            share *= ArenaSkillShare(target, shooter, weapon) * CoreShare(target, shooter);
             if (target == Arena!.BossMachine && !BossTakes(Arena, Arena.BossMachine, shooter, ref share))
                 return false;
         }
@@ -675,6 +676,8 @@ public sealed partial class GameWorld
     {
         var otherChassis = state.Loadout.Chassis.Catalogue != loadout.Chassis.Catalogue;
         state.Loadout = loadout;
+        if (Growing && Arena!.Heroes.GetValueOrDefault(state.Player) is { } grown)
+            grown.Gear = state.Build(Data).Gear;
         if (HeroOf(state) is not { } hero)
             return;
         var build = state.Build(Data);
@@ -726,11 +729,23 @@ public sealed partial class GameWorld
     private void RollOffer(WiredState state)
     {
         // The virus where the match has the Demon Warlord (a run recorded before him draws as it did).
-        var pool = WiredCatalogue.ForSale(Wired!.ShopWave, Options.DemonWarlord);
+        var pool = WiredCatalogue.ForSale(Wired!.ShopWave, Options.DemonWarlord, Options.Builds);
         state.Offer.Clear();
+        var drawn = 0;
         while (state.Offer.Count < WiredBalance.OfferSize && pool.Count > 0)
         {
             var pick = Random.Next(pool.Count);
+            drawn = unchecked(drawn * 31 + pick);
+            state.Offer.Add(pool[pick]);
+            pool.RemoveAt(pick);
+        }
+        if (!Options.Builds)
+            return;
+        // The further offers follow from what was drawn, so that they take nothing from the luck of the rest of the run.
+        var further = new Random(drawn);
+        while (state.Offer.Count < WiredBalance.BuildsOfferSize && pool.Count > 0)
+        {
+            var pick = further.Next(pool.Count);
             state.Offer.Add(pool[pick]);
             pool.RemoveAt(pick);
         }
@@ -786,9 +801,12 @@ public sealed partial class GameWorld
     /// </returns>
     public string? WhyCannotBuy(WiredState state, string id, WiredSlot? copyOnto = null)
     {
+        if (ArenaCores.Find(id) is { } core)
+            return WhyNoCore(state, core);
         var kind = WiredCatalogue.KindOf(id);
         if (kind is null or WiredKind.Chip || WiredCatalogue.ArenaWeapons.Any(w => w.Id == id) || Arena is not null && !ArenaCatalogue.Sells(id)
-            || Growing && Arena!.Heroes.GetValueOrDefault(state.Player)?.Line is { } line && !ArenaCatalogue.Sells(id, line))
+            || Growing && Arena!.Heroes.GetValueOrDefault(state.Player)?.Line is { } line && !ArenaCatalogue.Sells(id, line, Options.Builds)
+            || WiredCatalogue.FindModule(id) is { } module && !WiredCatalogue.Offered(module, Options.Builds))
             return "that is not for sale";
         if (WiredCatalogue.FindChassis(id) is { } chassis)
         {
@@ -949,6 +967,8 @@ public sealed partial class GameWorld
     /// </summary>
     private string? Buy(WiredState state, string id, WiredSlot? slot, bool add)
     {
+        if (ArenaCores.Find(id) is { } core)
+            return BuyCore(state, core);
         var copy = add && IsCopy(state, id, slot);
         if (WhyCannotBuy(state, id, copy ? slot : null) is { } why)
             return why;

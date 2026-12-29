@@ -30,7 +30,10 @@ public abstract class ArenaDesk : HangarDesk
 
     /// <summary>The arena's machines carry and supply what the arena says, not the tree of Wired.</summary>
     public override string Facts(WiredChassis chassis) =>
-        HangarText.Plate(Machine(chassis.Id) is { } machine ? chassis with { Load = machine.Load, Power = machine.Power } : chassis);
+        HangarText.Plate(Machine(chassis.Id) is { } machine ? chassis with { Load = machine.Load, Power = machine.Power, Modules = Places ?? chassis.Modules } : chassis);
+
+    /// <summary>The places for modules, where the arena gives every machine as many; null where they are its chassis'.</summary>
+    protected virtual int? Places => null;
 
     /// <summary>A hero of a line has one place for an ability it buys: its own three have their keys.</summary>
     protected static bool OneAbility(WiredSlot slot) => slot.Kind != WiredSlotKind.Ability || slot.Index == 0;
@@ -58,6 +61,12 @@ public sealed class ArenaDraftDesk(GameData data, ClassicAssets assets) : ArenaD
     private WiredState _state = Draft(data, ArenaSettings.Line, ArenaSettings.Variant, 0);
 
     protected override WiredState State => _state;
+
+    protected override int? Places => ArenaCores.ModulePlaces;
+
+    public override HeroLoadout Loadout => Placed(State.Loadout);
+
+    private static HeroLoadout Placed(HeroLoadout loadout) => loadout.OnChassis(loadout.Chassis, ArenaCores.ModulePlaces);
 
     protected override ArenaMachine? Machine(string chassis) => Row(chassis) is var (line, stage) ? ArenaLines.Machine(line, Armed(line), stage) : null;
 
@@ -166,7 +175,7 @@ public sealed class ArenaDraftDesk(GameData data, ClassicAssets assets) : ArenaD
     }
 
     /// <summary>On another machine: its own weapons, whatever the last one had.</summary>
-    public override HeroLoadout Trying(HangarGood chassis) => ArenaLines.Of(chassis.Item.Catalogue) is { } line ? Draft(data, line, Armed(line), 0).Loadout : Loadout;
+    public override HeroLoadout Trying(HangarGood chassis) => ArenaLines.Of(chassis.Item.Catalogue) is { } line ? Placed(Draft(data, line, Armed(line), 0).Loadout) : Loadout;
 
     public override bool IsSpare(HangarGood good) => false;
 
@@ -189,6 +198,8 @@ public sealed class ArenaShopDesk(Game game, ClassicAssets assets) : ArenaDesk
 
     private const string Lines = "its weapons are its line's";
 
+    protected override int? Places => World.Cores ? ArenaCores.ModulePlaces : null;
+
     protected override ArenaMachine? Machine(string chassis) => Hero?.Machine;
 
     private GameWorld World => game.World;
@@ -209,6 +220,7 @@ public sealed class ArenaShopDesk(Game game, ClassicAssets assets) : ArenaDesk
 
     public override IReadOnlyList<HangarShelf> Shelves => Line is null
         ? [HangarShelf.Weapons, HangarShelf.Modules, HangarShelf.Abilities, HangarShelf.Upgrades]
+        : World.Cores ? [HangarShelf.Modules, HangarShelf.Cores, HangarShelf.Abilities, HangarShelf.Upgrades]
         : [HangarShelf.Upgrades, HangarShelf.Modules, HangarShelf.Abilities];
 
     public override HangarShelf FirstShelf => Shelves[0];
@@ -225,6 +237,7 @@ public sealed class ArenaShopDesk(Game game, ClassicAssets assets) : ArenaDesk
                 hash.Add(item);
             hash.Add(State.Form?.Level ?? 0);
             hash.Add(Hero?.Stage ?? 0);
+            hash.Add(Hero?.Core);
             return hash.ToHashCode();
         }
     }
@@ -240,9 +253,18 @@ public sealed class ArenaShopDesk(Game game, ClassicAssets assets) : ArenaDesk
             WiredKind.Ability => WiredCatalogue.Abilities.Select(a => a.Id),
             _ => [],
         };
-        return spares.Concat(sold.Where(id => Line is { } line ? ArenaCatalogue.Sells(id, line) : ArenaCatalogue.Sells(id)).OrderBy(WiredCatalogue.Price).ThenBy(id => id, StringComparer.Ordinal)
+        return spares.Concat(sold.Where(id => Line is { } line ? ArenaCatalogue.Sells(id, line, World.Options.Builds) : ArenaCatalogue.Sells(id)).OrderBy(WiredCatalogue.Price).ThenBy(id => id, StringComparer.Ordinal)
             .Select((id, at) => new HangarGood(new WiredItem(-1 - at - 1000 * (int)kind, kind, id), State.Priced(WiredCatalogue.Price(id))) { Deal = HangarDeal.Buy }));
     }
+
+    /// <summary>The three cores of its line: bought off their strip, the one it has marked as such.</summary>
+    public override IEnumerable<HangarGood> Cores() => Line is not { } line ? [] : ArenaCores.Of(line).Select((core, at) =>
+    {
+        var item = new WiredItem(-9000 - at, WiredKind.Module, core.Id);
+        return World.WhyNoCore(State, core) is { } why && why is "that is its core already" or "from the second stage on"
+            ? new HangarGood(item, Locked: World.WhyNoCore(State, core)) { Stays = true }
+            : new HangarGood(item, State.Priced(ArenaCores.Price)) { Deal = HangarDeal.Buy, Stays = true };
+    });
 
     /// <summary>What it wears that has Mks; the weapons of a line go up all together, so that one card stands for them.</summary>
     public override IEnumerable<HangarGood> Upgrades() => State.Items.Where(i => i.Kind is WiredKind.Weapon or WiredKind.Module && Loadout.Holds(i.Id))
@@ -330,6 +352,11 @@ public sealed class ArenaShopDesk(Game game, ClassicAssets assets) : ArenaDesk
         {
             if (Said(World.WhyCannotBuy(State, good.Item.Catalogue)) is { } dear)
                 return dear;
+            if (ArenaCores.Find(good.Item.Catalogue) is { } core)
+            {
+                game.Issue(new WiredBuyCommand(Game.Player, core.Id));
+                return null;
+            }
             return BestSlot(good) is { } slot ? Put(good, slot) : WhyNoSlot(good);
         }
         if (good.Deal == HangarDeal.Upgrade)

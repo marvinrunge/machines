@@ -63,6 +63,9 @@ public sealed class ArenaTroop(Machine machine, ArenaTroopKind kind, int team, i
 
     internal bool Spent { get; set; }
 
+    /// <summary>Whether a puppeteer took it over: it hits harder and takes less.</summary>
+    public bool Puppet { get; internal set; }
+
     /// <summary>How far beside the lane's way it goes, so that a wave does not go in single file.</summary>
     public float Side { get; } = side;
 
@@ -108,10 +111,34 @@ public sealed class ArenaHero(ArenaMachine machine, ArenaLine? line = null, Aren
     /// <summary>How many mines it has in store, and when the next one comes.</summary>
     public int MineStock { get; internal set; } = ArenaPower.MineStock;
 
+    /// <summary>The most mines it has in store, and the most of its on the ground.</summary>
+    public int MineStore => Is("minelayer") ? ArenaCores.MinelayerStock : ArenaPower.MineStock;
+
+    public int MostMines => Is("minelayer") ? ArenaCores.MinelayerMost : ArenaPower.MostMines;
+
     public float NextMineAt { get; internal set; }
 
     /// <summary>How far its grenade's blast reaches: more with each stage, and with the upgrade.</summary>
-    public float GrenadeRadius => (Line!.Skills[0].Width + Stage * ArenaPower.GrenadeGrows) * (Has("grenade2") ? ArenaPower.GrenadeWider : 1);
+    public float GrenadeRadius => Gear.Wide((Line!.Skills[0].Width + Stage * ArenaPower.GrenadeGrows) * (Has("grenade2") ? ArenaPower.GrenadeWider : 1));
+
+    /// <summary>The core it has bought (<see cref="ArenaCores"/>), or null.</summary>
+    public string? Core { get; internal set; }
+
+    public bool Is(string core) => Core == core;
+
+    private HeroGear _gear;
+    private readonly ArenaSkill?[] _tuned = new ArenaSkill?[3];
+
+    /// <summary>What its modules make of its abilities, as it wears them now.</summary>
+    public HeroGear Gear
+    {
+        get => _gear;
+        internal set
+        {
+            _gear = value;
+            Array.Clear(_tuned);
+        }
+    }
 
     /// <summary>What its abilities do to itself now.</summary>
     public ArenaPowers Powers { get; } = new();
@@ -130,8 +157,22 @@ public sealed class ArenaHero(ArenaMachine machine, ArenaLine? line = null, Aren
         return false;
     }
 
-    /// <summary>The ability of its line in a slot, as its variant has it.</summary>
-    public ArenaSkill Skill(int slot) => Line!.Skill(slot, Variant!);
+    /// <summary>The ability of its line in a slot, as its variant has it, with what its modules and its core make of its wait and its reach.</summary>
+    public ArenaSkill Skill(int slot)
+    {
+        if (_gear == default && Core is null)
+            return Line!.Skill(slot, Variant!);
+        return _tuned[slot] ??= Tuned(Line!.Skill(slot, Variant!));
+    }
+
+    private ArenaSkill Tuned(ArenaSkill skill) => skill with
+    {
+        Wait = _gear.Soon(skill.Wait) * (skill.Id == "ion" && Is("orbital") ? ArenaCores.OrbitalWait : skill.Id == "charge" && Is("storm") ? ArenaCores.StormWait : 1),
+        Reach = skill.Cone ? _gear.Wide(skill.Reach) : skill.Reach,
+        // What a turret, a mine, an assault and a step have for a width is no area they cover.
+        Width = skill.Cone || skill.Id is "turret" or "mines" or "charge" or "step" ? skill.Width
+            : _gear.Wide(skill.Width) * (skill.Id == "burn" && Is("burner") ? ArenaCores.BurnerMore : skill.Id == "carpet" && Is("artillery") ? ArenaCores.ArtilleryCarpet : 1),
+    };
 
     public int Level { get; internal set; } = 1;
 
@@ -235,6 +276,22 @@ public sealed class ArenaPowers
     /// <summary>The machine its healing gun mends now; 0 for none.</summary>
     public int Mending { get; internal set; }
 
+    /// <summary>Its weapons' hits since a sharpshooter's last critical one.</summary>
+    internal int Shots { get; set; }
+
+    /// <summary>Until when it is hard to hit after a leap, with a shade core.</summary>
+    public float ShadeUntil { get; internal set; }
+
+    /// <summary>What a reactor core has gathered for the great ability, 0 to 1, and what the one under way began with.</summary>
+    public float Charge { get; internal set; }
+
+    public float Surge { get; internal set; }
+
+    /// <summary>How long a barrage core has stood, and where.</summary>
+    public float Stood { get; internal set; }
+
+    internal Vector2 StoodAt { get; set; }
+
     /// <summary>When its plate or mantle last held something off, for the view.</summary>
     public float GuardedAt { get; internal set; } = float.NegativeInfinity;
 
@@ -252,6 +309,7 @@ public sealed class ArenaPowers
         (PlateUntil, MantleUntil, MantleLeft, BoostUntil, StepAgainUntil) = (0, 0, 0, 0, 0);
         (OverUntil, CoolUntil, BeamUntil, Motion, Mending) = (0, 0, 0, ArenaMotion.None, 0);
         (Armed, Trail, Site) = (-1, 0, 0);
+        (Shots, ShadeUntil, Charge, Surge, Stood) = (0, 0, 0, 0, 0);
         Struck.Clear();
     }
 
@@ -563,6 +621,16 @@ public sealed class ArenaRun(ArenaMap map, ArenaOptions options)
             foreach (var ready in hero.ReadyAt)
                 MixFloat(ready);
             hero.Powers.MixInto(mix);
+            // Mixed only for a hero that has one, so that an arena without cores sums up as it did.
+            if (hero.Core is { } core)
+            {
+                mix(ArenaCores.All.TakeWhile(c => c.Id != core).Count() + 1);
+                mix(hero.Powers.Shots);
+                MixFloat(hero.Powers.ShadeUntil);
+                MixFloat(hero.Powers.Charge);
+                MixFloat(hero.Powers.Surge);
+                MixFloat(hero.Powers.Stood);
+            }
         }
         if (!Options.Growth)
             return;

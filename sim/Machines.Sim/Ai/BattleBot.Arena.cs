@@ -401,6 +401,18 @@ public sealed partial class BattleBot
     /// <summary>What it took off is sold, one a look, then it buys, one thing a look. False when nothing it can pay is worth it.</summary>
     private bool Shop(WiredState state)
     {
+        // From the second stage on its core comes first: it saves up for it.
+        if (world.Cores && Bent(state) is { } core && world.Arena!.Heroes[player] is { Core: null, Stage: >= ArenaCores.FromStage })
+        {
+            if (state.Bank < state.Priced(ArenaCores.Price))
+                return false;
+            if (world.WhyNoCore(state, core) is null)
+            {
+                Issue(new WiredBuyCommand(side, core.Id));
+                _askedAt = 0;
+                return true;
+            }
+        }
         if (state.Inventory.OrderBy(i => i.Id).FirstOrDefault(i => i.Kind is WiredKind.Weapon or WiredKind.Module) is { } spare)
         {
             Issue(new WiredSellCommand(side, spare.Id));
@@ -420,7 +432,8 @@ public sealed partial class BattleBot
     private Command? BestBuy(WiredState state)
     {
         var data = world.Data;
-        var now = Worth(state.Resolve(data, state.Loadout));
+        var skilled = world.Cores && Bent(state) is { } bent ? Shoots(bent) ? 0.35f : 1.15f : 0;
+        var now = Worth(state.Resolve(data, state.Loadout), skilled);
         (float Gain, Command Command)? best = null;
         void Try(HeroLoadout then, int price, Command command, float extra = 0)
         {
@@ -430,13 +443,13 @@ public sealed partial class BattleBot
             if (build.LoadShare > 1 || build.PowerShare < 1)
                 return;
             // More for the same money, with a leaning to the big steps so that it does not fritter its purse away.
-            var gain = (MathF.Log2(Worth(build) / now) + extra) / MathF.Sqrt(price);
+            var gain = (MathF.Log2(Worth(build, skilled) / now) + extra) / MathF.Sqrt(price);
             if (gain > 0.0004f && (best is null || gain > best.Value.Gain))
                 best = (gain, command);
         }
         var chassis = state.Loadout.ChassisEntry;
         var line = world.Arena!.Heroes[player].Line;
-        bool Sells(string id) => line is null ? ArenaCatalogue.Sells(id) : ArenaCatalogue.Sells(id, line);
+        bool Sells(string id) => line is null ? ArenaCatalogue.Sells(id) : ArenaCatalogue.Sells(id, line, world.Options.Builds);
         foreach (var slot in chassis.Slots.Where(s => s.Fixed is null && line is null))
         {
             var on = WiredSlot.Weapon(slot.Mounting);
@@ -494,10 +507,34 @@ public sealed partial class BattleBot
         return best?.Command;
     }
 
-    /// <summary>What a build is worth in a fight: what it deals times what it takes, reach and aim with it.</summary>
-    private static float Worth(HeroBuild build)
+    /// <summary>
+    /// The core this bot drives towards all match long, by its seat and the machines of the match: its modules follow it, so that
+    /// two bots on the same machine are not the same hero.
+    /// </summary>
+    private ArenaCore? Bent(WiredState state)
+    {
+        if (world.Arena!.Heroes[state.Player].Line is not { } line)
+            return null;
+        var machines = world.Arena.Heroes.Values.Sum(h => h.Line is { } l ? ArenaLines.All.TakeWhile(o => o != l).Count() : 0);
+        return ArenaCores.Of(line).ElementAt((player.Value * 5 + machines) % 3);
+    }
+
+    /// <summary>Whether a core is one for a hero that lives by its weapons, not by its abilities.</summary>
+    private static bool Shoots(ArenaCore core) => core.Id is "sharpshooter" or "executioner" or "barrage" or "artillery" or "fortress";
+
+    /// <summary>
+    /// What a build is worth in a fight: what it deals times what it takes, reach and aim with it, and what its modules make of its
+    /// abilities as far as the hero lives by them (<paramref name="skilled"/>).
+    /// </summary>
+    private static float Worth(HeroBuild build, float skilled)
     {
         var reach = build.Weapons.Sum(w => w.DamagePerSecond * (0.7f + w.Spec.Range / 150)) + 1;
+        if (build.Gear != default)
+        {
+            var gear = build.Gear;
+            reach *= (1 + gear.Crit * (WiredBalance.CritDamage - 1) + gear.Pierce * 0.3f)
+                * (1 + skilled * (gear.Might * 0.5f + gear.Haste * 0.7f + gear.Area * 0.45f + gear.Duration * 0.35f));
+        }
         return reach * (build.Stats.HitPoints + build.Stats.Armour * 1.6f + build.Stats.RepairRate * 25) * (0.5f + (build.Stats.Accuracy ?? 60) / 130f);
     }
 }

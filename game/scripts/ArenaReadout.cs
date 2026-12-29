@@ -190,7 +190,7 @@ public sealed record ArenaReadout
             "plate" => Of(powers.PlateUntil, ArenaPower.PlateTime),
             "step" => Of(powers.BoostUntil, ArenaPower.StepBoostTime),
             "mantle" when powers.MantleUntil > now => powers.MantleLeft / MathF.Max(1, powers.MantleWhole),
-            "overload" => Of(powers.OverUntil, ArenaPower.OverloadTime * longer),
+            "overload" => Of(powers.OverUntil, hero.Gear.Long(ArenaPower.OverloadTime * longer) * (1 + powers.Surge * ArenaCores.ReactorSurge)),
             "beam" => Of(powers.BeamUntil, ArenaPower.BeamTime * longer),
             "anchor" when body is not null && world.AnchorPhaseOf(body) != AnchorPhase.Free => 1,
             "wall" or "alarm" when world.Arena!.Zones.Find(z => z.Owner == state.Player && z.Kind == skill.Id) is { } zone => Of(zone.Until, zone.Until - zone.From),
@@ -199,7 +199,7 @@ public sealed record ArenaReadout
         };
         return new ArenaSkillReadout(slot, skill.Id, skill.Name, left, skill.Wait <= 0 ? 1 : Math.Clamp(1 - left / skill.Wait, 0, 1),
             world.WhyNoSkill(state, slot) is null, slot == 2 && hero.Stage < ArenaLines.GreatFrom, body is not null && world.Silenced(body), working,
-            powers.Armed == slot, skill.Id == "mines" ? (hero.MineStock, ArenaPower.MineStock) : null);
+            powers.Armed == slot, skill.Id == "mines" ? (hero.MineStock, hero.MineStore) : null);
     }
 
     private static ArenaSideReadout Side(ArenaRun arena, BattleRun run, int team, float now) => new(team,

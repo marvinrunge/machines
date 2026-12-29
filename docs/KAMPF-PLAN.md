@@ -446,7 +446,7 @@ wählen, Gegner oder Verbündete absetzen (stehen still oder kämpfen), Truppen,
 kein Ende, nichts zählt. Code: `ArenaProving.cs`, `GameWorld.ArenaProving.cs`, `Game.ArenaProving.cs`; Prüfung mit
 `MACHINES_ARENA=arena,proving` und `MACHINES_ARENA_PROVING=<ordner>`; Tests `ArenaProvingTests.cs`.
 
-## 15. Vorschlag: eigene Builds in der Arena (2026-12-28, noch nicht entschieden)
+## 15. Eigene Builds (Vorschlag 2026-12-28, gebaut 2026-12-29, siehe Abschnitt 18)
 
 Nutzer: Items wie in anderen Arena-Spielen, damit man eine Maschine stark in eine Richtung treiben kann (Colossus als Tank oder als
 Artillerie), mit Krit, Durchschlag, Feuerrate, Leben, größeren Flächen, Fähigkeitsdauer, und Fähigkeitsstärke getrennt von Waffenschaden.
@@ -512,3 +512,23 @@ Wo Abschnitt 2 anderes sagt, gilt das hier. Zahlen stehen in `ArenaPower` (`Aren
 - **Stahlmauer** statt Energiewand: 10 s, 420 Punkte (mit Stufe mehr), sperrt Weg und Schüsse beider Seiten.
 - **Türme der Arena:** Der Sockel ist 2,5-mal so hoch (`Rig.OnHigherBase`), nur im Bild.
 - **Grunts ab 3:** Der Waffenkasten bleibt nur bei Bolter und Schwerem Bolter 1. Grunt 4 bis 7 tragen ihre Waffen 45 bis 75 cm näher am Rumpf.
+
+## 18. Gebaut: eigene Builds (2026-12-29, Protokoll 33)
+Nutzer: „ok eigene builds einbauen (sollte doch auch auf wired und überleben anwendbar sein, oder?“ Abschnitt 15 ist umgesetzt.
+- **Überall (Überleben, Schlacht, Arena):** zwölf neue Module mit je zwei Werten und zwei Schritten (`WiredCatalogue.Modules`, `Directs`). Neue
+  Werte in `HeroGear`: kritische Treffer (×1,75, nur Waffen), Durchschlag, Fähigkeitsstärke, Abklingzeit, Fläche, Dauer. Dazu Waffenschaden.
+  Grenzen in `WiredBalance`: Krit und Durchschlag 60 %, Abklingzeit 35 %, Fläche 40 %, Dauer 50 %. Betäubung wird nie länger.
+  Der Laden im Überleben zeigt zwei Angebote mehr, damit Waffen nicht seltener werden.
+- **Nur Arena:** sechs Modulplätze für jede Maschine, 21 Kerne (`ArenaCores`, je Linie drei, 550 Cr, ab Stufe 2, einer zugleich, Wechsel
+  zum vollen Preis), eigenes Fach „Kerne“ im Laden. Gyro, Scanner und Nachtsicht werden dort nicht mehr verkauft. Kerne gibt es nur hier, weil
+  sie die Fähigkeiten der Linien ändern; im Überleben haben die Chips diese Rolle.
+- **Der Dozer** stand nicht im Vorschlag, seine Kerne sind neu: Polier (Türme schneller gebaut, stehen länger), Maurer (Wand repariert),
+  Sirene (Alarm beschleunigt auch Helden).
+- **Zweite Varianten:** Ballista mit Plasmakanonen, Spione mit Impulsgewehren.
+- **Bots:** jeder Arena-Bot steuert von Anfang an auf einen Kern zu, spart ab Stufe 2 darauf und kauft passende Module. Die Bots der Schlacht
+  haben weiter ihre feste Modulliste.
+- **Messung** (`arena-bench`, 70 Matches auf arena_gracko): 20,3 min im Mittel wie vorher, Seiten 34 zu 36. Kerne zwischen 29 % (Festung) und
+  64 % (Sturm) bei 12 bis 25 Einsätzen je Kern, das ist noch viel Zufall. Festung und Grenadier beobachten.
+  Überleben (`wired-bench`, 120 Läufe): 10,8 Wellen im Mittel, vorher 11,0.
+- **Alte Aufzeichnungen** spielen ohne all das (`MatchOptions.Builds`). Tests: `HeroGearTests.cs`. Im Spiel ansehen:
+  `MACHINES_ARENA=arena,proving` mit `MACHINES_ARENA_PROVING=<ordner>,cores`.

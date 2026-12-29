@@ -65,6 +65,9 @@ public static class WiredBalance
     /// <summary>What a supercharge gives back, as a share of each machine's hit points.</summary>
     public const float SuperchargeHeal = 0.4f;
 
+    /// <summary>What a critical hit is multiplied by, and the most a hero can have of each value of <see cref="HeroGear"/>.</summary>
+    public const float CritDamage = 1.75f, MostCrit = 0.6f, MostPierce = 0.6f, MostHaste = 0.35f, MostArea = 0.4f, MostDuration = 0.5f;
+
     /// <summary>The mines a minefield lays, and the most of a hero's that may lie on the ground: an open hangar holds the wave back, not the cooldown.</summary>
     public const int MinesLaid = 5, MostMines = 15;
 
@@ -96,8 +99,9 @@ public static class WiredBalance
     /// <summary>The share of what was paid that selling brings.</summary>
     public const int SellPercent = 50;
 
-    /// <summary>The offers in the shop.</summary>
-    public const int OfferSize = 8;
+    /// <summary>The offers in the shop, and those of a run whose modules make a build of its own (<see cref="MatchOptions.Builds"/>): two more,
+    /// so that the weapons do not grow rare among twice as many modules.</summary>
+    public const int OfferSize = 8, BuildsOfferSize = 10;
 
     /// <summary>What another offer costs, once per intermission.</summary>
     public const int RerollCost = 25;

@@ -111,7 +111,7 @@ public sealed record WiredWeapon(string Id, SlotSize Size, int Load, int Power, 
     /// <summary>Whether it fits a slot of its size on any chassis, not only the Boss line's top or the spies.</summary>
     public bool Anywhere => !GliderOnly && !SpyOnly;
 
-    /// <summary>The virus (<see cref="VirusRules"/>), which a match offers only where its options let it (<see cref="WiredCatalogue.Offered"/>).</summary>
+    /// <summary>The virus (<see cref="VirusRules"/>), which a match offers only where its options let it (<see cref="WiredCatalogue.Offered(WiredWeapon, bool)"/>).</summary>
     public bool IsVirus => Id == VirusRules.Weapon;
 }
 
@@ -131,10 +131,53 @@ public sealed record ModuleEffect
     public int Accuracy { get; init; }
     public bool NightVision { get; init; }
     public bool Dash { get; init; }
+
+    /// <summary>More damage of every weapon, as a share.</summary>
+    public float Damage { get; init; }
+
+    /// <summary>What it gives the hero's hits and abilities.</summary>
+    public HeroGear Gear { get; init; }
+}
+
+/// <summary>
+/// What a hero's modules make of its weapons' hits and of its abilities, apart from its weapons' plain damage (docs/KAMPF-PLAN.md,
+/// user 2026-12-29: "eigene builds einbauen"). All are shares, 0 without any: in a run, a battle and an arena alike.
+/// </summary>
+/// <param name="Crit">The chance of a weapon's hit to be critical (<see cref="WiredBalance.CritDamage"/>); never an ability's.</param>
+/// <param name="Pierce">The share of a weapon's hit that goes past the armour.</param>
+/// <param name="Might">How much stronger its abilities are: what they deal, take up and mend.</param>
+/// <param name="Haste">How much sooner its abilities are ready again.</param>
+/// <param name="Area">How much wider they reach.</param>
+/// <param name="Duration">How much longer what they leave behind lasts. Nobody is ever stunned longer for it.</param>
+public readonly record struct HeroGear(float Crit = 0, float Pierce = 0, float Might = 0, float Haste = 0, float Area = 0, float Duration = 0)
+{
+    /// <summary>With another's added, so many times.</summary>
+    public HeroGear Plus(HeroGear other, int times) => new(Crit + other.Crit * times, Pierce + other.Pierce * times, Might + other.Might * times,
+        Haste + other.Haste * times, Area + other.Area * times, Duration + other.Duration * times);
+
+    /// <summary>Held to the most a hero can have of each.</summary>
+    public HeroGear Capped() => new(MathF.Min(Crit, WiredBalance.MostCrit), MathF.Min(Pierce, WiredBalance.MostPierce), Might,
+        MathF.Min(Haste, WiredBalance.MostHaste), MathF.Min(Area, WiredBalance.MostArea), MathF.Min(Duration, WiredBalance.MostDuration));
+
+    /// <summary>What an ability deals, takes up or mends, with it.</summary>
+    public float Strong(float strength) => Might == 0 ? strength : strength * (1 + Might);
+
+    /// <summary>A wait with it.</summary>
+    public float Soon(float wait) => Haste == 0 ? wait : wait * (1 - Haste);
+
+    /// <summary>A reach with it.</summary>
+    public float Wide(float metres) => Area == 0 ? metres : metres * (1 + Area);
+
+    /// <summary>A time with it.</summary>
+    public float Long(float seconds) => Duration == 0 ? seconds : seconds * (1 + Duration);
 }
 
 /// <summary>A module; <paramref name="Prices"/> holds the price of Mk 1 and of each step up, so its length is its highest Mk.</summary>
-public sealed record WiredModule(string Id, string Name, int Load, int Power, IReadOnlyList<int> Prices, int FromWave, ModuleEffect Effect);
+public sealed record WiredModule(string Id, string Name, int Load, int Power, IReadOnlyList<int> Prices, int FromWave, ModuleEffect Effect)
+{
+    /// <summary>Whether it is one of those that drive a hero in one direction, which a match offers only with <see cref="World.MatchOptions.Builds"/>.</summary>
+    public bool Directs { get; init; }
+}
 
 /// <summary>
 /// An ability: <paramref name="Based"/> names the real weapon behind it, where there is one. <paramref name="Cooldown"/> is
@@ -346,7 +389,25 @@ public static class WiredCatalogue
         new("reactor", "Reactor", 3, 0, [120, 240, 420], 1, new ModuleEffect { Power = 5 }),
         new("cooler", "Cooler", 2, 1, [130, 260, 450], 4, new ModuleEffect { Reload = 0.06f }),
         new("scrap", "Scrap collector", 1, 1, [150, 300, 500], 2, new ModuleEffect { Wrecks = 0.5f }),
+        // Two values each and two steps: what drives a hero in one direction (docs/KAMPF-PLAN.md). For its weapons:
+        Two("warheads", "Heavy rounds", 2, 1, [160, 260], 3, new ModuleEffect { Damage = 0.1f, Gear = new(Pierce: 0.06f) }),
+        Two("optics", "Weak-point optics", 1, 2, [150, 250], 3, new ModuleEffect { Accuracy = 5, Gear = new(Crit: 0.1f) }),
+        Two("autoloader", "Autoloader", 2, 2, [170, 280], 4, new ModuleEffect { Reload = 0.06f, Gear = new(Crit: 0.05f) }),
+        Two("penetrator", "Tungsten core", 2, 1, [160, 260], 4, new ModuleEffect { Damage = 0.04f, Gear = new(Pierce: 0.15f) }),
+        // For its abilities:
+        Two("capacitor", "Capacitor", 2, 2, [170, 280], 3, new ModuleEffect { Gear = new(Might: 0.14f, Haste: 0.04f) }),
+        Two("coolant", "Coolant loop", 1, 2, [160, 260], 4, new ModuleEffect { Gear = new(Haste: 0.09f, Duration: 0.08f) }),
+        Two("projector", "Field projector", 2, 2, [150, 250], 4, new ModuleEffect { Gear = new(Might: 0.07f, Area: 0.12f) }),
+        Two("fuelcell", "Long-burn cell", 1, 2, [140, 230], 3, new ModuleEffect { Gear = new(Area: 0.06f, Duration: 0.16f) }),
+        // And for staying alive with one or the other:
+        Two("battleplate", "Battle armour", 3, 0, [170, 280], 5, new ModuleEffect { HitPoints = 0.12f, Damage = 0.06f }),
+        Two("shieldcoil", "Shield coil", 2, 2, [160, 260], 5, new ModuleEffect { Armour = 0.18f, Gear = new(Might: 0.08f) }),
+        Two("nanoloop", "Nano loop", 1, 2, [140, 230], 5, new ModuleEffect { Repair = 0.4f, Gear = new(Haste: 0.05f) }),
+        Two("servos", "Combat servos", 2, 2, [150, 250], 5, new ModuleEffect { Speed = 0.07f, Reload = 0.04f }),
     ];
+
+    private static WiredModule Two(string id, string name, int load, int power, IReadOnlyList<int> prices, int from, ModuleEffect effect) =>
+        new(id, name, load, power, prices, from, effect) { Directs = true };
 
     public static readonly IReadOnlyList<WiredAbility> Abilities =
     [
@@ -421,14 +482,17 @@ public static class WiredCatalogue
     /// </summary>
     public static bool Offered(WiredWeapon weapon, bool virus) => virus || !weapon.IsVirus;
 
+    /// <summary>Whether a match offers a module: every one, but those that drive a hero in one direction only with <see cref="World.MatchOptions.Builds"/>.</summary>
+    public static bool Offered(WiredModule module, bool builds) => builds || !module.Directs;
+
     /// <summary>
     /// What the shop may offer for a wave: weapons, modules and abilities whose time has come, in catalogue order; the virus
-    /// with <paramref name="virus"/> alone (<see cref="Offered"/>).
+    /// with <paramref name="virus"/> alone, and what drives a hero in one direction with <paramref name="builds"/> alone.
     /// </summary>
-    public static List<string> ForSale(int wave, bool virus = true) =>
+    public static List<string> ForSale(int wave, bool virus = true, bool builds = true) =>
     [
         .. Weapons.Where(w => w.FromWave <= wave && Offered(w, virus)).Select(w => w.Id),
-        .. Modules.Where(m => m.FromWave <= wave).Select(m => m.Id),
+        .. Modules.Where(m => m.FromWave <= wave && Offered(m, builds)).Select(m => m.Id),
         .. Abilities.Where(a => a.FromWave <= wave).Select(a => a.Id),
     ];
 
