@@ -2,12 +2,13 @@ using System.Numerics;
 using Machines.Import.Model;
 using Machines.Sim;
 using Machines.Sim.Combat;
+using Machines.Sim.Survival;
 using Machines.Sim.World;
 
 namespace Machines.Tests.Sim;
 
 /// <summary>What a race is told of its machines and buildings being hit, and of running short of BMUs.</summary>
-public class VoiceMailTests
+public class VoiceMailTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     private static readonly Lazy<GameData> DataLoader = new(() => GameData.Load(RepoPaths.OriginalDataFolder()));
 
@@ -43,6 +44,34 @@ public class VoiceMailTests
             world.Damage(grunt, 1, Race.Blue);
         });
         Assert.Equal(1, told);
+    }
+
+    /// <summary>A whole arena of bots at war: the troops and the other heroes stay quiet, and so little is said in all.</summary>
+    [Fact]
+    public void In_an_arena_only_the_players_own_hero_reports()
+    {
+        var world = Arenas.New(bots: true);
+        var me = Arenas.Player(world, 0, 0);
+        var troops = new HashSet<int>();
+        var (heard, sent, byTroops, troopsHurt) = (0, 0, 0, 0);
+        for (var i = 0; i < 240 * GameWorld.TicksPerSecond && world.Winner is null; i++)
+        {
+            world.Step();
+            troops.UnionWith(world.Arena!.Troops.Select(t => t.Machine.Id));
+            troopsHurt += world.Arena.Troops.Any(t => t.Machine.HitPoints <= t.Machine.MaxHitPoints * 0.35f) ? 1 : 0;
+            foreach (var mail in world.Events.Where(e => e.Kind == GameEventKind.VoiceMail && e.Actor != 0))
+            {
+                sent++;
+                byTroops += troops.Contains(mail.Actor) ? 1 : 0;
+                if (!ArenaReports.Heard(world, me, mail))
+                    continue;
+                heard++;
+                Assert.Equal(world.HeroOf(me)!.Id, mail.Actor);
+            }
+        }
+        output.WriteLine($"{sent} reports of machines, {byTroops} of them the troops', {heard} the player's own hero's; troops near death in {troopsHurt} ticks");
+        Assert.Equal(0, byTroops);
+        Assert.True(troopsHurt > 0, "no troop was ever near death");
     }
 
     [Fact]

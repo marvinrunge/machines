@@ -45,7 +45,7 @@ public sealed class Rig
             arrays[(int)Mesh.ArrayType.Vertex] = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array().Select(p => p with { Y = foot + (p.Y - foot) * times }).ToArray();
             if (arrays[(int)Mesh.ArrayType.Normal].VariantType != Variant.Type.Nil)
                 arrays[(int)Mesh.ArrayType.Normal] = arrays[(int)Mesh.ArrayType.Normal].AsVector3Array().Select(n => (n with { Y = n.Y / times }).Normalized()).ToArray();
-            high.AddSurfaceFromArrays(low.SurfaceGetPrimitiveType(s), arrays);
+            high.AddSurfaceHeld(low.SurfaceGetPrimitiveType(s), arrays);
             high.SurfaceSetMaterial(s, low.SurfaceGetMaterial(s));
         }
         return With(Nodes.Select((n, i) => i == hip ? n with { Mesh = high } : n.Parent == hip ? n with { Rest = n.Rest with { Origin = n.Rest.Origin + lift } } : n).ToArray());

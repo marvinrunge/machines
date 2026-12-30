@@ -370,9 +370,16 @@ public sealed partial class ClassicAssets
         var path = Path.Combine(folder, id + ".json");
         if (File.Exists(path))
             return path;
-        // e.g. a turret placed with another combo: use any export of the same type and level.
+        // e.g. a turret placed with another combo: use an export of the same type and level, best one with the same kind of
+        // weapon. 1o2's reinforcements are Knights 3 with LR_PLASMA_CANNON2_X2, which only Knights 4 were exported with:
+        // they carry the PLASMA_CANNON1, not the heavy bolters that came first in the folder (user 2026-12-30).
         var prefix = string.Join('_', id.Split('_').Take(3));
-        return Directory.Exists(folder) ? Directory.GetFiles(folder, prefix + "*.json").FirstOrDefault() : null;
+        if (!Directory.Exists(folder))
+            return null;
+        var kin = Directory.GetFiles(folder, prefix + "*.json");
+        return kin.FirstOrDefault(f => Unnumbered(Path.GetFileNameWithoutExtension(f)) == Unnumbered(id)) ?? kin.FirstOrDefault();
+
+        static string Unnumbered(string name) => string.Concat(name.Where(c => !char.IsAsciiDigit(c)));
     }
 
     /// <summary>
@@ -385,6 +392,10 @@ public sealed partial class ClassicAssets
         var path = _planetFolder is null ? null : Path.Combine(_planetFolder, planet, "terrain.json");
         return path is not null && File.Exists(path) ? MeshFromJson(path) : OwnTerrain(planet);
     }
+
+    /// <summary>Whether the planet has ground of tiles, the original's or an own planet's (<see cref="PlanetTerrain"/>).</summary>
+    public bool HasPlanetTiles(string planet) => (_planetFolder is not null && File.Exists(Path.Combine(_planetFolder, planet, "terrain.json")))
+        || (OwnPlanet(planet) is { } own && File.Exists(Path.Combine(own, "heights.bin")) && OwnGrounds.ContainsKey(SkyPlanet(planet)));
 
     /// <summary>
     /// A satellite's picture in the planet's sky (<c>classic/planets/&lt;planet&gt;/sky/&lt;name&gt;.json</c>): its
@@ -528,7 +539,7 @@ public sealed partial class ClassicAssets
             arrays[(int)Mesh.ArrayType.Vertex] = vertices.ToArray();
             arrays[(int)Mesh.ArrayType.Index] = indices.ToArray();
             mesh = new ArrayMesh();
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            mesh.AddSurfaceHeld(Mesh.PrimitiveType.Triangles, arrays);
         }
         HitchLog.Loaded($"shadow {Path.GetFileNameWithoutExtension(path)}", start);
         return mesh;
@@ -693,7 +704,7 @@ public sealed partial class ClassicAssets
             arrays[(int)Mesh.ArrayType.TexUV] = uvs.ToArray();
             arrays[(int)Mesh.ArrayType.TexUV2] = offsets.ToArray();
             arrays[(int)Mesh.ArrayType.Index] = indices.ToArray();
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            mesh.AddSurfaceHeld(Mesh.PrimitiveType.Triangles, arrays);
 
             var sample = group.First();
             var diffuse = sample.GetProperty("diffuse").EnumerateArray().Select(e => e.GetSingle()).ToArray();
@@ -757,7 +768,7 @@ public sealed partial class ClassicAssets
             arrays[(int)Mesh.ArrayType.TexUV] = uvs.ToArray();
             arrays[(int)Mesh.ArrayType.TexUV2] = corners.ToArray();
             arrays[(int)Mesh.ArrayType.Index] = indices.ToArray();
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            mesh.AddSurfaceHeld(Mesh.PrimitiveType.Triangles, arrays);
 
             var sample = group.First();
             var diffuse = sample.GetProperty("diffuse").EnumerateArray().Select(e => e.GetSingle()).ToArray();
@@ -1008,7 +1019,7 @@ public sealed partial class ClassicAssets
                     tool.GenerateTangents();
                     surface = tool.CommitToArrays();
                 }
-                mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, surface);
+                mesh.AddSurfaceHeld(Mesh.PrimitiveType.Triangles, surface);
                 mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, culled ? FrontOnly(material) : material);
             }
         }
@@ -1378,6 +1389,7 @@ public sealed partial class ClassicAssets
         if (GraphicsSettings.Terrain == TerrainLook.Painted && race is null && material.AlbedoTexture is { } water && kind >= 0)
         {
             var moving = new ShaderMaterial { Shader = WaterShader.Value };
+            moving.SetMeta("texture", texture);
             moving.SetShaderParameter("albedo_tex", water);
             moving.SetShaderParameter("tint", new Vector3(diffuse[0], diffuse[1], diffuse[2]));
             moving.SetShaderParameter("kind", kind);

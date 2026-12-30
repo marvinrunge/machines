@@ -264,7 +264,7 @@ public sealed partial class ClassicAssets
                 (clear.VertexColorUseAsAlbedo, clear.Transparency, clear.RenderPriority) = (true, BaseMaterial3D.TransparencyEnum.Alpha, kind - 20);
                 material = clear;
             }
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            mesh.AddSurfaceHeld(Mesh.PrimitiveType.Triangles, arrays);
             mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, material);
         }
         OwnWater(mesh, wet, water, step * spacing, SkyPlanet(planet));
@@ -316,7 +316,7 @@ public sealed partial class ClassicAssets
             tool.GenerateTangents();
             arrays = tool.CommitToArrays();
         }
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        mesh.AddSurfaceHeld(Mesh.PrimitiveType.Triangles, arrays);
         mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, MaterialFor(OwnWaters[sky], [1, 1, 1, 1]));
     }
 }

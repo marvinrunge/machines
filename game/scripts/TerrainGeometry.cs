@@ -759,7 +759,7 @@ public static class TerrainGeometry
     }
 
     /// <summary>Smooth random bumps (Perlin's gradient noise in three octaves), about -1 to 1, the same every time.</summary>
-    private static class Bumps
+    internal static class Bumps
     {
         private static readonly int[] Permutation = Shuffled();
 

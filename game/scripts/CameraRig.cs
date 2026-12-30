@@ -58,7 +58,10 @@ public partial class CameraRig : Node3D
     /// whole window, it stayed up to 200 m off: a start in a corner lay at the window's rim or out of it, and coming nearer
     /// did not help (a player, 2026-12-29: "the starting position was unreachable").
     /// </summary>
-    private const float EdgeReach = 20;
+    private float EdgeReach => LandBeyond ? 0 : 20;
+
+    /// <summary>The ground goes on beyond the planet's edge (<see cref="Borderland"/>): the focus may come right up to it.</summary>
+    public bool LandBeyond { get; set; }
 
     private const float ClimbSpeed = 15f, MaxRise = 40f;
 

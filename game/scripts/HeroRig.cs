@@ -236,7 +236,7 @@ public static class HeroRig
         {
             if (HeroSeat.IsFoot(surfaces[s], foot))
                 continue;
-            kept.AddSurfaceFromArrays(whole.SurfaceGetPrimitiveType(s), whole.SurfaceGetArrays(s));
+            kept.AddSurfaceHeld(whole.SurfaceGetPrimitiveType(s), whole.SurfaceGetArrays(s));
             kept.SurfaceSetMaterial(kept.GetSurfaceCount() - 1, whole.SurfaceGetMaterial(s));
         }
         return kept;
@@ -280,7 +280,7 @@ public static class HeroRig
                 AddTyre(hubbed, whole, s);
                 continue;
             }
-            hubbed.AddSurfaceFromArrays(whole.SurfaceGetPrimitiveType(s), whole.SurfaceGetArrays(s));
+            hubbed.AddSurfaceHeld(whole.SurfaceGetPrimitiveType(s), whole.SurfaceGetArrays(s));
             hubbed.SurfaceSetMaterial(hubbed.GetSurfaceCount() - 1, materials[s] is ShaderMaterial tread && !LackShader.Is(tread) ? Matt(tread) : materials[s]);
         }
         return assets.HeroMeshes[whole] = hubbed;
@@ -314,7 +314,7 @@ public static class HeroRig
             tyre[(int)Mesh.ArrayType.Vertex] = points.ToArray();
             tyre[(int)Mesh.ArrayType.Normal] = normals.ToArray();
             tyre[(int)Mesh.ArrayType.Index] = indices.ToArray();
-            tyres.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, tyre);
+            tyres.AddSurfaceHeld(Mesh.PrimitiveType.Triangles, tyre);
             tyres.SurfaceSetMaterial(tyres.GetSurfaceCount() - 1, Rubber.Value);
         }
     }
@@ -364,7 +364,7 @@ public static class HeroRig
             if (left.Length == 0)
                 continue;
             arrays[(int)Mesh.ArrayType.Index] = left;
-            kept.AddSurfaceFromArrays(whole.SurfaceGetPrimitiveType(s), arrays);
+            kept.AddSurfaceHeld(whole.SurfaceGetPrimitiveType(s), arrays);
             kept.SurfaceSetMaterial(kept.GetSurfaceCount() - 1, whole.SurfaceGetMaterial(s));
         }
         return Emblems.Kept(kept, whole);
@@ -383,7 +383,7 @@ public static class HeroRig
         if (arrays[(int)Mesh.ArrayType.Tangent].VariantType != Variant.Type.Nil)
             arrays[(int)Mesh.ArrayType.Tangent] = HeroSeat.TurnedOver(arrays[(int)Mesh.ArrayType.Tangent].AsFloat32Array());
         arrays[(int)Mesh.ArrayType.Index] = HeroSeat.Rewound(corners, triangles);
-        to.AddSurfaceFromArrays(from.SurfaceGetPrimitiveType(surface), arrays);
+        to.AddSurfaceHeld(from.SurfaceGetPrimitiveType(surface), arrays);
         to.SurfaceSetMaterial(to.GetSurfaceCount() - 1, from.SurfaceGetMaterial(surface));
     }
 

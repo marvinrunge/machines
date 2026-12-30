@@ -565,6 +565,7 @@ public partial class Game : Node3D
             new Vector2(World.Planet.Surface.Width, World.Planet.Surface.Depth));
         // In a match of the original's kind the zenith camera keeps to its heights and its view to the planet.
         _rig.Confined = World.Wired is null && World.Battle is null && Cinematic.Asked is null;
+        _rig.LandBeyond = _assets.HasPlanetTiles(request.Planet) && Borderland.Around(request.Planet);
         // A scenario may start in the ground camera (MachCameras::initialise).
         if (start?.Type == "GROUND")
             UseZenithCamera(false);
@@ -2116,6 +2117,8 @@ public partial class Game : Node3D
                     if (Machines.Sim.Story.StoryReports.Heard(World, Me, e) && !StoryAudio.Speaking)
                         _audio.Say(e.Detail!, speaker: e.Actor, story: true);
                     break;
+                case GameEventKind.VoiceMail when World.Arena is not null && !Machines.Sim.Survival.ArenaReports.Heard(World, Me, e):
+                    break;
                 case GameEventKind.VoiceMail when e.Other == (int)Player && e.Detail is { } mail:
                     // The mission script's mails wait their turn rather than being dropped.
                     _audio.Say(mail, queue: true, speaker: e.Actor);
@@ -3064,7 +3067,12 @@ public partial class Game : Node3D
     {
         var camera = GetViewport().GetCamera3D();
         var hit = HeightField.Current?.Hit(camera.ProjectRayOrigin(screen), camera.ProjectRayNormal(screen));
-        return hit is { } point ? new NVector2(point.X, point.Z) : null;
+        if (hit is not { } point)
+            return null;
+        // The hills beyond the edge (Borderland) are scenery: pointing at them means the rim before them.
+        return _rig.LandBeyond
+            ? new NVector2(Mathf.Clamp(point.X, 1, World.Planet.Surface.Width - 1), Mathf.Clamp(point.Z, 1, World.Planet.Surface.Depth - 1))
+            : new NVector2(point.X, point.Z);
     }
 
     /// <summary>

@@ -37,7 +37,10 @@ public sealed class GrassShade
     /// below a meadow keep their light.
     /// </summary>
     public const string Apply = """
-        ALBEDO *= mix(vec3(1.0), vec3(0.66, 0.70, 0.63), texture(grass_shade, world_pos.xz / grass_shade_size).r * smoothstep(0.7, 0.88, abs(world_normal.y)));
+        vec2 grass_at = world_pos.xz / grass_shade_size;
+        // None beyond the planet's edge (Borderland): the map ends there and would be drawn out in streaks.
+        float grass_there = grass_at == clamp(grass_at, vec2(0.0), vec2(1.0)) ? 1.0 : 0.0;
+        ALBEDO *= mix(vec3(1.0), vec3(0.66, 0.70, 0.63), grass_there * texture(grass_shade, grass_at).r * smoothstep(0.7, 0.88, abs(world_normal.y)));
         """;
 
     /// <summary>Adds the map to the shaders' globals, once, with nothing in it.</summary>

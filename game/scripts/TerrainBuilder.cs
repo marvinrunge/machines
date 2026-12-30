@@ -30,6 +30,16 @@ public static class TerrainBuilder
             // The original's coarse ground throws no shadows (they fell in hard-edged wedges across the map); it
             // takes those of machines and buildings, and its slopes shade by their normals. Sharpened, it is the same
             // ground: its tiles' pictures come upscaled with their relief and roughness (ClassicAssets, HdTextures).
+            var start = HitchLog.Start;
+            var border = Borderland.Create(classicTerrain, planet.Name, field.Width, field.Depth);
+            HitchLog.Loaded($"land beyond {planet.Name}", start);
+            void AddBorder()
+            {
+                // Its hills throw no shadows onto the map: the light there stays as it was.
+                TerrainGeometry.Part[] land = border.Sea is { } sea ? [border.Near, border.Far, sea] : [border.Near, border.Far];
+                foreach (var piece in TerrainGeometry.Chunks(land, part => classicTerrain.SurfaceGetMaterial(part < 2 ? border.Surface : border.SeaSurface)))
+                    root.AddChild(new MeshInstance3D { Name = "Borderland", Mesh = piece, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+            }
             if (GraphicsSettings.Terrain != TerrainLook.Painted)
             {
                 root.AddChild(new MeshInstance3D
@@ -37,6 +47,8 @@ public static class TerrainBuilder
                     Name = "ClassicTerrain", Mesh = classicTerrain, Layers = 1 | GroundLayer,
                     CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
                 });
+                if (border is not null)
+                    AddBorder();
                 return root;
             }
             // Painted, the coarse tiles get a finer shape first (TerrainGeometry: it reads their own materials, and
@@ -51,10 +63,19 @@ public static class TerrainBuilder
             var painted = TerrainMaterials.Apply(classicTerrain, ground, planet.Name, field.Width, field.Depth);
             var detail = TerrainDetail.Apply(classicTerrain);
             GrassShade.Reset();
-            if (GraphicsSettings.Scenery && QualityTiers.Grass && GroundScatter.Create(ground, detail, painted, planet.Name, (int)(field.Width * 7919 + field.Depth), field.Width, field.Depth) is { } scatter)
+            // Grass and stones go on a little way beyond the edge: that land counts as one surface more.
+            var growing = ground;
+            if (border is not null && painted is not null)
+            {
+                painted.Include(ground.Length);
+                growing = [.. ground, border.Near];
+            }
+            if (GraphicsSettings.Scenery && QualityTiers.Grass && GroundScatter.Create(growing, detail, painted, planet.Name, (int)(field.Width * 7919 + field.Depth), field.Width, field.Depth) is { } scatter)
                 root.AddChild(scatter);
             foreach (var piece in TerrainGeometry.Chunks(ground, classicTerrain.SurfaceGetMaterial))
                 root.AddChild(new MeshInstance3D { Name = "Ground", Mesh = piece, Layers = 1 | GroundLayer });
+            if (border is not null)
+                AddBorder();
             return root;
         }
 

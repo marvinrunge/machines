@@ -23,6 +23,9 @@ public sealed partial class GameWorld
 
     private void ReportHit(Actor target)
     {
+        // An arena's troops and boss are nobody's to look after, and their reports would hold back the heroes' (ArenaReports).
+        if (target is Machine nobodys && IsArenaMachine(nobodys))
+            return;
         var ratio = target.HitPoints / (float)Math.Max(1, target.MaxHitPoints);
         switch (target)
         {

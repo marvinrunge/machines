@@ -320,7 +320,7 @@ public static class TerrainMaterials
         internal Ground(HashSet<int> surfaces, byte[] weights, int columns, int rows, float cell, (float Grass, float Stones, Color Colour)[] slots,
             byte[] light, int lightColumns, int lightRows, float[] warp)
         {
-            Surfaces = surfaces;
+            _surfaces = surfaces;
             (_weights, _columns, _rows, _cell, _slots) = (weights, columns, rows, cell, slots);
             (_light, _lightColumns, _lightRows, _warp) = (light, lightColumns, lightRows, warp);
         }
@@ -336,7 +336,15 @@ public static class TerrainMaterials
         }
 
         /// <summary>The terrain surfaces drawn from the material map.</summary>
-        public IReadOnlySet<int> Surfaces { get; }
+        public IReadOnlySet<int> Surfaces => _surfaces;
+
+        private readonly HashSet<int> _surfaces;
+
+        /// <summary>How wide and deep the planet is.</summary>
+        public Vector2 Size { get; init; }
+
+        /// <summary>The same with a surface more, the land beyond the edge (<see cref="Borderland"/>).</summary>
+        public void Include(int surface) => _surfaces.Add(surface);
 
         /// <summary>Those of them that are roads: nothing grows on them.</summary>
         public IReadOnlySet<int> Roads { get; init; } = new HashSet<int>();
@@ -352,6 +360,9 @@ public static class TerrainMaterials
             var (wx, wz) = (x, z);
             x += (Warp(wx / 61, wz / 61) - 0.5f) * 5 + (Warp(wx / 190 + 0.23f, wz / 190 + 0.23f) - 0.5f) * BorderWander;
             z += (Warp(wz / 61 + 0.37f, wx / 61 + 0.37f) - 0.5f) * 5 + (Warp(wz / 190 + 0.61f, wx / 190 + 0.61f) - 0.5f) * BorderWander;
+            // Beyond the edge the map is mirrored, as in the shader, and what grows there thins out.
+            (x, z) = (Size.X - Mathf.Abs(Size.X - Mathf.Abs(x)), Size.Y - Mathf.Abs(Size.Y - Mathf.Abs(z)));
+            var thin = 1 - Mathf.SmoothStep(Borderland.GrassThins, Borderland.GrassReach, Borderland.Beyond(wx, wz, Size.X, Size.Y));
             var (fx, fz) = (Mathf.Clamp(x / _cell - 0.5f, 0, _columns - 1), Mathf.Clamp(z / _cell - 0.5f, 0, _rows - 1));
             var (cx, cz) = ((int)fx, (int)fz);
             var (cx1, cz1) = (Math.Min(cx + 1, _columns - 1), Math.Min(cz + 1, _rows - 1));
@@ -373,7 +384,7 @@ public static class TerrainMaterials
             var lo = (Math.Clamp((int)(z / LightCell), 0, _lightRows - 1) * _lightColumns + Math.Clamp((int)(x / LightCell), 0, _lightColumns - 1)) * 3;
             var light = new Color(_light[lo] / 255f, _light[lo + 1] / 255f, _light[lo + 2] / 255f);
             // Tufts stand up out of the light the ground lies in: a little lighter, or they show as dark specks from afar.
-            return (grass, stones, (grassWeight > 0 ? grassColour / grassWeight : Colors.Olive) * light * 1.35f, stoneColour * light * 0.85f);
+            return (grass * thin, stones * thin, (grassWeight > 0 ? grassColour / grassWeight : Colors.Olive) * light * 1.35f, stoneColour * light * 0.85f);
         }
     }
 
@@ -496,6 +507,7 @@ public static class TerrainMaterials
                 shader.SetShaderParameter("light_map", lightMap);
                 shader.SetShaderParameter("light_size", new Vector2(lightColumns * LightCell, lightRows * LightCell));
                 shader.SetShaderParameter("map_size", new Vector2(columns * cell, rows * cell));
+                shader.SetShaderParameter("planet_size", new Vector2(width, depth));
                 shader.SetShaderParameter("warp", warp);
                 shader.SetShaderParameter("border_wander", BorderWander);
                 shader.SetShaderParameter("layer_albedo", layers.Albedo);
@@ -519,7 +531,7 @@ public static class TerrainMaterials
         }
         var slots = family.Slots.Select(s => (Materials[s.Material].Grass, Materials[s.Material].Stones, Color.FromHtml(s.Colour))).ToArray();
         return new Ground([.. natural.Keys], weights, columns, rows, cell, slots, lights, lightColumns, lightRows,
-            Enumerable.Range(0, WarpSize * WarpSize).Select(i => warpImage.GetPixel(i % WarpSize, i / WarpSize).R).ToArray()) { Roads = roads };
+            Enumerable.Range(0, WarpSize * WarpSize).Select(i => warpImage.GetPixel(i % WarpSize, i / WarpSize).R).ToArray()) { Roads = roads, Size = new Vector2(width, depth) };
     }
 
     /// <summary>
@@ -1072,6 +1084,8 @@ public static class TerrainMaterials
             uniform sampler2D light_map : filter_linear;
             uniform vec2 light_size = vec2(1600.0);
             uniform vec2 map_size = vec2(1600.0);
+            // How wide and deep the planet is: beyond its edge (Borderland) its maps are read mirrored.
+            uniform vec2 planet_size = vec2(1600.0);
             uniform sampler2D warp : filter_linear, repeat_enable;
             uniform float border_wander;
             // A road tile: its road drawn anew in the photographed asphalt with sharp hazard stripes, its borders straight.
@@ -1122,6 +1136,10 @@ public static class TerrainMaterials
             void vertex() {
                 world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
                 world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+            }
+
+            vec2 fold(vec2 p) {
+                return planet_size - abs(planet_size - abs(p));
             }
 
             // One material: its colour (height in alpha), its relief bending the normal in world space, its roughness.
@@ -1238,7 +1256,7 @@ public static class TerrainMaterials
                 // The borders wander twice: a few metres close up, and more over a couple of hundred metres, so the
                 // original's steps turn into bends (Ground.At reads the map the same way).
                 vec2 broad = vec2(texture(warp, world_pos.xz / 190.0 + 0.23).r, texture(warp, world_pos.zx / 190.0 + 0.61).r) - 0.5;
-                vec2 at = (world_pos.xz + (road ? vec2(0.0) : drift * 5.0 + broad * border_wander)) / map_size;
+                vec2 at = fold(world_pos.xz + (road ? vec2(0.0) : drift * 5.0 + broad * border_wander)) / map_size;
                 // How the two close scales mix here, and how far off the ground is.
                 float mixer = clamp(0.5 + (texture(warp, world_pos.zx / 37.0 + 0.71).r - 0.5) * 1.6, 0.15, 0.85);
                 float dist = length(world_pos - CAMERA_POSITION_WORLD);
@@ -1246,13 +1264,17 @@ public static class TerrainMaterials
                 // The relief fades only far off (the far scale is larger, so it still reads there).
                 float near = 1.0 - smoothstep(300.0, 700.0, dist);
                 vec4 w = texture(material_map, at);
+                // Beyond the edge no water lies on the hills: where the mirrored map has some, they wear the beach.
+                if (water_ground && world_pos.xz != clamp(world_pos.xz, vec2(0.0), planet_size)) {
+                    w.x += clamp(1.0 - dot(w, vec4(1.0)), 0.0, 1.0);
+                }
                 float keep = clamp(1.0 - dot(w, vec4(1.0)), 0.0, 1.0);
                 // Steep faces: only cliff materials; the share the others give up goes to the family's cliff material.
                 float given = dot(w, vec4(1.0) - slot_rocky) * steep;
                 w = w * mix(vec4(1.0), slot_rocky, steep) + cliff * given;
 
                 // What is around: how near the rock and the water (or lava) are, and how sloped the ground is here.
-                vec2 ctx = texture(context_map, world_pos.xz / context_size).rg;
+                vec2 ctx = texture(context_map, fold(world_pos.xz) / context_size).rg;
                 float slope = smoothstep(0.98, 0.88, n.y);
 
                 Layer l0 = Layer(vec4(0.0), vec3(0.0), 0.0);
@@ -1301,7 +1323,7 @@ public static class TerrainMaterials
                 float shade = texture(shade_map, at).r * (255.0 / 128.0);
                 colour *= mix(1.0, shade, shade_strength * (1.0 - steep));
                 // The tiles' corner colours, as the original lit its ground by them, spread wide so no tile shows.
-                colour *= texture(light_map, world_pos.xz / light_size).rgb;
+                colour *= texture(light_map, fold(world_pos.xz) / light_size).rgb;
                 vec3 old = texture(albedo_tex, UV).rgb;
                 if (road) {
                     // The dark, colourless stretches are asphalt: the photograph at its own scale, as light as the old
@@ -1395,7 +1417,9 @@ public static class TerrainMaterials
                 SPECULAR = mix(0.35, 0.5, water);
                 // The sky this point sees (SkyView): canyons and hollows get less of its light, the sun's stays whole. Squared,
                 // as the shade at a canyon's foot is lit by the sky alone and should read as deep.
-                float sky = texture(sky_view, world_pos.xz / sky_view_size).r;
+                float sky = texture(sky_view, fold(world_pos.xz) / sky_view_size).r;
+                // Beyond the edge lie open hills, not the mirrored canyons.
+                sky = mix(sky, 1.0, smoothstep(0.0, 15.0, length(max(max(-world_pos.xz, world_pos.xz - planet_size), vec2(0.0)))));
                 AO = sky * sky;
                 AO_LIGHT_AFFECT = 0.0;
             }
