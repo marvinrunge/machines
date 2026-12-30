@@ -134,9 +134,12 @@ public partial class Effects
     private static QuadMesh Lit(QuadMesh book, bool fog)
     {
         var mesh = (QuadMesh)book.Duplicate();
-        var material = (ShaderMaterial)book.Material.Duplicate();
-        material.Shader = BookShader(new BookKind(Additive: false, Lit: true, fog));
-        mesh.Material = material;
+        mesh.Material = (Material)book.Material.Duplicate();
+        if (mesh.Material is ShaderMaterial pages)
+            pages.Shader = BookShader(new BookKind(Additive: false, Lit: true, fog));
+        // A plain plume (Plume) is no flipbook but one soft picture.
+        else if (mesh.Material is StandardMaterial3D plain)
+            (plain.ShadingMode, plain.DisableFog) = (BaseMaterial3D.ShadingModeEnum.PerPixel, !fog);
         return mesh;
     }
 
