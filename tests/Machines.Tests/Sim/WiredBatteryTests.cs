@@ -504,6 +504,8 @@ public class WiredBatteryTests
         "boss5 L_FLAME_THROWER2_R_FLAME_THROWER2_T_MULTI_LAUNCHER5 load 18/14 power 8/20 dps 20 range 90 hp 324 armour 270 acc 60 speed 19.885715 n 3 reloads 3,3,3",
         // The end of the Knight line, with automatic mounts too.
         "knight6 L_MULTI_LAUNCHER2_R_MULTI_LAUNCHER2_A1_MULTI_LAUNCHER5_A2_MULTI_LAUNCHER5 load 48/46 power 22/38 dps 52 range 120 hp 1512 armour 1320 acc 70 speed 10.713044 n 4 reloads 5,5,3,3",
+        // The end of the Ballista line, the rocket tank with a gun on either side of its turret.
+        "ballista6 L_MULTI_LAUNCHER2_R_MULTI_LAUNCHER2 load 33/44 power 14/26 dps 32 range 120 hp 1326 armour 945 acc 65 speed 7 n 2 reloads 5,5",
     ];
 
     private static string Describe(HeroBuild build) => FormattableString.Invariant(

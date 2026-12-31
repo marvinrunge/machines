@@ -109,6 +109,7 @@ public static class SoundTable
         "MULTI_LAUNCHER5" => "SID_MLAUNCH5",
         "MULTI_LAUNCHER6" => "SID_MLAUNCH6",
         "MULTI_LAUNCHER7" => "SID_MLAUNCH7",
+        "MULTI_LAUNCHER8" => "SID_MLAUNCH8",
         "LARGE_MISSILE" => "SID_LARGEMLAUNCH",
         "ORB_OF_TREACHERY" => "SID_TREACHERY",
         "BEE_BOMB" => "SID_BEE_BOMB",

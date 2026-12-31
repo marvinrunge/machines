@@ -60,8 +60,9 @@ public static class NetJson
     /// (a steady beam and a recoil shot set off by the trigger, turrets that are built, walls that close the way, mines in store).
     /// 33: heroes driven in one direction (the options' Builds: modules with two values each, six places and a core in the
     /// arena, critical hits and hits past the armour) and shots from the height of the guns (ShotsFromGuns), so a client of 32 would neither sell nor work them.
+    /// 34: the Hailstorm (ballista6) and the salvo launcher (MULTI_LAUNCHER8) in Wired's and Battle's catalogues, so a client of 33 could neither show nor play it.
     /// </summary>
-    public const int Protocol = 33;
+    public const int Protocol = 34;
 
     public static readonly JsonSerializerOptions Options = Create();
 

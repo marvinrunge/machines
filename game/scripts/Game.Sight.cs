@@ -1,5 +1,6 @@
 using Godot;
 using Machines.Net;
+using Machines.Sim.Combat;
 using Machines.Sim.World;
 using Machines.Sim.Survival;
 using NVector2 = System.Numerics.Vector2;
@@ -263,7 +264,7 @@ public partial class Game
             var toward = far > 0.5f ? away / far : new NVector2(MathF.Cos(_aimYaw), MathF.Sin(_aimYaw));
             (cross.At, cross.Clamped) = SightSweep(camera, size, hero, hero + toward * MathF.Max(far, SightNear), seen.Y, lag);
         }
-        ShowArc(machine, view, seen, size);
+        ShowArc(machine, view, seen, size, onGun);
         cross.Show(Kind(onGun), _gun.On);
     }
 
@@ -314,7 +315,7 @@ public partial class Game
     /// past them turns the hull), where the ground stops the gun's line before the point looked at, and from behind the hero
     /// how wide the rounds' cone shows at the point.
     /// </summary>
-    private void ShowArc(Machine machine, ActorView view, Vector3 seen, Vector2 size)
+    private void ShowArc(Machine machine, ActorView view, Vector3 seen, Vector2 size, Actor? onGun)
     {
         var cross = _hud.Crosshair;
         var camera = _firstPersonCamera;
@@ -340,7 +341,11 @@ public partial class Game
         // The ground between the gun and where it sends its rounds stops them there (GameWorld.Projectiles): marked, as from
         // behind the hero the view sees over crests its gun cannot clear.
         cross.BlockedAt = null;
-        if (World.Terrain is { } terrain && !_towersUp)
+        var salvo = machine.Weapons.Concat(machine.AutoGuns.SelectMany(a => a.Weapons)).FirstOrDefault(w => Salvo.Is(w.Spec.TypeName));
+        if (salvo is not null && !_towersUp)
+            ShowSalvo(machine, salvo, _gun.On ? dot : GameWorld.GunPoint(machine.Position, _gun.Lag, dot), seen.Y, onGun);
+        // A salvo alone goes over every crest.
+        if (World.Terrain is { } terrain && !_towersUp && machine.Weapons.Any(w => !Salvo.Is(w.Spec.TypeName)))
         {
             var aim = _gun.On ? dot : GameWorld.GunPoint(machine.Position, _gun.Lag, dot);
             var from = World.MuzzlePoint(machine);
@@ -357,6 +362,23 @@ public partial class Game
         cross.SpreadShare = _chaseSpot is { } spot
             ? ChaseCamera.SpreadShare(view.Centre.DistanceTo(seen), spot.Camera.DistanceTo(seen))
             : 1;
+    }
+
+    private SalvoMark? _salvoMark;
+
+    /// <summary>The ring where a salvo sent at the point comes down, as the world reckons it (GameWorld.Loft); none in the air, at a flyer.</summary>
+    private void ShowSalvo(Machine machine, WeaponMount weapon, NVector2 aim, float height, Actor? met)
+    {
+        var way = aim - machine.Position;
+        if (way.LengthSquared() < 0.01f)
+            return;
+        var distance = Math.Clamp(way.Length(), Salvo.Nearest, weapon.Spec.Range);
+        var middle = machine.Position + NVector2.Normalize(way) * distance;
+        if (met is Machine { Stats.Locomotion: Machines.Import.Model.Locomotion.Glider } || met is null && Salvo.Flatness(height - (World.Terrain?.At(middle) ?? 0)) > 0)
+            return;
+        if (_salvoMark is null)
+            AddChild(_salvoMark = SalvoMark.Create());
+        _salvoMark.Show(World, middle, Salvo.Spread(distance, 0) + Salvo.BurstRadius / 2);
     }
 
     /// <summary>What a sight resting on an actor shows: an enemy, a friend, or nothing.</summary>

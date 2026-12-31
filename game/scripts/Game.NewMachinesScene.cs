@@ -20,6 +20,9 @@ public partial class Game
         ("knight6", "knight5",
             [(Mounting.Left, "MULTI_LAUNCHER4"), (Mounting.Right, "MULTI_LAUNCHER4"), (Mounting.Auto1, "MULTI_LAUNCHER4"), (Mounting.Auto2, "MULTI_LAUNCHER4")],
             [(Mounting.Left, "PLASMA_CANNON2"), (Mounting.Right, "PLASMA_CANNON2"), (Mounting.Auto1, "MULTI_LAUNCHER4"), (Mounting.Auto2, "MULTI_LAUNCHER4")]),
+        ("ballista6", "ballista4",
+            [(Mounting.Left, "BOLTER"), (Mounting.Right, "HEAVY_BOLTER1")],
+            [(Mounting.Left, "MULTI_LAUNCHER8"), (Mounting.Right, "MULTI_LAUNCHER8")]),
         ("manta7", "reaper5",
             [(Mounting.Left, "BOLTER"), (Mounting.Right, "PULSE_RIFLE"), (Mounting.Auto1, "AUTO_CANNON"), (Mounting.Auto2, "PLASMA_RIFLE"), (Mounting.Auto3, "BOLTER")],
             [(Mounting.Left, "PLASMA_CANNON2"), (Mounting.Right, "PLASMA_CANNON2"), (Mounting.Auto1, "MULTI_LAUNCHER3"), (Mounting.Auto2, "MULTI_LAUNCHER3"), (Mounting.Auto3, "PULSE_RIFLE")]),
@@ -231,6 +234,8 @@ public partial class Game
         }
         Ticked -= Count;
         GD.Print($"scene: new: {chassis} shots by gun: {string.Join(", ", hero.Weapons.Concat(hero.AutoGuns.SelectMany(a => a.Weapons)).Select((g, i) => $"{g.Mounting} {g.Spec.TypeName} {fired.GetValueOrDefault(i)}"))}");
+        if (chassis == "ballista6")
+            await FilmSalvo();
         _turretLogs = false;
         foreach (var foe in foes)
             foe.HitPoints = 0;
@@ -244,6 +249,81 @@ public partial class Game
         await Seconds(0.5);
         hero.Position = World.Nav.NearestFreePoint(pod.Position + away * 14, crossesWater: false) ?? hero.Position;
         await Seconds(1);
+
+        // The salvo launcher: beside a rocket, the whole arc from the side, the ring from the driver's seat, and one at a flyer.
+        async Task FilmSalvo()
+        {
+            var ahead = new NVector2(MathF.Cos(hero.Facing), MathF.Sin(hero.Facing));
+            var beside = new Vector3(-ahead.Y, 0, ahead.X);
+            Vector3 Spot(NVector2 at, float up) => new(at.X, (World.Terrain?.At(at) ?? 0) + up, at.Y);
+            foreach (var foe in foes)
+                foe.HitPoints = 0;
+            _chase = true;
+            foreach (var flying in new[] { false, true })
+            {
+                var name = flying ? "flieger" : "boden";
+                var mark = hero.Position + ahead * 70;
+                var foe = flying ? World.AddMachine(run.Enemy, mark, "ADMINISTRATOR", "BOSS", 1, "T_WASP_LIGHT_STING") : TurretFoe(run.Enemy, hero, hero.Facing, 70);
+                foe.HitPoints = foe.MaxHitPoints;
+                await Watch(5, quarter);
+                while (hero.Weapons.Any(w => w.Reload > 0))
+                    await Watch(0.2, quarter);
+                // On the ground two more stand about it, and the sight rests on the ground between them.
+                var about = flying ? [] : new[] { -0.17f, 0.17f }.Select(b => TurretFoe(run.Enemy, hero, hero.Facing + b, 74)).ToList();
+                await Watch(0.3, quarter);
+                SightOn(foe);
+                if (!flying)
+                {
+                    // Lowered well before them, then raised until what the crosshair rests on lies right before their feet.
+                    LookBy(-0.25f);
+                    await Watch(0.4, quarter);
+                    for (var i = 0; i < 400 && NVector2.Distance(SightPoint(hero).Point, hero.Position) < 62; i++)
+                    {
+                        LookBy(0.002f);
+                        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                    }
+                    GD.Print($"scene: new: the salvo's sight rests {NVector2.Distance(SightPoint(hero).Point, hero.Position):0.0} m off, the foes stand {string.Join(", ", about.Prepend(foe).Select(a => $"{hero.DistanceTo(a):0.0}"))} m off");
+                }
+                await Watch(0.5, quarter, $"salve-{name}-ziel", seat: true);
+                var (hits, seen, began, shots) = (0, new HashSet<int>(), World.Time, 0);
+                void Tally() => hits += World.Events.Count(e => e.Kind == GameEventKind.Hit && (e.Actor == foe.Id || about.Any(a => a.Id == e.Actor)) && e.Other == hero.Id);
+                Ticked += Tally;
+                Trigger(true);
+                while (World.Time < began + 6.5f)
+                {
+                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                    if (World.Time > began + 0.4f)
+                        Trigger(false);
+                    var due = World.Time - began >= 0.5f * (shots + 1);
+                    var rounds = World.Projectiles.Where(p => p.Lofted && p.Shooter == hero.Id).ToList();
+                    seen.UnionWith(rounds.Select(r => r.Id));
+                    // Every other picture from close beside the first rocket, the rest from far to the side.
+                    if (shots % 2 == 1 && rounds.Count > 0)
+                    {
+                        var at = new Vector3(rounds[0].Position.X, rounds[0].HeightAfter(rounds[0].Travelled), rounds[0].Position.Y);
+                        watcher.GlobalPosition = at + beside * 7 + new Vector3(ahead.X, 0.25f, ahead.Y) * 3;
+                        watcher.LookAt(at, Vector3.Up);
+                    }
+                    else
+                    {
+                        watcher.GlobalPosition = Spot(hero.Position + ahead * 40, 14) + beside * 62;
+                        watcher.LookAt(Spot(hero.Position + ahead * 40, 14), Vector3.Up);
+                    }
+                    if (!due)
+                        continue;
+                    await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                    watched.GetTexture().GetImage().SavePng(System.IO.Path.Combine(folder, $"{chassis}-salve-{name}-{shots}.png"));
+                    Snap(folder, $"{chassis}-salve-{name}-{shots}-fahrer");
+                    shots++;
+                }
+                Trigger(false);
+                Ticked -= Tally;
+                GD.Print($"scene: new: salvo at {name}: {seen.Count} rockets, {hits} hits on the mark, hero {hero.HitPoints}/{hero.MaxHitPoints}");
+                foe.HitPoints = 0;
+                foreach (var other in about)
+                    other.HitPoints = 0;
+            }
+        }
 
         static Transform3D Below(RigView view, int part, int root) => part == root ? Transform3D.Identity : Below(view, view.Rig.Nodes[part].Parent, root) * view[part];
 

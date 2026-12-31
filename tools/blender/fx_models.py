@@ -522,6 +522,34 @@ def mis7():
     return m
 
 
+def mis8():
+    """Multi-launcher 8 (the remake's own box of nine, the Hailstorm's): a short fat rocket that fills its tube, a ribbed
+    steel motor, a hazard band round its middle and a blunt red warhead with a steel fuze, and four fins folded out
+    from hinges at its tail."""
+    m = Model("mis8", 1.72, soot=(0.0, 0.4))
+    steel = m.material(colour=(0.16, 0.16, 0.165), rough=0.42, wear=0.6)
+    hazard = m.material(colour=(0.88, 0.6, 0.06), rough=0.45, wear=0.35,
+                        stripes=((0.03, 0.03, 0.02), 5.0, (0.7, 0.0, 0.7), 0.5, 0.0))
+    red = m.material(colour=(0.62, 0.07, 0.035), rough=0.42, wear=0.45)
+    black = m.material(colour=(0.05, 0.05, 0.05), rough=0.5, wear=0.5)
+    metal = m.material(colour=(0.32, 0.31, 0.3), rough=0.35, metal=1.0)
+    r = 0.27
+    ribs = []
+    for x in (0.3, 0.42, 0.54):
+        ribs += [(x, r), (x + 0.012, r + 0.018), (x + 0.05, r + 0.018), (x + 0.062, r)]
+    profile = (nozzle(0.0, 0.2, 0.11, 0.14) + [(0.03, 0.225), (0.05, r)] + ribs + groove(0.72, r, 0.024, 0.014)
+               + [(0.78, r), (0.79, r + 0.01), (0.97, r + 0.01), (0.98, r)] + groove(1.04, r, 0.024, 0.014) + [(1.26, r)]
+               + ogive(1.26, 1.58, r, steps=7, tip=0.085, blunt=1.5) + [(1.6, 0.085), (1.605, 0.065), (1.69, 0.055), (1.72, 0.03), (1.72, 0.0)])
+    m.lathe(profile, 18, bands((-1, metal), (0.035, black), (0.07, steel), (0.785, hazard), (0.975, steel), (1.04, red), (1.585, metal)))
+    for k in range(4):
+        a = math.radians(45 + 90 * k)
+        m.fin([(0.09, r - 0.02), (0.29, r - 0.02), (0.29, 0.34), (0.17, 0.56), (0.0, 0.56), (0.02, 0.36)], a, 0.036, black)
+        # The hinge it turned out on, and a rail between the fins along the warhead's foot.
+        m.plate(0.07, 0.29, a - 0.17, a + 0.17, r, 0.024, metal, steps=3)
+        m.plate(1.08, 1.24, a + 0.55, a + 1.02, r, 0.012, black, steps=3)
+    return m
+
+
 def lmiss():
     """The large missile (Launcher 4's): a long silver missile with a red nose and tail ring, a ribbed black-and-white
     section behind the nose, four swept fins at the tail and four small ones at its middle."""
@@ -691,7 +719,7 @@ def debris():
     return m
 
 
-MODELS = {f.__name__: f for f in (mis1, mis2, mis3, mis4, mis5, mis6, mis7, lmiss, nmisea, stingmetal, lmine, debris)}
+MODELS = {f.__name__: f for f in (mis1, mis2, mis3, mis4, mis5, mis6, mis7, mis8, lmiss, nmisea, stingmetal, lmine, debris)}
 
 
 # ---- baking and writing ------------------------------------------------------------------------------------------

@@ -401,7 +401,7 @@ public partial class Blowup : Node3D
     {
         "MULTI_LAUNCHER1" => 3.5f,
         "MULTI_LAUNCHER2" or "LARGE_MISSILE" => 6,
-        "MULTI_LAUNCHER3" or "MULTI_LAUNCHER7" => 2,
+        "MULTI_LAUNCHER3" or "MULTI_LAUNCHER7" or "MULTI_LAUNCHER8" => 2,
         "MULTI_LAUNCHER4" or "MULTI_LAUNCHER5" or "WASP_METAL_STING" => 3,
         "MULTI_LAUNCHER6" => 4,
         _ => 0,

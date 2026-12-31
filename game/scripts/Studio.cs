@@ -964,6 +964,9 @@ public partial class Studio : Node
     /// <summary>A weapon's name for people: HEAVY_BOLTER1 becomes "Heavy bolter 1".</summary>
     internal static string Title(string weapon)
     {
+        // The remake's own box of nine (Salvo) is no eighth of the original's launchers.
+        if (Machines.Sim.Combat.Salvo.Is(weapon))
+            return "Salvo launcher";
         var words = weapon.ToLowerInvariant().Split('_');
         var text = string.Join(' ', words.Select(w => w.Length > 1 && char.IsDigit(w[^1]) && !char.IsDigit(w[0]) ? w.TrimEnd("0123456789".ToCharArray()) + " " + w[w.TrimEnd("0123456789".ToCharArray()).Length..] : w));
         return char.ToUpperInvariant(text[0]) + text[1..];

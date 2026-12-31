@@ -20,8 +20,23 @@ public sealed class Projectile(int id, WeaponSpec weapon, int shooter, Race race
     public float HeightAfter(float travelled)
     {
         var toAim = Vector2.Distance(Start, Aim);
-        return toAim < 0.01f ? StartHeight : StartHeight + (AimHeight - StartHeight) * travelled / toAim;
+        if (toAim < 0.01f)
+            return StartHeight;
+        var along = travelled / toAim;
+        return StartHeight + (AimHeight - StartHeight) * along + 4 * Rise * along * (1 - along);
     }
+
+    /// <summary>How far a lofted round (<see cref="Salvo"/>) rises over that line in the middle of its way, metres; 0 for one that flies straight.</summary>
+    public float Rise { get; init; }
+
+    /// <summary>How long a lofted round is on its way, seconds: it comes down on its <see cref="Aim"/> then and flies no further. 0 for any other.</summary>
+    public float FlightTime { get; init; }
+
+    public bool Lofted => FlightTime > 0;
+
+    /// <summary>How fast it goes over the ground, m/s, and how far it goes at most.</summary>
+    public float Speed => Lofted ? Vector2.Distance(Start, Aim) / FlightTime : Weapon.ProjectileSpeed;
+    public float Reach => Lofted ? Vector2.Distance(Start, Aim) : Weapon.Range;
 
     public int Id { get; } = id;
     public WeaponSpec Weapon { get; } = weapon;
@@ -94,12 +109,54 @@ public sealed partial class GameWorld
             weapon.Mounting, weapon.Shots++, towards, MuzzlePoint(shooter, weapon).Z, aimHeight) { Sighted = sighted, OffSight = offSight, Copy = weapon.Copy, Owner = shooter.Owner });
     }
 
+    /// <summary>
+    /// Sends one rocket of a salvo (<see cref="Salvo"/>) up over the ground and down near a point: each of the nine has its own place
+    /// round it, the same in every salvo, so that they cover the ground evenly. A point high over the ground (a flyer) is
+    /// met in the air, on a flatter and quicker way; anything lower on the ground itself.
+    /// </summary>
+    private void Loft(Actor shooter, WeaponMount weapon, Vector2 towards, float aimHeight, bool sighted = false)
+    {
+        var way = towards - shooter.Position;
+        var ahead = way.LengthSquared() > 0.01f ? Vector2.Normalize(way)
+            : shooter is Machine machine ? new Vector2(DetMath.Cos(machine.Facing), DetMath.Sin(machine.Facing)) : Vector2.UnitX;
+        var distance = Math.Clamp(way.Length(), Salvo.Nearest, weapon.Spec.Range);
+        var middle = shooter.Position + ahead * distance;
+        var flatness = Salvo.Flatness(aimHeight - (Terrain?.At(middle) ?? 0));
+        // The places of a sunflower's seeds: evenly over a disc, the next one always across from the last.
+        var place = weapon.Shots % Salvo.Rockets;
+        var outward = Salvo.Spread(distance, flatness) * MathF.Sqrt((place + 0.5f) / Salvo.Rockets);
+        var mark = middle + new Vector2(DetMath.Cos(place * 2.4f), DetMath.Sin(place * 2.4f)) * outward;
+        // On the ground a little below it, so that the ground is what stops it.
+        var height = flatness > 0 ? aimHeight : (Terrain?.At(mark) ?? 0) - 0.4f;
+        var direction = Vector2.Normalize(mark - shooter.Position);
+        _projectiles.Add(new Projectile(_nextProjectile++, weapon.Spec, shooter.Id, shooter.Race, shooter.Position, direction,
+            weapon.Mounting, weapon.Shots++, mark, MuzzlePoint(shooter, weapon).Z, height)
+        {
+            Sighted = sighted, Copy = weapon.Copy, Owner = shooter.Owner,
+            Rise = Salvo.Rise(distance, flatness), FlightTime = Salvo.FlightTime(distance, flatness),
+        });
+    }
+
+    /// <summary>Where a salvo at a target goes: where it will be when the rockets come down, or off to a side where the burst strays.</summary>
+    private Vector3 LoftedAt(Actor shooter, WeaponMount weapon, Actor target)
+    {
+        var way = target.Position - shooter.Position;
+        var distance = way.Length();
+        var ground = Terrain?.At(target.Position) ?? 0;
+        // Only what flies is met in the air: however tall a machine stands, the salvo comes down on the ground it stands on.
+        var flies = target is Machine { Stats.Locomotion: Locomotion.Glider };
+        var mark = Predicted(target, Salvo.FlightTime(distance, flies ? Salvo.Flatness(ShotPoint(target).Z - ground) : 0));
+        if (!flies)
+            mark.Z = ground;
+        return !weapon.Burst.Missed || distance < 0.01f ? mark : mark + new Vector3(-way.Y, way.X, 0) * (weapon.Burst.FirstDrift / 150);
+    }
+
     private void UpdateProjectiles()
     {
         var spent = new List<Projectile>();
         foreach (var projectile in _projectiles)
         {
-            var step = MathF.Min(projectile.Weapon.ProjectileSpeed * Dt, projectile.Weapon.Range - projectile.Travelled);
+            var step = MathF.Min(projectile.Speed * Dt, projectile.Reach - projectile.Travelled);
             var from = projectile.Position;
             var to = from + projectile.Direction * step;
             var (fromHeight, toHeight) = (projectile.HeightAfter(projectile.Travelled), projectile.HeightAfter(projectile.Travelled + step));
@@ -108,8 +165,8 @@ public sealed partial class GameWorld
             var grounded = Terrain?.FirstBlocked(new Vector3(from, fromHeight), new Vector3(to, toHeight), step: 1.5f, ends: 0);
             if (grounded is { } share)
                 (to, toHeight) = (Vector2.Lerp(from, to, share), fromHeight + (toHeight - fromHeight) * share);
-            // So does a builder's wall in a growing arena, which the enemy's rounds wear down.
-            var walled = Growing ? WallBetween(from, to) : null;
+            // So does a builder's wall in a growing arena, which the enemy's rounds wear down; a lofted one comes down behind it.
+            var walled = Growing && !projectile.Lofted ? WallBetween(from, to) : null;
             if (walled is { Share: var along })
                 (to, toHeight) = (Vector2.Lerp(from, to, along), fromHeight + (toHeight - fromHeight) * along);
             var (start, end) = (new Vector3(from, fromHeight), new Vector3(to, toHeight));
@@ -135,7 +192,7 @@ public sealed partial class GameWorld
             }
             projectile.Position = to;
             projectile.Travelled += step;
-            if (projectile.Travelled >= projectile.Weapon.Range - 0.01f)
+            if (projectile.Travelled >= projectile.Reach - 0.01f)
             {
                 End(projectile, end);
                 spent.Add(projectile);

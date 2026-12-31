@@ -224,6 +224,8 @@ public static class HeroRig
     private static Mesh? Weapon(RigGraft.Node node, Mesh? mesh, string chassis, Dictionary<Mounting, HeroWorn> worn)
     {
         var weapon = worn[node.Weapon!.Value];
+        if (mesh is ArrayMesh footed && HeroDonors.FootCut(chassis, weapon.Weapon) is > 0 and var foot0)
+            return Above(footed, foot0);
         if (mesh is not ArrayMesh whole || !HeroDonors.Footless(chassis, weapon))
             return mesh;
         if (node.Donor == weapon.Mount)
@@ -237,6 +239,27 @@ public static class HeroRig
             if (HeroSeat.IsFoot(surfaces[s], foot))
                 continue;
             kept.AddSurfaceHeld(whole.SurfaceGetPrimitiveType(s), whole.SurfaceGetArrays(s));
+            kept.SurfaceSetMaterial(kept.GetSurfaceCount() - 1, whole.SurfaceGetMaterial(s));
+        }
+        return kept;
+    }
+
+    /// <summary>A mesh without the triangles that lie wholly below a height.</summary>
+    private static ArrayMesh Above(ArrayMesh whole, float height)
+    {
+        var kept = new ArrayMesh();
+        for (var s = 0; s < whole.GetSurfaceCount(); s++)
+        {
+            var arrays = whole.SurfaceGetArrays(s);
+            var corners = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            var order = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+            if (order.Length == 0)
+                order = Enumerable.Range(0, corners.Length).ToArray();
+            var above = order.Chunk(3).Where(t => t.Any(c => corners[c].Y > height)).SelectMany(t => t).ToArray();
+            if (above.Length == 0)
+                continue;
+            arrays[(int)Mesh.ArrayType.Index] = above;
+            kept.AddSurfaceHeld(Mesh.PrimitiveType.Triangles, arrays);
             kept.SurfaceSetMaterial(kept.GetSurfaceCount() - 1, whole.SurfaceGetMaterial(s));
         }
         return kept;

@@ -258,7 +258,7 @@ public class WiredHeroTests
             ["overseer3", "ballista3", "boss2", "titan6"],
             ["grunt3", "reaper3", "knight3", "boss3", "phantom6", "grunt6", "boss5"],
             ["grunt4", "reaper4", "widow6", "commander4"],
-            ["knight4", "commander5", "ballista4", "gorilla5", "grunt7"],
+            ["knight4", "commander5", "ballista4", "gorilla5", "grunt7", "ballista6"],
             ["grunt5", "reaper5"],
             ["knight5", "commander6"],
             ["ballista5"],
@@ -616,7 +616,7 @@ public class WiredHeroTests
     [Fact]
     public void Every_chassis_resolves_against_the_real_data_on_the_machine_it_names()
     {
-        Assert.Equal(41, WiredCatalogue.Chassis.Count);
+        Assert.Equal(42, WiredCatalogue.Chassis.Count);
         Assert.Contains(WiredCatalogue.Chassis, c => c.Type == "SPY_LOCATOR" && c.SubType is null);
         foreach (var chassis in WiredCatalogue.Chassis)
         {
@@ -636,7 +636,8 @@ public class WiredHeroTests
     [Fact]
     public void Every_weapon_is_a_real_one_and_each_goes_on_every_chassis_with_a_slot_for_it()
     {
-        Assert.Equal(21, WiredCatalogue.Weapons.Count);
+        // 22: the Hailstorm's salvo launcher, the remake's own (2026-12-31).
+        Assert.Equal(22, WiredCatalogue.Weapons.Count);
         foreach (var weapon in WiredCatalogue.Weapons)
         {
             Assert.Equal(weapon.Id, Data.Parm.Weapon(weapon.Id).TypeName);

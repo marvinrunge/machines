@@ -255,7 +255,7 @@ public static class WiredCatalogue
         new("reaper4", "AGGRESSOR", "ASSASSIN", 4, [Left(H), Right(M)], 3, 24, 16, 1250, ["reaper3"], 12),
         new("reaper5", "AGGRESSOR", "ASSASSIN", 5, [Left(H), Right(H), Top(L)], 3, 32, 22, 3000, ["reaper4"], 20, Special: ChassisSpecial.Harvest),
         new("widow6", "AGGRESSOR", "ASSASSIN", 6, [Left(H), Right(M)], 3, 18, 24, 2700, ["reaper3"], 20, Special: ChassisSpecial.Lurk),
-        new("ballista5", "AGGRESSOR", "BALLISTA", 5, [Left(H), Right(H), Top(H)], 3, 52, 30, 3600, ["ballista4"], 20, Special: ChassisSpecial.Anchor),
+        new("ballista5", "AGGRESSOR", "BALLISTA", 5, [Left(H), Right(H), Top(H)], 3, 52, 30, 3600, ["ballista4", "ballista6"], 20, Special: ChassisSpecial.Anchor),
         new("boss3", "ADMINISTRATOR", "BOSS", 3, [Left(L), Right(L), Top(M)], 2, 14, 20, 1700, ["boss1"], 14, Dash: 8, Special: ChassisSpecial.Afterburner),
         new("commander6", "ADMINISTRATOR", "COMMANDER", 6, [Left(H), Right(H), Top(M)], 6, 32, 44, 3300, ["commander5"], 20, Special: ChassisSpecial.Field),
         // The constructor line, which raises towers, and the spy line, which lays mines: the original's machines new to Wired
@@ -288,6 +288,9 @@ public static class WiredCatalogue
         new("boss5", "ADMINISTRATOR", "BOSS", 5, [Left(L), Right(L), Top(M)], 2, 14, 20, 1700, ["boss1"], 14, Dash: 8, Special: ChassisSpecial.Afterburner),
         // The Paladin, the end of the Knight line: two guns to a shoulder, all four driven, each side at its own trigger (user 2026-12-28).
         new("knight6", "AGGRESSOR", "KNIGHT", 6, [Left(H), Right(H), Upper(1, M), Upper(2, M)], 4, 46, 38, 4400, ["knight5", "gorilla5"], 28),
+        // The Hailstorm, a stop between the Ballista 4 and the Colossus that nobody has to make: two heavy guns on the tables of
+        // its turret, whichever they are (user 2026-12-30), and no anchor.
+        new("ballista6", "AGGRESSOR", "BALLISTA", 6, [Left(H), Right(H)], 3, 44, 26, 2400, ["ballista4"], 14),
     ];
 
     /// <summary>
@@ -358,6 +361,8 @@ public static class WiredCatalogue
         new("MULTI_LAUNCHER1", H, 9, 5, 750, 10),
         new("MULTI_LAUNCHER7", H, 10, 6, 1000, 12),
         new("MULTI_LAUNCHER2", H, 12, 7, 1200, 14),
+        // The Hailstorm's box of nine, the remake's own: a whole salvo a shot, lofted (Salvo).
+        new(Salvo.Weapon, H, 11, 6, 1100, 13),
         // The glider's own body weapons have barrels enough and no room on its top to stack, and three of the bomb's
         // blasts, which go off at the target without straying and hit friend and foe, would tame nothing: no batteries.
         new("WASP_LIGHT_STING", L, 2, 2, 200, 6, GliderOnly: true, Single: true),

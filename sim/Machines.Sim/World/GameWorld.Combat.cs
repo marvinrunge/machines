@@ -350,7 +350,10 @@ public sealed partial class GameWorld
         // A Wired hero fighting on its own waits for its gun (InArc's play) and punches only what is in front of it.
         var hero = !auto && target is not null && shooter is Machine fighter && IsWiredHero(fighter);
         var inSights = auto ? target is not null : aimPoint is null && target is { IsDead: false } && CanAttack(shooter.Race, target) && CanFireAt(shooter, target)
-            && weapons.Any(w => w.FiresAt(target) && InReach(shooter, w, target) && InArc(shooter, w, target, hero)) && ClearShot(shooter, target);
+            && weapons.Any(w => w.FiresAt(target) && InReach(shooter, w, target) && InArc(shooter, w, target, hero));
+        // A salvo goes over what stands in the way (Salvo); every other gun waits for a clear line.
+        var clear = !inSights || auto || ClearShot(shooter, target!);
+        inSights = inSights && (clear || weapons.Any(w => Salvo.Is(w.Spec.TypeName) && w.FiresAt(target) && InReach(shooter, w, target!) && InArc(shooter, w, target!, hero)));
         if (inSights && !auto && shooter is Machine)
         {
             Steady(shooter, target!);
@@ -395,7 +398,7 @@ public sealed partial class GameWorld
                 : weapon.FiresAt(target) && target is { IsDead: false } && (Blast.IsPunch(weapon.Spec.TypeName)
                     ? shooter.DistanceTo(target) <= weapon.Spec.Range && CanFireAt(shooter, target) && PunchesHere(shooter)
                         && (!hero || InFront(shooter, target, WiredBalance.PunchPlay))
-                    : inSights && InReach(shooter, weapon, target) && (auto || InArc(shooter, weapon, target, hero)));
+                    : inSights && (clear || Salvo.Is(weapon.Spec.TypeName)) && InReach(shooter, weapon, target) && (auto || InArc(shooter, weapon, target, hero)));
             weapon.Waited = !triggered;
             if (triggered)
             {
@@ -495,7 +498,12 @@ public sealed partial class GameWorld
     {
         NoteFiredAt(shooter.Race, target);
         Raise(new GameEvent(GameEventKind.Fired, shooter.Id, shooter.Position, target.Id, weapon.Spec.TypeName, Gun: GunOf(shooter, weapon)));
-        if (Flies(weapon))
+        if (Salvo.Is(weapon.Spec.TypeName))
+        {
+            var lofted = LoftedAt(shooter, weapon, target);
+            Loft(shooter, weapon, new Vector2(lofted.X, lofted.Y), lofted.Z);
+        }
+        else if (Flies(weapon))
         {
             var aimed = Aimed(shooter, weapon, target);
             Launch(shooter, weapon, new Vector2(aimed.X, aimed.Y), aimed.Z);
@@ -546,6 +554,15 @@ public sealed partial class GameWorld
         // What the crosshair rests on: the point itself where its height is known, else the middle of the enemy
         // there, or the ground (a little over it).
         var aimHeight = height ?? (there is not null ? AimPoint(there).Z : Terrain?.At(point) ?? 0) + 0.5f;
+        // A salvo sent at a flyer goes where it will be: the rockets are on their way for long.
+        if (Salvo.Is(weapon.Spec.TypeName) && there is Machine { Stats.Locomotion: Locomotion.Glider })
+        {
+            var led = LoftedAt(shooter, weapon, there);
+            (point, aimHeight) = (new Vector2(led.X, led.Y), led.Z);
+        }
+        // At anything else it comes down on the ground there, however high up on it the crosshair rests.
+        else if (Salvo.Is(weapon.Spec.TypeName) && there is not null)
+            aimHeight = Terrain?.At(point) ?? 0;
         // In a Wired run the round strays from there; an area weapon goes off where it is sent, as a machine's on orders does.
         Vector3? strayed = null;
         if (Wired is not null && !weapon.IsArea && shooter is Machine driven)
@@ -566,7 +583,9 @@ public sealed partial class GameWorld
             return;
         }
         Raise(new GameEvent(GameEventKind.Fired, shooter.Id, shooter.Position, there?.Id, weapon.Spec.TypeName, strayed, GunOf(shooter, weapon)));
-        if (Flies(weapon))
+        if (Salvo.Is(weapon.Spec.TypeName))
+            Loft(shooter, weapon, point, aimHeight, sighted: height is not null);
+        else if (Flies(weapon))
             Launch(shooter, weapon, point, aimHeight, sighted: height is not null, offSight);
         else if (Blast.IsPunch(weapon.Spec.TypeName))
             Punch(shooter, weapon.Spec, point - shooter.Position);

@@ -93,6 +93,7 @@ public static class ChassisTree
         // Between the machines they lead to and from, so the direct line runs on behind them.
         ["grunt6"] = (4, 4),
         ["grunt7"] = (4, 6),
+        ["ballista6"] = (1, 6),
         ["boss5"] = (7, 6),
     };
 

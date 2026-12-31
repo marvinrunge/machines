@@ -43,6 +43,8 @@ public static class WiredMachines
         new("ADMINISTRATOR BOSS", 5, 1, 90, 60, 0.4f, 24, 330, 60, 180, 300, 1.4f, "Yellowjacket"),
         // The end of the Knight line (user 2026-12-27): the toughest hoverer, slower than the Knight 5.
         new("AGGRESSOR KNIGHT", 6, 5, 360, 220, 1.6f, 11, 70, 70, 170, 700, 1.4f, "Paladin"),
+        // Between the Ballista 4 and the Colossus (user 2026-12-30): lighter and quicker than the Colossus, and it does not anchor.
+        new("AGGRESSOR BALLISTA", 6, 4, 340, 180, 2.4f, 7, 60, 65, 200, 480, 0.9f, "Hailstorm"),
     ];
 
     /// <summary>
@@ -113,7 +115,7 @@ public static class WiredMachines
             return added.Count == 0 ? spec : spec with { Levels = [.. spec.Levels, .. added] };
         }).ToList(),
         Constructions = [.. parm.Constructions, Bunker(parm)],
-        Weapons = [.. parm.Weapons, WalkerPunch(parm.Weapon("GORILLA_PUNCH"))],
+        Weapons = [.. parm.Weapons, WalkerPunch(parm.Weapon("GORILLA_PUNCH")), Machines.Sim.Combat.Salvo.Spec(parm.Weapon("MULTI_LAUNCHER7"))],
     };
 
     /// <summary>

@@ -75,6 +75,8 @@ public static class HeroDonors
         ["boss5"] = "ADMINISTRATOR_5_BOSS",
         // The end of the Knight line (renders/hd-parts/hand-knight6).
         ["knight6"] = "AGGRESSOR_6_KNIGHT",
+        // Between the Ballista 4 and the Colossus, exported without weapons (renders/hd-parts/hand-raketenpanzer).
+        ["ballista6"] = "AGGRESSOR_6_BALLISTA",
     };
 
     /// <summary>
@@ -93,6 +95,9 @@ public static class HeroDonors
         ["AGGRESSOR_7_GRUNT"] = "AGGRESSOR_5_GRUNT_LR_HEAVY_BOLTER1_X2",
         ["ADMINISTRATOR_5_BOSS"] = "ADMINISTRATOR_3_BOSS_T_WASP_LIGHT_STING",
         ["AGGRESSOR_6_KNIGHT"] = "AGGRESSOR_5_KNIGHT_LRT_PLASMA_CANNON2_X3",
+        ["AGGRESSOR_6_BALLISTA"] = "AGGRESSOR_4_BALLISTA_LR_MULTI_LAUNCHER2_X2",
+        // No machine but a weapon: the other looks show the Gorilla's launcher.
+        ["ROCKET_BOX_LR_MULTI_LAUNCHER8_X2"] = "AGGRESSOR_5_NINJA_L_MULTI_LAUNCHER7_T_GORILLA_PUNCH_R_MULTI_LAUNCHER7",
     };
 
     /// <summary>How a weapon stands on an automatic mount: upright on it, forward out of it with its back at it, or hanging under it.</summary>
@@ -164,6 +169,8 @@ public static class HeroDonors
         ["MULTI_LAUNCHER1"] = [("AGGRESSOR_3_BALLISTA_T_MULTI_LAUNCHER1", [T])],
         ["MULTI_LAUNCHER7"] = [("AGGRESSOR_5_NINJA_L_MULTI_LAUNCHER7_T_GORILLA_PUNCH_R_MULTI_LAUNCHER7", [L, R])],
         ["MULTI_LAUNCHER2"] = [("AGGRESSOR_4_BALLISTA_LR_MULTI_LAUNCHER2_X2", [L, R])],
+        // The Hailstorm's box of nine, a model of its own without a machine (renders/hd-parts/hand-raketenpanzer, setzen.py waffe).
+        ["MULTI_LAUNCHER8"] = [("ROCKET_BOX_LR_MULTI_LAUNCHER8_X2", [L, R])],
         ["WASP_LIGHT_STING"] = [("ADMINISTRATOR_1_BOSS_T_WASP_LIGHT_STING", [T])],
         ["WASP_METAL_STING"] = [("ADMINISTRATOR_1_BOSS_T_WASP_METAL_STING", [T])],
         ["BEE_BOMB"] = [("ADMINISTRATOR_2_BOSS_T_BEE_BOMB", [T])],
@@ -198,6 +205,18 @@ public static class HeroDonors
     /// draw it in over the roof and into the antennas.
     /// </summary>
     public static bool Hangs(string chassis) => chassis is "geo1" or "geo_spider";
+
+    /// <summary>
+    /// Whether a chassis' weapons hang with their sides on a flange at either end of an axle, clear of the hull (the Ballista 6,
+    /// user 2026-12-31: "seitlich dran montiert und nicht mit so einer Plattform").
+    /// </summary>
+    public static bool Flanked(string chassis) => chassis is "ballista6";
+
+    /// <summary>
+    /// How high over its mount a weapon's round foot reaches that is cut off here, metres, 0 for none: the Multi Launcher 7 is
+    /// one mesh with its foot, which would hang in the air under it on a flange.
+    /// </summary>
+    public static float FootCut(string chassis, string weapon) => Flanked(chassis) && weapon == "MULTI_LAUNCHER7" ? 0.31f : 0;
 
     /// <summary>
     /// Whether a Grunt's shoulder box comes off its side for a weapon: the box was made round the bolters it came with, and
@@ -292,6 +311,7 @@ public static class HeroDonors
         ("ballista3", "MULTI_LAUNCHER2") => 0.7f,
         ("knight4" or "knight5" or "commander5", "MULTI_LAUNCHER2") => 0.6f,
         ("commander4", "MULTI_LAUNCHER2") => 0.5f,
+        ("ballista6", "MULTI_LAUNCHER2") => 0.72f,
         ("ballista3", "FLAME_THROWER2") => 0.75f,
         // Wired's own: the Colossus' sides are tall enough for a bigger tank to lean on, the Marshal's crown leaves less room.
         ("ballista5", "FLAME_THROWER2") => 1.4f,

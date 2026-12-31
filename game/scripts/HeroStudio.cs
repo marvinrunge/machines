@@ -34,7 +34,7 @@ public partial class HeroStudio(string path, string[] what) : Node
 
     private static readonly string[] Lights = ["BOLTER", "AUTO_CANNON", "ELECTRIC_CHARGE", "FLAME_THROWER2", "PULSE_RIFLE", "PLASMA_RIFLE"];
     private static readonly string[] Mediums = ["HEAVY_BOLTER1", "PLASMA_CANNON1", "MULTI_LAUNCHER3", "MULTI_LAUNCHER5", "HEAVY_BOLTER2", "PULSE_CANNON", "MULTI_LAUNCHER4"];
-    private static readonly string[] Heavies = ["PLASMA_CANNON2", "MULTI_LAUNCHER1", "MULTI_LAUNCHER7", "MULTI_LAUNCHER2"];
+    private static readonly string[] Heavies = ["PLASMA_CANNON2", "MULTI_LAUNCHER1", "MULTI_LAUNCHER7", "MULTI_LAUNCHER8", "MULTI_LAUNCHER2"];
 
     private ClassicAssets _assets = null!;
     private Race _race = Race.Red;

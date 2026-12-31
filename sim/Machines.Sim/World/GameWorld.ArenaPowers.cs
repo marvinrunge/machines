@@ -890,7 +890,7 @@ public sealed partial class GameWorld
     /// <summary>What a shield plate or a mantle lets through of a hit; false when nothing.</summary>
     private bool ArenaGuards(Actor target, Actor? shooter, string? weapon, ref int damage)
     {
-        if (shooter is not null && weapon != SkillWeapon && weapon != VirusRules.Weapon && WallBetween(shooter.Position, target.Position) is { } wall)
+        if (shooter is not null && weapon != SkillWeapon && weapon != VirusRules.Weapon && !Salvo.Is(weapon) && WallBetween(shooter.Position, target.Position) is { } wall)
         {
             BatterWall(wall.Wall, shooter.Race, damage);
             return false;

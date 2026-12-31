@@ -64,6 +64,8 @@ public static class BattleCatalogue
         ["boss5"] = 7,
         // The end of the Knight line, with automatic mounts too.
         ["knight6"] = 8,
+        // Between the Ballista 4 and the Colossus.
+        ["ballista6"] = 7,
     };
 
     /// <summary>The tier of a chassis, or 0 for one without a row.</summary>

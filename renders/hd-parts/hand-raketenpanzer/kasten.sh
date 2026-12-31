@@ -1,0 +1,4 @@
+#!/bin/bash
+# kasten.sh <size>   the box of nine alone: bake, shade, paint, onto the tank in the trial folder
+cd /c/Projekte/machines/renders/hd-parts; M=hand-raketenpanzer; H=C:/Projekte/machines/renders/hd-parts; PY="/c/Program Files/Blender Foundation/Blender 5.2/5.2/python/bin/python.exe"; BL="C:/Program Files/Blender Foundation/Blender 5.2/blender.exe"; F="--factory-startup --python-exit-code 1 -P"; L=$M/log/kasten.log
+{ "$BL" -b $F $M/werfer/modell.py -- $1 && "$PY" rad/rein.py $M/werfer && "$PY" $M/setzen.py aopod && "$BL" -b $F rad/weit_ao.py -- $H/$M/log/aopod.json 1.9 $M/werfer:rocket-tank-pod-hand=r_gun && "$BL" -b $M/werfer/bau/szene.blend --python-exit-code 1 -P rad/mehr_karten.py -- $M/werfer/bau .07 .44 && "$BL" -b $F $M/lack.py -- werfer && "$PY" $M/setzen.py kaesten; } > $L 2>&1; echo "exit $?"; grep -aE "RESULT (tri|weit|lack)|Error" $L | cut -c1-200

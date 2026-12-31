@@ -34,6 +34,7 @@ public static class GunHeights
         [("AGGRESSOR", "BALLISTA", 3)] = (1.90f, null),
         [("AGGRESSOR", "BALLISTA", 4)] = (null, 6.70f),
         [("AGGRESSOR", "BALLISTA", 5)] = (10.13f, 6.13f),
+        [("AGGRESSOR", "BALLISTA", 6)] = (null, 4.96f),
         [("AGGRESSOR", "GRUNT", 1)] = (null, 1.54f),
         [("AGGRESSOR", "GRUNT", 2)] = (null, 1.87f),
         [("AGGRESSOR", "GRUNT", 3)] = (null, 2.62f),

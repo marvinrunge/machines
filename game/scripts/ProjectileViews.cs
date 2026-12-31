@@ -19,8 +19,13 @@ public partial class ProjectileViews : Node3D
         // Not launcher n's missile n: MachPhysMultiLauncher::createMissile gives launcher 1 missile 6 and so on (MissileLook).
         ["MULTI_LAUNCHER1"] = "mis6", ["MULTI_LAUNCHER2"] = "mis5", ["MULTI_LAUNCHER3"] = "mis1", ["MULTI_LAUNCHER4"] = "mis4",
         ["MULTI_LAUNCHER5"] = "mis2", ["MULTI_LAUNCHER6"] = "mis3", ["MULTI_LAUNCHER7"] = "mis7",
+        // The Hailstorm's box of nine, the remake's own (Salvo), and so is its short fat rocket.
+        ["MULTI_LAUNCHER8"] = "mis8",
         ["LARGE_MISSILE"] = "lmiss", ["WASP_LIGHT_STING"] = "stinglight", ["WASP_METAL_STING"] = "stingmetal",
     };
+
+    /// <summary>The original's missile in the place of one of the remake's own: the original look has no other, and the remake's have the flame part from it.</summary>
+    private static string Original(string model) => model == "mis8" ? "mis1" : model;
 
     /// <summary>Rounds leave the gun about this high above the ground and keep to it.</summary>
     private const float Height = 1.6f;
@@ -105,8 +110,8 @@ public partial class ProjectileViews : Node3D
                 }
             }
             // Between ticks the round flies on at its speed, so it moves smoothly; the tick sets it right again.
-            var ahead = _line[projectile.Id] + projectile.Direction * projectile.Weapon.ProjectileSpeed * (float)delta;
-            _line[projectile.Id] = System.Numerics.Vector2.Distance(ahead, projectile.Position) < projectile.Weapon.ProjectileSpeed * 0.1f
+            var ahead = _line[projectile.Id] + projectile.Direction * projectile.Speed * (float)delta;
+            _line[projectile.Id] = System.Numerics.Vector2.Distance(ahead, projectile.Position) < projectile.Speed * 0.1f
                 ? ahead
                 : projectile.Position;
             var travelled = System.Numerics.Vector2.Distance(_line[projectile.Id], projectile.Start);
@@ -115,7 +120,16 @@ public partial class ProjectileViews : Node3D
             // Past the point it was fired at it goes on straight, but never farther from its line than it began.
             var meets = Mathf.Max(NearestAim, System.Numerics.Vector2.Distance(projectile.Start, projectile.Aim));
             var share = 1 - travelled / meets;
-            Place(shown.View, _line[projectile.Id], projectile, sideways * Mathf.Max(share, -1), share > -1 ? -sideways / meets : Vector3.Zero, height + slope * travelled, slope);
+            // A salvo's rocket climbs over that line and comes down on its point, nose first all the way.
+            if (projectile.Lofted)
+            {
+                var along = Mathf.Clamp(travelled / Mathf.Max(0.1f, projectile.Reach), 0, 1);
+                height += 4 * projectile.Rise * along * (1 - along);
+                Place(shown.View, _line[projectile.Id], projectile, sideways * Mathf.Max(share, 0), -sideways / meets, height + slope * travelled,
+                    slope + 4 * projectile.Rise * (1 - 2 * along) / Mathf.Max(0.1f, projectile.Reach));
+            }
+            else
+                Place(shown.View, _line[projectile.Id], projectile, sideways * Mathf.Max(share, -1), share > -1 ? -sideways / meets : Vector3.Zero, height + slope * travelled, slope);
             if (shown.View is MeshInstance3D { Mesh: { } round })
                 TextureMotion.Show(round, _world.Time);
             MissileLook.Of(projectile.Weapon.TypeName)?.Flick(shown.View, projectile.Id, _world.Time);
@@ -192,6 +206,8 @@ public partial class ProjectileViews : Node3D
     /// </summary>
     private float AimHeight(Projectile projectile)
     {
+        if (projectile.Lofted)
+            return projectile.AimHeight;
         if (projectile.Sighted)
             return projectile.AimHeight + (!projectile.OffSight && projectile.Shooter == SightLift.Shooter ? SightLift.Lift : 0);
         var target = _world.Actors
@@ -307,7 +323,7 @@ public partial class ProjectileViews : Node3D
         // the rings of light along the Ballista's (launcher 1 flies missile 6), which the user missed (2026-12-14). It
         // flickers and turns (MissileLook.Flick). The remake's exhaust stands in for it, but keeps the Ballista's rings.
         if (look is not null && Models.TryGetValue(name, out var body) && (!GraphicsSettings.Effects || name == "MULTI_LAUNCHER1")
-            && _assets.EffectMesh(body + "flame") is { } flames)
+            && _assets.EffectMesh(Original(body) + "flame") is { } flames)
             view.AddChild(new MeshInstance3D { Name = "Flame", Mesh = GraphicsSettings.Effects ? _blueRings ??= Tinted(flames, new Color(0.15f, 0.5f, 1.6f)) : flames,
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         if (IsMissile(name) && GraphicsSettings.Effects && view is MeshInstance3D { Mesh: { } model })
@@ -340,7 +356,7 @@ public partial class ProjectileViews : Node3D
             view.TreeExiting += () => _litRounds--;
         }
         // In the classic look a round carries the lights of its model (MachPhysPlasmaBolt::CreateLights).
-        if (!GraphicsSettings.Effects && _litRounds < MostLitRounds && Models.TryGetValue(name, out var round) && _assets.EffectLights(round) is [var lit, ..])
+        if (!GraphicsSettings.Effects && _litRounds < MostLitRounds && Models.TryGetValue(name, out var round) && _assets.EffectLights(Original(round)) is [var lit, ..])
         {
             _litRounds++;
             var strength = Mathf.Max(lit.Colour.R, Mathf.Max(lit.Colour.G, lit.Colour.B));
@@ -381,7 +397,7 @@ public partial class ProjectileViews : Node3D
             }
             return bolt;
         }
-        if (Models.TryGetValue(projectile.Weapon.TypeName, out var model) && _assets.EffectMesh(model) is { } mesh)
+        if (Models.TryGetValue(projectile.Weapon.TypeName, out var model) && (_assets.EffectMesh(model) ?? _assets.EffectMesh(Original(model))) is { } mesh)
             return new MeshInstance3D { Mesh = mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
 
         // A streak in the weapon's colour.

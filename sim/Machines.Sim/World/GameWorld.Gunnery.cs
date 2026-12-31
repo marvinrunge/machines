@@ -509,6 +509,7 @@ public sealed partial class GameWorld
     internal static (float Radius, bool FallsOff) BurstOf(string weapon) => weapon switch
     {
         "LARGE_MISSILE" => (20, true),
+        Salvo.Weapon => (Salvo.BurstRadius, true),
         _ when weapon.StartsWith("MULTI_LAUNCHER", StringComparison.Ordinal) => (10, true),
         _ when weapon.StartsWith("FLAME_THROWER", StringComparison.Ordinal) => (4, true),
         _ when weapon.Contains("BOLTER") || weapon is "AUTO_CANNON" or "VIRUS" => (1, false),

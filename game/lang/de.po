@@ -2815,6 +2815,9 @@ msgstr "Mehrfachwerfer 5"
 msgid "Multi launcher 7"
 msgstr "Mehrfachwerfer 7"
 
+msgid "Salvo launcher"
+msgstr "Salvenwerfer"
+
 msgid "Wasp light sting"
 msgstr "Wespen-Leichtstachel"
 

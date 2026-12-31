@@ -73,6 +73,8 @@ public static class MachineBodies
         [("AGGRESSOR", "BALLISTA", 4)] = new(6.40f, 3.70f, 4.85f, 10.05f),
         // BALLISTA 5 (radius 4.50, 2 models): classic 13.75 x 21.96 x 13.60, overhauled 13.75 x 21.96 x 13.60, HD 13.75 x 21.96 x 13.60 m.
         [("AGGRESSOR", "BALLISTA", 5)] = new(8.40f, 5.40f, 11.00f, 13.65f),
+        // BALLISTA 6 (2026-12-30): HD 7.06 x 7.00 m, 6.3 m with its antennas; the other looks show the Ballista 4.
+        [("AGGRESSOR", "BALLISTA", 6)] = new(3.60f, 3.55f, 3.55f, 6.35f),
         // GRUNT 1 (radius 1.50, 3 models): classic 3.02 x 3.13 x 2.28, overhauled 2.96 x 3.13 x 2.28, HD 2.73 x 3.13 x 2.24 m.
         [("AGGRESSOR", "GRUNT", 1)] = new(1.25f, 1.80f, 1.60f, 2.30f),
         // GRUNT 2 (radius 1.60, 4 models): classic 3.40 x 4.18 x 2.61, overhauled 3.40 x 4.18 x 2.61, HD 3.02 x 3.27 x 2.55 m.

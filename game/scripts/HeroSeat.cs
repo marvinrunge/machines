@@ -409,6 +409,8 @@ public static class HeroSeat
             var sized = (worn.Donor.Mirrored ? hanging.Across : hanging) * HeroDonors.Scale(chassis, worn.Weapon);
             return fitted * Matrix4x4.CreateTranslation(-(sized.MinX + sized.MaxX) / 2, -(sized.MinY + sized.MaxY) / 2, -(sized.MinZ + sized.MaxZ) / 2);
         }
+        if (HeroDonors.Flanked(chassis) && worn.Side != Mounting.Top && OnFlange(chassis, body, worn) is { } flanked)
+            return fitted * Matrix4x4.CreateTranslation(flanked);
         // One that leans over a body is fitted onto it from there as on any other machine: its middle hangs beside its foot.
         var ringed = HeroDonors.Ringed(chassis) && worn.Side != Mounting.Top ? InRing(chassis, body, worn) : null;
         if (ringed is { } inRing && !HeroDonors.Leans(worn.Weapon))
@@ -470,6 +472,30 @@ public static class HeroSeat
         return place * Matrix4x4.CreateTranslation(-(box.MinX + box.MaxX) / 2, -box.MinY - AutoSunk, -(box.MinZ + box.MaxZ) / 2);
     }
 
+    // How much of a weapon round the axle's line is looked at, metres, and how far it goes into the flange.
+    private const float FlangeReach = 0.4f, FlangeSunk = 0.06f;
+
+    /// <summary>
+    /// What puts a weapon with its middle on the axle's line and its inner side at the flange (<see cref="HeroDonors.Flanked"/>):
+    /// the side as it is there, not its furthest fin. Null on a model whose mounts carry something, as on one that stands in.
+    /// </summary>
+    private static Vector3? OnFlange(string chassis, IReadOnlyList<RigShape> body, HeroWorn worn)
+    {
+        var mount = RigGraft.MountOf(Parts(body), worn.Side);
+        var shape = Shape(chassis, worn).ToList();
+        if (mount < 0 || RoomOf(body, mount) is not null || MountBox.Of(shape.SelectMany(s => s).ToList()) is not { } box)
+            return null;
+        var fitted = Fitted(chassis, worn);
+        var sized = (worn.Donor.Mirrored ? box.Across : box) * HeroDonors.Scale(chassis, worn.Weapon);
+        var middle = new Vector3(sized.MinX + sized.MaxX, sized.MinY + sized.MaxY, 0) / 2;
+        var left = worn.Side == Mounting.Left;
+        var near = HeroSolid.Spread(shape, HeroSolid.Cell).Select(p => Vector3.Transform(p, fitted) - middle)
+            .Where(p => p.X * p.X + p.Y * p.Y < FlangeReach * FlangeReach).Select(p => p.Z).ToList();
+        // A tank that leans inwards must not reach the one across.
+        var inner = near.Count == 0 || HeroDonors.Leans(worn.Weapon) ? left ? sized.MaxZ : sized.MinZ : left ? near.Max() : near.Min();
+        return new Vector3(-middle.X, -middle.Y, left ? FlangeSunk - inner : -FlangeSunk - inner);
+    }
+
     // How much of a weapon may lie behind the face it stands before: a launcher's fins go in, its box begins there.
     private const float BehindFace = 0.1f;
 
@@ -494,7 +520,7 @@ public static class HeroSeat
     public static (float Held, float Over) Wanted(string chassis, HeroWorn worn)
     {
         // A weapon that hangs beside the body (HeroDonors.Hangs) need not stand on it or over it.
-        if (HeroDonors.Hangs(chassis))
+        if (HeroDonors.Hangs(chassis) || HeroDonors.Flanked(chassis) && worn.Side != Mounting.Top)
             return (0, 0);
         var scale = HeroDonors.Scale(chassis, worn.Weapon);
         var area = Shape(chassis, worn).Sum(Area) * scale * scale;

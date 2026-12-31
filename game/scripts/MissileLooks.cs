@@ -56,6 +56,7 @@ public sealed record MissileLook(string Model, Color? Trail, bool Rotate, float 
         ["MULTI_LAUNCHER5"] = new("mis2", new Color(0.5f, 0.31f, 0.03f), true, 0.5f, 2, new Color(0.45f, 1, 0.4f)) { Flame = (4.6f, 0.9f) },
         ["MULTI_LAUNCHER6"] = new("mis3", new Color(0, 0, 0), true, 0.5f, 2, new Color(1, 0.95f, 0.75f)) { Flame = (2.5f, 2.8f) },
         ["MULTI_LAUNCHER7"] = new("mis7", new Color(0.49f, 0.2f, 0.75f), false, 0.5f, 2, new Color(0.85f, 0.35f, 0.95f)) { Flame = (0, 0), GlowSize = 2.1f },
+        ["MULTI_LAUNCHER8"] = new("mis8", new Color(1, 0.45f, 0.1f), false, 0.5f, 2, new Color(1, 0.55f, 0.15f)) { Flame = (2.4f, 0.5f), GlowSize = 3 },
         ["LARGE_MISSILE"] = new("lmiss", new Color(1, 1, 1), false, 1, 1, new Color(1, 0.6f, 0.15f), Spin: 0.6f) { Flame = (9, 1.8f), GlowSize = 8 },
         ["WASP_METAL_STING"] = new("stingmetal", new Color(1, 0, 0), false, 1, 1, new Color(1, 0.3f, 0.2f)),
     };
