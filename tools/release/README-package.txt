@@ -22,8 +22,9 @@ START
 
 UPDATES
   Every start asks the server whether the assets changed (a few bytes); a new version downloads only the
-  files it changed. Without internet the game starts with the assets it has. For a new version of the game
-  itself, extract its archive over this folder (it has the same name): the assets, saves and replays stay.
+  files it changed. Without internet the game starts with the assets it has. A new version of
+  the game itself is offered in the main menu: Update downloads only what changed, then the game restarts.
+  Assets, saves and replays stay. Extracting the new archive over this folder does the same.
 
 [standard]THIS DOWNLOAD: STANDARD
 [standard]  The stable test version: the campaign, skirmish, Wired (survival), Battle, the Arena and online play, in the

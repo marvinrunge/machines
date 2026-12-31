@@ -2,11 +2,15 @@ A **test build** of the Machines: Wired for War remake, for Windows 10/11 and Li
 
 **Download** the game for your system from the [website](https://marvinrunge.github.io/machines/#download), extract it and run `Machines.exe` (or `Machines.x86_64` on Linux) with your **Machines CD 1** in the drive or its disc image mounted. The first start downloads the assets. `README.txt` lists the controls.
 
-**New in 0.9.10: a rocket tank.**
+**New in 0.9.11: the game updates itself.**
+- **Updates from the main menu.** When there is a newer version, the main menu says so. **Update** downloads only the parts that changed, while you go on playing if you like; then the game restarts. Saved games, settings and assets stay. If the exchange does not work, the old version comes back.
+- **One last time by hand.** 0.9.10 and earlier cannot update themselves: download 0.9.11 once and extract it over your folder. The next versions come by themselves.
+- **Online: 0.9.11 plays together with 0.9.10.**
+
+**From 0.9.10: a rocket tank.**
 - **The Hailstorm.** A new tank for Survival and Battle, reached from the Ballista 4. It carries a weapon on each side of its turret, and you can exchange both like on any other machine.
 - **A salvo launcher.** It fires a whole salvo of rockets of its own at the point you aim at: in a high arc against the ground, almost straight against flyers. A mark on the ground shows where the salvo comes down.
 - **The two proving grounds moved** to the Experimental download, together with the unfinished story. Everything else in the menus stays.
-- **Online: 0.9.10 plays only with 0.9.10.** Everyone in a room needs this version.
 
 **From 0.9.9: land beyond the edge of the map, and builds of your own.**
 - **The land goes on.** Outdoor maps no longer end in the void: hills, or the sea with islands, carry on beyond the edge. It is scenery only, no machine goes there. Stations and maps in space stay as they were.

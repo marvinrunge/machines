@@ -408,7 +408,9 @@ public partial class MultiplayerPage(MenuScreens screens, Action? backTo = null)
         _hint.CustomMinimumSize = new Vector2(520, 0);
         if (!message)
             return;
-        if (older)
+        if (older && Updates.Offer is not null)
+            screens.Message($"{title}\n\n{text}\n\n{versions}", ("Update", screens.ShowUpdate), ("Later", null));
+        else if (older)
             screens.Message($"{title}\n\n{text}\n\n{versions}", ("Download page", () => OS.ShellOpen(Releases)), ("OK", null));
         else
             screens.Message($"{title}\n\n{text}\n\n{versions}");

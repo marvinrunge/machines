@@ -43,6 +43,14 @@ public partial class MainMenuPage(MenuScreens screens, MainMenuPage.Menu menu = 
                 Lang.T(ClassicImport.Imported ? "Models imported from your game copy" : "Models not imported yet"), 21, MenuTheme.Dim));
             left.AddChild(status);
         }
+        if (menu == Menu.Main)
+        {
+            // A newer version of the game, once the server has named one (Updates).
+            _update = Button("", screens.ShowUpdate, 84, 26);
+            _update.Visible = false;
+            left.AddChild(_update);
+            ShowUpdate();
+        }
         left.AddChild(Button(menu == Menu.Main ? "Exit" : "Back", menu == Menu.Main ? screens.Quit : Back, 84, 30));
 
         var display = new ChipPanel { Padding = 4, SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -84,6 +92,29 @@ public partial class MainMenuPage(MenuScreens screens, MainMenuPage.Menu menu = 
 
         SwitchOn();
         Focus(first);
+    }
+
+    private ChipButton? _update;
+
+    public override void _Process(double delta)
+    {
+        base._Process(delta);
+        ShowUpdate();
+    }
+
+    private void ShowUpdate()
+    {
+        if (_update is null || Updates.Offer is not { } offer)
+            return;
+        var text = Updates.Now switch
+        {
+            Updates.State.Loading => Updates.Progress is { Total: > 0 } progress ? Lang.T("Update: {0} %", 100 * progress.Done / progress.Total) : Lang.T("Update: {0} %", 0),
+            Updates.State.Ready => Lang.T("Restart to update"),
+            _ => Lang.T("Update to {0}", offer.Release.Version),
+        };
+        if (_update.Text != text)
+            (_update.Text, _update.Tag) = (text, Updates.Now == Updates.State.Offered ? Lang.T("New") : "");
+        _update.Visible = true;
     }
 
     private ChipButton Add(VBoxContainer column, string text, Action pressed)

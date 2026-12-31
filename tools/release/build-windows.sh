@@ -37,6 +37,9 @@ bash "$REPO/tools/release/release-files.sh" "$OUT"
 # What the game downloads (AssetDownload.Variant): without this file it would be a plain build with no assets.
 printf '%s\n' "$VARIANT" > "$OUT/variant.txt"
 bash "$REPO/tools/release/readme.sh" windows "$VERSION" "$VARIANT" | sed 's/$/\r/' > "$OUT/README.txt"
+# The program that exchanges the files of an update, and last the list the game updates itself by (GameUpdate).
+dotnet publish "$REPO/tools/updater" -c Release -r win-x64 -o "$OUT" -v q --nologo
+dotnet run --project "$REPO/tools/update-list" -c Release -- list "$OUT" "$VARIANT" windows "$VERSION" "$(git -C "$REPO" rev-parse --short=12 HEAD)" "$REPO/tools/release/NOTES.md"
 
 # Windows' own tar (bsdtar) writes standard zips; PowerShell 5's Compress-Archive writes backslash paths.
 TAR=tar

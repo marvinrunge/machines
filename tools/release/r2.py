@@ -4,6 +4,8 @@ archives the website offers. Signs its requests with AWS Signature V4 (hmac, has
     r2.py ls [<prefix>]                                     keys under a prefix, with their sizes
     r2.py publish-pack <variant> <remote.json> <pack root> [--dry-run]
     r2.py publish-game <variant> <version> <commit> <file>... [--assets-size N] [--dry-run]
+    r2.py publish-update <game folder> [--dry-run]          the chunks of a version for the game's own updates, and its list, unsigned
+    r2.py sign-update <variant> <version>                   signs those lists with ~/.machines-update-key: players get the update
     r2.py cors <origin>...                                  sets the bucket's CORS rules: GET and HEAD from those origins
     r2.py get-cors
 
@@ -14,6 +16,8 @@ The bucket's layout:
     objects/<ab>/<sha256>          a sealed file, named by the SHA-256 of its sealed bytes; the standard and the
                                    experimental pack share every file they have alike (sealing is deterministic)
     packs/<variant>.json           the list the game reads (game/scripts/AssetDownload.cs), written last
+    chunks/<ab>/<sha256>           pieces of the game's own files, gzip, for its updates (game/scripts/GameUpdate.cs)
+    updates/<variant>-<system>.signed   the newest version's list, signed; as updates/pending/ until sign-update
     downloads/<variant>/<archive>  the game archives of the newest version, and latest.json, which the website reads
 publish-pack uploads what is not there yet, then the list, then deletes every object no list in packs/ names any more.
 publish-game uploads the archives, then latest.json, then deletes older files under downloads/<variant>/.
@@ -22,12 +26,15 @@ import argparse
 import base64
 import concurrent.futures
 import datetime
+import gzip
 import hashlib
 import hmac
 import json
 import os
 import pathlib
+import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -289,6 +296,87 @@ def publish_game(bucket, variant, version, commit, files, assets_size, dry):
                 bucket.delete(key)
 
 
+def chunk_key(sha):
+    """GameUpdate.ChunkKey."""
+    return f"chunks/{sha[:2]}/{sha}"
+
+
+def publish_update(bucket, folder, dry):
+    """
+    What the game updates itself from (game/scripts/GameUpdate.cs): uploads the chunks of the version in the folder that
+    the bucket lacks, then its list as updates/pending/<variant>-<system>.json. No game sees it before sign-update.
+    """
+    folder = pathlib.Path(folder)
+    body = (folder / "game-files.json").read_bytes()
+    release = json.loads(body)
+    there = bucket.list("chunks/")
+    missing, packed, whole = {}, 0, 0
+    for file in release["files"]:
+        at = 0
+        for chunk in file["chunks"]:
+            whole += chunk["packed"]
+            if chunk_key(chunk["sha256"]) not in there and chunk["sha256"] not in missing:
+                missing[chunk["sha256"]] = (folder / file["path"], at, chunk["size"])
+                packed += chunk["packed"]
+            at += chunk["size"]
+    name = f"{release['variant']}-{release['system']}"
+    print(f"{name} {release['version']}: {megabytes(whole)} in chunks, to upload {len(missing)} ({megabytes(packed)})")
+    if dry:
+        return
+
+    def upload(item):
+        sha, (path, at, size) = item
+        with open(path, "rb") as file:
+            file.seek(at)
+            chunk = file.read(size)
+        if hashlib.sha256(chunk).hexdigest().upper() != sha:
+            raise SystemExit(f"{path} is not as its list has it")
+        bucket.put(chunk_key(sha), gzip.compress(chunk, 6, mtime=0))
+
+    with concurrent.futures.ThreadPoolExecutor(6) as pool:
+        list(pool.map(upload, missing.items()))
+    bucket.put(f"updates/pending/{name}.json", body, "application/json", {"cache-control": "no-cache"})
+    print(f"wrote updates/pending/{name}.json: sign it with tools/release/sign-update.sh once the assets and the relay are ready")
+
+
+def sign_update(bucket, variant, version, key):
+    """
+    Signs the pending lists of a variant and puts them where the games look, then deletes the chunks no list names. The
+    key never leaves this computer: whoever only has the bucket cannot give players a program.
+    """
+    signed = 0
+    with tempfile.TemporaryDirectory() as work:
+        for system in ("windows", "linux"):
+            body = bucket.get(f"updates/pending/{variant}-{system}.json")
+            if body is None or json.loads(body)["version"] != version:
+                print(f"{variant} {system}: no pending list of {version}, left as it is")
+                continue
+            chunks = {chunk_key(chunk["sha256"]) for file in json.loads(body)["files"] for chunk in file["chunks"]}
+            if lost := chunks - set(bucket.list("chunks/")):
+                sys.exit(f"{variant} {system}: {len(lost)} chunks are not on the server")
+            source, target = pathlib.Path(work) / "list.json", pathlib.Path(work) / "list.signed"
+            source.write_bytes(body)
+            tool = pathlib.Path(__file__).resolve().parents[1] / "update-list"
+            subprocess.run(["dotnet", "run", "--project", str(tool), "-c", "Release", "--", "sign", str(key), str(source), str(target)], check=True)
+            bucket.put(f"updates/{variant}-{system}.signed", target.read_bytes(), "application/octet-stream", {"cache-control": "no-cache"})
+            print(f"wrote updates/{variant}-{system}.signed: the games offer {version} from now on")
+            signed += 1
+    if not signed:
+        sys.exit("nothing signed")
+    named = set()
+    for key_ in bucket.list("updates/"):
+        body = bucket.get(key_)
+        if body is None:
+            sys.exit(f"could not read {key_}: no chunks deleted")
+        release = json.loads(body.split(b"\n", 1)[1] if key_.endswith(".signed") else body)
+        named.update(chunk_key(chunk["sha256"]) for file in release["files"] for chunk in file["chunks"])
+    there = bucket.list("chunks/")
+    garbage = [key_ for key_ in there if key_ not in named]
+    print(f"deleting {len(garbage)} chunks no list names ({megabytes(sum(there[k] for k in garbage))}); left {megabytes(sum(v for k, v in there.items() if k in named))}")
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        list(pool.map(bucket.delete, garbage))
+
+
 def assets_size(bucket, variant):
     """What the game downloads at its first start: the sealed sizes of the variant's list (0 where there is none)."""
     if not bucket.public:
@@ -338,6 +426,13 @@ def main():
     game.add_argument("files", nargs="+")
     game.add_argument("--assets-size", type=int, default=None)
     game.add_argument("--dry-run", action="store_true")
+    update = commands.add_parser("publish-update")
+    update.add_argument("folder")
+    update.add_argument("--dry-run", action="store_true")
+    sign = commands.add_parser("sign-update")
+    sign.add_argument("variant", choices=["standard", "experimental"])
+    sign.add_argument("version")
+    sign.add_argument("--key", default=str(pathlib.Path.home() / ".machines-update-key"))
     origins = commands.add_parser("cors")
     origins.add_argument("origins", nargs="+")
     commands.add_parser("get-cors")
@@ -354,6 +449,10 @@ def main():
     elif args.command == "publish-game":
         size = args.assets_size if args.assets_size is not None else assets_size(bucket, args.variant)
         publish_game(bucket, args.variant, args.version, args.commit, args.files, size, args.dry_run)
+    elif args.command == "publish-update":
+        publish_update(bucket, args.folder, args.dry_run)
+    elif args.command == "sign-update":
+        sign_update(bucket, args.variant, args.version, args.key)
     elif args.command == "cors":
         cors(bucket, args.origins)
     elif args.command == "get-cors":

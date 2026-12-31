@@ -1137,6 +1137,7 @@ version 1 is sealed anew as a whole.
 - `packs/<variant>.json`: the variant's list (`AssetDownload.Remote`: format, variant, created, the key's `check`, an
   `id` that changes with any file, the parts' manifest ids, and per file part, path, size, plain SHA-256, time, object
   and sealed size), written last, so that a half-finished upload never shows;
+- `chunks/<ab>/<sha256>` and `updates/`: the game's own files in pieces and their lists (see below);
 - `downloads/<variant>/`: the newest game archives and `latest.json` (version, date, commit, per file system, name,
   address, size and SHA-256, and `assetsSize`, what the first start downloads), which the website reads. CORS lets
   `https://marvinrunge.github.io` read them (`tools/release/r2-cors.sh`, once; it needs an Admin Read & Write token,
@@ -1180,6 +1181,25 @@ data, ground textures, trees and rocks (`release-files.sh`), `variant.txt` and t
 `Machines-Remake-<variant>`, the same for every version, so a new version extracts over the old one and keeps its
 assets. The Godot console may stay open for minutes after `--export-release` while MSBuild's servers run; the build
 scripts end them (`dotnet build-server shutdown`).
+
+**Updates of the game itself** (since 0.9.11; `game/scripts/GameUpdate.cs`, `GameSwap.cs`, `Updates.cs`, the page
+`UpdatePage.cs`): the build scripts put `Machines.Updater` (`tools/updater`, only `GameSwap`) and, last,
+`game-files.json` into the folder (`tools/update-list ... list`): every file with its SHA-256 and its chunks, cut where
+the content says so, about 1 MB each, so `Machines.pck` changes only in parts. At its start a packaged game reads
+`updates/<variant>-<system>.signed`, takes it only with the right signature (ECDSA P-256, `GameUpdate.PublicKey`) and
+a higher version, and the main menu, the CD's page and the multiplayer page offer it. The new files are put together in
+`update/new` from the chunks that are there and `chunks/<ab>/<sha256>` (gzip) from R2, checked, and a plan is written;
+on Restart the updater waits for the game to end, moves the old files to `update/old`, the new ones into place and starts
+the game. Where a file cannot be replaced everything is moved back; cut off half way, the next start finishes it.
+Files the list does not name are never touched. `MACHINES_UPDATES=0` asks nobody, `take` updates and restarts without a click (checks), `MACHINES_ASSETS_URL` names another
+server or a folder, `MACHINES_MENU_SCREENSHOT=<png>,update` (`update-loading`, `main-update`) shows it with a made-up version.
+
+A release reaches the games in two steps. CI uploads the chunks and leaves the lists in `updates/pending/`
+(`r2.py publish-update <game folder>`; for the experimental variant run it by hand on each system's folder). Last, after
+the assets' list and the relay, `tools/release/sign-update.sh <variant> <version>` signs them on the author's computer
+with `~/.machines-update-key`. That key is nowhere else, so neither the bucket nor CI can give players a program; lost, no
+game takes an update any more until its players download a version with a new key by hand. Keep a copy of it.
+`dotnet run --project tools/update-list -- compare <old game-files.json> <new>` says what an update downloads.
 
 **The CD gate and the download** (`game/scripts/DiscGate.cs`, `AssetDownload.cs`, the page `DiscGatePage.cs`): a
 packaged build imports nothing and starts only with CD 1 in a drive: on Windows a drive of type CD-ROM (a mounted

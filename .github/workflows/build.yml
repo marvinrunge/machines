@@ -163,6 +163,14 @@ jobs:
             exit 0
           fi
           bash tools/release/publish-game.sh standard "${{ needs.game.outputs.version }}" dist/*.zip dist/*.tar.gz
+          # The same files in pieces, for the updates out of the game; no game is told before tools/release/sign-update.sh.
+          for archive in dist/*.zip dist/*.tar.gz; do
+            mkdir game-files
+            case "$archive" in *.zip) unzip -q "$archive" -d game-files ;; *) tar -xzf "$archive" -C game-files ;; esac
+            rm "$archive"
+            python3 -I tools/release/r2.py publish-update game-files/*
+            rm -rf game-files
+          done
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')

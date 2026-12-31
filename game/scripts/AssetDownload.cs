@@ -816,7 +816,7 @@ public static class AssetDownload
     }
 
     /// <summary>The disk is full (Windows' ERROR_DISK_FULL and ERROR_HANDLE_DISK_FULL, Linux' ENOSPC).</summary>
-    private static bool Full(int code) => (code & 0xFFFF) is 112 or 39 || code == 28;
+    internal static bool Full(int code) => (code & 0xFFFF) is 112 or 39 || code == 28;
 
     /// <summary>
     /// The whole update with CD 1's <paramref name="key"/>, as MACHINES_IMPORT asks for and <c>tools/asset-pack

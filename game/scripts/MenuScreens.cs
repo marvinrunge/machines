@@ -57,6 +57,11 @@ public partial class MenuScreens : Control
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         Lang.Apply();
+        // An update cut off in the middle is finished first; else the server is asked for a newer version.
+        if (Updates.Resume(GetTree()))
+            return;
+        if (Setting("MACHINES_MENU_SCREENSHOT") is null)
+            Updates.Ask(GetTree());
         // For automated checks: MACHINES_WIRED_DRIVE plays a whole run from here (see WiredDriver).
         WiredDriver.Attend(GetTree());
         BattleDriver.Attend(GetTree());
@@ -163,11 +168,12 @@ public partial class MenuScreens : Control
         _host = this;
         _stage = new MenuStage();
         AddChild(_stage);
-        _stage.Show(new DiscGatePage(() =>
+        ShowDisc();
+        void ShowDisc() => _stage.Show(new DiscGatePage(() =>
         {
             DiscGate.Passed = true;
             GetTree().ReloadCurrentScene();
-        }, sample, asking));
+        }, sample, asking) { Update = () => _stage.Show(new UpdatePage(ShowDisc)) });
         if (shot is not null)
             _shotPath = shot;
     }
@@ -185,6 +191,11 @@ public partial class MenuScreens : Control
         // before it came here).
         Open(page == "main" && _shotPath is null && !SetupPage.Done ? "setup" : page);
         _begun = true;
+        if (page == "main" && _shotPath is null && Updates.Told is { } told)
+        {
+            Updates.Told = null;
+            Message(told.Done ? Lang.T("The game is now version {0}.", told.Version) : Lang.T("The update to {0} did not work, the old version is back: {1}", told.Version, told.Error));
+        }
         if (!_wentAhead && Setting("MACHINES_MENU_GO")?.Split(',', StringSplitOptions.TrimEntries) is [var go, .. var after])
         {
             _wentAhead = true;
@@ -298,6 +309,13 @@ public partial class MenuScreens : Control
             case "arena": ShowArena(); break;
             case "arena-rules": ShowArenaRules(ShowArena); break;
             case "extras": ShowExtras(); break;
+            case "update" or "update-loading" or "main-update":
+                Updates.Sample(loading: page == "update-loading");
+                if (page == "main-update")
+                    ShowMain();
+                else
+                    ShowUpdate();
+                break;
             case "missions": ShowMissions(); break;
             case "briefing": ShowBriefing(Campaign.Entry(CampaignProgress.Load().CurrentPlayer?.LastScenario ?? "tut01") ?? Campaign.Catalogue.CampaignScenarios.First()); break;
             case "quit":
@@ -307,6 +325,9 @@ public partial class MenuScreens : Control
             default: ShowMain(); break;
         }
     }
+
+    /// <summary>The update of the game (<see cref="Updates"/>).</summary>
+    public void ShowUpdate() => _stage.Show(new UpdatePage(ShowMain));
 
     public void ShowMain() => Go(MenuTransition.Main, () => new MainMenuPage(this));
 

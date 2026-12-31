@@ -16,11 +16,21 @@ namespace Machines.Game;
 public partial class DiscGatePage(Action passed, bool sample = false, bool asking = false) : MenuPage(null)
 {
     private Label _status = null!;
-    private ChipButton _again = null!, _without = null!;
+    private ChipButton _again = null!, _without = null!, _update = null!;
     private Control _bar = null!;
     private bool _busy, _stopped;
     private float _share;
     private string _caption = "";
+
+    /// <summary>Opens the update of the game itself, offered here too: assets newer than the game need it (<see cref="Updates"/>).</summary>
+    public Action? Update { get; init; }
+
+    public override void _Process(double delta)
+    {
+        base._Process(delta);
+        // Not while the assets are coming: they would be downloaded by two pages at once.
+        _update.Visible = Update is not null && Updates.Offer is not null && !(_busy && _again.Disabled);
+    }
 
     protected override void Build()
     {
@@ -30,7 +40,7 @@ public partial class DiscGatePage(Action passed, bool sample = false, bool askin
         language.ItemSelected += i =>
         {
             Lang.Code = Lang.Codes[i];
-            Stage.Show(new DiscGatePage(passed, sample, asking));
+            Stage.Show(new DiscGatePage(passed, sample, asking) { Update = Update });
         };
         language.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         page.AddChild(Line(Gap, Heading("Machines CD"), Spring(), language));
@@ -61,8 +71,10 @@ public partial class DiscGatePage(Action passed, bool sample = false, bool askin
         });
         _without.Visible = false;
         var quit = Button("Quit", () => GetTree().Quit());
-        _again.CustomMinimumSize = _without.CustomMinimumSize = quit.CustomMinimumSize = new Vector2(360, 76);
-        page.AddChild(Line(Gap, _again, _without, quit));
+        _update = Button("Update the game", () => Update?.Invoke());
+        _update.Visible = false;
+        _update.CustomMinimumSize = _again.CustomMinimumSize = _without.CustomMinimumSize = quit.CustomMinimumSize = new Vector2(360, 76);
+        page.AddChild(Line(Gap, _again, _without, _update, quit));
         Focus(_again);
         SwitchOn();
 
@@ -219,7 +231,7 @@ public partial class DiscGatePage(Action passed, bool sample = false, bool askin
                 Lang.T("Not enough room on the disk: the assets need {0}, {1} are free. Make room and try again.", Bytes(needed), Bytes(free)),
             AssetDownload.DownloadException { Kind: AssetDownload.Failure.Disk } => Lang.T("The disk is full. Make room and try again."),
             AssetDownload.DownloadException { Kind: AssetDownload.Failure.WrongDisc } => Lang.T("The CD found is not the Machines CD 1 this version was made with."),
-            AssetDownload.DownloadException { Kind: AssetDownload.Failure.Outdated } => Lang.T("The assets on the server are for a newer version of the game: download the new version from the website."),
+            AssetDownload.DownloadException { Kind: AssetDownload.Failure.Outdated } => Lang.T("The assets on the server are for a newer version of the game: update the game, here or from the website."),
             _ => Lang.T("Downloading the remake's assets failed: {0}", exception.Message),
         };
         return playable ? $"{what} {Lang.T("The assets of the last time are complete: Play without update starts with them.")}" : what;

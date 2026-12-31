@@ -35,6 +35,9 @@ dotnet build-server shutdown > /dev/null 2>&1 || true
 bash "$REPO/tools/release/release-files.sh" "$OUT"
 printf '%s\n' "$VARIANT" > "$OUT/variant.txt"
 bash "$REPO/tools/release/readme.sh" linux "$VERSION" "$VARIANT" > "$OUT/README.txt"
+# The program that exchanges the files of an update, and last the list the game updates itself by (GameUpdate).
+dotnet publish "$REPO/tools/updater" -c Release -r linux-x64 -o "$OUT" -v q --nologo
+dotnet run --project "$REPO/tools/update-list" -c Release -- list "$OUT" "$VARIANT" linux "$VERSION" "$(git -C "$REPO" rev-parse --short=12 HEAD)" "$REPO/tools/release/NOTES.md"
 
 # A tar.gz that keeps the programs' execute bit (Windows' tar cannot set it).
 # uv where it is (this computer), else a Python that runs (python3 on Linux, python on the Windows runners).
@@ -43,7 +46,7 @@ if command -v uv > /dev/null; then PY=(uv run --no-project python); elif python3
 import os, sys, tarfile
 folder, target = sys.argv[1], sys.argv[2]
 top = os.path.basename(folder)
-programs = {"Machines.x86_64", "Machines.Relay", "createdump"}
+programs = {"Machines.x86_64", "Machines.Relay", "Machines.Updater", "createdump"}
 def mode(info):
     name = info.name.rsplit("/", 1)[-1]
     info.uid = info.gid = 0
