@@ -2,14 +2,19 @@ A **test build** of the Machines: Wired for War remake, for Windows 10/11 and Li
 
 **Download** the game for your system from the [website](https://marvinrunge.github.io/machines/#download), extract it and run `Machines.exe` (or `Machines.x86_64` on Linux) with your **Machines CD 1** in the drive or its disc image mounted. The first start downloads the assets. `README.txt` lists the controls.
 
-**New in 0.9.9: land beyond the edge of the map, and builds of your own.**
+**New in 0.9.10: a rocket tank.**
+- **The Hailstorm.** A new tank for Survival and Battle, reached from the Ballista 4. It carries a weapon on each side of its turret, and you can exchange both like on any other machine.
+- **A salvo launcher.** It fires a whole salvo of rockets of its own at the point you aim at: in a high arc against the ground, almost straight against flyers. A mark on the ground shows where the salvo comes down.
+- **The two proving grounds moved** to the Experimental download, together with the unfinished story. Everything else in the menus stays.
+- **Online: 0.9.10 plays only with 0.9.10.** Everyone in a room needs this version.
+
+**From 0.9.9: land beyond the edge of the map, and builds of your own.**
 - **The land goes on.** Outdoor maps no longer end in the void: hills, or the sea with islands, carry on beyond the edge. It is scenery only, no machine goes there. Stations and maps in space stay as they were.
 - **Builds of your own.** In Survival, Battle and the Arena, twelve new modules drive your hero in one direction, for example critical hits, piercing shots, stronger abilities, shorter cooldowns or a larger area. The Arena adds six module places and 21 cores, three for each line, which change how its abilities work. The Ballista can also carry plasma cannons, the spies pulse rifles.
 - **Shots start at the guns.** They no longer stop at invisible walls above a ridge, and flyers are hit where you see them.
 - **From your reports:** the camera reaches starts in the corners of a map (Fortress), rain stays in view when the camera turns, hovering machines tip the right way, the laser Knight of the missions shows its own cannons, and the machines call out less often in the Arena.
 - **German voices.** With a German CD 1 on your computer the reports and briefings can speak German: choose the language beside the voice volume in the options.
 - **Softer grass, a living start picture,** and a crash that sometimes ended the game while it was loading should be gone.
-- **Online: 0.9.9 plays only with 0.9.9.** Everyone in a room needs this version.
 
 **From 0.9.8: abilities you can see, and a smarter skirmish.**
 - **The Arena's abilities, reworked.** The Reaper really swings its blade and really jumps, and steps aside with **Shift**. The Knight jets back out of its own fire. The Knight's beam and the Ballista's recoil shot are readied with their key and go off with your next shot. The Ballista tips its launchers up and fires its carpet, the ion cannon aims before it burns, and the repair field is green. Many abilities have new sounds.
