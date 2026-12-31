@@ -29,13 +29,12 @@ UPDATES
 [standard]  The stable test version: the campaign, skirmish, Wired (survival), Battle, the Arena and online play, in the
 [standard]  Classic look, the Overhauled look (the original's machines with sharpened textures on painted ground)
 [standard]  and the HD look (every machine and building built anew; from the quality High up it wants a graphics
-[standard]  card with 6 GB). It has no story chapters: those are in the experimental download.
+[standard]  card with 6 GB). It has no story chapters and no proving grounds: those are in the experimental download.
 [standard]
 [experimental]THIS DOWNLOAD: EXPERIMENTAL
-[experimental]  Everything of the standard download, and the story chapters that are being made and the machines
-[experimental]  remade in HD. Neither is finished: the story is incomplete and changes from version to version,
-[experimental]  and only some machines have an HD model yet (the others show their overhauled one). The
-[experimental]  website lists which machines have one.
+[experimental]  Everything of the standard download, with every look, and what is still being made: the story chapters
+[experimental]  and the two proving grounds, where every machine and weapon is free to try. The story is not finished
+[experimental]  and changes from version to version. Online it plays only with others on the same version.
 [experimental]
 ORIGINAL MODELS, SOUNDS AND FILMS
   The game downloads, locked, the remake's assets made from the original game and the original's own

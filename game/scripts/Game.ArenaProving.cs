@@ -244,6 +244,8 @@ public partial class Game
     /// <summary>Into the arena's proving ground, from the menu: the arena's map and what the player drove there last. Nothing done there is kept.</summary>
     public static void StartArenaProving(SceneTree tree)
     {
+        if (!TestGate.Open)
+            return;
         MatchRequest.Current = ArenaPage.ProvingRequest();
         LoadingScreen.Show(tree, Lang.T("Arena proving ground"), Lang.T("Every machine at once, nothing counts"));
     }

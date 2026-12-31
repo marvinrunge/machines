@@ -1,6 +1,6 @@
 #!/bin/bash
 # The player notes of a game archive: tools/release/README.txt with its START and ORIGINAL sections (up to MUSIC)
-# replaced by README-package.txt, whose lines tagged [windows] or [linux], [standard] or [experimental] are kept only
+# replaced by README-package.txt; in both, lines tagged [windows] or [linux], [standard] or [experimental] are kept only
 # for that system and variant. {{ASSETS}} becomes what the first start downloads: ASSETS=<text> where given, else the
 # sealed sizes of the variant's list (build/asset-pack/<variant>.json, else packs/<variant>.json on R2).
 #   tools/release/readme.sh <windows|linux> <version> <standard|experimental>  > README.txt
@@ -31,8 +31,8 @@ PYTHON
 fi
 
 # This system's and this download's tagged lines without their tag; the others' left out.
-package() {
-    sed -e 's/\r$//' "$HERE/README-package.txt" | while IFS= read -r line; do
+tagged() {
+    sed -e 's/\r$//' "$1" | while IFS= read -r line; do
         case "$line" in
             "[$OS]"*) printf '%s\n' "${line#"[$OS]"}" ;;
             "[$VARIANT]"*) printf '%s\n' "${line#"[$VARIANT]"}" ;;
@@ -42,7 +42,7 @@ package() {
     done | sed -e "s/{{VERSION}}/$VERSION/g" -e "s/{{VARIANT}}/$VARIANT/g" -e "s/{{ASSETS}}/$ASSETS/g"
 }
 
-sed -e 's/\r$//' -e "s/{{VERSION}}/$VERSION/g" "$HERE/README.txt" | BODY="$(package)" awk '
+tagged "$HERE/README.txt" | BODY="$(tagged "$HERE/README-package.txt")" awk '
     /^START$/ { skipping = 1; print ENVIRON["BODY"]; print ""; next }
     /^MUSIC$/ { skipping = 0 }
     !skipping { print }

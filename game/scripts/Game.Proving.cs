@@ -257,6 +257,8 @@ public partial class Game
     /// </summary>
     public static void StartProving(SceneTree tree)
     {
+        if (!TestGate.Open)
+            return;
         var last = WiredProfile.Load().LastHero;
         var slots = Paths.Data.LoadScenario(ProvingArena).Races.Select(r => r.Race).ToList();
         var starts = StartPositions.Assign(slots, slots.Count, last?.Colour ?? Race.Red, random: false, new Random());

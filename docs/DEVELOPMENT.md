@@ -1103,7 +1103,7 @@ variant's check out of `StoryGate`.
 
 ### Two variants: standard and experimental (for players who own the CD)
 
-- **standard**, built from main (no story: its `variant.txt` closes `StoryGate`): all of `classic/` but the HD models
+- **standard**, built from main (no story and no proving grounds: its `variant.txt` closes `StoryGate` and `TestGate`): all of `classic/` but the HD models
   (`classic/built`, `classic/meshy`), so the Classic and Overhauled looks with the upscaled originals; much smaller.
 - **experimental**, built from the story branch: everything, the HD models too, and the story. Without
   `classic/built` and `classic/meshy` no look offers the HD models (`GraphicsSettings.HdSetThere`), and a machine without

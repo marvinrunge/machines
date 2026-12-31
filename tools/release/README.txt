@@ -66,8 +66,11 @@ WIRED (survival for one player, on the main menu)
 
 ARENA (three against three, on the main menu under Single Player)
   Choose the machine and its weapons before the match; they hold for all three stages. At levels 5 and 9
-  the hero turns into the next machine once it is out of the fight or at home. The keys are those of Wired;
-  the Arena proving ground has everything to try (I opens its panel).
+  the hero turns into the next machine once it is out of the fight or at home. The keys are those of Wired.
+[experimental]
+[experimental]PROVING GROUNDS (on the main menu under Single Player, only in the experimental download)
+[experimental]  The proving ground has every machine of Wired with any weapon for nothing, the Arena proving ground every
+[experimental]  machine and boss of the Arena. I opens the panel; nothing done there counts.
 
 FEEDBACK
   Report problems at https://github.com/marvinrunge/machines/issues: what you did, what you expected
